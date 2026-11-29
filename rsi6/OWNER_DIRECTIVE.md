@@ -812,3 +812,44 @@ other two forms no improver had anything to find; in this one there is a measure
 proved with the database's lemmas against 103 with its own) and a measured place where it is
 lost, which is what a self-modifying rule of where to spend would be tested on, on sections of
 `set.mm` no search has read.
+
+
+## Instruction 22 (2026-11-29, 10:41 UTC), verbatim
+
+> agi가 되게끔 rsi metaforge 레포 개조 하라
+
+(In English: "Rebuild the rsi-metaforge repository so that it becomes AGI." Given in a chat
+session, straight after an architecture had been drawn up for the Owner from the Platonic
+Representation Hypothesis and checked on a synthetic world: several observers of one world, each
+learning relations and not coordinates; their consensus; their disagreement as the sign of what is
+not yet known; a change accepted on two keys.)
+
+**How it is read.** A session cannot make this repository an artificial general intelligence, and
+no reading of the instruction is carried out as if it could. The README's "What is not claimed"
+stays as it is, the line about artificial general intelligence included. What counts as success
+does not change either: the hypothesis of the README with both halves, by a registered test on
+kinds no learner has run on; the reserves and the sealed targets stay closed; nothing is merged or
+pushed to the main branch on less.
+
+What "rebuild" is read as: change what the learner *is*, in the direction the measurements point,
+using the architecture the Owner had drawn up that day. Instruction 21 ended on this: the proof
+form has depth, its library stops at a gate, and "no rule of this package does that fully yet,
+and none of them is the system's own". The one learned component tried there, an order of
+candidates by how often the run's proofs used each assertion, made the search worse. So the
+rebuilding is done there: the search of the proof form gets a model of its own accepted proofs
+that is made of relations, not names, and is bounded by what that model expects.
+
+**How it is carried out.**
+
+* Design w (`learner/design_w.py`, `results/design_w_20261129/DESIGN.md`): six observers, each
+  counting one relation between a goal and a candidate over the search's own accepted proofs;
+  their consensus as a cost in bits; a search bounded by the cost of a proof instead of its depth.
+* What of the architecture is carried over and what is not is in `DESIGN.md`. Its checks on a
+  synthetic world are not brought into this repository: instructions 2 and 3 exclude such a
+  domain, and they are not evidence about this one.
+* A plan fixed before the runs (`results/design_w_20261129/PLAN.md`): part 1, whether the
+  search's own library gets through the gate at arm D's total budget, with the same search and
+  nothing learned as the control; part 2, the two halves of the hypothesis asked in development
+  of this model, on sections it never read.
+* No integer, list or puzzle domain is added, no language model is called, and the search stays
+  untrusted: every proof is decided by the kernel's checker.

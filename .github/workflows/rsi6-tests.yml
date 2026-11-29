@@ -92,3 +92,6 @@ jobs:
 
       - name: The proof form (set.mm reader and checker, the search; fetches set.mm by hash)
         run: python -m rsi6.tests.test_proof
+
+      - name: Design w (observers of the search's own proofs; the search they bound)
+        run: python -m rsi6.tests.test_design_w
