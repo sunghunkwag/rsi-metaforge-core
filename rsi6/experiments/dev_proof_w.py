@@ -29,13 +29,17 @@ The searches (``--model``):
   the control for the changed line of the rule alone.
 
     python -m rsi6.experiments.dev_proof_w single --model observers --out W.json
-    python -m rsi6.experiments.dev_proof_w bank --model observers --out WD.json
+    python -m rsi6.experiments.dev_proof_w bank --model observers --out WD.json --proofs WD-proofs.json
+
+``--proofs`` writes every accepted proof; ``check_proofs_w.py`` runs the kernel's checker over such a file
+without any search.
 """
 from __future__ import annotations
 
 import argparse
 import hashlib
 import json
+import os
 import sys
 import time
 
@@ -62,6 +66,7 @@ class Attempts:
         self.db, self.model = db, model
         self.learn = bool(learn and model is not None and model.use)     # a model without observers never learns
         self.rejected = []
+        self.proofs = {}                                                  # label -> the accepted proof
 
     def __call__(self, label: str, units: float, library: Library):
         meter = Meter(units)
@@ -76,6 +81,7 @@ class Attempts:
                 self.rejected.append({"label": label, "reason": str(e)})
         lemmas, bits = [], None
         if ok:
+            self.proofs[label] = list(proof)
             idx = self.db.assertions
             lemmas = sorted({s for s in proof if s in idx and idx[s].kind == "p"})
             if self.model is not None:
@@ -122,7 +128,7 @@ def run_single(db, model, budget: float, limit: int | None) -> dict:
             lib.add(e)
     return {"budget": budget, "seconds": round(time.time() - t0, 1), "cpu_seconds": round(time.process_time() - c0, 1),
             "rejected": attempt.rejected, "events": model.events if model is not None else None,
-            "model_state": model.state() if model is not None else None, "rows": rows}
+            "model_state": model.state() if model is not None else None, "rows": rows}, attempt.proofs
 
 
 def run_bank(db, model, limit: int | None) -> dict:
@@ -211,7 +217,7 @@ def run_bank(db, model, limit: int | None) -> dict:
             "seconds": round(time.time() - t0, 1), "cpu_seconds": round(time.process_time() - c0, 1),
             "rejected": attempt.rejected, "events": model.events if model is not None else None,
             "model_state": model.state() if model is not None else None, "retries": retries,
-            "rows": [rows[l] for l in db.order if l in rows]}
+            "rows": [rows[l] for l in db.order if l in rows]}, attempt.proofs
 
 
 def main() -> None:
@@ -221,14 +227,22 @@ def main() -> None:
     ap.add_argument("--budget", type=float, default=ALLOWANCE, help="single: units per theorem")
     ap.add_argument("--limit", type=int, default=None, help="only the first so many readable theorems")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--proofs", default=None, help="also write every accepted proof (label -> steps) to this file")
     args = ap.parse_args()
     sys.setrecursionlimit(20000)
     raw = open(SETMM, "rb").read()
     db = Database.read(pool_text(raw.decode()))
     model = new_model(args.model)
     out = head(args, raw)
-    out.update(run_single(db, model, args.budget, args.limit) if args.way == "single" else run_bank(db, model, args.limit))
+    res, proofs = run_single(db, model, args.budget, args.limit) if args.way == "single" else run_bank(db, model, args.limit)
+    out.update(res)
+    for path in (args.out, args.proofs):
+        if path and os.path.dirname(path):
+            os.makedirs(os.path.dirname(path), exist_ok=True)
     json.dump(out, open(args.out, "w"), indent=0)
+    if args.proofs:
+        json.dump({"set.mm sha256": out["set.mm sha256"], "way": args.way, "model": args.model, "proofs": proofs},
+                  open(args.proofs, "w"), indent=0)
     rows = [r for r in out["rows"] if r.get("readable")]
     proved = {r["label"] for r in rows if r.get("proved")}
     print(f"{args.way}, model {args.model}: {len(proved)} of {len(rows)} proved; impbi {'impbi' in proved}, "

@@ -611,6 +611,74 @@ spending in the right place. Where to spend is what a self-modifying acquisition
 would have to find for itself. None of this is a modification the system made to itself, and none
 of it bears on the hypothesis of the README.
 
+## Design w in development: observers of the search's own proofs (2026-11-29, instruction 22)
+
+Development only; nothing registered, no category with a role touched. The design is
+`results/design_w_20261129/DESIGN.md`, the plan (committed and pushed before the runs it reads)
+`PLAN.md` beside it, the account with every table `README.md` beside it. One run of each arm, one
+machine. The first two sections of the pool were looked at while the design was written.
+
+**What was built.** The search of the proof form with a model of its own accepted proofs
+(`learner/design_w.py`). Six observers, each counting one relation between a goal and a candidate
+(how far their shapes agree, the candidate's hypotheses, what it leaves open, how recent it is,
+its place in the proof, whether it has the goal's rarest constructor): offered, and used. None
+sees a name. Their consensus is a cost in bits for every candidate; the search tries the cheapest
+first and is bounded by the cost of a proof instead of its depth. The model is the counts,
+updated after every accepted proof. A first sketch with observers keyed by names made the search
+worse than no model (145 of the first 215 theorems against 173).
+
+**Part 1: through the gate, at arm D's total.** Arm D's bank and retries, with the retry going to
+the earliest of the equally blocked failures the bank covers.
+
+| | B | D | nothing learned | observers | C: the database's lemmas |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| proved, whole pool (1619) | 103 | 122 | 156 | **1016** | 953 |
+| after the first section (1417) | 5 | 19 | 3 | **821** | 786 |
+
+Every proof accepted by the checker; the total within the allowance. The run with observers
+proves `impbi`, and `biimp` on its fourth retry (6,546,817 units; its retries took 4.6% of the
+allowance). After that 983 of its 1016 theorems fall to a first attempt, at a median of 391
+units. The same search with nothing learned, the same way to spend and the same units proves 156
+and neither theorem of the gate. The library the run builds is 67 of its own theorems deep at
+the longest (arm B: 16). The changed choice of the retry alone, with the prover of the form
+unchanged, proves 156 of the first two sections against D's 122 and does not prove `biimp`.
+
+What missed in it: 248 of the 324 million units went to retries that did not prove their
+theorem, 34 million each into four failures; the rule that chooses a retry is the designer's and
+spends badly. The run stops at a second gate, the deductions that chain biconditionals (`bitrd`
+and its neighbours, `pm5.74`), which nothing found at 25.6 million units. A unit of this search
+costs 12.6 microseconds on the machine of the run, a unit of the prover of the form 4.8: the
+arms are matched in units, not in CPU.
+
+**Part 2: the two halves, in development.** A generation searches the first section (202
+theorems) with the model it is handed, frozen, and makes a model from its own proofs. Each model
+is then tested, frozen, on the 1417 theorems after that section, none of whose connectives the
+first section contains, with the library of arm C and 20,000 units a theorem.
+
+| model, made by | proved of 1417 |
+| --- | ---: |
+| none (nothing learned) | 528 |
+| none; the prover of the form (reference) | 633 |
+| M1: a search with nothing learned | **1077** |
+| M2: a search with M1 | 1082 |
+| M3: a search with M2 | 1083 |
+| MQ: a search with nothing learned and the three generations' budget | 1076 |
+
+*First half: holds in development*, +549 on sections the model never read (29 were needed), and
++444 over the prover of the form at the same units. *Second half: does not hold*: +5 for the
+second generation where 15 were needed, +7 over the control with the same total budget. The
+second generation proves 54 more theorems of the first section than the first, with a quarter
+of the units, and its model is no better for it: six tables of ratios are as good after 265
+events as after 387.
+
+**What it says.** The first half of the hypothesis shows in the proof form in development, for
+one step, and by a wide margin: a model the search makes of its own proofs, in relations and not
+names, takes its own library through the gate and through most of the pool, and carries to
+sections it never read. The second half is not there: the model is one step deep. What a second
+step would have to change is specific now: the set of observers, and where the units go across
+theorems, each made from the system's own record. Neither is built. None of this is registered,
+and none of it is recursive self-improvement.
+
 ## How to reproduce
 
     OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m rsi6.tests.test_kernel

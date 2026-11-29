@@ -853,3 +853,30 @@ that is made of relations, not names, and is bounded by what that model expects.
   of this model, on sections it never read.
 * No integer, list or puzzle domain is added, no language model is called, and the search stays
   untrusted: every proof is decided by the kernel's checker.
+
+**Where it stands (2026-11-29, 12:40 UTC).** Built, tested, and measured in development by a
+plan committed and pushed before its runs (`results/design_w_20261129/README.md`; `RESULTS.md`,
+"Design w in development").
+
+* With the model of its own proofs the search's own library goes through the gate and proves
+  1016 of the pool's 1619 theorems at arm D's total budget. Arm B proved 103, arm D 122, the
+  same search with nothing learned 156, and the prover of the form with the database's lemmas
+  953. Every proof was accepted by the kernel's checker.
+* What the model learned on the first section carries to the 1417 theorems after it, whose
+  connectives it never saw: 1077 proved against 528 with nothing learned and 633 for the prover
+  of the form, at the same units. That is the first half of the hypothesis in development.
+* The second half is not there. A model made by a search that already used the first model
+  proves 5 theorems more, where 15 were needed; the plan said beforehand that a no was expected.
+* What missed beside that: three quarters of the units went to retries that proved nothing,
+  under a rule that is the designer's; the run stops at a second gate; the arms are matched in
+  units and not in CPU; the first two sections were looked at while the design was written; the
+  proofs of the runs are not in their records, and a second run that writes them out is planned
+  on hosted runners (`runs/dev-proof-w-repeat.json`).
+
+Not what the instruction names, and not recursive self-improvement: one step, in development,
+on one pool, with a model whose relations and constants its designer wrote. Nothing was
+registered, the reserves and the sealed targets are untouched, and nothing is merged or pushed
+to the main branch. What the measurements say a second step would have to be is in the account:
+the set of observers, and where the units go across theorems, each changed by the system from
+its own record and each tested on sections of `set.mm` no search has read. Opening such a
+section for a registered test is the Owner's decision.
