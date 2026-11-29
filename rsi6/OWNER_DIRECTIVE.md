@@ -908,12 +908,34 @@ search has read for one is the Owner's decision, asked before anything is opened
   from its own record, and generations that each go through the same three sections with their
   own library, so that how far one gets depends on the model it was handed. Plan committed and
   pushed before its runs; three probes on the train sections before it, disclosed in the plan.
+* Designs y, z and k (`learner/design_{y,z,k}.py`, `results/design_{y,z,k}_20261129/`): after
+  design x's failure was recorded, three changes of its improver, each with its plan committed and
+  pushed before its runs, each recorded before the next: judge an observer by whether it carries
+  from earlier sections of the record to a later one, and remove what does not (y); do that only
+  for sections the record has proved at least half of (z); and with every section weighed alike
+  (k). Design x's searches were run again to keep their events; their results are design x's.
 
-**Where it stands (2026-11-29, 16:45 UTC).** Design x: the first half holds at both test budgets.
-The reach compounds — 155, 235, 672 of the train part's 850 theorems in three generations, through
-the gate in the third, where three times the compute with nothing learned stays at 155 — and the
-second model is better than the first on sections none of them read, at both budgets. The plan's
-second half is not shown: at 100,000 units the third model proves 3 theorems fewer than the
-second. Recorded in `results/design_x_20261129/README.md` and `RESULTS.md`. The next mechanism
-(design y) changes how the improver judges an observer: by whether it helps predict a section of
-its own record that it was not fitted on.
+**Where it stands (2026-11-29, 18:55 UTC).** In development, on the pool's last 769 theorems,
+with connectives none of the models' records contain:
+
+* The first half holds at both test budgets (+408 and +232 over the same search with nothing
+  learned).
+* The reach compounds: 155, 235 and 672 of the train part's 850 theorems in three generations,
+  through the gate in the third, where three times the compute with nothing learned stays at 155.
+* One step of the second half holds at both budgets: the model made by a search that used the
+  first model is better than the first (+12 and +20) and than the control's.
+* A further step does not, in four mechanisms: design x's third model and the third models of
+  designs z and k, made from the same record, prove 2 to 6 fewer test theorems than the second at
+  100,000 units; design y fails at its second model. The plan's second half is therefore not
+  shown, and success as the README defines it is not reached.
+* What the records say limits it: the third record is mostly easy proofs of one section, which make
+  the models cheaper on what they already prove and do not reach the hardest theorems of the
+  furthest sections; between two similar models the test's count moves by more than the 1% a step
+  must show; and how sharp a model should be depends on the budget, which no improver chooses.
+
+Five designs have now read the same test part, and designs z and k reuse models chosen knowing
+their tests: a further development reading on it cannot tell a mechanism from a fork. What would
+decide is a registered test on sections of `set.mm` no search has read ("Other axiomatizations
+related to classical propositional calculus" onward, the propositional part the prover can read).
+Opening them is the Owner's decision; nothing has been opened. Nothing was registered, the reserves
+and the sealed targets are untouched, and nothing is merged or pushed to the main branch.

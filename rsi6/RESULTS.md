@@ -725,6 +725,49 @@ of theorems that share their sections, so it admits observers that help inside a
 across sections, and it cannot drop one it inherited (M3's 30 observers predict a held-out section
 worse than M2's 21). Design y changes that.
 
+## Designs y, z and k in development: three improvers for the third step (2026-11-29, instruction 23)
+
+Development only, each with a plan committed and pushed before its runs
+(`results/design_{y,z,k}_20261129/`). Each changes only design x's improver; everything else —
+the train part, the bank, the frozen model of a generation, the tests and their rules — is
+design x's. The searches of design x's three generations were run again to keep their events: the
+first identical row for row, the second and third proving the same theorems with the same units
+(one retry one unit shorter, from handing on the model as its record stores it).
+
+| design | what its improver does differently | M2 at 20,000 / 100,000 units | M3 at 20,000 / 100,000 units |
+| --- | --- | --- | --- |
+| x | (two folds of theorems; additions only) | 586 / 648 | 596 / **645** |
+| y | judges observers by whether a model fitted on earlier kinds of the record predicts a later kind; removes what does not carry | **567 / 611** | 573 / 656 |
+| z | y's rule only for kinds the record has proved at least half of | x's | 591 / **646** |
+| k | z, with every kind of the record weighed alike | x's | **584 / 642** |
+
+T1 is 574 / 628 and TQ the same (the control's record makes M1). The plan's second half needs T2
+at least 8 above T1, T3 not below T2, T3 at least 8 above TQ, at both budgets. **None of the four
+shows it.** Design y fails at its second model: judged on 110 events from the 36 equivalence
+theorems that do not need the gate, its improver removed the observers that carried best, and
+its third generation did not pass the gate. Designs x, z and k share design x's first two models,
+which hold the first two parts at both budgets (+12 and +20 over M1); their third models, made
+from one record by three improvers, prove 2 to 6 fewer test theorems than the second at 100,000
+units.
+
+**What the records say about why.** The third generation's record is three times the second's,
+and 900 of its 1642 events come from one kind, most of them easy (643 of its 672 theorems fall to
+a first attempt). Every third model makes the proofs both models find cheaper (median 97 to 104
+units against 150) and loses a few of the hardest theorems, near the end of the budget, in the
+sections furthest from the train part. Between two models of similar quality the test's count at
+one budget moves by tens of theorems with small changes of the model (design y's two small models:
+611 and 656 at 100,000 units); the plan's threshold of 8 is below that. And sharpness is a
+property of the budget: design y's third model, with eight observers, is the best of all at
+100,000 units and below the first model at 20,000; no improver here chooses how sharp to be for
+the budget it will be searched with.
+
+**What it says.** In development: the reach compounds (155, 235, 672), the first half holds at
+both budgets, and one step of the second half holds at both budgets; a further step does not,
+under any of three improvers. Five designs have now read the same test part, and the first two
+models of designs z and k were chosen knowing their tests: a further development reading on it
+cannot tell a mechanism from a fork. What would decide is a registered test on sections no search
+has read, which is the Owner's decision.
+
 ## How to reproduce
 
     OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m rsi6.tests.test_kernel
