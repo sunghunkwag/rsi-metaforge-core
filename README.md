@@ -27,9 +27,14 @@ form"). In development it does: every theorem the search's own library gained ov
 rests on a chain of at least four of its own theorems, up to sixteen. The library then stops at a
 gate of two theorems that the rest of the pool depends on (`impbi`, `biimp`), which the same
 search finds when it spends more there; an acquisition that allocates its own budget by what it
-is failing on gets through half of the gate at the same total budget. No learner modifies itself
-in that form yet, and nothing about the hypothesis follows. Every registered number is in the
-hash-chained ledger
+is failing on gets through half of the gate at the same total budget. A search that learns from
+its own accepted proofs (design w; below) gets through all of it: with a model of which relations
+between a goal and a candidate its proofs used, its own library reaches 1016 of the pool's 1619
+theorems at the same total budget, where the fixed order reached 103 and the same search with
+nothing learned 156. What that model learned on one section carries to sections it never read,
+which is the first half of the hypothesis in development, for one step. A second generation of
+the model adds nothing, so the second half is not there, and nothing of it is registered. Every
+registered number is in the hash-chained ledger
 [`rsi6/ledger/main.jsonl`](rsi6/ledger/main.jsonl); the full account, misses first, is
 [`rsi6/RESULTS.md`](rsi6/RESULTS.md).
 
@@ -62,6 +67,8 @@ answers is recorded verbatim in [`rsi6/OWNER_DIRECTIVE.md`](rsi6/OWNER_DIRECTIVE
 | Process d, generation 1 (amendment 6) | one field, `model.batch` 4 → 2, the change the scan left standing; put once through the registered gate against generation 0 on four categories no learner had run on, 32 seeds at the gate and 32 at the confirmation | **passed, narrowly.** Gate +0.0195 (10 % point +0.0135, CPU 1.04 times generation 0's); confirmation +0.0009. With both halves, quadratic 0-1 is up by 0.055, weighted tardiness by 0.005, project scheduling is flat and maximum clique is down by 0.018. Adopted as generation 1 of process d. Not recursion: as an improver the adopted learner is generation 0 exactly. [`rsi6/results/gate_d1_20261122/`](rsi6/results/gate_d1_20261122/) |
 | The proof form: depth (development, 2026-11-28, instruction 21) | nothing: one search, three libraries (the axioms; the axioms and its own theorems; the axioms and the database's theorems), 200,000 units per theorem, the 1619 theorems of propositional calculus in `set.mm`, read by rules committed before the run | **depth, and a gate.** 59, 103 and 953 proved. Each of the 57 theorems the search's own library gained over the axioms rests on a chain of 4 to 16 of its own theorems. The library stops after the first section, at the definition of the biconditional: `impbi` and `biimp` are not found, and nearly every later theorem depends on them. All 1115 proofs accepted by the checker. [`rsi6/results/dev_proof_depth_20261128/`](rsi6/results/dev_proof_depth_20261128/) |
 | The proof form: arms D and E (development, 2026-11-28) | how the search's units are spent, by a rule written before the run: what each theorem leaves of its allowance is banked and spent on the failures whose constructs are most blocked (D), or on the failure whose statement, assumed for a moment, lets most later failures through (E) | **half of the gate.** At B's total budget D proves 122 (B: 103): `impbi`, and 15 more theorems of the equivalence section; not `biimp`, because none of its 413 retries went past four times a first attempt. E's development check on the first two sections came out below D (109 against 122): its probes found `biimp` once and the investment stopped at half of the bank; E was not run on the full pool. [`rsi6/results/dev_proof_gate_20261128/`](rsi6/results/dev_proof_gate_20261128/), [`rsi6/results/dev_proof_leverage_20261128/`](rsi6/results/dev_proof_leverage_20261128/) |
+| Design w, part 1: through the gate (development, 2026-11-29, instruction 22) | the order in which the search of the proof form tries its candidates, and what bounds it: six observers count, over the search's own accepted proofs, relations between a goal and a candidate (never a name); their consensus is a cost in bits, and the search is bounded by the cost of a proof; arm D's bank, with the retry going deeper on one failure; the same search with nothing learned as the control | **1016 of 1619, and the gate is passed.** B 103, D 122, the control 156; the prover of the form with the database's lemmas 953. `biimp` on its fourth retry (6.5 million units); after it 983 theorems fall to a first attempt at a median of 391 units, and the library is 67 of its own theorems deep. 248 of the 324 million units went to retries that proved nothing, and the run stops at a second gate (the deductions that chain biconditionals). Matched in units, not in CPU (2.6 times the prover's per unit). The first two sections were looked at while the design was written. Run again on GitHub-hosted runners with every proof written out: identical, and the checker alone accepts all 1016 proofs. [`rsi6/results/design_w_20261129/`](rsi6/results/design_w_20261129/) |
+| Design w, part 2: the two halves (development, 2026-11-29) | which model the search carries: a generation searches the first section with the model it is handed and makes a model from its own proofs; each model is tested, frozen, on the 1417 theorems after that section (connectives it never saw), with the database's lemmas as the library, 20,000 units a theorem | **the first half holds in development, the second does not.** Nothing learned 528; the prover of the form 633; the first model 1077 (+549; 29 were needed). The model made by a search that used the first model: 1082 (+5; 15 were needed), and +7 over a model made with the same total budget in one generation. A better searcher makes more proofs to learn from, and six tables have no use for them. |
 
 Not run yet: the external gate of process c, the recursion check, and the test on the
 sealed target categories that decides the hypothesis. No learner has run on the two reserves
@@ -92,7 +99,14 @@ What limits the result, as measured (details in `rsi6/RESULTS.md`):
   not in the experiment.
 * In the proof form, what an acquisition has to learn first is how to get through a gate: a few
   theorems that everything after them depends on, which the search finds only where it spends
-  more. No rule of this package does that fully yet, and none of them is the system's own.
+  more. Design w gets through the first one because its search is cheaper, not because it knows
+  where to spend: the rule that chooses a retry is still its designer's, it put three quarters
+  of the units into failures that no budget opened, and it stops at the next gate.
+* Design w's model is one step deep. Six tables of ratios hold after one section what they can
+  hold, and a model made from a better searcher's proofs is no better. Its relations, its
+  constants and the way they are combined are its designer's; what the system makes is the
+  counts. A second step needs the set of observers, or the way units are spent, to be something
+  the system changes from its own record.
 
 ## The learner and its interface
 
@@ -146,6 +160,7 @@ python -m rsi6.tests.test_design_s       # design s: the learner, its list of me
 python -m rsi6.tests.test_design_t       # design t: programs, versions, acquisition, the model of its own programs
 python -m rsi6.tests.test_design_v       # design v: ways to search, the search inside its meter, the learner
 python -m rsi6.tests.test_proof          # the proof form: reader, checker, search (fetches set.mm)
+python -m rsi6.tests.test_design_w       # design w: shapes, the observers' counts, the search they bound
 
 python -m rsi6.experiments.report        # every number of the rounds, from the ledger
 python -m rsi6.experiments.replay        # every search again, from the ledger alone
@@ -155,6 +170,9 @@ python -m rsi6.open.diagnose --ledger rsi6/ledger/main.jsonl   # what limited it
 python -m rsi6.experiments.dev_proof_depth --arm B --out B.json   # one arm of the proof form's depth measurement (A, B, C)
 python -m rsi6.experiments.read_proof_depth A.json B.json C.json  # its reading, by the rules of its plan
 python -m rsi6.experiments.dev_proof_gate --out D.json            # arm D
+python -m rsi6.experiments.dev_proof_w bank --model observers --out WD.json --proofs WD-proofs.json   # design w, part 1 (about 70 minutes)
+python -m rsi6.experiments.check_proofs_w WD-proofs.json          # its proofs through the kernel's checker alone, no search
+python -m rsi6.experiments.dev_proof_w_gen train --out chain.json # design w, part 2: the generations
 ```
 
 ## Layout
@@ -165,9 +183,9 @@ rsi6/
   RESEARCH_PLAN.md     the protocol
   RESULTS.md           what was measured, misses first
   kernel/              problem forms, environment contract, measured runs, ledger, role locks; the proof form's reader and checker (metamath.py)
-  learner/             the learner: first and second design, the open design (o), designs q, r and s; design t (prediction form); design v (a learner that searches); the search of the proof form (prover.py)
+  learner/             the learner: first and second design, the open design (o), designs q, r and s; design t (prediction form); design v (a learner that searches); the search of the proof form (prover.py); design w, that search with a model of its own proofs (design_w.py)
   meta/                the space of versions and the rounds of self-modification; chains of design s on tables of measured runs; the improver of design t
-  experiments/         drivers of the registered rounds, process c, external gate, recursion check, target test; development tables (design s, design v); the proof form's depth measurement and arms D and E
+  experiments/         drivers of the registered rounds, process c, external gate, recursion check, target test; development tables (design s, design v); the proof form's depth measurement and arms D and E; design w's runs, generations, reading and proof checker
   open/                discovery of mechanisms for the open design; the relay driver and report
   environments/        adapters and data manifests of the 19 benchmark families, and of six kinds of prediction problem added for design t
   registry/            registrations, amendments, roles, corrections (written before the runs they govern)
@@ -186,8 +204,10 @@ OUTER_LOOP_CONSTITUTION.md
 * An adoption inside process c is provisional and is not evidence of improvement on unseen
   categories; that is decided once, on the reserves and the sealed targets.
 * The thresholds are operating points chosen before the runs, not external facts.
-* The proof form's results are development readings on one pool of one database; no learner
-  modifies itself there.
+* The proof form's results are development readings on one pool of one database, one run of
+  each arm. Design w learns there from its own proofs; it does not rewrite its own mechanism, a
+  second generation of its model adds nothing, and two of the pool's sections were looked at
+  while it was written.
 * Nothing here is evidence about artificial general intelligence.
 
 ## Governance
