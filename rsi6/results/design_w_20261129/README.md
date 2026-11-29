@@ -33,10 +33,12 @@ search (the first 215 theorems come out identical, unit for unit).
   `rsi6/runs/dev-proof-w-bank-observers-392-again.json`): the same 302 theorems, the same units
   on every first attempt and the same 21 retries as the main run, and
   `python -m rsi6.experiments.check_proofs_w` accepts all 302 proofs with the checker alone, none
-  using a theorem that is not in the file or not earlier. The whole pool is being run again the
-  same way on hosted runners (`rsi6/runs/dev-proof-w-repeat.json`, branch
-  `rsi6/run-dev-proof-w-repeat`); until that is read, the counts after the second section rest on
-  one run.
+  using a theorem that is not in the file or not earlier. The whole pool was run again the same
+  way on GitHub-hosted runners (`rsi6/runs/dev-proof-w-repeat.json`; `hosted_repeat.json`): both
+  arms are identical to the runs here, every row, every retry and, for WD, the model it ends with;
+  the checker alone accepts all 1016 proofs of WD and all 156 of the arm with nothing learned
+  (`proofs_whole_pool_WD.json`, `proofs_whole_pool_W0D.json`), none using a theorem that is not in
+  its file or not earlier.
 * Nothing here is a registered result, and nothing bears on the hypothesis of the README beyond
   what part 2 says in development.
 

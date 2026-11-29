@@ -872,8 +872,10 @@ plan committed and pushed before its runs (`results/design_w_20261129/README.md`
   units and not in CPU; the first two sections were looked at while the design was written; the
   proofs of the main runs are not in their records. The first two sections, with the gate, were
   run again with every proof written out: identical to the main run, and all 302 proofs accepted
-  by the checker alone. The whole pool is being run again that way on hosted runners
-  (`runs/dev-proof-w-repeat.json`).
+  by the checker alone. The whole pool was then run again that way on GitHub-hosted runners
+  (`runs/dev-proof-w-repeat.json`): identical, and the checker alone accepts all 1016 proofs of
+  the run with the model and all 156 of the run with nothing learned
+  (`results/design_w_20261129/hosted_repeat.json`).
 
 Not what the instruction names, and not recursive self-improvement: one step, in development,
 on one pool, with a model whose relations and constants its designer wrote. Nothing was

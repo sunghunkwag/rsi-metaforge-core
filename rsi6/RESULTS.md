@@ -648,7 +648,9 @@ theorem, 34 million each into four failures; the rule that chooses a retry is th
 spends badly. The run stops at a second gate, the deductions that chain biconditionals (`bitrd`
 and its neighbours, `pm5.74`), which nothing found at 25.6 million units. A unit of this search
 costs 12.6 microseconds on the machine of the run, a unit of the prover of the form 4.8: the
-arms are matched in units, not in CPU.
+arms are matched in units, not in CPU. Both arms were run again on GitHub-hosted runners with every proof
+written out: identical to these runs, and the checker alone accepts every one of the 1016 and 156
+proofs (`results/design_w_20261129/hosted_repeat.json`).
 
 **Part 2: the two halves, in development.** A generation searches the first section (202
 theorems) with the model it is handed, frozen, and makes a model from its own proofs. Each model
