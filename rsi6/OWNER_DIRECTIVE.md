@@ -882,3 +882,20 @@ to the main branch. What the measurements say a second step would have to be is 
 the set of observers, and where the units go across theorems, each changed by the system from
 its own record and each tested on sections of `set.mm` no search has read. Opening such a
 section for a registered test is the Owner's decision.
+
+## Instruction 23 (2026-11-29, about 13:37 UTC), verbatim
+
+> 실패 했으면 성공 할떄 까지 다른 방법 시도 해
+
+(In English: "If it failed, try other ways until it succeeds." Given straight after design w's
+account: the first half of the hypothesis in development, and the second half not there.)
+
+**How it is read.** What failed is the second half: a model made by a search that already used
+the first model was not better on sections it never read. "Until it succeeds" does not change
+what success is: the hypothesis of the README with both halves, by a registered test on kinds no
+learner has run on; the reserves and the sealed targets stay closed; nothing is merged or pushed
+to the main branch on less. So the instruction is read as instructions 9, 10 and 20 were: a
+different mechanism for the missing half, each with a plan committed and pushed before its runs,
+each failure recorded before the next mechanism is tried. A development reading that holds is not
+success; it is what would justify a registered test, and opening sections of `set.mm` that no
+search has read for one is the Owner's decision, asked before anything is opened.

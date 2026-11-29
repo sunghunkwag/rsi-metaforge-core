@@ -95,3 +95,6 @@ jobs:
 
       - name: Design w (observers of the search's own proofs; the search they bound)
         run: python -m rsi6.tests.test_design_w
+
+      - name: Design x (observers the search chooses; generations that reach further)
+        run: python -m rsi6.tests.test_design_x
