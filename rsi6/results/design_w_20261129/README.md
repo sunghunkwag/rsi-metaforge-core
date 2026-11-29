@@ -26,11 +26,17 @@ search (the first 215 theorems come out identical, unit for unit).
   the form 4.8.
 * **The first sketch missed** (`DESIGN.md`): observers keyed by names made the search worse than
   no model.
-* The proofs of these runs are not in their records. Each was accepted by the kernel's checker
+* The proofs of the main runs are not in their records. Each was accepted by the kernel's checker
   when it was found, and no proof uses a theorem the run had not proved earlier in the database
-  (checked from the records). A second run that writes every proof out is planned on hosted
-  runners (`rsi6/runs/dev-proof-w-repeat.json`); until it is read, the counts below rest on one
-  run.
+  (checked from the records). The first two sections, with the gate, were run a second time with
+  every proof written out (`proofs_first_two_sections.json`; record
+  `rsi6/runs/dev-proof-w-bank-observers-392-again.json`): the same 302 theorems, the same units
+  on every first attempt and the same 21 retries as the main run, and
+  `python -m rsi6.experiments.check_proofs_w` accepts all 302 proofs with the checker alone, none
+  using a theorem that is not in the file or not earlier. The whole pool is being run again the
+  same way on hosted runners (`rsi6/runs/dev-proof-w-repeat.json`, branch
+  `rsi6/run-dev-proof-w-repeat`); until that is read, the counts after the second section rest on
+  one run.
 * Nothing here is a registered result, and nothing bears on the hypothesis of the README beyond
   what part 2 says in development.
 

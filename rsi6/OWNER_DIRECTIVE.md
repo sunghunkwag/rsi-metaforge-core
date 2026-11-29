@@ -870,8 +870,10 @@ plan committed and pushed before its runs (`results/design_w_20261129/README.md`
 * What missed beside that: three quarters of the units went to retries that proved nothing,
   under a rule that is the designer's; the run stops at a second gate; the arms are matched in
   units and not in CPU; the first two sections were looked at while the design was written; the
-  proofs of the runs are not in their records, and a second run that writes them out is planned
-  on hosted runners (`runs/dev-proof-w-repeat.json`).
+  proofs of the main runs are not in their records. The first two sections, with the gate, were
+  run again with every proof written out: identical to the main run, and all 302 proofs accepted
+  by the checker alone. The whole pool is being run again that way on hosted runners
+  (`runs/dev-proof-w-repeat.json`).
 
 Not what the instruction names, and not recursive self-improvement: one step, in development,
 on one pool, with a model whose relations and constants its designer wrote. Nothing was
