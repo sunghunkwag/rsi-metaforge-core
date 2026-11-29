@@ -102,6 +102,9 @@ jobs:
       - name: Design y (an improver that judges observers across the kinds of its record)
         run: python -m rsi6.tests.test_design_y
 
+      - name: Design z (design y's improver only where the record represents its kinds)
+        run: python -m rsi6.tests.test_design_z
+
   # The proof form's tests again, in a job of their own. They need only set.mm, which comes from
   # GitHub and is checked by hash, so a publisher's host that does not answer (the first job fetches
   # every publisher's data before any test runs) does not hide whether they pass. Nothing is taken
@@ -134,3 +137,6 @@ jobs:
 
       - name: Design y (an improver that judges observers across the kinds of its record)
         run: python -m rsi6.tests.test_design_y
+
+      - name: Design z (design y's improver only where the record represents its kinds)
+        run: python -m rsi6.tests.test_design_z
