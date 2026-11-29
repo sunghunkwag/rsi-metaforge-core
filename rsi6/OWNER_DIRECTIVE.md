@@ -901,3 +901,19 @@ different mechanism for the missing half, each with a plan committed and pushed 
 each failure recorded before the next mechanism is tried. A development reading that holds is not
 success; it is what would justify a registered test, and opening sections of `set.mm` that no
 search has read for one is the Owner's decision, asked before anything is opened.
+
+**How it is carried out.**
+
+* Design x (`learner/design_x.py`, `results/design_x_20261129/`): observers chosen by the system
+  from its own record, and generations that each go through the same three sections with their
+  own library, so that how far one gets depends on the model it was handed. Plan committed and
+  pushed before its runs; three probes on the train sections before it, disclosed in the plan.
+
+**Where it stands (2026-11-29, 16:45 UTC).** Design x: the first half holds at both test budgets.
+The reach compounds — 155, 235, 672 of the train part's 850 theorems in three generations, through
+the gate in the third, where three times the compute with nothing learned stays at 155 — and the
+second model is better than the first on sections none of them read, at both budgets. The plan's
+second half is not shown: at 100,000 units the third model proves 3 theorems fewer than the
+second. Recorded in `results/design_x_20261129/README.md` and `RESULTS.md`. The next mechanism
+(design y) changes how the improver judges an observer: by whether it helps predict a section of
+its own record that it was not fitted on.

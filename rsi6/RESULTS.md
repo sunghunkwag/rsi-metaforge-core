@@ -681,6 +681,50 @@ step would have to change is specific now: the set of observers, and where the u
 theorems, each made from the system's own record. Neither is built. None of this is registered,
 and none of it is recursive self-improvement.
 
+## Design x in development: observers the search chooses, generations that reach further (2026-11-29, instruction 23)
+
+Development only; nothing registered, no category with a role touched. The design is
+`results/design_x_20261129/DESIGN.md`, the plan (committed and pushed before the runs) `PLAN.md`,
+the account `README.md`, the reading by a reader committed before any record `reading.json`.
+One run of each, one machine.
+
+**What was built.** Design w's search with a different model and a different source of data
+(`learner/design_x.py`). The model is a conditional logit over *observers*, each one relation
+between a goal and a candidate or a pair of them (95 in the grammar, none a name); which observers
+it has is decided by its improver from the search's own record, one at a time, by what raises the
+likelihood of held-out proofs. A generation goes through the first three sections (850 theorems)
+with its own library, arm D's allowance and the model it was handed, frozen, so that how far it
+gets depends on that model; its model is made from what it reached. The test is the 769 theorems
+from "Logical disjunction" on, with arm C's library, at 20,000 and at 100,000 units a theorem.
+
+| generation | searched with | proved of 850 | per section | the gate |
+| --- | --- | ---: | --- | --- |
+| 1 | nothing learned | 155 | 153, 2, 0 | neither |
+| 2 | M1 | 235 | 199, 36, 0 | `impbi` |
+| 3 | M2 | **672** | 201, 112, 359 | both |
+| Q | nothing learned, three times the allowance | 155 | 153, 2, 0 | neither |
+
+| test | T0 | the prover of the form | T1 | T2 | T3 | TQ |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 20,000 units | 166 | 356 | 574 | 586 | **596** | 574 |
+| 100,000 units | 396 | 422 | 628 | **648** | 645 | 628 |
+
+*First half: holds* at both budgets (+408 and +232, none lost; 16 were needed). *Second half: not
+shown.* The second model beats the first (+12 and +20, more gained than lost) and the third beats
+the control (+22 and +17); at 20,000 units every part of the plan's second half holds. At 100,000
+units the third model proves 3 fewer than the second, and the plan asked for both budgets. The
+control's record makes exactly M1: three times the allowance with nothing learned buys no
+theorem.
+
+**What it says.** For the first time in this package a mechanism's reach compounds over
+generations: each model takes the next generation further into the same train part (155, 235,
+672), and the second model it makes is better than the first on sections none of them read. The
+third does not turn its larger record into a better model at the deeper budget. A check made
+after the reading, on the train record only, points at the improver: it judges observers on folds
+of theorems that share their sections, so it admits observers that help inside a section and not
+across sections, and it cannot drop one it inherited (M3's 30 observers predict a held-out section
+worse than M2's 21). Design y changes that.
+
 ## How to reproduce
 
     OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m rsi6.tests.test_kernel
