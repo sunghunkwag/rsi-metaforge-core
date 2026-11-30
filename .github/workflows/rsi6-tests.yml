@@ -95,3 +95,60 @@ jobs:
 
       - name: Design w (observers of the search's own proofs; the search they bound)
         run: python -m rsi6.tests.test_design_w
+
+      - name: Design x (observers the search chooses; generations that reach further)
+        run: python -m rsi6.tests.test_design_x
+
+      - name: Design y (an improver that judges observers across the kinds of its record)
+        run: python -m rsi6.tests.test_design_y
+
+      - name: Design z (design y's improver only where the record represents its kinds)
+        run: python -m rsi6.tests.test_design_z
+
+      - name: Design k (design z with every kind of the record weighed alike)
+        run: python -m rsi6.tests.test_design_k
+
+      - name: The typed search (predicate calculus of set.mm; fetches set.mm by hash)
+        run: python -m rsi6.tests.test_typed
+
+  # The proof form's tests again, in a job of their own. They need only set.mm, which comes from
+  # GitHub and is checked by hash, so a publisher's host that does not answer (the first job fetches
+  # every publisher's data before any test runs) does not hide whether they pass. Nothing is taken
+  # out of the first job.
+  proof:
+    name: Proof-form tests (set.mm only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install NumPy
+        run: python -m pip install numpy==2.5.3
+
+      - name: The proof form (set.mm reader and checker, the search; fetches set.mm by hash)
+        run: python -m rsi6.tests.test_proof
+
+      - name: Design w (observers of the search's own proofs; the search they bound)
+        run: python -m rsi6.tests.test_design_w
+
+      - name: Design x (observers the search chooses; generations that reach further)
+        run: python -m rsi6.tests.test_design_x
+
+      - name: Design y (an improver that judges observers across the kinds of its record)
+        run: python -m rsi6.tests.test_design_y
+
+      - name: Design z (design y's improver only where the record represents its kinds)
+        run: python -m rsi6.tests.test_design_z
+
+      - name: Design k (design z with every kind of the record weighed alike)
+        run: python -m rsi6.tests.test_design_k
+
+      - name: The typed search (predicate calculus of set.mm; fetches set.mm by hash)
+        run: python -m rsi6.tests.test_typed

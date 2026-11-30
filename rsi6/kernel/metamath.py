@@ -287,11 +287,23 @@ class Database:
             self.__dict__[key] = pats
         return self.__dict__[key]
 
+    def var_types(self) -> dict:
+        """The type of every variable, from its floating hypotheses (in ``set.mm`` a variable has one type)."""
+        if "_var_types" not in self.__dict__:
+            out = {}
+            for kind, tc, st in self.hyp.values():
+                if kind == "f":
+                    out.setdefault(st[1], tc)
+            self.__dict__["_var_types"] = out
+        return self.__dict__["_var_types"]
+
     def parse(self, typecode: str, expr) -> object:
         """The tree of an expression of a type: a variable is its name; a syntax axiom ``lab`` with arguments
         is ``(lab, arg1, ...)`` in the order of its floating hypotheses. ``MetamathError`` if it is not one."""
         expr = tuple(expr)
         memo = {}
+
+        types = self.var_types()
 
         def at(tc, i):
             key = (tc, i)
@@ -299,7 +311,7 @@ class Database:
                 return memo[key]
             memo[key] = []                     # a pattern that starts with its own type reads nothing here
             out = []
-            if i < len(expr) and expr[i] in self.variables:
+            if i < len(expr) and expr[i] in self.variables and types.get(expr[i], tc) == tc:
                 out.append((expr[i], i + 1))
             for lab, pat, var_type, order in self._patterns(tc):
                 if not pat:

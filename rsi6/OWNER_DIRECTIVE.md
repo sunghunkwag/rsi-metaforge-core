@@ -884,3 +884,166 @@ to the main branch. What the measurements say a second step would have to be is 
 the set of observers, and where the units go across theorems, each changed by the system from
 its own record and each tested on sections of `set.mm` no search has read. Opening such a
 section for a registered test is the Owner's decision.
+
+## Instruction 23 (2026-11-29, about 13:37 UTC), verbatim
+
+> 실패 했으면 성공 할떄 까지 다른 방법 시도 해
+
+(In English: "If it failed, try other ways until it succeeds." Given straight after design w's
+account: the first half of the hypothesis in development, and the second half not there.)
+
+**How it is read.** What failed is the second half: a model made by a search that already used
+the first model was not better on sections it never read. "Until it succeeds" does not change
+what success is: the hypothesis of the README with both halves, by a registered test on kinds no
+learner has run on; the reserves and the sealed targets stay closed; nothing is merged or pushed
+to the main branch on less. So the instruction is read as instructions 9, 10 and 20 were: a
+different mechanism for the missing half, each with a plan committed and pushed before its runs,
+each failure recorded before the next mechanism is tried. A development reading that holds is not
+success; it is what would justify a registered test, and opening sections of `set.mm` that no
+search has read for one is the Owner's decision, asked before anything is opened.
+
+**How it is carried out.**
+
+* Design x (`learner/design_x.py`, `results/design_x_20261129/`): observers chosen by the system
+  from its own record, and generations that each go through the same three sections with their
+  own library, so that how far one gets depends on the model it was handed. Plan committed and
+  pushed before its runs; three probes on the train sections before it, disclosed in the plan.
+* Designs y, z and k (`learner/design_{y,z,k}.py`, `results/design_{y,z,k}_20261129/`): after
+  design x's failure was recorded, three changes of its improver, each with its plan committed and
+  pushed before its runs, each recorded before the next: judge an observer by whether it carries
+  from earlier sections of the record to a later one, and remove what does not (y); do that only
+  for sections the record has proved at least half of (z); and with every section weighed alike
+  (k). Design x's searches were run again to keep their events; their results are design x's.
+
+**Where it stands (2026-11-29, 18:55 UTC).** In development, on the pool's last 769 theorems,
+with connectives none of the models' records contain:
+
+* The first half holds at both test budgets (+408 and +232 over the same search with nothing
+  learned).
+* The reach compounds: 155, 235 and 672 of the train part's 850 theorems in three generations,
+  through the gate in the third, where three times the compute with nothing learned stays at 155.
+* One step of the second half holds at both budgets: the model made by a search that used the
+  first model is better than the first (+12 and +20) and than the control's.
+* A further step does not, in four mechanisms: design x's third model and the third models of
+  designs z and k, made from the same record, prove 2 to 6 fewer test theorems than the second at
+  100,000 units; design y fails at its second model. The plan's second half is therefore not
+  shown, and success as the README defines it is not reached.
+* What the records say limits it: the third record is mostly easy proofs of one section, which make
+  the models cheaper on what they already prove and do not reach the hardest theorems of the
+  furthest sections; between two similar models the test's count moves by more than the 1% a step
+  must show; and how sharp a model should be depends on the budget, which no improver chooses.
+
+Five designs have now read the same test part, and designs z and k reuse models chosen knowing
+their tests: a further development reading on it cannot tell a mechanism from a fork. What would
+decide is a registered test on sections of `set.mm` no search has read ("Other axiomatizations
+related to classical propositional calculus" onward, the propositional part the prover can read).
+Opening them is the Owner's decision; nothing has been opened. Nothing was registered, the reserves
+and the sealed targets are untouched, and nothing is merged or pushed to the main branch.
+
+## Instruction 24 (2026-11-30, about 00:15 UTC): the Owner's decision, verbatim
+
+Asked which way to go (a registered test on the propositional sections after the pool now; part
+of those sections as a fresh development test; or the prover extended to predicate calculus
+first), the Owner chose:
+
+> 술어논리로 확장 후 시험 (추천)
+
+(In English: "Extend to predicate calculus, then test (recommended)." The option read: extend the
+prover so that it reads predicate calculus (∀, ∃, =, ∈); with thousands of theorems no search has
+read, keep a fresh development test and a registered test apart; a large piece of work.)
+
+**How it is read.** The prover of the proof form is extended to the typed language of `set.mm`
+(setvar and class variables, distinct-variable conditions) and the development of the second half
+moves to predicate calculus, whose sections no search has read; a registered test is kept apart,
+on sections that stay unread until it is registered. What counts as success does not change.
+
+**The sections, fixed before any search reads them** (by their titles and their numbers of
+statements only; nothing in them was read):
+
+* **For development** (a search may read them): "Predicate calculus with equality: Tarski's
+  system S2" (356 theorems), "Predicate calculus with equality: Auxiliary axiom schemes" (379),
+  "Uniqueness and unique existence" (125).
+* **Kept for a registered test** (no search, model or library reads them until a test is
+  registered): "Other axiomatizations related to classical propositional calculus" (158),
+  "Other axiomatizations related to classical predicate calculus" (45), and set theory from
+  "ZF Set Theory - start with the Axiom of Extensionality" on. To read the development sections the
+  kernel has to read past the first of these, which sits between the pool and predicate calculus:
+  its statements are parsed by the kernel and given to no search and no library.
+
+**How it is carried out.**
+
+* The typed search (`learner/typed.py`): entries keep the types of their variables and their
+  distinct-variable pairs; renamed variables keep their types; a pair that already shares a
+  variable, or two fixed variables the theorem does not declare distinct, ends a branch; open
+  variables are filled by type when the proof is written (a wff by `T.`, a setvar or class by a
+  variable the proof does not otherwise use); a proof the kernel refuses lets the search go on. The
+  kernel's parser now reads a bare variable only as its own type (nothing in the pool changes).
+  Every human proof of the three development sections is accepted by the checker
+  (`tests/test_typed.py`, in both CI jobs).
+* Design x moved, unchanged in what it learns and how, to the development sections
+  (`experiments/dev_proof_p.py`, `results/design_p_20261129/`): train part Tarski's system S2, test
+  part the auxiliary axiom schemes and uniqueness. Plan committed and pushed before the runs.
+
+**Where it stands (2026-11-30, 05:30 UTC).** By the plan's reading, both halves of the hypothesis
+hold in development at both test budgets. The generations prove 36, 75 and 124 of the train part's
+354 theorems (three times the compute with nothing learned: 37). On the 504 test theorems no
+design had read, at 20,000 / 100,000 units: nothing learned 71 / 122, the first model 235 / 271,
+the second 277 / 316, the third 306 / 333, the control's model 250 / 281. Every proof was accepted
+by the checker and none uses an assertion of the kept sections. It is not registered: the
+registered test on the kept sections is the Owner's decision, and nothing of them has been opened.
+
+## Instruction 25 (2026-11-30, about 11:35 UTC): the Owner's decision, verbatim
+
+Told that both halves hold in development in predicate calculus, and asked on which kept sections
+a registered test should be run (the 203 theorems of the two other-axiomatization sections now; or
+the start of set theory first moved to development to check the search on class variables, then a
+larger test; or no registration yet), the Owner chose:
+
+> ZF 앞부분으로 클래스 검증 후 더 크게
+
+(In English: "Check classes on the start of ZF, then go larger." The option read: run the first
+part of ZF, about 157 theorems, as development to check how class variables are handled first,
+then register a test on the 203 theorems plus the rest of ZF, about 930.)
+
+**The sections, fixed before any search reads them** (titles and numbers of statements only):
+
+* **Moved to development** (the class check): "Introduce the Axiom of Extensionality" (5), "Class
+  abstractions" (12), "Class equality" (83), "Class membership" (57): 157 theorems.
+* **For the registered test**: "Other axiomatizations related to classical propositional calculus"
+  (158); "Other axiomatizations related to classical predicate calculus" (45); and set theory from
+  "Elementary properties of class abstractions" through "Proper substitution of classes for sets
+  into classes" (975): 1178 theorems. Everything after that stays unread. As before, the kernel
+  reads past the kept sections that lie between development sections; no search, model or library
+  uses them before the test is registered.
+
+**How it is read.** The class check is development: it asks whether the typed search reads, proves
+and writes theorems with class variables correctly, not how well a model does there. The
+registered test is written as an amendment to the registry and into the ledger before any of its
+sections is opened, with the models it tests fixed by the digests of their states, and its rules
+are those of the development plans.
+
+**How it is carried out.**
+
+* The class check (`results/zf_class_check_20261130/`): every human proof of the 157 theorems is
+  accepted by the checker; the typed search proves theorems with class variables and the kernel
+  accepts what it returns; the models from predicate calculus carry to set theory (36 with nothing
+  learned against 122 for the third model at 20,000 units), and the later models are level there
+  (M2, M3, MQ: 122, 122, 118 and 125, 125, 125).
+* Amendment 7 (`registry/amendment_7.json`; driver `experiments/test_proof_registered.py`; hosted
+  plan `runs/proof-registered-7.json`): the four models fixed by the digests of their states, the
+  code by the digests of its files, the sections by their titles, the rules of the development
+  plans, the predictions written before (the second half as likely to fail as to hold). Its record
+  is in the ledger (record 9896, 2026-11-30 12:10 UTC) before any of its sections was opened. The
+  runs are on GitHub-hosted runners (workflow run 46416157685), twenty jobs; nothing is written to
+  the ledger there, and `record` checks every proof again before the counts and the reading are
+  written to the ledger.
+
+**Where it stands (2026-11-30, 13:45 UTC).** Amendment 7 was run and recorded: by its registered
+rules **both halves of the hypothesis hold at both budgets**. On the 1178 theorems no search had
+read, at 20,000 / 100,000 units: nothing learned 186 / 309, M1 596 / 679, M2 679 / 757, M3 716 / 779,
+MQ 610 / 696 (first half +410 / +370; second half +83 / +78, +37 / +22, and +106 / +83 over MQ).
+Every proof was checked again by the kernel alone before the counts and the reading were written to
+the ledger (records 9897 to 9907). What this is and is not is in
+`results/registered_proof_7_20261130/README.md`: one registered test of one mechanism in one form,
+three generations, not the reserves or the sealed targets, the mechanism's primitives and way to
+spend its designer's, and no evidence about artificial general intelligence.

@@ -1,0 +1,84 @@
+{
+ "n": 1178,
+ "needed": {
+  "first_half": 24,
+  "second_half": 12
+ },
+ "budgets": {
+  "20000": {
+   "proved": {
+    "T0": 186,
+    "T1": 596,
+    "T2": 679,
+    "T3": 716,
+    "TQ": 610
+   },
+   "T1_vs_T0": {
+    "difference": 410,
+    "gained": 411,
+    "lost": 1
+   },
+   "T2_vs_T1": {
+    "difference": 83,
+    "gained": 98,
+    "lost": 15
+   },
+   "T3_vs_T2": {
+    "difference": 37,
+    "gained": 56,
+    "lost": 19
+   },
+   "T3_vs_TQ": {
+    "difference": 106,
+    "gained": 125,
+    "lost": 19
+   },
+   "first_half": true,
+   "second_half_parts": {
+    "T2 at least T1 + 1%, gained > lost": true,
+    "T3 not below T2": true,
+    "T3 at least TQ + 1%, gained > lost": true
+   },
+   "second_half": true
+  },
+  "100000": {
+   "proved": {
+    "T0": 309,
+    "T1": 679,
+    "T2": 757,
+    "T3": 779,
+    "TQ": 696
+   },
+   "T1_vs_T0": {
+    "difference": 370,
+    "gained": 374,
+    "lost": 4
+   },
+   "T2_vs_T1": {
+    "difference": 78,
+    "gained": 87,
+    "lost": 9
+   },
+   "T3_vs_T2": {
+    "difference": 22,
+    "gained": 42,
+    "lost": 20
+   },
+   "T3_vs_TQ": {
+    "difference": 83,
+    "gained": 101,
+    "lost": 18
+   },
+   "first_half": true,
+   "second_half_parts": {
+    "T2 at least T1 + 1%, gained > lost": true,
+    "T3 not below T2": true,
+    "T3 at least TQ + 1%, gained > lost": true
+   },
+   "second_half": true
+  }
+ },
+ "first_half_holds": true,
+ "second_half_holds": true,
+ "hypothesis_holds": true
+}

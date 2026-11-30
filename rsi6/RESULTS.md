@@ -681,6 +681,169 @@ step would have to change is specific now: the set of observers, and where the u
 theorems, each made from the system's own record. Neither is built. None of this is registered,
 and none of it is recursive self-improvement.
 
+## Design x in development: observers the search chooses, generations that reach further (2026-11-29, instruction 23)
+
+Development only; nothing registered, no category with a role touched. The design is
+`results/design_x_20261129/DESIGN.md`, the plan (committed and pushed before the runs) `PLAN.md`,
+the account `README.md`, the reading by a reader committed before any record `reading.json`.
+One run of each, one machine.
+
+**What was built.** Design w's search with a different model and a different source of data
+(`learner/design_x.py`). The model is a conditional logit over *observers*, each one relation
+between a goal and a candidate or a pair of them (95 in the grammar, none a name); which observers
+it has is decided by its improver from the search's own record, one at a time, by what raises the
+likelihood of held-out proofs. A generation goes through the first three sections (850 theorems)
+with its own library, arm D's allowance and the model it was handed, frozen, so that how far it
+gets depends on that model; its model is made from what it reached. The test is the 769 theorems
+from "Logical disjunction" on, with arm C's library, at 20,000 and at 100,000 units a theorem.
+
+| generation | searched with | proved of 850 | per section | the gate |
+| --- | --- | ---: | --- | --- |
+| 1 | nothing learned | 155 | 153, 2, 0 | neither |
+| 2 | M1 | 235 | 199, 36, 0 | `impbi` |
+| 3 | M2 | **672** | 201, 112, 359 | both |
+| Q | nothing learned, three times the allowance | 155 | 153, 2, 0 | neither |
+
+| test | T0 | the prover of the form | T1 | T2 | T3 | TQ |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 20,000 units | 166 | 356 | 574 | 586 | **596** | 574 |
+| 100,000 units | 396 | 422 | 628 | **648** | 645 | 628 |
+
+*First half: holds* at both budgets (+408 and +232, none lost; 16 were needed). *Second half: not
+shown.* The second model beats the first (+12 and +20, more gained than lost) and the third beats
+the control (+22 and +17); at 20,000 units every part of the plan's second half holds. At 100,000
+units the third model proves 3 fewer than the second, and the plan asked for both budgets. The
+control's record makes exactly M1: three times the allowance with nothing learned buys no
+theorem.
+
+**What it says.** For the first time in this package a mechanism's reach compounds over
+generations: each model takes the next generation further into the same train part (155, 235,
+672), and the second model it makes is better than the first on sections none of them read. The
+third does not turn its larger record into a better model at the deeper budget. A check made
+after the reading, on the train record only, points at the improver: it judges observers on folds
+of theorems that share their sections, so it admits observers that help inside a section and not
+across sections, and it cannot drop one it inherited (M3's 30 observers predict a held-out section
+worse than M2's 21). Design y changes that.
+
+## Designs y, z and k in development: three improvers for the third step (2026-11-29, instruction 23)
+
+Development only, each with a plan committed and pushed before its runs
+(`results/design_{y,z,k}_20261129/`). Each changes only design x's improver; everything else —
+the train part, the bank, the frozen model of a generation, the tests and their rules — is
+design x's. The searches of design x's three generations were run again to keep their events: the
+first identical row for row, the second and third proving the same theorems with the same units
+(one retry one unit shorter, from handing on the model as its record stores it).
+
+| design | what its improver does differently | M2 at 20,000 / 100,000 units | M3 at 20,000 / 100,000 units |
+| --- | --- | --- | --- |
+| x | (two folds of theorems; additions only) | 586 / 648 | 596 / **645** |
+| y | judges observers by whether a model fitted on earlier kinds of the record predicts a later kind; removes what does not carry | **567 / 611** | 573 / 656 |
+| z | y's rule only for kinds the record has proved at least half of | x's | 591 / **646** |
+| k | z, with every kind of the record weighed alike | x's | **584 / 642** |
+
+T1 is 574 / 628 and TQ the same (the control's record makes M1). The plan's second half needs T2
+at least 8 above T1, T3 not below T2, T3 at least 8 above TQ, at both budgets. **None of the four
+shows it.** Design y fails at its second model: judged on 110 events from the 36 equivalence
+theorems that do not need the gate, its improver removed the observers that carried best, and
+its third generation did not pass the gate. Designs x, z and k share design x's first two models,
+which hold the first two parts at both budgets (+12 and +20 over M1); their third models, made
+from one record by three improvers, prove 2 to 6 fewer test theorems than the second at 100,000
+units.
+
+**What the records say about why.** The third generation's record is three times the second's,
+and 900 of its 1642 events come from one kind, most of them easy (643 of its 672 theorems fall to
+a first attempt). Every third model makes the proofs both models find cheaper (median 97 to 104
+units against 150) and loses a few of the hardest theorems, near the end of the budget, in the
+sections furthest from the train part. Between two models of similar quality the test's count at
+one budget moves by tens of theorems with small changes of the model (design y's two small models:
+611 and 656 at 100,000 units); the plan's threshold of 8 is below that. And sharpness is a
+property of the budget: design y's third model, with eight observers, is the best of all at
+100,000 units and below the first model at 20,000; no improver here chooses how sharp to be for
+the budget it will be searched with.
+
+**What it says.** In development: the reach compounds (155, 235, 672), the first half holds at
+both budgets, and one step of the second half holds at both budgets; a further step does not,
+under any of three improvers. Five designs have now read the same test part, and the first two
+models of designs z and k were chosen knowing their tests: a further development reading on it
+cannot tell a mechanism from a fork. What would decide is a registered test on sections no search
+has read, which is the Owner's decision.
+
+## Design x in predicate calculus, in development: both halves (2026-11-30, instruction 24)
+
+Development only; nothing registered. The Owner chose to extend the proof form to predicate
+calculus and test there (instruction 24); the sections for development and those kept for a
+registered test were fixed before any search read them. The search was extended to the typed
+language of `set.mm` (`learner/typed.py`: setvar and class variables, distinct-variable
+conditions; the kernel's parser now respects variable types, which changes nothing in the pool),
+and design x was moved there unchanged in what it learns and how. Plan committed and pushed before
+the runs: `results/design_p_20261129/PLAN.md`; account `README.md` beside it.
+
+Train part: Tarski's system S2 (354 theorems), each generation with its own library, the pool's
+statements and design x's bank at half its allowance. Test part: the auxiliary axiom schemes and
+uniqueness (504 theorems), every earlier statement as library.
+
+| | generation 1 | generation 2 | generation 3 | Q (3 × the allowance, nothing learned) |
+| --- | ---: | ---: | ---: | ---: |
+| proved of the train part's 354 | 36 | 75 | **124** | 37 |
+
+| test | T0 | T1 | T2 | T3 | TQ |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 20,000 units | 71 | 235 | 277 | **306** | 250 |
+| 100,000 units | 122 | 271 | 316 | **333** | 281 |
+
+*First half: holds* (+164 and +149; 11 were needed). *Second half: holds* at both budgets: T2 −
+T1 +42 and +45, T3 − T2 +29 and +17, T3 − TQ +56 and +52 (6 were needed; more gained than lost
+each time). Every proof accepted by the checker; none uses a kept assertion.
+
+**What it says.** For the first time in this package both halves of the hypothesis show in
+development, for three generations, on sections no design had read: each model takes the next
+generation further into its train part (36, 75, 124), and each is better than the last on sections
+none of them read, by more than one generation with the chain's whole compute makes it. In the
+propositional pool the same mechanism made one step and stopped; here the train part has room the
+first generation does not cover (124 of 354 after three), and each generation's new proofs are of
+new axiom schemes. Matched in units, not in CPU (a unit with a model costs about ten times one
+without); the bank's retries prove nothing here; the kernel refuses many proofs the typed search
+finds before it accepts one. A registered test on the kept sections is what would decide; it is
+the Owner's decision.
+
+## Amendment 7: the registered test in the proof form (2026-11-30, instructions 24 and 25)
+
+**Registered; recorded in the ledger.** Amendment 7 (`registry/amendment_7.json`) was recorded in
+the ledger (record 9896) before any of its sections was opened: design x's four models from
+predicate calculus, fixed by the digests of their states, and the same search with nothing
+learned, on the 1178 theorems of `set.mm` kept for it — "Other axiomatizations related to classical
+propositional calculus" (158), "Other axiomatizations related to classical predicate calculus"
+(45), and set theory from "Elementary properties of class abstractions" through "Proper
+substitution of classes for sets into classes" (975) — one attempt each, every earlier statement as
+library, at 20,000 and 100,000 units, with the rules of the development plans. Twenty jobs on
+GitHub-hosted runners; `experiments/test_proof_registered.py record` checked every output and every
+proof again with the kernel alone, then wrote the counts (records 9897 to 9906) and the reading
+(record 9907). Account: `results/registered_proof_7_20261130/README.md`.
+
+| test | T0, nothing learned | T1 | T2 | T3 | TQ |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 20,000 units | 186 | 596 | 679 | **716** | 610 |
+| 100,000 units | 309 | 679 | 757 | **779** | 696 |
+
+*First half: holds* (+410 and +370; 24 were needed). *Second half: holds* at both budgets: T2 − T1
++83 and +78 (12 were needed), T3 − T2 +37 and +22, T3 − TQ +106 and +83, more gained than lost
+each time. The registration had predicted the first half and called the second as likely to fail
+as to hold. Most of the gain is on set theory (at 20,000 units 439, 519, 548 of its 975); the
+alternative propositional axiomatizations rise a little with each model; the 45 predicate theorems
+are level.
+
+**What it says.** One registered test shows both halves of the hypothesis of the README for three
+generations of one mechanism, in one form: a search whose model's form is chosen from its own
+record, in generations that each reach further into a train part with their own library, makes
+models each better than the last at acquiring theorems of kinds none of them read, by more than one
+generation given the chain's whole budget. **What it does not say**: nothing about the reserves and
+sealed targets of the original registration (benchmark families of operations research and
+prediction), which remain closed; nothing about recursion beyond three generations; nothing about a
+mechanism whose primitives and way to spend are its own (they are its designer's); and nothing about
+artificial general intelligence. Matched in units, not in CPU (with a model a test costs about 2 to
+4 times the CPU); the kernel refuses thousands of the typed search's proofs before it accepts the
+ones that count.
+
 ## How to reproduce
 
     OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m rsi6.tests.test_kernel
