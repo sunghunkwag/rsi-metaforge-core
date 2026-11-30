@@ -52,3 +52,25 @@ def ranges(text: str) -> dict:
     b = boundaries(text)
     pool, pred, end = count_before(text, b["pool_end"]), count_before(text, b["pred_start"]), count_before(text, b["dev_end"])
     return {"kept": (pool, pred), "dev": (pred, end), "section_starts": [count_before(text, p) for p in b["sections"]]}
+
+
+# ---- instruction 25: the start of set theory moved to development, to check class variables ----------------
+ZF_START = "\n  ZF Set Theory - start with the Axiom of Extensionality\n"
+ZF_DEV_END = "\n  Elementary properties of class abstractions\n"
+# the registered test's last section ends where this one begins
+REG_END = "\n  Subclasses and subsets, proper subclasses and subsets\n"
+
+
+def zf_text(text: str) -> str:
+    """``set.mm`` up to the end of the ZF sections moved to development."""
+    return text[:_cut(text, ZF_DEV_END)]
+
+
+def zf_ranges(text: str) -> dict:
+    """Assertion indices: ``kept`` (the kept sections the kernel reads past to reach these), ``zf_dev`` (the start
+    of set theory, moved to development)."""
+    r = ranges(text)
+    dev_end = r["dev"][1]
+    zf_start = count_before(text, _cut(text, ZF_START))
+    zf_end = count_before(text, _cut(text, ZF_DEV_END))
+    return {"kept": [r["kept"], (dev_end, zf_start)], "pred_dev": r["dev"], "zf_dev": (zf_start, zf_end)}
