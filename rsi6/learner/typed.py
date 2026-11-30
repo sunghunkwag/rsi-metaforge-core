@@ -90,11 +90,21 @@ def _fill(t, S, fill: dict):
 class TypedXProver(XProver):
     """Design x's search (its primitives and model) in the typed language, bounded by the cost of a proof."""
 
+    CACHE_MAX = 1500                             # goal shapes whose ordered candidates are kept at once
+
     def __init__(self, db, library, model: XModel, step: float = 1.0, max_bits: float = 400.0, record: bool = True,
                  tries: int = 3):
         super().__init__(db, library, model, step=step, max_bits=max_bits, record=record)
         self.tries = tries
         self.rejected = 0                        # proofs the kernel refused before one was accepted
+
+    def _ordered(self, g, S, ctx):
+        # the order of a goal's candidates is a function of its shape and place; it is kept for at most CACHE_MAX
+        # shapes at a time, so that a long search with a library as large as the pool's stays within memory. What
+        # is computed does not depend on what is kept.
+        if len(self._cache) > self.CACHE_MAX:
+            self._cache.clear()
+        return super()._ordered(g, S, ctx)
 
     def prove(self, label: str, meter: Meter):
         db = self.db
