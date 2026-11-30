@@ -939,3 +939,33 @@ decide is a registered test on sections of `set.mm` no search has read ("Other a
 related to classical propositional calculus" onward, the propositional part the prover can read).
 Opening them is the Owner's decision; nothing has been opened. Nothing was registered, the reserves
 and the sealed targets are untouched, and nothing is merged or pushed to the main branch.
+
+## Instruction 24 (2026-11-29, about 19:00 UTC): the Owner's decision, verbatim
+
+Asked which way to go (a registered test on the propositional sections after the pool now; part
+of those sections as a fresh development test; or the prover extended to predicate calculus
+first), the Owner chose:
+
+> 술어논리로 확장 후 시험 (추천)
+
+(In English: "Extend to predicate calculus, then test (recommended)." The option read: extend the
+prover so that it reads predicate calculus (∀, ∃, =, ∈); with thousands of theorems no search has
+read, keep a fresh development test and a registered test apart; a large piece of work.)
+
+**How it is read.** The prover of the proof form is extended to the typed language of `set.mm`
+(setvar and class variables, distinct-variable conditions) and the development of the second half
+moves to predicate calculus, whose sections no search has read; a registered test is kept apart,
+on sections that stay unread until it is registered. What counts as success does not change.
+
+**The sections, fixed before any search reads them** (by their titles and their numbers of
+statements only; nothing in them was read):
+
+* **For development** (a search may read them): "Predicate calculus with equality: Tarski's
+  system S2" (356 theorems), "Predicate calculus with equality: Auxiliary axiom schemes" (379),
+  "Uniqueness and unique existence" (125).
+* **Kept for a registered test** (no search, model or library reads them until a test is
+  registered): "Other axiomatizations related to classical propositional calculus" (158),
+  "Other axiomatizations related to classical predicate calculus" (45), and set theory from
+  "ZF Set Theory - start with the Axiom of Extensionality" on. To read the development sections the
+  kernel has to read past the first of these, which sits between the pool and predicate calculus:
+  its statements are parsed by the kernel and given to no search and no library.
