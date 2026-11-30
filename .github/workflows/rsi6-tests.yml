@@ -108,6 +108,9 @@ jobs:
       - name: Design k (design z with every kind of the record weighed alike)
         run: python -m rsi6.tests.test_design_k
 
+      - name: The typed search (predicate calculus of set.mm; fetches set.mm by hash)
+        run: python -m rsi6.tests.test_typed
+
   # The proof form's tests again, in a job of their own. They need only set.mm, which comes from
   # GitHub and is checked by hash, so a publisher's host that does not answer (the first job fetches
   # every publisher's data before any test runs) does not hide whether they pass. Nothing is taken
@@ -146,3 +149,6 @@ jobs:
 
       - name: Design k (design z with every kind of the record weighed alike)
         run: python -m rsi6.tests.test_design_k
+
+      - name: The typed search (predicate calculus of set.mm; fetches set.mm by hash)
+        run: python -m rsi6.tests.test_typed
