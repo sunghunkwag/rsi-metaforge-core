@@ -1021,3 +1021,19 @@ and writes theorems with class variables correctly, not how well a model does th
 registered test is written as an amendment to the registry and into the ledger before any of its
 sections is opened, with the models it tests fixed by the digests of their states, and its rules
 are those of the development plans.
+
+**How it is carried out.**
+
+* The class check (`results/zf_class_check_20261130/`): every human proof of the 157 theorems is
+  accepted by the checker; the typed search proves theorems with class variables and the kernel
+  accepts what it returns; the models from predicate calculus carry to set theory (36 with nothing
+  learned against 122 for the third model at 20,000 units), and the later models are level there
+  (M2, M3, MQ: 122, 122, 118 and 125, 125, 125).
+* Amendment 7 (`registry/amendment_7.json`; driver `experiments/test_proof_registered.py`; hosted
+  plan `runs/proof-registered-7.json`): the four models fixed by the digests of their states, the
+  code by the digests of its files, the sections by their titles, the rules of the development
+  plans, the predictions written before (the second half as likely to fail as to hold). Its record
+  is in the ledger (record 9896, 2026-11-30 12:10 UTC) before any of its sections was opened. The
+  runs are on GitHub-hosted runners (workflow run 46416157685), twenty jobs; nothing is written to
+  the ledger there, and `record` checks every proof again before the counts and the reading are
+  written to the ledger.
