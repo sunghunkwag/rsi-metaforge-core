@@ -1,0 +1,2 @@
+impbi: proved True, 139286 units, 19.941113479804628 bits, 2.1 CPU s, assertions ['df-bi', 'simprim', 'ax-mp', 'expi']
+biimp: proved True, 6573337 units, 24.4607962671397 bits, 100.5 CPU s, assertions ['df-bi', 'pm2.21', 'mt3', 'pm2.21', 'nsyl2']

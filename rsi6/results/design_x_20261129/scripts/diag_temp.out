@@ -1,0 +1,7 @@
+M3 events 1643 per section [434, 309, 900]
+  M2 observers (21), held-out section 0 (434 events): per-event log-lik by temperature [(0.5, -2.715), (0.75, -2.1352), (1.0, -1.9466), (1.5, -1.9454), (2.0, -2.1041), (3.0, -2.4816)]; best 1.5
+  M2 observers (21), held-out section 1 (309 events): per-event log-lik by temperature [(0.5, -2.7133), (0.75, -2.1468), (1.0, -1.9654), (1.5, -1.9858), (2.0, -2.1778), (3.0, -2.6385)]; best 1.0
+  M2 observers (21), held-out section 2 (900 events): per-event log-lik by temperature [(0.5, -2.5703), (0.75, -2.2616), (1.0, -2.251), (1.5, -2.4884), (2.0, -2.8074), (3.0, -3.3872)]; best 1.0
+  M3 observers (30), held-out section 0 (434 events): per-event log-lik by temperature [(0.5, -2.8483), (0.75, -2.2132), (1.0, -1.9922), (1.5, -1.9485), (2.0, -2.0788), (3.0, -2.4286)]; best 1.5
+  M3 observers (30), held-out section 1 (309 events): per-event log-lik by temperature [(0.5, -2.7696), (0.75, -2.1689), (1.0, -1.9649), (1.5, -1.9543), (2.0, -2.1284), (3.0, -2.5777)]; best 1.5
+  M3 observers (30), held-out section 2 (900 events): per-event log-lik by temperature [(0.5, -2.7862), (0.75, -2.3761), (1.0, -2.3042), (1.5, -2.4723), (2.0, -2.7582), (3.0, -3.3185)]; best 1.0

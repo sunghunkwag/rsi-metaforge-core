@@ -1,197 +1,299 @@
 # RSI MetaForge Core
 
-[![Quick CI](https://github.com/sunghunkwag/rsi-metaforge-core/actions/workflows/quick-ci.yml/badge.svg)](https://github.com/sunghunkwag/rsi-metaforge-core/actions/workflows/quick-ci.yml)
-[![Full Evidence](https://github.com/sunghunkwag/rsi-metaforge-core/actions/workflows/full-evidence.yml/badge.svg)](https://github.com/sunghunkwag/rsi-metaforge-core/actions/workflows/full-evidence.yml)
-[![DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/sunghunkwag/rsi-metaforge-core)
+[![CI](https://github.com/sunghunkwag/rsi-metaforge-core/actions/workflows/ci.yml/badge.svg)](https://github.com/sunghunkwag/rsi-metaforge-core/actions/workflows/ci.yml)
+[![RSI-6 tests](https://github.com/sunghunkwag/rsi-metaforge-core/actions/workflows/rsi6-tests.yml/badge.svg)](https://github.com/sunghunkwag/rsi-metaforge-core/actions/workflows/rsi6-tests.yml)
 
-> A research runtime that lets a program **propose, test, and adopt its own improvements** — and only keeps the ones a sealed verifier can't reject.
+An experiment on **recursive improvement of a capability-acquisition mechanism**: one
+learner enters every environment with the same code, modifies its own learning mechanism,
+and keeps a modification only when it passes a gate on kinds of environment the search did
+not see. The environments are published benchmark families from operations research and
+prediction, fetched as data and scored against their published references. A third form, formal
+proof, reads the Metamath database `set.mm` and decides every proof by the checking rule of its
+language (development only, since 2026-11-28).
 
-The question this repository is built to answer is not *"can a system look like it's improving?"* but *"is each improvement actually validated, or just plausible?"* Everything here exists to make that distinction measurable.
+**Status: no registered test has shown recursive self-improvement.** In development, both halves of the hypothesis now hold for three generations in one domain, formal proof in predicate calculus (below); that is not yet registered. One modification of the learner
+has passed a registered gate on four categories no learner had run on (process d, generation
+1; below). That is the first half of the hypothesis for one step, and it rests on one of the
+four categories. A design built to exercise the second half, in which the improver is the
+learner's own acquisition procedure (design s; below), did not show it in development, and
+its tables show that no improver had a second step to find. A different learner, in the
+prediction form (design t; below), shows the first half in development on kinds it was not
+made on, and not the second: its space of programs has no second step either. A learner that
+searches instead of constructing once (design v; below) acquires far more on some kinds, by
+its designer's change and not its own, and shows the same: what a kind needs is found on the
+kind, and what carries between kinds is known after one pass. The third form of the protocol,
+formal proof, was built to ask whether depth exists anywhere in this package (below, "The proof
+form"). In development it does: every theorem the search's own library gained over the axioms
+rests on a chain of at least four of its own theorems, up to sixteen. The library then stops at a
+gate of two theorems that the rest of the pool depends on (`impbi`, `biimp`), which the same
+search finds when it spends more there; an acquisition that allocates its own budget by what it
+is failing on gets through half of the gate at the same total budget. A search that learns from
+its own accepted proofs (design w; below) gets through all of it: with a model of which relations
+between a goal and a candidate its proofs used, its own library reaches 1016 of the pool's 1619
+theorems at the same total budget, where the fixed order reached 103 and the same search with
+nothing learned 156. What that model learned on one section carries to sections it never read,
+which is the first half of the hypothesis in development, for one step. A second generation of
+the model adds nothing, so the second half is not there. A search whose observers its own record
+chooses, each generation going through the same three sections with its own library (design x;
+below), reaches further with every model it is handed — 155, 235 and then 672 of 850 theorems,
+through the gate in the third generation, where three times the compute with nothing learned
+stays at 155 — and its second model is better than its first on sections none of them read, at
+both test budgets. Its third model is not better than its second at the larger budget, and three
+other improvers applied to the same record (designs y, z and k; below) do no better: one step of
+the second half shows in development, a further step does not, and nothing of it is registered.
+Five designs had read that pool's test part, so the proof form was extended to the typed language
+of `set.mm` and design x moved, unchanged, to predicate calculus, on sections no design had read
+(instruction 24; below). There **both halves hold in development, for three generations, at both
+test budgets**: each model takes the next generation further into Tarski's system S2 (36, 75, 124
+of 354 theorems, where three times the compute with nothing learned proves 37), and each model is
+better than the last on the auxiliary axiom schemes and uniqueness, which none of them read (235,
+277, 306 of 504 at 20,000 units; 271, 316, 333 at 100,000; the same search with nothing learned 71
+and 122; one generation with the chain's whole compute 250 and 281). It is a development reading:
+one domain, one run of each, matched in units and not in CPU. What would decide is a registered test
+on the sections kept for it, which is the Owner's decision. Every
+registered number is in the hash-chained ledger
+[`rsi6/ledger/main.jsonl`](rsi6/ledger/main.jsonl); the full account, misses first, is
+[`rsi6/RESULTS.md`](rsi6/RESULTS.md).
 
-Project write-ups: [research overview](https://sunghunkwag.github.io/research/#program-synthesis) · [recursive self-improvement guide and test checklist](https://sunghunkwag.github.io/research/recursive-self-improvement/).
+## The hypothesis
 
----
+> A system that modifies its own capability-acquisition mechanism, and adopts only
+> independently validated modifications, becomes better at acquiring capabilities in kinds
+> of environment it has never met, at matched compute; and the modified mechanism is also
+> better at producing the next modification.
 
-## How it works
+It fails if the modified mechanism is not better on unseen kinds of environment, or is
+better only by what extra compute, retained solutions, better uninformed search or chance
+explain. The protocol is [`rsi6/RESEARCH_PLAN.md`](rsi6/RESEARCH_PLAN.md); the directive it
+answers is recorded verbatim in [`rsi6/OWNER_DIRECTIVE.md`](rsi6/OWNER_DIRECTIVE.md).
 
-Every change — a synthesized program, a new macro, a forged primitive — goes through the same loop. Nothing is kept unless it survives **hidden, sealed gates** the search never sees.
+## What has been measured
 
-```mermaid
-flowchart LR
-    A[Propose<br/>candidate] --> B[Run in<br/>sandbox]
-    B --> C{Sealed<br/>gates}
-    C -->|pass| D[Adopt &<br/>record lineage]
-    C -->|fail| E[Reject &<br/>roll back]
-    D --> A
-    E --> A
-```
-
-| Guardrail | What it prevents |
-| --- | --- |
-| **Hidden evaluation** | Answers aren't on disk — the search can't peek. |
-| **Frozen baseline** | Every gain is measured against a fixed reference, not itself. |
-| **Rollback on failure** | Speculative changes that fail finalization are reverted. |
-| **Anti-cheat gates** | Train-only fits and weakened verifiers are rejected, not counted. |
-
----
-
-## Results at a glance
-
-A staged research program (Phases 0–J) generalized these gated rules to the top-level searcher — and then to the instruction set itself — measuring every result on **frozen instruments** fixed *before* the runs. Each arm was reproduced twice, byte-for-byte.
-
-```
-Extended ISA (Phase J)  ████████████████████████████   28 / 33   ← T29 · T30 crossed their certificates
-Adaptive (live)         ██████████████████████████     26 / 33   ← T15 · T27 · T28 solved together
-Frozen baseline         ███████████████████            19 / 33
-                        └────────────────────────────┘
-                         designer tasks solved on the frozen Phase 0 instrument
-```
-
-**A separate domain — real file tasks.** The same gated discipline runs on CSV / log / config / repo files, scored by sealed hidden A/B on unseen eval seeds (the hidden expectations never touch the workspace):
-
-```
-File-world (csv_normalize · log_aggregate · config_migrate · repo_repair)
-Adaptive         ████████████████████████████   1.000   ← mean over the four families
-Frozen baseline  ██████                          0.204
-```
-
-Per-family breakdown in [EVIDENCE.md](EVIDENCE.md#file-world-evidence-battery).
-
-- **+7 tasks** over the frozen baseline in Phase I, then **+2 certified-infeasible tasks** in Phase J — none lost, every arm deterministic (two byte-identical runs each).
-- **Open, and labeled honestly:** T18 · T21 · T22 remain unsolved (missing vocabulary); T31 · T32 remain certified out of reach at the certified horizon even in the extended ISA; T29 · T30 crossed — each base-ISA impossibility certificate is committed beside its adopted solution.
-- Predictions were **registered before** the final runs and scored after — misses included, in [`SEQUENCING_RESULT.md`](docs/SEQUENCING_RESULT.md) and [`CROSSING_RESULT.md`](docs/CROSSING_RESULT.md).
-
-**Phase J: the certified boundary, crossed.** The closure certificates define where the base ISA ends; Phase J extended it through the same gate discipline and converted two certified-infeasible tasks into gate-adopted, instrument-verified solutions. From the gap analysis ([`ISA_GAP_J.md`](docs/ISA_GAP_J.md)), a two-primitive extension — `BCAST` (constant broadcast, lemma-justified) and `ZGT` (elementwise order test) — was frozen and user-approved in [`ISA_EXTENSION_SPEC.md`](docs/ISA_EXTENSION_SPEC.md); grants stay dormant by default (the incumbent configuration reproduces the committed Phase I artifact byte for byte) and became permanent only through the unchanged A/B + sealed-holdout discipline. Against pre-registered predictions ([`PREDICTIONS_J.md`](docs/PREDICTIONS_J.md)) and instruments frozen before any run, the crossing arm solved **28/33** (digest `1b36ff714b128546`, two byte-identical runs): **T29** fell at wave 1 with the certified-minimal 6-token program, and **T30** fell at wave 2 by composing the granted `ZGT` with an exploration-origin macro mined from the frozen Track 2 archive — a route no designer witness used. T31/T32 remain honest nulls with quantified bands; each crossed task's base-ISA impossibility certificate and its adopted solution are committed side by side. Full record: [`CROSSING_RESULT.md`](docs/CROSSING_RESULT.md).
-
----
-
-## Domains
-
-The same gated loop is measured across several substrates — not only the integer benchmark:
-
-- **Stack VM (33 integer tasks):** the core RSI-loop measurement baseline — synthesis, macros, and the extended ISA (`--mode demo`, `--mode test`).
-- **General-domain — list / string / grid / record** (Section 11): an oracle-scarce debate pipeline with four strategies — S1 a process scorer (`StepScorer`), S2 committee debate with an adversarial distinguisher, S3 a learned world model (`OpSemanticsModel`), and S4 oracle-free meta-learning config selection with a held-out Goodhart audit (`--mode directive-battery`).
-- **File-world — CSV / JSON / log / repo:** real file I/O scored by sealed hidden A/B; skill proposals mined from failure residues and adopted only through a validation gate (`--mode file-battery`).
-- **Self-forge → GD bridge:** system-synthesized fold primitives, admitted through sealed gates, are registered as general-domain feature atoms that extend the vocabulary the debate pipeline searches (`--mode forge-battery`).
-- **Abstract strategic planning — HDC/VSA + Kuramoto oscillators** (Section 14, *"measured, not mystified"*): an illustrative demo (`--mode hdc-rsi`) that encodes a symbolic action plan into hypervectors, performs analogical transfer via VSA bind/unbind, and selects steps by oscillator phase-locking; the measured interference-field battery is `--mode hdc-battery`.
-- **Self-curriculum — a closed task-generation loop** (Phase SC): the system poses its own tasks (each admitted only with a machine-checked feasibility witness, constructed from invertible primitives), solves them against sealed held-outs under an MDL cap, and composes adopted solutions into harder tasks — zero human-authored tasks added. Fourteen anti-gaming invariants each ship with a dedicated in-suite test — twelve construct the attack outright, determinism is proven by two-run digest identity, budgets are literal-pinned and bound into the source pin — and an append-only hash-chained ledger keeps every failure in the denominator (`--mode self-curriculum`, `--mode sc-battery`). Claim boundary: this is a closed-world compounding *measurement*, not an open-ended autonomy claim — transfer to the frozen human instrument is the pre-registered external test ([`SELF_CURRICULUM_SPEC.md`](docs/SELF_CURRICULUM_SPEC.md), [`PREDICTIONS_SC.md`](docs/PREDICTIONS_SC.md), [`SC_RESULT.md`](docs/SC_RESULT.md)). Phase SC2 makes the fence itself an evolution target: the system invents new task *kinds* as pure data over a human-frozen five-form meta-checker algebra, taps hash-pinned external corpus material, and spans capsule products (`--mode schema-forge`, `--mode sc2-battery`) — with schema admission gated by mutation-kill soundness, discrimination, non-collusion, and novelty checks, and headline credit granted only on measured transfer (I15–I23, [`SELF_CURRICULUM_SPEC_V2.md`](docs/SELF_CURRICULUM_SPEC_V2.md), [`PREDICTIONS_SC2.md`](docs/PREDICTIONS_SC2.md), [`SC2_RESULT.md`](docs/SC2_RESULT.md)). Claim boundary, verbatim from the directive: *the check-form algebra is the new fence. This directive moves the boundary one level up and measures whether the move pays; it does not remove the boundary.*
-- **Witness-sealed setter–solver — the oracle factory** (Ascent Phase K): the system manufactures its own tasks as `(task_spec, checker, witness)` triples — the checker is a budget-capped VM program, the witness is vault-sealed at emission — and admits a task only through four hermetic certificates: sealed-witness feasibility, strategy-level non-triviality against a null battery and a seeded random-program sampler, descriptor-cell novelty, and frozen-frontier difficulty (the current solver snapshot must certifiably fail the task at the frozen instrument budget). The headline event is a *crossing*: an admitted task later solved at the same frozen budget with the task's own mined macros excluded — improvement attributable only to library growth from other tasks. The final record certifies one crossing, credited to its setter lineage through the learnability-band reward, with pose allocation visibly following the credit; nine families remain archived as frontier markers, witnesses still sealed (`--mode ascent-k`, `--mode ascent-k-battery`; [`ASCENT_K_SPEC.md`](docs/ASCENT_K_SPEC.md), [`PREDICTIONS_K.md`](docs/PREDICTIONS_K.md), [`K_RESULT.md`](docs/K_RESULT.md)). Claim boundary: one certified crossing at the frozen budgets is the measured claim; the flywheel's throughput ceiling and the credit-vs-supplier gap are recorded findings, not smoothed curves.
-- **The ascent line, closed end to end** (Phases L–O): a single frozen MDL coding formula judges all vocabulary growth (2 adoptions, 203 exact-bit-delta rejections, and MORE certified crossings than raw adoption at identical budgets — [`L_RESULT.md`](docs/L_RESULT.md)); a proposal-ordering amortizer trained only on the system's own chain-verified ledgers triples certified passes per budget on sealed holdout families, with a failing retrain rolled back on record ([`M_RESULT.md`](docs/M_RESULT.md)); a frozen propositional proof kernel adopts 35 kernel-checked theorems with zero axiom adoptions and countermodel-archived refutations ([`N_RESULT.md`](docs/N_RESULT.md)); and the improver itself becomes a citizen — kernel-certified search transformations through one channel, counterfactual A/B adoptions (including an end-to-end ISA-extender protocol from impossibility pre-certificate to crossing evidence) through the other, with rejections and rollbacks on the same record ([`O_RESULT.md`](docs/O_RESULT.md)). Directive-level scoring, misses included: [`ASCENT_RESULT.md`](docs/ASCENT_RESULT.md).
-- **The ISA-extension coupling loop — does an open closure revive or re-saturate?** (Ascent Phase P): the mechanism a budget ladder cannot substitute for — a coupling loop that feeds K8-gated ISA extension back into K's task factory, so a crossed extension enlarges the closure the setter draws from (extended executor `ak_run_tokens_ext`, provably byte-equivalent to the untouched base executor at the base ISA; a mechanical request locator retargeted to K's own frontier markers; the Phase J speculative-grant discipline as the frozen admission gate K8; an append-only, hash-chained per-generation closure ledger K10). The pre-registered question — revive or re-saturate — is answered by measurement: from a base start under the frozen two-op catalog the trajectory **re-saturates** at exactly the frozen-K ceiling (coupling cum-crossed `[0,3,3,…]` = frozen 3, ISA never grows, at every mining budget), because K's setter never manufactures a task shaped like the capability it lacks — while a designer-stocked positive control certifies the same gate + extended executor DO cross genuine extension-requiring tasks (base 0 → admitted). The instrument budget is set above the extension-crossing search reach, so the null is a closure-shape result, not a budget artifact (`--mode ascent-p`, `--mode ascent-p-battery`; [`ASCENT_P_SPEC.md`](docs/ASCENT_P_SPEC.md), [`PREDICTIONS_P.md`](docs/PREDICTIONS_P.md), [`P_RESULT.md`](docs/P_RESULT.md)). Both outcomes were pre-declared wins; this is the definitive "even an open closure with a self-driven extender saturates" result. Claim boundary: exactly the gate-certified trajectory, bounded by the frozen catalog; no AGI / singularity / unbounded-capability claim.
-
----
-
-## Program-synthesis packages: RSI-2 and RSI-3
-
-Two standalone packages ask the same question on an external corpus (60 DreamCoder list-processing tasks; TRAIN 36 / VALIDATION 12 / sealed TEST 12) without importing the unified runtime. Both report their headline criteria as measured, misses included.
-
-| Package | What it tests | Measured outcome |
+| Process | What could be modified | Outcome |
 | --- | --- | --- |
-| [`rsi2/`](rsi2/) | A typed functional DSL with wake–sleep library learning, a recognition model, and a search heuristic the system synthesizes for itself | Null: 2/12 TEST on every arm and seed; no library entry and no heuristic adopted; criteria (a)–(e) fail ([`rsi2/RESULTS.md`](rsi2/RESULTS.md)) |
-| [`rsi3/`](rsi3/) | A memory-feedback core on RSI-2's frozen synthesizer: a frozen external verifier with receipts, episodic memory, a replay-trained value model, a budget controller, dormant pathways created from verified solutions, resumable search, and a binding integrator | First study: learned controller null, 6/36 TRAIN on every seed, equal to RSI-2; resumption alone with an even budget split, 7/36; all five pre-registered comparisons fail ([`rsi3/RESULTS.md`](rsi3/RESULTS.md)). Failure-memory study: keeping each task's public failures across grammar changes and pathways reaches **8/36 on every seed** at the same budget; the learned controller rises to 7/8/7, and a pathway created from the system's own earlier solution produces a verified solve on every seed; all 12 pre-registered predictions hit ([`rsi3/FAILURE_MEMORY_RESULTS.md`](rsi3/FAILURE_MEMORY_RESULTS.md)). VALIDATION unchanged in both studies |
+| Rounds 1 and 2 (first design) | a version record of 38 fields written by the experimenter | 4 nominees (the learner's own and a random proposer's, in each round); none passed its gate |
+| Round b1 (second design) | the same kind of record, redesigned | 2 nominees; none passed. At equal counted units the redesign acquired no more than the first design and cost 1.3 to 3.8 times the CPU |
+| Process c (four techniques in turn) | the 38-field record | generation 1 adopted one version provisionally (7 fields; gate +0.0176 with lower bound +0.0066, confirmation +0.0035). Generation 2, from the adopted version: three nominees did not pass; the fourth has no registered gate yet, and computed outside the ledger it costs at least 2.6 times the incumbent's CPU where the rule allows 1.15. Stopped there; six generations are registered |
+| Open design | the learner's representation and its learning principle, as programs of a small vector machine; in the recursive arm each accepted mechanism re-learns how the next candidates are generated | 152 discovery steps, 912 candidates, 18 confirmations, **0 accepted** in every arm. The recursion was never exercised |
+| Relay (design r) | the discovery machinery, rebuilt at every acquisition from the learner's own record | development only. Its second development check is negative: on a category it had not met, the learner carrying the relay's memory acquired 0.0078 less than the learner carrying nothing (24 chains, 80% interval −0.0147 to −0.0010). Not registered, not run |
+| Scan of generation 0 (development, 2026-11-22) | one field of the 38-field record at a time, every change measured on every category of the pool, the few it picks out measured again on new seeds | development only. The change the scan put first did not hold on new seeds. One did, twice, the second time fixed before the run: `model.batch` 4 → 2 adds +0.0246 to what is acquired over the nine categories (5 % point +0.0154) at 1.04 times the CPU, +0.0066 (5 % point +0.0009) with set covering, which carries most of it, left out, and is above zero on the three categories it was picked without. The statistic by which the continued process ranks candidates in its search (amendment 2: no category counts for more than +0.01) puts it at +0.0037; the registered gate, which decides an adoption, counts the plain mean. A candidate for a registered test, not a result: [`rsi6/results/dev_landscape_20261122/`](rsi6/results/dev_landscape_20261122/) |
+| Design v (development, 2026-11-24, instruction 20) | a learner whose capability is a search (a greedy construction, then generic moves that share the units by what each gained); a way to search is six settings, 729 ways, all measured on the training problems of six kinds; three ways to carry something from kind to kind simulated on those tables | **it acquires more, and there is no second half.** Knapsack 0.918 against 0.840 for the first design at the registered budget (quadratic assignment 0.371 against 0.472: the generic way is the wrong one there). One setting decides, with opposite signs in two groups of kinds, so the way that is best on the other kinds is 0.081 worse than the generic way on a kind left out. A memory of ways keyed by what a problem looks like gains +0.004 on a kind left out; a memory made by a learner that started from memory is no better than one made by generation 0 again (+0.0005, standard error 0.0017). Settings of the acquiring race are worth what their trials buy and nothing carries over. [`rsi6/results/design_v_20261124/`](rsi6/results/design_v_20261124/) |
+| Design t (development, 2026-11-24, instruction 20) | a different learner, in the prediction form: a capability is a few small programs, and a version is what the learner knows about its own programs (a library, a memory, and a model of them that it acquires itself); three ways of making a step from the learner's own runs, each with a chain made by the current version, by generation 0 and by a shuffled control; six kinds of prediction problem added; one kind left out in turn | **the first half shows in development, the second does not.** Knowledge made on three kinds raises what is acquired on the fourth (+0.044, +0.043, +0.008, +0.015 at a training budget of 12). A chain whose steps the current version makes ends below one whose steps generation 0 makes (unordered kinds, generation 3: 0.6585 against 0.6829). The modified learner models its own programs more accurately (rank correlation 0.57 to 0.63 becomes 0.68 to 0.74), and nothing follows: with library and memory equal, whose model it is changes what is acquired by +0.0014 on average. The space of programs is flat; one step holds what can be known about it. Nothing registered; compute matched in the learner's units, not yet in CPU. [`rsi6/results/design_t_20261124/`](rsi6/results/design_t_20261124/) |
+| Design s (development, 2026-11-23 to 24, instruction 19) | one search procedure that is the learner's acquisition and, with the fields of the improving version, the improver of versions; two steps that adapt inside a search; all 324 mechanisms of its list measured on eight categories (36,864 runs), chains of self-modification run on those tables from every mechanism, read by rules fixed beforehand | **none of the three statistics holds.** On categories the chains did not read they end +0.0011 above their starts (0.005 was needed); a chain whose improver is the current version ends where one ends whose improver stayed the start (+0.0000); a uniformly drawn nominee does as well (+0.0002). Mechanisms that acquire more are not better improvers (rank correlation −0.28). With every table in hand, the best version chosen on seven categories is −0.0070 against the adopted version on the eighth: the list holds no second step. The registered stage was not run. [`rsi6/results/design_s_20261124/`](rsi6/results/design_s_20261124/) |
+| After the adoption (development, 2026-11-23) | the same scan one step on, and the recursion question asked with the learner's own acquisition loop as the improver | no second step: of the five changes the scan around the adopted version picked out, none held on new seeds (largest mean +0.0015, 5 % point −0.0025), while settings that help one category hurt another. The recursion run gave no answer: no improver, changed or not, produced a next step. [`G1.md`](rsi6/results/dev_landscape_20261122/G1.md), [`rsi6/results/dev_recursion_20261122/`](rsi6/results/dev_recursion_20261122/) |
+| Process d, generation 1 (amendment 6) | one field, `model.batch` 4 → 2, the change the scan left standing; put once through the registered gate against generation 0 on four categories no learner had run on, 32 seeds at the gate and 32 at the confirmation | **passed, narrowly.** Gate +0.0195 (10 % point +0.0135, CPU 1.04 times generation 0's); confirmation +0.0009. With both halves, quadratic 0-1 is up by 0.055, weighted tardiness by 0.005, project scheduling is flat and maximum clique is down by 0.018. Adopted as generation 1 of process d. Not recursion: as an improver the adopted learner is generation 0 exactly. [`rsi6/results/gate_d1_20261122/`](rsi6/results/gate_d1_20261122/) |
+| The proof form: depth (development, 2026-11-28, instruction 21) | nothing: one search, three libraries (the axioms; the axioms and its own theorems; the axioms and the database's theorems), 200,000 units per theorem, the 1619 theorems of propositional calculus in `set.mm`, read by rules committed before the run | **depth, and a gate.** 59, 103 and 953 proved. Each of the 57 theorems the search's own library gained over the axioms rests on a chain of 4 to 16 of its own theorems. The library stops after the first section, at the definition of the biconditional: `impbi` and `biimp` are not found, and nearly every later theorem depends on them. All 1115 proofs accepted by the checker. [`rsi6/results/dev_proof_depth_20261128/`](rsi6/results/dev_proof_depth_20261128/) |
+| The proof form: arms D and E (development, 2026-11-28) | how the search's units are spent, by a rule written before the run: what each theorem leaves of its allowance is banked and spent on the failures whose constructs are most blocked (D), or on the failure whose statement, assumed for a moment, lets most later failures through (E) | **half of the gate.** At B's total budget D proves 122 (B: 103): `impbi`, and 15 more theorems of the equivalence section; not `biimp`, because none of its 413 retries went past four times a first attempt. E's development check on the first two sections came out below D (109 against 122): its probes found `biimp` once and the investment stopped at half of the bank; E was not run on the full pool. [`rsi6/results/dev_proof_gate_20261128/`](rsi6/results/dev_proof_gate_20261128/), [`rsi6/results/dev_proof_leverage_20261128/`](rsi6/results/dev_proof_leverage_20261128/) |
+| Design w, part 1: through the gate (development, 2026-11-29, instruction 22) | the order in which the search of the proof form tries its candidates, and what bounds it: six observers count, over the search's own accepted proofs, relations between a goal and a candidate (never a name); their consensus is a cost in bits, and the search is bounded by the cost of a proof; arm D's bank, with the retry going deeper on one failure; the same search with nothing learned as the control | **1016 of 1619, and the gate is passed.** B 103, D 122, the control 156; the prover of the form with the database's lemmas 953. `biimp` on its fourth retry (6.5 million units); after it 983 theorems fall to a first attempt at a median of 391 units, and the library is 67 of its own theorems deep. 248 of the 324 million units went to retries that proved nothing, and the run stops at a second gate (the deductions that chain biconditionals). Matched in units, not in CPU (2.6 times the prover's per unit). The first two sections were looked at while the design was written. Run again on GitHub-hosted runners with every proof written out: identical, and the checker alone accepts all 1016 proofs. [`rsi6/results/design_w_20261129/`](rsi6/results/design_w_20261129/) |
+| Design w, part 2: the two halves (development, 2026-11-29) | which model the search carries: a generation searches the first section with the model it is handed and makes a model from its own proofs; each model is tested, frozen, on the 1417 theorems after that section (connectives it never saw), with the database's lemmas as the library, 20,000 units a theorem | **the first half holds in development, the second does not.** Nothing learned 528; the prover of the form 633; the first model 1077 (+549; 29 were needed). The model made by a search that used the first model: 1082 (+5; 15 were needed), and +7 over a model made with the same total budget in one generation. A better searcher makes more proofs to learn from, and six tables have no use for them. |
+| Design x: generations that reach further (development, 2026-11-29, instruction 23) | the model of the search and its form: a conditional logit over observers (relations between a goal and a candidate, alone or in pairs; 95 in the grammar, none a name) that the improver adds one at a time by what raises the likelihood of held-out proofs of its own record; each generation goes through the first three sections (850 theorems) with its own library, arm D's allowance and the model it was handed, frozen, and makes the next model from what it reached; each model tested, frozen, on the 769 theorems from "Logical disjunction" on, arm C's library, at 20,000 and 100,000 units | **the reach compounds; the second half is not shown.** The generations prove 155, 235 and 672 of the 850 (the gate in the third); three times the allowance with nothing learned proves 155 and makes the same model as the first generation. Tests at 20,000 / 100,000 units: nothing learned 166 / 396, the first model 574 / 628 (first half +408 / +232), the second 586 / 648 (+12 / +20 over the first; 8 were needed), the third 596 / 645: at 100,000 units 3 below the second, where the plan asked that it not be below. [`rsi6/results/design_x_20261129/`](rsi6/results/design_x_20261129/) |
+| Designs y, z and k: three improvers for the third step (development, 2026-11-29, instruction 23) | only design x's improver: judging observers by whether a model fitted on earlier sections of the record predicts a later one, and removing what does not carry (y); that rule only for sections the record has proved at least half of (z); the same with every section weighed alike (k) | **not shown by any.** Design y's second model proves fewer test theorems than the first (567 / 611 against 574 / 628): judged on 36 theorems of a section it barely reached, its improver removed the observers that carried best. Designs z and k keep design x's first two models and make other third models from design x's third record: 591 / 646 and 584 / 642 against the second model's 586 / 648 (design x's own: 596 / 645). Every third model makes the common proofs cheaper and loses a few of the hardest theorems of the furthest sections at 100,000 units. [`rsi6/results/design_z_20261129/`](rsi6/results/design_z_20261129/) |
+| Design x in predicate calculus (development, 2026-11-30, instruction 24) | design x unchanged, in the typed language of `set.mm` (setvar and class variables, distinct-variable conditions): generations through Tarski's system S2 (354 theorems) with their own library and the pool's statements; each model tested, frozen, on the auxiliary axiom schemes and uniqueness (504 theorems no design had read), at 20,000 and 100,000 units | **both halves hold in development, at both budgets.** Train reach 36, 75, 124 (three times the compute with nothing learned: 37). Tests at 20,000 / 100,000 units: nothing learned 71 / 122; first model 235 / 271 (first half +164 / +149); second 277 / 316 (+42 / +45); third 306 / 333 (+29 / +17 over the second, +56 / +52 over the model made with the chain's whole compute in one generation). Every proof accepted by the checker; none uses a kept assertion. Matched in units, not in CPU; the bank's retries prove nothing; the kernel refuses many proofs the typed search finds before it accepts one. [`rsi6/results/design_p_20261129/`](rsi6/results/design_p_20261129/) |
 
-RSI-3 replicates RSI-2's measured waste exactly — 99.1% of RSI-2's wake candidates go to tasks it leaves unsolved — and records its open problems as target properties with criteria. Its choice of experience replay over parameter anchoring comes from a separate regulation study ([`rsi3/studies/REGULATION_TOY_RESULTS.md`](rsi3/studies/REGULATION_TOY_RESULTS.md)). Predictions were committed before each study's final runs ([`rsi3/PREDICTIONS.md`](rsi3/PREDICTIONS.md), [`rsi3/PREDICTIONS_FAILURE_MEMORY.md`](rsi3/PREDICTIONS_FAILURE_MEMORY.md)).
+Not run yet: the external gate of process c, the recursion check, and the test on the
+sealed target categories that decides the hypothesis. No learner has run on the two reserves
+or the four sealed targets.
+
+What limits the result, as measured (details in `rsi6/RESULTS.md`):
+
+* Modifications found on one set of categories did not carry over to new ones. Every
+  nominee the learner found by following its own measurements lost on the gate categories;
+  the two that came closest were single-field changes proposed at random.
+* In the open design almost every edit of a program made the learner worse (mean effect
+  -0.018 against a one-seed noise of 0.009), and the few that looked better on the
+  discovery seeds were not better on fresh seeds (+0.0080 against +0.0000).
+* The versions of the first three processes are points of a closed list. The improver
+  chooses among values; it cannot write a mechanism that is not on the list.
+* Where the first design stands, what it acquires is bounded by what the weights of its
+  policy can express, not by its search: 16 times the training budget adds about 0.02 where
+  it was tried, and of 324 search mechanisms measured in full none beats the adopted version
+  on a category it was not chosen on. A second step, and with it any recursion, needs a
+  learner that can acquire more, not a better search for the same weights.
+* Design t can acquire more, in the prediction form, and its knowledge carries to a kind it
+  was not made on. But its programs are a flat space: the best program of one stage is as good
+  as the best of three, a hundred random draws find what carries over, and a better improver
+  has nothing further to find. Recursion needs a space in which one finding makes the next
+  findable.
+* Apart from the proof form, every environment is an assignment problem or a prediction
+  problem in one generic form. Nothing is claimed about software, planning or judgement: they are
+  not in the experiment.
+* In the proof form, what an acquisition has to learn first is how to get through a gate: a few
+  theorems that everything after them depends on, which the search finds only where it spends
+  more. Design w gets through the first one because its search is cheaper, not because it knows
+  where to spend: the rule that chooses a retry is still its designer's, it put three quarters
+  of the units into failures that no budget opened, and it stops at the next gate.
+* Design w's model is one step deep. Six tables of ratios hold after one section what they can
+  hold, and a model made from a better searcher's proofs is no better. Its relations, its
+  constants and the way they are combined are its designer's; what the system makes is the
+  counts. A second step needs the set of observers, or the way units are spent, to be something
+  the system changes from its own record.
+* Design x's observers are chosen by its own record, and the reach of its generations compounds;
+  but its improver judges an observer on folds of theorems from the same sections, so it keeps
+  observers that help inside a section and not across sections, and cannot drop one it inherited.
+  Its third model, made from three times the second's proofs, is no better on sections none of
+  them read at the larger budget, and neither are the third models of three other improvers made
+  from the same record (designs y, z, k). The third generation's record is mostly easy proofs of
+  one section; what a third step would need is the hardest proofs of new kinds, which that record
+  hardly holds. Between two models of similar quality the test's count at one budget moves by tens
+  of theorems, more than the 1% the plan asks of a step, and how sharp a model should be depends on
+  the budget it is searched with, which no improver here chooses. The primitives and the grammar
+  are its designer's.
+* In predicate calculus the same mechanism makes three steps, but the bank there spends half of
+  every generation's units on retries that prove nothing, a unit with a model costs about ten times
+  one without, and the typed search's own check of distinct-variable conditions is incomplete (the
+  kernel refuses thousands of its proofs before it accepts one). Its train part was 35% covered
+  after three generations; how far the steps go on is not measured.
+
+## The learner and its interface
+
+The learner (`rsi6/learner/`) sees no environment by name. The kernel
+(`rsi6/kernel/problem.py`) presents every instance in one of two generic forms: an
+*assignment* problem (variables take options; the published objective and constraints appear
+as term groups with exact incremental totals) or a *prediction* problem (observed entities
+with targets, query entities to predict). Entity order and labels are permuted on every run.
+Compute is enforced in counted work units and measured in CPU-seconds. No code of the
+experiment calls a language model or executes third-party code.
+
+A third form, *proof* (`rsi6/kernel/metamath.py`), presents a theorem of `set.mm` with its
+hypotheses and a library of earlier statements, never their proofs; an answer is a proof, and it
+counts only if the checking rule of the Metamath language accepts it.
+
+Three numbers are measured on fresh instances, never on training ones: *untrained* (the
+learner's uninformed behaviour), *acquired* (after acquisition) and *gain* (the difference).
+
+## Environments
+
+Adapters exist for 19 published benchmark families. Data are not committed: `rsi6/fetch.py`
+downloads each file from its publisher and pins it by SHA-256 in
+[`rsi6/environments/manifests/`](rsi6/environments/manifests/).
+
+| Role | Categories | Source |
+| --- | --- | --- |
+| source | bin packing, job shop, forecasting | OR-Library, JSPLIB, M4 |
+| adoption sets 1 to 3 (used once as gates, then joined the pool) | quadratic assignment, p-median; multidimensional knapsack, regression; set covering, graph partitioning | QAPLIB, OR-Library, SRSD-Feynman, DIMACS |
+| targets (sealed; no learner has run on them) | satisfiability, vehicle routing, facility location, generalised assignment | SATLIB, CVRPLIB, OR-Library |
+| reserves (external gate of process c; no learner has run on them) | travelling salesman, graph colouring | TSPLIB, DIMACS |
+| adoption set 5 (held out until 2026-11-22, used once as the gate of process d, then joined the pool) | weighted tardiness, quadratic 0-1, project scheduling, maximum clique | OR-Library, Biq Mac, PSPLIB, DIMACS |
+| the proof form (development only; no role drawn) | the propositional calculus of `set.mm`: 1620 theorems before "Other axiomatizations related to classical propositional calculus"; the rest of the database is unread by any search | Metamath `set.mm` (CC0), pinned by commit and SHA-256 |
+
+Learner runs recorded so far: 9,630: 9,118 on the nine source and adoption categories of
+the first processes and 512 at the gate of process d.
+
+## Reproduce
+
+Python 3.13 and NumPy; nothing else.
 
 ```bash
-pip install numpy   # rsi2/ and rsi3/ need NumPy; the unified runtime does not
+pip install numpy
 export PYTHONPATH=$PWD OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
-python -m unittest discover -s rsi2/tests        # 470 tests
-python -m unittest discover -s rsi3/tests -t .   # 39 tests
-python -m rsi3.experiment --config rsi3/experiment_config.json --output NEW_EMPTY_DIR
-python -m rsi3.experiment --config rsi3/experiment_config_failure_memory.json --output NEW_EMPTY_DIR2
+
+python -m rsi6.tests.test_kernel         # kernel, adapters and the learner's contract (fetches the data)
+python -m rsi6.tests.test_fresh          # the adapter checks on the fresh categories
+python -m rsi6.tests.test_design_q
+python -m rsi6.tests.test_design_r
+python -m rsi6.tests.test_relay
+python -m rsi6.tests.test_design_s       # design s: the learner, its list of mechanisms, chains on tables
+python -m rsi6.tests.test_design_t       # design t: programs, versions, acquisition, the model of its own programs
+python -m rsi6.tests.test_design_v       # design v: ways to search, the search inside its meter, the learner
+python -m rsi6.tests.test_proof          # the proof form: reader, checker, search (fetches set.mm)
+python -m rsi6.tests.test_design_w       # design w: shapes, the observers' counts, the search they bound
+python -m rsi6.tests.test_design_x       # design x: primitives, the conditional logit, the observers its improver chooses, the search
+python -m rsi6.tests.test_design_y       # designs y, z, k: improvers that judge observers across the sections of their record (test_design_z, test_design_k)
+python -m rsi6.tests.test_typed          # the typed search: predicate calculus of set.mm, distinct variables, the checker on every development proof
+
+python -m rsi6.experiments.report        # every number of the rounds, from the ledger
+python -m rsi6.experiments.replay        # every search again, from the ledger alone
+python -m rsi6.open.report               # every number of the open experiment
+python -m rsi6.open.diagnose --ledger rsi6/ledger/main.jsonl   # what limited its discovery
+
+python -m rsi6.experiments.dev_proof_depth --arm B --out B.json   # one arm of the proof form's depth measurement (A, B, C)
+python -m rsi6.experiments.read_proof_depth A.json B.json C.json  # its reading, by the rules of its plan
+python -m rsi6.experiments.dev_proof_gate --out D.json            # arm D
+python -m rsi6.experiments.dev_proof_w bank --model observers --out WD.json --proofs WD-proofs.json   # design w, part 1 (about 70 minutes)
+python -m rsi6.experiments.check_proofs_w WD-proofs.json          # its proofs through the kernel's checker alone, no search
+python -m rsi6.experiments.dev_proof_w_gen train --out chain.json # design w, part 2: the generations
+python -m rsi6.experiments.dev_proof_x train --out x-chain.json --proofs x-chain-proofs.json   # design x: three generations (about two hours)
+python -m rsi6.experiments.dev_proof_x control --out x-control.json                            # its control: three times the allowance, nothing learned
+python -m rsi6.experiments.dev_proof_x test --chain x-chain.json --key M2 --budget 20000 --out t2.json   # one model on the test part
+python -m rsi6.experiments.read_proof_x  # the reading, from rsi6/runs/dev-proof-x-*.json
+python -m rsi6.experiments.dev_proof_z train --out z-chain.json   # designs y, z, k: design x's chain with another improver (dev_proof_y, dev_proof_k likewise)
+python -m rsi6.experiments.read_proof_z  # their readings (read_proof_y, read_proof_k likewise)
+python -m rsi6.experiments.dev_proof_p train --out p-chain.json --proofs p-chain-proofs.json   # design x in predicate calculus: three generations (about four hours)
+python -m rsi6.experiments.dev_proof_p test --chain p-chain.json --key M2 --budget 20000 --out t2.json   # one model on the test part
+python -m rsi6.experiments.read_proof_p  # the reading, from rsi6/runs/dev-proof-p-*.json
 ```
 
----
+## Layout
 
-## What this is — and isn't
-
-| It is | It is not |
-| --- | --- |
-| Bounded, validation-gated self-modification | A general-intelligence claim |
-| A reference harness for verifier discipline | Proof of unrestricted recursive self-improvement |
-| Reproducible, gate-checked, artifact-backed | A drop-in production code-evolution system |
-| Multi-domain verifier (list / string / grid / record / file) | A single-domain benchmark |
-| Cross-substrate lesson transfer (VM → general-domain) | Domain-specific tuning |
-
-Full claim boundary and public validation record: **[EVIDENCE.md](EVIDENCE.md)**.
-
----
-
-## Quick start
-
-Single-file runtime, standard library only — no install step.
-
-```bash
-# See it run
-python rsi_levels_metaforge_unified.py --mode demo
-
-# Reproduce the headline comparison
-python rsi_levels_metaforge_unified.py --mode crossing-anchor   # extended ISA (Phase J)
-python rsi_levels_metaforge_unified.py --mode transfer-anchor   # adaptive (live)
-python rsi_levels_metaforge_unified.py --mode run-frozen        # frozen baseline
-
-# Run the full test suite (270 tests)
-python rsi_levels_metaforge_unified.py --mode test
+```
+rsi6/
+  OWNER_DIRECTIVE.md   the research directive and every later instruction, verbatim
+  RESEARCH_PLAN.md     the protocol
+  RESULTS.md           what was measured, misses first
+  kernel/              problem forms, environment contract, measured runs, ledger, role locks; the proof form's reader and checker (metamath.py)
+  learner/             the learner: first and second design, the open design (o), designs q, r and s; design t (prediction form); design v (a learner that searches); the search of the proof form (prover.py); design w, that search with a model of its own proofs (design_w.py); design x, observers its improver chooses (design_x.py); designs y, z and k, other improvers for it (design_y.py, design_z.py, design_k.py); the search in the typed language of set.mm (typed.py)
+  meta/                the space of versions and the rounds of self-modification; chains of design s on tables of measured runs; the improver of design t
+  experiments/         drivers of the registered rounds, process c, external gate, recursion check, target test; development tables (design s, design v); the proof form's depth measurement and arms D and E; design w's runs, generations, reading and proof checker; design x's generations, tests and reading; the drivers and readers of designs y, z and k; the sections of instruction 24 and design x in predicate calculus (pred_sections.py, dev_proof_p.py)
+  open/                discovery of mechanisms for the open design; the relay driver and report
+  environments/        adapters and data manifests of the 19 benchmark families, and of six kinds of prediction problem added for design t
+  registry/            registrations, amendments, roles, corrections (written before the runs they govern)
+  runs/                plans for long runs on GitHub-hosted runners (.github/workflows/rsi6-runs.yml)
+  ledger/main.jsonl    append-only, hash-chained record of every run and decision
+  results/             reports printed from the ledger, development records, the check on a second machine
+  audit/               records of independent reviews and audits
+  tests/
+docs/                  governance records: work orders, a draft amendment, the outer-loop ledger
+OUTER_LOOP_CONSTITUTION.md
 ```
 
-<details>
-<summary>More modes (evidence batteries, help)</summary>
+## What is not claimed
 
-```bash
-python rsi_levels_metaforge_unified.py --mode file-battery      # hidden A/B on real file tasks (csv, log, config, repo)
-python rsi_levels_metaforge_unified.py --mode forge-battery     # self-synthesized primitives lifted into the GD pipeline
-python rsi_levels_metaforge_unified.py --mode horizon-scan      # closure certificates
-python rsi_levels_metaforge_unified.py --mode cfs-battery       # continuous functional substrate search
-python rsi_levels_metaforge_unified.py --mode expansion-battery # residue-driven vocabulary expansion
-python rsi_levels_metaforge_unified.py --mode grammar-battery   # depth-1 grammar feature search
-python rsi_levels_metaforge_unified.py --mode grammar2-battery  # depth-2 grammar feature search
-python rsi_levels_metaforge_unified.py --mode self-curriculum   # closed self-curriculum loop (demo)
-python rsi_levels_metaforge_unified.py --mode sc-battery        # self-curriculum evidence battery
-python rsi_levels_metaforge_unified.py --mode schema-forge      # fence-expansion schema forge (demo)
-python rsi_levels_metaforge_unified.py --mode sc2-battery       # fence-expansion evidence battery
-python rsi_levels_metaforge_unified.py --mode ascent-k          # witness-sealed setter-solver (demo)
-python rsi_levels_metaforge_unified.py --mode ascent-k-battery  # ascent phase K evidence battery
-python rsi_levels_metaforge_unified.py --mode ascent-l-battery  # MDL master gate battery
-python rsi_levels_metaforge_unified.py --mode ascent-m-battery  # ledger-trained amortizer battery
-python rsi_levels_metaforge_unified.py --mode ascent-n-battery  # proof kernel & formal domain battery
-python rsi_levels_metaforge_unified.py --mode ascent-o-battery  # meta-improvement (two channels) battery
-python rsi_levels_metaforge_unified.py --mode ascent-p          # ISA-extension coupling loop (demo)
-python rsi_levels_metaforge_unified.py --mode ascent-p-battery  # ISA-extension coupling loop battery
-python rsi_levels_metaforge_unified.py --mode crossing-anchor   # Phase J: live arm + capability-grant channel
-python rsi_levels_metaforge_unified.py --help                   # everything else
-```
+* No registered test has shown recursive self-improvement. The three steps in predicate calculus
+  are a development reading of one mechanism in one domain, and a mechanism whose primitives,
+  grammar and way to spend are its designer's.
+* An adoption inside process c is provisional and is not evidence of improvement on unseen
+  categories; that is decided once, on the reserves and the sealed targets.
+* The thresholds are operating points chosen before the runs, not external facts.
+* The proof form's results are development readings on one pool of one database, one run of
+  each arm. Design w learns there from its own proofs; it does not rewrite its own mechanism, a
+  second generation of its model adds nothing, and two of the pool's sections were looked at
+  while it was written. Design x's improver chooses the form of its model from its own record;
+  its generations reach further each time, and the plan's second half is not shown, by it or by
+  three other improvers. The test part had been read by earlier development runs, five designs
+  read it in all, and two of them reused models chosen knowing their tests. In predicate calculus
+  the test part was fresh, and the reading is still development.
+* Nothing here is evidence about artificial general intelligence.
 
-</details>
+## Governance
 
----
+The repository is run under [`OUTER_LOOP_CONSTITUTION.md`](OUTER_LOOP_CONSTITUTION.md):
+work orders are approved by the Owner, predictions are registered before final runs, and
+misses are scored, not reinterpreted. The constitution and its two earliest drafts
+(`docs/amendments/A1_learned_proposal_layer.md`,
+`docs/work_orders/WO-1_phase_r_learned_proposal_layer.md`) were written for the earlier
+runtime and still refer to it; they are kept unchanged because only the Owner amends them.
 
-## Continuous validation
+## Earlier work
 
-Two workflows keep the claims honest on every change:
+Until 2026-11-22 this repository also held the earlier program-synthesis line of the
+project: a stack-VM runtime on integer-list tasks (`rsi_levels_metaforge_unified.py`,
+Phases 0 to P) and the packages RSI-2, RSI-3 and RSI-5 on DreamCoder's list tasks. They were
+removed from the tree by the Owner's instruction of that date
+(`rsi6/OWNER_DIRECTIVE.md`, instruction 15) so that the repository is about one question.
+Nothing was rewritten: the complete earlier tree, with its results and its negative
+findings, stays in the history.
 
-- **Quick CI** — compiles the runtime, checks the CLI, runs anti-cheat guards. Fast, on every push.
-- **Full Evidence** — runs every evidence battery (including the self-curriculum, fence-expansion, and all five ascent batteries twice each, asserting byte-identical digests and artifact equality) plus the full 270-test suite, then uploads the logs and JSON artifacts. Green means the whole record reproduced on a clean machine.
+* [`c4f0a86`](https://github.com/sunghunkwag/rsi-metaforge-core/tree/c4f0a8627a1c9f37dd3aa6291b0eee0c78648210):
+  the unified runtime, `EVIDENCE.md`, the Phase 0 to P records under `docs/`, RSI-2 and the
+  first two studies of RSI-3.
+* [`572100d`](https://github.com/sunghunkwag/rsi-metaforge-core/tree/572100d05234b5d48f4ce01b34c28a87bc8ad0d0): the same, with
+  the later studies of RSI-3, RSI-5 and the exploratory loops.
 
----
+## Support
 
-## Learn more
-
-Explore interactively on **[DeepWiki](https://deepwiki.com/sunghunkwag/rsi-metaforge-core)**, or read the reviewer docs:
-
-| Doc | Answers |
-| --- | --- |
-| [Overview](docs/00_overview.md) | Where do I start? |
-| [Architecture](docs/01_architecture.md) | How is it built? |
-| [RSI Loop](docs/02_rsi_loop.md) | Where is the self-improvement loop? |
-| [Validation Gates](docs/03_validation_gates.md) | How is cheating prevented? |
-| [Evidence Logs](docs/04_evidence_logs.md) | What was actually shown? |
-| [Limitations](docs/05_limitations.md) | Where does it stop? |
-| [General-Domain RSI](rsi_levels_metaforge_unified.py) | What domains beyond integer tasks are covered? (Section 11, line ~3384) |
-| [RSI-2](rsi2/RESULTS.md) | Does a self-improving program synthesizer compound on external tasks? |
-| [RSI-3](rsi3/ARCHITECTURE.md) | Does memory-regulated compute allocation change verified capability? |
-
-The Phases 0–I record — frozen instruments, registered predictions, per-phase reports, and final evaluations — lives under [`docs/`](docs/), starting from [`SEQUENCING_RESULT.md`](docs/SEQUENCING_RESULT.md). The Phase J record (certified-boundary crossing) runs from the gap analysis ([`ISA_GAP_J.md`](docs/ISA_GAP_J.md)) and the frozen, user-approved extension spec ([`ISA_EXTENSION_SPEC.md`](docs/ISA_EXTENSION_SPEC.md)) through the frozen evaluation instrument ([`frozen_holdout_extJ.json`](docs/frozen_holdout_extJ.json)), the pre-registered predictions ([`PREDICTIONS_J.md`](docs/PREDICTIONS_J.md)), and the final result with its committed artifact ([`CROSSING_RESULT.md`](docs/CROSSING_RESULT.md), [`final_live_phaseJ.json`](docs/final_live_phaseJ.json)).
+See [FUNDING.md](FUNDING.md).
 
 ---
 
-<sub>Maintained as a research artifact. Results, terminology, and implementation are experimental, bounded, and subject to revision.</sub>
+<sub>Intelligence Research Project. A research artifact: results, terminology and
+implementation are experimental and subject to revision.</sub>
