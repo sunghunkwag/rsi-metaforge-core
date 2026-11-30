@@ -969,3 +969,25 @@ statements only; nothing in them was read):
   "ZF Set Theory - start with the Axiom of Extensionality" on. To read the development sections the
   kernel has to read past the first of these, which sits between the pool and predicate calculus:
   its statements are parsed by the kernel and given to no search and no library.
+
+**How it is carried out.**
+
+* The typed search (`learner/typed.py`): entries keep the types of their variables and their
+  distinct-variable pairs; renamed variables keep their types; a pair that already shares a
+  variable, or two fixed variables the theorem does not declare distinct, ends a branch; open
+  variables are filled by type when the proof is written (a wff by `T.`, a setvar or class by a
+  variable the proof does not otherwise use); a proof the kernel refuses lets the search go on. The
+  kernel's parser now reads a bare variable only as its own type (nothing in the pool changes).
+  Every human proof of the three development sections is accepted by the checker
+  (`tests/test_typed.py`, in both CI jobs).
+* Design x moved, unchanged in what it learns and how, to the development sections
+  (`experiments/dev_proof_p.py`, `results/design_p_20261129/`): train part Tarski's system S2, test
+  part the auxiliary axiom schemes and uniqueness. Plan committed and pushed before the runs.
+
+**Where it stands (2026-11-30, 05:40 UTC).** By the plan's reading, both halves of the hypothesis
+hold in development at both test budgets. The generations prove 36, 75 and 124 of the train part's
+354 theorems (three times the compute with nothing learned: 37). On the 504 test theorems no
+design had read, at 20,000 / 100,000 units: nothing learned 71 / 122, the first model 235 / 271,
+the second 277 / 316, the third 306 / 333, the control's model 250 / 281. Every proof was accepted
+by the checker and none uses an assertion of the kept sections. It is not registered: the
+registered test on the kept sections is the Owner's decision, and nothing of them has been opened.

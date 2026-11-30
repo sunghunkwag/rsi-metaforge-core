@@ -768,6 +768,44 @@ models of designs z and k were chosen knowing their tests: a further development
 cannot tell a mechanism from a fork. What would decide is a registered test on sections no search
 has read, which is the Owner's decision.
 
+## Design x in predicate calculus, in development: both halves (2026-11-30, instruction 24)
+
+Development only; nothing registered. The Owner chose to extend the proof form to predicate
+calculus and test there (instruction 24); the sections for development and those kept for a
+registered test were fixed before any search read them. The search was extended to the typed
+language of `set.mm` (`learner/typed.py`: setvar and class variables, distinct-variable
+conditions; the kernel's parser now respects variable types, which changes nothing in the pool),
+and design x was moved there unchanged in what it learns and how. Plan committed and pushed before
+the runs: `results/design_p_20261129/PLAN.md`; account `README.md` beside it.
+
+Train part: Tarski's system S2 (354 theorems), each generation with its own library, the pool's
+statements and design x's bank at half its allowance. Test part: the auxiliary axiom schemes and
+uniqueness (504 theorems), every earlier statement as library.
+
+| | generation 1 | generation 2 | generation 3 | Q (3 × the allowance, nothing learned) |
+| --- | ---: | ---: | ---: | ---: |
+| proved of the train part's 354 | 36 | 75 | **124** | 37 |
+
+| test | T0 | T1 | T2 | T3 | TQ |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 20,000 units | 71 | 235 | 277 | **306** | 250 |
+| 100,000 units | 122 | 271 | 316 | **333** | 281 |
+
+*First half: holds* (+164 and +149; 11 were needed). *Second half: holds* at both budgets: T2 −
+T1 +42 and +45, T3 − T2 +29 and +17, T3 − TQ +56 and +52 (6 were needed; more gained than lost
+each time). Every proof accepted by the checker; none uses a kept assertion.
+
+**What it says.** For the first time in this package both halves of the hypothesis show in
+development, for three generations, on sections no design had read: each model takes the next
+generation further into its train part (36, 75, 124), and each is better than the last on sections
+none of them read, by more than one generation with the chain's whole compute makes it. In the
+propositional pool the same mechanism made one step and stopped; here the train part has room the
+first generation does not cover (124 of 354 after three), and each generation's new proofs are of
+new axiom schemes. Matched in units, not in CPU (a unit with a model costs about ten times one
+without); the bank's retries prove nothing here; the kernel refuses many proofs the typed search
+finds before it accepts one. A registered test on the kept sections is what would decide; it is
+the Owner's decision.
+
 ## How to reproduce
 
     OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m rsi6.tests.test_kernel

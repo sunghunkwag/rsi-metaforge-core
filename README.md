@@ -11,7 +11,7 @@ prediction, fetched as data and scored against their published references. A thi
 proof, reads the Metamath database `set.mm` and decides every proof by the checking rule of its
 language (development only, since 2026-11-28).
 
-**Status: no recursive self-improvement has been observed.** One modification of the learner
+**Status: no registered test has shown recursive self-improvement.** In development, both halves of the hypothesis now hold for three generations in one domain, formal proof in predicate calculus (below); that is not yet registered. One modification of the learner
 has passed a registered gate on four categories no learner had run on (process d, generation
 1; below). That is the first half of the hypothesis for one step, and it rests on one of the
 four categories. A design built to exercise the second half, in which the improver is the
@@ -41,8 +41,16 @@ stays at 155 — and its second model is better than its first on sections none 
 both test budgets. Its third model is not better than its second at the larger budget, and three
 other improvers applied to the same record (designs y, z and k; below) do no better: one step of
 the second half shows in development, a further step does not, and nothing of it is registered.
-Five designs have now read the same test part; what would decide is a registered test on sections
-of `set.mm` no search has read, which is the Owner's decision. Every
+Five designs had read that pool's test part, so the proof form was extended to the typed language
+of `set.mm` and design x moved, unchanged, to predicate calculus, on sections no design had read
+(instruction 24; below). There **both halves hold in development, for three generations, at both
+test budgets**: each model takes the next generation further into Tarski's system S2 (36, 75, 124
+of 354 theorems, where three times the compute with nothing learned proves 37), and each model is
+better than the last on the auxiliary axiom schemes and uniqueness, which none of them read (235,
+277, 306 of 504 at 20,000 units; 271, 316, 333 at 100,000; the same search with nothing learned 71
+and 122; one generation with the chain's whole compute 250 and 281). It is a development reading:
+one domain, one run of each, matched in units and not in CPU. What would decide is a registered test
+on the sections kept for it, which is the Owner's decision. Every
 registered number is in the hash-chained ledger
 [`rsi6/ledger/main.jsonl`](rsi6/ledger/main.jsonl); the full account, misses first, is
 [`rsi6/RESULTS.md`](rsi6/RESULTS.md).
@@ -80,6 +88,7 @@ answers is recorded verbatim in [`rsi6/OWNER_DIRECTIVE.md`](rsi6/OWNER_DIRECTIVE
 | Design w, part 2: the two halves (development, 2026-11-29) | which model the search carries: a generation searches the first section with the model it is handed and makes a model from its own proofs; each model is tested, frozen, on the 1417 theorems after that section (connectives it never saw), with the database's lemmas as the library, 20,000 units a theorem | **the first half holds in development, the second does not.** Nothing learned 528; the prover of the form 633; the first model 1077 (+549; 29 were needed). The model made by a search that used the first model: 1082 (+5; 15 were needed), and +7 over a model made with the same total budget in one generation. A better searcher makes more proofs to learn from, and six tables have no use for them. |
 | Design x: generations that reach further (development, 2026-11-29, instruction 23) | the model of the search and its form: a conditional logit over observers (relations between a goal and a candidate, alone or in pairs; 95 in the grammar, none a name) that the improver adds one at a time by what raises the likelihood of held-out proofs of its own record; each generation goes through the first three sections (850 theorems) with its own library, arm D's allowance and the model it was handed, frozen, and makes the next model from what it reached; each model tested, frozen, on the 769 theorems from "Logical disjunction" on, arm C's library, at 20,000 and 100,000 units | **the reach compounds; the second half is not shown.** The generations prove 155, 235 and 672 of the 850 (the gate in the third); three times the allowance with nothing learned proves 155 and makes the same model as the first generation. Tests at 20,000 / 100,000 units: nothing learned 166 / 396, the first model 574 / 628 (first half +408 / +232), the second 586 / 648 (+12 / +20 over the first; 8 were needed), the third 596 / 645: at 100,000 units 3 below the second, where the plan asked that it not be below. [`rsi6/results/design_x_20261129/`](rsi6/results/design_x_20261129/) |
 | Designs y, z and k: three improvers for the third step (development, 2026-11-29, instruction 23) | only design x's improver: judging observers by whether a model fitted on earlier sections of the record predicts a later one, and removing what does not carry (y); that rule only for sections the record has proved at least half of (z); the same with every section weighed alike (k) | **not shown by any.** Design y's second model proves fewer test theorems than the first (567 / 611 against 574 / 628): judged on 36 theorems of a section it barely reached, its improver removed the observers that carried best. Designs z and k keep design x's first two models and make other third models from design x's third record: 591 / 646 and 584 / 642 against the second model's 586 / 648 (design x's own: 596 / 645). Every third model makes the common proofs cheaper and loses a few of the hardest theorems of the furthest sections at 100,000 units. [`rsi6/results/design_z_20261129/`](rsi6/results/design_z_20261129/) |
+| Design x in predicate calculus (development, 2026-11-30, instruction 24) | design x unchanged, in the typed language of `set.mm` (setvar and class variables, distinct-variable conditions): generations through Tarski's system S2 (354 theorems) with their own library and the pool's statements; each model tested, frozen, on the auxiliary axiom schemes and uniqueness (504 theorems no design had read), at 20,000 and 100,000 units | **both halves hold in development, at both budgets.** Train reach 36, 75, 124 (three times the compute with nothing learned: 37). Tests at 20,000 / 100,000 units: nothing learned 71 / 122; first model 235 / 271 (first half +164 / +149); second 277 / 316 (+42 / +45); third 306 / 333 (+29 / +17 over the second, +56 / +52 over the model made with the chain's whole compute in one generation). Every proof accepted by the checker; none uses a kept assertion. Matched in units, not in CPU; the bank's retries prove nothing; the kernel refuses many proofs the typed search finds before it accepts one. [`rsi6/results/design_p_20261129/`](rsi6/results/design_p_20261129/) |
 
 Not run yet: the external gate of process c, the recursion check, and the test on the
 sealed target categories that decides the hypothesis. No learner has run on the two reserves
@@ -129,6 +138,11 @@ What limits the result, as measured (details in `rsi6/RESULTS.md`):
   of theorems, more than the 1% the plan asks of a step, and how sharp a model should be depends on
   the budget it is searched with, which no improver here chooses. The primitives and the grammar
   are its designer's.
+* In predicate calculus the same mechanism makes three steps, but the bank there spends half of
+  every generation's units on retries that prove nothing, a unit with a model costs about ten times
+  one without, and the typed search's own check of distinct-variable conditions is incomplete (the
+  kernel refuses thousands of its proofs before it accepts one). Its train part was 35% covered
+  after three generations; how far the steps go on is not measured.
 
 ## The learner and its interface
 
@@ -185,6 +199,7 @@ python -m rsi6.tests.test_proof          # the proof form: reader, checker, sear
 python -m rsi6.tests.test_design_w       # design w: shapes, the observers' counts, the search they bound
 python -m rsi6.tests.test_design_x       # design x: primitives, the conditional logit, the observers its improver chooses, the search
 python -m rsi6.tests.test_design_y       # designs y, z, k: improvers that judge observers across the sections of their record (test_design_z, test_design_k)
+python -m rsi6.tests.test_typed          # the typed search: predicate calculus of set.mm, distinct variables, the checker on every development proof
 
 python -m rsi6.experiments.report        # every number of the rounds, from the ledger
 python -m rsi6.experiments.replay        # every search again, from the ledger alone
@@ -203,6 +218,9 @@ python -m rsi6.experiments.dev_proof_x test --chain x-chain.json --key M2 --budg
 python -m rsi6.experiments.read_proof_x  # the reading, from rsi6/runs/dev-proof-x-*.json
 python -m rsi6.experiments.dev_proof_z train --out z-chain.json   # designs y, z, k: design x's chain with another improver (dev_proof_y, dev_proof_k likewise)
 python -m rsi6.experiments.read_proof_z  # their readings (read_proof_y, read_proof_k likewise)
+python -m rsi6.experiments.dev_proof_p train --out p-chain.json --proofs p-chain-proofs.json   # design x in predicate calculus: three generations (about four hours)
+python -m rsi6.experiments.dev_proof_p test --chain p-chain.json --key M2 --budget 20000 --out t2.json   # one model on the test part
+python -m rsi6.experiments.read_proof_p  # the reading, from rsi6/runs/dev-proof-p-*.json
 ```
 
 ## Layout
@@ -213,9 +231,9 @@ rsi6/
   RESEARCH_PLAN.md     the protocol
   RESULTS.md           what was measured, misses first
   kernel/              problem forms, environment contract, measured runs, ledger, role locks; the proof form's reader and checker (metamath.py)
-  learner/             the learner: first and second design, the open design (o), designs q, r and s; design t (prediction form); design v (a learner that searches); the search of the proof form (prover.py); design w, that search with a model of its own proofs (design_w.py); design x, observers its improver chooses (design_x.py); designs y, z and k, other improvers for it (design_y.py, design_z.py, design_k.py)
+  learner/             the learner: first and second design, the open design (o), designs q, r and s; design t (prediction form); design v (a learner that searches); the search of the proof form (prover.py); design w, that search with a model of its own proofs (design_w.py); design x, observers its improver chooses (design_x.py); designs y, z and k, other improvers for it (design_y.py, design_z.py, design_k.py); the search in the typed language of set.mm (typed.py)
   meta/                the space of versions and the rounds of self-modification; chains of design s on tables of measured runs; the improver of design t
-  experiments/         drivers of the registered rounds, process c, external gate, recursion check, target test; development tables (design s, design v); the proof form's depth measurement and arms D and E; design w's runs, generations, reading and proof checker; design x's generations, tests and reading; the drivers and readers of designs y, z and k
+  experiments/         drivers of the registered rounds, process c, external gate, recursion check, target test; development tables (design s, design v); the proof form's depth measurement and arms D and E; design w's runs, generations, reading and proof checker; design x's generations, tests and reading; the drivers and readers of designs y, z and k; the sections of instruction 24 and design x in predicate calculus (pred_sections.py, dev_proof_p.py)
   open/                discovery of mechanisms for the open design; the relay driver and report
   environments/        adapters and data manifests of the 19 benchmark families, and of six kinds of prediction problem added for design t
   registry/            registrations, amendments, roles, corrections (written before the runs they govern)
@@ -230,7 +248,9 @@ OUTER_LOOP_CONSTITUTION.md
 
 ## What is not claimed
 
-* No recursive self-improvement was observed.
+* No registered test has shown recursive self-improvement. The three steps in predicate calculus
+  are a development reading of one mechanism in one domain, and a mechanism whose primitives,
+  grammar and way to spend are its designer's.
 * An adoption inside process c is provisional and is not evidence of improvement on unseen
   categories; that is decided once, on the reserves and the sealed targets.
 * The thresholds are operating points chosen before the runs, not external facts.
@@ -240,7 +260,8 @@ OUTER_LOOP_CONSTITUTION.md
   while it was written. Design x's improver chooses the form of its model from its own record;
   its generations reach further each time, and the plan's second half is not shown, by it or by
   three other improvers. The test part had been read by earlier development runs, five designs
-  read it in all, and two of them reused models chosen knowing their tests.
+  read it in all, and two of them reused models chosen knowing their tests. In predicate calculus
+  the test part was fresh, and the reading is still development.
 * Nothing here is evidence about artificial general intelligence.
 
 ## Governance
