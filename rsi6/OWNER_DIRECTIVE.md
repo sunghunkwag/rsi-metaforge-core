@@ -991,3 +991,33 @@ design had read, at 20,000 / 100,000 units: nothing learned 71 / 122, the first 
 the second 277 / 316, the third 306 / 333, the control's model 250 / 281. Every proof was accepted
 by the checker and none uses an assertion of the kept sections. It is not registered: the
 registered test on the kept sections is the Owner's decision, and nothing of them has been opened.
+
+## Instruction 25 (2026-11-30, about 05:50 UTC): the Owner's decision, verbatim
+
+Told that both halves hold in development in predicate calculus, and asked on which kept sections
+a registered test should be run (the 203 theorems of the two other-axiomatization sections now; or
+the start of set theory first moved to development to check the search on class variables, then a
+larger test; or no registration yet), the Owner chose:
+
+> ZF 앞부분으로 클래스 검증 후 더 크게
+
+(In English: "Check classes on the start of ZF, then go larger." The option read: run the first
+part of ZF, about 157 theorems, as development to check how class variables are handled first,
+then register a test on the 203 theorems plus the rest of ZF, about 930.)
+
+**The sections, fixed before any search reads them** (titles and numbers of statements only):
+
+* **Moved to development** (the class check): "Introduce the Axiom of Extensionality" (5), "Class
+  abstractions" (12), "Class equality" (83), "Class membership" (57): 157 theorems.
+* **For the registered test**: "Other axiomatizations related to classical propositional calculus"
+  (158); "Other axiomatizations related to classical predicate calculus" (45); and set theory from
+  "Elementary properties of class abstractions" through "Proper substitution of classes for sets
+  into classes" (975): 1178 theorems. Everything after that stays unread. As before, the kernel
+  reads past the kept sections that lie between development sections; no search, model or library
+  uses them before the test is registered.
+
+**How it is read.** The class check is development: it asks whether the typed search reads, proves
+and writes theorems with class variables correctly, not how well a model does there. The
+registered test is written as an amendment to the registry and into the ledger before any of its
+sections is opened, with the models it tests fixed by the digests of their states, and its rules
+are those of the development plans.
