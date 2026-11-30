@@ -806,6 +806,44 @@ without); the bank's retries prove nothing here; the kernel refuses many proofs 
 finds before it accepts one. A registered test on the kept sections is what would decide; it is
 the Owner's decision.
 
+## Amendment 7: the registered test in the proof form (2026-11-30, instructions 24 and 25)
+
+**Registered; recorded in the ledger.** Amendment 7 (`registry/amendment_7.json`) was recorded in
+the ledger (record 9896) before any of its sections was opened: design x's four models from
+predicate calculus, fixed by the digests of their states, and the same search with nothing
+learned, on the 1178 theorems of `set.mm` kept for it — "Other axiomatizations related to classical
+propositional calculus" (158), "Other axiomatizations related to classical predicate calculus"
+(45), and set theory from "Elementary properties of class abstractions" through "Proper
+substitution of classes for sets into classes" (975) — one attempt each, every earlier statement as
+library, at 20,000 and 100,000 units, with the rules of the development plans. Twenty jobs on
+GitHub-hosted runners; `experiments/test_proof_registered.py record` checked every output and every
+proof again with the kernel alone, then wrote the counts (records 9897 to 9906) and the reading
+(record 9907). Account: `results/registered_proof_7_20261130/README.md`.
+
+| test | T0, nothing learned | T1 | T2 | T3 | TQ |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 20,000 units | 186 | 596 | 679 | **716** | 610 |
+| 100,000 units | 309 | 679 | 757 | **779** | 696 |
+
+*First half: holds* (+410 and +370; 24 were needed). *Second half: holds* at both budgets: T2 − T1
++83 and +78 (12 were needed), T3 − T2 +37 and +22, T3 − TQ +106 and +83, more gained than lost
+each time. The registration had predicted the first half and called the second as likely to fail
+as to hold. Most of the gain is on set theory (at 20,000 units 439, 519, 548 of its 975); the
+alternative propositional axiomatizations rise a little with each model; the 45 predicate theorems
+are level.
+
+**What it says.** One registered test shows both halves of the hypothesis of the README for three
+generations of one mechanism, in one form: a search whose model's form is chosen from its own
+record, in generations that each reach further into a train part with their own library, makes
+models each better than the last at acquiring theorems of kinds none of them read, by more than one
+generation given the chain's whole budget. **What it does not say**: nothing about the reserves and
+sealed targets of the original registration (benchmark families of operations research and
+prediction), which remain closed; nothing about recursion beyond three generations; nothing about a
+mechanism whose primitives and way to spend are its own (they are its designer's); and nothing about
+artificial general intelligence. Matched in units, not in CPU (with a model a test costs about 2 to
+4 times the CPU); the kernel refuses thousands of the typed search's proofs before it accepts the
+ones that count.
+
 ## How to reproduce
 
     OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m rsi6.tests.test_kernel

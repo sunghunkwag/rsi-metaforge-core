@@ -1037,3 +1037,13 @@ are those of the development plans.
   runs are on GitHub-hosted runners (workflow run 46416157685), twenty jobs; nothing is written to
   the ledger there, and `record` checks every proof again before the counts and the reading are
   written to the ledger.
+
+**Where it stands (2026-11-30, 13:45 UTC).** Amendment 7 was run and recorded: by its registered
+rules **both halves of the hypothesis hold at both budgets**. On the 1178 theorems no search had
+read, at 20,000 / 100,000 units: nothing learned 186 / 309, M1 596 / 679, M2 679 / 757, M3 716 / 779,
+MQ 610 / 696 (first half +410 / +370; second half +83 / +78, +37 / +22, and +106 / +83 over MQ).
+Every proof was checked again by the kernel alone before the counts and the reading were written to
+the ledger (records 9897 to 9907). What this is and is not is in
+`results/registered_proof_7_20261130/README.md`: one registered test of one mechanism in one form,
+three generations, not the reserves or the sealed targets, the mechanism's primitives and way to
+spend its designer's, and no evidence about artificial general intelligence.
