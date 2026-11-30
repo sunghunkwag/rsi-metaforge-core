@@ -940,7 +940,7 @@ related to classical propositional calculus" onward, the propositional part the 
 Opening them is the Owner's decision; nothing has been opened. Nothing was registered, the reserves
 and the sealed targets are untouched, and nothing is merged or pushed to the main branch.
 
-## Instruction 24 (2026-11-29, about 19:00 UTC): the Owner's decision, verbatim
+## Instruction 24 (2026-11-30, about 00:15 UTC): the Owner's decision, verbatim
 
 Asked which way to go (a registered test on the propositional sections after the pool now; part
 of those sections as a fresh development test; or the prover extended to predicate calculus
