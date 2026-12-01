@@ -208,6 +208,36 @@
      "uniqueness and unique existence": 48
     }
    },
+   "T4": {
+    "proved": 310,
+    "of": 504,
+    "units": 4457839.0,
+    "rejected": [],
+    "per_section": {
+     "auxiliary axiom schemes": 251,
+     "uniqueness and unique existence": 59
+    }
+   },
+   "T5": {
+    "proved": 314,
+    "of": 504,
+    "units": 4316826.0,
+    "rejected": [],
+    "per_section": {
+     "auxiliary axiom schemes": 252,
+     "uniqueness and unique existence": 62
+    }
+   },
+   "T6": {
+    "proved": 318,
+    "of": 504,
+    "units": 4241222.0,
+    "rejected": [],
+    "per_section": {
+     "auxiliary axiom schemes": 256,
+     "uniqueness and unique existence": 62
+    }
+   },
    "TQ6": {
     "proved": 235,
     "of": 504,
@@ -270,6 +300,36 @@
      "uniqueness and unique existence": 53
     }
    },
+   "T4": {
+    "proved": 329,
+    "of": 504,
+    "units": 18905911.0,
+    "rejected": [],
+    "per_section": {
+     "auxiliary axiom schemes": 264,
+     "uniqueness and unique existence": 65
+    }
+   },
+   "T5": {
+    "proved": 344,
+    "of": 504,
+    "units": 17879034.0,
+    "rejected": [],
+    "per_section": {
+     "auxiliary axiom schemes": 272,
+     "uniqueness and unique existence": 72
+    }
+   },
+   "T6": {
+    "proved": 346,
+    "of": 504,
+    "units": 17583982.0,
+    "rejected": [],
+    "per_section": {
+     "auxiliary axiom schemes": 274,
+     "uniqueness and unique existence": 72
+    }
+   },
    "TQ6": {
     "proved": 271,
     "of": 504,
@@ -292,6 +352,115 @@
    }
   }
  },
- "readings": {},
- "extension_holds_at_both_budgets": null
+ "readings": {
+  "20000": {
+   "needed": 6,
+   "test_theorems": 504,
+   "valid": true,
+   "steps": {
+    "T2_vs_T1": {
+     "difference": 42,
+     "gained": 48,
+     "lost": 6
+    },
+    "T3_vs_T2": {
+     "difference": 29,
+     "gained": 33,
+     "lost": 4
+    },
+    "T4_vs_T3": {
+     "difference": 4,
+     "gained": 13,
+     "lost": 9
+    },
+    "T5_vs_T4": {
+     "difference": 4,
+     "gained": 12,
+     "lost": 8
+    },
+    "T6_vs_T5": {
+     "difference": 4,
+     "gained": 11,
+     "lost": 7
+    }
+   },
+   "T6_vs_T3": {
+    "difference": 12,
+    "gained": 21,
+    "lost": 9
+   },
+   "T6_vs_TQ6": {
+    "difference": 83,
+    "gained": 89,
+    "lost": 6
+   },
+   "T6_vs_TR": {
+    "difference": 13,
+    "gained": 20,
+    "lost": 7
+   },
+   "rules": {
+    "a": true,
+    "b": true,
+    "c": true,
+    "d": true
+   },
+   "extension": true
+  },
+  "100000": {
+   "needed": 6,
+   "test_theorems": 504,
+   "valid": true,
+   "steps": {
+    "T2_vs_T1": {
+     "difference": 45,
+     "gained": 51,
+     "lost": 6
+    },
+    "T3_vs_T2": {
+     "difference": 17,
+     "gained": 21,
+     "lost": 4
+    },
+    "T4_vs_T3": {
+     "difference": -4,
+     "gained": 5,
+     "lost": 9
+    },
+    "T5_vs_T4": {
+     "difference": 15,
+     "gained": 16,
+     "lost": 1
+    },
+    "T6_vs_T5": {
+     "difference": 2,
+     "gained": 9,
+     "lost": 7
+    }
+   },
+   "T6_vs_T3": {
+    "difference": 13,
+    "gained": 18,
+    "lost": 5
+   },
+   "T6_vs_TQ6": {
+    "difference": 75,
+    "gained": 79,
+    "lost": 4
+   },
+   "T6_vs_TR": {
+    "difference": 14,
+    "gained": 16,
+    "lost": 2
+   },
+   "rules": {
+    "a": false,
+    "b": true,
+    "c": true,
+    "d": true
+   },
+   "extension": false
+  }
+ },
+ "extension_holds_at_both_budgets": false
 }

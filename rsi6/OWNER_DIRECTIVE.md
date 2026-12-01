@@ -1150,3 +1150,20 @@ are committed as they were; the sub-agents spend the Owner's subscription; and a
 knows these benchmark families can write a known solver for a kind it recognises, which is the
 directive's "manually supplying the missing capabilities" by another hand, so what a proposer is
 shown and what a gate uses have to be kept apart by the plan, and said where they cannot be.
+
+**How instructions 28 and 29 are carried out (2026-12-01, 12:45 UTC).**
+
+* The proof form is closed off with its registered record and not worked on further: amendment 8
+  (`results/registered_proof_8_20261201/`) was registered before its tests and read by its rules,
+  which hold narrowly at both budgets for six generations of the one mechanism in the one form.
+* **Process L** (`results/process_l_20261201/PLAN.md`, committed before any run): in the
+  operations-research and prediction families, sub-agents of the session propose modifications of
+  the learner's code from its record on five train kinds; a proposal is audited, measured on a
+  hosted runner, and adopted only by process d's gate (with one clause added) on four kinds no
+  proposer is shown or told of; if one is adopted, a second generation compares what proposers
+  make when handed the adopted proposer's brief and tools against the first brief, on four more
+  kinds nothing has used. The harness adds files and edits none of the pinned ones
+  (`rsi6/learner/plug.py`, `rsi6/experiments/dev_llm_eval.py`, `read_llm_gate.py`, `llm_audit.py`,
+  `llm_bundle.py`; `rsi6/tests/test_llm_harness.py`). The reserves and the sealed targets are not
+  touched; nothing is written to the ledger; formal proof is not in this process.
+

@@ -899,3 +899,23 @@ and stayed (nine of 37 observers at the end); the search proves about the same t
 proofs accepted by the checker. Development only, the third design read on these sections; nothing
 registered; the registered walk the plan would have called for is not called for.
 
+
+## Amendment 8: the further generations of design x's chain (registered, 2026-12-01)
+
+Instructions 26 and 27. Plan `results/generations_20261201/PLAN.md`; registration
+`registry/amendment_8.json` (ledger record 9908, before any test); account
+`results/registered_proof_8_20261201/README.md` and `results/generations_20261201/README.md`.
+
+Generations 4, 5 and 6 of amendment 7's chain, unchanged, reach 152, 184 and 195 of the 354 train
+theorems. Tested as amendment 7 tested the first three, on its 1178 theorems:
+
+| proved of 1178 | T3 | T4 | T5 | T6 | TR | TQ6 (= T1) |
+|---|---|---|---|---|---|---|
+| 20,000 units | 716 | 724 | 725 | 735 | 722 | 596 |
+| 100,000 units | 779 | 789 | 801 | 807 | 785 | 679 |
+
+By the registered rules the second half extends to six generations at both budgets: no generation
+below the one before; the sixth above the third by 19 / 28 (needed 12), above R by 13 / 22, above
+Q6 by 139 / 128. The margins are thin (one theorem to spare against R at 20,000 units; one step of
++1), and in development on 504 theorems the same rules fail at 100,000 units (T4 329 against T3
+333). One mechanism in one form; it runs in no other environment of this package.
