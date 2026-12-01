@@ -1,0 +1,346 @@
+{
+"set.mm sha256": "6fe2ae61cb7ef74da2be30b3fbfc64f144c4e09bf502ff7570d6975d28290293",
+"proofs": {
+"Q6": {
+"alnex": [
+"wph",
+"vx",
+"wex",
+"wph",
+"wn",
+"vx",
+"wal",
+"wph",
+"vx",
+"df-ex",
+"con2bii"
+],
+"nfi": [
+"wph",
+"vx",
+"wnf",
+"wph",
+"vx",
+"wex",
+"wph",
+"vx",
+"wal",
+"wi",
+"nfi.1",
+"wph",
+"vx",
+"df-nf",
+"mpbir"
+],
+"nfri": [
+"wph",
+"vx",
+"wnf",
+"wph",
+"vx",
+"wex",
+"wph",
+"vx",
+"wal",
+"wi",
+"nfri.1",
+"wph",
+"vx",
+"df-nf",
+"mpbi"
+],
+"nfd": [
+"wph",
+"wps",
+"vx",
+"wex",
+"wps",
+"vx",
+"wal",
+"wi",
+"wps",
+"vx",
+"wnf",
+"nfd.1",
+"wps",
+"vx",
+"df-nf",
+"sylibr"
+],
+"nfrd": [
+"wph",
+"wps",
+"vx",
+"wnf",
+"wps",
+"vx",
+"wex",
+"wps",
+"vx",
+"wal",
+"wi",
+"nfrd.1",
+"wps",
+"vx",
+"df-nf",
+"sylib"
+],
+"nftht": [
+"wph",
+"vx",
+"wal",
+"wph",
+"vx",
+"wph",
+"vx",
+"wal",
+"wph",
+"vx",
+"wex",
+"ax-1",
+"nfd"
+],
+"nfntht": [
+"wph",
+"vx",
+"wex",
+"wn",
+"wph",
+"vx",
+"wph",
+"vx",
+"wex",
+"wph",
+"vx",
+"wal",
+"pm2.21",
+"nfd"
+],
+"gen2": [
+"wph",
+"vy",
+"wal",
+"vx",
+"wph",
+"vy",
+"gen2.1",
+"ax-gen",
+"ax-gen"
+],
+"mpg": [
+"wph",
+"vx",
+"wal",
+"wps",
+"wph",
+"vx",
+"mpg.2",
+"ax-gen",
+"mpg.1",
+"ax-mp"
+],
+"mpgbi": [
+"wph",
+"vx",
+"wal",
+"wps",
+"wph",
+"vx",
+"mpgbi.2",
+"ax-gen",
+"mpgbi.1",
+"mpbi"
+],
+"mpgbir": [
+"wph",
+"wps",
+"vx",
+"wal",
+"wps",
+"vx",
+"mpgbir.2",
+"ax-gen",
+"mpgbir.1",
+"mpbir"
+],
+"nex": [
+"wph",
+"wn",
+"wph",
+"vx",
+"wex",
+"wn",
+"vx",
+"wph",
+"vx",
+"alnex",
+"nex.1",
+"mpgbi"
+],
+"nfth": [
+"wph",
+"wph",
+"vx",
+"wnf",
+"vx",
+"wph",
+"vx",
+"nftht",
+"nfth.1",
+"mpg"
+],
+"hbth": [
+"wph",
+"vx",
+"wal",
+"wph",
+"wph",
+"vx",
+"hbth.1",
+"ax-gen",
+"a1i"
+],
+"nftru": [
+"wtru",
+"vx",
+"tru",
+"nfth"
+],
+"sptruw": [
+"wph",
+"wph",
+"vx",
+"wal",
+"sptruw.1",
+"a1i"
+],
+"altru": [
+"wtru",
+"vx",
+"tru",
+"ax-gen"
+],
+"alfal": [
+"wfal",
+"wn",
+"vx",
+"fal",
+"ax-gen"
+],
+"alim": [
+"wph",
+"wps",
+"vx",
+"ax-4"
+],
+"ax6v": [
+"vx",
+"vy",
+"ax-6"
+],
+"ax7v": [
+"vx",
+"vy",
+"vz",
+"ax-7"
+],
+"ax7v1": [
+"vx",
+"vy",
+"vz",
+"ax7v"
+],
+"ax7v2": [
+"vx",
+"vy",
+"vz",
+"ax7v"
+],
+"ax7": [
+"vx",
+"vy",
+"vz",
+"ax-7"
+],
+"pm11.07": [
+"pm11.07.1"
+],
+"ax8v": [
+"vx",
+"vy",
+"vz",
+"ax-8"
+],
+"ax8v1": [
+"vx",
+"vy",
+"vz",
+"ax8v"
+],
+"ax8v2": [
+"vx",
+"vy",
+"vz",
+"ax8v"
+],
+"ax8": [
+"vx",
+"vy",
+"vz",
+"ax-8"
+],
+"ax9v": [
+"vx",
+"vy",
+"vz",
+"ax-9"
+],
+"ax9v1": [
+"vx",
+"vy",
+"vz",
+"ax9v"
+],
+"ax9v2": [
+"vx",
+"vy",
+"vz",
+"ax9v"
+],
+"ax9": [
+"vx",
+"vy",
+"vz",
+"ax-9"
+],
+"ax6dgen": [
+"vx",
+"vx",
+"ax-6"
+],
+"ax11dgen": [
+"wph",
+"vx",
+"wal",
+"vx",
+"wal",
+"idALT"
+],
+"ax13dgen4": [
+"vx",
+"cv",
+"vx",
+"cv",
+"wceq",
+"vx",
+"cv",
+"vx",
+"cv",
+"wceq",
+"vx",
+"wal",
+"pm2.21"
+]
+}
+}
+}
