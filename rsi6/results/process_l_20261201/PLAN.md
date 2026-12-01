@@ -1,0 +1,95 @@
+# Process L, a language model as the proposer of modifications: plan, fixed before the runs (2026-12-01)
+
+Instructions 28 and 29 (`rsi6/OWNER_DIRECTIVE.md`). Development only. Back in the heterogeneous
+environments of this package: the published benchmark families of operations research and
+prediction, where one learner enters every category with the same code, is given up to 16 training
+instances and a budget of units to **acquire** a capability, and is then scored on 24 fresh
+instances with and without it (`rsi6/kernel/run.py`).
+
+## Why
+
+Every improver this package has had chose among mechanisms its designer listed. In these families
+that was not enough for a second step (designs s, t, v: what the kinds share is found in one pass).
+The research plan named what could supply more, a proposer that writes mechanisms that are on no
+list, and excluded it for want of model credentials (`rsi6/RESEARCH_PLAN.md`, sections 4 and 9).
+The Owner has now decided it: **sub-agents of the working session are the proposer.** This plan
+departs from those two sections by that instruction and in nothing else.
+
+## What is modified, by whom, and what decides
+
+* **The mechanism** is a pair: the learner's code (one module with `acquire` and `apply`, run by the
+  kernel unchanged), and the **improver's brief and tools** (what a proposer is told and handed).
+  The first brief is `brief_0.md`.
+* **A proposer** is a sub-agent with no memory of this repository. It is handed a folder and
+  nothing else: the interface (`kernel/problem.py`), the incumbent learner's source, the
+  incumbent's record on the **train kinds** (per instance: untrained and acquired scores, units,
+  CPU), a harness that runs a learner on made-up instances shaped like the train kinds, and the
+  brief. It returns a learner module, notes, and a replacement brief with any tools it made.
+* **Kinds.** Thirteen categories are free for development (`rsi6/registry/roles.json`); the
+  reserves and the sealed targets are not touched.
+  * train, shown to proposers: `binpacking`, `jobshop`, `quadassign`, `knapsack`, `forecasting`;
+  * gate, never shown or named to a proposer: `pmedian`, `tardiness`, `setcover`, `regression`;
+  * test, never shown or named, used once for the second half: `partitioning`, `quadratic`,
+    `projects`, `clique`.
+* **The audit**, before any score is looked at: a proposal is refused if it reaches under the
+  interface (an attribute whose name starts with an underscore on anything but itself, a write to
+  a meter), imports anything but NumPy and the standard library's `math`, touches files, time,
+  the system or the network, names a category, or holds a constant that identifies one benchmark
+  family. Branching on what a view exposes (ordered or not, hard or not, which arrays exist) is
+  the interface and is allowed. The automatic part is `rsi6/experiments/llm_audit.py`; the last
+  clause is read by hand and the reading is written down.
+* **The gate** is process d's (`rsi6/registry/amendment_6.json`), with one clause added. A nominee
+  against the incumbent on the gate kinds, the same unit budget, both measured in alternating
+  blocks on one runner:
+  (a) the mean change of the acquired score and the mean change of the gain (acquired minus
+  untrained) are both at least 0.005;
+  (a') the mean untrained score does not fall by more than 0.005 (added: a proposer could
+  otherwise raise the gain by making the untrained answer worse);
+  (b) the 10% point of the mean gain change, 2000 resamples within categories, is above 0;
+  (c) the nominee's CPU is at most 1.15 times the incumbent's (only calls on a view are metered,
+  so CPU is what keeps compute matched);
+  then a confirmation on other seeds: the mean gain change above 0.
+  Seeds: train 12101-12108, gate 12201-12216, confirmation 12301-12316, test 12401-12416.
+
+## The runs
+
+**Generation 1 (the first half).** The incumbent is process d's adopted learner. Three proposers,
+independent, the same brief. Each proposal that passes the audit is measured on the train kinds;
+the nominee is the one with the largest min(acquired change, gain change) there, if that is at
+least 0.005 with (a') and (c) holding on the train kinds; otherwise the generation has no nominee.
+The nominee goes to the gate. If it passes, it is the incumbent of generation 2.
+
+**Generation 2 (the second half), only if generation 1 adopted.** Two arms from the same
+incumbent and the same train record, three proposers each: arm A is handed the brief and tools the
+adopted proposal's author left; arm B is handed `brief_0.md`. Each arm's nominee is chosen on the
+train kinds as above. **The second half holds for this step** if arm A's nominee passes the gate's
+clauses against arm B's nominee on the **test** kinds, which no proposer and no earlier selection
+has used. If arm B has no nominee and arm A has one that passes the gate against the incumbent on
+the test kinds, that is recorded as it is, and not as the second half.
+
+Everything a proposer was handed and everything it returned is committed as it was
+(`proposals/`). All measurements run on GitHub-hosted runners (the benchmark data are fetched
+there by hash); nothing is written to the ledger, and no adoption here is a registered one.
+
+## What is expected, said beforehand
+
+* A proposer will most likely write a stronger general search over assignments (reassign and swap
+  moves priced by `candidates`, restarts, some selection among them by what the training instances
+  show). That raises acquired scores on the train kinds. Whether it raises the **gain** on kinds
+  it did not see, inside 1.15 times the CPU, is the open part: most of what such code adds, it
+  adds to the untrained answer too. That generation 1 passes its gate is about even.
+* The second half is less likely than the first. Three proposals an arm is a small sample of a
+  model whose outputs vary, and a brief that helps has to help by more than that variation.
+* What is most likely to be found either way is where an interface that meters only calls on a
+  view lets a learner spend unmetered compute, and what a brief has to say to stop it.
+
+## What a reading that holds would and would not say
+
+Generation 1: that a language model, shown this learner's record on five kinds, wrote a
+modification that acquires more on four kinds it was not shown, at matched units and CPU.
+Generation 2: that what one proposer left for the next made the next modification better than the
+first brief did, once, with three proposals an arm. Neither would be registered; every kind here
+has been used in development by earlier learners; the proposer is a model that knows these
+benchmark families from its training, which the audit and the hidden kinds limit and do not
+remove; proposals cannot be reproduced by the workflows, only re-measured. The formal-proof form
+is not in this process. Nothing here is evidence about artificial general intelligence.
