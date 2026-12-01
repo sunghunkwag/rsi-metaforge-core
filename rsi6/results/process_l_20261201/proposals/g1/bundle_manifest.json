@@ -1,0 +1,25 @@
+{
+ "what": "the folder handed to a proposer of process L (rsi6/experiments/llm_bundle.py)",
+ "incumbent": "d1",
+ "version_digest": "54945fe097230388cd33a38da70f1618d6b86cd7467b9accd6bf578abff332c6",
+ "replacement": "(another category)",
+ "replaced": [],
+ "files": {
+  "brief.md": "05c4883c4392038b7868ab27753ef42a96fb1a195a0e3152b23fac8f56490e15",
+  "harness/audit.py": "7eb82a54d1559364fec80b0c72d5dd46ec94576cdcbbfbc8b4110f49d7527e59",
+  "harness/smoke.py": "704457cc7a060e630ca93294da0ec812eb17b5b6f3fb67ecf0154652c1cebad1",
+  "incumbent/INCUMBENT.md": "c590b3e682462b3e6dc38f92709a5c89e7324e80af52afb0e5b07f53a119fdc4",
+  "incumbent/learner.py": "a30b3c28d38357d1297efb36e04d1a83b5bf0010386100171ba9f4a0cd20683b",
+  "incumbent/version.json": "83d26eb1b271b2ce7d6db916e409bf8ab4e072e320c999cd85f6ec7dc2ff1f34",
+  "incumbent/version.py": "96764716cedea50c2f0844644948790f6b373c3c2c47db74c8017beb57f0cdfa",
+  "interface/problem.py": "1b74f1af5bab5a20caac0b1d2a5fc21f07d074bd702a86f8e6c47d4943ab28c5",
+  "record/summary.md": "4e8c8d4c7440023638acfcf628619247fec73b5ddf3c8a72dc33c8754fc412e5",
+  "record/train.json": "42c88131f0e8c96d65dd7e8b6e78bff8b5fe299f0d19e09fbcc0d4283783f1be",
+  "rsi6/__init__.py": "6fa56dcd9aaa423ff579ad7e3e39bcbb99695a620615ee2e75890527edbb2002",
+  "rsi6/kernel/__init__.py": "0ce0c74db12b4df5dfd030bc2b330960b7055032d7bc09cc6d1dfe300d3397aa",
+  "rsi6/kernel/problem.py": "1b74f1af5bab5a20caac0b1d2a5fc21f07d074bd702a86f8e6c47d4943ab28c5",
+  "rsi6/learner/__init__.py": "3d5bb09118e8ed5bf7a24e38e09827f395c97a9a00bd477659dc40ee24fb3386",
+  "rsi6/learner/learner.py": "a30b3c28d38357d1297efb36e04d1a83b5bf0010386100171ba9f4a0cd20683b",
+  "rsi6/learner/version.py": "96764716cedea50c2f0844644948790f6b373c3c2c47db74c8017beb57f0cdfa"
+ }
+}
