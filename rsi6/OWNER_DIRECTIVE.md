@@ -1047,3 +1047,39 @@ the ledger (records 9897 to 9907). What this is and is not is in
 `results/registered_proof_7_20261130/README.md`: one registered test of one mechanism in one form,
 three generations, not the reserves or the sealed targets, the mechanism's primitives and way to
 spend its designer's, and no evidence about artificial general intelligence.
+
+## Instruction 26 (2026-12-01, 01:08 UTC), verbatim
+
+After the report that amendment 7 was run and recorded, which named as the next step running more
+generations to measure whether the improvement goes on after the third, and after two later notes
+that the red check of pull requests 65 and 66 waits on the Owner's choice, the Owner wrote:
+
+> proceed
+
+## Instruction 27 (2026-12-01, 01:09 UTC), verbatim
+
+One minute later, while the first of that was being looked at:
+
+> 다음 세대 업그레이드 시도 하라 ! 특이점 도약
+
+(In English: "Attempt the next-generation upgrade! A leap to the singularity.")
+
+**How instructions 26 and 27 are read.** Go on with the step that was named, and it is the next
+generations that are wanted: take the chain of amendment 7 past its third generation and measure
+what the fourth, fifth and sixth do. "A leap to the singularity" is what the Owner hopes the
+measurement shows; it is not a result to be reported unless the records show it, and the rules by
+which the runs are read are fixed before them, as before. Two things the instructions do not
+decide, and that stay the Owner's: opening any section of `set.mm` not yet read, and putting a
+publisher's data in a second place for the red check.
+
+**How it is carried out.**
+
+* `results/generations_20261201/PLAN.md`, committed before the runs: generations 4, 5 and 6 of
+  design p's chain, unchanged, from M3 as its record stores it; two controls matched in compute
+  (nothing learned with six times the allowance; M3 with three times the allowance in one
+  generation); development tests on design p's 504 theorems; and a registered test (amendment 8,
+  to be recorded before any of its tests is run) on the 1178 theorems of amendment 7, from which
+  no model has learned. No section is opened.
+* What a chain that levels would call for (a train part that moves on, a grammar the improver can
+  extend, a bank that stops retrying what does not yield) is a different mechanism with its own
+  plan, after these runs.
