@@ -1098,8 +1098,15 @@ publisher's data in a second place for the red check.
     have called for is not called for, so the decision it would have needed from the Owner (to
     turn amendment 7's theorems into a train part) is not asked.
 
-**Where it stands (2026-12-01, 05:40 UTC).** Generations 4 to 6 and their two controls are running
-on hosted runners (workflow run 46553584552); amendment 8 is written and not registered (it is
-registered when its models exist, before any of its tests). Designs m and u are read: neither is
-the upgrade. What their records point at is the search itself (proofs too long to find in one
-attempt), not the data or the memory. No section of `set.mm` has been opened.
+**Where it stands (2026-12-01, 07:45 UTC).** The two controls of the further generations are run:
+R (M3 with three times the allowance in one generation) proves 159 of the 354 train theorems, 6 of
+them by retries and 18 more after those, which the plan did not expect; Q6 (nothing learned, six
+times the allowance) proves the first generation's 36 and makes the first generation's very model,
+so its test is T1's. The chain itself is slower than planned: a generation takes about seven hours
+on a hosted runner, most of it in a few retries of 3.2 million units, and a runner stops a job at
+six. The job was cut during generation 4 (138 proved after 420 attempts) and is being gone on with
+from its log (workflow runs 46553584552, then 46599110929); generations 5 and 6 follow the same
+way. Amendment 8 is written and is registered when M4, M5 and M6 exist, before any of its tests.
+Designs m and u are read: neither is the upgrade. What their records point at is the search itself
+(proofs too long to find in one attempt), not the data or the memory. No section of `set.mm` has
+been opened.
