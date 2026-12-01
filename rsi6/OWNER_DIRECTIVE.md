@@ -1110,3 +1110,43 @@ way. Amendment 8 is written and is registered when M4, M5 and M6 exist, before a
 Designs m and u are read: neither is the upgrade. What their records point at is the search itself
 (proofs too long to find in one attempt), not the data or the memory. No section of `set.mm` has
 been opened.
+
+## Instruction 28 (2026-12-01, 11:01 UTC), verbatim
+
+After the reports on designs m and u and on the chain's further generations, the Owner wrote:
+
+> 지금 그 또 리스트 정수 연산 꺠작대는 장난치는 게냐?  그러지 말라고 명시 했는데 진짜 범용 도메인에서 재귀적 자가 개선 하게 하라고 했는데!
+
+(In English: "Are you fiddling with list and integer operations again? I said explicitly not to; I
+said to make recursive self-improvement happen in a truly general domain!")
+
+**The answer given, and what it concedes.** It is not list or integer work: it is formal proof in
+the Metamath database `set.mm`, which the directive names as an independent test environment, and
+no list, integer or DSL domain has been added since instruction 15. But the point stands. The
+mechanism of designs w to u runs in the proof form and in no other environment of this package;
+the two upgrades of 2026-12-01 were refinements of one search inside one environment, which is
+what the directive calls optimizing search inside a fixed task distribution; and the directive's
+primary task, a domain-independent mechanism that improves its own ability to acquire new
+capabilities, is not met by anything in the proof form. The Owner was told what the records say
+would have to change for the heterogeneous environments: a proposer that writes mechanisms that
+are on no list, which is a language model in the loop, and that the runs have no model
+credentials. Two ways were put: an API key as a repository secret, or the session's sub-agents as
+the proposer.
+
+## Instruction 29 (2026-12-01, 11:07 UTC), verbatim
+
+> api 없다!  키 없이 하위 에이전트 제안자로 해서 쓰라!
+
+(In English: "There is no API! Use sub-agents as the proposer, without a key!")
+
+**How instructions 28 and 29 are read.** Go back to the heterogeneous environments of this package
+(the published benchmark families of operations research and prediction; formal proof beside them
+as one more form), and let a language model propose the modifications: sub-agents of the session
+write the learner's code, a modification is adopted only by a gate on kinds of environment its
+proposer did not see, and the proposer's own procedure is itself a thing to be modified and
+measured. What this choice costs is recorded with it: a proposal is made by a model outside the
+repository and cannot be reproduced by the hosted workflows, so every proposal's input and output
+are committed as they were; the sub-agents spend the Owner's subscription; and a model that already
+knows these benchmark families can write a known solver for a kind it recognises, which is the
+directive's "manually supplying the missing capabilities" by another hand, so what a proposer is
+shown and what a gate uses have to be kept apart by the plan, and said where they cannot be.
