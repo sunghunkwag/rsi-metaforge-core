@@ -114,6 +114,9 @@ jobs:
       - name: Further generations (a stored model, the log of attempts, a resumed run)
         run: python -m rsi6.tests.test_generations
 
+      - name: Design m (a train part that moves on; first sight, workers, a walk that was cut)
+        run: python -m rsi6.tests.test_design_m
+
   # The proof form's tests again, in a job of their own. They need only set.mm, which comes from
   # GitHub and is checked by hash, so a publisher's host that does not answer (the first job fetches
   # every publisher's data before any test runs) does not hide whether they pass. Nothing is taken
@@ -158,3 +161,6 @@ jobs:
 
       - name: Further generations (a stored model, the log of attempts, a resumed run)
         run: python -m rsi6.tests.test_generations
+
+      - name: Design m (a train part that moves on; first sight, workers, a walk that was cut)
+        run: python -m rsi6.tests.test_design_m
