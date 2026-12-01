@@ -36,7 +36,8 @@ not carry: nothing you write may depend on recognising a benchmark family.
 ## Rules (a proposal that breaks one is refused before it is scored)
 
 * One Python module, `proposal/learner.py`, with the same entry points as the incumbent.
-* Imports: NumPy and `math` only. No files, no time, no system or network calls.
+* Imports: NumPy, `math`, and the incumbent's own modules (`incumbent/INCUMBENT.md` lists them), so that your
+  learner can be a subclass of the incumbent. No files, no time, no system or network calls.
 * Nothing under the interface: no attribute whose name starts with an underscore on anything but
   your own objects, and no writing to a meter.
 * No category names, and no constant that identifies one benchmark family. Branching on what a
@@ -44,6 +45,16 @@ not carry: nothing you write may depend on recognising a benchmark family.
 * The same inputs and random generator give the same outputs. A capability and a report are plain
   JSON. An answer must be well formed by the view's own check. Never let the budget run out
   inside your code without handling it.
+
+## How the work goes
+
+The benchmark data are not on this machine, so you cannot measure a learner on real instances
+yourself. `harness/smoke.py` only shows that your code runs, stays inside its budgets and repeats
+itself. You have **three submissions**. When you stop and report, whatever is in
+`proposal/learner.py` is measured on the five train kinds on another machine, and you are sent the
+result: scores per category and per instance against the incumbent, units, CPU, errors. After the
+second result your third submission is final. Say in each report which submission it is. A
+submission that fails `harness/audit.py` is sent back without being measured and still counts.
 
 ## What to return
 

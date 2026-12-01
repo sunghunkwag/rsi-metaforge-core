@@ -33,7 +33,8 @@ departs from those two sections by that instruction and in nothing else.
     `projects`, `clique`.
 * **The audit**, before any score is looked at: a proposal is refused if it reaches under the
   interface (an attribute whose name starts with an underscore on anything but itself, a write to
-  a meter), imports anything but NumPy and the standard library's `math`, touches files, time,
+  a meter), imports anything but NumPy, the standard library's `math` and the incumbent's own
+  modules (so that a modification can be a subclass of the learner it modifies), touches files, time,
   the system or the network, names a category, or holds a constant that identifies one benchmark
   family. Branching on what a view exposes (ordered or not, hard or not, which arrays exist) is
   the interface and is allowed. The automatic part is `rsi6/experiments/llm_audit.py`; the last
@@ -93,3 +94,13 @@ has been used in development by earlier learners; the proposer is a model that k
 benchmark families from its training, which the audit and the hidden kinds limit and do not
 remove; proposals cannot be reproduced by the workflows, only re-measured. The formal-proof form
 is not in this process. Nothing here is evidence about artificial general intelligence.
+
+## Changes to this plan before any run
+
+* 2026-12-01, with the harness written and before any measurement or proposal: a proposal may
+  import the incumbent's own modules beside NumPy and `math` (the clause above was reworded), and
+  a proposer is given **two rounds of feedback**: after each of its first two submissions it is
+  sent what that submission did on the train kinds on a hosted runner (the benchmark data cannot
+  be fetched where proposers work, so a proposer cannot measure anything real itself), and its
+  third submission is its proposal. The same for every proposer of every arm. A run in which a
+  learner raises, runs out of budget unhandled or returns a malformed answer counts as zero.
