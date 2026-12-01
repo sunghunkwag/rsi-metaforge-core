@@ -876,3 +876,26 @@ Beside the rules: the walk spent 17.4 million units in all against design p's 10
 section, and is above M3 at first sight on all three sections. All 2925 proofs accepted by the
 checker. Development only; two of the sections are small; nothing registered.
 
+## Design u: a chain that remembers what its proofs used (development, 2026-12-01)
+
+Instruction 27. Plan `results/design_u_20261201/PLAN.md` (committed before the runs); account
+`results/design_u_20261201/README.md`; reading `reading.json`; records `runs/dev-proof-u-*.json`.
+
+Design m's walk with one more candidate primitive, `used`: in how many of the chain's own proofs so
+far a statement was a step. The grammar has 110 observers; the improver chooses.
+
+| section | nothing learned | control | design m | design u | design u's model frozen after S2 | design p's M3 |
+|---|---|---|---|---|---|---|
+| Tarski's system S2 (354) | | 231 | 250 | 257 | | |
+| auxiliary axiom schemes (379) | 59 | 231 | 274 | 275 | | 248 |
+| uniqueness (125) | 12 | 59 | 66 | 68 | 67 | 58 |
+| start of set theory (157) | 36 | 121 | 124 | 128 | 124 | 122 |
+
+By the plan: the first half holds (+216, +56, +92); the second half holds (+44, +9, +7 over the
+control, each passing a sign test at 5%); **going on does not help** (+1 on uniqueness; +4 at the
+start of set theory with a sign test of 0.11); **the memory does not help** (+1, +2, +4 over design
+m, where +4, +2, +2 were needed: it fails on the largest section). `used` entered the model at once
+and stayed (nine of 37 observers at the end); the search proves about the same theorems. All 2983
+proofs accepted by the checker. Development only, the third design read on these sections; nothing
+registered; the registered walk the plan would have called for is not called for.
+

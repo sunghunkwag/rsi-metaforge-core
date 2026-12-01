@@ -1089,10 +1089,17 @@ publisher's data in a second place for the red check.
     half hold and **going on does not help**: the chain's own model frozen after its first section
     does as well later (67 against 66 of 125; 120 against 124 of 157). Beside the rules, the walk
     makes in a twentieth of the units a model at least as good as the registered chain's third.
-  * **Design u** (`results/design_u_20261201/PLAN.md`): the same walk with one more primitive, how
-    often the chain's own proofs used a statement, since design x's model has no place for that.
+  * **Design u** (`results/design_u_20261201/`): the same walk with one more primitive, how often
+    the chain's own proofs used a statement, since design x's model has no place for that. By its
+    plan **two of its four rules fail**: going on still does not help (68 against 67 of 125; 128
+    against 124 of 157, sign test 0.11) and the memory does not help (+1, +2, +4 over design m
+    where +4, +2, +2 were needed). The memory was used by the model and the search proves about
+    the same theorems. The first half and the second half hold. The registered walk its plan would
+    have called for is not called for, so the decision it would have needed from the Owner (to
+    turn amendment 7's theorems into a train part) is not asked.
 
-**Where it stands (2026-12-01, 03:10 UTC).** Generations 4 to 6 and their two controls are running
+**Where it stands (2026-12-01, 05:40 UTC).** Generations 4 to 6 and their two controls are running
 on hosted runners (workflow run 46553584552); amendment 8 is written and not registered (it is
-registered when its models exist, before any of its tests). Design m is read; design u is running
-(workflow run 46566422582). No section of `set.mm` has been opened.
+registered when its models exist, before any of its tests). Designs m and u are read: neither is
+the upgrade. What their records point at is the search itself (proofs too long to find in one
+attempt), not the data or the memory. No section of `set.mm` has been opened.
