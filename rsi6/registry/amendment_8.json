@@ -1,0 +1,123 @@
+{
+ "amendment": 8,
+ "utc": "2026-12-01T11:06:27Z",
+ "after": "the further generations of design x's chain in development (rsi6/results/generations_20261201/): generations 4 to 6 and the controls R and Q6 on the train part; before any of the tests below was run",
+ "why": "the Owner's instructions 26 and 27 (rsi6/OWNER_DIRECTIVE.md): go on, and attempt the next generations; the plan rsi6/results/generations_20261201/PLAN.md, committed before the runs",
+ "registered": {
+  "what": "a registered test of the further generations of design x's chain (instructions 26 and 27): its fourth, fifth and sixth models and two controls matched in compute, frozen, on the 1178 theorems of amendment 7 at 20,000 and 100,000 units a theorem; no section of set.mm is opened, no model has learned from these theorems, and amendment 7's five tests were run on them once",
+  "set.mm sha256": "6fe2ae61cb7ef74da2be30b3fbfc64f144c4e09bf502ff7570d6975d28290293",
+  "theorems": {
+   "of": "amendment 7",
+   "amendment_7_sha256": "9ad63ab056035814ca499985f5631a9c4edd105f30514254e59a84b1d48ba65b",
+   "sections": [
+    {
+     "from": "Other axiomatizations related to classical propositional calculus",
+     "to (not included)": "Predicate calculus with equality:  Tarski's system S2 (1 rule, 6 schemes)"
+    },
+    {
+     "from": "Other axiomatizations related to classical predicate calculus",
+     "to (not included)": "ZF Set Theory - start with the Axiom of Extensionality"
+    },
+    {
+     "from": "Elementary properties of class abstractions",
+     "to (not included)": "Subclasses and subsets, proper subclasses and subsets"
+    }
+   ]
+  },
+  "library": "every earlier statement of set.mm the typed search can read (arm C)",
+  "budgets": [
+   20000,
+   100000
+  ],
+  "tests": {
+   "T4": {
+    "record": "rsi6/runs/dev-proof-g-chain.json",
+    "key": "M4",
+    "state_digest": "250576e30b12010d7f7392d8e3ad6138a2e63e99d6a929eebd7969fd74d497ff",
+    "same_model_as": null
+   },
+   "T5": {
+    "record": "rsi6/runs/dev-proof-g-chain.json",
+    "key": "M5",
+    "state_digest": "766bd95dfb122068582bcd14e27e83037b7a45ccefcbbb443631bfbb9837070d",
+    "same_model_as": null
+   },
+   "T6": {
+    "record": "rsi6/runs/dev-proof-g-chain.json",
+    "key": "M6",
+    "state_digest": "6e2521f23e08126a09e959410e689ce645eb988367531fdcc25a438e74724875",
+    "same_model_as": null
+   },
+   "TQ6": {
+    "record": "rsi6/runs/dev-proof-g-control-q6.json",
+    "key": "Q6",
+    "state_digest": "c074fff9badbd781ee9fe6337e45e9dcfebcf9cb12985fe17ed3dbe566f80a50",
+    "same_model_as": "T1"
+   },
+   "TR": {
+    "record": "rsi6/runs/dev-proof-g-control-r.json",
+    "key": "R",
+    "state_digest": "8a3c7ced29f17fe25fe7abd3fa58b459c29d848938e759cf3d69ce9cfd3facb9",
+    "same_model_as": null
+   }
+  },
+  "T3": {
+   "amendment": 7,
+   "state_digest": "9b6c0063053492986832a4c8f019da7b93c16369e16bff4c4c8eaa0493859235",
+   "outputs_sha256": {
+    "20000": [
+     "d8d22e61033abb0267b973e8a0731766477a42533b2642f0f4d7ef7afc730c25",
+     "ee0dd5a5d0f606f37424ed91727b2f9298f4b966542d23e75e2cc3a1117a2054"
+    ],
+    "100000": [
+     "000925f038296aa080bfa017e979a9dc445a096072980a0f220dabee8b8290b7",
+     "fd044b8a49c2011107c90c04f91482dc77d26323edb3b0fc99090a9139cd2acb"
+    ]
+   }
+  },
+  "code": {
+   "rsi6/experiments/test_proof_registered_8.py": "a4b5d97f3d0b1b3373f5481c6f41335a2215c89828123bced51e2870160e11d7",
+   "rsi6/experiments/test_proof_registered.py": "63e4062521cf3dd7d5e627fd6a9832c3a6933be499207f307ff73a98f1bd5d1a",
+   "rsi6/experiments/pred_sections.py": "32f8cb40dbda2c78523d5546fa5f6e6224a6b488c4865b4db65ad5a1e35c18e4",
+   "rsi6/learner/typed.py": "ae8d3d80d9ed4d37ef6fbc3ff73dde5c8280ebf2e0deb95a490e78887879d87b",
+   "rsi6/learner/design_x.py": "6dfa019ae65f6436607cfa0e5636538ee3398f9a4cdb2e20e97ae7baca48c039",
+   "rsi6/learner/design_w.py": "01d956c2f26d1959ee7860cd53f3cf0b29192e5d780077c68410e3c0d69f3d57",
+   "rsi6/learner/prover.py": "59652fbaadb76ea28c589c94263104a1f107a3ab0b2a55072aad65d15f4cb538",
+   "rsi6/kernel/metamath.py": "20aca4d09ee8b1ffb744330e9f77eefa7852679787833109b637afc393238830",
+   "rsi6/kernel/problem.py": "1b74f1af5bab5a20caac0b1d2a5fc21f07d074bd702a86f8e6c47d4943ab28c5",
+   "rsi6/experiments/dev_proof_depth.py": "3cd7fb43de1294528fa7fbd0f8419bee8cfc37dfce027b6a7486d9972f298b5e"
+  },
+  "rules": {
+   "a": "at each budget, T4 is not below T3, T5 is not below T4, and T6 is not below T5",
+   "b": "at each budget, T6 proves at least ceil(1% of n) more test theorems than T3, and of the theorems where they differ T6 proves more than it loses",
+   "c": "at each budget, T6 proves at least ceil(1% of n) more than TQ6 with more gained than lost",
+   "d": "at each budget, T6 proves at least ceil(1% of n) more than TR with more gained than lost",
+   "extension": "the second half extends to six generations if a, b, c and d hold at both budgets",
+   "validity": "every proof is accepted by the kernel's checker alone; every test has the n theorems of amendment 7",
+   "same_model": "two models with the same state are one model, and its test is run once",
+   "T3": "T3 is amendment 7's test of M3: its recorded rows, the outputs the ledger holds the digests of"
+  }
+ },
+ "decisions": [
+  "The test is amendment 7's (the same 1178 theorems, library, budgets and code of the search) for five more models; no section of set.mm is opened. No model has learned from these theorems. Amendment 7's five tests were run on them once and their counts are known to the designer; the models tested here were made by the chain unchanged, from the train part alone.",
+  "T3 is not run again: it is amendment 7's test of M3, the outputs whose digests the ledger holds.",
+  "Two models with the same state are one model, tested once. Q6's model is the first generation's very state (nothing learned with six times the allowance proves the first generation's 36 train theorems and no other), so TQ6 is amendment 7's T1 and is not run again.",
+  "The rules are the plan's, as the registered part states them: a, b, c and d at both budgets.",
+  "The chain's job was stopped by a hosted runner's six-hour limit during generation 4 and gone on with from its log of attempts (workflow runs 46553584552 and 46599110929); rsi6/tests/test_generations.py checks that a resumed run gives the record, the events and the model of a plain run."
+ ],
+ "seen_before_registration": [
+  "The train records of the further generations: generations 4, 5 and 6 reach 152, 184 and 195 of the 354 train theorems (36, 75, 124 before); R 159; Q6 36. Observers 27, 29, 30; R 28.",
+  "The development tests of R on design p's 504 theorems: 305 / 332 at 20,000 / 100,000 units (T3: 306 / 333). The development tests of M4, M5 and M6 have not been run; they are run beside the registered tests.",
+  "Amendment 7's reading on these 1178 theorems: T1 596 / 679, T2 679 / 757, T3 716 / 779, TQ 610 / 696, nothing learned 186 / 309.",
+  "Designs m and u in development (rsi6/results/design_m_20261201/, rsi6/results/design_u_20261201/): other walks on the development sections; none of these theorems."
+ ],
+ "predictions": [
+  "Validity: every proof accepted by the kernel.",
+  "The plan expected the reach to level and said the extension was more likely to fail than to hold. The reach did not level (152, 184, 195), so (b) the sixth above the third and (c) the sixth above TQ6, which is T1, are now more likely to hold than not. (a), three steps each not below the last at two budgets, is the part most at risk: in amendment 7 the steps shrank from +83 to +37 at 20,000 units and from +78 to +22 at 100,000. (d) is open: R proves 159 train theorems and tests level with M3 in development.",
+  "As a whole: about as likely to fail as to hold."
+ ],
+ "not_claimed": [
+  "A result of this test is about one mechanism, design x, in formal proof in set.mm, with its designer's primitives, grammar and way to spend; it is not a result on the reserves or the sealed targets of rsi6/registry/registration.json, and not a result in any other form or domain.",
+  "Holding would extend the second half of the README's hypothesis from three generations to six, in one form; it would not be a domain-independent mechanism, recursive self-improvement in general, or evidence about artificial general intelligence. The theorems are amendment 7's: their counts for five earlier tests were known when this was registered."
+ ]
+}

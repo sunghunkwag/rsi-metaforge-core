@@ -1,0 +1,297 @@
+{
+ "train": {
+  "M1": {
+   "proved": 36,
+   "of": 354,
+   "proved_by_a_first_attempt": 36,
+   "valid": true,
+   "allowance_total": 35400000.0,
+   "spent_total": 33287558.0,
+   "units_on_retries": 17200077.0,
+   "retries": 77,
+   "retries_proved": 0,
+   "kernel_refusals_before_acceptance": 2,
+   "cpu_seconds": 2106.4,
+   "attempts_from_log": null,
+   "events": 52,
+   "observers": 12,
+   "l2": 0.25,
+   "state_digest": "c074fff9badbd781ee9fe6337e45e9dcfebcf9cb12985fe17ed3dbe566f80a50"
+  },
+  "M2": {
+   "proved": 75,
+   "of": 354,
+   "proved_by_a_first_attempt": 75,
+   "valid": true,
+   "allowance_total": 35400000.0,
+   "spent_total": 33262227.0,
+   "units_on_retries": 19200060.0,
+   "retries": 60,
+   "retries_proved": 0,
+   "kernel_refusals_before_acceptance": 15832,
+   "cpu_seconds": 4585.5,
+   "attempts_from_log": null,
+   "events": 156,
+   "observers": 18,
+   "l2": 1.0,
+   "state_digest": "38e7c8d6ea2d09008926f005921ca9b16ad98eb66c9ff0f2195af47477cc78f0"
+  },
+  "M3": {
+   "proved": 124,
+   "of": 354,
+   "proved_by_a_first_attempt": 124,
+   "valid": true,
+   "allowance_total": 35400000.0,
+   "spent_total": 33289818.0,
+   "units_on_retries": 21600048.0,
+   "retries": 48,
+   "retries_proved": 0,
+   "kernel_refusals_before_acceptance": 11151,
+   "cpu_seconds": 5008.4,
+   "attempts_from_log": null,
+   "events": 312,
+   "observers": 24,
+   "l2": 1.0,
+   "state_digest": "9b6c0063053492986832a4c8f019da7b93c16369e16bff4c4c8eaa0493859235"
+  },
+  "Q": {
+   "proved": 37,
+   "of": 354,
+   "proved_by_a_first_attempt": 36,
+   "valid": true,
+   "allowance_total": 106200000.0,
+   "spent_total": 98282290.0,
+   "units_on_retries": 81694797.0,
+   "retries": 244,
+   "retries_proved": 1,
+   "kernel_refusals_before_acceptance": 8,
+   "cpu_seconds": 6911.6,
+   "attempts_from_log": null,
+   "events": 54,
+   "observers": 12,
+   "l2": 0.25,
+   "state_digest": "5608f7bb67c00d10bf44dea794d66abd02b3373e67871d6396b33fa4c803e02d"
+  },
+  "M4": {
+   "proved": 152,
+   "of": 354,
+   "proved_by_a_first_attempt": 134,
+   "valid": true,
+   "allowance_total": 35400000.0,
+   "spent_total": 33186252.0,
+   "units_on_retries": 17502139.0,
+   "retries": 35,
+   "retries_proved": 4,
+   "kernel_refusals_before_acceptance": 3449,
+   "cpu_seconds": 512.6,
+   "attempts_from_log": 420,
+   "events": 419,
+   "observers": 27,
+   "l2": 1.0,
+   "state_digest": "250576e30b12010d7f7392d8e3ad6138a2e63e99d6a929eebd7969fd74d497ff"
+  },
+  "M5": {
+   "proved": 184,
+   "of": 354,
+   "proved_by_a_first_attempt": 182,
+   "valid": true,
+   "allowance_total": 35400000.0,
+   "spent_total": 33126019.0,
+   "units_on_retries": 23342197.0,
+   "retries": 31,
+   "retries_proved": 2,
+   "kernel_refusals_before_acceptance": 9189,
+   "cpu_seconds": 3724.9,
+   "attempts_from_log": 0,
+   "events": 553,
+   "observers": 29,
+   "l2": 1.0,
+   "state_digest": "766bd95dfb122068582bcd14e27e83037b7a45ccefcbbb443631bfbb9837070d"
+  },
+  "M6": {
+   "proved": 195,
+   "of": 354,
+   "proved_by_a_first_attempt": 189,
+   "valid": true,
+   "allowance_total": 35400000.0,
+   "spent_total": 33186262.0,
+   "units_on_retries": 15009363.0,
+   "retries": 29,
+   "retries_proved": 4,
+   "kernel_refusals_before_acceptance": 19988,
+   "cpu_seconds": 3689.0,
+   "attempts_from_log": 0,
+   "events": 616,
+   "observers": 30,
+   "l2": 1.0,
+   "state_digest": "6e2521f23e08126a09e959410e689ce645eb988367531fdcc25a438e74724875"
+  },
+  "Q6": {
+   "proved": 36,
+   "of": 354,
+   "proved_by_a_first_attempt": 36,
+   "valid": true,
+   "allowance_total": 212400000.0,
+   "spent_total": 195087734.0,
+   "units_on_retries": 179000253.0,
+   "retries": 253,
+   "retries_proved": 0,
+   "kernel_refusals_before_acceptance": 21,
+   "cpu_seconds": 20013.2,
+   "attempts_from_log": 0,
+   "events": 52,
+   "observers": 12,
+   "l2": 0.25,
+   "state_digest": "c074fff9badbd781ee9fe6337e45e9dcfebcf9cb12985fe17ed3dbe566f80a50"
+  },
+  "R": {
+   "proved": 159,
+   "of": 354,
+   "proved_by_a_first_attempt": 135,
+   "valid": true,
+   "allowance_total": 106200000.0,
+   "spent_total": 97899738.0,
+   "units_on_retries": 70765028.0,
+   "retries": 47,
+   "retries_proved": 6,
+   "kernel_refusals_before_acceptance": 141931,
+   "cpu_seconds": 17964.4,
+   "attempts_from_log": 0,
+   "events": 449,
+   "observers": 28,
+   "l2": 1.0,
+   "state_digest": "8a3c7ced29f17fe25fe7abd3fa58b459c29d848938e759cf3d69ce9cfd3facb9"
+  }
+ },
+ "same_model": {
+  "Q6": "M1"
+ },
+ "tests": {
+  "20000": {
+   "T1": {
+    "proved": 235,
+    "of": 504,
+    "units": 5929255.0,
+    "rejected": [],
+    "per_section": {
+     "auxiliary axiom schemes": 189,
+     "uniqueness and unique existence": 46
+    }
+   },
+   "T2": {
+    "proved": 277,
+    "of": 504,
+    "units": 4982052.0,
+    "rejected": [],
+    "per_section": {
+     "auxiliary axiom schemes": 226,
+     "uniqueness and unique existence": 51
+    }
+   },
+   "T3": {
+    "proved": 306,
+    "of": 504,
+    "units": 4529551.0,
+    "rejected": [],
+    "per_section": {
+     "auxiliary axiom schemes": 248,
+     "uniqueness and unique existence": 58
+    }
+   },
+   "TQ": {
+    "proved": 250,
+    "of": 504,
+    "units": 5677032.0,
+    "rejected": [],
+    "per_section": {
+     "auxiliary axiom schemes": 202,
+     "uniqueness and unique existence": 48
+    }
+   },
+   "TQ6": {
+    "proved": 235,
+    "of": 504,
+    "units": 5929255.0,
+    "rejected": [],
+    "per_section": {
+     "auxiliary axiom schemes": 189,
+     "uniqueness and unique existence": 46
+    }
+   },
+   "TR": {
+    "proved": 305,
+    "of": 504,
+    "units": 4492585.0,
+    "rejected": [],
+    "per_section": {
+     "auxiliary axiom schemes": 248,
+     "uniqueness and unique existence": 57
+    }
+   }
+  },
+  "100000": {
+   "T1": {
+    "proved": 271,
+    "of": 504,
+    "units": 25484752.0,
+    "rejected": [],
+    "per_section": {
+     "auxiliary axiom schemes": 219,
+     "uniqueness and unique existence": 52
+    }
+   },
+   "T2": {
+    "proved": 316,
+    "of": 504,
+    "units": 21305408.0,
+    "rejected": [],
+    "per_section": {
+     "auxiliary axiom schemes": 256,
+     "uniqueness and unique existence": 60
+    }
+   },
+   "T3": {
+    "proved": 333,
+    "of": 504,
+    "units": 18937807.0,
+    "rejected": [],
+    "per_section": {
+     "auxiliary axiom schemes": 265,
+     "uniqueness and unique existence": 68
+    }
+   },
+   "TQ": {
+    "proved": 281,
+    "of": 504,
+    "units": 24273430.0,
+    "rejected": [],
+    "per_section": {
+     "auxiliary axiom schemes": 228,
+     "uniqueness and unique existence": 53
+    }
+   },
+   "TQ6": {
+    "proved": 271,
+    "of": 504,
+    "units": 25484752.0,
+    "rejected": [],
+    "per_section": {
+     "auxiliary axiom schemes": 219,
+     "uniqueness and unique existence": 52
+    }
+   },
+   "TR": {
+    "proved": 332,
+    "of": 504,
+    "units": 18899541.0,
+    "rejected": [],
+    "per_section": {
+     "auxiliary axiom schemes": 266,
+     "uniqueness and unique existence": 66
+    }
+   }
+  }
+ },
+ "readings": {},
+ "extension_holds_at_both_budgets": null
+}
