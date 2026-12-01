@@ -1080,6 +1080,19 @@ publisher's data in a second place for the red check.
   generation); development tests on design p's 504 theorems; and a registered test (amendment 8,
   to be recorded before any of its tests is run) on the 1178 theorems of amendment 7, from which
   no model has learned. No section is opened.
-* What a chain that levels would call for (a train part that moves on, a grammar the improver can
-  extend, a bank that stops retrying what does not yield) is a different mechanism with its own
-  plan, after these runs.
+* The upgrade, attempted beside those runs, each with its own plan committed before its runs and on
+  development sections only:
+  * A probe of short cycles on the train part (the model made again after every cheap pass) did
+    not compound and was dropped; it is kept in `results/design_m_20261201/scripts/`.
+  * **Design m** (`results/design_m_20261201/`): design x's chain learning from every section as
+    it goes, measured by what it proves at first sight. By its plan the first half and the second
+    half hold and **going on does not help**: the chain's own model frozen after its first section
+    does as well later (67 against 66 of 125; 120 against 124 of 157). Beside the rules, the walk
+    makes in a twentieth of the units a model at least as good as the registered chain's third.
+  * **Design u** (`results/design_u_20261201/PLAN.md`): the same walk with one more primitive, how
+    often the chain's own proofs used a statement, since design x's model has no place for that.
+
+**Where it stands (2026-12-01, 03:10 UTC).** Generations 4 to 6 and their two controls are running
+on hosted runners (workflow run 46553584552); amendment 8 is written and not registered (it is
+registered when its models exist, before any of its tests). Design m is read; design u is running
+(workflow run 46566422582). No section of `set.mm` has been opened.
