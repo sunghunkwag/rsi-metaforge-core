@@ -851,3 +851,28 @@ ones that count.
     python -m rsi6.experiments.replay        # every search again, from the ledger alone
     python -m rsi6.open.report               # every number of the open experiment
     python -m rsi6.open.diagnose --ledger rsi6/ledger/main.jsonl      # what limited its discovery
+
+## Design m: a train part that moves on (development, 2026-12-01)
+
+Instruction 27. Plan `results/design_m_20261201/PLAN.md` (committed before the runs); account
+`results/design_m_20261201/README.md`; reading `reading.json`; records `runs/dev-proof-m-*.json`.
+
+Design x's search, model and improver, unchanged, in a chain that goes through the four development
+sections once (354, 379, 125 and 157 theorems) and makes its model again after every block of 50
+from every proof it holds. Measured at first sight: one attempt of 20,000 units with the model made
+from everything before the block, every earlier statement as library.
+
+| section | nothing learned | control | chain | chain's model frozen after S2 | design p's M3 |
+|---|---|---|---|---|---|
+| Tarski's system S2 (354) | | 230 | 250 | | |
+| auxiliary axiom schemes (379) | 59 | 231 | 274 | | 248 |
+| uniqueness (125) | 12 | 62 | 66 | 67 | 58 |
+| start of set theory (157) | 36 | 119 | 124 | 120 | 122 |
+
+By the plan: the first half holds (+215, +54, +88); the second half holds (+43, +4, +5 over a chain
+whose search uses nothing it learned, more gained than lost on each); **going on does not help**
+(−1 on uniqueness; +4 at the start of set theory with a sign test of 0.0625 where 0.05 was asked).
+Beside the rules: the walk spent 17.4 million units in all against design p's 106 million on one
+section, and is above M3 at first sight on all three sections. All 2925 proofs accepted by the
+checker. Development only; two of the sections are small; nothing registered.
+
