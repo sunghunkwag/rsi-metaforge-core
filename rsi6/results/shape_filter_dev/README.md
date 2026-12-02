@@ -29,3 +29,24 @@ python -m rsi6.experiments.dev_shape_filter --reverse --out reverse.json
 ```
 
 The [forward](forward.json) and [reverse](reverse.json) records contain every target, meter reading and returned proof. The runner reads the frozen M3 state from `rsi6/runs/dev-proof-p-chain.json` and checks the corpus hash against its training record.
+
+## Next-generation transfer
+
+We replayed the 64 training rows and reproduced the archived filtered proofs and meter readings. We then fitted two children with the existing design-x learner. Both received exactly the same events from the 44 shared proofs. Adding `alrot3` and `excom` supplied ten extra premise choices. All three frozen models used filtered search, the same earlier statements and 3,000 units per theorem on the remaining 315 targets. The [protocol](TRANSFER_PLAN.md) was committed before the evaluation.
+
+| Frozen model | Fitting events in this experiment | Verified successes / 315 | Total meter reading |
+| --- | ---: | ---: | ---: |
+| Original M3 | 0 | 164 | 518,078 |
+| Child trained on 44 proofs | 117 | 166 | 529,771 |
+| Child trained on 46 proofs | 127 | 171 | 517,844 |
+
+The augmented child gained 10 proofs over the control child and lost 5, a net gain of 5 (+1.59 percentage points). Of the ten gains, six recovered successes of the original M3. Four targets (`hbex`, `nfsb4`, `sb2ae`, `spim`) were solved only by the augmented child. The two-sided exact paired sign test on the 15 discordant outcomes gives p = 0.302. Against M3, the control gained 25 and lost 23, while the augmented child gained 27 and lost 20. This demonstrates an observed one-generation transfer on a historical development panel. Its size and reliability on fresh sections or later generations remain open.
+
+To reproduce the 945 attempts or independently check the [saved proofs](transfer.jsonl), run from the root with `OPENBLAS_NUM_THREADS=1`:
+
+```sh
+python -m rsi6.experiments.dev_shape_transfer --out transfer-replay.jsonl
+python -m rsi6.experiments.audit_shape_transfer rsi6/results/shape_filter_dev/transfer.jsonl
+```
+
+The audit checks the expected panel and order, budget readings, arm coverage and proof references, verifies the stored sequences against the Metamath kernel, and reports every paired gain and loss.
