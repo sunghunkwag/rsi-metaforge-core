@@ -1,0 +1,36 @@
+{
+ "what": "Design u, design m's walk with a memory of what the chain's own proofs used (rsi6/results/design_u_20261201/PLAN.md; instruction 27). Development only, on the four development sections of the proof form: the chain, the control whose search uses nothing it learned, frozen tests of the chain's earlier models. No section of set.mm is opened; nothing is written to the ledger. CPU is not compared across jobs.",
+ "tests": [
+  "rsi6.tests.test_typed",
+  "rsi6.tests.test_design_u"
+ ],
+ "fetch": [
+  "setmm"
+ ],
+ "jobs": [
+  {
+   "id": "chain",
+   "module": "rsi6.experiments.dev_proof_u",
+   "args": [
+    "chain",
+    "--out",
+    "run_out/u-chain.json",
+    "--state",
+    "run_out/u-chain-state.json.gz",
+    "--tests",
+    "1:2:20000,1:3:20000,2:3:20000,2:2:100000,3:3:100000"
+   ]
+  },
+  {
+   "id": "control",
+   "module": "rsi6.experiments.dev_proof_u",
+   "args": [
+    "control",
+    "--out",
+    "run_out/u-control.json",
+    "--state",
+    "run_out/u-control-state.json.gz"
+   ]
+  }
+ ]
+}

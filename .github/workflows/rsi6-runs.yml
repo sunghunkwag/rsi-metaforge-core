@@ -8,6 +8,10 @@ name: RSI-6 runs
 # the plan's module, and uploads what the module wrote as an artifact. Nothing is written back to
 # the repository: a result enters it only by a reviewed commit.
 #
+# A runner stops a job after six hours. A job of a plan may name a run that was cut and the artifact
+# it left ("resume": {"run": <id>, "artifact": "<name>"}): the artifact is put in resume_in/ before
+# the module runs, and the module is told what to do with it by the job's arguments.
+#
 # All runs of one job are measured on one machine, so CPU-seconds are comparable inside a job and
 # not between jobs. A plan must not compare CPU across its jobs.
 on:
@@ -22,6 +26,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: rsi6-runs-${{ github.ref }}-${{ github.event.inputs.plan }}
@@ -65,8 +70,13 @@ jobs:
                   raise SystemExit("a job id is letters, digits, '-' and '_'")
               if not re.fullmatch(r"rsi6(\.[A-Za-z0-9_]+)+", job["module"]):
                   raise SystemExit("a plan runs modules of the package only")
+              resume = job.get("resume")
+              if resume is not None and not (re.fullmatch(r"[0-9]+", str(resume["run"]))
+                                             and re.fullmatch(r"[A-Za-z0-9_-]+", resume["artifact"])):
+                  raise SystemExit("a job resumes from a run id and an artifact name")
               jobs.append({"id": job["id"], "job": json.dumps({"module": job["module"], "args": [str(a) for a in job["args"]],
-                                                              "tests": plan.get("tests", []), "fetch": job.get("fetch", plan["fetch"])})})
+                                                              "tests": plan.get("tests", []), "fetch": job.get("fetch", plan["fetch"]),
+                                                              "resume": resume})})
           for data in plan["fetch"]:
               if not re.fullmatch(r"[a-z]+", data):
                   raise SystemExit("a data set is named by lower-case letters")
@@ -167,6 +177,15 @@ jobs:
               if code != 0:
                   raise SystemExit(f"{module} failed: nothing is run")
           PY
+
+      - name: What a run that was cut left (resume_in/)
+        if: ${{ fromJson(matrix.job).resume }}
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ fromJson(matrix.job).resume.artifact }}
+          run-id: ${{ fromJson(matrix.job).resume.run }}
+          github-token: ${{ github.token }}
+          path: resume_in
 
       - name: Run
         run: |

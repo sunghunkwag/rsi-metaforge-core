@@ -1,0 +1,31 @@
+{
+ "what": "Process L (rsi6/results/process_l_20261201/PLAN.md), generation 1, submission 2: the incumbent and the submissions that passed the automatic audit, on the five train kinds, seeds 12101-12108, the registered budget, in alternating blocks on one runner. Development; nothing is written to the ledger; no reserve or sealed target is touched.",
+ "tests": [
+  "rsi6.tests.test_llm_harness"
+ ],
+ "fetch": [
+  "binpacking",
+  "jobshop",
+  "quadassign",
+  "knapsack",
+  "forecasting"
+ ],
+ "jobs": [
+  {
+   "id": "train",
+   "module": "rsi6.experiments.dev_llm_eval",
+   "args": [
+    "--learners",
+    "d1,g1a_s2,g1b_s2,g1c_s2",
+    "--categories",
+    "binpacking,jobshop,quadassign,knapsack,forecasting",
+    "--seeds",
+    "12101-12108",
+    "--out",
+    "run_out/train_g1_s2.json",
+    "--timeout",
+    "1800"
+   ]
+  }
+ ]
+}

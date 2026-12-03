@@ -1,0 +1,203 @@
+{
+ "incumbent": "d1",
+ "nominee": "g1a_s2",
+ "controls": [
+  "g1a_s2_n0",
+  "g1a_s2_n6"
+ ],
+ "control_means": {
+  "g1a_s2_n0": 0.7946409252710032,
+  "g1a_s2_n6": 0.7970787887248328
+ },
+ "control_read": "g1a_s2_n6",
+ "chosen_beforehand": false,
+ "categories": [
+  "binpacking",
+  "forecasting",
+  "jobshop",
+  "knapsack",
+  "quadassign"
+ ],
+ "runs": 40,
+ "unshared": 0,
+ "per_category": {
+  "binpacking": {
+   "runs": 8,
+   "incumbent": {
+    "untrained": 0.9259958754880918,
+    "acquired": 0.9862721156690466
+   },
+   "nominee": {
+    "untrained": 0.9259958754880918,
+    "acquired": 0.9873868397266987
+   },
+   "controls": {
+    "g1a_s2_n0": 0.938854827228464,
+    "g1a_s2_n6": 0.938854827228464
+   },
+   "way_of_answering": 0.012858951740372215,
+   "learned": {
+    "incumbent": 0.06027624018095479,
+    "nominee": 0.0485320124982347
+   },
+   "learned_change": -0.011744227682720085,
+   "errors": {
+    "d1": 0,
+    "g1a_s2": 0,
+    "g1a_s2_n0": 0,
+    "g1a_s2_n6": 0
+   }
+  },
+  "forecasting": {
+   "runs": 8,
+   "incumbent": {
+    "untrained": 0.9254730583972678,
+    "acquired": 0.9254730583972678
+   },
+   "nominee": {
+    "untrained": 0.9254730583972678,
+    "acquired": 0.9394990815605488
+   },
+   "controls": {
+    "g1a_s2_n0": 0.9254730583972678,
+    "g1a_s2_n6": 0.9254730583972678
+   },
+   "way_of_answering": 0.0,
+   "learned": {
+    "incumbent": 0.0,
+    "nominee": 0.014026023163280998
+   },
+   "learned_change": 0.014026023163280998,
+   "errors": {
+    "d1": 0,
+    "g1a_s2": 0,
+    "g1a_s2_n0": 0,
+    "g1a_s2_n6": 0
+   }
+  },
+  "jobshop": {
+   "runs": 8,
+   "incumbent": {
+    "untrained": 0.8046266938964406,
+    "acquired": 0.8494652898779964
+   },
+   "nominee": {
+    "untrained": 0.8046266938964406,
+    "acquired": 0.9055717757339266
+   },
+   "controls": {
+    "g1a_s2_n0": 0.8055612678466264,
+    "g1a_s2_n6": 0.8042468406517487
+   },
+   "way_of_answering": -0.00037985324469204385,
+   "learned": {
+    "incumbent": 0.04483859598155579,
+    "nominee": 0.10132493508217795
+   },
+   "learned_change": 0.05648633910062216,
+   "errors": {
+    "d1": 0,
+    "g1a_s2": 0,
+    "g1a_s2_n0": 0,
+    "g1a_s2_n6": 0
+   }
+  },
+  "knapsack": {
+   "runs": 8,
+   "incumbent": {
+    "untrained": 0.8388490391155708,
+    "acquired": 0.842663625264786
+   },
+   "nominee": {
+    "untrained": 0.8388490391155708,
+    "acquired": 0.8804740960598785
+   },
+   "controls": {
+    "g1a_s2_n0": 0.8455430559730481,
+    "g1a_s2_n6": 0.8590468004370744
+   },
+   "way_of_answering": 0.020197761321503582,
+   "learned": {
+    "incumbent": 0.0038145861492152044,
+    "nominee": 0.02142729562280403
+   },
+   "learned_change": 0.017612709473588825,
+   "errors": {
+    "d1": 0,
+    "g1a_s2": 0,
+    "g1a_s2_n0": 0,
+    "g1a_s2_n6": 0
+   }
+  },
+  "quadassign": {
+   "runs": 8,
+   "incumbent": {
+    "untrained": 0.37648563505889754,
+    "acquired": 0.4996731319879481
+   },
+   "nominee": {
+    "untrained": 0.37648563505889754,
+    "acquired": 0.5515786499178574
+   },
+   "controls": {
+    "g1a_s2_n0": 0.4577724169096096,
+    "g1a_s2_n6": 0.4577724169096096
+   },
+   "way_of_answering": 0.08128678185071209,
+   "learned": {
+    "incumbent": 0.12318749692905058,
+    "nominee": 0.09380623300824774
+   },
+   "learned_change": -0.02938126392080284,
+   "errors": {
+    "d1": 0,
+    "g1a_s2": 0,
+    "g1a_s2_n0": 0,
+    "g1a_s2_n6": 0
+   }
+  }
+ },
+ "mean": {
+  "way_of_answering": 0.02279272833357917,
+  "learned_incumbent": 0.046423383848155274,
+  "learned_nominee": 0.055823299874949085,
+  "learned_change": 0.009399916026793811,
+  "gain_change": 0.03219264436037298
+ },
+ "learned_change_lower_bound": 0.0017091498348021834,
+ "learned_change_above_zero": true,
+ "untrained_apart_from_the_incumbent": {
+  "g1a_s2": 0.0,
+  "g1a_s2_n0": 0.0,
+  "g1a_s2_n6": 0.0
+ },
+ "clause_d": true,
+ "errors": {
+  "d1": 0,
+  "g1a_s2": 0,
+  "g1a_s2_n0": 0,
+  "g1a_s2_n6": 0
+ },
+ "rules": {
+  "margin": 0.005,
+  "resamples": 2000,
+  "point": 0.1,
+  "generator_seed": 600
+ },
+ "against": {
+  "d1": {
+   "shared": 40,
+   "differing": 0,
+   "largest_difference": 0.0,
+   "mean_acquired_here": 0.8207094442394091,
+   "mean_acquired_there": 0.8207094442394091
+  },
+  "g1a_s2": {
+   "shared": 40,
+   "differing": 0,
+   "largest_difference": 0.0,
+   "mean_acquired_here": 0.852902088599782,
+   "mean_acquired_there": 0.852902088599782
+  }
+ }
+}

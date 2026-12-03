@@ -1047,3 +1047,138 @@ the ledger (records 9897 to 9907). What this is and is not is in
 `results/registered_proof_7_20261130/README.md`: one registered test of one mechanism in one form,
 three generations, not the reserves or the sealed targets, the mechanism's primitives and way to
 spend its designer's, and no evidence about artificial general intelligence.
+
+## Instruction 26 (2026-12-01, 01:08 UTC), verbatim
+
+After the report that amendment 7 was run and recorded, which named as the next step running more
+generations to measure whether the improvement goes on after the third, and after two later notes
+that the red check of pull requests 65 and 66 waits on the Owner's choice, the Owner wrote:
+
+> proceed
+
+## Instruction 27 (2026-12-01, 01:09 UTC), verbatim
+
+One minute later, while the first of that was being looked at:
+
+> 다음 세대 업그레이드 시도 하라 ! 특이점 도약
+
+(In English: "Attempt the next-generation upgrade! A leap to the singularity.")
+
+**How instructions 26 and 27 are read.** Go on with the step that was named, and it is the next
+generations that are wanted: take the chain of amendment 7 past its third generation and measure
+what the fourth, fifth and sixth do. "A leap to the singularity" is what the Owner hopes the
+measurement shows; it is not a result to be reported unless the records show it, and the rules by
+which the runs are read are fixed before them, as before. Two things the instructions do not
+decide, and that stay the Owner's: opening any section of `set.mm` not yet read, and putting a
+publisher's data in a second place for the red check.
+
+**How it is carried out.**
+
+* `results/generations_20261201/PLAN.md`, committed before the runs: generations 4, 5 and 6 of
+  design p's chain, unchanged, from M3 as its record stores it; two controls matched in compute
+  (nothing learned with six times the allowance; M3 with three times the allowance in one
+  generation); development tests on design p's 504 theorems; and a registered test (amendment 8,
+  to be recorded before any of its tests is run) on the 1178 theorems of amendment 7, from which
+  no model has learned. No section is opened.
+* The upgrade, attempted beside those runs, each with its own plan committed before its runs and on
+  development sections only:
+  * A probe of short cycles on the train part (the model made again after every cheap pass) did
+    not compound and was dropped; it is kept in `results/design_m_20261201/scripts/`.
+  * **Design m** (`results/design_m_20261201/`): design x's chain learning from every section as
+    it goes, measured by what it proves at first sight. By its plan the first half and the second
+    half hold and **going on does not help**: the chain's own model frozen after its first section
+    does as well later (67 against 66 of 125; 120 against 124 of 157). Beside the rules, the walk
+    makes in a twentieth of the units a model at least as good as the registered chain's third.
+  * **Design u** (`results/design_u_20261201/`): the same walk with one more primitive, how often
+    the chain's own proofs used a statement, since design x's model has no place for that. By its
+    plan **two of its four rules fail**: going on still does not help (68 against 67 of 125; 128
+    against 124 of 157, sign test 0.11) and the memory does not help (+1, +2, +4 over design m
+    where +4, +2, +2 were needed). The memory was used by the model and the search proves about
+    the same theorems. The first half and the second half hold. The registered walk its plan would
+    have called for is not called for, so the decision it would have needed from the Owner (to
+    turn amendment 7's theorems into a train part) is not asked.
+
+**Where it stands (2026-12-01, 07:45 UTC).** The two controls of the further generations are run:
+R (M3 with three times the allowance in one generation) proves 159 of the 354 train theorems, 6 of
+them by retries and 18 more after those, which the plan did not expect; Q6 (nothing learned, six
+times the allowance) proves the first generation's 36 and makes the first generation's very model,
+so its test is T1's. The chain itself is slower than planned: a generation takes about seven hours
+on a hosted runner, most of it in a few retries of 3.2 million units, and a runner stops a job at
+six. The job was cut during generation 4 (138 proved after 420 attempts) and is being gone on with
+from its log (workflow runs 46553584552, then 46599110929); generations 5 and 6 follow the same
+way. Amendment 8 is written and is registered when M4, M5 and M6 exist, before any of its tests.
+Designs m and u are read: neither is the upgrade. What their records point at is the search itself
+(proofs too long to find in one attempt), not the data or the memory. No section of `set.mm` has
+been opened.
+
+## Instruction 28 (2026-12-01, 11:01 UTC), verbatim
+
+After the reports on designs m and u and on the chain's further generations, the Owner wrote:
+
+> 지금 그 또 리스트 정수 연산 꺠작대는 장난치는 게냐?  그러지 말라고 명시 했는데 진짜 범용 도메인에서 재귀적 자가 개선 하게 하라고 했는데!
+
+(In English: "Are you fiddling with list and integer operations again? I said explicitly not to; I
+said to make recursive self-improvement happen in a truly general domain!")
+
+**The answer given, and what it concedes.** It is not list or integer work: it is formal proof in
+the Metamath database `set.mm`, which the directive names as an independent test environment, and
+no list, integer or DSL domain has been added since instruction 15. But the point stands. The
+mechanism of designs w to u runs in the proof form and in no other environment of this package;
+the two upgrades of 2026-12-01 were refinements of one search inside one environment, which is
+what the directive calls optimizing search inside a fixed task distribution; and the directive's
+primary task, a domain-independent mechanism that improves its own ability to acquire new
+capabilities, is not met by anything in the proof form. The Owner was told what the records say
+would have to change for the heterogeneous environments: a proposer that writes mechanisms that
+are on no list, which is a language model in the loop, and that the runs have no model
+credentials. Two ways were put: an API key as a repository secret, or the session's sub-agents as
+the proposer.
+
+## Instruction 29 (2026-12-01, 11:07 UTC), verbatim
+
+> api 없다!  키 없이 하위 에이전트 제안자로 해서 쓰라!
+
+(In English: "There is no API! Use sub-agents as the proposer, without a key!")
+
+**How instructions 28 and 29 are read.** Go back to the heterogeneous environments of this package
+(the published benchmark families of operations research and prediction; formal proof beside them
+as one more form), and let a language model propose the modifications: sub-agents of the session
+write the learner's code, a modification is adopted only by a gate on kinds of environment its
+proposer did not see, and the proposer's own procedure is itself a thing to be modified and
+measured. What this choice costs is recorded with it: a proposal is made by a model outside the
+repository and cannot be reproduced by the hosted workflows, so every proposal's input and output
+are committed as they were; the sub-agents spend the Owner's subscription; and a model that already
+knows these benchmark families can write a known solver for a kind it recognises, which is the
+directive's "manually supplying the missing capabilities" by another hand, so what a proposer is
+shown and what a gate uses have to be kept apart by the plan, and said where they cannot be.
+
+**How instructions 28 and 29 are carried out (2026-12-01, 12:45 UTC).**
+
+* The proof form is closed off with its registered record and not worked on further: amendment 8
+  (`results/registered_proof_8_20261201/`) was registered before its tests and read by its rules,
+  which hold narrowly at both budgets for six generations of the one mechanism in the one form.
+* **Process L** (`results/process_l_20261201/PLAN.md`, committed before any run): in the
+  operations-research and prediction families, sub-agents of the session propose modifications of
+  the learner's code from its record on five train kinds; a proposal is audited, measured on a
+  hosted runner, and adopted only by process d's gate (with one clause added) on four kinds no
+  proposer is shown or told of; if one is adopted, a second generation compares what proposers
+  make when handed the adopted proposer's brief and tools against the first brief, on four more
+  kinds nothing has used. The harness adds files and edits none of the pinned ones
+  (`rsi6/learner/plug.py`, `rsi6/experiments/dev_llm_eval.py`, `read_llm_gate.py`, `llm_audit.py`,
+  `llm_bundle.py`; `rsi6/tests/test_llm_harness.py`). The reserves and the sealed targets are not
+  touched; nothing is written to the ledger; formal proof is not in this process.
+
+**Where it stands (2026-12-03, 05:10 UTC).** Process L's first generation is run and read
+(`results/process_l_20261201/README.md`). Three sub-agents each returned a modification of the
+learner's code; on the five train kinds they changed the acquired score by +0.032, +0.025 and
++0.006, and the first was nominated. On four kinds no proposer was shown it answers better than
+the incumbent (+0.030 on the deciding seeds, +0.028 on the confirmation seeds, 50 of 64 paired
+runs above, 0.89 of the CPU) and passes every clause of the plan, so by the plan's rule it is
+adopted. What the directive asks for is not yet there, in three ways that the record states:
+(1) all three proposers left the untrained answer to the old code, so the gain could rise without
+anything more being learned; the clause and control added for that, before the gate was looked
+at, pass only by a defect of the clause, and with the baseline it should have had the modification
+learns more on two hidden kinds and less on the other two; (2) one modification by one proposer is
+not recursion: the second half, whether what that proposer left makes the next modification
+better, is untested; (3) the gate holds no prediction kind, the proposer is a model that knows
+these benchmark families, and nothing is registered. The usage limit of the session stopped the
+proposers twice; the plan's two rounds of feedback became one.

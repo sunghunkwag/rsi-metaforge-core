@@ -111,6 +111,21 @@ jobs:
       - name: The typed search (predicate calculus of set.mm; fetches set.mm by hash)
         run: python -m rsi6.tests.test_typed
 
+      - name: Further generations (a stored model, the log of attempts, a resumed run)
+        run: python -m rsi6.tests.test_generations
+
+      - name: Design m (a train part that moves on; first sight, workers, a walk that was cut)
+        run: python -m rsi6.tests.test_design_m
+
+      - name: Amendment 8's driver (its search is amendment 7's; its reading is the plan's)
+        run: python -m rsi6.tests.test_registered_8
+
+      - name: Design u (design x with a memory of what its own proofs used; the walk with it)
+        run: python -m rsi6.tests.test_design_u
+
+      - name: Process L's harness (a proposed learner in the kernel's dispatch, the audit, the gate's reading, the bundle)
+        run: python -m rsi6.tests.test_llm_harness
+
   # The proof form's tests again, in a job of their own. They need only set.mm, which comes from
   # GitHub and is checked by hash, so a publisher's host that does not answer (the first job fetches
   # every publisher's data before any test runs) does not hide whether they pass. Nothing is taken
@@ -152,3 +167,18 @@ jobs:
 
       - name: The typed search (predicate calculus of set.mm; fetches set.mm by hash)
         run: python -m rsi6.tests.test_typed
+
+      - name: Further generations (a stored model, the log of attempts, a resumed run)
+        run: python -m rsi6.tests.test_generations
+
+      - name: Design m (a train part that moves on; first sight, workers, a walk that was cut)
+        run: python -m rsi6.tests.test_design_m
+
+      - name: Amendment 8's driver (its search is amendment 7's; its reading is the plan's)
+        run: python -m rsi6.tests.test_registered_8
+
+      - name: Design u (design x with a memory of what its own proofs used; the walk with it)
+        run: python -m rsi6.tests.test_design_u
+
+      - name: Process L's harness (a proposed learner in the kernel's dispatch, the audit, the gate's reading, the bundle)
+        run: python -m rsi6.tests.test_llm_harness

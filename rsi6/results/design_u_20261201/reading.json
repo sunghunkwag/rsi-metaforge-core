@@ -1,0 +1,651 @@
+{
+ "proofs_checked_by_the_kernel": 2983,
+ "K": 50,
+ "B": 20000.0,
+ "G": 2,
+ "sections": [
+  {
+   "section": "Tarski's system S2",
+   "n": 354,
+   "first_sight": {
+    "chain": 257,
+    "control": 231,
+    "design m": 250
+   },
+   "held_at_the_end": 304,
+   "blocks": [
+    20,
+    38,
+    46,
+    43,
+    42,
+    29,
+    35,
+    4
+   ],
+   "coming_back": [
+    40,
+    7
+   ],
+   "chain_vs_design_m": {
+    "difference": 7,
+    "gained": 11,
+    "lost": 4,
+    "sign_test": 0.0592
+   }
+  },
+  {
+   "section": "the auxiliary axiom schemes",
+   "n": 379,
+   "first_sight": {
+    "chain": 275,
+    "control": 231,
+    "design m": 274,
+    "nothing learned (record)": 59,
+    "design p's M3 (record)": 248
+   },
+   "held_at_the_end": 289,
+   "blocks": [
+    43,
+    45,
+    44,
+    36,
+    32,
+    30,
+    28,
+    17
+   ],
+   "coming_back": [
+    13,
+    1
+   ],
+   "chain_vs_design_m": {
+    "difference": 1,
+    "gained": 11,
+    "lost": 10,
+    "sign_test": 0.5
+   },
+   "chain_vs_nothing_learned": {
+    "difference": 216,
+    "gained": 216,
+    "lost": 0,
+    "sign_test": 0.0
+   },
+   "chain_vs_control": {
+    "difference": 44,
+    "gained": 54,
+    "lost": 10,
+    "sign_test": 0.0
+   },
+   "chain_vs_M3": {
+    "difference": 27,
+    "gained": 33,
+    "lost": 6,
+    "sign_test": 0.0
+   },
+   "needed": {
+    "first_half": 8,
+    "moving_on": 8,
+    "second_half": 4,
+    "memory": 4
+   }
+  },
+  {
+   "section": "uniqueness and unique existence",
+   "n": 125,
+   "first_sight": {
+    "chain": 68,
+    "control": 59,
+    "design m": 66,
+    "nothing learned (record)": 12,
+    "design p's M3 (record)": 58,
+    "the chain's model frozen after S2": 67
+   },
+   "held_at_the_end": 74,
+   "blocks": [
+    34,
+    27,
+    7
+   ],
+   "coming_back": [
+    5,
+    1
+   ],
+   "chain_vs_design_m": {
+    "difference": 2,
+    "gained": 6,
+    "lost": 4,
+    "sign_test": 0.377
+   },
+   "chain_vs_nothing_learned": {
+    "difference": 56,
+    "gained": 56,
+    "lost": 0,
+    "sign_test": 0.0
+   },
+   "chain_vs_control": {
+    "difference": 9,
+    "gained": 16,
+    "lost": 7,
+    "sign_test": 0.0466
+   },
+   "chain_vs_M3": {
+    "difference": 10,
+    "gained": 12,
+    "lost": 2,
+    "sign_test": 0.0065
+   },
+   "needed": {
+    "first_half": 3,
+    "moving_on": 3,
+    "second_half": 2,
+    "memory": 2
+   },
+   "chain_vs_frozen_after_S2": {
+    "difference": 1,
+    "gained": 4,
+    "lost": 3,
+    "sign_test": 0.5
+   }
+  },
+  {
+   "section": "the start of set theory",
+   "n": 157,
+   "first_sight": {
+    "chain": 128,
+    "control": 121,
+    "design m": 124,
+    "nothing learned (record)": 36,
+    "design p's M3 (record)": 122,
+    "the chain's model frozen after S2": 124
+   },
+   "held_at_the_end": 128,
+   "blocks": [
+    41,
+    42,
+    43,
+    2
+   ],
+   "coming_back": [
+    0
+   ],
+   "chain_vs_design_m": {
+    "difference": 4,
+    "gained": 5,
+    "lost": 1,
+    "sign_test": 0.1094
+   },
+   "chain_vs_nothing_learned": {
+    "difference": 92,
+    "gained": 92,
+    "lost": 0,
+    "sign_test": 0.0
+   },
+   "chain_vs_control": {
+    "difference": 7,
+    "gained": 10,
+    "lost": 3,
+    "sign_test": 0.0461
+   },
+   "chain_vs_M3": {
+    "difference": 6,
+    "gained": 9,
+    "lost": 3,
+    "sign_test": 0.073
+   },
+   "needed": {
+    "first_half": 4,
+    "moving_on": 4,
+    "second_half": 2,
+    "memory": 2
+   },
+   "chain_vs_frozen_after_S2": {
+    "difference": 4,
+    "gained": 5,
+    "lost": 1,
+    "sign_test": 0.1094
+   }
+  }
+ ],
+ "units": {
+  "chain": 15523752.0,
+  "control": 57273891.0,
+  "design m": 17377537.0
+ },
+ "chain": {
+  "sections": [
+   {
+    "section": "Tarski's system S2",
+    "theorems": 354,
+    "met": 354,
+    "first_sight": 257,
+    "held_at_the_end": 304
+   },
+   {
+    "section": "the auxiliary axiom schemes",
+    "theorems": 379,
+    "met": 379,
+    "first_sight": 275,
+    "held_at_the_end": 289
+   },
+   {
+    "section": "uniqueness and unique existence",
+    "theorems": 125,
+    "met": 125,
+    "first_sight": 68,
+    "held_at_the_end": 74
+   },
+   {
+    "section": "the start of set theory",
+    "theorems": 157,
+    "met": 157,
+    "first_sight": 128,
+    "held_at_the_end": 128
+   }
+  ],
+  "units": 15523752.0,
+  "proofs": 795,
+  "events": 2768,
+  "observers": 37
+ },
+ "control": {
+  "sections": [
+   {
+    "section": "Tarski's system S2",
+    "theorems": 354,
+    "met": 354,
+    "first_sight": 231,
+    "held_at_the_end": 123
+   },
+   {
+    "section": "the auxiliary axiom schemes",
+    "theorems": 379,
+    "met": 379,
+    "first_sight": 231,
+    "held_at_the_end": 88
+   },
+   {
+    "section": "uniqueness and unique existence",
+    "theorems": 125,
+    "met": 125,
+    "first_sight": 59,
+    "held_at_the_end": 22
+   },
+   {
+    "section": "the start of set theory",
+    "theorems": 157,
+    "met": 157,
+    "first_sight": 121,
+    "held_at_the_end": 58
+   }
+  ],
+  "units": 57273891.0,
+  "proofs": 291,
+  "events": 512,
+  "observers": 15
+ },
+ "memory": {
+  "chain": {
+   "statements_used": 704,
+   "most_used": [
+    [
+     "bitri",
+     59
+    ],
+    [
+     "syl",
+     59
+    ],
+    [
+     "ax-mp",
+     53
+    ],
+    [
+     "nfv",
+     39
+    ],
+    [
+     "albii",
+     37
+    ],
+    [
+     "ax-gen",
+     37
+    ],
+    [
+     "ax-5",
+     33
+    ],
+    [
+     "biid",
+     30
+    ],
+    [
+     "sylbi",
+     29
+    ],
+    [
+     "sylibr",
+     28
+    ],
+    [
+     "bitr4i",
+     27
+    ],
+    [
+     "df-ex",
+     27
+    ],
+    [
+     "mpbi",
+     27
+    ],
+    [
+     "mpbir",
+     27
+    ],
+    [
+     "eqid",
+     26
+    ],
+    [
+     "exbii",
+     24
+    ],
+    [
+     "idALT",
+     24
+    ],
+    [
+     "nfxfr",
+     24
+    ],
+    [
+     "alrimih",
+     22
+    ],
+    [
+     "bibi12i",
+     20
+    ]
+   ]
+  },
+  "control": {
+   "statements_used": 274,
+   "most_used": [
+    [
+     "eqcomi",
+     15
+    ],
+    [
+     "nf5i",
+     13
+    ],
+    [
+     "mpg",
+     10
+    ],
+    [
+     "nfv",
+     9
+    ],
+    [
+     "ax-gen",
+     8
+    ],
+    [
+     "idALT",
+     8
+    ],
+    [
+     "mpbir",
+     7
+    ],
+    [
+     "sylibr",
+     7
+    ],
+    [
+     "ax-mp",
+     6
+    ],
+    [
+     "mpbi",
+     6
+    ],
+    [
+     "sylib",
+     6
+    ],
+    [
+     "df-eu",
+     5
+    ],
+    [
+     "exbii",
+     5
+    ],
+    [
+     "eximi",
+     5
+    ],
+    [
+     "nfa1",
+     5
+    ],
+    [
+     "nfae",
+     5
+    ],
+    [
+     "sbf",
+     5
+    ],
+    [
+     "tru",
+     5
+    ],
+    [
+     "a1i",
+     4
+    ],
+    [
+     "albii",
+     4
+    ]
+   ]
+  },
+  "used_in_the_chain's_model": {
+   "before Tarski's system S2": [],
+   "before the auxiliary axiom schemes": [
+    "fit3|used",
+    "age|used",
+    "used|depth",
+    "hyps|used",
+    "csize|used"
+   ],
+   "before uniqueness and unique existence": [
+    "fit3|used",
+    "age|used",
+    "used|slot",
+    "used|depth",
+    "csize|used",
+    "hyps|used",
+    "fit2|used"
+   ],
+   "before the start of set theory": [
+    "fit3|used",
+    "age|used",
+    "used|slot",
+    "used|depth",
+    "dsize|used",
+    "hyps|used",
+    "csize|used",
+    "used|gopen"
+   ]
+  },
+  "used_in_the_chain's_last_model": [
+   "fit3|used",
+   "age|used",
+   "used|slot",
+   "dsize|used",
+   "used|depth",
+   "hyps|used",
+   "csize|used",
+   "used|gopen",
+   "new|used"
+  ],
+  "used_in_the_control's_last_model": [
+   "fit3|used",
+   "age|used"
+  ],
+  "observers_of_the_last_model": [
+   "fit3|used",
+   "fit2|slot",
+   "age|used",
+   "hsize|slot",
+   "dsize|hsize",
+   "fit3|new",
+   "csize|fit3",
+   "hyps|depth",
+   "used|slot",
+   "fit2|depth",
+   "hyps|slot",
+   "dsize|fit3",
+   "fit2|same",
+   "dsize|used",
+   "age|csize",
+   "used|depth",
+   "age|depth",
+   "hyps|gsize",
+   "hyps|used",
+   "age|gsize",
+   "dsize|depth",
+   "csize|used",
+   "fit3|depth",
+   "hsize|depth",
+   "dsize|rare",
+   "fit3",
+   "dsize|fit2",
+   "csize|depth",
+   "used|gopen",
+   "fit3|gopen",
+   "fit2|hsize",
+   "csize|fit2",
+   "fit3|same",
+   "new|slot",
+   "fit2",
+   "fit3|rare",
+   "new|used"
+  ]
+ },
+ "frozen_tests": [
+  {
+   "model_before": "the auxiliary axiom schemes",
+   "section": "uniqueness and unique existence",
+   "budget": 20000.0,
+   "proved": 67,
+   "of": 125,
+   "units": 1276363.0
+  },
+  {
+   "model_before": "the auxiliary axiom schemes",
+   "section": "the start of set theory",
+   "budget": 20000.0,
+   "proved": 124,
+   "of": 157,
+   "units": 790026.0
+  },
+  {
+   "model_before": "uniqueness and unique existence",
+   "section": "the start of set theory",
+   "budget": 20000.0,
+   "proved": 125,
+   "of": 157,
+   "units": 784936.0
+  },
+  {
+   "model_before": "uniqueness and unique existence",
+   "section": "uniqueness and unique existence",
+   "budget": 100000.0,
+   "proved": 81,
+   "of": 125,
+   "units": 5302017.0
+  },
+  {
+   "model_before": "the start of set theory",
+   "section": "the start of set theory",
+   "budget": 100000.0,
+   "proved": 130,
+   "of": 157,
+   "units": 3055057.0
+  }
+ ],
+ "design_m_frozen_tests": [
+  {
+   "model_before": "the auxiliary axiom schemes",
+   "section": "uniqueness and unique existence",
+   "budget": 20000.0,
+   "proved": 67,
+   "of": 125
+  },
+  {
+   "model_before": "the auxiliary axiom schemes",
+   "section": "the start of set theory",
+   "budget": 20000.0,
+   "proved": 120,
+   "of": 157
+  },
+  {
+   "model_before": "uniqueness and unique existence",
+   "section": "the start of set theory",
+   "budget": 20000.0,
+   "proved": 122,
+   "of": 157
+  },
+  {
+   "model_before": "uniqueness and unique existence",
+   "section": "uniqueness and unique existence",
+   "budget": 100000.0,
+   "proved": 77,
+   "of": 125
+  },
+  {
+   "model_before": "the start of set theory",
+   "section": "the start of set theory",
+   "budget": 100000.0,
+   "proved": 129,
+   "of": 157
+  }
+ ],
+ "design_p_M3_at_100000": {
+  "the auxiliary axiom schemes": 265,
+  "uniqueness and unique existence": 68,
+  "the start of set theory": 125
+ },
+ "first_half_holds": true,
+ "moving_on_helps": false,
+ "second_half_holds": true,
+ "the_memory_helps": false,
+ "rules": {
+  "first_half": [
+   true,
+   true,
+   true
+  ],
+  "moving_on": [
+   false,
+   false
+  ],
+  "second_half": [
+   true,
+   true,
+   true
+  ],
+  "memory": [
+   false,
+   true,
+   true
+  ]
+ }
+}
