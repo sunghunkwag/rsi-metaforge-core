@@ -919,3 +919,41 @@ below the one before; the sixth above the third by 19 / 28 (needed 12), above R 
 Q6 by 139 / 128. The margins are thin (one theorem to spare against R at 20,000 units; one step of
 +1), and in development on 504 theorems the same rules fail at 100,000 units (T4 329 against T3
 333). One mechanism in one form; it runs in no other environment of this package.
+
+## Process L, generation 1: a language model as the proposer of modifications (development, 2026-12-03)
+
+Instructions 28 and 29. Plan `results/process_l_20261201/PLAN.md`, committed before any run; record
+and full reading `results/process_l_20261201/README.md`. Back in the heterogeneous environments:
+three sub-agents of the working session, each handed the interface, the incumbent's source, its
+record on five train kinds, a harness of made-up instances and a brief, each returned a learner
+(a subclass of the incumbent). All passed the audit. On the train kinds (8 seeds, hosted) they
+changed the acquired score by +0.032, +0.025 and +0.006; the rule nominated the first.
+
+The gate, on four kinds no proposer was shown (partitioning, quadratic 0-1, project scheduling,
+maximum clique), 16 deciding and 16 confirmation seeds, hosted run 47013210220:
+
+| | deciding seeds | confirmation seeds |
+|---|---|---|
+| acquired change = gain change (untrained unchanged) | +0.0296 | +0.0276 |
+| 10% point of the gain change | +0.0228 | +0.0203 |
+| CPU against the incumbent | 0.89 | 0.87 |
+| learned change, clause (d) as written (its 10% point) | +0.0247 (+0.0180) | +0.0214 (+0.0133) |
+| learned change with the better of the control and the untrained answer subtracted (after the look) | -0.0158 (-0.0227) | -0.0198 (-0.0279) |
+
+* By the plan's clauses the nominee is adopted. Every kind is up on both sets of seeds (+0.070,
+  +0.032, +0.003, +0.014 on the deciding ones), 50 of 64 paired runs above the incumbent, no
+  error, and the scores repeat exactly on a second runner.
+* All three proposals left the untrained answer to the incumbent's code, so the gain held a way
+  of answering beside what was learned. Clause (d) and a control (the nominee's way of answering
+  with nothing learned; hosted run 47015300106) were written into the plan before any gate
+  measurement was looked at. The clause passes as written, and only because on partitioning the
+  control answers far worse than the untrained answer (0.446 against 0.608), which the clause did
+  not foresee. With the better of the two subtracted the learned change is negative.
+* By kind: more is learned on partitioning (+0.032) and project scheduling (+0.003); on maximum
+  clique and quadratic 0-1 the nominee's way of answering with nothing learned is already +0.091
+  above the untrained answer and its learned weights add less than the incumbent's (-0.021,
+  -0.076). On the train kinds, of the gain change of +0.032, +0.023 is the way of answering.
+* So: a modification written by a language model answers better on unseen kinds at matched units
+  and less CPU; that it acquires more is shown on two kinds of four. The second half is not
+  tested. Nothing is registered; the gate holds no prediction kind; one hidden name leaked to the
+  proposers; the proposer knows these benchmark families.
