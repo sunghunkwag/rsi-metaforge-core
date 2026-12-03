@@ -110,4 +110,56 @@ is not in this process. Nothing here is evidence about artificial general intell
   before their first submissions and stopped the session again for a day after them; three
   proposers at three submissions each do not fit inside it. The same for every proposer of every
   arm. Nothing else changes.
-
+* 2026-12-03, while the final submissions were being measured on the train kinds and **before
+  that measurement, a nominee, or any measurement on a gate or test kind existed**: the gate set
+  and the test set change places. The publisher of three of the four gate kinds
+  (`people.brunel.ac.uk`) reset every connection from a hosted runner (workflow run 47009570907,
+  two attempts) and did not answer from a second network; nothing saved on a runner holds those
+  files. The gate is now `partitioning`, `quadratic`, `projects`, `clique`; the test set, used
+  only for the second half, is `pmedian`, `tardiness`, `setcover`, `regression`. Neither set has
+  been shown or named to a proposer or measured for a proposal. Seeds and clauses are unchanged.
+  (The final submissions themselves were measured on the train kinds from the files a runner had
+  saved, the same files by hash: run 47011179292.)
+* 2026-12-03, while the gate's two jobs were running (hosted run 47013210220) and **before any
+  measurement on a gate kind was downloaded or looked at**: the gate gets a clause (d), read with
+  a control.
+  * Why. The proposers were told the clauses, and all three left the untrained answer to the
+    incumbent's code ("the untrained score cannot move and all of the change is gain", notes of
+    proposer a). The nominee answers in another way once it holds a capability: its own
+    constructor at a quarter of the units of a construction, a second policy, further
+    constructions under changed weights, then the incumbent's random changes. Its gain therefore
+    holds two things, what it learned from the training instances and a way of answering that is
+    switched on only with a capability, and clauses (a), (a') and (b) cannot tell them apart:
+    (a') stops a gain bought with a worse untrained answer, not one bought by keeping a better
+    way of answering out of the untrained answer. The brief said what was meant ("a better
+    default answer is not enough: what the learner acquires from the training instances has to
+    add more than it does now"); the clauses did not measure it.
+  * The control, written by the session and by no proposer: the nominee's class with an
+    `acquire` that learns nothing (the starting weights, no second policy, nothing spent) and the
+    nominee's `apply` unchanged. Whether a new problem gets further constructions is something
+    the nominee decides from the training instances, so the control fixes it both ways:
+    `controls/g1a_s2_n0.py` (none) and `controls/g1a_s2_n6.py` (the nominee's six). Both are
+    measured on the gate kinds beside the incumbent and the nominee, the same seeds and budget
+    (`rsi6/runs/llm-g1-null.json`). The control that is read is the one with the larger mean
+    acquired score on the deciding seeds.
+  * **(d)** Run by run, the learned part of the nominee is its acquired score minus the
+    control's; the learned part of the incumbent is its gain (the incumbent answers with nothing
+    learned exactly as it answers untrained: the same call with the starting weights). The mean
+    of the first minus the second, the **learned change**, is at least 0.005, and its 10% point
+    over 2000 resamples within categories is above 0. On the confirmation seeds, with the control
+    chosen on the deciding seeds, the mean learned change is above 0.
+    (`rsi6/experiments/read_llm_null.py`.)
+  * A nominee is adopted if (a), (a'), (b), (c), (d) and both confirmations hold. If the first
+    four hold and (d) does not, the record says that the nominee answers better on the gate kinds
+    and that this was not shown to come from what it acquires; it is not adopted, and the first
+    half is not said to hold.
+  * In generation 2 the same clause is read, each nominee against a control written for it before
+    its measurement on the test kinds is looked at, and both arms are told of the clause in the
+    same words.
+  * What had been seen when this was written: the two controls and the nominee on the harness's
+    made-up instances (seed 1, no benchmark data). There the control N0 "gains" +0.025, -0.002,
+    +0.070 and +0.067 on the four made-up assignment layouts with no unit spent on acquiring; the
+    nominee gains +0.071, +0.039, +0.126 and +0.148 on the same instances. Nothing on a benchmark.
+  * Noted at the same time: since the sets changed places the gate holds **no prediction kind**
+    (of the eight hidden kinds only `regression` is one, and it is now in the test set). What the
+    nominee changed in the prediction form is not tested by this gate.

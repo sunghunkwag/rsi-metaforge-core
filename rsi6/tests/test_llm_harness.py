@@ -28,7 +28,7 @@ os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 import numpy as np
 
 from rsi6 import environments
-from rsi6.experiments import dev_llm_eval, llm_audit, llm_bundle, llm_smoke, read_llm_gate
+from rsi6.experiments import dev_llm_eval, llm_audit, llm_bundle, llm_smoke, read_llm_gate, read_llm_null
 from rsi6.kernel import roles, run
 from rsi6.kernel.environment import Environment
 from rsi6.kernel.problem import Meter
@@ -946,6 +946,97 @@ class Smoke(unittest.TestCase):
             code = llm_smoke.main([plug.module_file("rsi6.learner.learner"), "--kinds", "sequencing,series"])
         self.assertEqual(code, 0, printed.getvalue())
         self.assertEqual(printed.getvalue().count("the same outputs on a second run: yes"), 2)
+
+
+class Null(unittest.TestCase):
+    """What a nominee learned, apart from the way it answers once it holds a capability (``read_llm_null``)."""
+    CATEGORIES = ["knapsack", "jobshop"]
+
+    def runs(self, nominee, n0, n6) -> list:
+        """The incumbent ``base`` (untrained 0.5, acquired 0.6), a nominee and two controls; each of the three is a
+        function ``(category, seed) -> acquired`` and has the incumbent's untrained score."""
+        out = [made("base", c, s, 0.5, 0.6) for c, s in PAIRS]
+        for name, acquired in (("new", nominee), ("n0", n0), ("n6", n6)):
+            out += [made(name, c, s, 0.5, acquired(c, s)) for c, s in PAIRS]
+        return out
+
+    def read(self, nominee, n0, n6, **more) -> dict:
+        return read_llm_null.reading([evaluation(self.runs(nominee, n0, n6))], "new", "base", ["n0", "n6"], self.CATEGORIES, **more)
+
+    def test_a_gain_that_is_the_way_of_answering_is_not_learned(self):
+        # the nominee gains 0.10 more than the incumbent, and all of it is there with nothing learned
+        r = self.read(lambda c, s: 0.7, lambda c, s: 0.7, lambda c, s: 0.65)
+        self.assertEqual((r["control_read"], r["chosen_beforehand"], r["runs"], r["unshared"]), ("n0", False, 6, 0))
+        self.assertAlmostEqual(r["mean"]["gain_change"], 0.1)
+        self.assertAlmostEqual(r["mean"]["way_of_answering"], 0.2)
+        self.assertAlmostEqual(r["mean"]["learned_nominee"], 0.0)
+        self.assertAlmostEqual(r["mean"]["learned_incumbent"], 0.1)
+        self.assertAlmostEqual(r["mean"]["learned_change"], -0.1)
+        self.assertFalse(r["clause_d"] or r["learned_change_above_zero"])
+
+    def test_a_gain_that_is_learned(self):
+        r = self.read(lambda c, s: 0.7, lambda c, s: 0.5, lambda c, s: 0.52)
+        self.assertEqual(r["control_read"], "n6")                               # the control that answers better is the one read
+        self.assertAlmostEqual(r["mean"]["way_of_answering"], 0.02)
+        self.assertAlmostEqual(r["mean"]["learned_change"], 0.08)
+        self.assertAlmostEqual(r["learned_change_lower_bound"], 0.08)
+        self.assertTrue(r["clause_d"] and r["learned_change_above_zero"])
+        self.assertAlmostEqual(r["per_category"]["knapsack"]["learned"]["nominee"], 0.18)
+        self.assertEqual(r["untrained_apart_from_the_incumbent"], {"new": 0.0, "n0": 0.0, "n6": 0.0})
+
+    def test_means_are_over_seeds_then_categories_and_the_bound_is_resampled(self):
+        # learned change +0.04 on the two seeds of one category and 0 on the four of the other: 0.02, not 0.0133
+        r = self.read(lambda c, s: 0.64 if c == "knapsack" else 0.6, lambda c, s: 0.5, lambda c, s: 0.5)
+        self.assertAlmostEqual(r["mean"]["learned_change"], 0.02)
+        self.assertEqual(r["control_read"], "n0")                               # a tie: the first named
+        mixed = self.read(lambda c, s: 0.8 if s % 2 else 0.45, lambda c, s: 0.5, lambda c, s: 0.5)
+        self.assertAlmostEqual(mixed["mean"]["learned_change"], 0.025)
+        self.assertLess(mixed["learned_change_lower_bound"], 0.0)
+        self.assertFalse(mixed["clause_d"])
+        self.assertTrue(mixed["learned_change_above_zero"])
+        self.assertEqual(mixed["rules"], {"margin": 0.005, "resamples": 2000, "point": 0.1, "generator_seed": read_llm_gate.GENERATOR_SEED})
+
+    def test_the_confirmation_reads_the_control_chosen_on_the_deciding_seeds(self):
+        r = self.read(lambda c, s: 0.7, lambda c, s: 0.5, lambda c, s: 0.65, chosen="n0")
+        self.assertEqual((r["control_read"], r["chosen_beforehand"]), ("n0", True))
+        self.assertAlmostEqual(r["mean"]["learned_change"], 0.1)
+        with self.assertRaises(ValueError):
+            self.read(lambda c, s: 0.7, lambda c, s: 0.5, lambda c, s: 0.5, chosen="n9")
+        with self.assertRaises(ValueError):
+            read_llm_null.reading([evaluation(self.runs(lambda c, s: 0.7, lambda c, s: 0.5, lambda c, s: 0.5))], "new", "base", ["new"],
+                                  self.CATEGORIES)
+
+    def test_only_shared_runs_are_read_and_another_measurement_is_compared(self):
+        runs = self.runs(lambda c, s: 0.7, lambda c, s: 0.5, lambda c, s: 0.5)
+        alone = [made("new", "knapsack", 9, 0.5, 0.9), made("n0", "jobshop", 8, 0.5, 0.1)]
+        r = read_llm_null.reading([evaluation(runs + alone)], "new", "base", ["n0", "n6"], self.CATEGORIES)
+        self.assertEqual((r["runs"], r["unshared"]), (6, 2))
+        self.assertAlmostEqual(r["mean"]["learned_change"], 0.1)
+        other = [dict(x) for x in runs if x["learner"] in ("base", "new")]
+        other[0]["acquired"] += 0.25
+        same = read_llm_null.compare([evaluation(runs)], [evaluation(other)], ["base", "new"], self.CATEGORIES)
+        self.assertEqual((same["base"]["shared"], same["base"]["differing"], same["new"]["differing"]), (6, 1, 0))
+        self.assertAlmostEqual(same["base"]["largest_difference"], 0.25)
+
+    def test_the_controls_of_generation_1_answer_the_nominees_way_with_the_starting_weights(self):
+        folder = os.path.join(PACKAGE, "results", "process_l_20261201", "controls")
+        for name, further in (("g1a_s2_n0", 0), ("g1a_s2_n6", 6)):
+            learner = plug.make(plug.version(name, os.path.join(folder, name + ".py")))
+            self.assertEqual([c.__module__ for c in type(learner).__mro__[:3]],
+                             ["rsi6.learner.proposed." + name, "rsi6.learner.proposed.g1a_s2", "rsi6.learner.learner"])
+            for kind in ("matching", "sequencing"):
+                meter = Meter(1e9)
+                problems = [llm_smoke.instance(kind, 5, k, meter, True) for k in range(4)]
+                capability, _, report = learner.acquire([llm_smoke.view(P) for P in problems], np.random.default_rng(0))
+                self.assertEqual(meter.used, 0.0)                               # nothing is spent on acquiring
+                self.assertEqual((capability["learned"], capability["alts"], capability["rebuild"], report["learned"]), (True, [], False, False))
+                self.assertEqual(capability["extra"], further if capability["fast"] else 0)
+                P = llm_smoke.view(problems[0])
+                layout = sys.modules["rsi6.learner.learner"].Layout(P, learner.v)
+                self.assertEqual(capability["weights"], layout.weights(layout.prior(learner.v)))
+            meter = Meter(1e9)
+            series = [llm_smoke.view(llm_smoke.instance("series", 5, k, meter, True)) for k in range(4)]
+            self.assertIsNone(learner.acquire(series, np.random.default_rng(0))[0])
 
 
 if __name__ == "__main__":

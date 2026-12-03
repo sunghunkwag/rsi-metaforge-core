@@ -1,5 +1,5 @@
 {
- "what": "Process L, generation 1, submission 2 (the final submissions), run under the name of the first submission's plan: the publisher of two train kinds (people.brunel.ac.uk) reset every connection on 2026-12-03 (workflow run 47009570907, two attempts), and the data this branch's first run saved on the runner are the same files by hash. Process L (rsi6/results/process_l_20261201/PLAN.md), generation 1, submission 2: the incumbent and the submissions that passed the automatic audit, on the five train kinds, seeds 12101-12108, the registered budget, in alternating blocks on one runner. Development; nothing is written to the ledger; no reserve or sealed target is touched.",
+ "what": "Process L, generation 1, the controls N0 and N6 on the five train kinds, run under the name of the first submission's plan so that the data this branch's first run saved on the runner are used (the publisher of two train kinds, people.brunel.ac.uk, has not answered since 2026-12-03). The incumbent, the nominee g1a_s2 and the nominee's way of answering with nothing learned, seeds 12101-12108, the registered budget, alternating blocks on one runner. Beside clause (d) of the plan, which is read on the gate kinds; this run decides nothing. Development; nothing is written to the ledger; no reserve or sealed target is touched.",
  "tests": [
   "rsi6.tests.test_llm_harness"
  ],
@@ -16,13 +16,13 @@
    "module": "rsi6.experiments.dev_llm_eval",
    "args": [
     "--learners",
-    "d1,g1a_s2,g1b_s2,g1c_s2",
+    "d1,g1a_s2,g1a_s2_n0=rsi6/results/process_l_20261201/controls/g1a_s2_n0.py,g1a_s2_n6=rsi6/results/process_l_20261201/controls/g1a_s2_n6.py",
     "--categories",
     "binpacking,jobshop,quadassign,knapsack,forecasting",
     "--seeds",
     "12101-12108",
     "--out",
-    "run_out/train_g1_s2.json",
+    "run_out/null_g1_train.json",
     "--timeout",
     "1800"
    ]
