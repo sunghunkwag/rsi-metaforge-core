@@ -110,4 +110,14 @@ is not in this process. Nothing here is evidence about artificial general intell
   before their first submissions and stopped the session again for a day after them; three
   proposers at three submissions each do not fit inside it. The same for every proposer of every
   arm. Nothing else changes.
+* 2026-12-03, while the final submissions were being measured on the train kinds and **before
+  that measurement, a nominee, or any measurement on a gate or test kind existed**: the gate set
+  and the test set change places. The publisher of three of the four gate kinds
+  (`people.brunel.ac.uk`) reset every connection from a hosted runner (workflow run 47009570907,
+  two attempts) and did not answer from a second network; nothing saved on a runner holds those
+  files. The gate is now `partitioning`, `quadratic`, `projects`, `clique`; the test set, used
+  only for the second half, is `pmedian`, `tardiness`, `setcover`, `regression`. Neither set has
+  been shown or named to a proposer or measured for a proposal. Seeds and clauses are unchanged.
+  (The final submissions themselves were measured on the train kinds from the files a runner had
+  saved, the same files by hash: run 47011179292.)
 
