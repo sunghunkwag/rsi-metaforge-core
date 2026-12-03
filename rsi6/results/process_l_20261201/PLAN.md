@@ -104,3 +104,10 @@ is not in this process. Nothing here is evidence about artificial general intell
   be fetched where proposers work, so a proposer cannot measure anything real itself), and its
   third submission is its proposal. The same for every proposer of every arm. A run in which a
   learner raises, runs out of budget unhandled or returns a malformed answer counts as zero.
+* 2026-12-03, after the first submissions were measured on a hosted runner and **before that
+  measurement was downloaded or looked at**: a proposer gets **one** round of feedback, and its
+  second submission is its proposal. The session's usage limit stopped all three proposers once
+  before their first submissions and stopped the session again for a day after them; three
+  proposers at three submissions each do not fit inside it. The same for every proposer of every
+  arm. Nothing else changes.
+
