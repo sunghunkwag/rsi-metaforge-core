@@ -163,3 +163,57 @@ is not in this process. Nothing here is evidence about artificial general intell
   * Noted at the same time: since the sets changed places the gate holds **no prediction kind**
     (of the eight hidden kinds only `regression` is one, and it is now in the test set). What the
     nominee changed in the prediction form is not tested by this gate.
+* 2026-12-03, after generation 1 was read (`README.md`) and **before anything of generation 2
+  was written for a proposer, handed out or measured**: how generation 2 is run and read.
+  * **The learned part replaces the gain.** Clause (d) as written passed by a defect: a control
+    that answers worse than the untrained answer makes the learned part large. From generation 2
+    on, the learned part of a learner on a category is its acquired score minus the best answer
+    its own code gives there with nothing learned: of its untrained answer and of its controls,
+    the one with the largest mean on the deciding seeds (the untrained answer wins a tie). A
+    control is written by the session from a learner's code before that learner's measurement on
+    a hidden kind is looked at: its way of answering with a capability that holds starting values
+    only, each switch that its `acquire` sets fixed each way. The incumbent's controls are N0 and
+    N6. A learner whose answers with and without a capability run the same code needs no control
+    and is read against its untrained answer. The clauses, a nominee against an incumbent:
+    (a) the mean acquired change and the mean **learned change** are both at least 0.005;
+    (a') the mean untrained score does not fall by more than 0.005 (it may rise);
+    (b) the 10% point of the mean learned change, 2000 resamples within categories, is above 0;
+    (c) CPU at most 1.15 times the incumbent's;
+    then, on other seeds and with the sources chosen on the deciding seeds, the mean acquired
+    change and the mean learned change both above 0. (`rsi6/experiments/read_llm_learned.py`;
+    generation 1 read this way: learned change -0.016, the clause fails.)
+    On the train kinds a nominee is the proposal with the largest min(acquired change, learned
+    change), at least 0.005, with (a') and (c); a proposal whose way of answering with a
+    capability differs from its untrained answer by more than the learned values gets its
+    control before that reading.
+  * **One submission** for every proposer of generation 2, and no round of feedback. In generation 1
+    the round moved the three proposals by -0.002, +0.004 and -0.002 on the train kinds and
+    changed no rank, and three proposers at two submissions each met the session's usage limit
+    twice.
+  * **Both arms are handed the same note** before their brief (`note_g2.md`): one submission, the
+    clauses as they now are, and that the note holds where it and the brief differ. Beside the
+    incumbent's record on the train kinds they are handed the record of its controls there.
+    Nothing measured on a hidden kind is in the note or in the folder.
+  * **Arm A first, and arm B only if arm A's nominee is adopted.** Arm A (three proposers, the
+    brief and tools proposer a left) is run and its nominee is put to **the gate of generation
+    2**: against the incumbent `g1a_s2` on the gate kinds, new seeds (12501-12516 deciding,
+    12601-12616 confirmation). No proposer has been shown those kinds; the incumbent was chosen
+    on them once, which counts for the incumbent and against a challenger. If arm A has no
+    nominee, or its nominee does not pass, generation 2 adopts nothing, the second half does not
+    hold for this step, and arm B is not run. If it passes it is adopted, a second step, and arm
+    B is run (three proposers, the same incumbent and records, `brief_0.md`).
+  * **The second half holds for this step** if, on the test kinds (seeds 12401-12416 deciding,
+    12701-12716 confirmation), arm A's nominee passes the clauses above against arm B's nominee,
+    **and** every audited proposal of arm A has a higher mean acquired score there than every
+    audited proposal of arm B (three against three: a chance of 1 in 20 if the briefs make no
+    difference; in generation 1 three proposals from one brief ranged from +0.006 to +0.032).
+    The test kinds are not replaced by the gate kinds, on which arm A's nominee will have been
+    selected: if the publisher of three test kinds does not answer when the reading is due, it
+    waits.
+  * The message that starts each proposer is kept (`proposals/g2/launch.md`). Generation 1's was
+    not: it named the proposer's folder and told it to follow `brief.md` and stay inside the
+    folder.
+  * Expected, said beforehand: arm A's nominee is less likely to pass this gate than not. The
+    incumbent itself learns less than its predecessor on two of the four gate kinds, which leaves
+    room there; but the clause now asks for more learning and not for better answers, and the
+    proposers' strongest moves in generation 1 were better answers.
