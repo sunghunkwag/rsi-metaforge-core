@@ -1,0 +1,7 @@
+# Memory and fast weights in the MetaForge premise ranker
+
+Base: e56711ea847c268a71da522861c63268b7621f39. Build an independent, trainable PyTorch adaptation of two recurrent mechanisms in Sakana AI's public CMM and Plastic CTM, linked in UPSTREAM.md. Joint attention rewrites short and long slots; activation synchrony supplies a transient addition to the fixed synaptic map. The input is the theorem statement and its essential hypotheses. A new episode starts per theorem. The output conditions categorical premise logits at each goal, retaining the existing filtered typed search, proof kernel, meter and frozen design-p M3.
+
+Use the repository's pinned set.mm development world. Generate supervision from explicit kernel-accepted M3 proofs of the first 32 auxiliary theorems at 1,000 units each. Optimize only the new controller, seed 17, Adam learning rate 0.002, three passes and per-theorem gradient clipping at 1. Hold out the next 32 labels in database order; this is a historical development panel, disjoint from this controller's training examples.
+
+Score five paired arms on every held-out target at 1,000 units: ordinary M3, trained controller with both long memory and plasticity disabled, memory only, plasticity only, both. Use the same fitted weights in all four controller arms and fresh state per target. Verify every returned proof. Report solved counts, paired gains and losses, units and CPU. Treat an improvement claim separately from the engineering test that each mechanism is active. No retuning on these 32 outcomes.
