@@ -991,3 +991,24 @@ and found three gaps in the record. What was done about each:
   branch and is merged now; all are registered, with a PyTorch job for the controller.
 * **The sealed targets stay sealed** by the Owner's decision (instruction 31); why, and what has
   to hold before they are opened, is in `results/sealed_readiness_20261207/README.md`.
+
+## Process L, generation 2, arm A (development, 2026-12-07)
+
+Run by a working session on instruction 30, by the plan and its changes of 2026-12-03
+(`results/process_l_20261201/`). Three sub-agents, handed the brief and tools proposer a of
+generation 1 left, each returned one submission; all three pass the audit and wrote, independently,
+the same mechanism: an exact model of the objective fitted on the training instances from a library
+of generic terms, searched on a new instance with no unit spent.
+
+| | train kinds (shown), 8 seeds | gate kinds (hidden), deciding / confirmation, 16 + 16 seeds |
+| --- | --- | --- |
+| nominee g2a2, acquired change against the incumbent | +0.071 (all three: +0.060 to +0.071) | **+0.0039 / +0.0032** (clause (a): at least 0.005) |
+| CPU against the incumbent | 0.84 | 0.94 / 0.93 |
+| where the change is | quadratic assignment, 0.552 to 0.851 | quadratic 0-1 +0.023 / +0.025; partitioning -0.013 / -0.013; clique +0.005 / +0.001; project scheduling 0 |
+
+* **By the plan's rules generation 2 adopts nothing**: clause (a) fails on the deciding seeds. The
+  second half does not hold for this step, and arm B is not run.
+* The gain on the train kinds was one kind whose objective is one term of the proposers' library;
+  on hidden kinds whose objectives differ it did not carry. The second half of the hypothesis remains
+  untested in process L: no generation has adopted a second step.
+

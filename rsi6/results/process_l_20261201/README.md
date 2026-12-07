@@ -192,3 +192,91 @@ class ... then every change is gain, and test (a') cannot fail").
   the vehicle-routing instances not answering since 2026-11-28; it is not this process's.
 
 Nothing here is registered, and nothing here is evidence about artificial general intelligence.
+
+# Process L, generation 2, arm A: what the runs show (2026-12-07)
+
+Development only, by the plan and its changes of 2026-12-03 (`PLAN.md`). The work of this
+generation was done by a working session on the Owner's instruction 30 (`rsi6/OWNER_DIRECTIVE.md`).
+
+**By the plan's rules generation 2 adopts nothing.** Arm A's nominee answers better than the
+incumbent on the train kinds by +0.071, and on the four gate kinds, which no proposer was shown or
+told of, by +0.0039 on the deciding seeds and +0.0032 on the confirmation seeds, below the 0.005 of
+clause (a). So the second half does not hold for this step, and arm B is not run.
+
+## The proposals
+
+Three sub-agents, each handed a copy of the folder that matches `proposals/g2/handed_arm_a.json`
+file by file (the incumbent `g1a_s2`, its record and controls on the train kinds, the brief and tools
+proposer a of generation 1 left, the note `note_g2.md`), returned one submission each
+(`proposals/g2/LAUNCH.md`). All three pass the audit (`proposals/g2/a_audit.md`).
+
+Without seeing each other, the three wrote the same mechanism: on the training instances, fit each
+cost total exactly as a combination of a small library of generic terms built from the arrays a view
+exposes (costs by variable and option, products of variable-by-variable and option-by-option arrays,
+same-option pairs, options in use, overloads, the largest load, consecutive positions); keep the fit
+only if it survives a check on held-back training instances; on a new instance, search on the model
+with no unit spent and keep the result only if one real evaluation confirms it. The hand reading,
+written before any measurement, records that the library is what the operations-research literature
+writes down for these objectives, that a gain on a kind whose objective is one of them measures the
+proposers' knowledge put into a generic form as much as acquisition, and that all three proposers
+asked whether a model that could be fitted from a fresh instance alone counts as learned.
+
+## The train kinds (shown to the proposers), 8 seeds, change against the incumbent
+
+Hosted run 47739086509 (`records/train_g2_a.json`, controls in `records/controls_g2_a_train.json`),
+no run ended in an error. The learned part is read against each learner's own best answer with
+nothing learned (`rsi6/experiments/read_llm_learned.py`).
+
+| proposal | acquired change | learned change (10% point) | untrained change | CPU |
+| --- | ---: | ---: | ---: | ---: |
+| g2a1 | +0.0605 | +0.0605 (+0.057) | 0.000 | 0.86 |
+| g2a2 | **+0.0707** | +0.0707 (+0.067) | 0.000 | 0.84 |
+| g2a3 | +0.0606 | +0.0606 (+0.058) | +0.020 | 0.80 |
+
+Nearly all of it is quadratic assignment: the incumbent acquires 0.552 there and the proposals
+0.847 to 0.852. Bin packing moves by up to +0.008, job shop by up to +0.007 and knapsack by up to
++0.041 (both g2a2), forecasting not at all. By the rule (the largest min(acquired change, learned change), at
+least 0.005, with (a') and (c)) the nominee is **g2a2** (`records/train_g2_a_nominee.json`).
+
+## The gate (four kinds no proposer was shown), 16 + 16 seeds
+
+Hosted run 47740691578 (`records/gate_g2_decide.json`, `records/gate_g2_confirm.json`), the
+nominee and the incumbent in alternating blocks on one runner, new seeds (12501-12516 deciding,
+12601-12616 confirmation); no run ended in an error.
+
+| | deciding seeds | confirmation seeds |
+| --- | ---: | ---: |
+| acquired change (clause (a): at least 0.005) | **+0.0039** | +0.0032 |
+| untrained change (a') | 0.0000 | 0.0000 |
+| 10% point of the gain change | +0.0013 | +0.0012 |
+| CPU against the incumbent (c) | 0.94 | 0.93 |
+
+| kind | untrained | incumbent acquired | nominee acquired | change (deciding) | change (confirmation) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| partitioning | 0.608 | 0.895 | 0.883 | -0.013 | -0.013 |
+| quadratic 0-1 | 0.696 | 0.934 | 0.957 | +0.023 | +0.025 |
+| project scheduling | 0.974 | 0.982 | 0.982 | +0.000 | -0.000 |
+| maximum clique | 0.601 | 0.780 | 0.785 | +0.005 | +0.001 |
+
+The learned part (each learner against its own best answer with nothing learned, from the controls
+`g1a_s2_n0`, `g1a_s2_n6`, `g2a2_n0`, `g2a2_n6` measured beside them in jobs of their own) is read in
+`records/gate_g2_*_learned.json`. It cannot change the decision: clause (a) asks for the acquired
+change as well, and that fails.
+
+## What it says
+
+* **Not adopted.** Clause (a) fails on the deciding seeds; nothing else is needed to decide.
+  Generation 2 adopts nothing, the second half does not hold for this step, and by the plan arm B
+  is not run.
+* **What did not carry.** On the train kinds the nominee's gain was one kind, quadratic
+  assignment, whose objective is a product of a flow and a distance array: exactly a term of the
+  proposers' library. On the hidden kinds the nominee gains where the objective is such a sum of
+  pairs (quadratic 0-1, +0.023 and +0.025) and loses 0.013 on graph partitioning on both sets of
+  seeds; why it loses there was not measured. A method written from knowledge of the train kinds'
+  objectives did not carry by that knowledge alone to kinds whose objectives differ.
+* **The second half is still untested.** No generation of process L has yet adopted two steps, so
+  whether what one proposer leaves makes the next modification better has not been measured.
+* Three proposers from one brief wrote the same mechanism; on the train kinds they ranged from
+  +0.060 to +0.071. A sample of three does not show what other briefs would make.
+
+Nothing here is registered, and nothing here is evidence about artificial general intelligence.
