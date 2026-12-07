@@ -9,18 +9,18 @@ have been right. Every function here reads such runs as rows
 and nothing else: no kind is named in this module, and no number in it was chosen by looking at
 any kind.
 
-``expectation``: where learning ended. A kind is *verified* if, over its runs that started at
-the incumbent's weights and deployed what was learned, the mean gain over the untrained answers
-is positive with a t of at least ``T_MIN``. For a descriptor name that at least ``MIN_KINDS``
-verified kinds have, the kinds' mean learned weights are combined as a random-effects mean (the
-kinds may truly differ); the model expects that mean if it is at least ``Z_MIN`` standard errors
-from the incumbent's starting weight, and the starting weight otherwise; the spread is the
-standard deviation of the true ends between kinds.
+``ends``: where learning ended. A kind is *verified* if, over its runs that started at the
+incumbent's weights and deployed what was learned, the mean gain over the untrained answers is
+positive with a t of at least ``T_MIN``. The end of a verified kind is the mean learned weight
+of every descriptor whose mean is at least ``Z_MIN`` standard errors from the incumbent's
+starting weight (the standard error floored at ``SE_FLOOR``): the weights that learning moved,
+and where it left them. The weights it did not move are not in the end.
 
 ``gate``: whether to believe what was learned. Rows of runs that deployed what was learned, with
 the evidence the learner had and the gain that followed; a ridge regression of the gain (in
-units of the kind's root mean square gain) on the evidence, every kind weighing the same. ``start_rule``: the threshold on the first check's
-evidence above which starting at the expectation paid, every kind weighing the same.
+units of the kind's root mean square gain) on the evidence, every kind weighing the same.
+``start_rule``: the threshold on the first check's evidence above which starting at the end it
+found paid, every kind weighing the same.
 """
 from __future__ import annotations
 
@@ -29,8 +29,7 @@ import math
 import numpy as np
 
 T_MIN = 2.0
-Z_MIN = 2.0
-MIN_KINDS = 2
+Z_MIN = 3.0
 SE_FLOOR = 0.1
 FEATURES = ("pooled", "held", "rounds")
 RIDGE = 1.0
@@ -45,9 +44,10 @@ def by_kind(rows) -> dict:
 
 
 def blank_learned(rows) -> list:
-    """Runs that started at the incumbent's weights, searched, and deployed what was learned."""
+    """Runs of the blank learner: they started at the incumbent's weights, searched as the incumbent does, and
+    deployed what was learned."""
     return [r for r in rows if r["report"].get("start") == "p0" and r["report"].get("decision") == "learned"
-            and r["report"].get("mode", [None, None, True])[1] == "learned"]
+            and r["report"].get("mode") == [None, "learned", True] and "first_check" not in r["report"]]
 
 
 def verified(rows) -> dict:
@@ -61,50 +61,32 @@ def verified(rows) -> dict:
     return out
 
 
-def random_effects(y, v) -> tuple:
-    """``(mean, standard error, tau)`` of values ``y`` with sampling variances ``v`` (DerSimonian and Laird)."""
-    y, v = np.asarray(y, float), np.asarray(v, float)
-    w = 1.0 / v
-    fixed = float((w * y).sum() / w.sum())
-    q = float((w * (y - fixed) ** 2).sum())
-    c = float(w.sum() - (w ** 2).sum() / w.sum())
-    tau2 = max(0.0, (q - (len(y) - 1)) / c) if c > 0 else 0.0
-    w = 1.0 / (v + tau2)
-    return float((w * y).sum() / w.sum()), float(1.0 / math.sqrt(w.sum())), math.sqrt(tau2)
-
-
-def expectation(rows, leave_out=()) -> dict:
-    """``{"entries": {name: {"mean", "spread", "z", "shift", "kinds"}}, "kinds": verified(...)}`` from the rows of
-    every kind that is not in ``leave_out``."""
+def ends(rows, leave_out=()) -> dict:
+    """``{"kinds": verified(...), "ends": {kind: {name: weight}}, "order": [kind, ...]}`` from the rows of every kind
+    that is not in ``leave_out``. The order is by the t of the kind's verification, the largest first. A kind whose
+    learning moved no weight that far has no end."""
     rows = [r for r in rows if r["category"] not in leave_out]
-    table = verified(rows)
-    ends, starts = {}, {}
+    table, found = verified(rows), {}
     for kind, runs in by_kind(blank_learned(rows)).items():
         if not table[kind]["verified"]:
             continue
+        end = {}
         for name in runs[0]["report"]["weights"]:
             w = np.array([r["report"]["weights"][name] for r in runs])
-            se = max(float(w.std(ddof=1)) / math.sqrt(len(w)), SE_FLOOR) if len(w) > 1 else 1.0
-            ends.setdefault(name, {})[kind] = (float(w.mean()), se)
-            starts.setdefault(name, []).append(float(runs[0]["report"]["start_weights"][name]))
-    entries = {}
-    for name in sorted(ends):
-        kinds = sorted(ends[name])
-        if len(kinds) < MIN_KINDS or len(set(starts[name])) != 1:
-            continue
-        start = starts[name][0]
-        mean, se, tau = random_effects([ends[name][k][0] - start for k in kinds], [ends[name][k][1] ** 2 for k in kinds])
-        z = mean / se
-        entries[name] = {"mean": round(start + mean if abs(z) >= Z_MIN else start, 4), "spread": round(tau, 4), "z": round(z, 2),
-                         "shift": round(mean, 4), "kinds": {k: [round(ends[name][k][0], 4), round(ends[name][k][1], 4)] for k in kinds}}
-    return {"entries": entries, "kinds": table}
+            se = max(float(w.std(ddof=1)) / math.sqrt(len(w)), SE_FLOOR) if len(w) > 1 else math.inf
+            if abs(float(w.mean()) - float(runs[0]["report"]["start_weights"][name])) / se >= Z_MIN:
+                end[name] = round(float(w.mean()), 4)
+        if end:
+            found[kind] = end
+    order = sorted(found, key=lambda k: (-table[k]["t"], k))
+    return {"kinds": table, "ends": found, "order": order}
 
 
 # ---- the gates ------------------------------------------------------------------------------------
 def gate_rows(rows, start_outcome=None) -> list:
     """``(kind, seed, evidence, gain)`` of the runs that deployed what was learned and had evidence. The gain is over
     the answers of the start: the untrained answers for a run that started at the incumbent's weights, and for a run
-    that started at the expectation the outcome of the run that deployed that start (``start_outcome[(kind, seed)]``)."""
+    that started at an end the outcome of the run that deployed that end (``start_outcome[(kind, seed)]``)."""
     out = []
     for r in rows:
         rep = r["report"]
@@ -137,7 +119,7 @@ def fit_gate(table, features=FEATURES, ridge=RIDGE, leave_out=()) -> dict:
     penalty[0, 0] = 0.0
     coef = np.linalg.solve(X.T @ (w[:, None] * X) + penalty, X.T @ (w * y))
     return {"features": list(features), "learned": {"intercept": float(coef[0]), "coef": [float(c) for c in coef[1:]]},
-            "both": None, "rows": len(table), "kinds": sorted(counts)}
+            "rows": len(table), "kinds": sorted(counts)}
 
 
 def predict(gate: dict, evidence: dict) -> float:
@@ -145,20 +127,18 @@ def predict(gate: dict, evidence: dict) -> float:
 
 
 def start_rule(pairs, leave_out=()) -> dict:
-    """``pairs``: ``(kind, evidence, outcome at the incumbent's start, outcome at the expectation)`` per seed. The
-    threshold on the evidence that gives the best mean outcome, every kind weighing the same; ``None`` (never start
-    at the expectation) if no threshold is better than never."""
+    """``pairs``: ``(kind, evidence, outcome at the incumbent's start, outcome at the end)`` per seed. The threshold
+    on the evidence that gives the best mean outcome, every kind weighing the same; ``None`` (never start at an end)
+    if no threshold is better than never."""
     pairs = [p for p in pairs if p[0] not in leave_out]
     kinds = sorted({p[0] for p in pairs})
 
     def value(threshold):
         per = {k: [] for k in kinds}
         for kind, e, at_p0, at_m in pairs:
-            per[kind].append(at_m - at_p0 if (threshold is not None and e >= threshold) else 0.0)
+            per[kind].append(at_m - at_p0 if e >= threshold else 0.0)
         return float(np.mean([np.mean(per[k]) for k in kinds])) if kinds else 0.0
 
     scores = {t: value(t) for t in THRESHOLDS}
     best = max(THRESHOLDS, key=lambda t: (scores[t], t))                 # ties: the stricter threshold
-    if not kinds or scores[best] <= 0.0:
-        return {"threshold": None, "scores": {str(t): scores[t] for t in THRESHOLDS}}
-    return {"threshold": best, "scores": {str(t): scores[t] for t in THRESHOLDS}}
+    return {"threshold": best if kinds and scores[best] > 0.0 else None, "scores": {str(t): scores[t] for t in THRESHOLDS}}

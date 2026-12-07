@@ -1,5 +1,5 @@
 {
- "what": "Self-expectation, study of 2026-12-08 (rsi6/results/selfexp_20261208/PLAN.md, section A), the loop's second generation: for each of the eight development kinds an expectation is made from the first generation's committed runs of the seven other kinds, and on that kind the learner starts at it and deploys it without a search (m), searches from it and deploys what it learned (m_learned), and the same with the search spread as the expectation says (m_spread); the first generation's seeds 906001-906096, two jobs per kind. The kinds the model is tested on afterwards (quadratic, projects, clique) are refused by the driver. Development; nothing is written to the ledger; no reserve or sealed target is touched.",
+ "what": "Self-expectation, study of 2026-12-08 (rsi6/results/selfexp_20261208/PLAN.md, section A as changed on 2026-12-07 22:40 UTC), the loop's second generation: for each of the eight development kinds the ends of the other verified kinds are made from the first generation's committed runs, and on that kind the learner makes its first check and then starts at the best end it found and deploys it without a search (m), searches from it and deploys what it learned (m_learned), or starts at the incumbent's weights all the same and deploys what it learned (p_learned); the incumbent is measured on the same seeds (d1). Seeds 906001-906096, two jobs per kind; setcover and partitioning on 906001-906048 in four jobs each. The kinds the model is tested on afterwards (quadratic, projects, clique) are refused by the driver. Development; nothing is written to the ledger; no reserve or sealed target is touched.",
  "tests": [
   "rsi6.tests.test_selfexp"
  ],
@@ -211,86 +211,6 @@
    ]
   },
   {
-   "id": "gen2-setcover-a",
-   "module": "rsi6.experiments.dev_selfexp_loop",
-   "fetch": [
-    "setcover"
-   ],
-   "args": [
-    "expect",
-    "--category",
-    "setcover",
-    "--records",
-    "rsi6/results/selfexp_20261208/records",
-    "--seeds",
-    "906001-906048",
-    "--out",
-    "run_out/gen2_setcover_a.json",
-    "--workers",
-    "4"
-   ]
-  },
-  {
-   "id": "gen2-setcover-b",
-   "module": "rsi6.experiments.dev_selfexp_loop",
-   "fetch": [
-    "setcover"
-   ],
-   "args": [
-    "expect",
-    "--category",
-    "setcover",
-    "--records",
-    "rsi6/results/selfexp_20261208/records",
-    "--seeds",
-    "906049-906096",
-    "--out",
-    "run_out/gen2_setcover_b.json",
-    "--workers",
-    "4"
-   ]
-  },
-  {
-   "id": "gen2-partitioning-a",
-   "module": "rsi6.experiments.dev_selfexp_loop",
-   "fetch": [
-    "partitioning"
-   ],
-   "args": [
-    "expect",
-    "--category",
-    "partitioning",
-    "--records",
-    "rsi6/results/selfexp_20261208/records",
-    "--seeds",
-    "906001-906048",
-    "--out",
-    "run_out/gen2_partitioning_a.json",
-    "--workers",
-    "4"
-   ]
-  },
-  {
-   "id": "gen2-partitioning-b",
-   "module": "rsi6.experiments.dev_selfexp_loop",
-   "fetch": [
-    "partitioning"
-   ],
-   "args": [
-    "expect",
-    "--category",
-    "partitioning",
-    "--records",
-    "rsi6/results/selfexp_20261208/records",
-    "--seeds",
-    "906049-906096",
-    "--out",
-    "run_out/gen2_partitioning_b.json",
-    "--workers",
-    "4"
-   ]
-  },
-  {
    "id": "gen2-tardiness-a",
    "module": "rsi6.experiments.dev_selfexp_loop",
    "fetch": [
@@ -326,6 +246,166 @@
     "906049-906096",
     "--out",
     "run_out/gen2_tardiness_b.json",
+    "--workers",
+    "4"
+   ]
+  },
+  {
+   "id": "gen2-setcover-a",
+   "module": "rsi6.experiments.dev_selfexp_loop",
+   "fetch": [
+    "setcover"
+   ],
+   "args": [
+    "expect",
+    "--category",
+    "setcover",
+    "--records",
+    "rsi6/results/selfexp_20261208/records",
+    "--seeds",
+    "906001-906012",
+    "--out",
+    "run_out/gen2_setcover_a.json",
+    "--workers",
+    "4"
+   ]
+  },
+  {
+   "id": "gen2-setcover-b",
+   "module": "rsi6.experiments.dev_selfexp_loop",
+   "fetch": [
+    "setcover"
+   ],
+   "args": [
+    "expect",
+    "--category",
+    "setcover",
+    "--records",
+    "rsi6/results/selfexp_20261208/records",
+    "--seeds",
+    "906013-906024",
+    "--out",
+    "run_out/gen2_setcover_b.json",
+    "--workers",
+    "4"
+   ]
+  },
+  {
+   "id": "gen2-setcover-c",
+   "module": "rsi6.experiments.dev_selfexp_loop",
+   "fetch": [
+    "setcover"
+   ],
+   "args": [
+    "expect",
+    "--category",
+    "setcover",
+    "--records",
+    "rsi6/results/selfexp_20261208/records",
+    "--seeds",
+    "906025-906036",
+    "--out",
+    "run_out/gen2_setcover_c.json",
+    "--workers",
+    "4"
+   ]
+  },
+  {
+   "id": "gen2-setcover-d",
+   "module": "rsi6.experiments.dev_selfexp_loop",
+   "fetch": [
+    "setcover"
+   ],
+   "args": [
+    "expect",
+    "--category",
+    "setcover",
+    "--records",
+    "rsi6/results/selfexp_20261208/records",
+    "--seeds",
+    "906037-906048",
+    "--out",
+    "run_out/gen2_setcover_d.json",
+    "--workers",
+    "4"
+   ]
+  },
+  {
+   "id": "gen2-partitioning-a",
+   "module": "rsi6.experiments.dev_selfexp_loop",
+   "fetch": [
+    "partitioning"
+   ],
+   "args": [
+    "expect",
+    "--category",
+    "partitioning",
+    "--records",
+    "rsi6/results/selfexp_20261208/records",
+    "--seeds",
+    "906001-906012",
+    "--out",
+    "run_out/gen2_partitioning_a.json",
+    "--workers",
+    "4"
+   ]
+  },
+  {
+   "id": "gen2-partitioning-b",
+   "module": "rsi6.experiments.dev_selfexp_loop",
+   "fetch": [
+    "partitioning"
+   ],
+   "args": [
+    "expect",
+    "--category",
+    "partitioning",
+    "--records",
+    "rsi6/results/selfexp_20261208/records",
+    "--seeds",
+    "906013-906024",
+    "--out",
+    "run_out/gen2_partitioning_b.json",
+    "--workers",
+    "4"
+   ]
+  },
+  {
+   "id": "gen2-partitioning-c",
+   "module": "rsi6.experiments.dev_selfexp_loop",
+   "fetch": [
+    "partitioning"
+   ],
+   "args": [
+    "expect",
+    "--category",
+    "partitioning",
+    "--records",
+    "rsi6/results/selfexp_20261208/records",
+    "--seeds",
+    "906025-906036",
+    "--out",
+    "run_out/gen2_partitioning_c.json",
+    "--workers",
+    "4"
+   ]
+  },
+  {
+   "id": "gen2-partitioning-d",
+   "module": "rsi6.experiments.dev_selfexp_loop",
+   "fetch": [
+    "partitioning"
+   ],
+   "args": [
+    "expect",
+    "--category",
+    "partitioning",
+    "--records",
+    "rsi6/results/selfexp_20261208/records",
+    "--seeds",
+    "906037-906048",
+    "--out",
+    "run_out/gen2_partitioning_d.json",
     "--workers",
     "4"
    ]

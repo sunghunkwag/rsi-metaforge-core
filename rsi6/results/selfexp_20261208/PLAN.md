@@ -25,12 +25,12 @@ with the kind.
 every kind: the names of its own descriptors, and its own evidence. No number in it is written
 by a person; all of it is made from runs. It holds two things.
 
-1. **Where its learning ends.** For each descriptor name, where the weights it learned ended on
-   the kinds where learning verifiably paid, and how far apart those ends were between kinds.
-   On a new kind the learner first compares this expectation with the incumbent's starting
-   weights on its held-back problems (the same random numbers for both). If the model's rule for
-   that evidence says so, it starts its search at the expectation, and (if the loop found that
-   this pays) spreads the search in each descriptor as far as the ends were apart.
+1. **Where its learning ends.** A short list of *ends*: for each kind on which learning
+   verifiably paid, the weights that learning moved, by descriptor name, and where they ended.
+   On a new kind the learner first tries these ends on its held-back problems against the
+   incumbent's starting weights (the same random numbers for all): the **first check**. If the
+   model's rule for that evidence says so, it starts its search at the best end it found.
+   (As first written, this was one consensus over the kinds; see "Changes to this plan".)
 2. **Whether to believe what it learned.** The incumbent keeps what it learned if it beats the
    start on the held-back problems. This learner compares the two under the same random
    numbers, adds training problems its search drew least recently (paid from units the incumbent
@@ -64,46 +64,54 @@ read in section B: `binpacking`, `jobshop`, `quadassign`, `knapsack`, `pmedian`,
 incumbent's start and deploys what it learned whatever its evidence says. (Its untrained answers
 are the incumbent's, so each run also says what keeping the start would have been worth.)
 
-**Generation 2, `expect`.** For every kind `k`, an expectation is made from generation 1's runs
-of the seven other kinds, so that `k` is a kind that expectation has not seen. On `k`, with
-generation 1's seeds, the learner then (`m`) starts at the expectation and deploys it without
-any search; (`m_learned`) searches from it and deploys what it learned; (`m_spread`) the same
-with the search spread as the expectation says.
+**Generation 2, `expect`.** For every kind `k`, the ends of the other verified kinds are made
+from generation 1's runs, so that `k` is a kind those ends have not seen. On `k`, with
+generation 1's seeds, the learner makes its first check and then (`m`) starts at the best end it
+found and deploys it without any search; (`m_learned`) searches from that end and deploys what
+it learned; (`p_learned`) starts at the incumbent's weights all the same, searches and deploys
+what it learned, which says what the first check costs when it is not believed. The incumbent
+itself is measured on the same seeds (`d1`).
 
 **The model** (`make`), from these runs and nothing else:
 
-* *Expectation.* A kind is verified if the mean gain of generation 1's runs over their untrained
-  answers is positive with t at least 2. For a descriptor name that at least two verified kinds
-  have, the kinds' mean learned weights are combined as a random-effects mean (DerSimonian and
-  Laird; the standard error of a kind's mean is floored at 0.1). The model expects that mean if
-  it is at least 2 standard errors from the incumbent's starting weight, else the starting
-  weight; the spread is the standard deviation of the true ends between kinds.
-* *Spreading the search* is on only if the mean, over kinds, of the kind's mean change from
-  `m_learned` to `m_spread` is positive. The spread of a descriptor is kept between 0.3 and the
-  incumbent's 1.0; a descriptor the expectation does not name keeps the incumbent's.
-* *The gate.* Rows: every run that deployed what it learned (generation 1, and the generation 2
-  probe that the spreading decision selects), with its evidence and its gain over the answers of
-  its start. Ridge regression (penalty of one run's weight, intercept not shrunk) of the gain on
-  three numbers: the mean sign of learned against start over all compared problems, the same
-  over the held-back problems alone, and the log of the rounds. Every kind weighs the same: its
-  rows share one unit of weight and its gains are divided by their root mean square. The learner
-  keeps what it learned if the predicted gain is positive.
-* *The first check's rule.* For each kind and seed, what starting at the expectation led to and
-  what starting at the incumbent's weights led to, each as this gate would have deployed. The
-  threshold on the first check's evidence (among -0.5, -0.25, 0, 0.25, 0.5, 0.75, 1) with the
-  best mean over kinds; none (never start at the expectation) if no threshold is better than
+* *Ends.* A kind is verified if the mean gain of generation 1's runs over their untrained
+  answers is positive with t at least 2. Its end is the mean learned weight of every descriptor
+  whose mean is at least 3 standard errors (floored at 0.1) from the incumbent's starting
+  weight. The model lists the ends of all verified kinds: first those that paid on another kind
+  in generation 2 (the best of the first check in at least 8 of that kind's runs, and deployed
+  without search they gained over the untrained answers with t at least 2), then by the t of
+  their verification. No kind is named in the model's file.
+* *The first check* (in the learner). Every end that changes a weight of the new kind, in the
+  model's order, is constructed on half of the held-back problems for as long as the check stays
+  within 10 % of the training units; the best of them (mean rank; the earlier wins a tie) is
+  constructed on the other half; the evidence is its mean sign against the incumbent's start
+  over all held-back problems. What the check uses comes out of the units the incumbent reserves
+  and, beyond them, out of the search.
+* *The gate.* Rows: every run that deployed what it learned (`learned`, `p_learned`,
+  `m_learned`), with its evidence and its gain over the answers of its start. Ridge regression
+  (penalty of one run's weight, intercept not shrunk) of the gain on three numbers: the mean
+  sign of learned against start over all compared problems, the same over the held-back problems
+  alone, and the log of the rounds. Every kind weighs the same: its rows share one unit of
+  weight and its gains are divided by their root mean square. The learner keeps what it learned
+  if the predicted gain is positive.
+* *The first check's rule.* For each kind and seed, what starting at the end led to
+  (`m_learned`, or `m` where the gate would not trust it) and what starting at the incumbent's
+  weights after the same check led to (`p_learned` or the untrained answers). The threshold on
+  the first check's evidence (among -0.5, -0.25, 0, 0.25, 0.5, 0.75, 1; the stricter of equals)
+  with the best mean over kinds; none (never start at an end) if no threshold is better than
   never.
 
-`make` also writes, per kind, what the whole procedure would have deployed with the gate, the
-threshold and the spreading decision fitted without that kind's runs (the kind's expectation
-never saw it), against the blank procedure. This is an estimate from runs the model was made
+`make` also writes, per kind, what the whole procedure would have deployed with the gate and the
+threshold fitted without that kind's runs (the kind's ends never saw it), against the blank
+procedure and against the incumbent. This is an estimate from runs the model was made
 from. It decides nothing about the claim. It is used for one thing: the loop may be repeated
 with a changed design if it is poor. Every such change is written into this file, with its date,
 before its runs. No change is made after any run of section B.
 
 **Where it runs.** Hosted runners, branch `rsi6/run-llm-g1-s1` (plan files
 `rsi6/runs/selfexp-gen1.json`, `selfexp-gen2.json` under the plan name of that branch), one job
-per kind and half of the seeds. `people.brunel.ac.uk` does not answer hosted runners
+per kind and half of the seeds. In generation 2, `setcover` and `partitioning` (about two
+CPU-minutes a run) are measured on the first 48 seeds only, in four jobs each. `people.brunel.ac.uk` does not answer hosted runners
 (`results/process_l_20261201/PLAN.md`, 2026-12-03); the branch's cache holds `binpacking` and
 `knapsack`. For `pmedian`, `setcover` and `tardiness` the run workflow now also restores the test
 workflow's data cache of the default branch (every file is still checked against its manifest).
@@ -175,7 +183,29 @@ not a second chance for T1, and T1 is not a second chance for it.
 
 ## What is fixed in code
 
-`consolidate.py`: `T_MIN` 2, `Z_MIN` 2, `MIN_KINDS` 2, `SE_FLOOR` 0.1, `FEATURES` (pooled, held,
-rounds), `RIDGE` 1, `THRESHOLDS`. `learner_se.py`: `EXTRA` 8 (training problems beside the
-held-back ones in the last comparison). `dev_selfexp_loop.py`: `SPREAD_FLOOR` 0.3, `HELD`.
-`read_ideas.py`: margin 0.005, alpha 0.05, CPU ratio 1.15.
+`consolidate.py`: `T_MIN` 2, `Z_MIN` 3, `SE_FLOOR` 0.1, `FEATURES` (pooled, held, rounds),
+`RIDGE` 1, `THRESHOLDS`. `learner_se.py`: `EXTRA` 8 (training problems beside the held-back ones
+in the last comparison), `FIRST_SHARE` 0.10. `dev_selfexp_loop.py`: `PAID_RUNS` 8, `PAID_T` 2,
+`HELD`. `read_ideas.py`: margin 0.005, alpha 0.05, CPU ratio 1.15.
+
+## Changes to this plan
+
+* **2026-12-07, 22:40 UTC, after generation 1 had been read on six of the eight kinds and before
+  any run of generation 2.** As first written (commit `aed2a26`), the expectation was one
+  consensus: for each descriptor name, the random-effects mean of the verified kinds' mean
+  learned weights, expected only if at least 2 standard errors from the starting weight, with
+  the spread of the ends between kinds used to spread the search (a third probe, `m_spread`).
+  What generation 1 showed: no descriptor reached that consensus, because the kinds end in
+  different places (the weight of the soft cost ends between -1.5 and -2.2 on four kinds and at
+  +0.65 on `tardiness`); the earlier consensus had come from fewer kinds. A probe in the working
+  session (12 local seeds, development kinds, not committed) then deployed each verified kind's
+  own significant learned weights, without any search, on the other kinds: `binpacking`'s and
+  `quadassign`'s gained +0.059 and +0.047 on `knapsack`, every other pairing changed nothing or
+  lost (down to -0.51), and the sign evidence on the held-back problems told the three cases
+  apart (at least +0.9; 0; at most -0.5). On its own kind each such end did as well as or better
+  than the runs it was made from (+0.028 against +0.008 on `pmedian`). So the expectation
+  became a list of ends, tried one by one in the first check; spreading the search was dropped
+  with the consensus; the probe `p_learned` was added so that the cost of a first check that is
+  not believed is measured; the incumbent is measured beside the probes; `Z_MIN` went from 2 to
+  3, and `FIRST_SHARE`, `PAID_RUNS` and `PAID_T` are new. Generation 1's runs are used as they
+  are (they are runs of the blank learner). Sections B and C are unchanged.

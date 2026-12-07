@@ -14,20 +14,24 @@ model is tested on afterwards (``HELD``, refused here):
 
 1. ``blank``. No model. On every kind and seed the learner searches from the incumbent's start
    and deploys what it learned whatever its evidence says (``learned``).
-2. ``expect``, kind by kind. For the kind ``k`` an expectation is made from the first
-   generation's runs of *the other kinds* (``consolidate.expectation``), so that ``k`` is a kind
-   that expectation has not seen. On ``k`` and the first generation's seeds the learner then
-   starts at that expectation and deploys it without any search (``m``); searches from it and
-   deploys what it learned (``m_learned``); and the same with the search spread as the
-   expectation says (``m_spread``).
+2. ``expect``, kind by kind. For the kind ``k`` the ends of *the other kinds* are made from the
+   first generation's runs (``consolidate.ends``), so that ``k`` is a kind those ends have not
+   seen. On ``k`` and the first generation's seeds the learner then makes its first check and
+   starts at the best end it found, whatever the evidence: it deploys that end without any
+   search (``m``), or searches from it and deploys what it learned (``m_learned``). And it makes
+   the first check and starts at the incumbent's weights all the same, searches and deploys what
+   it learned (``p_learned``: what the first check costs when it is not believed). The incumbent
+   itself is measured on the same seeds (``d1``), so that the estimate below can also be read
+   against it.
 
-``make``: the model, from these runs and from nothing else. The expectation from all kinds;
-whether to spread the search (only if the mean of the kinds' mean changes is positive); the
-gate, a regression of the gain of deploying what was learned on the evidence the learner had;
-and the threshold of the first check above which starting at the expectation paid.
-``evaluate`` says what the whole procedure would have done on each kind with every part fitted
-without that kind's runs, against the blank procedure: an estimate from the loop's own runs,
-written beside the model, and no test.
+``make``: the model, from these runs and from nothing else. The ends of all verified kinds (first
+those that paid on a kind other than their own in the second generation, then by the t of their
+verification); the gate, a regression of the gain of deploying what was learned on the evidence
+the learner had; and the threshold of the first check above which starting at the end it found
+paid. ``evaluate`` says what the whole procedure would have deployed on each kind with the gate
+and the threshold fitted without that kind's runs (its ends never saw it), against the blank
+procedure and against the incumbent: an estimate from the loop's own runs, written beside the
+model, and no test.
 
 Every run is ``rsi6.kernel.run.measure`` unchanged, the registrations' run budget, purpose
 ``development``, in a process forked for it; nothing is written to a ledger.
@@ -55,11 +59,11 @@ from rsi6.learner import plug
 from rsi6.selfexp import consolidate
 
 HELD = ("quadratic", "projects", "clique")        # the panel the model is tested on: never read here
-SPREAD_FLOOR = 0.3
-PROBES = {"learned": {"START": None, "MODE": "learned", "SEARCH": True, "spread": False},
-          "m": {"START": "m", "MODE": "start", "SEARCH": False, "spread": False},
-          "m_learned": {"START": "m", "MODE": "learned", "SEARCH": True, "spread": False},
-          "m_spread": {"START": "m", "MODE": "learned", "SEARCH": True, "spread": True}}
+PAID_RUNS, PAID_T = 8, 2.0                        # an end paid on a kind: the best of the first check in at least 8 runs, t at least 2
+PROBES = {"learned": {"START": None, "MODE": "learned", "SEARCH": True},
+          "m": {"START": "m", "MODE": "start", "SEARCH": False},
+          "m_learned": {"START": "m", "MODE": "learned", "SEARCH": True},
+          "p_learned": {"START": "p0", "MODE": "learned", "SEARCH": True}}
 WRAPPER = '''from rsi6.selfexp.learner_se import SelfExpecting
 
 
@@ -80,9 +84,8 @@ def canonical(model: dict) -> bytes:
     return (json.dumps(model, indent=1, sort_keys=True) + "\n").encode()
 
 
-def model_of(entries: dict, spread: bool, start=None, gate=None) -> dict:
-    return {"expectation": {name: {"mean": e["mean"], "spread": e["spread"]} for name, e in entries.items()},
-            "search": {"spread": bool(spread), "floor": SPREAD_FLOOR}, "start": start, "gate": gate}
+def model_of(ends: list, start=None, gate=None) -> dict:
+    return {"ends": [dict(end) for end in ends], "start": start, "gate": gate}
 
 
 def wrapper(folder: str, name: str, probe: dict, model: dict | None) -> dict:
@@ -96,7 +99,7 @@ def wrapper(folder: str, name: str, probe: dict, model: dict | None) -> dict:
             handle.write(raw)
     source = os.path.join(folder, f"{name}.py")
     with open(source, "w") as handle:
-        handle.write(WRAPPER.format(model=path, expected=expected, **{k: probe[k] for k in ("START", "MODE", "SEARCH")}))
+        handle.write(WRAPPER.format(model=path, expected=expected, **probe))
     return plug.version(name, source)
 
 
@@ -128,38 +131,6 @@ def _index(rows, probe: str) -> dict:
     return {(r["category"], r["seed"]): r for r in rows if r["probe"] == probe and r["error"] is None}
 
 
-def spread_pays(rows, leave_out=()) -> dict:
-    """The mean, over kinds, of the kind's mean change from spreading the search as the expectation says."""
-    plain, spread = _index(rows, "m_learned"), _index(rows, "m_spread")
-    per = {}
-    for key in plain:
-        if key in spread and key[0] not in leave_out:
-            per.setdefault(key[0], []).append(spread[key]["acquired"] - plain[key]["acquired"])
-    means = {k: float(np.mean(v)) for k, v in sorted(per.items())}
-    mean = float(np.mean(list(means.values()))) if means else 0.0
-    return {"per_kind": means, "mean": mean, "on": bool(mean > 0.0)}
-
-
-def parts(rows, leave_out=()) -> dict:
-    """Everything of the model that is fitted on runs, from the rows of the kinds that are not in ``leave_out``."""
-    rows = [r for r in rows if r["category"] not in leave_out and r["error"] is None]
-    spread = spread_pays(rows)
-    from_m = "m_spread" if spread["on"] else "m_learned"
-    at_m = {key: r["acquired"] for key, r in _index(rows, "m").items()}
-    table = consolidate.gate_rows([r for r in rows if r["probe"] in ("learned", from_m)], at_m)
-    gate = consolidate.fit_gate(table) if table else None
-    # the first check: what starting at the expectation led to, against what starting at the incumbent's weights led to,
-    # each under this gate
-    blank, moved = _index(rows, "learned"), _index(rows, from_m)
-    pairs = []
-    for key, r in moved.items():
-        if key not in blank or key not in at_m or "expectation_evidence" not in r["report"]:
-            continue
-        pairs.append((key[0], r["report"]["expectation_evidence"], _deployed(blank[key], blank[key]["untrained"], gate),
-                      _deployed(r, at_m[key], gate)))
-    return {"spread": spread, "gate": gate, "start": consolidate.start_rule(pairs) if pairs else None, "from_m": from_m}
-
-
 def _deployed(row: dict, start_outcome: float, gate) -> float:
     """The outcome of the run had the gate decided: what was learned if the gate trusts the evidence, else the start."""
     evidence = row["report"].get("evidence")
@@ -169,51 +140,96 @@ def _deployed(row: dict, start_outcome: float, gate) -> float:
     return row["acquired"] if trust else start_outcome
 
 
-def make(rows) -> tuple:
-    """``(model, notes)``: the model from all rows, and how it was made."""
-    blank = [dict(r, report=dict(r["report"])) for r in rows if r["probe"] == "learned" and r["error"] is None]
-    found = consolidate.expectation(blank)
+def parts(rows, leave_out=()) -> dict:
+    """The gate and the first check's threshold, from the rows of the kinds that are not in ``leave_out``."""
+    rows = [r for r in rows if r["category"] not in leave_out and r["error"] is None]
+    at_m = {key: r["acquired"] for key, r in _index(rows, "m").items()}
+    table = consolidate.gate_rows([r for r in rows if r["probe"] in ("learned", "p_learned", "m_learned")], at_m)
+    gate = consolidate.fit_gate(table) if table else None
+    # the first check: what starting at the end it found led to, against what starting at the incumbent's weights led
+    # to after the same check, each as this gate would have deployed
+    kept, moved = _index(rows, "p_learned"), _index(rows, "m_learned")
+    pairs = []
+    for key, r in moved.items():
+        if key in kept and key in at_m and "expectation_evidence" in r["report"]:
+            pairs.append((key[0], r["report"]["expectation_evidence"], _deployed(kept[key], kept[key]["untrained"], gate),
+                          _deployed(r, at_m[key], gate)))
+    return {"gate": gate, "start": consolidate.start_rule(pairs) if pairs else None}
+
+
+def paid(rows, orders: dict) -> dict:
+    """``{source kind: [kinds it paid on]}``. An end paid on a kind (not its own: it was never tried there) if it was
+    the best of the first check in at least ``PAID_RUNS`` of that kind's runs and deploying it without any search
+    gained over the untrained answers there with a t of at least ``PAID_T``."""
+    out = {}
+    for kind, runs in consolidate.by_kind([r for r in rows if r["probe"] == "m" and r["error"] is None]).items():
+        gains = {}
+        for r in runs:
+            best = r["report"].get("first_check", {}).get("best")
+            if best is not None and r["report"]["start"] == "m":
+                gains.setdefault(orders[kind][best], []).append(r["acquired"] - r["untrained"])
+        for source, g in gains.items():
+            g = np.array(g)
+            sd = float(g.std(ddof=1)) if len(g) > 1 else 0.0
+            if len(g) >= PAID_RUNS and g.mean() > 0 and (sd == 0.0 or g.mean() / (sd / math.sqrt(len(g))) >= PAID_T):
+                out.setdefault(source, []).append(kind)
+    return {k: sorted(v) for k, v in sorted(out.items())}
+
+
+def make(rows, orders: dict) -> tuple:
+    """``(model, notes)``: the model from all rows, and how it was made. ``orders[kind]`` is the order of the source
+    kinds whose ends were tried on ``kind`` in the second generation."""
+    found = consolidate.ends([r for r in rows if r["probe"] == "learned" and r["error"] is None])
+    record = paid(rows, orders)
+    order = sorted(found["order"], key=lambda k: (-len(record.get(k, [])), found["order"].index(k)))
     fitted = parts(rows)
     start = {"threshold": fitted["start"]["threshold"]} if fitted["start"] is not None else None
     gate = {k: fitted["gate"][k] for k in ("features", "learned")} if fitted["gate"] is not None else None
-    model = model_of(found["entries"], fitted["spread"]["on"], start, gate)
-    return model, {"kinds": found["kinds"], "entries": found["entries"], "spread": fitted["spread"],
+    model = model_of([found["ends"][k] for k in order], start, gate)
+    return model, {"kinds": found["kinds"], "ends": {k: found["ends"][k] for k in order}, "order": order, "paid": record,
                    "start": fitted["start"], "gate": fitted["gate"]}
 
 
 def evaluate(rows) -> dict:
-    """What the procedure would have deployed on each kind with the gate, the threshold and the choice of spreading
-    fitted without that kind (its expectation never saw it), against the blank procedure, per seed."""
+    """What the procedure would have deployed on each kind with the gate and the threshold fitted without that kind
+    (its ends never saw it), against the blank procedure and against the incumbent, per seed."""
     kinds = sorted({r["category"] for r in rows})
     out = {}
     for kind in kinds:
         fitted = parts(rows, leave_out=(kind,))
         mine = [r for r in rows if r["category"] == kind and r["error"] is None]
-        blank, at_m, moved = _index(mine, "learned"), _index(mine, "m"), _index(mine, fitted["from_m"])
+        blank, at_m, moved, kept = _index(mine, "learned"), _index(mine, "m"), _index(mine, "m_learned"), _index(mine, "p_learned")
+        incumbent = _index(mine, "d1")
         threshold = fitted["start"]["threshold"] if fitted["start"] is not None else None
-        diffs, believed, trusted, blank_trusted = [], 0, 0, 0
+        diffs, against_d1, believed, trusted, blank_trusted = [], [], 0, 0, 0
         for key, b in sorted(blank.items()):
             base = _deployed(b, b["untrained"], None)                                   # the blank procedure
-            r = moved.get(key)
+            r, p = moved.get(key), kept.get(key, b)                                     # no first check was made: the blank run
             e = r["report"].get("expectation_evidence") if r is not None else None
             if r is not None and key in at_m and e is not None and threshold is not None and e >= threshold:
                 value = _deployed(r, at_m[key]["acquired"], fitted["gate"])
                 believed += 1
                 trusted += int(value == r["acquired"] and value != at_m[key]["acquired"])
             else:
-                value = _deployed(b, b["untrained"], fitted["gate"])
-                trusted += int(value == b["acquired"] and value != b["untrained"])
+                value = _deployed(p, p["untrained"], fitted["gate"])
+                trusted += int(value == p["acquired"] and value != p["untrained"])
             blank_trusted += int(base == b["acquired"] and base != b["untrained"])
             diffs.append(value - base)
+            if key in incumbent:
+                against_d1.append((value - incumbent[key]["acquired"], base - incumbent[key]["acquired"]))
         d = np.array(diffs)
         out[kind] = {"runs": len(d), "mean": float(d.mean()) if len(d) else 0.0,
                      "se": float(d.std(ddof=1) / math.sqrt(len(d))) if len(d) > 1 else 0.0,
-                     "believed": believed, "trusted": trusted, "blank_trusted": blank_trusted,
-                     "threshold": threshold, "spread": fitted["spread"]["on"],
+                     "against_d1": float(np.mean([x for x, _ in against_d1])) if against_d1 else None,
+                     "blank_against_d1": float(np.mean([y for _, y in against_d1])) if against_d1 else None,
+                     "believed": believed, "trusted": trusted, "blank_trusted": blank_trusted, "threshold": threshold,
                      "gate": fitted["gate"]["learned"] if fitted["gate"] is not None else None}
     means = [out[k]["mean"] for k in kinds]
     out["all"] = {"mean_of_kinds": float(np.mean(means)) if means else 0.0, "kinds_up": int(sum(m > 0 for m in means)),
                   "kinds_down": int(sum(m < 0 for m in means))}
+    for field in ("against_d1", "blank_against_d1"):
+        values = [out[k][field] for k in kinds if out[k][field] is not None]
+        out["all"][field] = float(np.mean(values)) if values else None
     return out
 
 
@@ -235,12 +251,13 @@ def _write(out: str, result: dict) -> None:
 
 
 def read(folder: str, generation: str) -> list:
-    """The rows of every file ``<generation>_*.json`` of the folder, in the order of the file names."""
-    rows = []
-    for name in sorted(os.listdir(folder)):
-        if name.startswith(generation + "_") and name.endswith(".json"):
-            rows += json.load(open(os.path.join(folder, name)))["rows"]
-    return rows
+    """The files ``<generation>_*.json`` of the folder, in the order of their names."""
+    return [json.load(open(os.path.join(folder, name))) for name in sorted(os.listdir(folder))
+            if name.startswith(generation + "_") and name.endswith(".json")]
+
+
+def rows_of(files) -> list:
+    return [row for data in files for row in data["rows"]]
 
 
 def blank(categories, seeds, out: str, workers: int) -> dict:
@@ -262,20 +279,20 @@ def blank(categories, seeds, out: str, workers: int) -> dict:
 
 def expect(category: str, records: str, out: str, workers: int, only=None) -> dict:
     category = _open([category])[0]
-    first = [r for r in read(records, "gen1") if r["error"] is None]
+    first = [r for r in rows_of(read(records, "gen1")) if r["error"] is None]
     seeds = sorted({r["seed"] for r in first if r["category"] == category and (only is None or r["seed"] in only)})
     if not seeds:
         raise SystemExit(f"{category}: no first-generation runs in {records}")
-    found = consolidate.expectation(first, leave_out=(category,))
+    found = consolidate.ends(first, leave_out=(category,))
     folder = os.path.join(os.path.dirname(os.path.abspath(out)), "loop_models")
     os.makedirs(folder, exist_ok=True)
     result = {"generation": 2, "category": category, "seeds": seeds, "budget": dict(run.BUDGET),
-              "probes": {k: PROBES[k] for k in ("m", "m_learned", "m_spread")}, "spread_floor": SPREAD_FLOOR,
-              "expectation": found["entries"], "kinds": found["kinds"], "rows": []}
-    say(f"{category}: expectation of {sorted(k for k, v in found['kinds'].items() if v['verified'])}:",
-        {name: e["mean"] for name, e in found["entries"].items()})
-    for probe in ("m", "m_learned", "m_spread"):
-        version = wrapper(folder, f"se_{probe}_{category}", PROBES[probe], model_of(found["entries"], PROBES[probe]["spread"]))
+              "probes": dict({k: PROBES[k] for k in ("m", "m_learned", "p_learned")}, d1="the incumbent"),
+              "order": found["order"], "ends": found["ends"], "kinds": found["kinds"], "rows": []}
+    say(f"{category}: the ends of {found['order']}")
+    model = model_of([found["ends"][k] for k in found["order"]])
+    for probe in ("d1", "m", "m_learned", "p_learned"):
+        version = plug.incumbent("d1") if probe == "d1" else wrapper(folder, f"se_{probe}_{category}", PROBES[probe], model)
         result["rows"] += measure([(probe, category, version, s) for s in seeds], workers)
         _write(out, result)
         say(f"{category}: {probe}: acquired {np.mean([r['acquired'] for r in result['rows'] if r['probe'] == probe]):.4f}")
@@ -285,8 +302,10 @@ def expect(category: str, records: str, out: str, workers: int, only=None) -> di
 
 
 def made(records: str, model_path: str, out: str) -> dict:
-    rows = read(records, "gen1") + read(records, "gen2")
-    model, notes = make(rows)
+    second = read(records, "gen2")
+    rows = rows_of(read(records, "gen1")) + rows_of(second)
+    orders = {data["category"]: data["order"] for data in second}
+    model, notes = make(rows, orders)
     raw = canonical(model)
     result = {"rows": len(rows), "errors": sum(r["error"] is not None for r in rows), "model": model,
               "model_sha256": hashlib.sha256(raw).hexdigest(), "notes": notes, "left_one_out": evaluate(rows)}
