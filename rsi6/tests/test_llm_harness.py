@@ -28,7 +28,7 @@ os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 import numpy as np
 
 from rsi6 import environments
-from rsi6.experiments import dev_llm_eval, llm_audit, llm_bundle, llm_smoke, read_llm_gate
+from rsi6.experiments import dev_llm_eval, llm_audit, llm_bundle, llm_smoke, read_llm_gate, read_llm_learned, read_llm_null
 from rsi6.kernel import roles, run
 from rsi6.kernel.environment import Environment
 from rsi6.kernel.problem import Meter
@@ -946,6 +946,180 @@ class Smoke(unittest.TestCase):
             code = llm_smoke.main([plug.module_file("rsi6.learner.learner"), "--kinds", "sequencing,series"])
         self.assertEqual(code, 0, printed.getvalue())
         self.assertEqual(printed.getvalue().count("the same outputs on a second run: yes"), 2)
+
+
+class Null(unittest.TestCase):
+    """What a nominee learned, apart from the way it answers once it holds a capability (``read_llm_null``)."""
+    CATEGORIES = ["knapsack", "jobshop"]
+
+    def runs(self, nominee, n0, n6) -> list:
+        """The incumbent ``base`` (untrained 0.5, acquired 0.6), a nominee and two controls; each of the three is a
+        function ``(category, seed) -> acquired`` and has the incumbent's untrained score."""
+        out = [made("base", c, s, 0.5, 0.6) for c, s in PAIRS]
+        for name, acquired in (("new", nominee), ("n0", n0), ("n6", n6)):
+            out += [made(name, c, s, 0.5, acquired(c, s)) for c, s in PAIRS]
+        return out
+
+    def read(self, nominee, n0, n6, **more) -> dict:
+        return read_llm_null.reading([evaluation(self.runs(nominee, n0, n6))], "new", "base", ["n0", "n6"], self.CATEGORIES, **more)
+
+    def test_a_gain_that_is_the_way_of_answering_is_not_learned(self):
+        # the nominee gains 0.10 more than the incumbent, and all of it is there with nothing learned
+        r = self.read(lambda c, s: 0.7, lambda c, s: 0.7, lambda c, s: 0.65)
+        self.assertEqual((r["control_read"], r["chosen_beforehand"], r["runs"], r["unshared"]), ("n0", False, 6, 0))
+        self.assertAlmostEqual(r["mean"]["gain_change"], 0.1)
+        self.assertAlmostEqual(r["mean"]["way_of_answering"], 0.2)
+        self.assertAlmostEqual(r["mean"]["learned_nominee"], 0.0)
+        self.assertAlmostEqual(r["mean"]["learned_incumbent"], 0.1)
+        self.assertAlmostEqual(r["mean"]["learned_change"], -0.1)
+        self.assertFalse(r["clause_d"] or r["learned_change_above_zero"])
+
+    def test_a_gain_that_is_learned(self):
+        r = self.read(lambda c, s: 0.7, lambda c, s: 0.5, lambda c, s: 0.52)
+        self.assertEqual(r["control_read"], "n6")                               # the control that answers better is the one read
+        self.assertAlmostEqual(r["mean"]["way_of_answering"], 0.02)
+        self.assertAlmostEqual(r["mean"]["learned_change"], 0.08)
+        self.assertAlmostEqual(r["learned_change_lower_bound"], 0.08)
+        self.assertTrue(r["clause_d"] and r["learned_change_above_zero"])
+        self.assertAlmostEqual(r["per_category"]["knapsack"]["learned"]["nominee"], 0.18)
+        self.assertEqual(r["untrained_apart_from_the_incumbent"], {"new": 0.0, "n0": 0.0, "n6": 0.0})
+
+    def test_means_are_over_seeds_then_categories_and_the_bound_is_resampled(self):
+        # learned change +0.04 on the two seeds of one category and 0 on the four of the other: 0.02, not 0.0133
+        r = self.read(lambda c, s: 0.64 if c == "knapsack" else 0.6, lambda c, s: 0.5, lambda c, s: 0.5)
+        self.assertAlmostEqual(r["mean"]["learned_change"], 0.02)
+        self.assertEqual(r["control_read"], "n0")                               # a tie: the first named
+        mixed = self.read(lambda c, s: 0.8 if s % 2 else 0.45, lambda c, s: 0.5, lambda c, s: 0.5)
+        self.assertAlmostEqual(mixed["mean"]["learned_change"], 0.025)
+        self.assertLess(mixed["learned_change_lower_bound"], 0.0)
+        self.assertFalse(mixed["clause_d"])
+        self.assertTrue(mixed["learned_change_above_zero"])
+        self.assertEqual(mixed["rules"], {"margin": 0.005, "resamples": 2000, "point": 0.1, "generator_seed": read_llm_gate.GENERATOR_SEED})
+
+    def test_the_confirmation_reads_the_control_chosen_on_the_deciding_seeds(self):
+        r = self.read(lambda c, s: 0.7, lambda c, s: 0.5, lambda c, s: 0.65, chosen="n0")
+        self.assertEqual((r["control_read"], r["chosen_beforehand"]), ("n0", True))
+        self.assertAlmostEqual(r["mean"]["learned_change"], 0.1)
+        with self.assertRaises(ValueError):
+            self.read(lambda c, s: 0.7, lambda c, s: 0.5, lambda c, s: 0.5, chosen="n9")
+        with self.assertRaises(ValueError):
+            read_llm_null.reading([evaluation(self.runs(lambda c, s: 0.7, lambda c, s: 0.5, lambda c, s: 0.5))], "new", "base", ["new"],
+                                  self.CATEGORIES)
+
+    def test_only_shared_runs_are_read_and_another_measurement_is_compared(self):
+        runs = self.runs(lambda c, s: 0.7, lambda c, s: 0.5, lambda c, s: 0.5)
+        alone = [made("new", "knapsack", 9, 0.5, 0.9), made("n0", "jobshop", 8, 0.5, 0.1)]
+        r = read_llm_null.reading([evaluation(runs + alone)], "new", "base", ["n0", "n6"], self.CATEGORIES)
+        self.assertEqual((r["runs"], r["unshared"]), (6, 2))
+        self.assertAlmostEqual(r["mean"]["learned_change"], 0.1)
+        other = [dict(x) for x in runs if x["learner"] in ("base", "new")]
+        other[0]["acquired"] += 0.25
+        same = read_llm_null.compare([evaluation(runs)], [evaluation(other)], ["base", "new"], self.CATEGORIES)
+        self.assertEqual((same["base"]["shared"], same["base"]["differing"], same["new"]["differing"]), (6, 1, 0))
+        self.assertAlmostEqual(same["base"]["largest_difference"], 0.25)
+
+    def test_the_controls_of_generation_1_answer_the_nominees_way_with_the_starting_weights(self):
+        folder = os.path.join(PACKAGE, "results", "process_l_20261201", "controls")
+        for name, further in (("g1a_s2_n0", 0), ("g1a_s2_n6", 6)):
+            learner = plug.make(plug.version(name, os.path.join(folder, name + ".py")))
+            self.assertEqual([c.__module__ for c in type(learner).__mro__[:3]],
+                             ["rsi6.learner.proposed." + name, "rsi6.learner.proposed.g1a_s2", "rsi6.learner.learner"])
+            for kind in ("matching", "sequencing"):
+                meter = Meter(1e9)
+                problems = [llm_smoke.instance(kind, 5, k, meter, True) for k in range(4)]
+                capability, _, report = learner.acquire([llm_smoke.view(P) for P in problems], np.random.default_rng(0))
+                self.assertEqual(meter.used, 0.0)                               # nothing is spent on acquiring
+                self.assertEqual((capability["learned"], capability["alts"], capability["rebuild"], report["learned"]), (True, [], False, False))
+                self.assertEqual(capability["extra"], further if capability["fast"] else 0)
+                P = llm_smoke.view(problems[0])
+                layout = sys.modules["rsi6.learner.learner"].Layout(P, learner.v)
+                self.assertEqual(capability["weights"], layout.weights(layout.prior(learner.v)))
+            meter = Meter(1e9)
+            series = [llm_smoke.view(llm_smoke.instance("series", 5, k, meter, True)) for k in range(4)]
+            self.assertIsNone(learner.acquire(series, np.random.default_rng(0))[0])
+
+
+class Learned(unittest.TestCase):
+    """The learned part of two learners, each against its own best answer with nothing learned (``read_llm_learned``)."""
+    CATEGORIES = ["knapsack", "jobshop"]
+
+    def runs(self, rows) -> list:
+        """``rows`` maps a learner to ``(category, seed) -> (untrained, acquired)``."""
+        return [made(name, c, s, *numbers(c, s)) for name, numbers in rows.items() for c, s in PAIRS]
+
+    def read(self, rows, controls, **more) -> dict:
+        return read_llm_learned.reading([evaluation(self.runs(rows))], "new", "old", controls, self.CATEGORIES, **more)
+
+    def test_with_no_control_the_learned_part_is_the_gain(self):
+        r = self.read({"old": lambda c, s: (0.5, 0.6), "new": lambda c, s: (0.5, 0.63)}, {})
+        self.assertEqual(r["sources"], {"old": {"jobshop": "untrained", "knapsack": "untrained"}, "new": {"jobshop": "untrained", "knapsack": "untrained"}})
+        self.assertAlmostEqual(r["mean"]["learned_incumbent"], 0.1)
+        self.assertAlmostEqual(r["mean"]["learned_change"], 0.03)
+        self.assertAlmostEqual(r["learned_change_lower_bound"], 0.03)
+        self.assertTrue(r["clause_learned"] and r["learned_change_above_zero"])
+
+    def test_each_learner_is_read_against_the_better_of_its_untrained_answer_and_its_controls_by_category(self):
+        rows = {"old": lambda c, s: (0.5, 0.6), "old_n": lambda c, s: (0.5, 0.55 if c == "knapsack" else 0.3),
+                "new": lambda c, s: (0.5, 0.7), "new_a": lambda c, s: (0.5, 0.45), "new_b": lambda c, s: (0.5, 0.66 if c == "jobshop" else 0.4)}
+        r = self.read(rows, {"old": ["old_n"], "new": ["new_a", "new_b"]})
+        # the incumbent's control is better than its untrained answer on one category and far worse on the other
+        self.assertEqual(r["sources"]["old"], {"jobshop": "untrained", "knapsack": "old_n"})
+        self.assertEqual(r["sources"]["new"], {"jobshop": "new_b", "knapsack": "untrained"})
+        self.assertAlmostEqual(r["per_category"]["knapsack"]["incumbent"]["learned"], 0.05)
+        self.assertAlmostEqual(r["per_category"]["jobshop"]["incumbent"]["learned"], 0.1)        # not 0.3: a poor control is not subtracted
+        self.assertAlmostEqual(r["per_category"]["jobshop"]["nominee"]["learned"], 0.04)
+        self.assertAlmostEqual(r["per_category"]["knapsack"]["nominee"]["learned"], 0.2)
+        self.assertAlmostEqual(r["mean"]["learned_change"], ((0.04 - 0.1) + (0.2 - 0.05)) / 2.0)
+        self.assertAlmostEqual(r["mean"]["acquired_change"], 0.1)
+        self.assertEqual((r["runs"], r["unshared"], r["sources_given"]), (6, 0, False))
+
+    def test_an_answering_improvement_kept_out_of_the_untrained_answer_is_not_learned(self):
+        # the nominee's acquired score is 0.1 above the incumbent's, and its control reaches the same with nothing learned
+        rows = {"old": lambda c, s: (0.5, 0.6), "new": lambda c, s: (0.5, 0.7), "new_n": lambda c, s: (0.5, 0.7)}
+        r = self.read(rows, {"new": ["new_n"]})
+        self.assertAlmostEqual(r["mean"]["learned_nominee"], 0.0)
+        self.assertAlmostEqual(r["mean"]["learned_change"], -0.1)
+        self.assertFalse(r["clause_learned"] or r["learned_change_above_zero"])
+        # the same improvement put into the untrained answer costs nothing and is still not learned
+        rows = {"old": lambda c, s: (0.5, 0.6), "new": lambda c, s: (0.6, 0.72)}
+        r = self.read(rows, {})
+        self.assertAlmostEqual(r["mean"]["untrained_change"], 0.1)
+        self.assertAlmostEqual(r["mean"]["learned_change"], 0.02)
+        self.assertTrue(r["clause_learned"])
+
+    def test_the_confirmation_takes_the_sources_of_the_deciding_seeds_and_a_tie_goes_to_the_untrained_answer(self):
+        rows = {"old": lambda c, s: (0.5, 0.6), "new": lambda c, s: (0.5, 0.7), "new_n": lambda c, s: (0.5, 0.5)}
+        first = self.read(rows, {"new": ["new_n"]})
+        self.assertEqual(first["sources"]["new"], {"jobshop": "untrained", "knapsack": "untrained"})
+        given = {"old": {"jobshop": "untrained", "knapsack": "untrained"}, "new": {"jobshop": "new_n", "knapsack": "untrained"}}
+        rows["new_n"] = lambda c, s: (0.5, 0.2)
+        r = self.read(rows, {"new": ["new_n"]}, sources=given)
+        self.assertTrue(r["sources_given"])
+        self.assertAlmostEqual(r["per_category"]["jobshop"]["nominee"]["learned"], 0.5)          # what was chosen is read, though it is worse here
+        with self.assertRaises(ValueError):
+            self.read(rows, {"new": ["new_n"]}, sources={"old": given["old"], "new": {"jobshop": "old", "knapsack": "untrained"}})
+        with self.assertRaises(ValueError):
+            self.read(rows, {"new": ["new"]})
+
+    def test_the_bound_is_resampled_as_the_gate_resamples(self):
+        rows = {"old": lambda c, s: (0.5, 0.6), "new": lambda c, s: (0.5, 0.9 if s % 2 else 0.35)}
+        r = self.read(rows, {})
+        self.assertAlmostEqual(r["mean"]["learned_change"], 0.025)
+        self.assertLess(r["learned_change_lower_bound"], 0.0)
+        self.assertFalse(r["clause_learned"])
+        self.assertTrue(r["learned_change_above_zero"])
+        gate = read_llm_gate.gate([evaluation(self.runs(rows))], "new", "old", self.CATEGORIES)
+        self.assertAlmostEqual(r["learned_change_lower_bound"], gate["gain_lower_bound"], places=12)     # no control: the gate's own number
+
+    def test_generation_1_read_this_way(self):
+        records = os.path.join(PACKAGE, "results", "process_l_20261201", "records")
+        kinds = ["partitioning", "quadratic", "projects", "clique"]
+        r = read_llm_learned.reading(read_llm_gate.load([os.path.join(records, "null_g1_decide.json")]), "g1a_s2", "d1",
+                                     {"g1a_s2": ["g1a_s2_n0", "g1a_s2_n6"]}, kinds)
+        self.assertEqual(r["sources"]["g1a_s2"], {"clique": "g1a_s2_n6", "partitioning": "untrained", "projects": "untrained", "quadratic": "g1a_s2_n6"})
+        self.assertAlmostEqual(r["mean"]["acquired_change"], 0.0296, places=4)
+        self.assertAlmostEqual(r["mean"]["learned_change"], -0.0158, places=4)
+        self.assertFalse(r["clause_learned"])
 
 
 if __name__ == "__main__":

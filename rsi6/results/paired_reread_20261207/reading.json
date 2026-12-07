@@ -1,0 +1,203 @@
+{
+ "alpha": 0.05,
+ "families": {
+  "amendment_7": {
+   "T1_vs_T0@100000": {
+    "a": 679,
+    "b": 309,
+    "difference": 370,
+    "gained": 374,
+    "holds": true,
+    "holm_adjusted_p": 1.3745082989443268e-104,
+    "lost": 4,
+    "p": 2.7490165978886536e-105
+   },
+   "T1_vs_T0@20000": {
+    "a": 596,
+    "b": 186,
+    "difference": 410,
+    "gained": 411,
+    "holds": true,
+    "holm_adjusted_p": 4.685684943846001e-121,
+    "lost": 1,
+    "p": 7.809474906410002e-122
+   },
+   "T2_vs_T1@100000": {
+    "a": 757,
+    "b": 679,
+    "difference": 78,
+    "gained": 87,
+    "holds": true,
+    "holm_adjusted_p": 1.0920776722333076e-16,
+    "lost": 9,
+    "p": 3.640258907444359e-17
+   },
+   "T2_vs_T1@20000": {
+    "a": 679,
+    "b": 596,
+    "difference": 83,
+    "gained": 98,
+    "holds": true,
+    "holm_adjusted_p": 8.197456297511069e-16,
+    "lost": 15,
+    "p": 4.0987281487555347e-16
+   },
+   "T3_vs_TQ@100000": {
+    "a": 779,
+    "b": 696,
+    "difference": 83,
+    "gained": 101,
+    "holds": true,
+    "holm_adjusted_p": 3.3657704323663983e-15,
+    "lost": 18,
+    "p": 3.3657704323663983e-15
+   },
+   "T3_vs_TQ@20000": {
+    "a": 716,
+    "b": 610,
+    "difference": 106,
+    "gained": 125,
+    "holds": true,
+    "holm_adjusted_p": 1.0218861872146333e-19,
+    "lost": 19,
+    "p": 2.5547154680365832e-20
+   }
+  },
+  "amendment_8": {
+   "T6_vs_T3@100000": {
+    "a": 807,
+    "b": 779,
+    "difference": 28,
+    "gained": 48,
+    "holds": true,
+    "holm_adjusted_p": 0.003657562885150233,
+    "lost": 20,
+    "p": 0.0009143907212875583
+   },
+   "T6_vs_T3@20000": {
+    "a": 735,
+    "b": 716,
+    "difference": 19,
+    "gained": 45,
+    "holds": false,
+    "holm_adjusted_p": 0.06385432416642474,
+    "lost": 26,
+    "p": 0.03192716208321237
+   },
+   "T6_vs_TQ6@100000": {
+    "a": 807,
+    "b": 679,
+    "difference": 128,
+    "gained": 139,
+    "holds": true,
+    "holm_adjusted_p": 1.131079366774562e-28,
+    "lost": 11,
+    "p": 2.2621587335491238e-29
+   },
+   "T6_vs_TQ6@20000": {
+    "a": 735,
+    "b": 596,
+    "difference": 139,
+    "gained": 152,
+    "holds": true,
+    "holm_adjusted_p": 1.8612668340485155e-30,
+    "lost": 13,
+    "p": 3.1021113900808593e-31
+   },
+   "T6_vs_TR@100000": {
+    "a": 807,
+    "b": 785,
+    "difference": 22,
+    "gained": 40,
+    "holds": true,
+    "holm_adjusted_p": 0.016064578952400876,
+    "lost": 18,
+    "p": 0.005354859650800292
+   },
+   "T6_vs_TR@20000": {
+    "a": 735,
+    "b": 722,
+    "difference": 13,
+    "gained": 35,
+    "holds": false,
+    "holm_adjusted_p": 0.11116111910399348,
+    "lost": 22,
+    "p": 0.11116111910399348
+   }
+  }
+ },
+ "n": 1178,
+ "steps": {
+  "T4_vs_T3@100000": {
+   "a": 789,
+   "b": 779,
+   "difference": 10,
+   "gained": 23,
+   "lost": 13,
+   "p": 0.13249816396273673
+  },
+  "T4_vs_T3@20000": {
+   "a": 724,
+   "b": 716,
+   "difference": 8,
+   "gained": 26,
+   "lost": 18,
+   "p": 0.2912152365458951
+  },
+  "T5_vs_T4@100000": {
+   "a": 801,
+   "b": 789,
+   "difference": 12,
+   "gained": 25,
+   "lost": 13,
+   "p": 0.07295138851623051
+  },
+  "T5_vs_T4@20000": {
+   "a": 725,
+   "b": 724,
+   "difference": 1,
+   "gained": 16,
+   "lost": 15,
+   "p": 1.0
+  },
+  "T6_vs_T5@100000": {
+   "a": 807,
+   "b": 801,
+   "difference": 6,
+   "gained": 21,
+   "lost": 15,
+   "p": 0.40503224614076316
+  },
+  "T6_vs_T5@20000": {
+   "a": 735,
+   "b": 725,
+   "difference": 10,
+   "gained": 24,
+   "lost": 14,
+   "p": 0.14330665429588407
+  }
+ },
+ "summary": {
+  "amendment_7_first_half": {
+   "100000": true,
+   "20000": true
+  },
+  "amendment_7_second_half": {
+   "100000": true,
+   "20000": true
+  },
+  "amendment_8_extension": {
+   "100000": true,
+   "20000": false
+  },
+  "steps_after_the_third_generation_significant_alone": {
+   "T4_vs_T3@100000": false,
+   "T4_vs_T3@20000": false,
+   "T5_vs_T4@100000": false,
+   "T5_vs_T4@20000": false,
+   "T6_vs_T5@100000": false,
+   "T6_vs_T5@20000": false
+  }
+ },
+ "what": "post-hoc paired reading of amendments 7 and 8 (exact McNemar, Holm per family)"
+}

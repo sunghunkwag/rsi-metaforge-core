@@ -919,3 +919,75 @@ below the one before; the sixth above the third by 19 / 28 (needed 12), above R 
 Q6 by 139 / 128. The margins are thin (one theorem to spare against R at 20,000 units; one step of
 +1), and in development on 504 theorems the same rules fail at 100,000 units (T4 329 against T3
 333). One mechanism in one form; it runs in no other environment of this package.
+
+## Process L, generation 1: a language model as the proposer of modifications (development, 2026-12-03)
+
+Instructions 28 and 29. Plan `results/process_l_20261201/PLAN.md`, committed before any run; record
+and full reading `results/process_l_20261201/README.md`. Back in the heterogeneous environments:
+three sub-agents of the working session, each handed the interface, the incumbent's source, its
+record on five train kinds, a harness of made-up instances and a brief, each returned a learner
+(a subclass of the incumbent). All passed the audit. On the train kinds (8 seeds, hosted) they
+changed the acquired score by +0.032, +0.025 and +0.006; the rule nominated the first.
+
+The gate, on four kinds no proposer was shown (partitioning, quadratic 0-1, project scheduling,
+maximum clique), 16 deciding and 16 confirmation seeds, hosted run 47013210220:
+
+| | deciding seeds | confirmation seeds |
+|---|---|---|
+| acquired change = gain change (untrained unchanged) | +0.0296 | +0.0276 |
+| 10% point of the gain change | +0.0228 | +0.0203 |
+| CPU against the incumbent | 0.89 | 0.87 |
+| learned change, clause (d) as written (its 10% point) | +0.0247 (+0.0180) | +0.0214 (+0.0133) |
+| learned change with the better of the control and the untrained answer subtracted (after the look) | -0.0158 (-0.0227) | -0.0198 (-0.0279) |
+
+* By the plan's clauses the nominee is adopted. Every kind is up on both sets of seeds (+0.070,
+  +0.032, +0.003, +0.014 on the deciding ones), 50 of 64 paired runs above the incumbent, no
+  error, and the scores repeat exactly on a second runner.
+* All three proposals left the untrained answer to the incumbent's code, so the gain held a way
+  of answering beside what was learned. Clause (d) and a control (the nominee's way of answering
+  with nothing learned; hosted run 47015300106) were written into the plan before any gate
+  measurement was looked at. The clause passes as written, and only because on partitioning the
+  control answers far worse than the untrained answer (0.446 against 0.608), which the clause did
+  not foresee. With the better of the two subtracted the learned change is negative.
+* By kind: more is learned on partitioning (+0.032) and project scheduling (+0.003); on maximum
+  clique and quadratic 0-1 the nominee's way of answering with nothing learned is already +0.091
+  above the untrained answer and its learned weights add less than the incumbent's (-0.021,
+  -0.076). On the train kinds, of the gain change of +0.032, +0.023 is the way of answering.
+* So: a modification written by a language model answers better on unseen kinds at matched units
+  and less CPU; that it acquires more is shown on two kinds of four. The second half is not
+  tested. Nothing is registered; the gate holds no prediction kind; one hidden name leaked to the
+  proposers; the proposer knows these benchmark families.
+
+## The review of 2026-12-07: a paired second reading, a second checker, and the records
+
+An independent review of the repository (instruction 30) checked the proof-form results again
+and found three gaps in the record. What was done about each:
+
+* **Every registered proof is valid under a second checker.** A Metamath checker written from the
+  specification, sharing no code with the kernel (`experiments/independent_check.py`), accepts all
+  48,458 proofs of the pinned `set.mm`, refuses 300 of 300 altered proofs and the proofs that miss a
+  disjoint-variable condition, and accepts all 13,056 committed proofs of amendments 7 and 8 and of
+  the chains that made their models, with the registered counts. The ledger's hash chain verifies
+  (9,920 records), and the 40 output digests it holds match the committed files. None of the
+  1,178 test theorems appears in any earlier development record.
+* **The readings decided by thresholds on totals.** Read again theorem by theorem with exact
+  McNemar tests and Holm's correction (`results/paired_reread_20261207/`): amendment 7 holds at
+  both budgets; amendment 8 holds at 100,000 units, and at 20,000 units the sixth model is not
+  distinguishable from the third (Holm-adjusted p = 0.064) or from one generation given three
+  times the allowance (p = 0.11). No step after the third generation is distinguishable from no
+  change on its own (p from 0.07 to 1.0). The registered readings are unchanged; registrations
+  from 2026-12-07 on use these rules (`RESEARCH_PLAN.md`, section 14).
+* **What the chain is.** The found proofs are short (median three inference steps, eight at
+  most; with nothing learned, two at most): the models learn which earlier statements to try.
+  The procedure that builds each model is fixed; what grows is the record of proofs it is built
+  from. With a model a test costs about 4 to 8 times the CPU per unit of the search with nothing
+  learned; the first half survives a CPU comparison (the first model at 20,000 units proves 596
+  with less CPU than the search with nothing learned spends proving 309 at 100,000), the second
+  half has not been compared in CPU.
+* **Records.** The two-domain studies of 2026-12-04 to 12-06 cite outcomes whose code and outputs
+  are not in the repository; they are void as evidence (`results/two_domain/README.md`). Eight
+  test modules were not run by CI (six of them could not have been: they have no `__main__`
+  block), among them that of the contextual replay pilot of 2026-12-01, which was in no other
+  branch and is merged now; all are registered, with a PyTorch job for the controller.
+* **The sealed targets stay sealed** by the Owner's decision (instruction 31); why, and what has
+  to hold before they are opened, is in `results/sealed_readiness_20261207/README.md`.

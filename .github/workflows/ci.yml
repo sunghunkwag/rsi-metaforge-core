@@ -46,3 +46,53 @@ jobs:
         run: |
           cd rsi6/audit/external_code_execution_20261111
           sha256sum --check --quiet MANIFEST.sha256
+
+  # Commits dated from 2026-12-07 on must carry a GitHub noreply address as author and committer
+  # email (AGENTS.md, rule 2). Older commits are history and are not checked.
+  authors:
+    name: Author and committer emails are GitHub noreply addresses
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Check out repository with its history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check the commits of this push or pull request
+        env:
+          BEFORE: ${{ github.event.before }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          python3 - <<'PY'
+          import datetime, os, subprocess, sys
+
+          head = os.environ["HEAD"]
+          base = os.environ.get("BASE") or os.environ.get("BEFORE") or ""
+          if base and set(base) != {"0"}:
+              spec = [f"{base}..{head}"]
+          else:
+              spec = [head, "--not", "--remotes=origin/main"]
+          cutoff = datetime.datetime(2026, 12, 7, tzinfo=datetime.timezone.utc).timestamp()
+          log = subprocess.run(["git", "log", "--format=%H%x09%ct%x09%ae%x09%ce", *spec],
+                               capture_output=True, text=True, check=True).stdout.split("\n")
+          ok = lambda e: e.endswith("@users.noreply.github.com") or e == "noreply@github.com"
+          bad, checked = [], 0
+          for line in filter(None, log):
+              sha, when, author, committer = line.split("\t")
+              if int(when) < cutoff:
+                  continue
+              checked += 1
+              for role, email in (("author", author), ("committer", committer)):
+                  if not ok(email):
+                      bad.append(f"{sha[:10]} {role} {email}")
+          print(f"{checked} commits dated from 2026-12-07 checked")
+          if bad:
+              print("Commits with an email that is not a GitHub noreply address:")
+              print("\n".join(bad))
+              print('Set: git config user.email "sunghunkwag@users.noreply.github.com" (AGENTS.md, rule 2)')
+              sys.exit(1)
+          PY
+

@@ -9,10 +9,12 @@ on:
   push:
     paths:
       - "rsi6/**"
+      - "studies/**"
       - ".github/workflows/rsi6-tests.yml"
   pull_request:
     paths:
       - "rsi6/**"
+      - "studies/**"
       - ".github/workflows/rsi6-tests.yml"
   workflow_dispatch:
 
@@ -126,6 +128,20 @@ jobs:
       - name: Process L's harness (a proposed learner in the kernel's dispatch, the audit, the gate's reading, the bundle)
         run: python -m rsi6.tests.test_llm_harness
 
+      - name: Paired tests of the decision rules of 2026-12-07 (no data)
+        run: python -m rsi6.tests.test_paired
+
+      - name: The second Metamath checker; every committed proof of the registered tests through it
+        run: python -m rsi6.tests.test_independent_check
+
+      # These modules have no __main__ block, so they are run through unittest; "python -m" on
+      # them alone would run nothing and still succeed.
+      - name: Proof-form studies of 2026-12-01 to 12-04 (shape filter, anchored update, portfolio, capsules, templates, context replay)
+        run: >-
+          python -m unittest rsi6.tests.test_shape_filter rsi6.tests.test_anchored_update
+          rsi6.tests.test_proof_portfolio rsi6.tests.test_proof_capsules rsi6.tests.test_proof_templates
+          rsi6.tests.test_context_replay
+
   # The proof form's tests again, in a job of their own. They need only set.mm, which comes from
   # GitHub and is checked by hash, so a publisher's host that does not answer (the first job fetches
   # every publisher's data before any test runs) does not hide whether they pass. Nothing is taken
@@ -182,3 +198,42 @@ jobs:
 
       - name: Process L's harness (a proposed learner in the kernel's dispatch, the audit, the gate's reading, the bundle)
         run: python -m rsi6.tests.test_llm_harness
+
+      - name: Paired tests of the decision rules of 2026-12-07 (no data)
+        run: python -m rsi6.tests.test_paired
+
+      - name: The second Metamath checker; every committed proof of the registered tests through it
+        run: python -m rsi6.tests.test_independent_check
+
+      # These modules have no __main__ block, so they are run through unittest; "python -m" on
+      # them alone would run nothing and still succeed.
+      - name: Proof-form studies of 2026-12-01 to 12-04 (shape filter, anchored update, portfolio, capsules, templates, context replay)
+        run: >-
+          python -m unittest rsi6.tests.test_shape_filter rsi6.tests.test_anchored_update
+          rsi6.tests.test_proof_portfolio rsi6.tests.test_proof_capsules rsi6.tests.test_proof_templates
+          rsi6.tests.test_context_replay
+
+  # The memory and plasticity controller (studies/memory_plasticity/) needs PyTorch, which no other
+  # job installs and which the rsi6 package may not import (test_kernel). Its tests read small
+  # databases written into the tests, not set.mm.
+  torch:
+    name: Memory and plasticity controller (PyTorch, CPU)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install NumPy and PyTorch (CPU build)
+        run: |
+          python -m pip install numpy==2.5.3
+          python -m pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+
+      - name: Controller cell and its proof-search adapter
+        run: python -m unittest studies.memory_plasticity.test_memory_plastic_cell studies.memory_plasticity.test_memory_plastic_prover

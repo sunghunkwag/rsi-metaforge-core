@@ -1167,3 +1167,59 @@ shown and what a gate uses have to be kept apart by the plan, and said where the
   `llm_bundle.py`; `rsi6/tests/test_llm_harness.py`). The reserves and the sealed targets are not
   touched; nothing is written to the ledger; formal proof is not in this process.
 
+**Where it stands (2026-12-03, 05:10 UTC).** Process L's first generation is run and read
+(`results/process_l_20261201/README.md`). Three sub-agents each returned a modification of the
+learner's code; on the five train kinds they changed the acquired score by +0.032, +0.025 and
++0.006, and the first was nominated. On four kinds no proposer was shown it answers better than
+the incumbent (+0.030 on the deciding seeds, +0.028 on the confirmation seeds, 50 of 64 paired
+runs above, 0.89 of the CPU) and passes every clause of the plan, so by the plan's rule it is
+adopted. What the directive asks for is not yet there, in three ways that the record states:
+(1) all three proposers left the untrained answer to the old code, so the gain could rise without
+anything more being learned; the clause and control added for that, before the gate was looked
+at, pass only by a defect of the clause, and with the baseline it should have had the modification
+learns more on two hidden kinds and less on the other two; (2) one modification by one proposer is
+not recursion: the second half, whether what that proposer left makes the next modification
+better, is untested; (3) the gate holds no prediction kind, the proposer is a model that knows
+these benchmark families, and nothing is registered. The usage limit of the session stopped the
+proposers twice; the plan's two rounds of feedback became one.
+
+## Instruction 30 (2026-12-07, about 00:37 UTC), rendered in English
+
+The Owner first asked for an independent, detailed review of the whole repository (00:19 UTC).
+The review listed six things the agent working here should be told to do. The Owner then wrote
+(given in Korean; rendered here in English, as the Owner asked that all work be in English):
+
+> Do yourself the work you listed as instructions for that agent (and do not forget to do all of
+> the work in English).
+
+**How it is read.** The six items of the review, carried out in this session:
+
+1. Stop tuning proof search and run process L's generation 2 as its plan fixes it (arm A, then
+   arm B only if arm A's nominee is adopted).
+2. Merge RSI-6 into `main` through a pull request, with the root README rewritten to describe the
+   repository as it is; clean up branches and pull requests.
+3. Make the record whole: the two-domain studies whose outcomes are cited without code or outputs
+   are marked void (`results/two_domain/README.md`); every test module is registered in CI.
+4. Strengthen the decision rules: paired exact tests, multiplicity correction, CPU-matched
+   controls, replication (`RESEARCH_PLAN.md`, section 14), a second independent Metamath checker,
+   and a post-hoc paired reading of amendments 7 and 8 (`results/paired_reread_20261207/`).
+5. Prepare the test on the sealed targets (see instruction 31 for the Owner's decision).
+6. Commit with the GitHub noreply address only, and make CI enforce it (`AGENTS.md`, rule 2).
+
+## Instruction 31 (2026-12-07, about 01:31 UTC): the Owner's decisions, rendered in English
+
+Asked two questions whose answers cannot be undone, the Owner chose:
+
+* **The sealed targets stay sealed; the test is prepared only.** Opening them now would spend them
+  on a lineage with one adopted generation, where the second half cannot be tested. What has to
+  hold first is in `results/sealed_readiness_20261207/README.md`.
+* **Branches and pull requests are cleaned up after every branch head is archived**, so that any
+  branch can be restored. (Tags cannot be pushed from the working session, so the heads are kept
+  by one branch, `archive/branch-heads-20261207`, whose commit has every head that `main` does not
+  contain as a parent and lists every branch with its head in `heads.json`.) Branches merged into
+  `main` are to be deleted (the session's git proxy refused the deletions, HTTP 403, so they are left
+  for the Owner to delete from GitHub's branch page; nothing is lost by deleting them), stacked pull requests are closed with the merge recorded, and the pull requests of the
+  `research/` line built on the old `main` are closed: #50, #51 and #57 (studies of the list tasks)
+  and #59 to #61 (two preflights and a static review of the RSI-6 protocol, whose findings F5 and
+  F6 are carried into `RESEARCH_PLAN.md`, section 14). Pull request #48 (the rsi4 harness) stays
+  open, as decided on 2026-11-08.
