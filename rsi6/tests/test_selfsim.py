@@ -115,10 +115,14 @@ class TestLearner(unittest.TestCase):
             self.assertGreaterEqual(gain, learner_ss.MARGIN)
             versions.validate(dict(D1, **change))
 
-    def test_wrapper_module_names_the_committed_model(self):
-        path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "learner", "ideas", "ss0.py")
-        source = open(path).read()
-        self.assertIn(learner_ss.SelfSimulating.EXPECTED, source)
+    def test_wrapper_modules_name_their_committed_models(self):
+        import hashlib
+        here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        for module, model in (("ss0.py", "s0.json"), ("ssa.py", "sa.json")):
+            source = open(os.path.join(here, "learner", "ideas", module)).read()
+            sha = hashlib.sha256(open(os.path.join(here, "selfsim", model), "rb").read()).hexdigest()
+            self.assertIn(f'MODEL = "{model}"', source)
+            self.assertIn(sha, source)
 
 
 class TestLoopArms(unittest.TestCase):
