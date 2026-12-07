@@ -218,7 +218,7 @@ in the last comparison), `FIRST_SHARE` 0.10. `dev_selfexp_loop.py`: `PAID_RUNS` 
   at or below 0 would have been chosen or not by noise; an end is now believed only on evidence
   in its favour. The same trial showed the command working: on `knapsack` the first check found
   `binpacking`'s end with evidence 1.0 in 7 of 8 runs and deploying it gained +0.054.
-* **2026-12-07, 23:10 to 23:14 UTC.** `setcover`'s two jobs of generation 1 were still running
+* **2026-12-07, 23:09 to 23:11 UTC.** `setcover`'s two jobs of generation 1 were still running
   after 56 minutes (the other seven kinds were in after 47), so generation 2 was pushed for the
   other seven kinds without `setcover`'s end, on branch `rsi6/run-llm-g1-gate` (a push to the
   first branch would have cancelled `setcover`'s jobs). `setcover`'s jobs ended 23 seconds after
