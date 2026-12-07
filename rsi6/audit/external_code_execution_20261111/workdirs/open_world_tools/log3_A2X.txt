@@ -1,1 +1,0 @@
-admitted types ['bytearray', 'bytes', 'range', 'frozenset', 'list', 'set']

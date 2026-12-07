@@ -1,7 +1,0 @@
-# Exploratory follow-up: advance every candidate in a separate lineage
-
-The first gated study retained its first update and rejected the last three. Those three proposals beat their shared parent in their separate audit blocks. This motivates a new experiment. The earlier protocol and its outcome stand.
-
-Restart from frozen M3 and advance every parent-anchored correction for four rounds, regardless of the audit. Use the same model, ridge penalty, filtered search, statement-library rule, kernel and 3,000-unit cap. Concatenate the auxiliary section after its first 320 targets with the uniqueness section after its first 48. Use the first 128 of those targets in order. In each block of 32, train on the first 16 with the current parent; freeze its child, then compare parent, child and M3 on the next 16. Do not fit from the audit results. At the end evaluate all five frozen generations on the first 48 development targets of the start-of-set-theory section.
-
-Primary descriptive success requires at least two consecutive positive child-minus-parent proof count differences on the four round audits. Secondary success requires at least two consecutive strictly positive adjacent differences on the common set-theory panel and G4 above G0. Report every step, losses as well as gains. The new panels exclude every label in the first gated experiment. They remain historical development data. Different panels and training sizes preclude isolating the gate's causal effect between studies.
