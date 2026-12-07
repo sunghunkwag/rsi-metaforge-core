@@ -1,0 +1,333 @@
+{
+ "note": "computed after the look; no rule of the plan",
+ "deciding_seeds": {
+  "as_written": {
+   "mean_learned_change": 0.024709024692056755,
+   "ten_percent_point": 0.017975124747930536,
+   "per_category": {
+    "clique": {
+     "subtracted": 0.6970463066989958,
+     "learned_nominee": 0.09197374291930788,
+     "learned_incumbent": 0.11332855921234733,
+     "learned_change": -0.02135481629303946,
+     "room_closed_nominee": 0.30359010288719596,
+     "room_closed_incumbent": 0.28769595172696893
+    },
+    "partitioning": {
+     "subtracted": 0.4462507018233981,
+     "learned_nominee": 0.4481062968415308,
+     "learned_incumbent": 0.25487384504350574,
+     "learned_change": 0.19323245179802512,
+     "room_closed_nominee": 0.8092223291606242,
+     "room_closed_incumbent": 0.64985610271233
+    },
+    "projects": {
+     "subtracted": 0.9750177512369439,
+     "learned_nominee": 0.0052198042533826775,
+     "learned_incumbent": 0.0019733166580911815,
+     "learned_change": 0.003246487595291496,
+     "room_closed_nominee": 0.20894052824827183,
+     "room_closed_incumbent": 0.08021990041269547
+    },
+    "quadratic": {
+     "subtracted": 0.7961534365200984,
+     "learned_nominee": 0.1338875303337838,
+     "learned_incumbent": 0.21017555466583396,
+     "learned_change": -0.07628802433205015,
+     "room_closed_nominee": 0.656805432714516,
+     "room_closed_incumbent": 0.7135045321378569
+    }
+   },
+   "mean_without_partitioning": -0.031465451009932706
+  },
+  "other_control": {
+   "mean_learned_change": 0.06856753354417477,
+   "ten_percent_point": 0.0614984220326674,
+   "per_category": {
+    "clique": {
+     "subtracted": 0.6094044005388902,
+     "learned_nominee": 0.1796156490794135,
+     "learned_incumbent": 0.11332855921234733,
+     "learned_change": 0.06628708986706615,
+     "room_closed_nominee": 0.4598506724787031,
+     "room_closed_incumbent": 0.28769595172696893
+    },
+    "partitioning": {
+     "subtracted": 0.4457645045519112,
+     "learned_nominee": 0.4485924941130178,
+     "learned_incumbent": 0.25487384504350574,
+     "learned_change": 0.19371864906951208,
+     "room_closed_nominee": 0.80938968687009,
+     "room_closed_incumbent": 0.64985610271233
+    },
+    "projects": {
+     "subtracted": 0.9750177512369439,
+     "learned_nominee": 0.0052198042533826775,
+     "learned_incumbent": 0.0019733166580911815,
+     "learned_change": 0.003246487595291496,
+     "room_closed_nominee": 0.20894052824827183,
+     "room_closed_incumbent": 0.08021990041269547
+    },
+    "quadratic": {
+     "subtracted": 0.7088475045432189,
+     "learned_nominee": 0.22119346231066334,
+     "learned_incumbent": 0.21017555466583396,
+     "learned_change": 0.011017907644829364,
+     "room_closed_nominee": 0.7597168692084848,
+     "room_closed_incumbent": 0.7135045321378569
+    }
+   },
+   "mean_without_partitioning": 0.026850495035729
+  },
+  "better_of_control_and_untrained": {
+   "mean_learned_change": -0.015774043218623343,
+   "ten_percent_point": -0.022665752236712106,
+   "per_category": {
+    "clique": {
+     "subtracted": 0.6970463066989958,
+     "learned_nominee": 0.09197374291930788,
+     "learned_incumbent": 0.11332855921234733,
+     "learned_change": -0.02135481629303946,
+     "room_closed_nominee": 0.30359010288719596,
+     "room_closed_incumbent": 0.28769595172696893
+    },
+    "partitioning": {
+     "subtracted": 0.6077995667352684,
+     "learned_nominee": 0.28655743192966066,
+     "learned_incumbent": 0.25487384504350574,
+     "learned_change": 0.03168358688615494,
+     "room_closed_nominee": 0.7306402737608325,
+     "room_closed_incumbent": 0.64985610271233
+    },
+    "projects": {
+     "subtracted": 0.9754011579677941,
+     "learned_nominee": 0.004836397522532475,
+     "learned_incumbent": 0.0019733166580911815,
+     "learned_change": 0.0028630808644412933,
+     "room_closed_nominee": 0.1966107801416203,
+     "room_closed_incumbent": 0.08021990041269547
+    },
+    "quadratic": {
+     "subtracted": 0.7961534365200984,
+     "learned_nominee": 0.1338875303337838,
+     "learned_incumbent": 0.21017555466583396,
+     "learned_change": -0.07628802433205015,
+     "room_closed_nominee": 0.656805432714516,
+     "room_closed_incumbent": 0.7135045321378569
+    }
+   },
+   "mean_without_partitioning": -0.03159325325354944
+  },
+  "untrained": {
+   "mean_learned_change": 0.02964732810983496,
+   "ten_percent_point": 0.02277631736984184,
+   "per_category": {
+    "clique": {
+     "subtracted": 0.6060821901314095,
+     "learned_nominee": 0.1829378594868942,
+     "learned_incumbent": 0.11332855921234733,
+     "learned_change": 0.06960930027454687,
+     "room_closed_nominee": 0.46440616520466943,
+     "room_closed_incumbent": 0.28769595172696893
+    },
+    "partitioning": {
+     "subtracted": 0.6077995667352684,
+     "learned_nominee": 0.28655743192966066,
+     "learned_incumbent": 0.25487384504350574,
+     "learned_change": 0.03168358688615494,
+     "room_closed_nominee": 0.7306402737608325,
+     "room_closed_incumbent": 0.64985610271233
+    },
+    "projects": {
+     "subtracted": 0.9754011579677941,
+     "learned_nominee": 0.004836397522532475,
+     "learned_incumbent": 0.0019733166580911815,
+     "learned_change": 0.0028630808644412933,
+     "room_closed_nominee": 0.1966107801416203,
+     "room_closed_incumbent": 0.08021990041269547
+    },
+    "quadratic": {
+     "subtracted": 0.7054320677738516,
+     "learned_nominee": 0.2246088990800307,
+     "learned_incumbent": 0.21017555466583396,
+     "learned_change": 0.014433344414196747,
+     "room_closed_nominee": 0.7625028881541386,
+     "room_closed_incumbent": 0.7135045321378569
+    }
+   },
+   "mean_without_partitioning": 0.028968575184394968
+  },
+  "acquired_change_per_category": {
+   "clique": 0.06960930027454687,
+   "partitioning": 0.03168358688615494,
+   "projects": 0.0028630808644412933,
+   "quadratic": 0.014433344414196747
+  },
+  "runs": 64
+ },
+ "confirmation_seeds": {
+  "as_written": {
+   "mean_learned_change": 0.02138614387365906,
+   "ten_percent_point": 0.013309649109747452,
+   "per_category": {
+    "clique": {
+     "subtracted": 0.6995009757694165,
+     "learned_nominee": 0.07338069359408031,
+     "learned_incumbent": 0.11856697762838928,
+     "learned_change": -0.045186284034308945,
+     "room_closed_nominee": 0.24419611272272457,
+     "room_closed_incumbent": 0.2946371744885984
+    },
+    "partitioning": {
+     "subtracted": 0.4456457304884877,
+     "learned_nominee": 0.45003948573811314,
+     "learned_incumbent": 0.24716631566196023,
+     "learned_change": 0.2028731700761529,
+     "room_closed_nominee": 0.8118264988464515,
+     "room_closed_incumbent": 0.6342111362161282
+    },
+    "projects": {
+     "subtracted": 0.9752818384432611,
+     "learned_nominee": 0.0075544207064916075,
+     "learned_incumbent": -0.0002076526272744364,
+     "learned_change": 0.007762073333766044,
+     "room_closed_nominee": 0.3056222724797286,
+     "room_closed_incumbent": -0.008479833663889437
+    },
+    "quadratic": {
+     "subtracted": 0.7942215041207659,
+     "learned_nominee": 0.13759024816044846,
+     "learned_incumbent": 0.21749463204142222,
+     "learned_change": -0.07990438388097378,
+     "room_closed_nominee": 0.6686327819268174,
+     "room_closed_incumbent": 0.7407027936749285
+    }
+   },
+   "mean_without_partitioning": -0.039109531527172225
+  },
+  "other_control": {
+   "mean_learned_change": 0.06577777808839003,
+   "ten_percent_point": 0.05682630590184252,
+   "per_category": {
+    "clique": {
+     "subtracted": 0.6089831763546865,
+     "learned_nominee": 0.16389849300881026,
+     "learned_incumbent": 0.11856697762838928,
+     "learned_change": 0.04533151538042102,
+     "room_closed_nominee": 0.41915969620141086,
+     "room_closed_incumbent": 0.2946371744885984
+    },
+    "partitioning": {
+     "subtracted": 0.4435064233543039,
+     "learned_nominee": 0.45217879287229695,
+     "learned_incumbent": 0.24716631566196023,
+     "learned_change": 0.20501247721033672,
+     "room_closed_nominee": 0.8125498870945397,
+     "room_closed_incumbent": 0.6342111362161282
+    },
+    "projects": {
+     "subtracted": 0.9752818384432611,
+     "learned_nominee": 0.0075544207064916075,
+     "learned_incumbent": -0.0002076526272744364,
+     "learned_change": 0.007762073333766044,
+     "room_closed_nominee": 0.3056222724797286,
+     "room_closed_incumbent": -0.008479833663889437
+    },
+    "quadratic": {
+     "subtracted": 0.7093120738107557,
+     "learned_nominee": 0.22249967847045854,
+     "learned_incumbent": 0.21749463204142222,
+     "learned_change": 0.0050050464290363195,
+     "room_closed_nominee": 0.7654245616159726,
+     "room_closed_incumbent": 0.7407027936749285
+    }
+   },
+   "mean_without_partitioning": 0.019366211714407795
+  },
+  "better_of_control_and_untrained": {
+   "mean_learned_change": -0.019829397632142358,
+   "ten_percent_point": -0.027915348273120474,
+   "per_category": {
+    "clique": {
+     "subtracted": 0.6995009757694165,
+     "learned_nominee": 0.07338069359408031,
+     "learned_incumbent": 0.11856697762838928,
+     "learned_change": -0.045186284034308945,
+     "room_closed_nominee": 0.24419611272272457,
+     "room_closed_incumbent": 0.2946371744885984
+    },
+    "partitioning": {
+     "subtracted": 0.6102775534081284,
+     "learned_nominee": 0.2854076628184725,
+     "learned_incumbent": 0.24716631566196023,
+     "learned_change": 0.038241347156512256,
+     "room_closed_nominee": 0.7323357053574066,
+     "room_closed_incumbent": 0.6342111362161282
+    },
+    "projects": {
+     "subtracted": 0.9755121815468262,
+     "learned_nominee": 0.007324077602926603,
+     "learned_incumbent": -0.0002076526272744364,
+     "learned_change": 0.007531730230201039,
+     "room_closed_nominee": 0.29909065264151125,
+     "room_closed_incumbent": -0.008479833663889437
+    },
+    "quadratic": {
+     "subtracted": 0.7942215041207659,
+     "learned_nominee": 0.13759024816044846,
+     "learned_incumbent": 0.21749463204142222,
+     "learned_change": -0.07990438388097378,
+     "room_closed_nominee": 0.6686327819268174,
+     "room_closed_incumbent": 0.7407027936749285
+    }
+   },
+   "mean_without_partitioning": -0.039186312561693894
+  },
+  "untrained": {
+   "mean_learned_change": 0.02761364560932201,
+   "ten_percent_point": 0.020300683637322188,
+   "per_category": {
+    "clique": {
+     "subtracted": 0.5975831025593226,
+     "learned_nominee": 0.17529856680417422,
+     "learned_incumbent": 0.11856697762838928,
+     "learned_change": 0.056731589175784976,
+     "room_closed_nominee": 0.4356143291175192,
+     "room_closed_incumbent": 0.2946371744885984
+    },
+    "partitioning": {
+     "subtracted": 0.6102775534081284,
+     "learned_nominee": 0.2854076628184725,
+     "learned_incumbent": 0.24716631566196023,
+     "learned_change": 0.038241347156512256,
+     "room_closed_nominee": 0.7323357053574066,
+     "room_closed_incumbent": 0.6342111362161282
+    },
+    "projects": {
+     "subtracted": 0.9755121815468262,
+     "learned_nominee": 0.007324077602926603,
+     "learned_incumbent": -0.0002076526272744364,
+     "learned_change": 0.007531730230201039,
+     "room_closed_nominee": 0.29909065264151125,
+     "room_closed_incumbent": -0.008479833663889437
+    },
+    "quadratic": {
+     "subtracted": 0.7063672043650022,
+     "learned_nominee": 0.225444547916212,
+     "learned_incumbent": 0.21749463204142222,
+     "learned_change": 0.007949915874789777,
+     "room_closed_nominee": 0.7677771395687434,
+     "room_closed_incumbent": 0.7407027936749285
+    }
+   },
+   "mean_without_partitioning": 0.024071078426925258
+  },
+  "acquired_change_per_category": {
+   "clique": 0.056731589175784976,
+   "partitioning": 0.038241347156512256,
+   "projects": 0.007531730230201039,
+   "quadratic": 0.007949915874789777
+  },
+  "runs": 64
+ }
+}

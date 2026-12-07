@@ -1167,3 +1167,18 @@ shown and what a gate uses have to be kept apart by the plan, and said where the
   `llm_bundle.py`; `rsi6/tests/test_llm_harness.py`). The reserves and the sealed targets are not
   touched; nothing is written to the ledger; formal proof is not in this process.
 
+**Where it stands (2026-12-03, 05:10 UTC).** Process L's first generation is run and read
+(`results/process_l_20261201/README.md`). Three sub-agents each returned a modification of the
+learner's code; on the five train kinds they changed the acquired score by +0.032, +0.025 and
++0.006, and the first was nominated. On four kinds no proposer was shown it answers better than
+the incumbent (+0.030 on the deciding seeds, +0.028 on the confirmation seeds, 50 of 64 paired
+runs above, 0.89 of the CPU) and passes every clause of the plan, so by the plan's rule it is
+adopted. What the directive asks for is not yet there, in three ways that the record states:
+(1) all three proposers left the untrained answer to the old code, so the gain could rise without
+anything more being learned; the clause and control added for that, before the gate was looked
+at, pass only by a defect of the clause, and with the baseline it should have had the modification
+learns more on two hidden kinds and less on the other two; (2) one modification by one proposer is
+not recursion: the second half, whether what that proposer left makes the next modification
+better, is untested; (3) the gate holds no prediction kind, the proposer is a model that knows
+these benchmark families, and nothing is registered. The usage limit of the session stopped the
+proposers twice; the plan's two rounds of feedback became one.
