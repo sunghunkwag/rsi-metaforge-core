@@ -1,0 +1,204 @@
+    def _search_policy(self, problems, rng, memory, budget, scale):
+        """The incumbent's search for the weights of its policy, copied, with the units it may plan
+        with (``budget``) and a factor on its construction steps (``scale``) as arguments."""
+        v = self.v
+        meter = problems[0].meter
+        n = len(problems)
+        layouts = [base.Layout(P, v) for P in problems]
+        lay0 = layouts[0]
+        d = lay0.size
+        quick = [self._quick(P, lay) for P, lay in zip(problems, layouts)]
+        fast = all(q is not None for q in quick)
+        shortlist = 1 if fast else int(v["shortlist"])
+        costs = np.array([self._cost(P, shortlist) for P in problems])
+        steps = np.array([float(P.n_vars) for P in problems])
+        same = [lay.names == lay0.names for lay in layouts]
+        order = rng.permutation(n)
+        n_check = min(max(1, int(round(v["assess.holdback"] * n))), n - 1) if n > 1 else 0
+        check, fit = order[:n_check], order[n_check:]
+        start = lay0.prior(v)
+        recalled = self._recall(problems[0], memory) if (v["transfer.on"] and memory.get("entries")) else None
+        if recalled is not None:
+            start = (1.0 - v["transfer.blend"]) * start + v["transfer.blend"] * lay0.vector(recalled)
+        known = all(P.start_answer is not None for P in problems)
+        report = {"form": "assign", "descriptors": lay0.names, "fit": len(fit), "held_back": len(check), "iterations": 0,
+                  "constructions": 0, "transferred": recalled is not None, "failed": None, "fast": bool(fast),
+                  "known_answers": bool(known)}
+        capability = {"kind": "assign", "weights": lay0.weights(start), "learned": False}
+        # what the incumbent's search would take in construction steps: the measure of computing time
+        own = np.array([self._cost(P, int(v["shortlist"])) for P in problems])
+        factor = scale * (1.0 if not fast else incumbent.STEP_ORDERED if problems[0].ordered else incumbent.STEP_FACTOR)
+        step_cap = factor * budget * steps.mean() / own.mean()
+        spent = [0.0]
+
+        def roll(i, theta, seed, keep=None):
+            """The key of one construction. Policies that are compared share ``seed``: ties are then
+            broken alike for all of them, and a policy cannot win by the luck of an order."""
+            lay = layouts[i]
+            th = theta if same[i] else lay.vector(dict(zip(lay0.names, theta.tolist())))
+            spent[0] += steps[i]
+            report["constructions"] += 1
+            chance = np.random.default_rng(seed)
+            try:
+                if quick[i] is not None and fast:
+                    totals, answer = quick[i].run(th, chance)
+                else:
+                    totals, answer = base.construct(problems[i], lay, th, chance, shortlist)
+            except (ValueError, IndexError):                 # no option was left for a variable: the worst key
+                report["dead_ends"] = report.get("dead_ends", 0) + 1
+                return (incumbent.BAD, incumbent.BAD)
+            if keep is not None:
+                keep.append(answer)
+            return cost_key(totals, problems[i])
+
+        # Every move of the mean is confirmed on all fit problems (``val``) before it is kept; the
+        # held-back problems are constructed once, at the end. Seeds are fixed per problem.
+        check_l, val = [int(i) for i in check], sorted((int(i) for i in fit), key=lambda i: costs[i])
+        per = 1 if known else 2
+        v_units, v_steps = float(costs[val].sum()), float(steps[val].sum())
+        reserve_units = per * float(costs[check_l].sum()) + v_units + 1.0      # the held-back check and one last confirmation
+        reserve_steps = per * float(steps[check_l].sum()) + v_steps
+        if fast:                                             # and the trial of further constructions on the three cheapest
+            reserve_units += sum(7.0 * costs[i] + steps[i] + 2.0 for i in val[:3])
+            reserve_steps += sum(4.0 * steps[i] for i in val[:3])
+        fixed = [int(x) for x in rng.integers(1 << 30, size=n)]
+        ref, confirmed = {}, [0.0, 0.0]
+
+        def reference(i):
+            """The key to beat on a problem: its known answer's, or the starting weights'."""
+            if i not in ref:
+                P = problems[i]
+                if known:
+                    ref[i] = cost_key(P.start_totals if P.start_totals is not None else P.evaluate(P.start_answer), P)
+                else:
+                    ref[i] = roll(i, start, fixed[i])
+            return ref[i]
+
+        def confirm(theta):
+            """The relative improvement of a policy on every fit problem."""
+            confirmed[0], confirmed[1] = confirmed[0] + v_units, confirmed[1] + v_steps
+            return np.array([relative_gain(roll(i, theta, fixed[i]), reference(i)) for i in val])
+
+        def can_confirm():
+            return meter.left() - reserve_units >= v_units and spent[0] + v_steps <= step_cap - reserve_steps and \
+                confirmed[0] + v_units <= incumbent.CONFIRM_SHARE * budget and confirmed[1] + v_steps <= incumbent.CONFIRM_SHARE * step_cap
+
+        mu, sigma = start.copy(), np.full(d, float(v["model.sigma"]))
+        pop, batch = int(v["model.pop"]), min(int(v["model.batch"]), len(fit))
+        n_elite = max(2, int(round(v["model.elite"] * pop)))
+        best, best_rows, tested, loose, trace = None, None, [], False, []
+        try:
+            if d > 0 and len(fit) > 0 and meter.left() - reserve_units >= (0.0 if known else v_units):
+                for i in val:
+                    reference(i)
+                weight = costs[fit] ** -incumbent.COST_POWER
+                weight = weight / weight.sum()
+                share = min(1.0, incumbent.ACTIVE / d)
+                rounds = min((meter.left() - reserve_units) / (pop * batch * float(weight @ costs[fit])),
+                             (step_cap - reserve_steps - spent[0]) / (pop * batch * float(weight @ steps[fit])))
+                decay = float(np.clip(0.1 ** (1.0 / max(rounds, 1.0)), 0.75, 0.97))
+                cheapest = np.argsort(costs[fit], kind="stable")[:batch]
+                while True:
+                    chosen = rng.choice(len(fit), size=batch, replace=False, p=weight)
+                    for attempt in (chosen, cheapest):
+                        ok = meter.left() - reserve_units >= pop * costs[fit[attempt]].sum() and \
+                            spent[0] + pop * steps[fit[attempt]].sum() <= step_cap - reserve_steps
+                        if ok:
+                            chosen = attempt
+                            break
+                    if not ok:
+                        break
+                    change = rng.standard_normal((pop, d))
+                    if share < 1.0:                              # few weights at a time: the others cannot blur the comparison
+                        change = change * (rng.random((pop, d)) < share)
+                    half = (pop - 1) // 2                        # every change comes with its opposite: one of the two signs helps
+                    change[1 + half:1 + 2 * half] = -change[1:1 + half]
+                    cands = mu + sigma * change
+                    cands[0] = mu
+                    keys = np.zeros((pop, batch, 2))
+                    seeds = [int(x) for x in rng.integers(1 << 30, size=batch)]
+                    for c in range(pop):
+                        for j, f in enumerate(chosen):
+                            keys[c, j] = roll(int(fit[f]), cands[c], seeds[j])
+                    fitness = self._fitness(keys)
+                    ranked = np.argsort(-fitness, kind="stable")
+                    ahead = [int(c) for c in ranked[:n_elite] if fitness[c] > fitness[0]]
+                    wins = int(np.count_nonzero(fitness > fitness[0]))
+                    if ahead:                                    # towards the policies that beat the mean on these problems
+                        moved = cands[ahead].mean(axis=0) if incumbent.MOVE == "mean" else cands[ahead[0]].copy()
+                        if can_confirm():                        # ... unless the move loses on all fit problems together
+                            rows = confirm(moved)
+                            tested.append((moved, rows))
+                            score = float(rows.mean())
+                            if best is None or score >= float(best_rows.mean()):
+                                mu, best, best_rows = moved, moved, rows
+                            elif score >= float(best_rows.mean()) - incumbent.TOLERANCE:
+                                mu = moved                       # a small loss is let through; the best confirmed policy is remembered
+                            else:
+                                wins = 0
+                        else:
+                            mu, loose = moved, True
+                    # the size of the changes follows their success: smaller after a round without one,
+                    # larger when many candidates were ahead; from the floor it starts again
+                    sigma = sigma * (0.7 if wins == 0 else 1.2 if 4 * wins >= pop else decay)
+                    if float(sigma.max()) < 0.03:
+                        sigma = np.full(d, 0.5 * float(v["model.sigma"]))
+                    sigma = np.minimum(sigma, 2.0 * float(v["model.sigma"]))
+                    trace.append(mu.copy())
+                    report["iterations"] += 1
+                if loose and meter.left() - reserve_units + v_units >= v_units:
+                    rows = confirm(mu)                           # moves made after the confirmations ran out
+                    tested.append((mu, rows))
+                    if best is None or float(rows.mean()) >= float(best_rows.mean()):
+                        best, best_rows = mu, rows
+        except BudgetExhausted:
+            report["failed"] = "decide: the budget ended inside a construction"
+        if incumbent.TRACE:
+            report["trace"] = [[float(x) for x in h] for h in trace]
+        report["steps"] = [float(spent[0]), float(step_cap)]
+        report["confirmations"] = len(tested)
+        if best is None or not float(best_rows.mean()) > 0.0:
+            report["failed"] = report["failed"] or ("decide: the budget did not allow one round of learning" if not report["iterations"]
+                                                    else "model: no move of the weights held on all fit problems")
+            report["learned"] = False
+            return capability, report
+        mean_fit = float(best_rows.mean())
+        held = []
+        try:
+            for i in sorted(check_l, key=lambda i: costs[i]):
+                if meter.left() >= per * costs[i] + 1.0:
+                    held.append(relative_gain(roll(i, best, fixed[i]), reference(i)))
+        except BudgetExhausted:
+            report["failed"] = "decide: the budget ended inside the held-back check"
+        mean_held = float(np.mean(held)) if held else mean_fit
+        # kept if it improves over all training problems together and the held-back ones do not
+        # lose more than the fit ones gained (four problems alone say little about a small gain)
+        pooled = (mean_fit * len(val) + mean_held * len(held)) / (len(val) + len(held))
+        learned = bool(pooled > 0.0 and mean_held > -mean_fit)
+        report["compared_on"] = len(val) + len(held)
+        report["per_problem"] = [[int(problems[i].n_vars), round(float(x), 4)] for i, x in zip(val, best_rows)]
+        report["improvement"] = [mean_fit]
+        report["improvement_held_back"] = mean_held
+        report["learned"] = learned
+        if not learned:
+            report["failed"] = "model: the learned weights did not improve on " + \
+                               ("the known answers" if known else "the starting weights") + " on the held-back problems"
+            return capability, report
+        alts = []
+        others = [(th, rows) for th, rows in tested if not np.allclose(th, best)]
+        if others:                                           # the confirmed or refused policy that adds most beside the best
+            gains = [float(np.maximum(best_rows, rows).mean()) - mean_fit for _, rows in others]
+            j = int(np.argmax(gains))
+            report["second_adds"] = gains[j]
+            if gains[j] > 0.002:
+                alts.append(lay0.weights(others[j][0]))
+        extra = 0
+        if fast:
+            try:
+                extra = self._trial(problems, val, costs, best, roll, rng, report)
+            except BudgetExhausted:
+                report["failed"] = "decide: the budget ended inside the trial of further constructions"
+        capability = {"kind": "assign", "weights": lay0.weights(best), "learned": True, "fast": bool(fast),
+                      "shortlist": int(shortlist), "alts": alts, "rebuild": bool(known), "extra": int(extra)}
+        return capability, report
+

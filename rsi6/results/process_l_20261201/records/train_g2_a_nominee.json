@@ -1,0 +1,33 @@
+{
+ "what": "process L, generation 2, arm A: the nominee on the train kinds by the rule of the plan's changes of 2026-12-03 (the largest min(acquired change, learned change), at least 0.005, with (a') and (c))",
+ "proposals": {
+  "g2a1": {
+   "acquired_change": 0.06051349727167392,
+   "learned_change": 0.06051349727167392,
+   "untrained_change": 0.0,
+   "cpu_ratio": 0.8649403726113124,
+   "min_change": 0.06051349727167392,
+   "learned_change_10pct_point": 0.05732461355395647,
+   "eligible": true
+  },
+  "g2a2": {
+   "acquired_change": 0.07074147297140095,
+   "learned_change": 0.07074147297140095,
+   "untrained_change": 0.0,
+   "cpu_ratio": 0.8369354555468639,
+   "min_change": 0.07074147297140095,
+   "learned_change_10pct_point": 0.06684095595400223,
+   "eligible": true
+  },
+  "g2a3": {
+   "acquired_change": 0.06055400520621984,
+   "learned_change": 0.06055400520621984,
+   "untrained_change": 0.020354864879749492,
+   "cpu_ratio": 0.8031928989926403,
+   "min_change": 0.06055400520621984,
+   "learned_change_10pct_point": 0.05768202367651968,
+   "eligible": true
+  }
+ },
+ "selected": "g2a2"
+}
