@@ -24,7 +24,8 @@ model is tested on afterwards (``HELD``, refused here):
    itself is measured on the same seeds (``d1``), so that the estimate below can also be read
    against it.
 
-``make``: the model, from these runs and from nothing else. The ends of all verified kinds (first
+``make``: the model, from these runs and from nothing else (and, beside it, the same model without
+its ends, ``<model>_gate.json``). The ends of all verified kinds (first
 those that paid on a kind other than their own in the second generation, then by the t of their
 verification); the gate, a regression of the gain of deploying what was learned on the evidence
 the learner had; and the threshold of the first check above which starting at the end it found
@@ -312,6 +313,11 @@ def made(records: str, model_path: str, out: str) -> dict:
     os.makedirs(os.path.dirname(os.path.abspath(model_path)), exist_ok=True)
     with open(model_path, "wb") as handle:
         handle.write(raw)
+    # the same model without its ends, for a reading of what the gate does alone
+    gate_only = canonical(model_of([], None, model["gate"]))
+    result["gate_only_sha256"] = hashlib.sha256(gate_only).hexdigest()
+    with open(os.path.splitext(model_path)[0] + "_gate.json", "wb") as handle:
+        handle.write(gate_only)
     _write(out, result)
     say("model", result["model_sha256"], "rows", result["rows"], "errors", result["errors"])
     for kind, row in result["left_one_out"].items():

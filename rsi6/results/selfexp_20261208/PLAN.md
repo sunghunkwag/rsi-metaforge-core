@@ -151,8 +151,8 @@ development run of this study is made on them; the loop refuses them.
 
 **Learners.** `d1` (the incumbent); `se0` (the blank learner); `seg` (the learner with the
 model the loop made last, `rsi6/selfexp/model_g.json`, pinned by hash in
-`rsi6/learner/ideas/seg.py`). The model's file and its hash are committed before any run on
-these kinds.
+`rsi6/learner/ideas/seg.py`); `segg` (that model without its ends, for the reading below). The
+models' files and their hashes are committed before any run on these kinds.
 
 **Seeds.** Deciding 797001 to 797096, confirmation 797101 to 797196 (used by nothing before).
 Six jobs of 16 seeds per panel on branch `rsi6/run-llm-g1-gate` (`dev_llm_eval`, the learners in
@@ -170,6 +170,8 @@ groups, 20,000 resamples) gives p below 0.05, and the CPU ratio is at most 1.15 
   the model is better than the incumbent, which is another claim.
 * `se0` against `d1` is reported (the blank learner is expected to be the incumbent but for its
   paired check), and every comparison per kind.
+* `segg` against `se0` is reported: `segg` is the learner with the same model without its ends
+  (`rsi6/selfexp/model_g_gate.json`), so it says what the gate does alone. It decides nothing.
 
 **Once.** Section B is run once. If T1 is not supported, that is the result of this study.
 

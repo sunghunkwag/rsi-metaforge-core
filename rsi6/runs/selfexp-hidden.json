@@ -1,5 +1,5 @@
 {
- "what": "Self-expectation, study of 2026-12-08 (rsi6/results/selfexp_20261208/PLAN.md, sections B and C), run once and only after the model's file and its hash are committed: the incumbent d1, the blank learner se0, the learner with the model the loop made (seg), and the two learners of P3.3 unchanged (ss0, ssa), on quadratic, projects, clique; deciding seeds 797001-797096 and confirmation seeds 797101-797196, six jobs of 16 seeds per panel, the learners in alternating blocks of four seeds on each job's runner. Development; nothing is written to the ledger; no reserve or sealed target is touched.",
+ "what": "Self-expectation, study of 2026-12-08 (rsi6/results/selfexp_20261208/PLAN.md, sections B and C), run once and only after the model's file and its hash are committed: the incumbent d1, the blank learner se0, the learner with the model the loop made (seg), the same without the model's ends (segg), and the two learners of P3.3 unchanged (ss0, ssa), on quadratic, projects, clique; deciding seeds 797001-797096 and confirmation seeds 797101-797196, six jobs of 16 seeds per panel, the learners in alternating blocks of four seeds on each job's runner. Development; nothing is written to the ledger; no reserve or sealed target is touched.",
  "tests": [
   "rsi6.tests.test_selfexp",
   "rsi6.tests.test_selfsim",
@@ -16,7 +16,7 @@
    "module": "rsi6.experiments.dev_llm_eval",
    "args": [
     "--learners",
-    "d1,se0=rsi6/learner/ideas/se0.py,seg=rsi6/learner/ideas/seg.py,ss0=rsi6/learner/ideas/ss0.py,ssa=rsi6/learner/ideas/ssa.py",
+    "d1,se0=rsi6/learner/ideas/se0.py,seg=rsi6/learner/ideas/seg.py,segg=rsi6/learner/ideas/segg.py,ss0=rsi6/learner/ideas/ss0.py,ssa=rsi6/learner/ideas/ssa.py",
     "--categories",
     "quadratic,projects,clique",
     "--seeds",
@@ -32,7 +32,7 @@
    "module": "rsi6.experiments.dev_llm_eval",
    "args": [
     "--learners",
-    "d1,se0=rsi6/learner/ideas/se0.py,seg=rsi6/learner/ideas/seg.py,ss0=rsi6/learner/ideas/ss0.py,ssa=rsi6/learner/ideas/ssa.py",
+    "d1,se0=rsi6/learner/ideas/se0.py,seg=rsi6/learner/ideas/seg.py,segg=rsi6/learner/ideas/segg.py,ss0=rsi6/learner/ideas/ss0.py,ssa=rsi6/learner/ideas/ssa.py",
     "--categories",
     "quadratic,projects,clique",
     "--seeds",
@@ -48,7 +48,7 @@
    "module": "rsi6.experiments.dev_llm_eval",
    "args": [
     "--learners",
-    "d1,se0=rsi6/learner/ideas/se0.py,seg=rsi6/learner/ideas/seg.py,ss0=rsi6/learner/ideas/ss0.py,ssa=rsi6/learner/ideas/ssa.py",
+    "d1,se0=rsi6/learner/ideas/se0.py,seg=rsi6/learner/ideas/seg.py,segg=rsi6/learner/ideas/segg.py,ss0=rsi6/learner/ideas/ss0.py,ssa=rsi6/learner/ideas/ssa.py",
     "--categories",
     "quadratic,projects,clique",
     "--seeds",
@@ -64,7 +64,7 @@
    "module": "rsi6.experiments.dev_llm_eval",
    "args": [
     "--learners",
-    "d1,se0=rsi6/learner/ideas/se0.py,seg=rsi6/learner/ideas/seg.py,ss0=rsi6/learner/ideas/ss0.py,ssa=rsi6/learner/ideas/ssa.py",
+    "d1,se0=rsi6/learner/ideas/se0.py,seg=rsi6/learner/ideas/seg.py,segg=rsi6/learner/ideas/segg.py,ss0=rsi6/learner/ideas/ss0.py,ssa=rsi6/learner/ideas/ssa.py",
     "--categories",
     "quadratic,projects,clique",
     "--seeds",
@@ -80,7 +80,7 @@
    "module": "rsi6.experiments.dev_llm_eval",
    "args": [
     "--learners",
-    "d1,se0=rsi6/learner/ideas/se0.py,seg=rsi6/learner/ideas/seg.py,ss0=rsi6/learner/ideas/ss0.py,ssa=rsi6/learner/ideas/ssa.py",
+    "d1,se0=rsi6/learner/ideas/se0.py,seg=rsi6/learner/ideas/seg.py,segg=rsi6/learner/ideas/segg.py,ss0=rsi6/learner/ideas/ss0.py,ssa=rsi6/learner/ideas/ssa.py",
     "--categories",
     "quadratic,projects,clique",
     "--seeds",
@@ -96,7 +96,7 @@
    "module": "rsi6.experiments.dev_llm_eval",
    "args": [
     "--learners",
-    "d1,se0=rsi6/learner/ideas/se0.py,seg=rsi6/learner/ideas/seg.py,ss0=rsi6/learner/ideas/ss0.py,ssa=rsi6/learner/ideas/ssa.py",
+    "d1,se0=rsi6/learner/ideas/se0.py,seg=rsi6/learner/ideas/seg.py,segg=rsi6/learner/ideas/segg.py,ss0=rsi6/learner/ideas/ss0.py,ssa=rsi6/learner/ideas/ssa.py",
     "--categories",
     "quadratic,projects,clique",
     "--seeds",
@@ -112,7 +112,7 @@
    "module": "rsi6.experiments.dev_llm_eval",
    "args": [
     "--learners",
-    "d1,se0=rsi6/learner/ideas/se0.py,seg=rsi6/learner/ideas/seg.py,ss0=rsi6/learner/ideas/ss0.py,ssa=rsi6/learner/ideas/ssa.py",
+    "d1,se0=rsi6/learner/ideas/se0.py,seg=rsi6/learner/ideas/seg.py,segg=rsi6/learner/ideas/segg.py,ss0=rsi6/learner/ideas/ss0.py,ssa=rsi6/learner/ideas/ssa.py",
     "--categories",
     "quadratic,projects,clique",
     "--seeds",
@@ -128,7 +128,7 @@
    "module": "rsi6.experiments.dev_llm_eval",
    "args": [
     "--learners",
-    "d1,se0=rsi6/learner/ideas/se0.py,seg=rsi6/learner/ideas/seg.py,ss0=rsi6/learner/ideas/ss0.py,ssa=rsi6/learner/ideas/ssa.py",
+    "d1,se0=rsi6/learner/ideas/se0.py,seg=rsi6/learner/ideas/seg.py,segg=rsi6/learner/ideas/segg.py,ss0=rsi6/learner/ideas/ss0.py,ssa=rsi6/learner/ideas/ssa.py",
     "--categories",
     "quadratic,projects,clique",
     "--seeds",
@@ -144,7 +144,7 @@
    "module": "rsi6.experiments.dev_llm_eval",
    "args": [
     "--learners",
-    "d1,se0=rsi6/learner/ideas/se0.py,seg=rsi6/learner/ideas/seg.py,ss0=rsi6/learner/ideas/ss0.py,ssa=rsi6/learner/ideas/ssa.py",
+    "d1,se0=rsi6/learner/ideas/se0.py,seg=rsi6/learner/ideas/seg.py,segg=rsi6/learner/ideas/segg.py,ss0=rsi6/learner/ideas/ss0.py,ssa=rsi6/learner/ideas/ssa.py",
     "--categories",
     "quadratic,projects,clique",
     "--seeds",
@@ -160,7 +160,7 @@
    "module": "rsi6.experiments.dev_llm_eval",
    "args": [
     "--learners",
-    "d1,se0=rsi6/learner/ideas/se0.py,seg=rsi6/learner/ideas/seg.py,ss0=rsi6/learner/ideas/ss0.py,ssa=rsi6/learner/ideas/ssa.py",
+    "d1,se0=rsi6/learner/ideas/se0.py,seg=rsi6/learner/ideas/seg.py,segg=rsi6/learner/ideas/segg.py,ss0=rsi6/learner/ideas/ss0.py,ssa=rsi6/learner/ideas/ssa.py",
     "--categories",
     "quadratic,projects,clique",
     "--seeds",
@@ -176,7 +176,7 @@
    "module": "rsi6.experiments.dev_llm_eval",
    "args": [
     "--learners",
-    "d1,se0=rsi6/learner/ideas/se0.py,seg=rsi6/learner/ideas/seg.py,ss0=rsi6/learner/ideas/ss0.py,ssa=rsi6/learner/ideas/ssa.py",
+    "d1,se0=rsi6/learner/ideas/se0.py,seg=rsi6/learner/ideas/seg.py,segg=rsi6/learner/ideas/segg.py,ss0=rsi6/learner/ideas/ss0.py,ssa=rsi6/learner/ideas/ssa.py",
     "--categories",
     "quadratic,projects,clique",
     "--seeds",
@@ -192,7 +192,7 @@
    "module": "rsi6.experiments.dev_llm_eval",
    "args": [
     "--learners",
-    "d1,se0=rsi6/learner/ideas/se0.py,seg=rsi6/learner/ideas/seg.py,ss0=rsi6/learner/ideas/ss0.py,ssa=rsi6/learner/ideas/ssa.py",
+    "d1,se0=rsi6/learner/ideas/se0.py,seg=rsi6/learner/ideas/seg.py,segg=rsi6/learner/ideas/segg.py,ss0=rsi6/learner/ideas/ss0.py,ssa=rsi6/learner/ideas/ssa.py",
     "--categories",
     "quadratic,projects,clique",
     "--seeds",
