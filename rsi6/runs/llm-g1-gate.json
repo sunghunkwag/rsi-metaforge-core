@@ -1,9 +1,9 @@
 {
+ "what": "Idea 3 of 2026-12-07 (rsi6/results/ideas_20261207/PLAN.md, section A), P3.3, after the loop and only then: the learner that simulates itself with arm A's final self-model (ssa) against ss0 and d1 on quadratic, projects, clique; deciding seeds 791001-791016, confirmation seeds 791101-791116; and what ss0 and ssa choose on each of these kinds (no measurement). Development; nothing is written to the ledger; no reserve or sealed target is touched.",
  "tests": [
   "rsi6.tests.test_selfsim",
   "rsi6.tests.test_ideas"
  ],
- "what": "Ideas 1 and 2 of 2026-12-07 (rsi6/results/ideas_20261207/PLAN.md, sections B and C), P1.1: the view-growing learner (views) and the goal-free learner (goalfree) against d1 on quadratic, projects, clique; deciding seeds 792001-792016, confirmation seeds 792101-792116; alternating blocks of four seeds on one runner per job. Development; nothing is written to the ledger; no reserve or sealed target is touched.",
  "fetch": [
   "quadratic",
   "projects",
@@ -15,13 +15,13 @@
    "module": "rsi6.experiments.dev_llm_eval",
    "args": [
     "--learners",
-    "d1,views=rsi6/learner/ideas/views.py,goalfree=rsi6/learner/ideas/goalfree.py",
+    "d1,ss0=rsi6/learner/ideas/ss0.py,ssa=rsi6/learner/ideas/ssa.py",
     "--categories",
     "quadratic,projects,clique",
     "--seeds",
-    "792001-792016",
+    "791001-791016",
     "--out",
-    "run_out/p11_decide.json",
+    "run_out/p33_decide.json",
     "--timeout",
     "3600"
    ]
@@ -31,15 +31,27 @@
    "module": "rsi6.experiments.dev_llm_eval",
    "args": [
     "--learners",
-    "d1,views=rsi6/learner/ideas/views.py,goalfree=rsi6/learner/ideas/goalfree.py",
+    "d1,ss0=rsi6/learner/ideas/ss0.py,ssa=rsi6/learner/ideas/ssa.py",
     "--categories",
     "quadratic,projects,clique",
     "--seeds",
-    "792101-792116",
+    "791101-791116",
     "--out",
-    "run_out/p11_confirm.json",
+    "run_out/p33_confirm.json",
     "--timeout",
     "3600"
+   ]
+  },
+  {
+   "id": "choices",
+   "module": "rsi6.selfsim.show_choice",
+   "args": [
+    "--categories",
+    "quadratic,projects,clique",
+    "--learners",
+    "ss0=rsi6/learner/ideas/ss0.py,ssa=rsi6/learner/ideas/ssa.py",
+    "--out",
+    "run_out/p33_choices.json"
    ]
   }
  ]
