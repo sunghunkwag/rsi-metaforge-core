@@ -134,5 +134,29 @@ class TestChannels(unittest.TestCase):
         self.assertTrue(all(views.size(v) <= chain.NARROW_NODES for v in narrow))
 
 
+class TestReadings(unittest.TestCase):
+    def test_pair_reading_of_a_made_up_evaluation(self):
+        import os
+        import tempfile
+        from rsi6.experiments import read_ideas
+        runs = []
+        for c in ("k1", "k2"):
+            for seed in range(1, 9):
+                for name, acq in (("a", 0.5), ("b", 0.5 + 0.01 + 0.001 * seed)):
+                    runs.append({"learner": name, "category": c, "seed": seed, "untrained": 0.4, "acquired": acq,
+                                 "gain": acq - 0.4, "cpu": {"acquire": 1.0, "apply": 0.1}, "error": None})
+        data = {"budget": {"train": 40.0}, "categories": ["k1", "k2"], "seeds": list(range(1, 9)),
+                "learners": {"a": {"x": 1}, "b": {"x": 2}}, "runs": runs}
+        folder = tempfile.mkdtemp()
+        path = os.path.join(folder, "e.json")
+        with open(path, "w") as handle:
+            json.dump(data, handle)
+        r = read_ideas.pair(path, path, "a", "b", ["k1", "k2"])
+        self.assertAlmostEqual(r["deciding"]["mean_change"]["acquired"], 0.0145, places=9)
+        self.assertLess(r["deciding"]["sign_flip"]["p"], 0.01)
+        self.assertAlmostEqual(r["deciding"]["cpu"]["ratio"], 1.0)
+        self.assertTrue(r["supported"])
+
+
 if __name__ == "__main__":
     unittest.main()
