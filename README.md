@@ -39,8 +39,9 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
   change is -0.016: it answers better without being shown to acquire more. In generation 2 (arm A,
   2026-12-07) three proposers handed the brief and tools the generation 1 author left all wrote an
   exact model of the objective searched with no unit spent; the nominee gained +0.071 on the train
-  kinds, almost all on quadratic assignment, and +0.004 on the four hidden gate kinds, below the
-  gate's 0.005: nothing adopted, arm B not run, the second half still untested
+  kinds, almost all on quadratic assignment, and +0.004 on the four hidden gate kinds (all of it
+  learned: with nothing learned it answers exactly as the incumbent), below the gate's 0.005:
+  nothing adopted, arm B not run, the second half still untested
   ([`rsi6/results/process_l_20261201/`](rsi6/results/process_l_20261201/)).
 * **The sealed targets** (`facility`, `genassign`, `routing`, `satisfiability`; reserves `tour`,
   `colouring`) stay sealed by the Owner's decision of 2026-12-07: with one adopted generation the

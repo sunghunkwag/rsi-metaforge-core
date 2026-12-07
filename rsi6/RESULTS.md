@@ -1003,6 +1003,7 @@ of generic terms, searched on a new instance with no unit spent.
 | | train kinds (shown), 8 seeds | gate kinds (hidden), deciding / confirmation, 16 + 16 seeds |
 | --- | --- | --- |
 | nominee g2a2, acquired change against the incumbent | +0.071 (all three: +0.060 to +0.071) | **+0.0039 / +0.0032** (clause (a): at least 0.005) |
+| learned change (each against its best answer with nothing learned) | +0.071 | +0.0039 / +0.0032 (10% points +0.0013 / +0.0012): with nothing learned the nominee answers exactly as the incumbent |
 | CPU against the incumbent | 0.84 | 0.94 / 0.93 |
 | where the change is | quadratic assignment, 0.552 to 0.851 | quadratic 0-1 +0.023 / +0.025; partitioning -0.013 / -0.013; clique +0.005 / +0.001; project scheduling 0 |
 
