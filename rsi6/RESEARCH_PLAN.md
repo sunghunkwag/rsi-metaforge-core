@@ -445,3 +445,47 @@ repeated exactly, and the test runs on authorised local compute without Amendmen
 is an explicit gate on single-use environments of other kinds rather than selection inside one
 archive, and the controls for retained skills, extra compute, a frozen improver and a random
 improver are run side by side.
+
+## 14. Decision rules for registrations from 2026-12-07 (instruction 30)
+
+Added after an independent review of the repository found that the registered readings decide by
+thresholds on totals, match compute in units only, and that a chain of protocols had been
+redesigned after each failure. These rules hold for every registration and every reading made
+from 2026-12-07 on; the registered readings before that date stand as registered.
+
+1. **Paired tests.** Two arms measured on the same items are compared item by item, at a
+   two-sided level of 0.05: binary outcomes (proved or not) by the exact McNemar test; continuous
+   scores (for example acquired score, run by run) by the sign-flip permutation test of the mean
+   of category means (`rsi6/experiments/paired.py`). A threshold on the difference (such as 1% of
+   n with more gained than lost) may be kept as a minimum effect beside the test, never instead of
+   it.
+2. **Families.** All superiority comparisons that decide one claim together (the same comparison
+   at several budgets; the rules that make one half of the hypothesis hold) form a family,
+   corrected by Holm's procedure at a family-wise level of 0.05. A sequence of protocols that
+   were redesigned after a failure is one family: each new protocol states how many protocols
+   came before it in the sequence, and its reading counts them.
+3. **Compute.** CPU-seconds are measured for every arm a comparison reads, on the same machine,
+   with the arms interleaved. Where the arms differ in CPU per unit by more than the factor of
+   1.15 that process d's gate allows, the comparison includes a control matched in CPU: the
+   cheaper arm's budget is raised in steps of at most 10% until its measured CPU lies within
+   +-10% of the other arm's, and the first run inside that band is scored. A comparison where no
+   run lands inside the band is void. Without such a control the reading is labelled "matched in
+   units only" and makes no claim of the hypothesis. (This tightens the "at least" of section 6,
+   which lets an oversized step give a baseline far more compute; finding F5 of the protocol
+   review in pull request #61, kept at the tag `archive/research/rsi6-protocol-feasibility-review-20261112`.)
+4. **Replication and clustering.** A development reading that holds is replicated on a disjoint
+   panel fixed before the replication runs (other items for a deterministic search, other seeds
+   for a stochastic one) before it is called a result. Seeds within a category are not
+   independent categories: intervals are blocked by category, every category's own result is
+   reported, and a claim of generality is limited to the categories observed (finding F6 of the
+   same review).
+5. **Records.** The plan, the code and the outputs of a reading are committed before or with the
+   reading. An outcome that a plan or note cites without its code and outputs is void until they
+   are committed (`rsi6/results/two_domain/README.md`).
+6. **Two checkers.** Every proof that a registered count rests on is accepted by the kernel's
+   checker and by the independently written checker (`rsi6/experiments/independent_check.py`); CI
+   runs both on every committed proof of the registered tests.
+
+The second reading of amendments 7 and 8 under rules 1 and 2 is in
+`rsi6/results/paired_reread_20261207/`: amendment 7 holds at both budgets; amendment 8 holds at
+100,000 units and not at 20,000.

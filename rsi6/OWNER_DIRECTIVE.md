@@ -1182,3 +1182,41 @@ not recursion: the second half, whether what that proposer left makes the next m
 better, is untested; (3) the gate holds no prediction kind, the proposer is a model that knows
 these benchmark families, and nothing is registered. The usage limit of the session stopped the
 proposers twice; the plan's two rounds of feedback became one.
+
+## Instruction 30 (2026-12-07, about 00:37 UTC), rendered in English
+
+The Owner first asked for an independent, detailed review of the whole repository (00:19 UTC).
+The review listed six things the agent working here should be told to do. The Owner then wrote
+(given in Korean; rendered here in English, as the Owner asked that all work be in English):
+
+> Do yourself the work you listed as instructions for that agent (and do not forget to do all of
+> the work in English).
+
+**How it is read.** The six items of the review, carried out in this session:
+
+1. Stop tuning proof search and run process L's generation 2 as its plan fixes it (arm A, then
+   arm B only if arm A's nominee is adopted).
+2. Merge RSI-6 into `main` through a pull request, with the root README rewritten to describe the
+   repository as it is; clean up branches and pull requests.
+3. Make the record whole: the two-domain studies whose outcomes are cited without code or outputs
+   are marked void (`results/two_domain/README.md`); every test module is registered in CI.
+4. Strengthen the decision rules: paired exact tests, multiplicity correction, CPU-matched
+   controls, replication (`RESEARCH_PLAN.md`, section 14), a second independent Metamath checker,
+   and a post-hoc paired reading of amendments 7 and 8 (`results/paired_reread_20261207/`).
+5. Prepare the test on the sealed targets (see instruction 31 for the Owner's decision).
+6. Commit with the GitHub noreply address only, and make CI enforce it (`AGENTS.md`, rule 2).
+
+## Instruction 31 (2026-12-07, about 01:31 UTC): the Owner's decisions, rendered in English
+
+Asked two questions whose answers cannot be undone, the Owner chose:
+
+* **The sealed targets stay sealed; the test is prepared only.** Opening them now would spend them
+  on a lineage with one adopted generation, where the second half cannot be tested. What has to
+  hold first is in `results/sealed_readiness_20261207/README.md`.
+* **Branches and pull requests are cleaned up after an archive tag is left at every branch head**
+  (`archive/<branch>`), so that any branch can be restored: branches merged into `main` are
+  deleted, stacked pull requests are closed with the merge recorded, and the pull requests of the
+  `research/` line built on the old `main` are closed: #50, #51 and #57 (studies of the list tasks)
+  and #59 to #61 (two preflights and a static review of the RSI-6 protocol, whose findings F5 and
+  F6 are carried into `RESEARCH_PLAN.md`, section 14). Pull request #48 (the rsi4 harness) stays
+  open, as decided on 2026-11-08.
