@@ -1,0 +1,45 @@
+{
+ "what": "Idea 3 of 2026-12-07 (rsi6/results/ideas_20261207/PLAN.md, section A), P3.1: the learner that simulates itself with S0 (ss0) against d1, and process L's incumbent g1a_s2 as a reference, on three kinds the self-model was never fitted on (quadratic, projects, clique); deciding seeds 790001-790016, confirmation seeds 790101-790116; alternating blocks of four seeds on one runner per job. Development; nothing is written to the ledger; no reserve or sealed target is touched.",
+ "tests": [
+  "rsi6.tests.test_selfsim"
+ ],
+ "fetch": [
+  "quadratic",
+  "projects",
+  "clique"
+ ],
+ "jobs": [
+  {
+   "id": "decide",
+   "module": "rsi6.experiments.dev_llm_eval",
+   "args": [
+    "--learners",
+    "d1,ss0=rsi6/learner/ideas/ss0.py,g1a_s2",
+    "--categories",
+    "quadratic,projects,clique",
+    "--seeds",
+    "790001-790016",
+    "--out",
+    "run_out/p31_decide.json",
+    "--timeout",
+    "3600"
+   ]
+  },
+  {
+   "id": "confirm",
+   "module": "rsi6.experiments.dev_llm_eval",
+   "args": [
+    "--learners",
+    "d1,ss0=rsi6/learner/ideas/ss0.py,g1a_s2",
+    "--categories",
+    "quadratic,projects,clique",
+    "--seeds",
+    "790101-790116",
+    "--out",
+    "run_out/p31_confirm.json",
+    "--timeout",
+    "3600"
+   ]
+  }
+ ]
+}

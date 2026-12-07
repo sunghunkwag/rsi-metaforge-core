@@ -1,0 +1,34 @@
+{
+ "what": "Idea 3 of 2026-12-07 (rsi6/results/ideas_20261207/PLAN.md, section A), P3.2: the loop. Three arms (A: the self-model refitted on its own measurements; B: S0 frozen; C: no model) choose changes of d1 on binpacking, jobshop, knapsack and quadassign for three generations of 12 seeds (781000-781011, 782000-782011, 783000-783011); each arm's final pick on each kind is measured on 16 seeds no arm has seen (789000-789015). One job, one runner, four workers. Development; nothing is written to the ledger; no reserve or sealed target is touched.",
+ "tests": [
+  "rsi6.tests.test_selfsim"
+ ],
+ "fetch": [
+  "binpacking",
+  "jobshop",
+  "quadassign",
+  "knapsack"
+ ],
+ "jobs": [
+  {
+   "id": "loop",
+   "module": "rsi6.experiments.dev_selfsim_loop",
+   "args": [
+    "--categories",
+    "binpacking,jobshop,knapsack,quadassign",
+    "--generations",
+    "3",
+    "--seeds",
+    "12",
+    "--final-seeds",
+    "16",
+    "--first-seed",
+    "780000",
+    "--workers",
+    "4",
+    "--out",
+    "run_out/loop.json"
+   ]
+  }
+ ]
+}
