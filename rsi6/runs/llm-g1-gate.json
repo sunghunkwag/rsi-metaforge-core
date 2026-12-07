@@ -1,410 +1,206 @@
 {
- "what": "Self-expectation, study of 2026-12-08 (rsi6/results/selfexp_20261208/PLAN.md, section A as changed on 2026-12-07 22:40 UTC), the loop's second generation: for each of the eight development kinds the ends of the other verified kinds are made from the first generation's committed runs, and on that kind the learner makes its first check and then starts at the best end it found and deploys it without a search (m), searches from it and deploys what it learned (m_learned), or starts at the incumbent's weights all the same and deploys what it learned (p_learned); the incumbent is measured on the same seeds (d1). Seeds 906001-906096, two jobs per kind; setcover and partitioning (three to five CPU-minutes a run) on 906001-906024 in four jobs each. The kinds the model is tested on afterwards (quadratic, projects, clique) are refused by the driver. Development; nothing is written to the ledger; no reserve or sealed target is touched.",
+ "what": "Self-expectation, study of 2026-12-08 (rsi6/results/selfexp_20261208/PLAN.md, sections B and C), run once and only after the model's file and its hash are committed: the incumbent d1, the blank learner se0, the learner with the model the loop made (seg), the same without the model's ends (segg), and the two learners of P3.3 unchanged (ss0, ssa), on quadratic, projects, clique; deciding seeds 797001-797096 and confirmation seeds 797101-797196, six jobs of 16 seeds per panel, the learners in alternating blocks of four seeds on each job's runner. Development; nothing is written to the ledger; no reserve or sealed target is touched.",
  "tests": [
-  "rsi6.tests.test_selfexp"
+  "rsi6.tests.test_selfexp",
+  "rsi6.tests.test_selfsim",
+  "rsi6.tests.test_ideas"
  ],
  "fetch": [
-  "partitioning"
+  "quadratic",
+  "projects",
+  "clique"
  ],
  "jobs": [
   {
-   "id": "gen2-binpacking-a",
-   "module": "rsi6.experiments.dev_selfexp_loop",
-   "fetch": [
-    "binpacking"
-   ],
+   "id": "decide-1",
+   "module": "rsi6.experiments.dev_llm_eval",
    "args": [
-    "expect",
-    "--category",
-    "binpacking",
-    "--records",
-    "rsi6/results/selfexp_20261208/records",
+    "--learners",
+    "d1,se0=rsi6/learner/ideas/se0.py,seg=rsi6/learner/ideas/seg.py,segg=rsi6/learner/ideas/segg.py,ss0=rsi6/learner/ideas/ss0.py,ssa=rsi6/learner/ideas/ssa.py",
+    "--categories",
+    "quadratic,projects,clique",
     "--seeds",
-    "906001-906048",
+    "797001-797016",
     "--out",
-    "run_out/gen2_binpacking_a.json",
-    "--workers",
-    "4"
+    "run_out/hidden_decide_1.json",
+    "--timeout",
+    "3600"
    ]
   },
   {
-   "id": "gen2-binpacking-b",
-   "module": "rsi6.experiments.dev_selfexp_loop",
-   "fetch": [
-    "binpacking"
-   ],
+   "id": "decide-2",
+   "module": "rsi6.experiments.dev_llm_eval",
    "args": [
-    "expect",
-    "--category",
-    "binpacking",
-    "--records",
-    "rsi6/results/selfexp_20261208/records",
+    "--learners",
+    "d1,se0=rsi6/learner/ideas/se0.py,seg=rsi6/learner/ideas/seg.py,segg=rsi6/learner/ideas/segg.py,ss0=rsi6/learner/ideas/ss0.py,ssa=rsi6/learner/ideas/ssa.py",
+    "--categories",
+    "quadratic,projects,clique",
     "--seeds",
-    "906049-906096",
+    "797017-797032",
     "--out",
-    "run_out/gen2_binpacking_b.json",
-    "--workers",
-    "4"
+    "run_out/hidden_decide_2.json",
+    "--timeout",
+    "3600"
    ]
   },
   {
-   "id": "gen2-jobshop-a",
-   "module": "rsi6.experiments.dev_selfexp_loop",
-   "fetch": [
-    "jobshop"
-   ],
+   "id": "decide-3",
+   "module": "rsi6.experiments.dev_llm_eval",
    "args": [
-    "expect",
-    "--category",
-    "jobshop",
-    "--records",
-    "rsi6/results/selfexp_20261208/records",
+    "--learners",
+    "d1,se0=rsi6/learner/ideas/se0.py,seg=rsi6/learner/ideas/seg.py,segg=rsi6/learner/ideas/segg.py,ss0=rsi6/learner/ideas/ss0.py,ssa=rsi6/learner/ideas/ssa.py",
+    "--categories",
+    "quadratic,projects,clique",
     "--seeds",
-    "906001-906048",
+    "797033-797048",
     "--out",
-    "run_out/gen2_jobshop_a.json",
-    "--workers",
-    "4"
+    "run_out/hidden_decide_3.json",
+    "--timeout",
+    "3600"
    ]
   },
   {
-   "id": "gen2-jobshop-b",
-   "module": "rsi6.experiments.dev_selfexp_loop",
-   "fetch": [
-    "jobshop"
-   ],
+   "id": "decide-4",
+   "module": "rsi6.experiments.dev_llm_eval",
    "args": [
-    "expect",
-    "--category",
-    "jobshop",
-    "--records",
-    "rsi6/results/selfexp_20261208/records",
+    "--learners",
+    "d1,se0=rsi6/learner/ideas/se0.py,seg=rsi6/learner/ideas/seg.py,segg=rsi6/learner/ideas/segg.py,ss0=rsi6/learner/ideas/ss0.py,ssa=rsi6/learner/ideas/ssa.py",
+    "--categories",
+    "quadratic,projects,clique",
     "--seeds",
-    "906049-906096",
+    "797049-797064",
     "--out",
-    "run_out/gen2_jobshop_b.json",
-    "--workers",
-    "4"
+    "run_out/hidden_decide_4.json",
+    "--timeout",
+    "3600"
    ]
   },
   {
-   "id": "gen2-quadassign-a",
-   "module": "rsi6.experiments.dev_selfexp_loop",
-   "fetch": [
-    "quadassign"
-   ],
+   "id": "decide-5",
+   "module": "rsi6.experiments.dev_llm_eval",
    "args": [
-    "expect",
-    "--category",
-    "quadassign",
-    "--records",
-    "rsi6/results/selfexp_20261208/records",
+    "--learners",
+    "d1,se0=rsi6/learner/ideas/se0.py,seg=rsi6/learner/ideas/seg.py,segg=rsi6/learner/ideas/segg.py,ss0=rsi6/learner/ideas/ss0.py,ssa=rsi6/learner/ideas/ssa.py",
+    "--categories",
+    "quadratic,projects,clique",
     "--seeds",
-    "906001-906048",
+    "797065-797080",
     "--out",
-    "run_out/gen2_quadassign_a.json",
-    "--workers",
-    "4"
+    "run_out/hidden_decide_5.json",
+    "--timeout",
+    "3600"
    ]
   },
   {
-   "id": "gen2-quadassign-b",
-   "module": "rsi6.experiments.dev_selfexp_loop",
-   "fetch": [
-    "quadassign"
-   ],
+   "id": "decide-6",
+   "module": "rsi6.experiments.dev_llm_eval",
    "args": [
-    "expect",
-    "--category",
-    "quadassign",
-    "--records",
-    "rsi6/results/selfexp_20261208/records",
+    "--learners",
+    "d1,se0=rsi6/learner/ideas/se0.py,seg=rsi6/learner/ideas/seg.py,segg=rsi6/learner/ideas/segg.py,ss0=rsi6/learner/ideas/ss0.py,ssa=rsi6/learner/ideas/ssa.py",
+    "--categories",
+    "quadratic,projects,clique",
     "--seeds",
-    "906049-906096",
+    "797081-797096",
     "--out",
-    "run_out/gen2_quadassign_b.json",
-    "--workers",
-    "4"
+    "run_out/hidden_decide_6.json",
+    "--timeout",
+    "3600"
    ]
   },
   {
-   "id": "gen2-knapsack-a",
-   "module": "rsi6.experiments.dev_selfexp_loop",
-   "fetch": [
-    "knapsack"
-   ],
+   "id": "confirm-1",
+   "module": "rsi6.experiments.dev_llm_eval",
    "args": [
-    "expect",
-    "--category",
-    "knapsack",
-    "--records",
-    "rsi6/results/selfexp_20261208/records",
+    "--learners",
+    "d1,se0=rsi6/learner/ideas/se0.py,seg=rsi6/learner/ideas/seg.py,segg=rsi6/learner/ideas/segg.py,ss0=rsi6/learner/ideas/ss0.py,ssa=rsi6/learner/ideas/ssa.py",
+    "--categories",
+    "quadratic,projects,clique",
     "--seeds",
-    "906001-906048",
+    "797101-797116",
     "--out",
-    "run_out/gen2_knapsack_a.json",
-    "--workers",
-    "4"
+    "run_out/hidden_confirm_1.json",
+    "--timeout",
+    "3600"
    ]
   },
   {
-   "id": "gen2-knapsack-b",
-   "module": "rsi6.experiments.dev_selfexp_loop",
-   "fetch": [
-    "knapsack"
-   ],
+   "id": "confirm-2",
+   "module": "rsi6.experiments.dev_llm_eval",
    "args": [
-    "expect",
-    "--category",
-    "knapsack",
-    "--records",
-    "rsi6/results/selfexp_20261208/records",
+    "--learners",
+    "d1,se0=rsi6/learner/ideas/se0.py,seg=rsi6/learner/ideas/seg.py,segg=rsi6/learner/ideas/segg.py,ss0=rsi6/learner/ideas/ss0.py,ssa=rsi6/learner/ideas/ssa.py",
+    "--categories",
+    "quadratic,projects,clique",
     "--seeds",
-    "906049-906096",
+    "797117-797132",
     "--out",
-    "run_out/gen2_knapsack_b.json",
-    "--workers",
-    "4"
+    "run_out/hidden_confirm_2.json",
+    "--timeout",
+    "3600"
    ]
   },
   {
-   "id": "gen2-pmedian-a",
-   "module": "rsi6.experiments.dev_selfexp_loop",
-   "fetch": [
-    "pmedian"
-   ],
+   "id": "confirm-3",
+   "module": "rsi6.experiments.dev_llm_eval",
    "args": [
-    "expect",
-    "--category",
-    "pmedian",
-    "--records",
-    "rsi6/results/selfexp_20261208/records",
+    "--learners",
+    "d1,se0=rsi6/learner/ideas/se0.py,seg=rsi6/learner/ideas/seg.py,segg=rsi6/learner/ideas/segg.py,ss0=rsi6/learner/ideas/ss0.py,ssa=rsi6/learner/ideas/ssa.py",
+    "--categories",
+    "quadratic,projects,clique",
     "--seeds",
-    "906001-906048",
+    "797133-797148",
     "--out",
-    "run_out/gen2_pmedian_a.json",
-    "--workers",
-    "4"
+    "run_out/hidden_confirm_3.json",
+    "--timeout",
+    "3600"
    ]
   },
   {
-   "id": "gen2-pmedian-b",
-   "module": "rsi6.experiments.dev_selfexp_loop",
-   "fetch": [
-    "pmedian"
-   ],
+   "id": "confirm-4",
+   "module": "rsi6.experiments.dev_llm_eval",
    "args": [
-    "expect",
-    "--category",
-    "pmedian",
-    "--records",
-    "rsi6/results/selfexp_20261208/records",
+    "--learners",
+    "d1,se0=rsi6/learner/ideas/se0.py,seg=rsi6/learner/ideas/seg.py,segg=rsi6/learner/ideas/segg.py,ss0=rsi6/learner/ideas/ss0.py,ssa=rsi6/learner/ideas/ssa.py",
+    "--categories",
+    "quadratic,projects,clique",
     "--seeds",
-    "906049-906096",
+    "797149-797164",
     "--out",
-    "run_out/gen2_pmedian_b.json",
-    "--workers",
-    "4"
+    "run_out/hidden_confirm_4.json",
+    "--timeout",
+    "3600"
    ]
   },
   {
-   "id": "gen2-tardiness-a",
-   "module": "rsi6.experiments.dev_selfexp_loop",
-   "fetch": [
-    "tardiness"
-   ],
+   "id": "confirm-5",
+   "module": "rsi6.experiments.dev_llm_eval",
    "args": [
-    "expect",
-    "--category",
-    "tardiness",
-    "--records",
-    "rsi6/results/selfexp_20261208/records",
+    "--learners",
+    "d1,se0=rsi6/learner/ideas/se0.py,seg=rsi6/learner/ideas/seg.py,segg=rsi6/learner/ideas/segg.py,ss0=rsi6/learner/ideas/ss0.py,ssa=rsi6/learner/ideas/ssa.py",
+    "--categories",
+    "quadratic,projects,clique",
     "--seeds",
-    "906001-906048",
+    "797165-797180",
     "--out",
-    "run_out/gen2_tardiness_a.json",
-    "--workers",
-    "4"
+    "run_out/hidden_confirm_5.json",
+    "--timeout",
+    "3600"
    ]
   },
   {
-   "id": "gen2-tardiness-b",
-   "module": "rsi6.experiments.dev_selfexp_loop",
-   "fetch": [
-    "tardiness"
-   ],
+   "id": "confirm-6",
+   "module": "rsi6.experiments.dev_llm_eval",
    "args": [
-    "expect",
-    "--category",
-    "tardiness",
-    "--records",
-    "rsi6/results/selfexp_20261208/records",
+    "--learners",
+    "d1,se0=rsi6/learner/ideas/se0.py,seg=rsi6/learner/ideas/seg.py,segg=rsi6/learner/ideas/segg.py,ss0=rsi6/learner/ideas/ss0.py,ssa=rsi6/learner/ideas/ssa.py",
+    "--categories",
+    "quadratic,projects,clique",
     "--seeds",
-    "906049-906096",
+    "797181-797196",
     "--out",
-    "run_out/gen2_tardiness_b.json",
-    "--workers",
-    "4"
-   ]
-  },
-  {
-   "id": "gen2-partitioning-a",
-   "module": "rsi6.experiments.dev_selfexp_loop",
-   "fetch": [
-    "partitioning"
-   ],
-   "args": [
-    "expect",
-    "--category",
-    "partitioning",
-    "--records",
-    "rsi6/results/selfexp_20261208/records",
-    "--seeds",
-    "906001-906006",
-    "--out",
-    "run_out/gen2_partitioning_a.json",
-    "--workers",
-    "4"
-   ]
-  },
-  {
-   "id": "gen2-partitioning-b",
-   "module": "rsi6.experiments.dev_selfexp_loop",
-   "fetch": [
-    "partitioning"
-   ],
-   "args": [
-    "expect",
-    "--category",
-    "partitioning",
-    "--records",
-    "rsi6/results/selfexp_20261208/records",
-    "--seeds",
-    "906007-906012",
-    "--out",
-    "run_out/gen2_partitioning_b.json",
-    "--workers",
-    "4"
-   ]
-  },
-  {
-   "id": "gen2-partitioning-c",
-   "module": "rsi6.experiments.dev_selfexp_loop",
-   "fetch": [
-    "partitioning"
-   ],
-   "args": [
-    "expect",
-    "--category",
-    "partitioning",
-    "--records",
-    "rsi6/results/selfexp_20261208/records",
-    "--seeds",
-    "906013-906018",
-    "--out",
-    "run_out/gen2_partitioning_c.json",
-    "--workers",
-    "4"
-   ]
-  },
-  {
-   "id": "gen2-partitioning-d",
-   "module": "rsi6.experiments.dev_selfexp_loop",
-   "fetch": [
-    "partitioning"
-   ],
-   "args": [
-    "expect",
-    "--category",
-    "partitioning",
-    "--records",
-    "rsi6/results/selfexp_20261208/records",
-    "--seeds",
-    "906019-906024",
-    "--out",
-    "run_out/gen2_partitioning_d.json",
-    "--workers",
-    "4"
-   ]
-  },
-  {
-   "id": "gen2-setcover-a",
-   "module": "rsi6.experiments.dev_selfexp_loop",
-   "fetch": [
-    "setcover"
-   ],
-   "args": [
-    "expect",
-    "--category",
-    "setcover",
-    "--records",
-    "rsi6/results/selfexp_20261208/records",
-    "--seeds",
-    "906001-906006",
-    "--out",
-    "run_out/gen2_setcover_a.json",
-    "--workers",
-    "4"
-   ]
-  },
-  {
-   "id": "gen2-setcover-b",
-   "module": "rsi6.experiments.dev_selfexp_loop",
-   "fetch": [
-    "setcover"
-   ],
-   "args": [
-    "expect",
-    "--category",
-    "setcover",
-    "--records",
-    "rsi6/results/selfexp_20261208/records",
-    "--seeds",
-    "906007-906012",
-    "--out",
-    "run_out/gen2_setcover_b.json",
-    "--workers",
-    "4"
-   ]
-  },
-  {
-   "id": "gen2-setcover-c",
-   "module": "rsi6.experiments.dev_selfexp_loop",
-   "fetch": [
-    "setcover"
-   ],
-   "args": [
-    "expect",
-    "--category",
-    "setcover",
-    "--records",
-    "rsi6/results/selfexp_20261208/records",
-    "--seeds",
-    "906013-906018",
-    "--out",
-    "run_out/gen2_setcover_c.json",
-    "--workers",
-    "4"
-   ]
-  },
-  {
-   "id": "gen2-setcover-d",
-   "module": "rsi6.experiments.dev_selfexp_loop",
-   "fetch": [
-    "setcover"
-   ],
-   "args": [
-    "expect",
-    "--category",
-    "setcover",
-    "--records",
-    "rsi6/results/selfexp_20261208/records",
-    "--seeds",
-    "906019-906024",
-    "--out",
-    "run_out/gen2_setcover_d.json",
-    "--workers",
-    "4"
+    "run_out/hidden_confirm_6.json",
+    "--timeout",
+    "3600"
    ]
   }
  ]
