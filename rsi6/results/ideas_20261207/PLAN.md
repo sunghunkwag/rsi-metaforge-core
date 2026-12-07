@@ -111,3 +111,81 @@ improver improving from its own verifications), on development seeds and four ki
 of one hand-written design. It would not be a registered result, it would not say that the
 improvement compounds beyond the generations measured, and the space searched is the version of
 one learner, not its code.
+
+## B. Idea 1: the learner that grows its ways of looking
+
+Fixed 2026-12-07, while the runs of section A were running and before any of the runs below.
+
+**What is built.** `rsi6/learner/ideas/views.py`. The solver is `d1`'s and is not changed (one
+greedy construction from a short list of variables, then the incumbent's random changes of the
+answer). What is acquired is a **view**: two small expressions over the descriptors `d1` computes at
+a step (by generic name), one valuing the options of the variable being assigned, one choosing the
+variable from the short list. `d1`'s own way of looking with nothing learned is the view `PRIOR`.
+Acquiring is an evolutionary search over views under the incumbent's accounting of units (a
+population of 16, two training problems per round, the better half kept, the rest changed copies);
+the view with the best mean rank over at least two rounds is kept if it beats `PRIOR` on the
+held-back problems. Views that won are kept, newest first, in the memory a run hands on (the
+**library**); a run's population starts from `PRIOR` and the library.
+
+**What is measured.**
+
+* **P1.1, kinds no part of this study was fitted on.** `dev_llm_eval`, learners `d1`, `views`,
+  `goalfree` (section C), kinds `quadratic`, `projects`, `clique`, deciding seeds 792001 to 792016,
+  confirmation seeds 792101 to 792116, every run with an empty memory.
+* **P1.2, the train kinds.** The same three learners on `binpacking`, `jobshop`, `knapsack`,
+  `quadassign`, seeds 794001 to 794008: described only.
+
+**How it is read.** As P3.1: `views` against `d1`, the mean change of the acquired score over the
+48 pairs, its 10 % point, a sign-flip test with the kinds as groups, CPU ratios; **supported** if at
+least +0.005 on both panels, p below 0.05 on the deciding one and CPU at most 1.15 on both.
+
+## C. Idea 2: the goal-free engine
+
+Fixed at the same time as section B.
+
+**What is built.** `rsi6/learner/ideas/goalfree.py`. While acquiring it never ranks policies by
+their cost: it predicts, for the option taken at each step of its exploratory constructions, how
+much the soft totals will still grow (the cost to go). Its learning targets are **hypotheses** (sets
+of descriptors a linear predictor reads); each round pursues one of them (its predictor steers the
+round's sampled constructions), every predictor is refitted, and its **progress** is the drop of its
+error on the new experience; the next round pursues the one with the largest recent progress, and
+one that stops progressing and does not predict best is dropped for a new random one. The task's
+score enters once, as the test of its judgement: the best predictor's answers on the held-back
+problems against the starting way of answering. Without a capability it is `d1`.
+
+**What is measured.** In the runs of P1.1 and P1.2 (`goalfree` is the third learner there).
+
+**How it is read.** As B, `goalfree` against `d1`. Described beside it: how many hypotheses were
+dropped, and which descriptors the kept predictor reads.
+
+## D. Idea 4: inheritance through a narrow channel
+
+Fixed at the same time as section B.
+
+**What is built.** `rsi6/experiments/dev_views_chain.py`. A **chain** is a sequence of runs of the
+view-growing learner on `quadassign`, `knapsack`, `binpacking`, `jobshop`, twice over (eight
+generations), each run handed what the run before it left, through the chain's channel: `none`
+(nothing), `wide` (the whole library, at most 32 views), `narrow` (at most 2 views of at most 17
+operations each, newest first). Four replicates per channel; replicate `r` of every channel uses
+the same seeds (795000 + 100 r + i), and `d1` is measured on them too.
+
+**What is measured.**
+
+* **P4.1, the chains**, on the train kinds' runner (one job).
+* **P4.2, after P4.1 and only then**: every chain's final library (twelve), the empty library and
+  `d1`, on `quadratic`, `projects`, `clique`, seeds 796001 to 796008; a library is handed to a run of
+  the view-growing learner as its memory.
+
+**How it is read.**
+
+* P4.1: for each of `narrow` and `wide` against `none`, the mean change of the acquired score over
+  the second pass (generations 4 to 7, 16 pairs of the same seeds), with a sign-flip test with the
+  replicates as groups; Holm across the two. Described: the library sizes and what the views read.
+* P4.2: for each channel, the mean over its four libraries of the acquired score, minus the empty
+  library's on the same kind and seed (24 pairs per channel); `narrow` against `empty`, `wide`
+  against `empty` and `narrow` against `wide`, each with a sign-flip test with the kinds as groups,
+  Holm across the three. **The narrow channel hands on what carries** if `narrow` is above `empty`
+  and above `wide` by Holm; **inheritance helps at all** if either channel is above `empty` by Holm.
+
+As in section A: development seeds, few kinds, no registration; a positive reading would be a
+reason for a registered test, not a result.
