@@ -206,8 +206,9 @@ class TestConsolidate(unittest.TestCase):
         self.assertEqual(gate["kinds"], ["k1", "k2", "k3"])
 
     def test_start_rule(self):
-        pays = [("k1", e, 0.5, 0.5 + (0.05 if e >= 0.5 else -0.05)) for e in (-0.5, 0.0, 0.5, 1.0) for _ in range(5)]
+        pays = [("k1", e, 0.5, 0.5 + (0.05 if e >= 0.5 else -0.05)) for e in (-0.5, 0.0, 0.25, 0.5, 1.0) for _ in range(5)]
         self.assertEqual(consolidate.start_rule(pays)["threshold"], 0.5)
+        self.assertGreater(min(consolidate.THRESHOLDS), 0.0)                      # never on a tie or against the evidence
         never = [("k1", e, 0.5, 0.4) for e in (-0.5, 0.0, 0.5, 1.0)]
         self.assertIsNone(consolidate.start_rule(never)["threshold"])
 

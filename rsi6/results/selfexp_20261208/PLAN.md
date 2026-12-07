@@ -97,8 +97,8 @@ itself is measured on the same seeds (`d1`).
 * *The first check's rule.* For each kind and seed, what starting at the end led to
   (`m_learned`, or `m` where the gate would not trust it) and what starting at the incumbent's
   weights after the same check led to (`p_learned` or the untrained answers). The threshold on
-  the first check's evidence (among -0.5, -0.25, 0, 0.25, 0.5, 0.75, 1; the stricter of equals)
-  with the best mean over kinds; none (never start at an end) if no threshold is better than
+  the first check's evidence (among 0.25, 0.5, 0.75, 1; the stricter of equals) with the best
+  mean over kinds; none (never start at an end) if no threshold is better than
   never.
 
 `make` also writes, per kind, what the whole procedure would have deployed with the gate and the
@@ -211,3 +211,10 @@ in the last comparison), `FIRST_SHARE` 0.10. `dev_selfexp_loop.py`: `PAID_RUNS` 
   not believed is measured; the incumbent is measured beside the probes; `Z_MIN` went from 2 to
   3, and `FIRST_SHARE`, `PAID_RUNS` and `PAID_T` are new. Generation 1's runs are used as they
   are (they are runs of the blank learner). Sections B and C are unchanged.
+* **2026-12-07, 23:00 UTC, before any hosted run of generation 2.** The thresholds of the first
+  check's rule are 0.25 to 1 only (they were -0.5 to 1). A trial of generation 2's command in the
+  working session (8 to 16 seeds of four kinds, not committed) showed that on most kinds the
+  best end changes nothing on the held-back problems (evidence exactly 0), so that a threshold
+  at or below 0 would have been chosen or not by noise; an end is now believed only on evidence
+  in its favour. The same trial showed the command working: on `knapsack` the first check found
+  `binpacking`'s end with evidence 1.0 in 7 of 8 runs and deploying it gained +0.054.

@@ -33,7 +33,7 @@ Z_MIN = 3.0
 SE_FLOOR = 0.1
 FEATURES = ("pooled", "held", "rounds")
 RIDGE = 1.0
-THRESHOLDS = (-0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0)
+THRESHOLDS = (0.25, 0.5, 0.75, 1.0)          # an end is believed only on evidence in its favour
 
 
 def by_kind(rows) -> dict:
