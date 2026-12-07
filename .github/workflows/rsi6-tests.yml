@@ -134,10 +134,11 @@ jobs:
 
       # These modules have no __main__ block, so they are run through unittest; "python -m" on
       # them alone would run nothing and still succeed.
-      - name: Proof-form studies of 2026-12-02 to 12-04 (shape filter, anchored update, portfolio, capsules, templates)
+      - name: Proof-form studies of 2026-12-01 to 12-04 (shape filter, anchored update, portfolio, capsules, templates, context replay)
         run: >-
           python -m unittest rsi6.tests.test_shape_filter rsi6.tests.test_anchored_update
           rsi6.tests.test_proof_portfolio rsi6.tests.test_proof_capsules rsi6.tests.test_proof_templates
+          rsi6.tests.test_context_replay
 
   # The proof form's tests again, in a job of their own. They need only set.mm, which comes from
   # GitHub and is checked by hash, so a publisher's host that does not answer (the first job fetches
@@ -204,10 +205,11 @@ jobs:
 
       # These modules have no __main__ block, so they are run through unittest; "python -m" on
       # them alone would run nothing and still succeed.
-      - name: Proof-form studies of 2026-12-02 to 12-04 (shape filter, anchored update, portfolio, capsules, templates)
+      - name: Proof-form studies of 2026-12-01 to 12-04 (shape filter, anchored update, portfolio, capsules, templates, context replay)
         run: >-
           python -m unittest rsi6.tests.test_shape_filter rsi6.tests.test_anchored_update
           rsi6.tests.test_proof_portfolio rsi6.tests.test_proof_capsules rsi6.tests.test_proof_templates
+          rsi6.tests.test_context_replay
 
   # The memory and plasticity controller (rsi6/learner/memory_plastic_*.py) needs PyTorch, which no
   # other job installs. Its tests read small databases written into the tests, not set.mm.
