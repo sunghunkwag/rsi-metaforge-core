@@ -1,8 +1,9 @@
 {
- "what": "Idea 3 of 2026-12-07 (rsi6/results/ideas_20261207/PLAN.md, section A), P3.2: the loop. Three arms (A: the self-model refitted on its own measurements; B: S0 frozen; C: no model) choose changes of d1 on binpacking, jobshop, knapsack and quadassign for three generations of 12 seeds (781000-781011, 782000-782011, 783000-783011); each arm's final pick on each kind is measured on 16 seeds no arm has seen (789000-789015). One job, one runner, four workers. Development; nothing is written to the ledger; no reserve or sealed target is touched.",
  "tests": [
-  "rsi6.tests.test_selfsim"
+  "rsi6.tests.test_selfsim",
+  "rsi6.tests.test_ideas"
  ],
+ "what": "Ideas 1, 2 and 4 of 2026-12-07 (rsi6/results/ideas_20261207/PLAN.md, sections B to D): P1.2, views and goalfree against d1 on the train kinds, seeds 794001-794008; P4.1, the chains of the view-growing learner through the none, narrow and wide channels (four replicates, seeds 795000 + 100 r + i). Development; nothing is written to the ledger; no reserve or sealed target is touched.",
  "fetch": [
   "binpacking",
   "jobshop",
@@ -11,23 +12,38 @@
  ],
  "jobs": [
   {
-   "id": "loop",
-   "module": "rsi6.experiments.dev_selfsim_loop",
+   "id": "train",
+   "module": "rsi6.experiments.dev_llm_eval",
    "args": [
+    "--learners",
+    "d1,views=rsi6/learner/ideas/views.py,goalfree=rsi6/learner/ideas/goalfree.py",
     "--categories",
     "binpacking,jobshop,knapsack,quadassign",
-    "--generations",
-    "3",
     "--seeds",
-    "12",
-    "--final-seeds",
-    "16",
+    "794001-794008",
+    "--out",
+    "run_out/p12_train.json",
+    "--timeout",
+    "3600"
+   ]
+  },
+  {
+   "id": "chains",
+   "module": "rsi6.experiments.dev_views_chain",
+   "args": [
+    "chains",
+    "--categories",
+    "quadassign,knapsack,binpacking,jobshop",
+    "--cycles",
+    "2",
+    "--replicates",
+    "4",
     "--first-seed",
-    "780000",
+    "795000",
     "--workers",
     "4",
     "--out",
-    "run_out/loop.json"
+    "run_out/p41_chains.json"
    ]
   }
  ]
