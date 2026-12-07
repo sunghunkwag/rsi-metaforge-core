@@ -1,0 +1,31 @@
+{
+ "what": "Idea 4 of 2026-12-07 (rsi6/results/ideas_20261207/PLAN.md, section D), P4.2, after the chains P4.1 and only then: every chain's final library (twelve), the empty library and d1 on quadratic, projects, clique, seeds 796001-796008; a library is handed to a run of the view-growing learner as its memory. One job, one runner. Development; nothing is written to the ledger; no reserve or sealed target is touched.",
+ "tests": [
+  "rsi6.tests.test_selfsim",
+  "rsi6.tests.test_ideas"
+ ],
+ "fetch": [
+  "quadratic",
+  "projects",
+  "clique"
+ ],
+ "jobs": [
+  {
+   "id": "libraries",
+   "module": "rsi6.experiments.dev_views_chain",
+   "args": [
+    "libraries",
+    "--chains-file",
+    "rsi6/results/ideas_20261207/records/p41_chains.json",
+    "--categories",
+    "quadratic,projects,clique",
+    "--seeds",
+    "796001-796008",
+    "--workers",
+    "4",
+    "--out",
+    "run_out/p42_libraries.json"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,7079 @@
+{
+ "what": "ideas 1 and 4: chains (development)",
+ "order": [
+  "quadassign",
+  "knapsack",
+  "binpacking",
+  "jobshop",
+  "quadassign",
+  "knapsack",
+  "binpacking",
+  "jobshop"
+ ],
+ "replicates": 4,
+ "first_seed": 795000,
+ "channels": [
+  "none",
+  "narrow",
+  "wide"
+ ],
+ "narrow": {
+  "k": 2,
+  "nodes": 17
+ },
+ "views_sha256": "6f7f03e989edb7ee8a9c9764d28a1de41dbb56848e5f39a5212c1a488c5f0274",
+ "budget": {
+  "train": 40.0,
+  "test_c": 2.0,
+  "test_e": 1.0,
+  "n_train": 16,
+  "n_fresh": 24
+ },
+ "machine": {
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "cpus": 4
+ },
+ "chains": [
+  {
+   "channel": "none",
+   "replicate": 0,
+   "runs": [
+    {
+     "category": "quadassign",
+     "seed": 795000,
+     "acquired": 0.38843682745908437,
+     "untrained": 0.38843682745908437,
+     "cpu": 1.0950000000000002,
+     "learned": true,
+     "rounds": 3,
+     "library_in": 0,
+     "best": {
+      "o": [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -1.0
+        ],
+        [
+         "var",
+         "dsoft"
+        ]
+       ],
+       [
+        "add",
+        [
+         "mul",
+         [
+          "const",
+          -6.0
+         ],
+         [
+          "var",
+          "viol"
+         ]
+        ],
+        [
+         "mul",
+         [
+          "const",
+          -1.0
+         ],
+         [
+          "mul",
+          [
+           "const",
+           -3.0
+          ],
+          [
+           "var",
+           "dhard"
+          ]
+         ]
+        ]
+       ]
+      ],
+      "v": null
+     },
+     "error": null,
+     "generation": 0,
+     "library_out": 1
+    },
+    {
+     "category": "knapsack",
+     "seed": 795001,
+     "acquired": 0.8770585977027329,
+     "untrained": 0.8421022404686883,
+     "cpu": 22.852,
+     "learned": true,
+     "rounds": 6,
+     "library_in": 0,
+     "best": {
+      "o": [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         1.0
+        ],
+        [
+         "mul",
+         [
+          "const",
+          -1.0
+         ],
+         [
+          "var",
+          "dsoft"
+         ]
+        ]
+       ],
+       [
+        "min",
+        [
+         "mul",
+         [
+          "const",
+          -6.0
+         ],
+         [
+          "var",
+          "viol"
+         ]
+        ],
+        [
+         "mul",
+         [
+          "const",
+          -3.0
+         ],
+         [
+          "mul",
+          [
+           "const",
+           -2.0
+          ],
+          [
+           "var",
+           "dhard"
+          ]
+         ]
+        ]
+       ]
+      ],
+      "v": [
+       "min",
+       [
+        "var",
+        "regret"
+       ],
+       [
+        "var",
+        "regret"
+       ]
+      ]
+     },
+     "error": null,
+     "generation": 1,
+     "library_out": 1
+    },
+    {
+     "category": "binpacking",
+     "seed": 795002,
+     "acquired": 0.9224907417752045,
+     "untrained": 0.9224907417752045,
+     "cpu": 11.491,
+     "learned": false,
+     "rounds": 2,
+     "library_in": 0,
+     "best": null,
+     "error": null,
+     "generation": 2,
+     "library_out": 0
+    },
+    {
+     "category": "jobshop",
+     "seed": 795003,
+     "acquired": 0.8843177016772592,
+     "untrained": 0.7999397148932818,
+     "cpu": 15.087,
+     "learned": true,
+     "rounds": 17,
+     "library_in": 0,
+     "best": {
+      "o": [
+       "add",
+       [
+        "add",
+        [
+         "mul",
+         [
+          "const",
+          -1.0
+         ],
+         [
+          "var",
+          "dsoft"
+         ]
+        ],
+        [
+         "sq",
+         [
+          "const",
+          -3.0
+         ]
+        ]
+       ],
+       [
+        "mul",
+        [
+         "const",
+         1.0
+        ],
+        [
+         "var",
+         "left[0]"
+        ]
+       ]
+      ],
+      "v": [
+       "min",
+       [
+        "add",
+        [
+         "abs",
+         [
+          "const",
+          -6.0
+         ]
+        ],
+        [
+         "mul",
+         [
+          "const",
+          -2.0
+         ],
+         [
+          "const",
+          -1.0
+         ]
+        ]
+       ],
+       [
+        "const",
+        -2.0
+       ]
+      ]
+     },
+     "error": null,
+     "generation": 3,
+     "library_out": 1
+    },
+    {
+     "category": "quadassign",
+     "seed": 795004,
+     "acquired": 0.37198625408553915,
+     "untrained": 0.37198625408553915,
+     "cpu": 1.415,
+     "learned": false,
+     "rounds": 7,
+     "library_in": 0,
+     "best": null,
+     "error": null,
+     "generation": 4,
+     "library_out": 0
+    },
+    {
+     "category": "knapsack",
+     "seed": 795005,
+     "acquired": 0.8513304084369375,
+     "untrained": 0.8513304084369375,
+     "cpu": 21.398,
+     "learned": false,
+     "rounds": 7,
+     "library_in": 0,
+     "best": null,
+     "error": null,
+     "generation": 5,
+     "library_out": 0
+    },
+    {
+     "category": "binpacking",
+     "seed": 795006,
+     "acquired": 0.952846212814535,
+     "untrained": 0.9315365358296096,
+     "cpu": 13.049000000000001,
+     "learned": true,
+     "rounds": 2,
+     "library_in": 0,
+     "best": {
+      "o": [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -1.0
+        ],
+        [
+         "var",
+         "dsoft"
+        ]
+       ],
+       [
+        "add",
+        [
+         "mul",
+         [
+          "const",
+          -6.0
+         ],
+         [
+          "var",
+          "viol"
+         ]
+        ],
+        [
+         "mul",
+         [
+          "mul",
+          [
+           "const",
+           -1.0
+          ],
+          [
+           "const",
+           -3.0
+          ]
+         ],
+         [
+          "var",
+          "dhard"
+         ]
+        ]
+       ]
+      ],
+      "v": [
+       "sub",
+       [
+        "var",
+        "best"
+       ],
+       [
+        "var",
+        "feasible"
+       ]
+      ]
+     },
+     "error": null,
+     "generation": 6,
+     "library_out": 1
+    },
+    {
+     "category": "jobshop",
+     "seed": 795007,
+     "acquired": 0.8640064599607576,
+     "untrained": 0.7998211479779812,
+     "cpu": 16.241,
+     "learned": true,
+     "rounds": 22,
+     "library_in": 0,
+     "best": {
+      "o": [
+       "add",
+       [
+        "sub",
+        [
+         "mul",
+         [
+          "var",
+          "dsoft"
+         ],
+         [
+          "var",
+          "left[0]"
+         ]
+        ],
+        [
+         "var",
+         "d[1]"
+        ]
+       ],
+       [
+        "add",
+        [
+         "mul",
+         [
+          "const",
+          -6.0
+         ],
+         [
+          "var",
+          "viol"
+         ]
+        ],
+        [
+         "mul",
+         [
+          "const",
+          -3.0
+         ],
+         [
+          "var",
+          "dhard"
+         ]
+        ]
+       ]
+      ],
+      "v": [
+       "const",
+       -6.0
+      ]
+     },
+     "error": null,
+     "generation": 7,
+     "library_out": 1
+    }
+   ],
+   "final_library": []
+  },
+  {
+   "channel": "narrow",
+   "replicate": 0,
+   "runs": [
+    {
+     "category": "quadassign",
+     "seed": 795000,
+     "acquired": 0.38843682745908437,
+     "untrained": 0.38843682745908437,
+     "cpu": 1.1389999999999998,
+     "learned": true,
+     "rounds": 3,
+     "library_in": 0,
+     "best": {
+      "o": [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -1.0
+        ],
+        [
+         "var",
+         "dsoft"
+        ]
+       ],
+       [
+        "add",
+        [
+         "mul",
+         [
+          "const",
+          -6.0
+         ],
+         [
+          "var",
+          "viol"
+         ]
+        ],
+        [
+         "mul",
+         [
+          "const",
+          -1.0
+         ],
+         [
+          "mul",
+          [
+           "const",
+           -3.0
+          ],
+          [
+           "var",
+           "dhard"
+          ]
+         ]
+        ]
+       ]
+      ],
+      "v": null
+     },
+     "error": null,
+     "generation": 0,
+     "library_out": 1
+    },
+    {
+     "category": "knapsack",
+     "seed": 795001,
+     "acquired": 0.8770585977027329,
+     "untrained": 0.8421022404686883,
+     "cpu": 25.410999999999998,
+     "learned": true,
+     "rounds": 8,
+     "library_in": 1,
+     "best": {
+      "o": [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -1.0
+        ],
+        [
+         "var",
+         "dsoft"
+        ]
+       ],
+       [
+        "add",
+        [
+         "mul",
+         [
+          "const",
+          -6.0
+         ],
+         [
+          "mul",
+          [
+           "const",
+           0.5
+          ],
+          [
+           "const",
+           -6.0
+          ]
+         ]
+        ],
+        [
+         "mul",
+         [
+          "const",
+          -3.0
+         ],
+         [
+          "var",
+          "dhard"
+         ]
+        ]
+       ]
+      ],
+      "v": [
+       "var",
+       "regret"
+      ]
+     },
+     "error": null,
+     "generation": 1,
+     "library_out": 2
+    },
+    {
+     "category": "binpacking",
+     "seed": 795002,
+     "acquired": 0.9224907417752045,
+     "untrained": 0.9224907417752045,
+     "cpu": 11.459999999999999,
+     "learned": false,
+     "rounds": 2,
+     "library_in": 2,
+     "best": null,
+     "error": null,
+     "generation": 2,
+     "library_out": 2
+    },
+    {
+     "category": "jobshop",
+     "seed": 795003,
+     "acquired": 0.7999397148932818,
+     "untrained": 0.7999397148932818,
+     "cpu": 15.267,
+     "learned": false,
+     "rounds": 20,
+     "library_in": 2,
+     "best": null,
+     "error": null,
+     "generation": 3,
+     "library_out": 2
+    },
+    {
+     "category": "quadassign",
+     "seed": 795004,
+     "acquired": 0.42550699661226626,
+     "untrained": 0.37198625408553915,
+     "cpu": 1.082,
+     "learned": true,
+     "rounds": 3,
+     "library_in": 2,
+     "best": {
+      "o": [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -1.0
+        ],
+        [
+         "var",
+         "dsoft"
+        ]
+       ],
+       [
+        "add",
+        [
+         "mul",
+         [
+          "const",
+          -6.0
+         ],
+         [
+          "var",
+          "viol"
+         ]
+        ],
+        [
+         "mul",
+         [
+          "const",
+          -3.0
+         ],
+         [
+          "var",
+          "dhard"
+         ]
+        ]
+       ]
+      ],
+      "v": [
+       "var",
+       "regret"
+      ]
+     },
+     "error": null,
+     "generation": 4,
+     "library_out": 3
+    },
+    {
+     "category": "knapsack",
+     "seed": 795005,
+     "acquired": 0.8842492609037184,
+     "untrained": 0.8513304084369375,
+     "cpu": 22.810000000000002,
+     "learned": true,
+     "rounds": 6,
+     "library_in": 2,
+     "best": {
+      "o": [
+       "add",
+       [
+        "mul",
+        [
+         "mul",
+         [
+          "const",
+          0.5
+         ],
+         [
+          "const",
+          -1.0
+         ]
+        ],
+        [
+         "var",
+         "dsoft"
+        ]
+       ],
+       [
+        "add",
+        [
+         "mul",
+         [
+          "const",
+          -6.0
+         ],
+         [
+          "mul",
+          [
+           "const",
+           0.5
+          ],
+          [
+           "const",
+           -6.0
+          ]
+         ]
+        ],
+        [
+         "mul",
+         [
+          "const",
+          -3.0
+         ],
+         [
+          "var",
+          "dhard"
+         ]
+        ]
+       ]
+      ],
+      "v": [
+       "var",
+       "regret"
+      ]
+     },
+     "error": null,
+     "generation": 5,
+     "library_out": 3
+    },
+    {
+     "category": "binpacking",
+     "seed": 795006,
+     "acquired": 0.952846212814535,
+     "untrained": 0.9315365358296096,
+     "cpu": 12.825,
+     "learned": true,
+     "rounds": 2,
+     "library_in": 2,
+     "best": {
+      "o": [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -1.0
+        ],
+        [
+         "var",
+         "dsoft"
+        ]
+       ],
+       [
+        "add",
+        [
+         "mul",
+         [
+          "const",
+          -6.0
+         ],
+         [
+          "var",
+          "viol"
+         ]
+        ],
+        [
+         "mul",
+         [
+          "mul",
+          [
+           "const",
+           -1.0
+          ],
+          [
+           "const",
+           -3.0
+          ]
+         ],
+         [
+          "var",
+          "dhard"
+         ]
+        ]
+       ]
+      ],
+      "v": [
+       "sub",
+       [
+        "var",
+        "best"
+       ],
+       [
+        "var",
+        "feasible"
+       ]
+      ]
+     },
+     "error": null,
+     "generation": 6,
+     "library_out": 3
+    },
+    {
+     "category": "jobshop",
+     "seed": 795007,
+     "acquired": 0.8640064599607576,
+     "untrained": 0.7998211479779812,
+     "cpu": 16.23,
+     "learned": true,
+     "rounds": 23,
+     "library_in": 2,
+     "best": {
+      "o": [
+       "add",
+       [
+        "sub",
+        [
+         "mul",
+         [
+          "var",
+          "dsoft"
+         ],
+         [
+          "var",
+          "left[0]"
+         ]
+        ],
+        [
+         "var",
+         "d[1]"
+        ]
+       ],
+       [
+        "add",
+        [
+         "mul",
+         [
+          "const",
+          -6.0
+         ],
+         [
+          "var",
+          "viol"
+         ]
+        ],
+        [
+         "mul",
+         [
+          "const",
+          -3.0
+         ],
+         [
+          "var",
+          "dhard"
+         ]
+        ]
+       ]
+      ],
+      "v": [
+       "mul",
+       [
+        "const",
+        -2.0
+       ],
+       [
+        "mul",
+        [
+         "const",
+         -6.0
+        ],
+        [
+         "const",
+         9.0
+        ]
+       ]
+      ]
+     },
+     "error": null,
+     "generation": 7,
+     "library_out": 3
+    }
+   ],
+   "final_library": [
+    {
+     "o": [
+      "add",
+      [
+       "mul",
+       [
+        "const",
+        -1.0
+       ],
+       [
+        "var",
+        "dsoft"
+       ]
+      ],
+      [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -6.0
+        ],
+        [
+         "var",
+         "viol"
+        ]
+       ],
+       [
+        "mul",
+        [
+         "mul",
+         [
+          "const",
+          -1.0
+         ],
+         [
+          "const",
+          -3.0
+         ]
+        ],
+        [
+         "var",
+         "dhard"
+        ]
+       ]
+      ]
+     ],
+     "v": [
+      "sub",
+      [
+       "var",
+       "best"
+      ],
+      [
+       "var",
+       "feasible"
+      ]
+     ]
+    },
+    {
+     "o": [
+      "add",
+      [
+       "mul",
+       [
+        "mul",
+        [
+         "const",
+         0.5
+        ],
+        [
+         "const",
+         -1.0
+        ]
+       ],
+       [
+        "var",
+        "dsoft"
+       ]
+      ],
+      [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -6.0
+        ],
+        [
+         "mul",
+         [
+          "const",
+          0.5
+         ],
+         [
+          "const",
+          -6.0
+         ]
+        ]
+       ],
+       [
+        "mul",
+        [
+         "const",
+         -3.0
+        ],
+        [
+         "var",
+         "dhard"
+        ]
+       ]
+      ]
+     ],
+     "v": [
+      "var",
+      "regret"
+     ]
+    }
+   ]
+  },
+  {
+   "channel": "wide",
+   "replicate": 0,
+   "runs": [
+    {
+     "category": "quadassign",
+     "seed": 795000,
+     "acquired": 0.38843682745908437,
+     "untrained": 0.38843682745908437,
+     "cpu": 1.113,
+     "learned": true,
+     "rounds": 3,
+     "library_in": 0,
+     "best": {
+      "o": [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -1.0
+        ],
+        [
+         "var",
+         "dsoft"
+        ]
+       ],
+       [
+        "add",
+        [
+         "mul",
+         [
+          "const",
+          -6.0
+         ],
+         [
+          "var",
+          "viol"
+         ]
+        ],
+        [
+         "mul",
+         [
+          "const",
+          -1.0
+         ],
+         [
+          "mul",
+          [
+           "const",
+           -3.0
+          ],
+          [
+           "var",
+           "dhard"
+          ]
+         ]
+        ]
+       ]
+      ],
+      "v": null
+     },
+     "error": null,
+     "generation": 0,
+     "library_out": 1
+    },
+    {
+     "category": "knapsack",
+     "seed": 795001,
+     "acquired": 0.8770585977027329,
+     "untrained": 0.8421022404686883,
+     "cpu": 25.411,
+     "learned": true,
+     "rounds": 8,
+     "library_in": 1,
+     "best": {
+      "o": [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -1.0
+        ],
+        [
+         "var",
+         "dsoft"
+        ]
+       ],
+       [
+        "add",
+        [
+         "mul",
+         [
+          "const",
+          -6.0
+         ],
+         [
+          "mul",
+          [
+           "const",
+           0.5
+          ],
+          [
+           "const",
+           -6.0
+          ]
+         ]
+        ],
+        [
+         "mul",
+         [
+          "const",
+          -3.0
+         ],
+         [
+          "var",
+          "dhard"
+         ]
+        ]
+       ]
+      ],
+      "v": [
+       "var",
+       "regret"
+      ]
+     },
+     "error": null,
+     "generation": 1,
+     "library_out": 2
+    },
+    {
+     "category": "binpacking",
+     "seed": 795002,
+     "acquired": 0.9224907417752045,
+     "untrained": 0.9224907417752045,
+     "cpu": 11.421999999999999,
+     "learned": false,
+     "rounds": 2,
+     "library_in": 2,
+     "best": null,
+     "error": null,
+     "generation": 2,
+     "library_out": 2
+    },
+    {
+     "category": "jobshop",
+     "seed": 795003,
+     "acquired": 0.7999397148932818,
+     "untrained": 0.7999397148932818,
+     "cpu": 15.357,
+     "learned": false,
+     "rounds": 20,
+     "library_in": 2,
+     "best": null,
+     "error": null,
+     "generation": 3,
+     "library_out": 2
+    },
+    {
+     "category": "quadassign",
+     "seed": 795004,
+     "acquired": 0.42550699661226626,
+     "untrained": 0.37198625408553915,
+     "cpu": 1.095,
+     "learned": true,
+     "rounds": 3,
+     "library_in": 2,
+     "best": {
+      "o": [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -1.0
+        ],
+        [
+         "var",
+         "dsoft"
+        ]
+       ],
+       [
+        "add",
+        [
+         "mul",
+         [
+          "const",
+          -6.0
+         ],
+         [
+          "var",
+          "viol"
+         ]
+        ],
+        [
+         "mul",
+         [
+          "const",
+          -3.0
+         ],
+         [
+          "var",
+          "dhard"
+         ]
+        ]
+       ]
+      ],
+      "v": [
+       "var",
+       "regret"
+      ]
+     },
+     "error": null,
+     "generation": 4,
+     "library_out": 3
+    },
+    {
+     "category": "knapsack",
+     "seed": 795005,
+     "acquired": 0.8842492609037184,
+     "untrained": 0.8513304084369375,
+     "cpu": 24.956,
+     "learned": true,
+     "rounds": 7,
+     "library_in": 3,
+     "best": {
+      "o": [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -1.0
+        ],
+        [
+         "var",
+         "dsoft"
+        ]
+       ],
+       [
+        "add",
+        [
+         "mul",
+         [
+          "const",
+          -6.0
+         ],
+         [
+          "var",
+          "viol"
+         ]
+        ],
+        [
+         "mul",
+         [
+          "const",
+          -3.0
+         ],
+         [
+          "var",
+          "dhard"
+         ]
+        ]
+       ]
+      ],
+      "v": [
+       "var",
+       "regret"
+      ]
+     },
+     "error": null,
+     "generation": 5,
+     "library_out": 3
+    },
+    {
+     "category": "binpacking",
+     "seed": 795006,
+     "acquired": 0.952846212814535,
+     "untrained": 0.9315365358296096,
+     "cpu": 13.016,
+     "learned": true,
+     "rounds": 2,
+     "library_in": 3,
+     "best": {
+      "o": [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -1.0
+        ],
+        [
+         "var",
+         "dsoft"
+        ]
+       ],
+       [
+        "add",
+        [
+         "mul",
+         [
+          "const",
+          -6.0
+         ],
+         [
+          "var",
+          "viol"
+         ]
+        ],
+        [
+         "mul",
+         [
+          "mul",
+          [
+           "const",
+           -1.0
+          ],
+          [
+           "const",
+           -3.0
+          ]
+         ],
+         [
+          "var",
+          "dhard"
+         ]
+        ]
+       ]
+      ],
+      "v": [
+       "sub",
+       [
+        "var",
+        "best"
+       ],
+       [
+        "var",
+        "feasible"
+       ]
+      ]
+     },
+     "error": null,
+     "generation": 6,
+     "library_out": 4
+    },
+    {
+     "category": "jobshop",
+     "seed": 795007,
+     "acquired": 0.8640064599607576,
+     "untrained": 0.7998211479779812,
+     "cpu": 15.823,
+     "learned": true,
+     "rounds": 21,
+     "library_in": 4,
+     "best": {
+      "o": [
+       "add",
+       [
+        "sub",
+        [
+         "mul",
+         [
+          "var",
+          "dsoft"
+         ],
+         [
+          "var",
+          "left[0]"
+         ]
+        ],
+        [
+         "var",
+         "d[1]"
+        ]
+       ],
+       [
+        "add",
+        [
+         "mul",
+         [
+          "const",
+          -6.0
+         ],
+         [
+          "var",
+          "viol"
+         ]
+        ],
+        [
+         "mul",
+         [
+          "const",
+          -3.0
+         ],
+         [
+          "var",
+          "dhard"
+         ]
+        ]
+       ]
+      ],
+      "v": [
+       "const",
+       -3.0
+      ]
+     },
+     "error": null,
+     "generation": 7,
+     "library_out": 5
+    }
+   ],
+   "final_library": [
+    {
+     "o": [
+      "add",
+      [
+       "sub",
+       [
+        "mul",
+        [
+         "var",
+         "dsoft"
+        ],
+        [
+         "var",
+         "left[0]"
+        ]
+       ],
+       [
+        "var",
+        "d[1]"
+       ]
+      ],
+      [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -6.0
+        ],
+        [
+         "var",
+         "viol"
+        ]
+       ],
+       [
+        "mul",
+        [
+         "const",
+         -3.0
+        ],
+        [
+         "var",
+         "dhard"
+        ]
+       ]
+      ]
+     ],
+     "v": [
+      "const",
+      -3.0
+     ]
+    },
+    {
+     "o": [
+      "add",
+      [
+       "mul",
+       [
+        "const",
+        -1.0
+       ],
+       [
+        "var",
+        "dsoft"
+       ]
+      ],
+      [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -6.0
+        ],
+        [
+         "var",
+         "viol"
+        ]
+       ],
+       [
+        "mul",
+        [
+         "mul",
+         [
+          "const",
+          -1.0
+         ],
+         [
+          "const",
+          -3.0
+         ]
+        ],
+        [
+         "var",
+         "dhard"
+        ]
+       ]
+      ]
+     ],
+     "v": [
+      "sub",
+      [
+       "var",
+       "best"
+      ],
+      [
+       "var",
+       "feasible"
+      ]
+     ]
+    },
+    {
+     "o": [
+      "add",
+      [
+       "mul",
+       [
+        "const",
+        -1.0
+       ],
+       [
+        "var",
+        "dsoft"
+       ]
+      ],
+      [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -6.0
+        ],
+        [
+         "var",
+         "viol"
+        ]
+       ],
+       [
+        "mul",
+        [
+         "const",
+         -3.0
+        ],
+        [
+         "var",
+         "dhard"
+        ]
+       ]
+      ]
+     ],
+     "v": [
+      "var",
+      "regret"
+     ]
+    },
+    {
+     "o": [
+      "add",
+      [
+       "mul",
+       [
+        "const",
+        -1.0
+       ],
+       [
+        "var",
+        "dsoft"
+       ]
+      ],
+      [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -6.0
+        ],
+        [
+         "mul",
+         [
+          "const",
+          0.5
+         ],
+         [
+          "const",
+          -6.0
+         ]
+        ]
+       ],
+       [
+        "mul",
+        [
+         "const",
+         -3.0
+        ],
+        [
+         "var",
+         "dhard"
+        ]
+       ]
+      ]
+     ],
+     "v": [
+      "var",
+      "regret"
+     ]
+    },
+    {
+     "o": [
+      "add",
+      [
+       "mul",
+       [
+        "const",
+        -1.0
+       ],
+       [
+        "var",
+        "dsoft"
+       ]
+      ],
+      [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -6.0
+        ],
+        [
+         "var",
+         "viol"
+        ]
+       ],
+       [
+        "mul",
+        [
+         "const",
+         -1.0
+        ],
+        [
+         "mul",
+         [
+          "const",
+          -3.0
+         ],
+         [
+          "var",
+          "dhard"
+         ]
+        ]
+       ]
+      ]
+     ],
+     "v": null
+    }
+   ]
+  },
+  {
+   "channel": "none",
+   "replicate": 1,
+   "runs": [
+    {
+     "category": "quadassign",
+     "seed": 795100,
+     "acquired": 0.42470070097955176,
+     "untrained": 0.37406364368756045,
+     "cpu": 1.286,
+     "learned": true,
+     "rounds": 3,
+     "library_in": 0,
+     "best": {
+      "o": [
+       "min",
+       [
+        "mul",
+        [
+         "const",
+         -1.0
+        ],
+        [
+         "var",
+         "dsoft"
+        ]
+       ],
+       [
+        "add",
+        [
+         "mul",
+         [
+          "const",
+          -6.0
+         ],
+         [
+          "var",
+          "viol"
+         ]
+        ],
+        [
+         "mul",
+         [
+          "const",
+          -3.0
+         ],
+         [
+          "var",
+          "dhard"
+         ]
+        ]
+       ]
+      ],
+      "v": [
+       "var",
+       "regret"
+      ]
+     },
+     "error": null,
+     "generation": 0,
+     "library_out": 1
+    },
+    {
+     "category": "knapsack",
+     "seed": 795101,
+     "acquired": 0.8876363589021982,
+     "untrained": 0.8478459124177937,
+     "cpu": 23.654,
+     "learned": true,
+     "rounds": 6,
+     "library_in": 0,
+     "best": {
+      "o": [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -1.0
+        ],
+        [
+         "var",
+         "dsoft"
+        ]
+       ],
+       [
+        "add",
+        [
+         "mul",
+         [
+          "const",
+          -9.0
+         ],
+         [
+          "var",
+          "viol"
+         ]
+        ],
+        [
+         "mul",
+         [
+          "const",
+          -3.0
+         ],
+         [
+          "var",
+          "dhard"
+         ]
+        ]
+       ]
+      ],
+      "v": [
+       "sub",
+       [
+        "var",
+        "feasible"
+       ],
+       [
+        "var",
+        "best"
+       ]
+      ]
+     },
+     "error": null,
+     "generation": 1,
+     "library_out": 1
+    },
+    {
+     "category": "binpacking",
+     "seed": 795102,
+     "acquired": 0.9520946126746722,
+     "untrained": 0.9295135750048765,
+     "cpu": 12.626,
+     "learned": true,
+     "rounds": 2,
+     "library_in": 0,
+     "best": {
+      "o": [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -1.0
+        ],
+        [
+         "var",
+         "dsoft"
+        ]
+       ],
+       [
+        "add",
+        [
+         "mul",
+         [
+          "const",
+          -6.0
+         ],
+         [
+          "var",
+          "viol"
+         ]
+        ],
+        [
+         "mul",
+         [
+          "mul",
+          [
+           "const",
+           -3.0
+          ],
+          [
+           "var",
+           "dhard"
+          ]
+         ],
+         [
+          "add",
+          [
+           "const",
+           1.0
+          ],
+          [
+           "const",
+           2.0
+          ]
+         ]
+        ]
+       ]
+      ],
+      "v": [
+       "neg",
+       [
+        "var",
+        "feasible"
+       ]
+      ]
+     },
+     "error": null,
+     "generation": 2,
+     "library_out": 1
+    },
+    {
+     "category": "jobshop",
+     "seed": 795103,
+     "acquired": 0.8851095406483548,
+     "untrained": 0.7935302206368188,
+     "cpu": 15.854,
+     "learned": true,
+     "rounds": 21,
+     "library_in": 0,
+     "best": {
+      "o": [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -1.0
+        ],
+        [
+         "var",
+         "dsoft"
+        ]
+       ],
+       [
+        "add",
+        [
+         "mul",
+         [
+          "const",
+          -6.0
+         ],
+         [
+          "var",
+          "viol"
+         ]
+        ],
+        [
+         "var",
+         "left[0]"
+        ]
+       ]
+      ],
+      "v": [
+       "abs",
+       [
+        "var",
+        "best"
+       ]
+      ]
+     },
+     "error": null,
+     "generation": 3,
+     "library_out": 1
+    },
+    {
+     "category": "quadassign",
+     "seed": 795104,
+     "acquired": 0.3739858097167183,
+     "untrained": 0.3739858097167183,
+     "cpu": 1.2120000000000002,
+     "learned": false,
+     "rounds": 3,
+     "library_in": 0,
+     "best": null,
+     "error": null,
+     "generation": 4,
+     "library_out": 0
+    },
+    {
+     "category": "knapsack",
+     "seed": 795105,
+     "acquired": 0.8850768913440649,
+     "untrained": 0.84115911331131,
+     "cpu": 23.308999999999997,
+     "learned": true,
+     "rounds": 6,
+     "library_in": 0,
+     "best": {
+      "o": [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -1.0
+        ],
+        [
+         "var",
+         "dsoft"
+        ]
+       ],
+       [
+        "add",
+        [
+         "mul",
+         [
+          "const",
+          -6.0
+         ],
+         [
+          "var",
+          "viol"
+         ]
+        ],
+        [
+         "mul",
+         [
+          "var",
+          "usage"
+         ],
+         [
+          "var",
+          "dhard"
+         ]
+        ]
+       ]
+      ],
+      "v": [
+       "add",
+       [
+        "var",
+        "regret"
+       ],
+       [
+        "const",
+        -3.0
+       ]
+      ]
+     },
+     "error": null,
+     "generation": 5,
+     "library_out": 1
+    },
+    {
+     "category": "binpacking",
+     "seed": 795106,
+     "acquired": 0.9284012784789327,
+     "untrained": 0.9284012784789327,
+     "cpu": 11.764000000000001,
+     "learned": false,
+     "rounds": 2,
+     "library_in": 0,
+     "best": null,
+     "error": null,
+     "generation": 6,
+     "library_out": 0
+    },
+    {
+     "category": "jobshop",
+     "seed": 795107,
+     "acquired": 0.8592600433116709,
+     "untrained": 0.8042720208470495,
+     "cpu": 15.004999999999999,
+     "learned": true,
+     "rounds": 19,
+     "library_in": 0,
+     "best": {
+      "o": [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -1.0
+        ],
+        [
+         "mul",
+         [
+          "var",
+          "dsoft"
+         ],
+         [
+          "sub",
+          [
+           "var",
+           "next[0]"
+          ],
+          [
+           "const",
+           0.5
+          ]
+         ]
+        ]
+       ],
+       [
+        "add",
+        [
+         "var",
+         "left[0]"
+        ],
+        [
+         "mul",
+         [
+          "const",
+          -3.0
+         ],
+         [
+          "var",
+          "d[1]"
+         ]
+        ]
+       ]
+      ],
+      "v": [
+       "mul",
+       [
+        "min",
+        [
+         "const",
+         -6.0
+        ],
+        [
+         "min",
+         [
+          "const",
+          -6.0
+         ],
+         [
+          "var",
+          "best"
+         ]
+        ]
+       ],
+       [
+        "const",
+        -0.5
+       ]
+      ]
+     },
+     "error": null,
+     "generation": 7,
+     "library_out": 1
+    }
+   ],
+   "final_library": []
+  },
+  {
+   "channel": "narrow",
+   "replicate": 1,
+   "runs": [
+    {
+     "category": "quadassign",
+     "seed": 795100,
+     "acquired": 0.42470070097955176,
+     "untrained": 0.37406364368756045,
+     "cpu": 1.169,
+     "learned": true,
+     "rounds": 3,
+     "library_in": 0,
+     "best": {
+      "o": [
+       "min",
+       [
+        "mul",
+        [
+         "const",
+         -1.0
+        ],
+        [
+         "var",
+         "dsoft"
+        ]
+       ],
+       [
+        "add",
+        [
+         "mul",
+         [
+          "const",
+          -6.0
+         ],
+         [
+          "var",
+          "viol"
+         ]
+        ],
+        [
+         "mul",
+         [
+          "const",
+          -3.0
+         ],
+         [
+          "var",
+          "dhard"
+         ]
+        ]
+       ]
+      ],
+      "v": [
+       "var",
+       "regret"
+      ]
+     },
+     "error": null,
+     "generation": 0,
+     "library_out": 1
+    },
+    {
+     "category": "knapsack",
+     "seed": 795101,
+     "acquired": 0.8891338839480208,
+     "untrained": 0.8478459124177937,
+     "cpu": 23.928,
+     "learned": true,
+     "rounds": 5,
+     "library_in": 1,
+     "best": {
+      "o": [
+       "min",
+       [
+        "mul",
+        [
+         "const",
+         -1.0
+        ],
+        [
+         "var",
+         "dsoft"
+        ]
+       ],
+       [
+        "add",
+        [
+         "mul",
+         [
+          "const",
+          -6.0
+         ],
+         [
+          "mul",
+          [
+           "const",
+           0.5
+          ],
+          [
+           "var",
+           "viol"
+          ]
+         ]
+        ],
+        [
+         "mul",
+         [
+          "const",
+          -3.0
+         ],
+         [
+          "var",
+          "dhard"
+         ]
+        ]
+       ]
+      ],
+      "v": [
+       "rank",
+       [
+        "mul",
+        [
+         "var",
+         "regret"
+        ],
+        [
+         "var",
+         "regret"
+        ]
+       ]
+      ]
+     },
+     "error": null,
+     "generation": 1,
+     "library_out": 2
+    },
+    {
+     "category": "binpacking",
+     "seed": 795102,
+     "acquired": 0.9520946126746722,
+     "untrained": 0.9295135750048765,
+     "cpu": 12.803999999999998,
+     "learned": true,
+     "rounds": 2,
+     "library_in": 2,
+     "best": {
+      "o": [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -1.0
+        ],
+        [
+         "var",
+         "dsoft"
+        ]
+       ],
+       [
+        "add",
+        [
+         "mul",
+         [
+          "const",
+          -6.0
+         ],
+         [
+          "var",
+          "viol"
+         ]
+        ],
+        [
+         "mul",
+         [
+          "mul",
+          [
+           "const",
+           -3.0
+          ],
+          [
+           "var",
+           "dhard"
+          ]
+         ],
+         [
+          "add",
+          [
+           "const",
+           1.0
+          ],
+          [
+           "const",
+           2.0
+          ]
+         ]
+        ]
+       ]
+      ],
+      "v": [
+       "neg",
+       [
+        "var",
+        "feasible"
+       ]
+      ]
+     },
+     "error": null,
+     "generation": 2,
+     "library_out": 3
+    },
+    {
+     "category": "jobshop",
+     "seed": 795103,
+     "acquired": 0.7935302206368188,
+     "untrained": 0.7935302206368188,
+     "cpu": 16.038,
+     "learned": true,
+     "rounds": 21,
+     "library_in": 2,
+     "best": {
+      "o": [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -1.0
+        ],
+        [
+         "var",
+         "dsoft"
+        ]
+       ],
+       [
+        "add",
+        [
+         "mul",
+         [
+          "sub",
+          [
+           "const",
+           -6.0
+          ],
+          [
+           "const",
+           0.5
+          ]
+         ],
+         [
+          "var",
+          "viol"
+         ]
+        ],
+        [
+         "mul",
+         [
+          "mul",
+          [
+           "const",
+           -3.0
+          ],
+          [
+           "var",
+           "dhard"
+          ]
+         ],
+         [
+          "const",
+          -3.0
+         ]
+        ]
+       ]
+      ],
+      "v": [
+       "max",
+       [
+        "neg",
+        [
+         "var",
+         "feasible"
+        ]
+       ],
+       [
+        "max",
+        [
+         "var",
+         "feasible"
+        ],
+        [
+         "var",
+         "feasible"
+        ]
+       ]
+      ]
+     },
+     "error": null,
+     "generation": 3,
+     "library_out": 3
+    },
+    {
+     "category": "quadassign",
+     "seed": 795104,
+     "acquired": 0.4122025276617633,
+     "untrained": 0.3739858097167183,
+     "cpu": 1.123,
+     "learned": true,
+     "rounds": 2,
+     "library_in": 2,
+     "best": {
+      "o": [
+       "min",
+       [
+        "mul",
+        [
+         "const",
+         -1.0
+        ],
+        [
+         "var",
+         "dsoft"
+        ]
+       ],
+       [
+        "add",
+        [
+         "mul",
+         [
+          "const",
+          -6.0
+         ],
+         [
+          "mul",
+          [
+           "const",
+           0.5
+          ],
+          [
+           "var",
+           "viol"
+          ]
+         ]
+        ],
+        [
+         "mul",
+         [
+          "const",
+          -3.0
+         ],
+         [
+          "var",
+          "dhard"
+         ]
+        ]
+       ]
+      ],
+      "v": [
+       "rank",
+       [
+        "mul",
+        [
+         "var",
+         "regret"
+        ],
+        [
+         "var",
+         "regret"
+        ]
+       ]
+      ]
+     },
+     "error": null,
+     "generation": 4,
+     "library_out": 2
+    },
+    {
+     "category": "knapsack",
+     "seed": 795105,
+     "acquired": 0.88782124113416,
+     "untrained": 0.84115911331131,
+     "cpu": 22.979,
+     "learned": true,
+     "rounds": 5,
+     "library_in": 2,
+     "best": {
+      "o": [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -1.0
+        ],
+        [
+         "var",
+         "dsoft"
+        ]
+       ],
+       [
+        "add",
+        [
+         "mul",
+         [
+          "const",
+          -6.0
+         ],
+         [
+          "var",
+          "viol"
+         ]
+        ],
+        [
+         "mul",
+         [
+          "const",
+          -3.0
+         ],
+         [
+          "var",
+          "dhard"
+         ]
+        ]
+       ]
+      ],
+      "v": [
+       "neg",
+       [
+        "var",
+        "best"
+       ]
+      ]
+     },
+     "error": null,
+     "generation": 5,
+     "library_out": 3
+    },
+    {
+     "category": "binpacking",
+     "seed": 795106,
+     "acquired": 0.9284012784789327,
+     "untrained": 0.9284012784789327,
+     "cpu": 11.72,
+     "learned": false,
+     "rounds": 2,
+     "library_in": 2,
+     "best": null,
+     "error": null,
+     "generation": 6,
+     "library_out": 2
+    },
+    {
+     "category": "jobshop",
+     "seed": 795107,
+     "acquired": 0.8856186056281897,
+     "untrained": 0.8042720208470495,
+     "cpu": 15.271,
+     "learned": true,
+     "rounds": 16,
+     "library_in": 2,
+     "best": {
+      "o": [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -1.0
+        ],
+        [
+         "sub",
+         [
+          "var",
+          "dsoft"
+         ],
+         [
+          "sq",
+          [
+           "var",
+           "left[0]"
+          ]
+         ]
+        ]
+       ],
+       [
+        "add",
+        [
+         "mul",
+         [
+          "const",
+          -3.0
+         ],
+         [
+          "var",
+          "dsoft"
+         ]
+        ],
+        [
+         "max",
+         [
+          "var",
+          "dsoft"
+         ],
+         [
+          "mul",
+          [
+           "const",
+           -2.0
+          ],
+          [
+           "var",
+           "usage"
+          ]
+         ]
+        ]
+       ]
+      ],
+      "v": [
+       "sq",
+       [
+        "max",
+        [
+         "sub",
+         [
+          "var",
+          "best"
+         ],
+         [
+          "var",
+          "best"
+         ]
+        ],
+        [
+         "min",
+         [
+          "const",
+          -2.0
+         ],
+         [
+          "var",
+          "regret"
+         ]
+        ]
+       ]
+      ]
+     },
+     "error": null,
+     "generation": 7,
+     "library_out": 3
+    }
+   ],
+   "final_library": [
+    {
+     "o": [
+      "add",
+      [
+       "mul",
+       [
+        "const",
+        -1.0
+       ],
+       [
+        "var",
+        "dsoft"
+       ]
+      ],
+      [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -6.0
+        ],
+        [
+         "var",
+         "viol"
+        ]
+       ],
+       [
+        "mul",
+        [
+         "const",
+         -3.0
+        ],
+        [
+         "var",
+         "dhard"
+        ]
+       ]
+      ]
+     ],
+     "v": [
+      "neg",
+      [
+       "var",
+       "best"
+      ]
+     ]
+    },
+    {
+     "o": [
+      "min",
+      [
+       "mul",
+       [
+        "const",
+        -1.0
+       ],
+       [
+        "var",
+        "dsoft"
+       ]
+      ],
+      [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -6.0
+        ],
+        [
+         "mul",
+         [
+          "const",
+          0.5
+         ],
+         [
+          "var",
+          "viol"
+         ]
+        ]
+       ],
+       [
+        "mul",
+        [
+         "const",
+         -3.0
+        ],
+        [
+         "var",
+         "dhard"
+        ]
+       ]
+      ]
+     ],
+     "v": [
+      "rank",
+      [
+       "mul",
+       [
+        "var",
+        "regret"
+       ],
+       [
+        "var",
+        "regret"
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "channel": "wide",
+   "replicate": 1,
+   "runs": [
+    {
+     "category": "quadassign",
+     "seed": 795100,
+     "acquired": 0.42470070097955176,
+     "untrained": 0.37406364368756045,
+     "cpu": 1.234,
+     "learned": true,
+     "rounds": 3,
+     "library_in": 0,
+     "best": {
+      "o": [
+       "min",
+       [
+        "mul",
+        [
+         "const",
+         -1.0
+        ],
+        [
+         "var",
+         "dsoft"
+        ]
+       ],
+       [
+        "add",
+        [
+         "mul",
+         [
+          "const",
+          -6.0
+         ],
+         [
+          "var",
+          "viol"
+         ]
+        ],
+        [
+         "mul",
+         [
+          "const",
+          -3.0
+         ],
+         [
+          "var",
+          "dhard"
+         ]
+        ]
+       ]
+      ],
+      "v": [
+       "var",
+       "regret"
+      ]
+     },
+     "error": null,
+     "generation": 0,
+     "library_out": 1
+    },
+    {
+     "category": "knapsack",
+     "seed": 795101,
+     "acquired": 0.8891338839480208,
+     "untrained": 0.8478459124177937,
+     "cpu": 23.930999999999997,
+     "learned": true,
+     "rounds": 5,
+     "library_in": 1,
+     "best": {
+      "o": [
+       "min",
+       [
+        "mul",
+        [
+         "const",
+         -1.0
+        ],
+        [
+         "var",
+         "dsoft"
+        ]
+       ],
+       [
+        "add",
+        [
+         "mul",
+         [
+          "const",
+          -6.0
+         ],
+         [
+          "mul",
+          [
+           "const",
+           0.5
+          ],
+          [
+           "var",
+           "viol"
+          ]
+         ]
+        ],
+        [
+         "mul",
+         [
+          "const",
+          -3.0
+         ],
+         [
+          "var",
+          "dhard"
+         ]
+        ]
+       ]
+      ],
+      "v": [
+       "rank",
+       [
+        "mul",
+        [
+         "var",
+         "regret"
+        ],
+        [
+         "var",
+         "regret"
+        ]
+       ]
+      ]
+     },
+     "error": null,
+     "generation": 1,
+     "library_out": 2
+    },
+    {
+     "category": "binpacking",
+     "seed": 795102,
+     "acquired": 0.9520946126746722,
+     "untrained": 0.9295135750048765,
+     "cpu": 12.985,
+     "learned": true,
+     "rounds": 2,
+     "library_in": 2,
+     "best": {
+      "o": [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -1.0
+        ],
+        [
+         "var",
+         "dsoft"
+        ]
+       ],
+       [
+        "add",
+        [
+         "mul",
+         [
+          "const",
+          -6.0
+         ],
+         [
+          "var",
+          "viol"
+         ]
+        ],
+        [
+         "mul",
+         [
+          "mul",
+          [
+           "const",
+           -3.0
+          ],
+          [
+           "var",
+           "dhard"
+          ]
+         ],
+         [
+          "add",
+          [
+           "const",
+           1.0
+          ],
+          [
+           "const",
+           2.0
+          ]
+         ]
+        ]
+       ]
+      ],
+      "v": [
+       "neg",
+       [
+        "var",
+        "feasible"
+       ]
+      ]
+     },
+     "error": null,
+     "generation": 2,
+     "library_out": 3
+    },
+    {
+     "category": "jobshop",
+     "seed": 795103,
+     "acquired": 0.7935302206368188,
+     "untrained": 0.7935302206368188,
+     "cpu": 15.504000000000001,
+     "learned": true,
+     "rounds": 18,
+     "library_in": 3,
+     "best": {
+      "o": [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -1.0
+        ],
+        [
+         "var",
+         "dsoft"
+        ]
+       ],
+       [
+        "add",
+        [
+         "mul",
+         [
+          "var",
+          "dhard"
+         ],
+         [
+          "var",
+          "viol"
+         ]
+        ],
+        [
+         "mul",
+         [
+          "const",
+          -6.0
+         ],
+         [
+          "mul",
+          [
+           "const",
+           -3.0
+          ],
+          [
+           "var",
+           "dhard"
+          ]
+         ]
+        ]
+       ]
+      ],
+      "v": [
+       "mul",
+       [
+        "const",
+        -1.0
+       ],
+       [
+        "var",
+        "feasible"
+       ]
+      ]
+     },
+     "error": null,
+     "generation": 3,
+     "library_out": 4
+    },
+    {
+     "category": "quadassign",
+     "seed": 795104,
+     "acquired": 0.44916584550701727,
+     "untrained": 0.3739858097167183,
+     "cpu": 1.6480000000000001,
+     "learned": true,
+     "rounds": 7,
+     "library_in": 4,
+     "best": {
+      "o": [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -1.0
+        ],
+        [
+         "var",
+         "dsoft"
+        ]
+       ],
+       [
+        "add",
+        [
+         "mul",
+         [
+          "const",
+          -6.0
+         ],
+         [
+          "var",
+          "viol"
+         ]
+        ],
+        [
+         "mul",
+         [
+          "const",
+          -3.0
+         ],
+         [
+          "mul",
+          [
+           "const",
+           2.0
+          ],
+          [
+           "var",
+           "dhard"
+          ]
+         ]
+        ]
+       ]
+      ],
+      "v": [
+       "abs",
+       [
+        "var",
+        "regret"
+       ]
+      ]
+     },
+     "error": null,
+     "generation": 4,
+     "library_out": 5
+    },
+    {
+     "category": "knapsack",
+     "seed": 795105,
+     "acquired": 0.8848704941262263,
+     "untrained": 0.84115911331131,
+     "cpu": 25.761,
+     "learned": true,
+     "rounds": 6,
+     "library_in": 5,
+     "best": {
+      "o": [
+       "min",
+       [
+        "mul",
+        [
+         "const",
+         -1.0
+        ],
+        [
+         "var",
+         "dsoft"
+        ]
+       ],
+       [
+        "add",
+        [
+         "mul",
+         [
+          "const",
+          -6.0
+         ],
+         [
+          "mul",
+          [
+           "const",
+           0.5
+          ],
+          [
+           "var",
+           "viol"
+          ]
+         ]
+        ],
+        [
+         "mul",
+         [
+          "const",
+          -3.0
+         ],
+         [
+          "var",
+          "dhard"
+         ]
+        ]
+       ]
+      ],
+      "v": [
+       "rank",
+       [
+        "mul",
+        [
+         "var",
+         "regret"
+        ],
+        [
+         "var",
+         "regret"
+        ]
+       ]
+      ]
+     },
+     "error": null,
+     "generation": 5,
+     "library_out": 5
+    },
+    {
+     "category": "binpacking",
+     "seed": 795106,
+     "acquired": 0.9483376874799196,
+     "untrained": 0.9284012784789327,
+     "cpu": 12.668000000000001,
+     "learned": true,
+     "rounds": 2,
+     "library_in": 5,
+     "best": {
+      "o": [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -1.0
+        ],
+        [
+         "var",
+         "dsoft"
+        ]
+       ],
+       [
+        "add",
+        [
+         "mul",
+         [
+          "const",
+          -6.0
+         ],
+         [
+          "var",
+          "viol"
+         ]
+        ],
+        [
+         "mul",
+         [
+          "mul",
+          [
+           "const",
+           -3.0
+          ],
+          [
+           "var",
+           "dhard"
+          ]
+         ],
+         [
+          "add",
+          [
+           "const",
+           1.0
+          ],
+          [
+           "const",
+           2.0
+          ]
+         ]
+        ]
+       ]
+      ],
+      "v": [
+       "neg",
+       [
+        "var",
+        "feasible"
+       ]
+      ]
+     },
+     "error": null,
+     "generation": 6,
+     "library_out": 5
+    },
+    {
+     "category": "jobshop",
+     "seed": 795107,
+     "acquired": 0.85620282898399,
+     "untrained": 0.8042720208470495,
+     "cpu": 14.905000000000001,
+     "learned": true,
+     "rounds": 16,
+     "library_in": 5,
+     "best": {
+      "o": [
+       "add",
+       [
+        "max",
+        [
+         "sub",
+         [
+          "mul",
+          [
+           "const",
+           -1.5
+          ],
+          [
+           "var",
+           "dsoft"
+          ]
+         ],
+         [
+          "neg",
+          [
+           "var",
+           "next[0]"
+          ]
+         ]
+        ],
+        [
+         "add",
+         [
+          "var",
+          "d[1]"
+         ],
+         [
+          "max",
+          [
+           "var",
+           "next[0]"
+          ],
+          [
+           "var",
+           "left[0]"
+          ]
+         ]
+        ]
+       ],
+       [
+        "add",
+        [
+         "mul",
+         [
+          "const",
+          -6.0
+         ],
+         [
+          "var",
+          "viol"
+         ]
+        ],
+        [
+         "mul",
+         [
+          "const",
+          -3.0
+         ],
+         [
+          "var",
+          "d[1]"
+         ]
+        ]
+       ]
+      ],
+      "v": [
+       "mul",
+       [
+        "const",
+        -0.75
+       ],
+       [
+        "var",
+        "regret"
+       ]
+      ]
+     },
+     "error": null,
+     "generation": 7,
+     "library_out": 6
+    }
+   ],
+   "final_library": [
+    {
+     "o": [
+      "add",
+      [
+       "max",
+       [
+        "sub",
+        [
+         "mul",
+         [
+          "const",
+          -1.5
+         ],
+         [
+          "var",
+          "dsoft"
+         ]
+        ],
+        [
+         "neg",
+         [
+          "var",
+          "next[0]"
+         ]
+        ]
+       ],
+       [
+        "add",
+        [
+         "var",
+         "d[1]"
+        ],
+        [
+         "max",
+         [
+          "var",
+          "next[0]"
+         ],
+         [
+          "var",
+          "left[0]"
+         ]
+        ]
+       ]
+      ],
+      [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -6.0
+        ],
+        [
+         "var",
+         "viol"
+        ]
+       ],
+       [
+        "mul",
+        [
+         "const",
+         -3.0
+        ],
+        [
+         "var",
+         "d[1]"
+        ]
+       ]
+      ]
+     ],
+     "v": [
+      "mul",
+      [
+       "const",
+       -0.75
+      ],
+      [
+       "var",
+       "regret"
+      ]
+     ]
+    },
+    {
+     "o": [
+      "add",
+      [
+       "mul",
+       [
+        "const",
+        -1.0
+       ],
+       [
+        "var",
+        "dsoft"
+       ]
+      ],
+      [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -6.0
+        ],
+        [
+         "var",
+         "viol"
+        ]
+       ],
+       [
+        "mul",
+        [
+         "mul",
+         [
+          "const",
+          -3.0
+         ],
+         [
+          "var",
+          "dhard"
+         ]
+        ],
+        [
+         "add",
+         [
+          "const",
+          1.0
+         ],
+         [
+          "const",
+          2.0
+         ]
+        ]
+       ]
+      ]
+     ],
+     "v": [
+      "neg",
+      [
+       "var",
+       "feasible"
+      ]
+     ]
+    },
+    {
+     "o": [
+      "min",
+      [
+       "mul",
+       [
+        "const",
+        -1.0
+       ],
+       [
+        "var",
+        "dsoft"
+       ]
+      ],
+      [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -6.0
+        ],
+        [
+         "mul",
+         [
+          "const",
+          0.5
+         ],
+         [
+          "var",
+          "viol"
+         ]
+        ]
+       ],
+       [
+        "mul",
+        [
+         "const",
+         -3.0
+        ],
+        [
+         "var",
+         "dhard"
+        ]
+       ]
+      ]
+     ],
+     "v": [
+      "rank",
+      [
+       "mul",
+       [
+        "var",
+        "regret"
+       ],
+       [
+        "var",
+        "regret"
+       ]
+      ]
+     ]
+    },
+    {
+     "o": [
+      "add",
+      [
+       "mul",
+       [
+        "const",
+        -1.0
+       ],
+       [
+        "var",
+        "dsoft"
+       ]
+      ],
+      [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -6.0
+        ],
+        [
+         "var",
+         "viol"
+        ]
+       ],
+       [
+        "mul",
+        [
+         "const",
+         -3.0
+        ],
+        [
+         "mul",
+         [
+          "const",
+          2.0
+         ],
+         [
+          "var",
+          "dhard"
+         ]
+        ]
+       ]
+      ]
+     ],
+     "v": [
+      "abs",
+      [
+       "var",
+       "regret"
+      ]
+     ]
+    },
+    {
+     "o": [
+      "add",
+      [
+       "mul",
+       [
+        "const",
+        -1.0
+       ],
+       [
+        "var",
+        "dsoft"
+       ]
+      ],
+      [
+       "add",
+       [
+        "mul",
+        [
+         "var",
+         "dhard"
+        ],
+        [
+         "var",
+         "viol"
+        ]
+       ],
+       [
+        "mul",
+        [
+         "const",
+         -6.0
+        ],
+        [
+         "mul",
+         [
+          "const",
+          -3.0
+         ],
+         [
+          "var",
+          "dhard"
+         ]
+        ]
+       ]
+      ]
+     ],
+     "v": [
+      "mul",
+      [
+       "const",
+       -1.0
+      ],
+      [
+       "var",
+       "feasible"
+      ]
+     ]
+    },
+    {
+     "o": [
+      "min",
+      [
+       "mul",
+       [
+        "const",
+        -1.0
+       ],
+       [
+        "var",
+        "dsoft"
+       ]
+      ],
+      [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -6.0
+        ],
+        [
+         "var",
+         "viol"
+        ]
+       ],
+       [
+        "mul",
+        [
+         "const",
+         -3.0
+        ],
+        [
+         "var",
+         "dhard"
+        ]
+       ]
+      ]
+     ],
+     "v": [
+      "var",
+      "regret"
+     ]
+    }
+   ]
+  },
+  {
+   "channel": "none",
+   "replicate": 2,
+   "runs": [
+    {
+     "category": "quadassign",
+     "seed": 795200,
+     "acquired": 0.4111703541711405,
+     "untrained": 0.3883156050109091,
+     "cpu": 1.579,
+     "learned": true,
+     "rounds": 6,
+     "library_in": 0,
+     "best": {
+      "o": [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -1.0
+        ],
+        [
+         "var",
+         "dsoft"
+        ]
+       ],
+       [
+        "add",
+        [
+         "min",
+         [
+          "mul",
+          [
+           "const",
+           -6.0
+          ],
+          [
+           "var",
+           "viol"
+          ]
+         ],
+         [
+          "var",
+          "last[0]"
+         ]
+        ],
+        [
+         "mul",
+         [
+          "const",
+          -3.0
+         ],
+         [
+          "var",
+          "dhard"
+         ]
+        ]
+       ]
+      ],
+      "v": [
+       "max",
+       [
+        "var",
+        "regret"
+       ],
+       [
+        "var",
+        "best"
+       ]
+      ]
+     },
+     "error": null,
+     "generation": 0,
+     "library_out": 1
+    },
+    {
+     "category": "knapsack",
+     "seed": 795201,
+     "acquired": 0.8818943026199234,
+     "untrained": 0.8376561137886304,
+     "cpu": 24.933,
+     "learned": true,
+     "rounds": 8,
+     "library_in": 0,
+     "best": {
+      "o": [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -1.0
+        ],
+        [
+         "var",
+         "dsoft"
+        ]
+       ],
+       [
+        "add",
+        [
+         "mul",
+         [
+          "const",
+          -6.0
+         ],
+         [
+          "var",
+          "viol"
+         ]
+        ],
+        [
+         "mul",
+         [
+          "const",
+          -0.5
+         ],
+         [
+          "mul",
+          [
+           "const",
+           -1.5
+          ],
+          [
+           "var",
+           "dhard"
+          ]
+         ]
+        ]
+       ]
+      ],
+      "v": [
+       "neg",
+       [
+        "add",
+        [
+         "var",
+         "best"
+        ],
+        [
+         "sub",
+         [
+          "const",
+          -3.0
+         ],
+         [
+          "const",
+          -2.0
+         ]
+        ]
+       ]
+      ]
+     },
+     "error": null,
+     "generation": 1,
+     "library_out": 1
+    },
+    {
+     "category": "binpacking",
+     "seed": 795202,
+     "acquired": 0.924938614884522,
+     "untrained": 0.924938614884522,
+     "cpu": 11.432,
+     "learned": false,
+     "rounds": 2,
+     "library_in": 0,
+     "best": null,
+     "error": null,
+     "generation": 2,
+     "library_out": 0
+    },
+    {
+     "category": "jobshop",
+     "seed": 795203,
+     "acquired": 0.8003423100200361,
+     "untrained": 0.8003423100200361,
+     "cpu": 16.235,
+     "learned": false,
+     "rounds": 22,
+     "library_in": 0,
+     "best": null,
+     "error": null,
+     "generation": 3,
+     "library_out": 0
+    },
+    {
+     "category": "quadassign",
+     "seed": 795204,
+     "acquired": 0.4269833208848579,
+     "untrained": 0.3772976092723263,
+     "cpu": 2.005,
+     "learned": true,
+     "rounds": 10,
+     "library_in": 0,
+     "best": {
+      "o": [
+       "add",
+       [
+        "mul",
+        [
+         "min",
+         [
+          "const",
+          -2.0
+         ],
+         [
+          "rank",
+          [
+           "var",
+           "rem[0]"
+          ]
+         ]
+        ],
+        [
+         "var",
+         "dsoft"
+        ]
+       ],
+       [
+        "add",
+        [
+         "mul",
+         [
+          "mul",
+          [
+           "const",
+           -6.0
+          ],
+          [
+           "const",
+           -6.0
+          ]
+         ],
+         [
+          "var",
+          "viol"
+         ]
+        ],
+        [
+         "mul",
+         [
+          "const",
+          -3.0
+         ],
+         [
+          "var",
+          "dhard"
+         ]
+        ]
+       ]
+      ],
+      "v": [
+       "var",
+       "regret"
+      ]
+     },
+     "error": null,
+     "generation": 4,
+     "library_out": 1
+    },
+    {
+     "category": "knapsack",
+     "seed": 795205,
+     "acquired": 0.893851937975113,
+     "untrained": 0.8363573170294708,
+     "cpu": 25.366,
+     "learned": true,
+     "rounds": 7,
+     "library_in": 0,
+     "best": {
+      "o": [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -1.0
+        ],
+        [
+         "var",
+         "dsoft"
+        ]
+       ],
+       [
+        "add",
+        [
+         "mul",
+         [
+          "const",
+          -6.0
+         ],
+         [
+          "var",
+          "viol"
+         ]
+        ],
+        [
+         "max",
+         [
+          "var",
+          "dhard"
+         ],
+         [
+          "var",
+          "optsum[16]"
+         ]
+        ]
+       ]
+      ],
+      "v": [
+       "var",
+       "regret"
+      ]
+     },
+     "error": null,
+     "generation": 5,
+     "library_out": 1
+    },
+    {
+     "category": "binpacking",
+     "seed": 795206,
+     "acquired": 0.9431145958756394,
+     "untrained": 0.9291281583941197,
+     "cpu": 11.748999999999999,
+     "learned": true,
+     "rounds": 2,
+     "library_in": 0,
+     "best": {
+      "o": [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -1.0
+        ],
+        [
+         "var",
+         "dsoft"
+        ]
+       ],
+       [
+        "add",
+        [
+         "mul",
+         [
+          "sub",
+          [
+           "const",
+           -6.0
+          ],
+          [
+           "var",
+           "dhard"
+          ]
+         ],
+         [
+          "var",
+          "viol"
+         ]
+        ],
+        [
+         "mul",
+         [
+          "const",
+          -3.0
+         ],
+         [
+          "var",
+          "dhard"
+         ]
+        ]
+       ]
+      ],
+      "v": [
+       "add",
+       [
+        "var",
+        "best"
+       ],
+       [
+        "var",
+        "regret"
+       ]
+      ]
+     },
+     "error": null,
+     "generation": 6,
+     "library_out": 1
+    },
+    {
+     "category": "jobshop",
+     "seed": 795207,
+     "acquired": 0.8096174381805401,
+     "untrained": 0.8096174381805401,
+     "cpu": 14.891,
+     "learned": false,
+     "rounds": 17,
+     "library_in": 0,
+     "best": null,
+     "error": null,
+     "generation": 7,
+     "library_out": 0
+    }
+   ],
+   "final_library": []
+  },
+  {
+   "channel": "narrow",
+   "replicate": 2,
+   "runs": [
+    {
+     "category": "quadassign",
+     "seed": 795200,
+     "acquired": 0.4111703541711405,
+     "untrained": 0.3883156050109091,
+     "cpu": 1.642,
+     "learned": true,
+     "rounds": 6,
+     "library_in": 0,
+     "best": {
+      "o": [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -1.0
+        ],
+        [
+         "var",
+         "dsoft"
+        ]
+       ],
+       [
+        "add",
+        [
+         "min",
+         [
+          "mul",
+          [
+           "const",
+           -6.0
+          ],
+          [
+           "var",
+           "viol"
+          ]
+         ],
+         [
+          "var",
+          "last[0]"
+         ]
+        ],
+        [
+         "mul",
+         [
+          "const",
+          -3.0
+         ],
+         [
+          "var",
+          "dhard"
+         ]
+        ]
+       ]
+      ],
+      "v": [
+       "max",
+       [
+        "var",
+        "regret"
+       ],
+       [
+        "var",
+        "best"
+       ]
+      ]
+     },
+     "error": null,
+     "generation": 0,
+     "library_out": 1
+    },
+    {
+     "category": "knapsack",
+     "seed": 795201,
+     "acquired": 0.880126306572324,
+     "untrained": 0.8376561137886304,
+     "cpu": 26.02,
+     "learned": true,
+     "rounds": 7,
+     "library_in": 1,
+     "best": {
+      "o": [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -1.0
+        ],
+        [
+         "var",
+         "dsoft"
+        ]
+       ],
+       [
+        "add",
+        [
+         "mul",
+         [
+          "const",
+          -6.0
+         ],
+         [
+          "var",
+          "viol"
+         ]
+        ],
+        [
+         "sub",
+         [
+          "mul",
+          [
+           "const",
+           -3.0
+          ],
+          [
+           "var",
+           "dhard"
+          ]
+         ],
+         [
+          "sub",
+          [
+           "const",
+           -3.0
+          ],
+          [
+           "var",
+           "optsum[13]"
+          ]
+         ]
+        ]
+       ]
+      ],
+      "v": [
+       "max",
+       [
+        "var",
+        "regret"
+       ],
+       [
+        "var",
+        "regret"
+       ]
+      ]
+     },
+     "error": null,
+     "generation": 1,
+     "library_out": 2
+    },
+    {
+     "category": "binpacking",
+     "seed": 795202,
+     "acquired": 0.9430389322811635,
+     "untrained": 0.924938614884522,
+     "cpu": 12.648,
+     "learned": true,
+     "rounds": 2,
+     "library_in": 1,
+     "best": {
+      "o": [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -1.0
+        ],
+        [
+         "var",
+         "dsoft"
+        ]
+       ],
+       [
+        "add",
+        [
+         "min",
+         [
+          "mul",
+          [
+           "const",
+           -6.0
+          ],
+          [
+           "var",
+           "viol"
+          ]
+         ],
+         [
+          "var",
+          "last[0]"
+         ]
+        ],
+        [
+         "mul",
+         [
+          "const",
+          -3.0
+         ],
+         [
+          "var",
+          "dhard"
+         ]
+        ]
+       ]
+      ],
+      "v": [
+       "max",
+       [
+        "var",
+        "regret"
+       ],
+       [
+        "var",
+        "best"
+       ]
+      ]
+     },
+     "error": null,
+     "generation": 2,
+     "library_out": 1
+    },
+    {
+     "category": "jobshop",
+     "seed": 795203,
+     "acquired": 0.8003423100200361,
+     "untrained": 0.8003423100200361,
+     "cpu": 15.917000000000002,
+     "learned": false,
+     "rounds": 21,
+     "library_in": 1,
+     "best": null,
+     "error": null,
+     "generation": 3,
+     "library_out": 1
+    },
+    {
+     "category": "quadassign",
+     "seed": 795204,
+     "acquired": 0.4061765550158938,
+     "untrained": 0.3772976092723263,
+     "cpu": 1.2229999999999999,
+     "learned": true,
+     "rounds": 3,
+     "library_in": 1,
+     "best": {
+      "o": [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -1.0
+        ],
+        [
+         "var",
+         "dsoft"
+        ]
+       ],
+       [
+        "add",
+        [
+         "mul",
+         [
+          "mul",
+          [
+           "const",
+           0.5
+          ],
+          [
+           "const",
+           -6.0
+          ]
+         ],
+         [
+          "var",
+          "viol"
+         ]
+        ],
+        [
+         "mul",
+         [
+          "const",
+          -3.0
+         ],
+         [
+          "var",
+          "dhard"
+         ]
+        ]
+       ]
+      ],
+      "v": [
+       "add",
+       [
+        "var",
+        "feasible"
+       ],
+       [
+        "var",
+        "best"
+       ]
+      ]
+     },
+     "error": null,
+     "generation": 4,
+     "library_out": 2
+    },
+    {
+     "category": "knapsack",
+     "seed": 795205,
+     "acquired": 0.8887943481026811,
+     "untrained": 0.8363573170294708,
+     "cpu": 22.595,
+     "learned": true,
+     "rounds": 5,
+     "library_in": 2,
+     "best": {
+      "o": [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -1.0
+        ],
+        [
+         "var",
+         "dsoft"
+        ]
+       ],
+       [
+        "add",
+        [
+         "var",
+         "optsum[1]"
+        ],
+        [
+         "mul",
+         [
+          "const",
+          -3.0
+         ],
+         [
+          "var",
+          "dhard"
+         ]
+        ]
+       ]
+      ],
+      "v": [
+       "neg",
+       [
+        "var",
+        "best"
+       ]
+      ]
+     },
+     "error": null,
+     "generation": 5,
+     "library_out": 3
+    },
+    {
+     "category": "binpacking",
+     "seed": 795206,
+     "acquired": 0.9291281583941197,
+     "untrained": 0.9291281583941197,
+     "cpu": 11.931,
+     "learned": false,
+     "rounds": 2,
+     "library_in": 2,
+     "best": null,
+     "error": null,
+     "generation": 6,
+     "library_out": 2
+    },
+    {
+     "category": "jobshop",
+     "seed": 795207,
+     "acquired": 0.8096174381805401,
+     "untrained": 0.8096174381805401,
+     "cpu": 14.215,
+     "learned": true,
+     "rounds": 16,
+     "library_in": 2,
+     "best": {
+      "o": [
+       "mul",
+       [
+        "mul",
+        [
+         "const",
+         -1.0
+        ],
+        [
+         "var",
+         "dsoft"
+        ]
+       ],
+       [
+        "add",
+        [
+         "mul",
+         [
+          "const",
+          -9.0
+         ],
+         [
+          "const",
+          -6.0
+         ]
+        ],
+        [
+         "mul",
+         [
+          "mul",
+          [
+           "const",
+           -6.0
+          ],
+          [
+           "const",
+           -3.0
+          ]
+         ],
+         [
+          "var",
+          "dhard"
+         ]
+        ]
+       ]
+      ],
+      "v": [
+       "mul",
+       [
+        "const",
+        -3.0
+       ],
+       [
+        "const",
+        0.25
+       ]
+      ]
+     },
+     "error": null,
+     "generation": 7,
+     "library_out": 3
+    }
+   ],
+   "final_library": [
+    {
+     "o": [
+      "mul",
+      [
+       "mul",
+       [
+        "const",
+        -1.0
+       ],
+       [
+        "var",
+        "dsoft"
+       ]
+      ],
+      [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -9.0
+        ],
+        [
+         "const",
+         -6.0
+        ]
+       ],
+       [
+        "mul",
+        [
+         "mul",
+         [
+          "const",
+          -6.0
+         ],
+         [
+          "const",
+          -3.0
+         ]
+        ],
+        [
+         "var",
+         "dhard"
+        ]
+       ]
+      ]
+     ],
+     "v": [
+      "mul",
+      [
+       "const",
+       -3.0
+      ],
+      [
+       "const",
+       0.25
+      ]
+     ]
+    },
+    {
+     "o": [
+      "add",
+      [
+       "mul",
+       [
+        "const",
+        -1.0
+       ],
+       [
+        "var",
+        "dsoft"
+       ]
+      ],
+      [
+       "add",
+       [
+        "var",
+        "optsum[1]"
+       ],
+       [
+        "mul",
+        [
+         "const",
+         -3.0
+        ],
+        [
+         "var",
+         "dhard"
+        ]
+       ]
+      ]
+     ],
+     "v": [
+      "neg",
+      [
+       "var",
+       "best"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "channel": "wide",
+   "replicate": 2,
+   "runs": [
+    {
+     "category": "quadassign",
+     "seed": 795200,
+     "acquired": 0.4111703541711405,
+     "untrained": 0.3883156050109091,
+     "cpu": 1.613,
+     "learned": true,
+     "rounds": 6,
+     "library_in": 0,
+     "best": {
+      "o": [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -1.0
+        ],
+        [
+         "var",
+         "dsoft"
+        ]
+       ],
+       [
+        "add",
+        [
+         "min",
+         [
+          "mul",
+          [
+           "const",
+           -6.0
+          ],
+          [
+           "var",
+           "viol"
+          ]
+         ],
+         [
+          "var",
+          "last[0]"
+         ]
+        ],
+        [
+         "mul",
+         [
+          "const",
+          -3.0
+         ],
+         [
+          "var",
+          "dhard"
+         ]
+        ]
+       ]
+      ],
+      "v": [
+       "max",
+       [
+        "var",
+        "regret"
+       ],
+       [
+        "var",
+        "best"
+       ]
+      ]
+     },
+     "error": null,
+     "generation": 0,
+     "library_out": 1
+    },
+    {
+     "category": "knapsack",
+     "seed": 795201,
+     "acquired": 0.880126306572324,
+     "untrained": 0.8376561137886304,
+     "cpu": 25.615,
+     "learned": true,
+     "rounds": 7,
+     "library_in": 1,
+     "best": {
+      "o": [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -1.0
+        ],
+        [
+         "var",
+         "dsoft"
+        ]
+       ],
+       [
+        "add",
+        [
+         "mul",
+         [
+          "const",
+          -6.0
+         ],
+         [
+          "var",
+          "viol"
+         ]
+        ],
+        [
+         "sub",
+         [
+          "mul",
+          [
+           "const",
+           -3.0
+          ],
+          [
+           "var",
+           "dhard"
+          ]
+         ],
+         [
+          "sub",
+          [
+           "const",
+           -3.0
+          ],
+          [
+           "var",
+           "optsum[13]"
+          ]
+         ]
+        ]
+       ]
+      ],
+      "v": [
+       "max",
+       [
+        "var",
+        "regret"
+       ],
+       [
+        "var",
+        "regret"
+       ]
+      ]
+     },
+     "error": null,
+     "generation": 1,
+     "library_out": 2
+    },
+    {
+     "category": "binpacking",
+     "seed": 795202,
+     "acquired": 0.9430389322811635,
+     "untrained": 0.924938614884522,
+     "cpu": 12.373999999999999,
+     "learned": true,
+     "rounds": 2,
+     "library_in": 2,
+     "best": {
+      "o": [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -1.0
+        ],
+        [
+         "var",
+         "dsoft"
+        ]
+       ],
+       [
+        "add",
+        [
+         "min",
+         [
+          "mul",
+          [
+           "const",
+           -6.0
+          ],
+          [
+           "var",
+           "viol"
+          ]
+         ],
+         [
+          "var",
+          "last[0]"
+         ]
+        ],
+        [
+         "mul",
+         [
+          "const",
+          -3.0
+         ],
+         [
+          "var",
+          "dhard"
+         ]
+        ]
+       ]
+      ],
+      "v": [
+       "max",
+       [
+        "var",
+        "regret"
+       ],
+       [
+        "var",
+        "best"
+       ]
+      ]
+     },
+     "error": null,
+     "generation": 2,
+     "library_out": 2
+    },
+    {
+     "category": "jobshop",
+     "seed": 795203,
+     "acquired": 0.8003423100200361,
+     "untrained": 0.8003423100200361,
+     "cpu": 14.541,
+     "learned": false,
+     "rounds": 15,
+     "library_in": 2,
+     "best": null,
+     "error": null,
+     "generation": 3,
+     "library_out": 2
+    },
+    {
+     "category": "quadassign",
+     "seed": 795204,
+     "acquired": 0.4341842890270651,
+     "untrained": 0.3772976092723263,
+     "cpu": 1.645,
+     "learned": true,
+     "rounds": 7,
+     "library_in": 2,
+     "best": {
+      "o": [
+       "add",
+       [
+        "mul",
+        [
+         "min",
+         [
+          "const",
+          -2.0
+         ],
+         [
+          "rank",
+          [
+           "var",
+           "rem[0]"
+          ]
+         ]
+        ],
+        [
+         "var",
+         "dsoft"
+        ]
+       ],
+       [
+        "add",
+        [
+         "mul",
+         [
+          "const",
+          -6.0
+         ],
+         [
+          "var",
+          "viol"
+         ]
+        ],
+        [
+         "mul",
+         [
+          "const",
+          -3.0
+         ],
+         [
+          "var",
+          "dhard"
+         ]
+        ]
+       ]
+      ],
+      "v": [
+       "add",
+       [
+        "mul",
+        [
+         "add",
+         [
+          "const",
+          -0.5
+         ],
+         [
+          "rank",
+          [
+           "var",
+           "best"
+          ]
+         ]
+        ],
+        [
+         "const",
+         0.5
+        ]
+       ],
+       [
+        "var",
+        "regret"
+       ]
+      ]
+     },
+     "error": null,
+     "generation": 4,
+     "library_out": 3
+    },
+    {
+     "category": "knapsack",
+     "seed": 795205,
+     "acquired": 0.8876707554532315,
+     "untrained": 0.8363573170294708,
+     "cpu": 24.125,
+     "learned": true,
+     "rounds": 6,
+     "library_in": 3,
+     "best": {
+      "o": [
+       "add",
+       [
+        "mul",
+        [
+         "min",
+         [
+          "const",
+          -2.0
+         ],
+         [
+          "rank",
+          [
+           "var",
+           "rem[0]"
+          ]
+         ]
+        ],
+        [
+         "var",
+         "dsoft"
+        ]
+       ],
+       [
+        "add",
+        [
+         "mul",
+         [
+          "const",
+          -6.0
+         ],
+         [
+          "var",
+          "viol"
+         ]
+        ],
+        [
+         "mul",
+         [
+          "const",
+          -3.0
+         ],
+         [
+          "var",
+          "dhard"
+         ]
+        ]
+       ]
+      ],
+      "v": [
+       "add",
+       [
+        "mul",
+        [
+         "add",
+         [
+          "const",
+          -0.5
+         ],
+         [
+          "rank",
+          [
+           "var",
+           "best"
+          ]
+         ]
+        ],
+        [
+         "const",
+         0.5
+        ]
+       ],
+       [
+        "var",
+        "regret"
+       ]
+      ]
+     },
+     "error": null,
+     "generation": 5,
+     "library_out": 3
+    },
+    {
+     "category": "binpacking",
+     "seed": 795206,
+     "acquired": 0.9431145958756394,
+     "untrained": 0.9291281583941197,
+     "cpu": 12.738999999999999,
+     "learned": true,
+     "rounds": 2,
+     "library_in": 3,
+     "best": {
+      "o": [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -1.0
+        ],
+        [
+         "var",
+         "dsoft"
+        ]
+       ],
+       [
+        "add",
+        [
+         "min",
+         [
+          "mul",
+          [
+           "const",
+           -6.0
+          ],
+          [
+           "var",
+           "viol"
+          ]
+         ],
+         [
+          "var",
+          "last[0]"
+         ]
+        ],
+        [
+         "mul",
+         [
+          "const",
+          -3.0
+         ],
+         [
+          "var",
+          "dhard"
+         ]
+        ]
+       ]
+      ],
+      "v": [
+       "max",
+       [
+        "var",
+        "regret"
+       ],
+       [
+        "var",
+        "best"
+       ]
+      ]
+     },
+     "error": null,
+     "generation": 6,
+     "library_out": 3
+    },
+    {
+     "category": "jobshop",
+     "seed": 795207,
+     "acquired": 0.8096174381805401,
+     "untrained": 0.8096174381805401,
+     "cpu": 15.666,
+     "learned": false,
+     "rounds": 17,
+     "library_in": 3,
+     "best": null,
+     "error": null,
+     "generation": 7,
+     "library_out": 3
+    }
+   ],
+   "final_library": [
+    {
+     "o": [
+      "add",
+      [
+       "mul",
+       [
+        "const",
+        -1.0
+       ],
+       [
+        "var",
+        "dsoft"
+       ]
+      ],
+      [
+       "add",
+       [
+        "min",
+        [
+         "mul",
+         [
+          "const",
+          -6.0
+         ],
+         [
+          "var",
+          "viol"
+         ]
+        ],
+        [
+         "var",
+         "last[0]"
+        ]
+       ],
+       [
+        "mul",
+        [
+         "const",
+         -3.0
+        ],
+        [
+         "var",
+         "dhard"
+        ]
+       ]
+      ]
+     ],
+     "v": [
+      "max",
+      [
+       "var",
+       "regret"
+      ],
+      [
+       "var",
+       "best"
+      ]
+     ]
+    },
+    {
+     "o": [
+      "add",
+      [
+       "mul",
+       [
+        "min",
+        [
+         "const",
+         -2.0
+        ],
+        [
+         "rank",
+         [
+          "var",
+          "rem[0]"
+         ]
+        ]
+       ],
+       [
+        "var",
+        "dsoft"
+       ]
+      ],
+      [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -6.0
+        ],
+        [
+         "var",
+         "viol"
+        ]
+       ],
+       [
+        "mul",
+        [
+         "const",
+         -3.0
+        ],
+        [
+         "var",
+         "dhard"
+        ]
+       ]
+      ]
+     ],
+     "v": [
+      "add",
+      [
+       "mul",
+       [
+        "add",
+        [
+         "const",
+         -0.5
+        ],
+        [
+         "rank",
+         [
+          "var",
+          "best"
+         ]
+        ]
+       ],
+       [
+        "const",
+        0.5
+       ]
+      ],
+      [
+       "var",
+       "regret"
+      ]
+     ]
+    },
+    {
+     "o": [
+      "add",
+      [
+       "mul",
+       [
+        "const",
+        -1.0
+       ],
+       [
+        "var",
+        "dsoft"
+       ]
+      ],
+      [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -6.0
+        ],
+        [
+         "var",
+         "viol"
+        ]
+       ],
+       [
+        "sub",
+        [
+         "mul",
+         [
+          "const",
+          -3.0
+         ],
+         [
+          "var",
+          "dhard"
+         ]
+        ],
+        [
+         "sub",
+         [
+          "const",
+          -3.0
+         ],
+         [
+          "var",
+          "optsum[13]"
+         ]
+        ]
+       ]
+      ]
+     ],
+     "v": [
+      "max",
+      [
+       "var",
+       "regret"
+      ],
+      [
+       "var",
+       "regret"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "channel": "none",
+   "replicate": 3,
+   "runs": [
+    {
+     "category": "quadassign",
+     "seed": 795300,
+     "acquired": 0.3650204879199965,
+     "untrained": 0.3650204879199965,
+     "cpu": 1.004,
+     "learned": false,
+     "rounds": 2,
+     "library_in": 0,
+     "best": null,
+     "error": null,
+     "generation": 0,
+     "library_out": 0
+    },
+    {
+     "category": "knapsack",
+     "seed": 795301,
+     "acquired": 0.8852520168054666,
+     "untrained": 0.8427125598816921,
+     "cpu": 22.205,
+     "learned": true,
+     "rounds": 6,
+     "library_in": 0,
+     "best": {
+      "o": [
+       "add",
+       [
+        "sub",
+        [
+         "const",
+         -1.0
+        ],
+        [
+         "var",
+         "dsoft"
+        ]
+       ],
+       [
+        "add",
+        [
+         "add",
+         [
+          "mul",
+          [
+           "const",
+           -6.0
+          ],
+          [
+           "var",
+           "viol"
+          ]
+         ],
+         [
+          "step",
+          [
+           "var",
+           "optsum[28]"
+          ]
+         ]
+        ],
+        [
+         "mul",
+         [
+          "const",
+          -3.0
+         ],
+         [
+          "var",
+          "dhard"
+         ]
+        ]
+       ]
+      ],
+      "v": [
+       "max",
+       [
+        "var",
+        "regret"
+       ],
+       [
+        "var",
+        "feasible"
+       ]
+      ]
+     },
+     "error": null,
+     "generation": 1,
+     "library_out": 1
+    },
+    {
+     "category": "binpacking",
+     "seed": 795302,
+     "acquired": 0.9264806203778351,
+     "untrained": 0.9264806203778351,
+     "cpu": 11.322000000000001,
+     "learned": false,
+     "rounds": 2,
+     "library_in": 0,
+     "best": null,
+     "error": null,
+     "generation": 2,
+     "library_out": 0
+    },
+    {
+     "category": "jobshop",
+     "seed": 795303,
+     "acquired": 0.8070442725437088,
+     "untrained": 0.8070442725437088,
+     "cpu": 16.592,
+     "learned": false,
+     "rounds": 22,
+     "library_in": 0,
+     "best": null,
+     "error": null,
+     "generation": 3,
+     "library_out": 0
+    },
+    {
+     "category": "quadassign",
+     "seed": 795304,
+     "acquired": 0.4190392527531861,
+     "untrained": 0.35289198639110414,
+     "cpu": 1.5979999999999999,
+     "learned": true,
+     "rounds": 7,
+     "library_in": 0,
+     "best": {
+      "o": [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -1.0
+        ],
+        [
+         "var",
+         "dsoft"
+        ]
+       ],
+       [
+        "add",
+        [
+         "mul",
+         [
+          "const",
+          -6.0
+         ],
+         [
+          "var",
+          "viol"
+         ]
+        ],
+        [
+         "mul",
+         [
+          "const",
+          -3.0
+         ],
+         [
+          "var",
+          "dhard"
+         ]
+        ]
+       ]
+      ],
+      "v": [
+       "var",
+       "regret"
+      ]
+     },
+     "error": null,
+     "generation": 4,
+     "library_out": 1
+    },
+    {
+     "category": "knapsack",
+     "seed": 795305,
+     "acquired": 0.8830333167309782,
+     "untrained": 0.8465712129155785,
+     "cpu": 25.855,
+     "learned": true,
+     "rounds": 6,
+     "library_in": 0,
+     "best": {
+      "o": [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -1.0
+        ],
+        [
+         "var",
+         "dsoft"
+        ]
+       ],
+       [
+        "add",
+        [
+         "mul",
+         [
+          "const",
+          -6.0
+         ],
+         [
+          "var",
+          "viol"
+         ]
+        ],
+        [
+         "mul",
+         [
+          "const",
+          -3.0
+         ],
+         [
+          "var",
+          "dhard"
+         ]
+        ]
+       ]
+      ],
+      "v": [
+       "mul",
+       [
+        "const",
+        -6.0
+       ],
+       [
+        "var",
+        "best"
+       ]
+      ]
+     },
+     "error": null,
+     "generation": 5,
+     "library_out": 1
+    },
+    {
+     "category": "binpacking",
+     "seed": 795306,
+     "acquired": 0.9291868811342248,
+     "untrained": 0.9291868811342248,
+     "cpu": 12.134,
+     "learned": false,
+     "rounds": 2,
+     "library_in": 0,
+     "best": null,
+     "error": null,
+     "generation": 6,
+     "library_out": 0
+    },
+    {
+     "category": "jobshop",
+     "seed": 795307,
+     "acquired": 0.8272928318147224,
+     "untrained": 0.8097569931121446,
+     "cpu": 16.677,
+     "learned": true,
+     "rounds": 22,
+     "library_in": 0,
+     "best": {
+      "o": [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -3.0
+        ],
+        [
+         "var",
+         "dsoft"
+        ]
+       ],
+       [
+        "max",
+        [
+         "max",
+         [
+          "mul",
+          [
+           "var",
+           "next[0]"
+          ],
+          [
+           "const",
+           0.5
+          ]
+         ],
+         [
+          "var",
+          "viol"
+         ]
+        ],
+        [
+         "mul",
+         [
+          "var",
+          "dsoft"
+         ],
+         [
+          "const",
+          -1.0
+         ]
+        ]
+       ]
+      ],
+      "v": [
+       "var",
+       "best"
+      ]
+     },
+     "error": null,
+     "generation": 7,
+     "library_out": 1
+    }
+   ],
+   "final_library": []
+  },
+  {
+   "channel": "narrow",
+   "replicate": 3,
+   "runs": [
+    {
+     "category": "quadassign",
+     "seed": 795300,
+     "acquired": 0.3650204879199965,
+     "untrained": 0.3650204879199965,
+     "cpu": 1.05,
+     "learned": false,
+     "rounds": 2,
+     "library_in": 0,
+     "best": null,
+     "error": null,
+     "generation": 0,
+     "library_out": 0
+    },
+    {
+     "category": "knapsack",
+     "seed": 795301,
+     "acquired": 0.8852520168054666,
+     "untrained": 0.8427125598816921,
+     "cpu": 22.335,
+     "learned": true,
+     "rounds": 6,
+     "library_in": 0,
+     "best": {
+      "o": [
+       "add",
+       [
+        "sub",
+        [
+         "const",
+         -1.0
+        ],
+        [
+         "var",
+         "dsoft"
+        ]
+       ],
+       [
+        "add",
+        [
+         "add",
+         [
+          "mul",
+          [
+           "const",
+           -6.0
+          ],
+          [
+           "var",
+           "viol"
+          ]
+         ],
+         [
+          "step",
+          [
+           "var",
+           "optsum[28]"
+          ]
+         ]
+        ],
+        [
+         "mul",
+         [
+          "const",
+          -3.0
+         ],
+         [
+          "var",
+          "dhard"
+         ]
+        ]
+       ]
+      ],
+      "v": [
+       "max",
+       [
+        "var",
+        "regret"
+       ],
+       [
+        "var",
+        "feasible"
+       ]
+      ]
+     },
+     "error": null,
+     "generation": 1,
+     "library_out": 1
+    },
+    {
+     "category": "binpacking",
+     "seed": 795302,
+     "acquired": 0.9338775975070339,
+     "untrained": 0.9264806203778351,
+     "cpu": 11.845,
+     "learned": true,
+     "rounds": 2,
+     "library_in": 1,
+     "best": {
+      "o": [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -1.0
+        ],
+        [
+         "var",
+         "dsoft"
+        ]
+       ],
+       [
+        "add",
+        [
+         "mul",
+         [
+          "const",
+          -6.0
+         ],
+         [
+          "var",
+          "viol"
+         ]
+        ],
+        [
+         "const",
+         0.5
+        ]
+       ]
+      ],
+      "v": [
+       "var",
+       "best"
+      ]
+     },
+     "error": null,
+     "generation": 2,
+     "library_out": 2
+    },
+    {
+     "category": "jobshop",
+     "seed": 795303,
+     "acquired": 0.8070442725437088,
+     "untrained": 0.8070442725437088,
+     "cpu": 17.203000000000003,
+     "learned": false,
+     "rounds": 26,
+     "library_in": 2,
+     "best": null,
+     "error": null,
+     "generation": 3,
+     "library_out": 2
+    },
+    {
+     "category": "quadassign",
+     "seed": 795304,
+     "acquired": 0.4190392527531861,
+     "untrained": 0.35289198639110414,
+     "cpu": 1.222,
+     "learned": true,
+     "rounds": 3,
+     "library_in": 2,
+     "best": {
+      "o": [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -1.0
+        ],
+        [
+         "var",
+         "dsoft"
+        ]
+       ],
+       [
+        "add",
+        [
+         "mul",
+         [
+          "const",
+          -6.0
+         ],
+         [
+          "var",
+          "viol"
+         ]
+        ],
+        [
+         "mul",
+         [
+          "const",
+          -3.0
+         ],
+         [
+          "var",
+          "dsoft"
+         ]
+        ]
+       ]
+      ],
+      "v": [
+       "sub",
+       [
+        "var",
+        "regret"
+       ],
+       [
+        "const",
+        -6.0
+       ]
+      ]
+     },
+     "error": null,
+     "generation": 4,
+     "library_out": 3
+    },
+    {
+     "category": "knapsack",
+     "seed": 795305,
+     "acquired": 0.8843969896572236,
+     "untrained": 0.8465712129155785,
+     "cpu": 22.662,
+     "learned": true,
+     "rounds": 5,
+     "library_in": 2,
+     "best": {
+      "o": [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -1.0
+        ],
+        [
+         "var",
+         "dsoft"
+        ]
+       ],
+       [
+        "add",
+        [
+         "mul",
+         [
+          "const",
+          -6.0
+         ],
+         [
+          "var",
+          "viol"
+         ]
+        ],
+        [
+         "mul",
+         [
+          "const",
+          -3.0
+         ],
+         [
+          "var",
+          "dsoft"
+         ]
+        ]
+       ]
+      ],
+      "v": [
+       "sub",
+       [
+        "var",
+        "regret"
+       ],
+       [
+        "const",
+        -6.0
+       ]
+      ]
+     },
+     "error": null,
+     "generation": 5,
+     "library_out": 2
+    },
+    {
+     "category": "binpacking",
+     "seed": 795306,
+     "acquired": 0.9291868811342248,
+     "untrained": 0.9291868811342248,
+     "cpu": 12.456,
+     "learned": false,
+     "rounds": 2,
+     "library_in": 2,
+     "best": null,
+     "error": null,
+     "generation": 6,
+     "library_out": 2
+    },
+    {
+     "category": "jobshop",
+     "seed": 795307,
+     "acquired": 0.8097569931121446,
+     "untrained": 0.8097569931121446,
+     "cpu": 15.686,
+     "learned": false,
+     "rounds": 22,
+     "library_in": 2,
+     "best": null,
+     "error": null,
+     "generation": 7,
+     "library_out": 2
+    }
+   ],
+   "final_library": [
+    {
+     "o": [
+      "add",
+      [
+       "mul",
+       [
+        "const",
+        -1.0
+       ],
+       [
+        "var",
+        "dsoft"
+       ]
+      ],
+      [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -6.0
+        ],
+        [
+         "var",
+         "viol"
+        ]
+       ],
+       [
+        "mul",
+        [
+         "const",
+         -3.0
+        ],
+        [
+         "var",
+         "dsoft"
+        ]
+       ]
+      ]
+     ],
+     "v": [
+      "sub",
+      [
+       "var",
+       "regret"
+      ],
+      [
+       "const",
+       -6.0
+      ]
+     ]
+    },
+    {
+     "o": [
+      "add",
+      [
+       "mul",
+       [
+        "const",
+        -1.0
+       ],
+       [
+        "var",
+        "dsoft"
+       ]
+      ],
+      [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -6.0
+        ],
+        [
+         "var",
+         "viol"
+        ]
+       ],
+       [
+        "const",
+        0.5
+       ]
+      ]
+     ],
+     "v": [
+      "var",
+      "best"
+     ]
+    }
+   ]
+  },
+  {
+   "channel": "wide",
+   "replicate": 3,
+   "runs": [
+    {
+     "category": "quadassign",
+     "seed": 795300,
+     "acquired": 0.3650204879199965,
+     "untrained": 0.3650204879199965,
+     "cpu": 1.009,
+     "learned": false,
+     "rounds": 2,
+     "library_in": 0,
+     "best": null,
+     "error": null,
+     "generation": 0,
+     "library_out": 0
+    },
+    {
+     "category": "knapsack",
+     "seed": 795301,
+     "acquired": 0.8852520168054666,
+     "untrained": 0.8427125598816921,
+     "cpu": 22.264,
+     "learned": true,
+     "rounds": 6,
+     "library_in": 0,
+     "best": {
+      "o": [
+       "add",
+       [
+        "sub",
+        [
+         "const",
+         -1.0
+        ],
+        [
+         "var",
+         "dsoft"
+        ]
+       ],
+       [
+        "add",
+        [
+         "add",
+         [
+          "mul",
+          [
+           "const",
+           -6.0
+          ],
+          [
+           "var",
+           "viol"
+          ]
+         ],
+         [
+          "step",
+          [
+           "var",
+           "optsum[28]"
+          ]
+         ]
+        ],
+        [
+         "mul",
+         [
+          "const",
+          -3.0
+         ],
+         [
+          "var",
+          "dhard"
+         ]
+        ]
+       ]
+      ],
+      "v": [
+       "max",
+       [
+        "var",
+        "regret"
+       ],
+       [
+        "var",
+        "feasible"
+       ]
+      ]
+     },
+     "error": null,
+     "generation": 1,
+     "library_out": 1
+    },
+    {
+     "category": "binpacking",
+     "seed": 795302,
+     "acquired": 0.9338775975070339,
+     "untrained": 0.9264806203778351,
+     "cpu": 11.856,
+     "learned": true,
+     "rounds": 2,
+     "library_in": 1,
+     "best": {
+      "o": [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -1.0
+        ],
+        [
+         "var",
+         "dsoft"
+        ]
+       ],
+       [
+        "add",
+        [
+         "mul",
+         [
+          "const",
+          -6.0
+         ],
+         [
+          "var",
+          "viol"
+         ]
+        ],
+        [
+         "const",
+         0.5
+        ]
+       ]
+      ],
+      "v": [
+       "var",
+       "best"
+      ]
+     },
+     "error": null,
+     "generation": 2,
+     "library_out": 2
+    },
+    {
+     "category": "jobshop",
+     "seed": 795303,
+     "acquired": 0.8070442725437088,
+     "untrained": 0.8070442725437088,
+     "cpu": 17.585,
+     "learned": false,
+     "rounds": 26,
+     "library_in": 2,
+     "best": null,
+     "error": null,
+     "generation": 3,
+     "library_out": 2
+    },
+    {
+     "category": "quadassign",
+     "seed": 795304,
+     "acquired": 0.4190392527531861,
+     "untrained": 0.35289198639110414,
+     "cpu": 1.264,
+     "learned": true,
+     "rounds": 3,
+     "library_in": 2,
+     "best": {
+      "o": [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -1.0
+        ],
+        [
+         "var",
+         "dsoft"
+        ]
+       ],
+       [
+        "add",
+        [
+         "mul",
+         [
+          "const",
+          -6.0
+         ],
+         [
+          "var",
+          "viol"
+         ]
+        ],
+        [
+         "mul",
+         [
+          "const",
+          -3.0
+         ],
+         [
+          "var",
+          "dsoft"
+         ]
+        ]
+       ]
+      ],
+      "v": [
+       "sub",
+       [
+        "var",
+        "regret"
+       ],
+       [
+        "const",
+        -6.0
+       ]
+      ]
+     },
+     "error": null,
+     "generation": 4,
+     "library_out": 3
+    },
+    {
+     "category": "knapsack",
+     "seed": 795305,
+     "acquired": 0.8843969896572236,
+     "untrained": 0.8465712129155785,
+     "cpu": 24.662,
+     "learned": true,
+     "rounds": 6,
+     "library_in": 3,
+     "best": {
+      "o": [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -1.0
+        ],
+        [
+         "var",
+         "dsoft"
+        ]
+       ],
+       [
+        "add",
+        [
+         "mul",
+         [
+          "const",
+          -6.0
+         ],
+         [
+          "var",
+          "viol"
+         ]
+        ],
+        [
+         "mul",
+         [
+          "const",
+          -3.0
+         ],
+         [
+          "var",
+          "dsoft"
+         ]
+        ]
+       ]
+      ],
+      "v": [
+       "sub",
+       [
+        "var",
+        "regret"
+       ],
+       [
+        "const",
+        -2.0
+       ]
+      ]
+     },
+     "error": null,
+     "generation": 5,
+     "library_out": 4
+    },
+    {
+     "category": "binpacking",
+     "seed": 795306,
+     "acquired": 0.9291868811342248,
+     "untrained": 0.9291868811342248,
+     "cpu": 13.032,
+     "learned": false,
+     "rounds": 2,
+     "library_in": 4,
+     "best": null,
+     "error": null,
+     "generation": 6,
+     "library_out": 4
+    },
+    {
+     "category": "jobshop",
+     "seed": 795307,
+     "acquired": 0.8097569931121446,
+     "untrained": 0.8097569931121446,
+     "cpu": 15.119,
+     "learned": false,
+     "rounds": 21,
+     "library_in": 4,
+     "best": null,
+     "error": null,
+     "generation": 7,
+     "library_out": 4
+    }
+   ],
+   "final_library": [
+    {
+     "o": [
+      "add",
+      [
+       "mul",
+       [
+        "const",
+        -1.0
+       ],
+       [
+        "var",
+        "dsoft"
+       ]
+      ],
+      [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -6.0
+        ],
+        [
+         "var",
+         "viol"
+        ]
+       ],
+       [
+        "mul",
+        [
+         "const",
+         -3.0
+        ],
+        [
+         "var",
+         "dsoft"
+        ]
+       ]
+      ]
+     ],
+     "v": [
+      "sub",
+      [
+       "var",
+       "regret"
+      ],
+      [
+       "const",
+       -2.0
+      ]
+     ]
+    },
+    {
+     "o": [
+      "add",
+      [
+       "mul",
+       [
+        "const",
+        -1.0
+       ],
+       [
+        "var",
+        "dsoft"
+       ]
+      ],
+      [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -6.0
+        ],
+        [
+         "var",
+         "viol"
+        ]
+       ],
+       [
+        "mul",
+        [
+         "const",
+         -3.0
+        ],
+        [
+         "var",
+         "dsoft"
+        ]
+       ]
+      ]
+     ],
+     "v": [
+      "sub",
+      [
+       "var",
+       "regret"
+      ],
+      [
+       "const",
+       -6.0
+      ]
+     ]
+    },
+    {
+     "o": [
+      "add",
+      [
+       "mul",
+       [
+        "const",
+        -1.0
+       ],
+       [
+        "var",
+        "dsoft"
+       ]
+      ],
+      [
+       "add",
+       [
+        "mul",
+        [
+         "const",
+         -6.0
+        ],
+        [
+         "var",
+         "viol"
+        ]
+       ],
+       [
+        "const",
+        0.5
+       ]
+      ]
+     ],
+     "v": [
+      "var",
+      "best"
+     ]
+    },
+    {
+     "o": [
+      "add",
+      [
+       "sub",
+       [
+        "const",
+        -1.0
+       ],
+       [
+        "var",
+        "dsoft"
+       ]
+      ],
+      [
+       "add",
+       [
+        "add",
+        [
+         "mul",
+         [
+          "const",
+          -6.0
+         ],
+         [
+          "var",
+          "viol"
+         ]
+        ],
+        [
+         "step",
+         [
+          "var",
+          "optsum[28]"
+         ]
+        ]
+       ],
+       [
+        "mul",
+        [
+         "const",
+         -3.0
+        ],
+        [
+         "var",
+         "dhard"
+        ]
+       ]
+      ]
+     ],
+     "v": [
+      "max",
+      [
+       "var",
+       "regret"
+      ],
+      [
+       "var",
+       "feasible"
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "d1": [
+  {
+   "category": "binpacking",
+   "seed": 795002,
+   "acquired": 0.9874851101669503,
+   "untrained": 0.9224907417752045,
+   "cpu": 14.030000000000001,
+   "learned": true,
+   "rounds": 2,
+   "library_in": 0,
+   "best": null,
+   "error": null
+  },
+  {
+   "category": "binpacking",
+   "seed": 795006,
+   "acquired": 0.9874851101669503,
+   "untrained": 0.9315365358296096,
+   "cpu": 13.870999999999999,
+   "learned": true,
+   "rounds": 2,
+   "library_in": 0,
+   "best": null,
+   "error": null
+  },
+  {
+   "category": "binpacking",
+   "seed": 795102,
+   "acquired": 0.9874851101669503,
+   "untrained": 0.9295135750048765,
+   "cpu": 13.858999999999998,
+   "learned": true,
+   "rounds": 2,
+   "library_in": 0,
+   "best": null,
+   "error": null
+  },
+  {
+   "category": "binpacking",
+   "seed": 795106,
+   "acquired": 0.986668116702898,
+   "untrained": 0.9284012784789327,
+   "cpu": 14.030999999999999,
+   "learned": true,
+   "rounds": 2,
+   "library_in": 0,
+   "best": null,
+   "error": null
+  },
+  {
+   "category": "binpacking",
+   "seed": 795202,
+   "acquired": 0.9802321345758775,
+   "untrained": 0.924938614884522,
+   "cpu": 13.835999999999999,
+   "learned": true,
+   "rounds": 2,
+   "library_in": 0,
+   "best": null,
+   "error": null
+  },
+  {
+   "category": "binpacking",
+   "seed": 795206,
+   "acquired": 0.9874851101669503,
+   "untrained": 0.9291281583941197,
+   "cpu": 13.975999999999999,
+   "learned": true,
+   "rounds": 2,
+   "library_in": 0,
+   "best": null,
+   "error": null
+  },
+  {
+   "category": "binpacking",
+   "seed": 795302,
+   "acquired": 0.9858511232388457,
+   "untrained": 0.9264806203778351,
+   "cpu": 13.974,
+   "learned": true,
+   "rounds": 2,
+   "library_in": 0,
+   "best": null,
+   "error": null
+  },
+  {
+   "category": "binpacking",
+   "seed": 795306,
+   "acquired": 0.977476263466905,
+   "untrained": 0.9291868811342248,
+   "cpu": 13.83,
+   "learned": true,
+   "rounds": 2,
+   "library_in": 0,
+   "best": null,
+   "error": null
+  },
+  {
+   "category": "jobshop",
+   "seed": 795003,
+   "acquired": 0.8908583107643189,
+   "untrained": 0.7999397148932818,
+   "cpu": 13.283999999999999,
+   "learned": true,
+   "rounds": 16,
+   "library_in": 0,
+   "best": null,
+   "error": null
+  },
+  {
+   "category": "jobshop",
+   "seed": 795007,
+   "acquired": 0.9001926392716553,
+   "untrained": 0.7998211479779812,
+   "cpu": 13.901,
+   "learned": true,
+   "rounds": 18,
+   "library_in": 0,
+   "best": null,
+   "error": null
+  },
+  {
+   "category": "jobshop",
+   "seed": 795103,
+   "acquired": 0.868820246096696,
+   "untrained": 0.7935302206368188,
+   "cpu": 14.088000000000001,
+   "learned": true,
+   "rounds": 22,
+   "library_in": 0,
+   "best": null,
+   "error": null
+  },
+  {
+   "category": "jobshop",
+   "seed": 795107,
+   "acquired": 0.8782704483181698,
+   "untrained": 0.8042720208470495,
+   "cpu": 13.229,
+   "learned": true,
+   "rounds": 15,
+   "library_in": 0,
+   "best": null,
+   "error": null
+  },
+  {
+   "category": "jobshop",
+   "seed": 795203,
+   "acquired": 0.9124048509615309,
+   "untrained": 0.8003423100200361,
+   "cpu": 13.229,
+   "learned": true,
+   "rounds": 16,
+   "library_in": 0,
+   "best": null,
+   "error": null
+  },
+  {
+   "category": "jobshop",
+   "seed": 795207,
+   "acquired": 0.8096174381805401,
+   "untrained": 0.8096174381805401,
+   "cpu": 14.177,
+   "learned": false,
+   "rounds": 22,
+   "library_in": 0,
+   "best": null,
+   "error": null
+  },
+  {
+   "category": "jobshop",
+   "seed": 795303,
+   "acquired": 0.8883251571080996,
+   "untrained": 0.8070442725437088,
+   "cpu": 15.374,
+   "learned": true,
+   "rounds": 28,
+   "library_in": 0,
+   "best": null,
+   "error": null
+  },
+  {
+   "category": "jobshop",
+   "seed": 795307,
+   "acquired": 0.9024195505759037,
+   "untrained": 0.8097569931121446,
+   "cpu": 13.356000000000002,
+   "learned": true,
+   "rounds": 17,
+   "library_in": 0,
+   "best": null,
+   "error": null
+  },
+  {
+   "category": "knapsack",
+   "seed": 795001,
+   "acquired": 0.8421022404686883,
+   "untrained": 0.8421022404686883,
+   "cpu": 24.517,
+   "learned": false,
+   "rounds": 6,
+   "library_in": 0,
+   "best": null,
+   "error": null
+  },
+  {
+   "category": "knapsack",
+   "seed": 795005,
+   "acquired": 0.8513304084369375,
+   "untrained": 0.8513304084369375,
+   "cpu": 23.135,
+   "learned": false,
+   "rounds": 6,
+   "library_in": 0,
+   "best": null,
+   "error": null
+  },
+  {
+   "category": "knapsack",
+   "seed": 795101,
+   "acquired": 0.8804353574161473,
+   "untrained": 0.8478459124177937,
+   "cpu": 24.717,
+   "learned": true,
+   "rounds": 7,
+   "library_in": 0,
+   "best": null,
+   "error": null
+  },
+  {
+   "category": "knapsack",
+   "seed": 795105,
+   "acquired": 0.84115911331131,
+   "untrained": 0.84115911331131,
+   "cpu": 25.477999999999998,
+   "learned": false,
+   "rounds": 6,
+   "library_in": 0,
+   "best": null,
+   "error": null
+  },
+  {
+   "category": "knapsack",
+   "seed": 795201,
+   "acquired": 0.8376561137886304,
+   "untrained": 0.8376561137886304,
+   "cpu": 24.621,
+   "learned": false,
+   "rounds": 6,
+   "library_in": 0,
+   "best": null,
+   "error": null
+  },
+  {
+   "category": "knapsack",
+   "seed": 795205,
+   "acquired": 0.8363573170294708,
+   "untrained": 0.8363573170294708,
+   "cpu": 24.512,
+   "learned": false,
+   "rounds": 6,
+   "library_in": 0,
+   "best": null,
+   "error": null
+  },
+  {
+   "category": "knapsack",
+   "seed": 795301,
+   "acquired": 0.8427125598816921,
+   "untrained": 0.8427125598816921,
+   "cpu": 23.156,
+   "learned": false,
+   "rounds": 6,
+   "library_in": 0,
+   "best": null,
+   "error": null
+  },
+  {
+   "category": "knapsack",
+   "seed": 795305,
+   "acquired": 0.8465712129155785,
+   "untrained": 0.8465712129155785,
+   "cpu": 25.517,
+   "learned": false,
+   "rounds": 6,
+   "library_in": 0,
+   "best": null,
+   "error": null
+  },
+  {
+   "category": "quadassign",
+   "seed": 795000,
+   "acquired": 0.35935336110431715,
+   "untrained": 0.38843682745908437,
+   "cpu": 1.119,
+   "learned": true,
+   "rounds": 2,
+   "library_in": 0,
+   "best": null,
+   "error": null
+  },
+  {
+   "category": "quadassign",
+   "seed": 795004,
+   "acquired": 0.5043380124218024,
+   "untrained": 0.37198625408553915,
+   "cpu": 1.5,
+   "learned": true,
+   "rounds": 6,
+   "library_in": 0,
+   "best": null,
+   "error": null
+  },
+  {
+   "category": "quadassign",
+   "seed": 795100,
+   "acquired": 0.37406364368756045,
+   "untrained": 0.37406364368756045,
+   "cpu": 1.186,
+   "learned": false,
+   "rounds": 3,
+   "library_in": 0,
+   "best": null,
+   "error": null
+  },
+  {
+   "category": "quadassign",
+   "seed": 795104,
+   "acquired": 0.4530333461006352,
+   "untrained": 0.3739858097167183,
+   "cpu": 1.23,
+   "learned": true,
+   "rounds": 4,
+   "library_in": 0,
+   "best": null,
+   "error": null
+  },
+  {
+   "category": "quadassign",
+   "seed": 795200,
+   "acquired": 0.4501423406648733,
+   "untrained": 0.3883156050109091,
+   "cpu": 1.109,
+   "learned": true,
+   "rounds": 3,
+   "library_in": 0,
+   "best": null,
+   "error": null
+  },
+  {
+   "category": "quadassign",
+   "seed": 795204,
+   "acquired": 0.3963009515034237,
+   "untrained": 0.3772976092723263,
+   "cpu": 1.514,
+   "learned": true,
+   "rounds": 5,
+   "library_in": 0,
+   "best": null,
+   "error": null
+  },
+  {
+   "category": "quadassign",
+   "seed": 795300,
+   "acquired": 0.5573312534867471,
+   "untrained": 0.3650204879199965,
+   "cpu": 1.138,
+   "learned": true,
+   "rounds": 6,
+   "library_in": 0,
+   "best": null,
+   "error": null
+  },
+  {
+   "category": "quadassign",
+   "seed": 795304,
+   "acquired": 0.4377285066865089,
+   "untrained": 0.35289198639110414,
+   "cpu": 1.1320000000000001,
+   "learned": true,
+   "rounds": 3,
+   "library_in": 0,
+   "best": null,
+   "error": null
+  }
+ ]
+}

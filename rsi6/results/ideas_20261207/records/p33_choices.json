@@ -1,0 +1,761 @@
+{
+ "categories": [
+  "quadratic",
+  "projects",
+  "clique"
+ ],
+ "learners": {
+  "ss0": {
+   "quadratic": {
+    "change": {
+     "model.pop": 8,
+     "feat.template1": "abs_dsoft"
+    },
+    "predicted": 0.016507889222907756,
+    "predicted_cpu": 1.037081804676592,
+    "considered": 100,
+    "rounds_d1": 5.91,
+    "rounds_chosen": 12.4,
+    "top10": [
+     {
+      "change": {
+       "model.pop": 8,
+       "feat.template1": "abs_dsoft"
+      },
+      "gain": 0.016507889222907756,
+      "cpu": 1.037081804676592
+     },
+     {
+      "change": {
+       "model.pop": 8,
+       "feat.template2": "abs_dsoft"
+      },
+      "gain": 0.016507889222907756,
+      "cpu": 1.0394916061136519
+     },
+     {
+      "change": {
+       "model.pop": 8,
+       "model.sigma": 0.2
+      },
+      "gain": 0.01594651210510173,
+      "cpu": 1.024222386810925
+     },
+     {
+      "change": {
+       "model.pop": 8,
+       "prior.dsoft": -4.0
+      },
+      "gain": 0.015569196781861756,
+      "cpu": 1.025115822569204
+     },
+     {
+      "change": {
+       "model.pop": 8,
+       "feat.template1": "dsoft*progress"
+      },
+      "gain": 0.014762743134806862,
+      "cpu": 1.0494259762606875
+     },
+     {
+      "change": {
+       "model.pop": 8,
+       "feat.template2": "dsoft*progress"
+      },
+      "gain": 0.014762743134806862,
+      "cpu": 1.035937666157509
+     },
+     {
+      "change": {
+       "model.pop": 8,
+       "assess.holdback": 0.4
+      },
+      "gain": 0.014670492364384308,
+      "cpu": 1.0303101045772083
+     },
+     {
+      "change": {
+       "feat.template1": "abs_dsoft",
+       "feat.template2": "abs_dsoft"
+      },
+      "gain": 0.012412369609114174,
+      "cpu": 1.0241032234103162
+     },
+     {
+      "change": {
+       "feat.template1": "abs_dsoft",
+       "model.sigma": 0.2
+      },
+      "gain": 0.011850992491308148,
+      "cpu": 1.0090600459426842
+     },
+     {
+      "change": {
+       "feat.template2": "abs_dsoft",
+       "model.sigma": 0.2
+      },
+      "gain": 0.011850992491308148,
+      "cpu": 1.0114047349901896
+     }
+    ],
+    "shapes": [
+     [
+      50,
+      2,
+      false,
+      151.0
+     ],
+     [
+      100,
+      2,
+      false,
+      301.0
+     ],
+     [
+      120,
+      2,
+      false,
+      361.0
+     ],
+     [
+      150,
+      2,
+      false,
+      451.0
+     ],
+     [
+      200,
+      2,
+      false,
+      601.0
+     ],
+     [
+      250,
+      2,
+      false,
+      751.0
+     ]
+    ]
+   },
+   "projects": {
+    "change": {
+     "feat.template1": "abs_dsoft",
+     "feat.template2": "abs_dsoft"
+    },
+    "predicted": 0.012412369609114174,
+    "predicted_cpu": 1.0241032234103162,
+    "considered": 100,
+    "rounds_d1": 19.42,
+    "rounds_chosen": 19.42,
+    "top10": [
+     {
+      "change": {
+       "feat.template1": "abs_dsoft",
+       "feat.template2": "abs_dsoft"
+      },
+      "gain": 0.012412369609114174,
+      "cpu": 1.0241032234103162
+     },
+     {
+      "change": {
+       "feat.template1": "abs_dsoft",
+       "model.sigma": 0.2
+      },
+      "gain": 0.011850992491308148,
+      "cpu": 1.0090600459426842
+     },
+     {
+      "change": {
+       "feat.template2": "abs_dsoft",
+       "model.sigma": 0.2
+      },
+      "gain": 0.011850992491308148,
+      "cpu": 1.0114047349901896
+     },
+     {
+      "change": {
+       "feat.template1": "abs_dsoft",
+       "prior.dsoft": -4.0
+      },
+      "gain": 0.011473677168068174,
+      "cpu": 1.0099402554937593
+     },
+     {
+      "change": {
+       "feat.template2": "abs_dsoft",
+       "prior.dsoft": -4.0
+      },
+      "gain": 0.011473677168068174,
+      "cpu": 1.0122869898285618
+     },
+     {
+      "change": {
+       "feat.template1": "abs_dsoft",
+       "assess.holdback": 0.4
+      },
+      "gain": 0.011197583577750778,
+      "cpu": 1.0166208201587752
+     },
+     {
+      "change": {
+       "feat.template2": "abs_dsoft",
+       "assess.holdback": 0.4
+      },
+      "gain": 0.011197583577750778,
+      "cpu": 1.0189830776994209
+     },
+     {
+      "change": {
+       "model.sigma": 0.2,
+       "prior.dsoft": -4.0
+      },
+      "gain": 0.010912300050262148,
+      "cpu": 0.9974173824608042
+     },
+     {
+      "change": {
+       "feat.template1": "abs_dsoft",
+       "feat.template2": "dsoft*progress"
+      },
+      "gain": 0.010667223521013281,
+      "cpu": 1.0206018951230202
+     },
+     {
+      "change": {
+       "feat.template2": "abs_dsoft",
+       "feat.template1": "dsoft*progress"
+      },
+      "gain": 0.010667223521013281,
+      "cpu": 1.0362929136089063
+     }
+    ],
+    "shapes": [
+     [
+      30,
+      30,
+      true,
+      931.0
+     ],
+     [
+      60,
+      60,
+      true,
+      3661.0
+     ]
+    ]
+   },
+   "clique": {
+    "change": {
+     "model.pop": 8,
+     "feat.template1": "abs_dsoft"
+    },
+    "predicted": 0.013287701313980708,
+    "predicted_cpu": 1.0341072194680327,
+    "considered": 100,
+    "rounds_d1": 6.04,
+    "rounds_chosen": 12.285,
+    "top10": [
+     {
+      "change": {
+       "model.pop": 8,
+       "feat.template1": "abs_dsoft"
+      },
+      "gain": 0.013287701313980708,
+      "cpu": 1.0341072194680327
+     },
+     {
+      "change": {
+       "model.pop": 8,
+       "feat.template2": "abs_dsoft"
+      },
+      "gain": 0.013287701313980708,
+      "cpu": 1.0365101090494628
+     },
+     {
+      "change": {
+       "model.pop": 8,
+       "model.sigma": 0.2
+      },
+      "gain": 0.012726324196174681,
+      "cpu": 1.0212846853216648
+     },
+     {
+      "change": {
+       "feat.template1": "abs_dsoft",
+       "feat.template2": "abs_dsoft"
+      },
+      "gain": 0.012412369609114174,
+      "cpu": 1.0241032234103162
+     },
+     {
+      "change": {
+       "model.pop": 8,
+       "prior.dsoft": -4.0
+      },
+      "gain": 0.012349008872934709,
+      "cpu": 1.02217555850409
+     },
+     {
+      "change": {
+       "feat.template1": "abs_dsoft",
+       "model.sigma": 0.2
+      },
+      "gain": 0.011850992491308148,
+      "cpu": 1.0090600459426842
+     },
+     {
+      "change": {
+       "feat.template2": "abs_dsoft",
+       "model.sigma": 0.2
+      },
+      "gain": 0.011850992491308148,
+      "cpu": 1.0114047349901896
+     },
+     {
+      "change": {
+       "model.pop": 8,
+       "feat.template1": "dsoft*progress"
+      },
+      "gain": 0.011542555225879816,
+      "cpu": 1.0464159851757158
+     },
+     {
+      "change": {
+       "model.pop": 8,
+       "feat.template2": "dsoft*progress"
+      },
+      "gain": 0.011542555225879816,
+      "cpu": 1.032966362597032
+     },
+     {
+      "change": {
+       "feat.template1": "abs_dsoft",
+       "prior.dsoft": -4.0
+      },
+      "gain": 0.011473677168068174,
+      "cpu": 1.0099402554937593
+     }
+    ],
+    "shapes": [
+     [
+      45,
+      2,
+      false,
+      136.0
+     ],
+     [
+      171,
+      2,
+      false,
+      514.0
+     ],
+     [
+      200,
+      2,
+      false,
+      601.0
+     ],
+     [
+      400,
+      2,
+      false,
+      1201.0
+     ],
+     [
+      500,
+      2,
+      false,
+      1501.0
+     ],
+     [
+      776,
+      2,
+      false,
+      2329.0
+     ],
+     [
+      1000,
+      2,
+      false,
+      3001.0
+     ]
+    ]
+   }
+  },
+  "ssa": {
+   "quadratic": {
+    "change": {
+     "assess.holdback": 0.4,
+     "feat.template2": "dsoft*progress"
+    },
+    "predicted": 0.015761539442322094,
+    "predicted_cpu": 1.0083969103081896,
+    "considered": 101,
+    "rounds_d1": 5.91,
+    "rounds_chosen": 5.775,
+    "top10": [
+     {
+      "change": {
+       "assess.holdback": 0.4,
+       "feat.template2": "dsoft*progress"
+      },
+      "gain": 0.015761539442322094,
+      "cpu": 1.0083969103081896
+     },
+     {
+      "change": {
+       "assess.holdback": 0.4,
+       "assess.strict": 0
+      },
+      "gain": 0.013148203169879679,
+      "cpu": 1.0072996752886907
+     },
+     {
+      "change": {
+       "assess.holdback": 0.4,
+       "prior.dsoft": -3.0
+      },
+      "gain": 0.012913791684434926,
+      "cpu": 1.0090101772691575
+     },
+     {
+      "change": {
+       "assess.holdback": 0.4,
+       "model.sigma": 0.65
+      },
+      "gain": 0.012356238403579458,
+      "cpu": 1.0069328561385065
+     },
+     {
+      "change": {
+       "assess.holdback": 0.4,
+       "model.elite": 0.4
+      },
+      "gain": 0.012305792202468836,
+      "cpu": 1.0075004050993928
+     },
+     {
+      "change": {
+       "assess.holdback": 0.4,
+       "feat.template1": "dsoft*usage"
+      },
+      "gain": 0.012255309353992501,
+      "cpu": 1.0072764085801373
+     },
+     {
+      "change": {
+       "feat.template2": "dsoft*progress",
+       "assess.strict": 0
+      },
+      "gain": 0.009672164771459978,
+      "cpu": 0.9977102651921461
+     },
+     {
+      "change": {
+       "assess.holdback": 0.4
+      },
+      "gain": 0.009618788920370897,
+      "cpu": 1.0090039812680096
+     },
+     {
+      "change": {
+       "feat.template2": "dsoft*progress",
+       "prior.dsoft": -3.0
+      },
+      "gain": 0.009437753286015226,
+      "cpu": 0.9994044833343829
+     },
+     {
+      "change": {
+       "feat.template2": "dsoft*progress",
+       "model.sigma": 0.65
+      },
+      "gain": 0.008880200005159758,
+      "cpu": 0.9973469381301147
+     }
+    ],
+    "shapes": [
+     [
+      50,
+      2,
+      false,
+      151.0
+     ],
+     [
+      100,
+      2,
+      false,
+      301.0
+     ],
+     [
+      120,
+      2,
+      false,
+      361.0
+     ],
+     [
+      150,
+      2,
+      false,
+      451.0
+     ],
+     [
+      200,
+      2,
+      false,
+      601.0
+     ],
+     [
+      250,
+      2,
+      false,
+      751.0
+     ]
+    ]
+   },
+   "projects": {
+    "change": {
+     "assess.holdback": 0.4,
+     "feat.template2": "dsoft*progress"
+    },
+    "predicted": 0.015899022137942736,
+    "predicted_cpu": 1.0067996874247935,
+    "considered": 101,
+    "rounds_d1": 19.42,
+    "rounds_chosen": 19.34,
+    "top10": [
+     {
+      "change": {
+       "assess.holdback": 0.4,
+       "feat.template2": "dsoft*progress"
+      },
+      "gain": 0.015899022137942736,
+      "cpu": 1.0067996874247935
+     },
+     {
+      "change": {
+       "assess.holdback": 0.4,
+       "assess.strict": 0
+      },
+      "gain": 0.01328568586550032,
+      "cpu": 1.005704190340887
+     },
+     {
+      "change": {
+       "assess.holdback": 0.4,
+       "prior.dsoft": -3.0
+      },
+      "gain": 0.013051274380055567,
+      "cpu": 1.007411983018224
+     },
+     {
+      "change": {
+       "assess.holdback": 0.4,
+       "model.sigma": 0.65
+      },
+      "gain": 0.012493721099200099,
+      "cpu": 1.0053379522039274
+     },
+     {
+      "change": {
+       "assess.holdback": 0.4,
+       "model.elite": 0.4
+      },
+      "gain": 0.012443274898089478,
+      "cpu": 1.00590460221106
+     },
+     {
+      "change": {
+       "assess.holdback": 0.4,
+       "feat.template1": "dsoft*usage"
+      },
+      "gain": 0.012392792049613143,
+      "cpu": 1.0056809604850043
+     },
+     {
+      "change": {
+       "assess.holdback": 0.4
+      },
+      "gain": 0.009756271615991538,
+      "cpu": 1.0074057968310637
+     },
+     {
+      "change": {
+       "feat.template2": "dsoft*progress",
+       "assess.strict": 0
+      },
+      "gain": 0.009672164771459978,
+      "cpu": 0.9977102651921461
+     },
+     {
+      "change": {
+       "feat.template2": "dsoft*progress",
+       "prior.dsoft": -3.0
+      },
+      "gain": 0.009437753286015226,
+      "cpu": 0.9994044833343829
+     },
+     {
+      "change": {
+       "feat.template2": "dsoft*progress",
+       "assess.holdback": 0.5
+      },
+      "gain": 0.00898950850159728,
+      "cpu": 0.9933688767946053
+     }
+    ],
+    "shapes": [
+     [
+      30,
+      30,
+      true,
+      931.0
+     ],
+     [
+      60,
+      60,
+      true,
+      3661.0
+     ]
+    ]
+   },
+   "clique": {
+    "change": {
+     "assess.holdback": 0.4,
+     "feat.template2": "dsoft*progress"
+    },
+    "predicted": 0.01381570200042613,
+    "predicted_cpu": 0.9996399684039555,
+    "considered": 101,
+    "rounds_d1": 6.04,
+    "rounds_chosen": 5.695,
+    "top10": [
+     {
+      "change": {
+       "assess.holdback": 0.4,
+       "feat.template2": "dsoft*progress"
+      },
+      "gain": 0.01381570200042613,
+      "cpu": 0.9996399684039555
+     },
+     {
+      "change": {
+       "assess.holdback": 0.4,
+       "assess.strict": 0
+      },
+      "gain": 0.011202365727983714,
+      "cpu": 0.9985522617985393
+     },
+     {
+      "change": {
+       "assess.holdback": 0.4,
+       "prior.dsoft": -3.0
+      },
+      "gain": 0.010967954242538961,
+      "cpu": 1.0002479097405648
+     },
+     {
+      "change": {
+       "assess.holdback": 0.4,
+       "model.sigma": 0.65
+      },
+      "gain": 0.010410400961683493,
+      "cpu": 0.9981886281142709
+     },
+     {
+      "change": {
+       "assess.holdback": 0.4,
+       "model.elite": 0.4
+      },
+      "gain": 0.010359954760572873,
+      "cpu": 0.99875124846696
+     },
+     {
+      "change": {
+       "assess.holdback": 0.4,
+       "feat.template1": "dsoft*usage"
+      },
+      "gain": 0.010309471912096538,
+      "cpu": 0.9985291971386169
+     },
+     {
+      "change": {
+       "assess.holdback": 0.4,
+       "feat.template2": "dsoft*usage"
+      },
+      "gain": 0.010309471912096538,
+      "cpu": 0.9956658198569612
+     },
+     {
+      "change": {
+       "feat.template2": "dsoft*progress",
+       "assess.strict": 0
+      },
+      "gain": 0.009672164771459978,
+      "cpu": 0.9977102651921461
+     },
+     {
+      "change": {
+       "feat.template2": "dsoft*progress",
+       "prior.dsoft": -3.0
+      },
+      "gain": 0.009437753286015226,
+      "cpu": 0.9994044833343829
+     },
+     {
+      "change": {
+       "feat.template2": "dsoft*progress",
+       "model.sigma": 0.65
+      },
+      "gain": 0.008880200005159758,
+      "cpu": 0.9973469381301147
+     }
+    ],
+    "shapes": [
+     [
+      45,
+      2,
+      false,
+      136.0
+     ],
+     [
+      171,
+      2,
+      false,
+      514.0
+     ],
+     [
+      200,
+      2,
+      false,
+      601.0
+     ],
+     [
+      400,
+      2,
+      false,
+      1201.0
+     ],
+     [
+      500,
+      2,
+      false,
+      1501.0
+     ],
+     [
+      776,
+      2,
+      false,
+      2329.0
+     ],
+     [
+      1000,
+      2,
+      false,
+      3001.0
+     ]
+    ]
+   }
+  }
+ }
+}

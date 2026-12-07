@@ -134,6 +134,12 @@ jobs:
       - name: The second Metamath checker; every committed proof of the registered tests through it
         run: python -m rsi6.tests.test_independent_check
 
+      - name: Self-simulation of 2026-12-07 (the budget replay, the self-model, the learner that simulates itself, the loop's arms; no data)
+        run: python -m rsi6.tests.test_selfsim
+
+      - name: Ideas 1, 2 and 4 of 2026-12-07 (the view-growing learner, the goal-free learner, the chains' channels; no data)
+        run: python -m rsi6.tests.test_ideas
+
       # These modules have no __main__ block, so they are run through unittest; "python -m" on
       # them alone would run nothing and still succeed.
       - name: Proof-form studies of 2026-12-01 to 12-04 (shape filter, anchored update, portfolio, capsules, templates, context replay)
@@ -204,6 +210,12 @@ jobs:
 
       - name: The second Metamath checker; every committed proof of the registered tests through it
         run: python -m rsi6.tests.test_independent_check
+
+      - name: Self-simulation of 2026-12-07 (the budget replay, the self-model, the learner that simulates itself, the loop's arms; no data)
+        run: python -m rsi6.tests.test_selfsim
+
+      - name: Ideas 1, 2 and 4 of 2026-12-07 (the view-growing learner, the goal-free learner, the chains' channels; no data)
+        run: python -m rsi6.tests.test_ideas
 
       # These modules have no __main__ block, so they are run through unittest; "python -m" on
       # them alone would run nothing and still succeed.

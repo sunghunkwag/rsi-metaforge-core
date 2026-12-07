@@ -1013,3 +1013,25 @@ of generic terms, searched on a new instance with no unit spent.
   on hidden kinds whose objectives differ it did not carry. The second half of the hypothesis remains
   untested in process L: no generation has adopted a second step.
 
+
+## Four ideas, tried (development, 2026-12-07)
+
+Run by a working session on instruction 32, by `results/ideas_20261207/PLAN.md` (each section fixed
+before its runs); the account and the records are in `results/ideas_20261207/`. Unseen kinds:
+`quadratic`, `projects`, `clique`, two panels of 16 seeds each; changes of the acquired score
+against `d1` unless named otherwise.
+
+| idea | what was built | reading on the unseen kinds | verdict of the plan |
+| --- | --- | --- | --- |
+| 3, the learner that simulates itself | a replay of its own budget (rounds predicted with r 0.997) and a self-model of what a change of its version would gain and cost in CPU; it picks its own version before learning | `ss0`: +0.005 (p 0.57), +0.020 (p 0.044); on two more panels -0.013, -0.017 | not supported |
+| 3, the loop | a self-model refitted on its own checks (A) against the same model frozen (B) and no model (C), three generations | final picks: A +0.020 above B (Holm-adjusted p 0.020), A -0.007 against C; A's error did not fall; A's model on the unseen kinds: +0.013, +0.013 against S0 (p 0.26, 0.22) | the self-correction does not help in the sense fixed |
+| 1, ways of looking | `d1`'s solver with evolved views (expressions over its descriptors) in place of its weights | -0.081, -0.083 | not supported |
+| 2, goal-free | acquiring by predicting the cost to go, pursuing the hypotheses whose predictions improve, dropping the stalled | -0.101, -0.114 | not supported |
+| 4, narrow channel | chains of the view-growing learner handing its library through no, a narrow or a wide channel | along the chain +0.006, +0.010 against none (not significant); on the unseen kinds -0.0005, -0.0000 | not supported |
+
+* The one positive comparison is the loop's A against B: an improver whose model of itself is
+  corrected by its own measurements chose better changes than the same improver left alone. It
+  came without better self-prediction, a picker with no model matched it, and it did not carry to
+  kinds the model had not measured.
+* Process L's learner written by a language model (`g1a_s2`) is +0.037 and +0.039 above `d1` on
+  the same unseen kinds; none of the four mechanisms comes near it.

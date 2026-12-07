@@ -43,6 +43,14 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
   learned: with nothing learned it answers exactly as the incumbent), below the gate's 0.005:
   nothing adopted, arm B not run, the second half still untested
   ([`rsi6/results/process_l_20261201/`](rsi6/results/process_l_20261201/)).
+* **Four ideas, tried (development, 2026-12-07).** A learner that simulates its own learning and
+  picks its own version, with a self-model corrected by its own checks; a learner that grows its
+  ways of looking instead of its solver; a goal-free engine; inheritance through a narrow channel.
+  None passed the reading fixed before its runs. Closest: in a loop of three generations the
+  self-model refitted on its own measurements chose final changes +0.020 better than the same model
+  frozen (Holm-adjusted p 0.020), but its self-prediction did not improve, a picker with no model
+  matched it, and nothing carried to unseen kinds; the other three acquired less than `d1`
+  ([`rsi6/results/ideas_20261207/`](rsi6/results/ideas_20261207/)).
 * **The sealed targets** (`facility`, `genassign`, `routing`, `satisfiability`; reserves `tour`,
   `colouring`) stay sealed by the Owner's decision of 2026-12-07: with one adopted generation the
   recursion claim cannot be tested. What has to hold before they are opened:
@@ -79,6 +87,7 @@ later instruction are recorded in [`rsi6/OWNER_DIRECTIVE.md`](rsi6/OWNER_DIRECTI
 | Process L, generation 1 (development) | the learner's code, written by a language model | adopted by the plan's rule; learned change -0.016 under the corrected reading |
 | Process L, generation 2, arm A (development) | the learner's code, written from the brief the generation 1 author left | nominee +0.071 on the train kinds, +0.004 / +0.003 on the hidden gate kinds: not adopted |
 | Proof-search studies, 2026-12-02 to 12-04 (development) | premise filters, inherited updates, specialist routing, proof banks, a memory and plasticity controller | no improvement beyond the variation of small panels |
+| Four ideas, 2026-12-07 (development) | the learner's own version chosen by a self-model of its learning; views; a goal-free acquisition; libraries handed down chains | none passed; a self-corrected self-model beat the frozen one in its loop (+0.020) and carried nothing to unseen kinds |
 
 ## How the claims are checked
 
