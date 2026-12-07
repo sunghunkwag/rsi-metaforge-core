@@ -6,7 +6,7 @@ except ImportError:
     torch = None
 
 if torch is not None:
-    from rsi6.learner.memory_plastic_cell import MemoryPlasticCell
+    from studies.memory_plasticity.memory_plastic_cell import MemoryPlasticCell
 
 
 @unittest.skipIf(torch is None, "the neural proof controller requires PyTorch")

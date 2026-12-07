@@ -7,7 +7,7 @@ import torch
 from torch import nn
 
 from rsi6.learner.design_x import CAND, GOAL, XModel
-from rsi6.learner.memory_plastic_cell import MemoryPlasticCell
+from studies.memory_plasticity.memory_plastic_cell import MemoryPlasticCell
 from rsi6.learner.shape_filter import ShapeFilteredProver
 
 

@@ -13,7 +13,7 @@ from rsi6.tests.test_proof_capsules import DB
 
 if importlib.util.find_spec("torch"):
     import torch
-    from rsi6.learner.memory_plastic_prover import ProofMemoryController, prove_with_controller
+    from studies.memory_plasticity.memory_plastic_prover import ProofMemoryController, prove_with_controller
 
 
 @unittest.skipUnless(importlib.util.find_spec("torch"), "requires the optional PyTorch controller")

@@ -9,10 +9,12 @@ on:
   push:
     paths:
       - "rsi6/**"
+      - "studies/**"
       - ".github/workflows/rsi6-tests.yml"
   pull_request:
     paths:
       - "rsi6/**"
+      - "studies/**"
       - ".github/workflows/rsi6-tests.yml"
   workflow_dispatch:
 
@@ -211,8 +213,9 @@ jobs:
           rsi6.tests.test_proof_portfolio rsi6.tests.test_proof_capsules rsi6.tests.test_proof_templates
           rsi6.tests.test_context_replay
 
-  # The memory and plasticity controller (rsi6/learner/memory_plastic_*.py) needs PyTorch, which no
-  # other job installs. Its tests read small databases written into the tests, not set.mm.
+  # The memory and plasticity controller (studies/memory_plasticity/) needs PyTorch, which no other
+  # job installs and which the rsi6 package may not import (test_kernel). Its tests read small
+  # databases written into the tests, not set.mm.
   torch:
     name: Memory and plasticity controller (PyTorch, CPU)
     runs-on: ubuntu-latest
@@ -233,4 +236,4 @@ jobs:
           python -m pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
 
       - name: Controller cell and its proof-search adapter
-        run: python -m unittest rsi6.tests.test_memory_plastic_cell rsi6.tests.test_memory_plastic_prover
+        run: python -m unittest studies.memory_plasticity.test_memory_plastic_cell studies.memory_plasticity.test_memory_plastic_prover

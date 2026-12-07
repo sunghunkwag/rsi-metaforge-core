@@ -122,7 +122,7 @@ downloads each file from its publisher and pins it by SHA-256 in
 
 ## Reproduce
 
-Python 3.13 and NumPy 2.5.3; PyTorch (CPU) only for the controller tests.
+Python 3.13 and NumPy 2.5.3; PyTorch (CPU) only for the controller study in `studies/memory_plasticity/`.
 
 ```bash
 pip install numpy==2.5.3
@@ -163,6 +163,7 @@ rsi6/
   results/             readings and development records
   audit/               records of independent reviews and audits
   tests/
+studies/               development studies outside the rsi6 package (memory_plasticity/: a PyTorch controller)
 docs/                  governance records: work orders, a draft amendment, the outer-loop ledger
 OUTER_LOOP_CONSTITUTION.md
 ```

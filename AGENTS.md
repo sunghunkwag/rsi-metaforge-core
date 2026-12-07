@@ -63,6 +63,10 @@ count rests on must be accepted by both Metamath checkers (`rsi6/kernel/metamath
 
 ## 8. Tests and CI
 
+The `rsi6` package imports no model or network library (`torch`, `transformers`, `anthropic`,
+`openai`, `requests`, `urllib`, `socket`, `http.client`; `rsi6/tests/test_kernel.py`). A study
+that needs one lives under `studies/`, outside the package.
+
 Every test module that is added is registered in `.github/workflows/rsi6-tests.yml`. A
 `unittest` module without a `__main__` block is run with `python -m unittest <module>`; running it
 with `python -m <module>` would run nothing and still succeed.

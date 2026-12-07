@@ -12,7 +12,7 @@ from rsi6.experiments.dev_proof_m import World
 from rsi6.experiments.dev_shape_filter import PACKAGE
 from rsi6.kernel.problem import Meter
 from rsi6.learner.design_x import XModel
-from rsi6.learner.memory_plastic_prover import ProofMemoryController, prove_with_controller
+from studies.memory_plasticity.memory_plastic_prover import ProofMemoryController, prove_with_controller
 from rsi6.learner.shape_filter import ShapeFilteredProver
 
 
