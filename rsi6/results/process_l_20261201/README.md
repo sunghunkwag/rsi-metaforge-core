@@ -258,14 +258,31 @@ nominee and the incumbent in alternating blocks on one runner, new seeds (12501-
 | project scheduling | 0.974 | 0.982 | 0.982 | +0.000 | -0.000 |
 | maximum clique | 0.601 | 0.780 | 0.785 | +0.005 | +0.001 |
 
-The learned part (each learner against its own best answer with nothing learned, from the controls
-`g1a_s2_n0`, `g1a_s2_n6`, `g2a2_n0`, `g2a2_n6` measured beside them in jobs of their own) is read in
-`records/gate_g2_*_learned.json`. It cannot change the decision: clause (a) asks for the acquired
-change as well, and that fails.
+The learned part is each learner's acquired score less its own best answer with nothing learned,
+from the controls `g1a_s2_n0`, `g1a_s2_n6`, `g2a2_n0`, `g2a2_n6`, measured in jobs of their own of
+the same run on the same seeds (`records/gate_g2_decide_controls.json`,
+`records/gate_g2_confirm_controls.json`, 256 runs each, no run ended in an error) and read in
+`records/gate_g2_decide_learned.json` and `records/gate_g2_confirm_learned.json`, the sources
+chosen on the deciding seeds. On every instance of both sets of seeds the nominee's controls answer
+exactly as the incumbent's: with nothing learned the nominee has no model and answers the
+incumbent's way. Both are therefore read against the same answer, and on every kind the learned
+change equals the acquired change.
+
+| | deciding seeds | confirmation seeds |
+| --- | ---: | ---: |
+| learned change (clause (a): at least 0.005) | **+0.0039** | +0.0032 |
+| its 10% point (clause (b): above 0) | +0.0013 | +0.0012 |
+| learned part, incumbent / nominee | 0.127 / 0.131 | 0.129 / 0.132 |
+
+The best answer with nothing learned is N6 on maximum clique and quadratic 0-1, N0 on project
+scheduling (where N0 and N6 tie, just above the untrained answer), and the untrained answer on
+graph partitioning, where both controls answer worse than it (0.446 and 0.448 against 0.608).
+Clause (a) fails on the learned change as it does on the acquired change.
 
 ## What it says
 
-* **Not adopted.** Clause (a) fails on the deciding seeds; nothing else is needed to decide.
+* **Not adopted.** Clause (a) fails on the deciding seeds, on the acquired change and on the
+  learned change alike; nothing else is needed to decide.
   Generation 2 adopts nothing, the second half does not hold for this step, and by the plan arm B
   is not run.
 * **What did not carry.** On the train kinds the nominee's gain was one kind, quadratic

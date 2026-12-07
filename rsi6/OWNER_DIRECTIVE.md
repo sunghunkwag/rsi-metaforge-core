@@ -1239,4 +1239,6 @@ Asked two questions whose answers cannot be undone, the Owner chose:
   Owner.
 * Process L, generation 2, arm A was run: three proposals, nominee g2a2, +0.071 on the train kinds
   and +0.0039 / +0.0032 on the gate kinds, below clause (a). Nothing is adopted, arm B is not run,
-  and the targets stay sealed (`results/process_l_20261201/README.md`).
+  and the targets stay sealed (`results/process_l_20261201/README.md`). The learned part, read when
+  the controls' jobs ended (about 06:00 UTC), is the same +0.0039 / +0.0032: clause (a) fails on it
+  too.
