@@ -1,0 +1,57 @@
+{
+ "tests": {
+  "narrow-empty": {
+   "mean": -0.000524747443022384,
+   "groups": 3,
+   "n": 24,
+   "p": 0.9453027348632569,
+   "resamples": 20000,
+   "seed": 20261207
+  },
+  "wide-empty": {
+   "mean": -2.2177953994414096e-05,
+   "groups": 3,
+   "n": 24,
+   "p": 0.9986500674966252,
+   "resamples": 20000,
+   "seed": 20261207
+  },
+  "narrow-wide": {
+   "mean": -0.0005025694890279699,
+   "groups": 3,
+   "n": 24,
+   "p": 0.8541572921353933,
+   "resamples": 20000,
+   "seed": 20261207
+  }
+ },
+ "holm": {
+  "narrow-wide": {
+   "p": 0.8541572921353933,
+   "adjusted": 1.0,
+   "rejected": false
+  },
+  "narrow-empty": {
+   "p": 0.9453027348632569,
+   "adjusted": 1.0,
+   "rejected": false
+  },
+  "wide-empty": {
+   "p": 0.9986500674966252,
+   "adjusted": 1.0,
+   "rejected": false
+  }
+ },
+ "means": {
+  "d1": 0.8748497287307968,
+  "empty": 0.7926513514060732,
+  "none": 0.7926513514060732,
+  "narrow": 0.7921266039630508,
+  "wide": 0.7926291734520787
+ },
+ "errors": 0,
+ "verdict": {
+  "narrow_carries": false,
+  "inheritance_helps": false
+ }
+}
