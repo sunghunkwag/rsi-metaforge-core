@@ -1,0 +1,78 @@
+{
+ "what": "Process L (rsi6/results/process_l_20261201/PLAN.md), generation 2, the gate: arm A's nominee g2a2 against the incumbent g1a_s2 on the four gate kinds (partitioning, quadratic, projects, clique), no proposer shown or told of them, new seeds (12501-12516 deciding, 12601-12616 confirmation), the registered budget, alternating blocks on one runner; and, in jobs of their own, the controls of both learners (written by the session before any measurement), for the learned part (rsi6/experiments/read_llm_learned.py). Development; nothing is written to the ledger; no reserve or sealed target is touched.",
+ "tests": [
+  "rsi6.tests.test_llm_harness"
+ ],
+ "fetch": [
+  "partitioning",
+  "quadratic",
+  "projects",
+  "clique"
+ ],
+ "jobs": [
+  {
+   "id": "decide",
+   "module": "rsi6.experiments.dev_llm_eval",
+   "args": [
+    "--learners",
+    "g1a_s2,g2a2",
+    "--categories",
+    "partitioning,quadratic,projects,clique",
+    "--seeds",
+    "12501-12516",
+    "--out",
+    "run_out/gate_g2_decide.json",
+    "--timeout",
+    "3600"
+   ]
+  },
+  {
+   "id": "confirm",
+   "module": "rsi6.experiments.dev_llm_eval",
+   "args": [
+    "--learners",
+    "g1a_s2,g2a2",
+    "--categories",
+    "partitioning,quadratic,projects,clique",
+    "--seeds",
+    "12601-12616",
+    "--out",
+    "run_out/gate_g2_confirm.json",
+    "--timeout",
+    "3600"
+   ]
+  },
+  {
+   "id": "decide_controls",
+   "module": "rsi6.experiments.dev_llm_eval",
+   "args": [
+    "--learners",
+    "g1a_s2_n0=rsi6/results/process_l_20261201/controls/g1a_s2_n0.py,g1a_s2_n6=rsi6/results/process_l_20261201/controls/g1a_s2_n6.py,g2a2_n0=rsi6/results/process_l_20261201/controls/g2a2_n0.py,g2a2_n6=rsi6/results/process_l_20261201/controls/g2a2_n6.py",
+    "--categories",
+    "partitioning,quadratic,projects,clique",
+    "--seeds",
+    "12501-12516",
+    "--out",
+    "run_out/gate_g2_decide_controls.json",
+    "--timeout",
+    "3600"
+   ]
+  },
+  {
+   "id": "confirm_controls",
+   "module": "rsi6.experiments.dev_llm_eval",
+   "args": [
+    "--learners",
+    "g1a_s2_n0=rsi6/results/process_l_20261201/controls/g1a_s2_n0.py,g1a_s2_n6=rsi6/results/process_l_20261201/controls/g1a_s2_n6.py,g2a2_n0=rsi6/results/process_l_20261201/controls/g2a2_n0.py,g2a2_n6=rsi6/results/process_l_20261201/controls/g2a2_n6.py",
+    "--categories",
+    "partitioning,quadratic,projects,clique",
+    "--seeds",
+    "12601-12616",
+    "--out",
+    "run_out/gate_g2_confirm_controls.json",
+    "--timeout",
+    "3600"
+   ]
+  }
+ ]
+}

@@ -1223,3 +1223,22 @@ Asked two questions whose answers cannot be undone, the Owner chose:
   and #59 to #61 (two preflights and a static review of the RSI-6 protocol, whose findings F5 and
   F6 are carried into `RESEARCH_PLAN.md`, section 14). Pull request #48 (the rsi4 harness) stays
   open, as decided on 2026-11-08.
+
+**How instructions 30 and 31 were carried out (2026-12-07, by about 05:10 UTC).**
+
+* RSI-6 is on `main` (pull request #74, CI green), with the process L line and the contextual
+  replay pilot merged in, the root README rewritten, `AGENTS.md` added, and the PyTorch controller
+  study moved to `studies/` because the package may not import it.
+* The decision rules of `RESEARCH_PLAN.md`, section 14, the second Metamath checker, the paired
+  second reading of amendments 7 and 8, the void notice of the two-domain studies and the
+  sealed-target readiness notes are committed; every test module is registered in CI; CI refuses
+  commits dated from 2026-12-07 whose email is not a noreply address.
+* Pull requests: #74 merged; #27, #28, #62, #63 and #67 marked merged by GitHub; 23 others closed
+  with a note; #48 open. Every branch head is kept by `archive/branch-heads-20261207`. Deleting the
+  branches that `main` contains was refused by the session's git proxy (HTTP 403) and is left to the
+  Owner.
+* Process L, generation 2, arm A was run: three proposals, nominee g2a2, +0.071 on the train kinds
+  and +0.0039 / +0.0032 on the gate kinds, below clause (a). Nothing is adopted, arm B is not run,
+  and the targets stay sealed (`results/process_l_20261201/README.md`). The learned part, read when
+  the controls' jobs ended (about 06:00 UTC), is the same +0.0039 / +0.0032: clause (a) fails on it
+  too.
