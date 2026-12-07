@@ -1,46 +1,33 @@
 {
- "what": "Run under the plan name llm-g1-s1 only so that the runner restores the benchmark data this branch's earlier runs saved (one publisher resets connections from hosted runners); the plan is rsi6/runs/llm-g2-a-train.json, unchanged in every other field. Process L (rsi6/results/process_l_20261201/PLAN.md), generation 2, arm A: the incumbent g1a_s2 and the three proposals g2a1, g2a2, g2a3 (one submission each, all passing the audit) on the five train kinds, seeds 12101-12108, the registered budget, in alternating blocks on one runner; and in a second job the controls of the incumbent (N0, N6) and of each proposal (n0, n6), written by the session before any measurement. The nominee is chosen by the plan's rule from these two records (rsi6/experiments/read_llm_learned.py). Development; nothing is written to the ledger; no reserve or sealed target is touched.",
+ "what": "Idea 3 of 2026-12-07 (rsi6/results/ideas_20261207/PLAN.md, section A), P3.2: the loop. Three arms (A: the self-model refitted on its own measurements; B: S0 frozen; C: no model) choose changes of d1 on binpacking, jobshop, knapsack and quadassign for three generations of 12 seeds (781000-781011, 782000-782011, 783000-783011); each arm's final pick on each kind is measured on 16 seeds no arm has seen (789000-789015). One job, one runner, four workers. Development; nothing is written to the ledger; no reserve or sealed target is touched.",
  "tests": [
-  "rsi6.tests.test_llm_harness"
+  "rsi6.tests.test_selfsim"
  ],
  "fetch": [
   "binpacking",
   "jobshop",
   "quadassign",
-  "knapsack",
-  "forecasting"
+  "knapsack"
  ],
  "jobs": [
   {
-   "id": "train",
-   "module": "rsi6.experiments.dev_llm_eval",
+   "id": "loop",
+   "module": "rsi6.experiments.dev_selfsim_loop",
    "args": [
-    "--learners",
-    "g1a_s2,g2a1,g2a2,g2a3",
     "--categories",
-    "binpacking,jobshop,quadassign,knapsack,forecasting",
+    "binpacking,jobshop,knapsack,quadassign",
+    "--generations",
+    "3",
     "--seeds",
-    "12101-12108",
+    "12",
+    "--final-seeds",
+    "16",
+    "--first-seed",
+    "780000",
+    "--workers",
+    "4",
     "--out",
-    "run_out/train_g2_a.json",
-    "--timeout",
-    "1800"
-   ]
-  },
-  {
-   "id": "controls",
-   "module": "rsi6.experiments.dev_llm_eval",
-   "args": [
-    "--learners",
-    "g1a_s2_n0=rsi6/results/process_l_20261201/controls/g1a_s2_n0.py,g1a_s2_n6=rsi6/results/process_l_20261201/controls/g1a_s2_n6.py,g2a1_n0=rsi6/results/process_l_20261201/controls/g2a1_n0.py,g2a1_n6=rsi6/results/process_l_20261201/controls/g2a1_n6.py,g2a2_n0=rsi6/results/process_l_20261201/controls/g2a2_n0.py,g2a2_n6=rsi6/results/process_l_20261201/controls/g2a2_n6.py,g2a3_n0=rsi6/results/process_l_20261201/controls/g2a3_n0.py,g2a3_n6=rsi6/results/process_l_20261201/controls/g2a3_n6.py",
-    "--categories",
-    "binpacking,jobshop,quadassign,knapsack,forecasting",
-    "--seeds",
-    "12101-12108",
-    "--out",
-    "run_out/controls_g2_a_train.json",
-    "--timeout",
-    "1800"
+    "run_out/loop.json"
    ]
   }
  ]
