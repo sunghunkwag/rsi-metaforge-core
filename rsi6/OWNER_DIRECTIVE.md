@@ -1242,3 +1242,25 @@ Asked two questions whose answers cannot be undone, the Owner chose:
   and the targets stay sealed (`results/process_l_20261201/README.md`). The learned part, read when
   the controls' jobs ended (about 06:00 UTC), is the same +0.0039 / +0.0032: clause (a) fails on it
   too.
+
+## Instruction 32 (2026-12-07, about 11:51 UTC), rendered in English
+
+The Owner asked the working session for ideas of another order than measurement devices: ideas
+about how intelligence arises, beyond what a human would design. The session said that it cannot
+hand over in words what is beyond human understanding, and proposed four designs whose products
+need not be understood by a person and are judged by outcomes only:
+
+1. a learner that grows its ways of looking at a problem, not its solver;
+2. a goal-free engine, whose goals are hypotheses it drops when they stop paying;
+3. a system that simulates itself: a model of its own learning, used to try changes of itself
+   before making them, and corrected whenever reality disagrees with it;
+4. inheritance through a narrow channel, so that only what can be rebuilt from little survives.
+
+The Owner wrote (given in Korean):
+
+> Try all four, and put particular weight on the third.
+
+**How it is read.** Each is built and measured in development, on kinds free for development, with
+its plan fixed before its runs: `results/ideas_20261207/PLAN.md` (idea 3 in section A, ideas 1, 2
+and 4 in sections B to D) and the readings in `results/ideas_20261207/README.md`. The sealed targets
+stay sealed (instruction 31).
