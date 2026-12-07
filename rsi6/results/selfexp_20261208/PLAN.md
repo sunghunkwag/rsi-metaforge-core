@@ -110,8 +110,8 @@ before its runs. No change is made after any run of section B.
 
 **Where it runs.** Hosted runners, branch `rsi6/run-llm-g1-s1` (plan files
 `rsi6/runs/selfexp-gen1.json`, `selfexp-gen2.json` under the plan name of that branch), one job
-per kind and half of the seeds. In generation 2, `setcover` and `partitioning` (about two
-CPU-minutes a run) are measured on the first 48 seeds only, in four jobs each. `people.brunel.ac.uk` does not answer hosted runners
+per kind and half of the seeds. In generation 2, `setcover` and `partitioning` (three to four
+CPU-minutes a run) are measured on the first 24 seeds only, in four jobs each. `people.brunel.ac.uk` does not answer hosted runners
 (`results/process_l_20261201/PLAN.md`, 2026-12-03); the branch's cache holds `binpacking` and
 `knapsack`. For `pmedian`, `setcover` and `tardiness` the run workflow now also restores the test
 workflow's data cache of the default branch (every file is still checked against its manifest).
