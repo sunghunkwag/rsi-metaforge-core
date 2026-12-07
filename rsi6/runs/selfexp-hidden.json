@@ -1,0 +1,207 @@
+{
+ "what": "Self-expectation, study of 2026-12-08 (rsi6/results/selfexp_20261208/PLAN.md, sections B and C), run once and only after the model's file and its hash are committed: the incumbent d1, the blank learner se0, the learner with the model the loop made (seg), and the two learners of P3.3 unchanged (ss0, ssa), on quadratic, projects, clique; deciding seeds 797001-797096 and confirmation seeds 797101-797196, six jobs of 16 seeds per panel, the learners in alternating blocks of four seeds on each job's runner. Development; nothing is written to the ledger; no reserve or sealed target is touched.",
+ "tests": [
+  "rsi6.tests.test_selfexp",
+  "rsi6.tests.test_selfsim",
+  "rsi6.tests.test_ideas"
+ ],
+ "fetch": [
+  "quadratic",
+  "projects",
+  "clique"
+ ],
+ "jobs": [
+  {
+   "id": "decide-1",
+   "module": "rsi6.experiments.dev_llm_eval",
+   "args": [
+    "--learners",
+    "d1,se0=rsi6/learner/ideas/se0.py,seg=rsi6/learner/ideas/seg.py,ss0=rsi6/learner/ideas/ss0.py,ssa=rsi6/learner/ideas/ssa.py",
+    "--categories",
+    "quadratic,projects,clique",
+    "--seeds",
+    "797001-797016",
+    "--out",
+    "run_out/hidden_decide_1.json",
+    "--timeout",
+    "3600"
+   ]
+  },
+  {
+   "id": "decide-2",
+   "module": "rsi6.experiments.dev_llm_eval",
+   "args": [
+    "--learners",
+    "d1,se0=rsi6/learner/ideas/se0.py,seg=rsi6/learner/ideas/seg.py,ss0=rsi6/learner/ideas/ss0.py,ssa=rsi6/learner/ideas/ssa.py",
+    "--categories",
+    "quadratic,projects,clique",
+    "--seeds",
+    "797017-797032",
+    "--out",
+    "run_out/hidden_decide_2.json",
+    "--timeout",
+    "3600"
+   ]
+  },
+  {
+   "id": "decide-3",
+   "module": "rsi6.experiments.dev_llm_eval",
+   "args": [
+    "--learners",
+    "d1,se0=rsi6/learner/ideas/se0.py,seg=rsi6/learner/ideas/seg.py,ss0=rsi6/learner/ideas/ss0.py,ssa=rsi6/learner/ideas/ssa.py",
+    "--categories",
+    "quadratic,projects,clique",
+    "--seeds",
+    "797033-797048",
+    "--out",
+    "run_out/hidden_decide_3.json",
+    "--timeout",
+    "3600"
+   ]
+  },
+  {
+   "id": "decide-4",
+   "module": "rsi6.experiments.dev_llm_eval",
+   "args": [
+    "--learners",
+    "d1,se0=rsi6/learner/ideas/se0.py,seg=rsi6/learner/ideas/seg.py,ss0=rsi6/learner/ideas/ss0.py,ssa=rsi6/learner/ideas/ssa.py",
+    "--categories",
+    "quadratic,projects,clique",
+    "--seeds",
+    "797049-797064",
+    "--out",
+    "run_out/hidden_decide_4.json",
+    "--timeout",
+    "3600"
+   ]
+  },
+  {
+   "id": "decide-5",
+   "module": "rsi6.experiments.dev_llm_eval",
+   "args": [
+    "--learners",
+    "d1,se0=rsi6/learner/ideas/se0.py,seg=rsi6/learner/ideas/seg.py,ss0=rsi6/learner/ideas/ss0.py,ssa=rsi6/learner/ideas/ssa.py",
+    "--categories",
+    "quadratic,projects,clique",
+    "--seeds",
+    "797065-797080",
+    "--out",
+    "run_out/hidden_decide_5.json",
+    "--timeout",
+    "3600"
+   ]
+  },
+  {
+   "id": "decide-6",
+   "module": "rsi6.experiments.dev_llm_eval",
+   "args": [
+    "--learners",
+    "d1,se0=rsi6/learner/ideas/se0.py,seg=rsi6/learner/ideas/seg.py,ss0=rsi6/learner/ideas/ss0.py,ssa=rsi6/learner/ideas/ssa.py",
+    "--categories",
+    "quadratic,projects,clique",
+    "--seeds",
+    "797081-797096",
+    "--out",
+    "run_out/hidden_decide_6.json",
+    "--timeout",
+    "3600"
+   ]
+  },
+  {
+   "id": "confirm-1",
+   "module": "rsi6.experiments.dev_llm_eval",
+   "args": [
+    "--learners",
+    "d1,se0=rsi6/learner/ideas/se0.py,seg=rsi6/learner/ideas/seg.py,ss0=rsi6/learner/ideas/ss0.py,ssa=rsi6/learner/ideas/ssa.py",
+    "--categories",
+    "quadratic,projects,clique",
+    "--seeds",
+    "797101-797116",
+    "--out",
+    "run_out/hidden_confirm_1.json",
+    "--timeout",
+    "3600"
+   ]
+  },
+  {
+   "id": "confirm-2",
+   "module": "rsi6.experiments.dev_llm_eval",
+   "args": [
+    "--learners",
+    "d1,se0=rsi6/learner/ideas/se0.py,seg=rsi6/learner/ideas/seg.py,ss0=rsi6/learner/ideas/ss0.py,ssa=rsi6/learner/ideas/ssa.py",
+    "--categories",
+    "quadratic,projects,clique",
+    "--seeds",
+    "797117-797132",
+    "--out",
+    "run_out/hidden_confirm_2.json",
+    "--timeout",
+    "3600"
+   ]
+  },
+  {
+   "id": "confirm-3",
+   "module": "rsi6.experiments.dev_llm_eval",
+   "args": [
+    "--learners",
+    "d1,se0=rsi6/learner/ideas/se0.py,seg=rsi6/learner/ideas/seg.py,ss0=rsi6/learner/ideas/ss0.py,ssa=rsi6/learner/ideas/ssa.py",
+    "--categories",
+    "quadratic,projects,clique",
+    "--seeds",
+    "797133-797148",
+    "--out",
+    "run_out/hidden_confirm_3.json",
+    "--timeout",
+    "3600"
+   ]
+  },
+  {
+   "id": "confirm-4",
+   "module": "rsi6.experiments.dev_llm_eval",
+   "args": [
+    "--learners",
+    "d1,se0=rsi6/learner/ideas/se0.py,seg=rsi6/learner/ideas/seg.py,ss0=rsi6/learner/ideas/ss0.py,ssa=rsi6/learner/ideas/ssa.py",
+    "--categories",
+    "quadratic,projects,clique",
+    "--seeds",
+    "797149-797164",
+    "--out",
+    "run_out/hidden_confirm_4.json",
+    "--timeout",
+    "3600"
+   ]
+  },
+  {
+   "id": "confirm-5",
+   "module": "rsi6.experiments.dev_llm_eval",
+   "args": [
+    "--learners",
+    "d1,se0=rsi6/learner/ideas/se0.py,seg=rsi6/learner/ideas/seg.py,ss0=rsi6/learner/ideas/ss0.py,ssa=rsi6/learner/ideas/ssa.py",
+    "--categories",
+    "quadratic,projects,clique",
+    "--seeds",
+    "797165-797180",
+    "--out",
+    "run_out/hidden_confirm_5.json",
+    "--timeout",
+    "3600"
+   ]
+  },
+  {
+   "id": "confirm-6",
+   "module": "rsi6.experiments.dev_llm_eval",
+   "args": [
+    "--learners",
+    "d1,se0=rsi6/learner/ideas/se0.py,seg=rsi6/learner/ideas/seg.py,ss0=rsi6/learner/ideas/ss0.py,ssa=rsi6/learner/ideas/ssa.py",
+    "--categories",
+    "quadratic,projects,clique",
+    "--seeds",
+    "797181-797196",
+    "--out",
+    "run_out/hidden_confirm_6.json",
+    "--timeout",
+    "3600"
+   ]
+  }
+ ]
+}

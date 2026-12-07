@@ -1,0 +1,334 @@
+{
+ "what": "Self-expectation, study of 2026-12-08 (rsi6/results/selfexp_20261208/PLAN.md, section A), the loop's second generation: for each of the eight development kinds an expectation is made from the first generation's committed runs of the seven other kinds, and on that kind the learner starts at it and deploys it without a search (m), searches from it and deploys what it learned (m_learned), and the same with the search spread as the expectation says (m_spread); the first generation's seeds 906001-906096, two jobs per kind. The kinds the model is tested on afterwards (quadratic, projects, clique) are refused by the driver. Development; nothing is written to the ledger; no reserve or sealed target is touched.",
+ "tests": [
+  "rsi6.tests.test_selfexp"
+ ],
+ "fetch": [
+  "binpacking",
+  "jobshop",
+  "quadassign",
+  "knapsack"
+ ],
+ "jobs": [
+  {
+   "id": "gen2-binpacking-a",
+   "module": "rsi6.experiments.dev_selfexp_loop",
+   "fetch": [
+    "binpacking"
+   ],
+   "args": [
+    "expect",
+    "--category",
+    "binpacking",
+    "--records",
+    "rsi6/results/selfexp_20261208/records",
+    "--seeds",
+    "906001-906048",
+    "--out",
+    "run_out/gen2_binpacking_a.json",
+    "--workers",
+    "4"
+   ]
+  },
+  {
+   "id": "gen2-binpacking-b",
+   "module": "rsi6.experiments.dev_selfexp_loop",
+   "fetch": [
+    "binpacking"
+   ],
+   "args": [
+    "expect",
+    "--category",
+    "binpacking",
+    "--records",
+    "rsi6/results/selfexp_20261208/records",
+    "--seeds",
+    "906049-906096",
+    "--out",
+    "run_out/gen2_binpacking_b.json",
+    "--workers",
+    "4"
+   ]
+  },
+  {
+   "id": "gen2-jobshop-a",
+   "module": "rsi6.experiments.dev_selfexp_loop",
+   "fetch": [
+    "jobshop"
+   ],
+   "args": [
+    "expect",
+    "--category",
+    "jobshop",
+    "--records",
+    "rsi6/results/selfexp_20261208/records",
+    "--seeds",
+    "906001-906048",
+    "--out",
+    "run_out/gen2_jobshop_a.json",
+    "--workers",
+    "4"
+   ]
+  },
+  {
+   "id": "gen2-jobshop-b",
+   "module": "rsi6.experiments.dev_selfexp_loop",
+   "fetch": [
+    "jobshop"
+   ],
+   "args": [
+    "expect",
+    "--category",
+    "jobshop",
+    "--records",
+    "rsi6/results/selfexp_20261208/records",
+    "--seeds",
+    "906049-906096",
+    "--out",
+    "run_out/gen2_jobshop_b.json",
+    "--workers",
+    "4"
+   ]
+  },
+  {
+   "id": "gen2-quadassign-a",
+   "module": "rsi6.experiments.dev_selfexp_loop",
+   "fetch": [
+    "quadassign"
+   ],
+   "args": [
+    "expect",
+    "--category",
+    "quadassign",
+    "--records",
+    "rsi6/results/selfexp_20261208/records",
+    "--seeds",
+    "906001-906048",
+    "--out",
+    "run_out/gen2_quadassign_a.json",
+    "--workers",
+    "4"
+   ]
+  },
+  {
+   "id": "gen2-quadassign-b",
+   "module": "rsi6.experiments.dev_selfexp_loop",
+   "fetch": [
+    "quadassign"
+   ],
+   "args": [
+    "expect",
+    "--category",
+    "quadassign",
+    "--records",
+    "rsi6/results/selfexp_20261208/records",
+    "--seeds",
+    "906049-906096",
+    "--out",
+    "run_out/gen2_quadassign_b.json",
+    "--workers",
+    "4"
+   ]
+  },
+  {
+   "id": "gen2-knapsack-a",
+   "module": "rsi6.experiments.dev_selfexp_loop",
+   "fetch": [
+    "knapsack"
+   ],
+   "args": [
+    "expect",
+    "--category",
+    "knapsack",
+    "--records",
+    "rsi6/results/selfexp_20261208/records",
+    "--seeds",
+    "906001-906048",
+    "--out",
+    "run_out/gen2_knapsack_a.json",
+    "--workers",
+    "4"
+   ]
+  },
+  {
+   "id": "gen2-knapsack-b",
+   "module": "rsi6.experiments.dev_selfexp_loop",
+   "fetch": [
+    "knapsack"
+   ],
+   "args": [
+    "expect",
+    "--category",
+    "knapsack",
+    "--records",
+    "rsi6/results/selfexp_20261208/records",
+    "--seeds",
+    "906049-906096",
+    "--out",
+    "run_out/gen2_knapsack_b.json",
+    "--workers",
+    "4"
+   ]
+  },
+  {
+   "id": "gen2-pmedian-a",
+   "module": "rsi6.experiments.dev_selfexp_loop",
+   "fetch": [
+    "pmedian"
+   ],
+   "args": [
+    "expect",
+    "--category",
+    "pmedian",
+    "--records",
+    "rsi6/results/selfexp_20261208/records",
+    "--seeds",
+    "906001-906048",
+    "--out",
+    "run_out/gen2_pmedian_a.json",
+    "--workers",
+    "4"
+   ]
+  },
+  {
+   "id": "gen2-pmedian-b",
+   "module": "rsi6.experiments.dev_selfexp_loop",
+   "fetch": [
+    "pmedian"
+   ],
+   "args": [
+    "expect",
+    "--category",
+    "pmedian",
+    "--records",
+    "rsi6/results/selfexp_20261208/records",
+    "--seeds",
+    "906049-906096",
+    "--out",
+    "run_out/gen2_pmedian_b.json",
+    "--workers",
+    "4"
+   ]
+  },
+  {
+   "id": "gen2-setcover-a",
+   "module": "rsi6.experiments.dev_selfexp_loop",
+   "fetch": [
+    "setcover"
+   ],
+   "args": [
+    "expect",
+    "--category",
+    "setcover",
+    "--records",
+    "rsi6/results/selfexp_20261208/records",
+    "--seeds",
+    "906001-906048",
+    "--out",
+    "run_out/gen2_setcover_a.json",
+    "--workers",
+    "4"
+   ]
+  },
+  {
+   "id": "gen2-setcover-b",
+   "module": "rsi6.experiments.dev_selfexp_loop",
+   "fetch": [
+    "setcover"
+   ],
+   "args": [
+    "expect",
+    "--category",
+    "setcover",
+    "--records",
+    "rsi6/results/selfexp_20261208/records",
+    "--seeds",
+    "906049-906096",
+    "--out",
+    "run_out/gen2_setcover_b.json",
+    "--workers",
+    "4"
+   ]
+  },
+  {
+   "id": "gen2-partitioning-a",
+   "module": "rsi6.experiments.dev_selfexp_loop",
+   "fetch": [
+    "partitioning"
+   ],
+   "args": [
+    "expect",
+    "--category",
+    "partitioning",
+    "--records",
+    "rsi6/results/selfexp_20261208/records",
+    "--seeds",
+    "906001-906048",
+    "--out",
+    "run_out/gen2_partitioning_a.json",
+    "--workers",
+    "4"
+   ]
+  },
+  {
+   "id": "gen2-partitioning-b",
+   "module": "rsi6.experiments.dev_selfexp_loop",
+   "fetch": [
+    "partitioning"
+   ],
+   "args": [
+    "expect",
+    "--category",
+    "partitioning",
+    "--records",
+    "rsi6/results/selfexp_20261208/records",
+    "--seeds",
+    "906049-906096",
+    "--out",
+    "run_out/gen2_partitioning_b.json",
+    "--workers",
+    "4"
+   ]
+  },
+  {
+   "id": "gen2-tardiness-a",
+   "module": "rsi6.experiments.dev_selfexp_loop",
+   "fetch": [
+    "tardiness"
+   ],
+   "args": [
+    "expect",
+    "--category",
+    "tardiness",
+    "--records",
+    "rsi6/results/selfexp_20261208/records",
+    "--seeds",
+    "906001-906048",
+    "--out",
+    "run_out/gen2_tardiness_a.json",
+    "--workers",
+    "4"
+   ]
+  },
+  {
+   "id": "gen2-tardiness-b",
+   "module": "rsi6.experiments.dev_selfexp_loop",
+   "fetch": [
+    "tardiness"
+   ],
+   "args": [
+    "expect",
+    "--category",
+    "tardiness",
+    "--records",
+    "rsi6/results/selfexp_20261208/records",
+    "--seeds",
+    "906049-906096",
+    "--out",
+    "run_out/gen2_tardiness_b.json",
+    "--workers",
+    "4"
+   ]
+  }
+ ]
+}

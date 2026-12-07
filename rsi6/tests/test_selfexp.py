@@ -245,5 +245,30 @@ class TestLoop(unittest.TestCase):
         self.assertEqual(learner.model["expectation"], {"a": {"mean": 1.0, "spread": 0.2}})
 
 
+class TestReading(unittest.TestCase):
+    def test_a_panel_measured_in_several_jobs(self):
+        from rsi6.experiments import read_ideas
+        folder = tempfile.mkdtemp()
+        paths = []
+        for job, seeds in enumerate((range(1, 5), range(5, 9))):
+            runs = []
+            for c in ("k1", "k2"):
+                for seed in seeds:
+                    for name, acq, cpu in (("a", 0.5, 1.0 + job), ("b", 0.5 + 0.01 + 0.001 * seed, 1.1 + job)):
+                        runs.append({"learner": name, "category": c, "seed": seed, "untrained": 0.4, "acquired": acq,
+                                     "gain": acq - 0.4, "cpu": {"acquire": cpu, "apply": 0.0}, "error": None})
+            data = {"budget": {"train": 40.0}, "categories": ["k1", "k2"], "seeds": list(seeds),
+                    "learners": {"a": {"x": 1}, "b": {"x": 2}}, "runs": runs}
+            paths.append(os.path.join(folder, f"job{job}.json"))
+            with open(paths[-1], "w") as handle:
+                json.dump(data, handle)
+        r = read_ideas.pair(",".join(paths), paths, "a", "b", ["k1", "k2"])
+        self.assertEqual(r["deciding"]["runs"], 16)
+        self.assertAlmostEqual(r["deciding"]["mean_change"]["acquired"], 0.0145, places=9)
+        self.assertAlmostEqual(r["deciding"]["cpu"]["ratio"], (1.1 + 2.1) / (1.0 + 2.0))
+        self.assertEqual(r["deciding"], r["confirmation"])
+        self.assertTrue(r["supported"])
+
+
 if __name__ == "__main__":
     unittest.main()
