@@ -1,0 +1,64 @@
+{
+ "ends": [
+  {
+   "opt:dsoft": -1.5261,
+   "opt:optsum[0]": 0.5546,
+   "var1:va[0]": 1.0225
+  },
+  {
+   "opt:dsoft": -1.7139,
+   "opt:usage": 0.3061,
+   "var1:vv_done[0]": 1.5169,
+   "var1:vv_open[0]": -1.3297,
+   "var2:regret": 0.7402
+  },
+  {
+   "opt:dsoft": -1.7835,
+   "opt:optsum[0]": 0.4537,
+   "opt:optsum[1]": 0.3257,
+   "opt:usage": 0.4477,
+   "var1:va[0]": 2.3455
+  },
+  {
+   "opt:dsoft": -2.1928,
+   "var1:vv_done[0]": 1.2399,
+   "var2:regret": 0.6889
+  },
+  {
+   "opt:dsoft": 0.6451,
+   "opt:oa[0]": -1.9588,
+   "opt:oa[1]": 1.8723,
+   "opt:oa[2]": -1.6169
+  },
+  {
+   "opt:d[0]": -0.9955,
+   "opt:d[1]": -1.7251,
+   "opt:dsoft": -1.8898,
+   "opt:left[0]": 1.0426,
+   "opt:next[0]": 1.1716
+  },
+  {
+   "opt:dsoft": -1.7477,
+   "opt:vo[0]": -0.7768,
+   "var2:regret": -0.7852
+  }
+ ],
+ "gate": {
+  "features": [
+   "pooled",
+   "held",
+   "rounds"
+  ],
+  "learned": {
+   "coef": [
+    1.0546118951167935,
+    -0.11851883770960618,
+    0.06463879300125489
+   ],
+   "intercept": 0.0733767722030632
+  }
+ },
+ "start": {
+  "threshold": 0.25
+ }
+}
