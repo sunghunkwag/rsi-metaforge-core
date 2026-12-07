@@ -36,8 +36,12 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
 * **The active line: process L.** A language model, run as sub-agents of the working session,
   writes modifications of the learner's code. Generation 1's nominee passed its gate by the plan's
   rule, but measured against the best answer the learner gives with nothing learned its learned
-  change is -0.016: it answers better without being shown to acquire more. Generation 2 (arm A:
-  proposers handed the brief and tools the generation 1 author left) started on 2026-12-07
+  change is -0.016: it answers better without being shown to acquire more. In generation 2 (arm A,
+  2026-12-07) three proposers handed the brief and tools the generation 1 author left all wrote an
+  exact model of the objective searched with no unit spent; the nominee gained +0.071 on the train
+  kinds, almost all on quadratic assignment, and +0.004 on the four hidden gate kinds (all of it
+  learned: with nothing learned it answers exactly as the incumbent), below the gate's 0.005:
+  nothing adopted, arm B not run, the second half still untested
   ([`rsi6/results/process_l_20261201/`](rsi6/results/process_l_20261201/)).
 * **The sealed targets** (`facility`, `genassign`, `routing`, `satisfiability`; reserves `tour`,
   `colouring`) stay sealed by the Owner's decision of 2026-12-07: with one adopted generation the
@@ -73,6 +77,7 @@ later instruction are recorded in [`rsi6/OWNER_DIRECTIVE.md`](rsi6/OWNER_DIRECTI
 | **Amendment 7 (registered)** | design x's chain in predicate calculus, three generations | **both halves at both budgets**; holds under the paired second reading |
 | Amendment 8 (registered) | the same chain, generations 4 to 6 | holds by the registered thresholds at both budgets; by paired tests at 100,000 units only |
 | Process L, generation 1 (development) | the learner's code, written by a language model | adopted by the plan's rule; learned change -0.016 under the corrected reading |
+| Process L, generation 2, arm A (development) | the learner's code, written from the brief the generation 1 author left | nominee +0.071 on the train kinds, +0.004 / +0.003 on the hidden gate kinds: not adopted |
 | Proof-search studies, 2026-12-02 to 12-04 (development) | premise filters, inherited updates, specialist routing, proof banks, a memory and plasticity controller | no improvement beyond the variation of small panels |
 
 ## How the claims are checked
