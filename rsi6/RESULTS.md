@@ -957,3 +957,36 @@ maximum clique), 16 deciding and 16 confirmation seeds, hosted run 47013210220:
   and less CPU; that it acquires more is shown on two kinds of four. The second half is not
   tested. Nothing is registered; the gate holds no prediction kind; one hidden name leaked to the
   proposers; the proposer knows these benchmark families.
+
+## The review of 2026-12-07: a paired second reading, a second checker, and the records
+
+An independent review of the repository (instruction 30) checked the proof-form results again
+and found three gaps in the record. What was done about each:
+
+* **Every registered proof is valid under a second checker.** A Metamath checker written from the
+  specification, sharing no code with the kernel (`experiments/independent_check.py`), accepts all
+  48,458 proofs of the pinned `set.mm`, refuses 300 of 300 altered proofs and the proofs that miss a
+  disjoint-variable condition, and accepts all 13,056 committed proofs of amendments 7 and 8 and of
+  the chains that made their models, with the registered counts. The ledger's hash chain verifies
+  (9,920 records), and the 40 output digests it holds match the committed files. None of the
+  1,178 test theorems appears in any earlier development record.
+* **The readings decided by thresholds on totals.** Read again theorem by theorem with exact
+  McNemar tests and Holm's correction (`results/paired_reread_20261207/`): amendment 7 holds at
+  both budgets; amendment 8 holds at 100,000 units, and at 20,000 units the sixth model is not
+  distinguishable from the third (Holm-adjusted p = 0.064) or from one generation given three
+  times the allowance (p = 0.11). No step after the third generation is distinguishable from no
+  change on its own (p from 0.07 to 1.0). The registered readings are unchanged; registrations
+  from 2026-12-07 on use these rules (`RESEARCH_PLAN.md`, section 14).
+* **What the chain is.** The found proofs are short (median three inference steps, eight at
+  most; with nothing learned, two at most): the models learn which earlier statements to try.
+  The procedure that builds each model is fixed; what grows is the record of proofs it is built
+  from. With a model a test costs about 4 to 8 times the CPU per unit of the search with nothing
+  learned; the first half survives a CPU comparison (the first model at 20,000 units proves 596
+  with less CPU than the search with nothing learned spends proving 309 at 100,000), the second
+  half has not been compared in CPU.
+* **Records.** The two-domain studies of 2026-12-04 to 12-06 cite outcomes whose code and outputs
+  are not in the repository; they are void as evidence (`results/two_domain/README.md`). Seven
+  test modules were not run by CI (five of them could not have been: they have no `__main__`
+  block); all are now registered, with a PyTorch job for the controller.
+* **The sealed targets stay sealed** by the Owner's decision (instruction 31); why, and what has
+  to hold before they are opened, is in `results/sealed_readiness_20261207/README.md`.
