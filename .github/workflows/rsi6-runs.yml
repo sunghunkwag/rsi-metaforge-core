@@ -107,6 +107,16 @@ jobs:
           path: rsi6/data
           key: rsi6-data-${{ needs.plan.outputs.name }}-${{ hashFiles('rsi6/environments/manifests/*.json') }}
 
+      # A publisher that does not answer a hosted runner any more (people.brunel.ac.uk, since 2026-12-03) cannot
+      # be fetched from here. The test workflow keeps every publisher's files in a cache of the default branch,
+      # which a run on any branch may read; they go into the same folder, and every file is checked against its
+      # manifest below as always.
+      - name: Restore the test workflow's copy of the published benchmark data (default branch)
+        uses: actions/cache/restore@v4
+        with:
+          path: rsi6/data
+          key: rsi6-data-${{ hashFiles('rsi6/environments/manifests/*.json', '!rsi6/environments/manifests/setmm.json') }}
+
       - name: Fetch what is missing
         run: |
           python - <<'PY'
@@ -151,6 +161,12 @@ jobs:
         with:
           path: rsi6/data
           key: rsi6-data-${{ needs.plan.outputs.name }}-${{ hashFiles('rsi6/environments/manifests/*.json') }}
+
+      - name: Restore the test workflow's copy of the published benchmark data (default branch)
+        uses: actions/cache/restore@v4
+        with:
+          path: rsi6/data
+          key: rsi6-data-${{ hashFiles('rsi6/environments/manifests/*.json', '!rsi6/environments/manifests/setmm.json') }}
 
       - name: Check the data of this job against the manifests (fetches only what is missing)
         run: |

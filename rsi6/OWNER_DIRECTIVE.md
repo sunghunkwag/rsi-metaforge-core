@@ -1264,3 +1264,28 @@ The Owner wrote (given in Korean):
 its plan fixed before its runs: `results/ideas_20261207/PLAN.md` (idea 3 in section A, ideas 1, 2
 and 4 in sections B to D) and the readings in `results/ideas_20261207/README.md`. The sealed targets
 stay sealed (instruction 31).
+
+**How instruction 32 was carried out (2026-12-07, by about 14:30 UTC).** All four ideas were built
+and measured on hosted runners, each with its plan committed before its runs
+(`results/ideas_20261207/`). None passed the reading fixed for it. The third idea, given the most
+weight, was measured in three parts: the learner that simulates itself on unseen kinds (not
+supported), the loop in which its self-model is corrected by its own checks (the corrected model's
+final picks beat the frozen model's by +0.020, Holm-adjusted p 0.020, but its self-prediction did
+not improve and a picker with no model matched it), and the corrected model on unseen kinds (not
+supported). The sealed targets were not touched.
+
+## Instruction 33 (2026-12-07, about 21:00 UTC), rendered in English
+
+After the four ideas were reported (none passed; the third idea's corrected self-model did not do
+better than the uncorrected one on kinds it had not seen), the Owner wrote (given in Korean):
+
+> Try an emergent method so that the transfer of the corrected model passes. An idea beyond the
+> range of human understanding.
+
+**How it is read.** The reading that failed was P3.3 of `results/ideas_20261207/PLAN.md`: a model
+the learner keeps of its own learning, corrected by its own checks, against the same learner with
+the uncorrected model, on kinds neither had seen. The instruction asks for another way of making
+such a model, so that this transfer holds. It does not ask for another rule to read it by: the
+rule of P3.3 stays as it was, the plan is fixed before any run on those kinds
+(`results/selfexp_20261208/PLAN.md`), and what comes out is reported as it comes out. The sealed
+targets stay sealed (instruction 31).
