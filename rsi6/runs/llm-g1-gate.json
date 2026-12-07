@@ -1,8 +1,9 @@
 {
- "what": "Idea 3 of 2026-12-07 (rsi6/results/ideas_20261207/PLAN.md, section A), P3.1: the learner that simulates itself with S0 (ss0) against d1, and process L's incumbent g1a_s2 as a reference, on three kinds the self-model was never fitted on (quadratic, projects, clique); deciding seeds 790001-790016, confirmation seeds 790101-790116; alternating blocks of four seeds on one runner per job. Development; nothing is written to the ledger; no reserve or sealed target is touched.",
  "tests": [
-  "rsi6.tests.test_selfsim"
+  "rsi6.tests.test_selfsim",
+  "rsi6.tests.test_ideas"
  ],
+ "what": "Ideas 1 and 2 of 2026-12-07 (rsi6/results/ideas_20261207/PLAN.md, sections B and C), P1.1: the view-growing learner (views) and the goal-free learner (goalfree) against d1 on quadratic, projects, clique; deciding seeds 792001-792016, confirmation seeds 792101-792116; alternating blocks of four seeds on one runner per job. Development; nothing is written to the ledger; no reserve or sealed target is touched.",
  "fetch": [
   "quadratic",
   "projects",
@@ -14,13 +15,13 @@
    "module": "rsi6.experiments.dev_llm_eval",
    "args": [
     "--learners",
-    "d1,ss0=rsi6/learner/ideas/ss0.py,g1a_s2",
+    "d1,views=rsi6/learner/ideas/views.py,goalfree=rsi6/learner/ideas/goalfree.py",
     "--categories",
     "quadratic,projects,clique",
     "--seeds",
-    "790001-790016",
+    "792001-792016",
     "--out",
-    "run_out/p31_decide.json",
+    "run_out/p11_decide.json",
     "--timeout",
     "3600"
    ]
@@ -30,13 +31,13 @@
    "module": "rsi6.experiments.dev_llm_eval",
    "args": [
     "--learners",
-    "d1,ss0=rsi6/learner/ideas/ss0.py,g1a_s2",
+    "d1,views=rsi6/learner/ideas/views.py,goalfree=rsi6/learner/ideas/goalfree.py",
     "--categories",
     "quadratic,projects,clique",
     "--seeds",
-    "790101-790116",
+    "792101-792116",
     "--out",
-    "run_out/p31_confirm.json",
+    "run_out/p11_confirm.json",
     "--timeout",
     "3600"
    ]
