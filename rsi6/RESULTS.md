@@ -985,8 +985,9 @@ and found three gaps in the record. What was done about each:
   with less CPU than the search with nothing learned spends proving 309 at 100,000), the second
   half has not been compared in CPU.
 * **Records.** The two-domain studies of 2026-12-04 to 12-06 cite outcomes whose code and outputs
-  are not in the repository; they are void as evidence (`results/two_domain/README.md`). Seven
-  test modules were not run by CI (five of them could not have been: they have no `__main__`
-  block); all are now registered, with a PyTorch job for the controller.
+  are not in the repository; they are void as evidence (`results/two_domain/README.md`). Eight
+  test modules were not run by CI (six of them could not have been: they have no `__main__`
+  block), among them that of the contextual replay pilot of 2026-12-01, which was in no other
+  branch and is merged now; all are registered, with a PyTorch job for the controller.
 * **The sealed targets stay sealed** by the Owner's decision (instruction 31); why, and what has
   to hold before they are opened, is in `results/sealed_readiness_20261207/README.md`.
