@@ -472,7 +472,7 @@ from 2026-12-07 on; the registered readings before that date stand as registered
    run lands inside the band is void. Without such a control the reading is labelled "matched in
    units only" and makes no claim of the hypothesis. (This tightens the "at least" of section 6,
    which lets an oversized step give a baseline far more compute; finding F5 of the protocol
-   review in pull request #61, kept at the tag `archive/research/rsi6-protocol-feasibility-review-20261112`.)
+   review in pull request #61, whose head is kept by the branch `archive/branch-heads-20261207`.)
 4. **Replication and clustering.** A development reading that holds is replicated on a disjoint
    panel fixed before the replication runs (other items for a deterministic search, other seeds
    for a stochastic one) before it is called a result. Seeds within a category are not

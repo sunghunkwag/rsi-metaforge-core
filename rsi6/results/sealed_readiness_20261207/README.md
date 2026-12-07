@@ -60,8 +60,8 @@ All of the following, in this order, each recorded in the ledger:
 
 ## Findings of the protocol review of 2026-11-12 that bear on the target test
 
-A static review of the RSI-6 protocol (pull request #61, kept at the tag
-`archive/research/rsi6-protocol-feasibility-review-20261112`) raised points that the amendment
+A static review of the RSI-6 protocol (pull request #61, whose head is kept by the branch
+`archive/branch-heads-20261207`) raised points that the amendment
 registering the target test has to answer:
 
 * **CPU parity (F5).** Section 6 gives a baseline *at least* the CPU of the arm it is compared

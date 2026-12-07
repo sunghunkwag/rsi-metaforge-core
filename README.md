@@ -194,11 +194,13 @@ the packages RSI-2, RSI-3 and RSI-5 on DreamCoder's list tasks. They were remove
 the Owner's instruction of that date (`rsi6/OWNER_DIRECTIVE.md`, instruction 15). Nothing was
 rewritten; the earlier tree stays in the history:
 
-* tag [`archive/main-2026-10-28`](https://github.com/sunghunkwag/rsi-metaforge-core/tree/archive/main-2026-10-28)
-  (commit `c4f0a86`): the unified runtime, `EVIDENCE.md`, the Phase 0 to P records under `docs/`,
+* commit [`c4f0a86`](https://github.com/sunghunkwag/rsi-metaforge-core/tree/c4f0a8627a1c9f37dd3aa6291b0eee0c78648210)
+  (`main` until 2026-12-07): the unified runtime, `EVIDENCE.md`, the Phase 0 to P records under `docs/`,
   RSI-2 and the first two studies of RSI-3;
 * commit [`572100d`](https://github.com/sunghunkwag/rsi-metaforge-core/tree/572100d05234b5d48f4ce01b34c28a87bc8ad0d0):
-  the same, with the later studies of RSI-3, RSI-5 and the exploratory loops.
+  the same, with the later studies of RSI-3, RSI-5 and the exploratory loops;
+* branch `archive/branch-heads-20261207`: every branch that existed on 2026-12-07, with its head,
+  in `heads.json`; any of them can be restored with `git push origin <head>:refs/heads/<name>`.
 
 What that line found that still bears on this one: its task generator never manufactured a task
 shaped like a capability it lacked, so an open closure re-saturated (Phase P); RSI-2 was null; and

@@ -1213,9 +1213,11 @@ Asked two questions whose answers cannot be undone, the Owner chose:
 * **The sealed targets stay sealed; the test is prepared only.** Opening them now would spend them
   on a lineage with one adopted generation, where the second half cannot be tested. What has to
   hold first is in `results/sealed_readiness_20261207/README.md`.
-* **Branches and pull requests are cleaned up after an archive tag is left at every branch head**
-  (`archive/<branch>`), so that any branch can be restored: branches merged into `main` are
-  deleted, stacked pull requests are closed with the merge recorded, and the pull requests of the
+* **Branches and pull requests are cleaned up after every branch head is archived**, so that any
+  branch can be restored. (Tags cannot be pushed from the working session, so the heads are kept
+  by one branch, `archive/branch-heads-20261207`, whose commit has every head that `main` does not
+  contain as a parent and lists every branch with its head in `heads.json`.) Branches merged into
+  `main` are deleted, stacked pull requests are closed with the merge recorded, and the pull requests of the
   `research/` line built on the old `main` are closed: #50, #51 and #57 (studies of the list tasks)
   and #59 to #61 (two preflights and a static review of the RSI-6 protocol, whose findings F5 and
   F6 are carried into `RESEARCH_PLAN.md`, section 14). Pull request #48 (the rsi4 harness) stays
