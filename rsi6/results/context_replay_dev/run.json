@@ -1,0 +1,988 @@
+{
+  "setmm_sha256": "6fe2ae61cb7ef74da2be30b3fbfc64f144c4e09bf502ff7570d6975d28290293",
+  "budget": 3000,
+  "warmup": [
+    {
+      "label": "alnex",
+      "proved": false,
+      "units": 3001.0,
+      "prior_proofs": 0,
+      "proof": null
+    },
+    {
+      "label": "eximal",
+      "proved": false,
+      "units": 3001.0,
+      "prior_proofs": 0,
+      "proof": null
+    },
+    {
+      "label": "nf2",
+      "proved": false,
+      "units": 3001.0,
+      "prior_proofs": 0,
+      "proof": null
+    },
+    {
+      "label": "nf3",
+      "proved": false,
+      "units": 3001.0,
+      "prior_proofs": 0,
+      "proof": null
+    },
+    {
+      "label": "nf4",
+      "proved": false,
+      "units": 3001.0,
+      "prior_proofs": 0,
+      "proof": null
+    },
+    {
+      "label": "nfi",
+      "proved": false,
+      "units": 3001.0,
+      "prior_proofs": 0,
+      "proof": null
+    },
+    {
+      "label": "nfri",
+      "proved": false,
+      "units": 3001.0,
+      "prior_proofs": 0,
+      "proof": null
+    },
+    {
+      "label": "nfd",
+      "proved": false,
+      "units": 3001.0,
+      "prior_proofs": 0,
+      "proof": null
+    },
+    {
+      "label": "nfrd",
+      "proved": false,
+      "units": 3001.0,
+      "prior_proofs": 0,
+      "proof": null
+    },
+    {
+      "label": "nftht",
+      "proved": false,
+      "units": 3001.0,
+      "prior_proofs": 0,
+      "proof": null
+    },
+    {
+      "label": "nfntht",
+      "proved": false,
+      "units": 3001.0,
+      "prior_proofs": 0,
+      "proof": null
+    },
+    {
+      "label": "nfntht2",
+      "proved": false,
+      "units": 3001.0,
+      "prior_proofs": 0,
+      "proof": null
+    },
+    {
+      "label": "gen2",
+      "proved": true,
+      "units": 355.0,
+      "prior_proofs": 0,
+      "proof": [
+        "wph",
+        "vy",
+        "wal",
+        "vx",
+        "wph",
+        "vy",
+        "gen2.1",
+        "ax-gen",
+        "ax-gen"
+      ]
+    },
+    {
+      "label": "mpg",
+      "proved": true,
+      "units": 1634.0,
+      "prior_proofs": 1,
+      "proof": [
+        "wph",
+        "vx",
+        "wal",
+        "wps",
+        "wph",
+        "vx",
+        "mpg.2",
+        "ax-gen",
+        "mpg.1",
+        "ax-mp"
+      ]
+    },
+    {
+      "label": "mpgbi",
+      "proved": true,
+      "units": 1493.0,
+      "prior_proofs": 2,
+      "proof": [
+        "wph",
+        "vx",
+        "wal",
+        "wps",
+        "wph",
+        "vx",
+        "mpgbi.2",
+        "ax-gen",
+        "mpgbi.1",
+        "mpbi"
+      ]
+    },
+    {
+      "label": "mpgbir",
+      "proved": true,
+      "units": 1532.0,
+      "prior_proofs": 3,
+      "proof": [
+        "wph",
+        "wps",
+        "vx",
+        "wal",
+        "wps",
+        "vx",
+        "mpgbir.2",
+        "ax-gen",
+        "mpgbir.1",
+        "mpbir"
+      ]
+    },
+    {
+      "label": "nex",
+      "proved": false,
+      "units": 3001.0,
+      "prior_proofs": 4,
+      "proof": null
+    },
+    {
+      "label": "nfth",
+      "proved": false,
+      "units": 3001.0,
+      "prior_proofs": 4,
+      "proof": null
+    },
+    {
+      "label": "nfnth",
+      "proved": false,
+      "units": 3001.0,
+      "prior_proofs": 4,
+      "proof": null
+    },
+    {
+      "label": "hbth",
+      "proved": false,
+      "units": 3001.0,
+      "prior_proofs": 4,
+      "proof": null
+    },
+    {
+      "label": "nftru",
+      "proved": true,
+      "units": 198.0,
+      "prior_proofs": 4,
+      "proof": [
+        "wtru",
+        "vx",
+        "tru",
+        "nfth"
+      ]
+    },
+    {
+      "label": "nffal",
+      "proved": true,
+      "units": 548.0,
+      "prior_proofs": 5,
+      "proof": [
+        "wfal",
+        "vx",
+        "fal",
+        "nfnth"
+      ]
+    },
+    {
+      "label": "sptruw",
+      "proved": true,
+      "units": 848.0,
+      "prior_proofs": 6,
+      "proof": [
+        "wph",
+        "wph",
+        "vx",
+        "wal",
+        "sptruw.1",
+        "a1i"
+      ]
+    },
+    {
+      "label": "altru",
+      "proved": true,
+      "units": 193.0,
+      "prior_proofs": 7,
+      "proof": [
+        "wtru",
+        "vx",
+        "tru",
+        "ax-gen"
+      ]
+    }
+  ],
+  "arms": {
+    "global": {
+      "rows": [
+        {
+          "label": "hbn1",
+          "proved": true,
+          "units": 5.0,
+          "prior_proofs": 8,
+          "proof": [
+            "wph",
+            "vx",
+            "ax-10"
+          ]
+        },
+        {
+          "label": "hbe1",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 9,
+          "proof": null
+        },
+        {
+          "label": "hbe1a",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 9,
+          "proof": null
+        },
+        {
+          "label": "nf5di",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 9,
+          "proof": null
+        },
+        {
+          "label": "nf5-1",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 9,
+          "proof": null
+        },
+        {
+          "label": "nf5i",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 9,
+          "proof": null
+        },
+        {
+          "label": "nf5dh",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 9,
+          "proof": null
+        },
+        {
+          "label": "nf5dv",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 9,
+          "proof": null
+        },
+        {
+          "label": "nfnaew",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 9,
+          "proof": null
+        },
+        {
+          "label": "nfe1",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 9,
+          "proof": null
+        },
+        {
+          "label": "nfa1",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 9,
+          "proof": null
+        },
+        {
+          "label": "nfna1",
+          "proved": true,
+          "units": 514.0,
+          "prior_proofs": 9,
+          "proof": [
+            "wph",
+            "vx",
+            "wal",
+            "vx",
+            "wph",
+            "vx",
+            "nfa1",
+            "nfn"
+          ]
+        },
+        {
+          "label": "nfia1",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 10,
+          "proof": null
+        },
+        {
+          "label": "nfnf1",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 10,
+          "proof": null
+        },
+        {
+          "label": "modal5",
+          "proved": true,
+          "units": 1.0,
+          "prior_proofs": 10,
+          "proof": [
+            "wph",
+            "wn",
+            "vx",
+            "ax-10"
+          ]
+        },
+        {
+          "label": "nfs1v",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 11,
+          "proof": null
+        },
+        {
+          "label": "alcoms",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 11,
+          "proof": null
+        },
+        {
+          "label": "alcom",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 11,
+          "proof": null
+        },
+        {
+          "label": "alrot3",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 11,
+          "proof": null
+        },
+        {
+          "label": "alrot4",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 11,
+          "proof": null
+        },
+        {
+          "label": "excom",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 11,
+          "proof": null
+        },
+        {
+          "label": "excomim",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 11,
+          "proof": null
+        },
+        {
+          "label": "excom13",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 11,
+          "proof": null
+        },
+        {
+          "label": "exrot3",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 11,
+          "proof": null
+        },
+        {
+          "label": "exrot4",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 11,
+          "proof": null
+        },
+        {
+          "label": "hbal",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 11,
+          "proof": null
+        },
+        {
+          "label": "hbald",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 11,
+          "proof": null
+        },
+        {
+          "label": "sbal",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 11,
+          "proof": null
+        },
+        {
+          "label": "sbalv",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 11,
+          "proof": null
+        },
+        {
+          "label": "hbsbw",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 11,
+          "proof": null
+        },
+        {
+          "label": "sbcom2",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 11,
+          "proof": null
+        },
+        {
+          "label": "nfa2",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 11,
+          "proof": null
+        }
+      ],
+      "proved": 3,
+      "units": 87549.0,
+      "cpu_seconds": 4.203125
+    },
+    "context": {
+      "rows": [
+        {
+          "label": "hbn1",
+          "proved": true,
+          "units": 5.0,
+          "prior_proofs": 8,
+          "proof": [
+            "wph",
+            "vx",
+            "ax-10"
+          ]
+        },
+        {
+          "label": "hbe1",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 9,
+          "proof": null
+        },
+        {
+          "label": "hbe1a",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 9,
+          "proof": null
+        },
+        {
+          "label": "nf5di",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 9,
+          "proof": null
+        },
+        {
+          "label": "nf5-1",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 9,
+          "proof": null
+        },
+        {
+          "label": "nf5i",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 9,
+          "proof": null
+        },
+        {
+          "label": "nf5dh",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 9,
+          "proof": null
+        },
+        {
+          "label": "nf5dv",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 9,
+          "proof": null
+        },
+        {
+          "label": "nfnaew",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 9,
+          "proof": null
+        },
+        {
+          "label": "nfe1",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 9,
+          "proof": null
+        },
+        {
+          "label": "nfa1",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 9,
+          "proof": null
+        },
+        {
+          "label": "nfna1",
+          "proved": true,
+          "units": 514.0,
+          "prior_proofs": 9,
+          "proof": [
+            "wph",
+            "vx",
+            "wal",
+            "vx",
+            "wph",
+            "vx",
+            "nfa1",
+            "nfn"
+          ]
+        },
+        {
+          "label": "nfia1",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 10,
+          "proof": null
+        },
+        {
+          "label": "nfnf1",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 10,
+          "proof": null
+        },
+        {
+          "label": "modal5",
+          "proved": true,
+          "units": 1.0,
+          "prior_proofs": 10,
+          "proof": [
+            "wph",
+            "wn",
+            "vx",
+            "ax-10"
+          ]
+        },
+        {
+          "label": "nfs1v",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 11,
+          "proof": null
+        },
+        {
+          "label": "alcoms",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 11,
+          "proof": null
+        },
+        {
+          "label": "alcom",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 11,
+          "proof": null
+        },
+        {
+          "label": "alrot3",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 11,
+          "proof": null
+        },
+        {
+          "label": "alrot4",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 11,
+          "proof": null
+        },
+        {
+          "label": "excom",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 11,
+          "proof": null
+        },
+        {
+          "label": "excomim",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 11,
+          "proof": null
+        },
+        {
+          "label": "excom13",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 11,
+          "proof": null
+        },
+        {
+          "label": "exrot3",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 11,
+          "proof": null
+        },
+        {
+          "label": "exrot4",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 11,
+          "proof": null
+        },
+        {
+          "label": "hbal",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 11,
+          "proof": null
+        },
+        {
+          "label": "hbald",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 11,
+          "proof": null
+        },
+        {
+          "label": "sbal",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 11,
+          "proof": null
+        },
+        {
+          "label": "sbalv",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 11,
+          "proof": null
+        },
+        {
+          "label": "hbsbw",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 11,
+          "proof": null
+        },
+        {
+          "label": "sbcom2",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 11,
+          "proof": null
+        },
+        {
+          "label": "nfa2",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 11,
+          "proof": null
+        }
+      ],
+      "proved": 3,
+      "units": 87549.0,
+      "cpu_seconds": 4.09375
+    },
+    "frozen": {
+      "rows": [
+        {
+          "label": "hbn1",
+          "proved": true,
+          "units": 5.0,
+          "prior_proofs": 8,
+          "proof": [
+            "wph",
+            "vx",
+            "ax-10"
+          ]
+        },
+        {
+          "label": "hbe1",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 8,
+          "proof": null
+        },
+        {
+          "label": "hbe1a",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 8,
+          "proof": null
+        },
+        {
+          "label": "nf5di",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 8,
+          "proof": null
+        },
+        {
+          "label": "nf5-1",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 8,
+          "proof": null
+        },
+        {
+          "label": "nf5i",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 8,
+          "proof": null
+        },
+        {
+          "label": "nf5dh",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 8,
+          "proof": null
+        },
+        {
+          "label": "nf5dv",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 8,
+          "proof": null
+        },
+        {
+          "label": "nfnaew",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 8,
+          "proof": null
+        },
+        {
+          "label": "nfe1",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 8,
+          "proof": null
+        },
+        {
+          "label": "nfa1",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 8,
+          "proof": null
+        },
+        {
+          "label": "nfna1",
+          "proved": true,
+          "units": 514.0,
+          "prior_proofs": 8,
+          "proof": [
+            "wph",
+            "vx",
+            "wal",
+            "vx",
+            "wph",
+            "vx",
+            "nfa1",
+            "nfn"
+          ]
+        },
+        {
+          "label": "nfia1",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 8,
+          "proof": null
+        },
+        {
+          "label": "nfnf1",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 8,
+          "proof": null
+        },
+        {
+          "label": "modal5",
+          "proved": true,
+          "units": 8.0,
+          "prior_proofs": 8,
+          "proof": [
+            "wph",
+            "wn",
+            "vx",
+            "hbn1"
+          ]
+        },
+        {
+          "label": "nfs1v",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 8,
+          "proof": null
+        },
+        {
+          "label": "alcoms",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 8,
+          "proof": null
+        },
+        {
+          "label": "alcom",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 8,
+          "proof": null
+        },
+        {
+          "label": "alrot3",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 8,
+          "proof": null
+        },
+        {
+          "label": "alrot4",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 8,
+          "proof": null
+        },
+        {
+          "label": "excom",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 8,
+          "proof": null
+        },
+        {
+          "label": "excomim",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 8,
+          "proof": null
+        },
+        {
+          "label": "excom13",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 8,
+          "proof": null
+        },
+        {
+          "label": "exrot3",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 8,
+          "proof": null
+        },
+        {
+          "label": "exrot4",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 8,
+          "proof": null
+        },
+        {
+          "label": "hbal",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 8,
+          "proof": null
+        },
+        {
+          "label": "hbald",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 8,
+          "proof": null
+        },
+        {
+          "label": "sbal",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 8,
+          "proof": null
+        },
+        {
+          "label": "sbalv",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 8,
+          "proof": null
+        },
+        {
+          "label": "hbsbw",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 8,
+          "proof": null
+        },
+        {
+          "label": "sbcom2",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 8,
+          "proof": null
+        },
+        {
+          "label": "nfa2",
+          "proved": false,
+          "units": 3001.0,
+          "prior_proofs": 8,
+          "proof": null
+        }
+      ],
+      "proved": 3,
+      "units": 87556.0,
+      "cpu_seconds": 4.125
+    }
+  }
+}

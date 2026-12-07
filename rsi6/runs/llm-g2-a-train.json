@@ -1,0 +1,47 @@
+{
+ "what": "Process L (rsi6/results/process_l_20261201/PLAN.md), generation 2, arm A: the incumbent g1a_s2 and the three proposals g2a1, g2a2, g2a3 (one submission each, all passing the audit) on the five train kinds, seeds 12101-12108, the registered budget, in alternating blocks on one runner; and in a second job the controls of the incumbent (N0, N6) and of each proposal (n0, n6), written by the session before any measurement. The nominee is chosen by the plan's rule from these two records (rsi6/experiments/read_llm_learned.py). Development; nothing is written to the ledger; no reserve or sealed target is touched.",
+ "tests": [
+  "rsi6.tests.test_llm_harness"
+ ],
+ "fetch": [
+  "binpacking",
+  "jobshop",
+  "quadassign",
+  "knapsack",
+  "forecasting"
+ ],
+ "jobs": [
+  {
+   "id": "train",
+   "module": "rsi6.experiments.dev_llm_eval",
+   "args": [
+    "--learners",
+    "g1a_s2,g2a1,g2a2,g2a3",
+    "--categories",
+    "binpacking,jobshop,quadassign,knapsack,forecasting",
+    "--seeds",
+    "12101-12108",
+    "--out",
+    "run_out/train_g2_a.json",
+    "--timeout",
+    "1800"
+   ]
+  },
+  {
+   "id": "controls",
+   "module": "rsi6.experiments.dev_llm_eval",
+   "args": [
+    "--learners",
+    "g1a_s2_n0=rsi6/results/process_l_20261201/controls/g1a_s2_n0.py,g1a_s2_n6=rsi6/results/process_l_20261201/controls/g1a_s2_n6.py,g2a1_n0=rsi6/results/process_l_20261201/controls/g2a1_n0.py,g2a1_n6=rsi6/results/process_l_20261201/controls/g2a1_n6.py,g2a2_n0=rsi6/results/process_l_20261201/controls/g2a2_n0.py,g2a2_n6=rsi6/results/process_l_20261201/controls/g2a2_n6.py,g2a3_n0=rsi6/results/process_l_20261201/controls/g2a3_n0.py,g2a3_n6=rsi6/results/process_l_20261201/controls/g2a3_n6.py",
+    "--categories",
+    "binpacking,jobshop,quadassign,knapsack,forecasting",
+    "--seeds",
+    "12101-12108",
+    "--out",
+    "run_out/controls_g2_a_train.json",
+    "--timeout",
+    "1800"
+   ]
+  }
+ ]
+}

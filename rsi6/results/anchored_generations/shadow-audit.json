@@ -1,0 +1,155 @@
+{
+  "rounds": [
+    {
+      "generation": 1,
+      "train": {
+        "parent": 7
+      },
+      "training_events": 21,
+      "audit": {
+        "parent": 4,
+        "candidate": 6,
+        "seed": 4
+      },
+      "audit_units": {
+        "parent": 36813,
+        "candidate": 34254,
+        "seed": 36813
+      },
+      "candidate_vs_parent": {
+        "gained": 2,
+        "lost": 0,
+        "net": 2
+      },
+      "candidate_vs_seed": {
+        "gained": 2,
+        "lost": 0,
+        "net": 2
+      }
+    },
+    {
+      "generation": 2,
+      "train": {
+        "parent": 11
+      },
+      "training_events": 36,
+      "audit": {
+        "parent": 8,
+        "candidate": 8,
+        "seed": 8
+      },
+      "audit_units": {
+        "parent": 26963,
+        "candidate": 27865,
+        "seed": 27262
+      },
+      "candidate_vs_parent": {
+        "gained": 0,
+        "lost": 0,
+        "net": 0
+      },
+      "candidate_vs_seed": {
+        "gained": 0,
+        "lost": 0,
+        "net": 0
+      }
+    },
+    {
+      "generation": 3,
+      "train": {
+        "parent": 6
+      },
+      "training_events": 18,
+      "audit": {
+        "parent": 5,
+        "candidate": 5,
+        "seed": 6
+      },
+      "audit_units": {
+        "parent": 34642,
+        "candidate": 34046,
+        "seed": 31809
+      },
+      "candidate_vs_parent": {
+        "gained": 0,
+        "lost": 0,
+        "net": 0
+      },
+      "candidate_vs_seed": {
+        "gained": 0,
+        "lost": 1,
+        "net": -1
+      }
+    },
+    {
+      "generation": 4,
+      "train": {
+        "parent": 4
+      },
+      "training_events": 16,
+      "audit": {
+        "parent": 6,
+        "candidate": 6,
+        "seed": 6
+      },
+      "audit_units": {
+        "parent": 30795,
+        "candidate": 30356,
+        "seed": 33109
+      },
+      "candidate_vs_parent": {
+        "gained": 0,
+        "lost": 0,
+        "net": 0
+      },
+      "candidate_vs_seed": {
+        "gained": 0,
+        "lost": 0,
+        "net": 0
+      }
+    }
+  ],
+  "final": {
+    "G0": 37,
+    "G1": 37,
+    "G2": 37,
+    "G3": 36,
+    "G4": 35
+  },
+  "final_units": {
+    "G0": 47971,
+    "G1": 44921,
+    "G2": 45503,
+    "G3": 46750,
+    "G4": 46065
+  },
+  "final_adjacent": {
+    "G1-G0": {
+      "gained": 1,
+      "lost": 1,
+      "net": 0
+    },
+    "G2-G1": {
+      "gained": 1,
+      "lost": 1,
+      "net": 0
+    },
+    "G3-G2": {
+      "gained": 1,
+      "lost": 2,
+      "net": -1
+    },
+    "G4-G3": {
+      "gained": 0,
+      "lost": 1,
+      "net": -1
+    }
+  },
+  "final_vs_seed": {
+    "gained": 0,
+    "lost": 2,
+    "net": -2
+  },
+  "primary_success": false,
+  "secondary_success": false
+}
