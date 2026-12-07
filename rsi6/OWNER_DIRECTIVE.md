@@ -1217,7 +1217,8 @@ Asked two questions whose answers cannot be undone, the Owner chose:
   branch can be restored. (Tags cannot be pushed from the working session, so the heads are kept
   by one branch, `archive/branch-heads-20261207`, whose commit has every head that `main` does not
   contain as a parent and lists every branch with its head in `heads.json`.) Branches merged into
-  `main` are deleted, stacked pull requests are closed with the merge recorded, and the pull requests of the
+  `main` are to be deleted (the session's git proxy refused the deletions, HTTP 403, so they are left
+  for the Owner to delete from GitHub's branch page; nothing is lost by deleting them), stacked pull requests are closed with the merge recorded, and the pull requests of the
   `research/` line built on the old `main` are closed: #50, #51 and #57 (studies of the list tasks)
   and #59 to #61 (two preflights and a static review of the RSI-6 protocol, whose findings F5 and
   F6 are carried into `RESEARCH_PLAN.md`, section 14). Pull request #48 (the rsi4 harness) stays
