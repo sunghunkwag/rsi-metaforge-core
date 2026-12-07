@@ -1264,3 +1264,12 @@ The Owner wrote (given in Korean):
 its plan fixed before its runs: `results/ideas_20261207/PLAN.md` (idea 3 in section A, ideas 1, 2
 and 4 in sections B to D) and the readings in `results/ideas_20261207/README.md`. The sealed targets
 stay sealed (instruction 31).
+
+**How instruction 32 was carried out (2026-12-07, by about 14:30 UTC).** All four ideas were built
+and measured on hosted runners, each with its plan committed before its runs
+(`results/ideas_20261207/`). None passed the reading fixed for it. The third idea, given the most
+weight, was measured in three parts: the learner that simulates itself on unseen kinds (not
+supported), the loop in which its self-model is corrected by its own checks (the corrected model's
+final picks beat the frozen model's by +0.020, Holm-adjusted p 0.020, but its self-prediction did
+not improve and a picker with no model matched it), and the corrected model on unseen kinds (not
+supported). The sealed targets were not touched.

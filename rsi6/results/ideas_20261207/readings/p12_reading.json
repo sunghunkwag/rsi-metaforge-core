@@ -1,0 +1,236 @@
+{
+ "views_vs_d1": {
+  "runs": 32,
+  "unpaired": 0,
+  "mean_change": {
+   "untrained": 0.0,
+   "acquired": -0.030784373687176,
+   "gain": -0.030784373687176
+  },
+  "lower_bound_10": -0.0385411692822657,
+  "cpu": {
+   "incumbent": 251.724,
+   "nominee": 240.725,
+   "ratio": 0.9563053185234622
+  },
+  "errors": {
+   "incumbent": 0,
+   "nominee": 0
+  },
+  "per_category": {
+   "binpacking": {
+    "change": {
+     "untrained": 0.0,
+     "acquired": -0.052223437350917154,
+     "gain": -0.052223437350917154
+    },
+    "cpu_ratio": 0.8260953569942334,
+    "errors": {
+     "incumbent": 0,
+     "nominee": 0
+    },
+    "d1": {
+     "untrained": 0.9282729643161136,
+     "acquired": 0.985927631780425,
+     "gain": 0.057654667464311346
+    },
+    "views": {
+     "untrained": 0.9282729643161136,
+     "acquired": 0.9337041944295079,
+     "gain": 0.005431230113394192
+    }
+   },
+   "jobshop": {
+    "change": {
+     "untrained": 0.0,
+     "acquired": -0.06939683826873436,
+     "gain": -0.06939683826873436
+    },
+    "cpu_ratio": 1.101595416709485,
+    "errors": {
+     "incumbent": 0,
+     "nominee": 0
+    },
+    "d1": {
+     "untrained": 0.8034388878480223,
+     "acquired": 0.8777663368124289,
+     "gain": 0.07432744896440674
+    },
+    "views": {
+     "untrained": 0.8034388878480223,
+     "acquired": 0.8083694985436947,
+     "gain": 0.004930610695672383
+    }
+   },
+   "knapsack": {
+    "change": {
+     "untrained": 0.0,
+     "acquired": 0.0454123500195794,
+     "gain": 0.0454123500195794
+    },
+    "cpu_ratio": 0.9219765929778933,
+    "errors": {
+     "incumbent": 0,
+     "nominee": 0
+    },
+    "d1": {
+     "untrained": 0.8429377478188922,
+     "acquired": 0.8429377478188922,
+     "gain": 0.0
+    },
+    "views": {
+     "untrained": 0.8429377478188922,
+     "acquired": 0.8883500978384715,
+     "gain": 0.0454123500195794
+    }
+   },
+   "quadassign": {
+    "change": {
+     "untrained": 0.0,
+     "acquired": -0.04692956914863189,
+     "gain": -0.04692956914863189
+    },
+    "cpu_ratio": 1.0579656862745097,
+    "errors": {
+     "incumbent": 0,
+     "nominee": 0
+    },
+    "d1": {
+     "untrained": 0.37595362862788023,
+     "acquired": 0.46020903445365424,
+     "gain": 0.08425540582577398
+    },
+    "views": {
+     "untrained": 0.37595362862788023,
+     "acquired": 0.4132794653050223,
+     "gain": 0.0373258366771421
+    }
+   }
+  },
+  "sign_flip": {
+   "mean": -0.030784373687176,
+   "groups": 4,
+   "n": 32,
+   "p": 0.004699765011749413,
+   "resamples": 20000,
+   "seed": 20261207
+  }
+ },
+ "goalfree_vs_d1": {
+  "runs": 32,
+  "unpaired": 0,
+  "mean_change": {
+   "untrained": 0.0,
+   "acquired": -0.05221812586589396,
+   "gain": -0.05221812586589396
+  },
+  "lower_bound_10": -0.06015694433574479,
+  "cpu": {
+   "incumbent": 251.724,
+   "nominee": 263.755,
+   "ratio": 1.0477944097503615
+  },
+  "errors": {
+   "incumbent": 0,
+   "nominee": 0
+  },
+  "per_category": {
+   "binpacking": {
+    "change": {
+     "untrained": 0.0,
+     "acquired": -0.05653839069362197,
+     "gain": -0.05653839069362197
+    },
+    "cpu_ratio": 1.1000237797990609,
+    "errors": {
+     "incumbent": 0,
+     "nominee": 0
+    },
+    "d1": {
+     "untrained": 0.9282729643161136,
+     "acquired": 0.985927631780425,
+     "gain": 0.057654667464311346
+    },
+    "goalfree": {
+     "untrained": 0.9282729643161136,
+     "acquired": 0.929389241086803,
+     "gain": 0.0011162767706893728
+    }
+   },
+   "jobshop": {
+    "change": {
+     "untrained": 0.0,
+     "acquired": -0.06597154389684375,
+     "gain": -0.06597154389684375
+    },
+    "cpu_ratio": 1.2190165450621724,
+    "errors": {
+     "incumbent": 0,
+     "nominee": 0
+    },
+    "d1": {
+     "untrained": 0.8034388878480223,
+     "acquired": 0.8777663368124289,
+     "gain": 0.07432744896440674
+    },
+    "goalfree": {
+     "untrained": 0.8034388878480223,
+     "acquired": 0.8117947929155852,
+     "gain": 0.008355905067562994
+    }
+   },
+   "knapsack": {
+    "change": {
+     "untrained": 0.0,
+     "acquired": 0.0,
+     "gain": 0.0
+    },
+    "cpu_ratio": 0.8763715052015605,
+    "errors": {
+     "incumbent": 0,
+     "nominee": 0
+    },
+    "d1": {
+     "untrained": 0.8429377478188922,
+     "acquired": 0.8429377478188922,
+     "gain": 0.0
+    },
+    "goalfree": {
+     "untrained": 0.8429377478188922,
+     "acquired": 0.8429377478188922,
+     "gain": 0.0
+    }
+   },
+   "quadassign": {
+    "change": {
+     "untrained": 0.0,
+     "acquired": -0.08636256887311011,
+     "gain": -0.08636256887311011
+    },
+    "cpu_ratio": 1.0514705882352942,
+    "errors": {
+     "incumbent": 0,
+     "nominee": 0
+    },
+    "d1": {
+     "untrained": 0.37595362862788023,
+     "acquired": 0.46020903445365424,
+     "gain": 0.08425540582577398
+    },
+    "goalfree": {
+     "untrained": 0.37595362862788023,
+     "acquired": 0.3738464655805441,
+     "gain": -0.0021071630473361302
+    }
+   }
+  },
+  "sign_flip": {
+   "mean": -0.05221812586589396,
+   "groups": 4,
+   "n": 32,
+   "p": 4.999750012499375e-05,
+   "resamples": 20000,
+   "seed": 20261207
+  }
+ }
+}
