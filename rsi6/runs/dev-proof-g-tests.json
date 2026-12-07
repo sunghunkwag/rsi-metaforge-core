@@ -1,0 +1,101 @@
+{
+ "what": "Development tests of the further generations of design x's chain (rsi6/results/generations_20261201/PLAN.md): M4, M5 and M6, frozen, on the 504 development test theorems of design p at 20,000 and 100,000 units. R's are run already; Q6's model is the first generation's, so its tests are T1's. No section of set.mm is opened; nothing is written to the ledger.",
+ "tests": [
+  "rsi6.tests.test_typed"
+ ],
+ "fetch": [
+  "setmm"
+ ],
+ "jobs": [
+  {
+   "id": "M4-20000",
+   "module": "rsi6.experiments.dev_proof_p",
+   "args": [
+    "test",
+    "--chain",
+    "rsi6/runs/dev-proof-g-chain.json",
+    "--key",
+    "M4",
+    "--budget",
+    "20000",
+    "--out",
+    "run_out/dev-proof-g-test-M4-20000.json"
+   ]
+  },
+  {
+   "id": "M4-100000",
+   "module": "rsi6.experiments.dev_proof_p",
+   "args": [
+    "test",
+    "--chain",
+    "rsi6/runs/dev-proof-g-chain.json",
+    "--key",
+    "M4",
+    "--budget",
+    "100000",
+    "--out",
+    "run_out/dev-proof-g-test-M4-100000.json"
+   ]
+  },
+  {
+   "id": "M5-20000",
+   "module": "rsi6.experiments.dev_proof_p",
+   "args": [
+    "test",
+    "--chain",
+    "rsi6/runs/dev-proof-g-chain.json",
+    "--key",
+    "M5",
+    "--budget",
+    "20000",
+    "--out",
+    "run_out/dev-proof-g-test-M5-20000.json"
+   ]
+  },
+  {
+   "id": "M5-100000",
+   "module": "rsi6.experiments.dev_proof_p",
+   "args": [
+    "test",
+    "--chain",
+    "rsi6/runs/dev-proof-g-chain.json",
+    "--key",
+    "M5",
+    "--budget",
+    "100000",
+    "--out",
+    "run_out/dev-proof-g-test-M5-100000.json"
+   ]
+  },
+  {
+   "id": "M6-20000",
+   "module": "rsi6.experiments.dev_proof_p",
+   "args": [
+    "test",
+    "--chain",
+    "rsi6/runs/dev-proof-g-chain.json",
+    "--key",
+    "M6",
+    "--budget",
+    "20000",
+    "--out",
+    "run_out/dev-proof-g-test-M6-20000.json"
+   ]
+  },
+  {
+   "id": "M6-100000",
+   "module": "rsi6.experiments.dev_proof_p",
+   "args": [
+    "test",
+    "--chain",
+    "rsi6/runs/dev-proof-g-chain.json",
+    "--key",
+    "M6",
+    "--budget",
+    "100000",
+    "--out",
+    "run_out/dev-proof-g-test-M6-100000.json"
+   ]
+  }
+ ]
+}

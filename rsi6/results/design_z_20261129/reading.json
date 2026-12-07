@@ -1,0 +1,582 @@
+{
+ "train": {
+  "M1": {
+   "proved": 155,
+   "of": 850,
+   "per_section": {
+    "implication and negation": 153,
+    "logical equivalence": 2,
+    "conjunction": 0
+   },
+   "gate": {
+    "impbi": false,
+    "biimp": false
+   },
+   "valid": true,
+   "spent_total": 169761232.0,
+   "allowance_total": 170000000.0,
+   "seconds": 2130.0,
+   "cpu_seconds": 2096.5,
+   "events": 304,
+   "events_per_kind": [
+    299,
+    5,
+    0
+   ],
+   "search_taken_from_an_earlier_run": true,
+   "observers": [
+    "fit3|new",
+    "age|rare",
+    "hsize|slot",
+    "dsize|hsize",
+    "fit2|hsize",
+    "hyps|slot",
+    "fit3",
+    "dsize|rare",
+    "dsize|depth",
+    "fit2|same",
+    "rare|slot",
+    "fit3|gopen",
+    "new|gsize"
+   ],
+   "l2": 1.0,
+   "chosen": [
+    {
+     "add": "fit3|new",
+     "heldout_gain_scored": 344.482,
+     "heldout_after_refit": -873.624
+    },
+    {
+     "add": "age|rare",
+     "heldout_gain_scored": 108.122,
+     "heldout_after_refit": -772.559
+    },
+    {
+     "add": "hsize|slot",
+     "heldout_gain_scored": 47.851,
+     "heldout_after_refit": -727.691
+    },
+    {
+     "add": "dsize|hsize",
+     "heldout_gain_scored": 32.938,
+     "heldout_after_refit": -696.843
+    },
+    {
+     "add": "fit2|hsize",
+     "heldout_gain_scored": 19.611,
+     "heldout_after_refit": -677.577
+    },
+    {
+     "add": "hyps|slot",
+     "heldout_gain_scored": 11.695,
+     "heldout_after_refit": -667.901
+    },
+    {
+     "add": "fit3",
+     "heldout_gain_scored": 10.28,
+     "heldout_after_refit": -661.881
+    },
+    {
+     "add": "dsize|rare",
+     "heldout_gain_scored": 7.419,
+     "heldout_after_refit": -655.519
+    },
+    {
+     "add": "dsize|depth",
+     "heldout_gain_scored": 4.801,
+     "heldout_after_refit": -653.648
+    },
+    {
+     "add": "fit2|same",
+     "heldout_gain_scored": 4.096,
+     "heldout_after_refit": -653.328
+    },
+    {
+     "add": "rare|slot",
+     "heldout_gain_scored": 3.867,
+     "heldout_after_refit": -650.219
+    },
+    {
+     "add": "fit3|gopen",
+     "heldout_gain_scored": 2.775,
+     "heldout_after_refit": -649.343
+    },
+    {
+     "add": "new|gsize",
+     "heldout_gain_scored": 2.496,
+     "heldout_after_refit": -649.314
+    }
+   ]
+  },
+  "M2": {
+   "proved": 235,
+   "of": 850,
+   "per_section": {
+    "implication and negation": 199,
+    "logical equivalence": 36,
+    "conjunction": 0
+   },
+   "gate": {
+    "impbi": true,
+    "biimp": false
+   },
+   "valid": true,
+   "spent_total": 169658217.0,
+   "allowance_total": 170000000.0,
+   "seconds": 3073.2,
+   "cpu_seconds": 3032.6,
+   "events": 531,
+   "events_per_kind": [
+    421,
+    110,
+    0
+   ],
+   "search_taken_from_an_earlier_run": true,
+   "observers": [
+    "fit3|new",
+    "age|rare",
+    "hsize|slot",
+    "dsize|hsize",
+    "fit2|hsize",
+    "hyps|slot",
+    "fit3",
+    "dsize|rare",
+    "dsize|depth",
+    "fit2|same",
+    "rare|slot",
+    "fit3|gopen",
+    "new|gsize",
+    "hyps|depth",
+    "dsize|hyps",
+    "age|gopen",
+    "fit2|gsize",
+    "fit2|fit3",
+    "hyps|rare",
+    "fit2",
+    "same|gsize"
+   ],
+   "l2": 1.0,
+   "chosen": [
+    {
+     "add": "hyps|depth",
+     "heldout_gain_scored": 6.262,
+     "heldout_after_refit": -1027.792
+    },
+    {
+     "add": "dsize|hyps",
+     "heldout_gain_scored": 4.011,
+     "heldout_after_refit": -1022.723
+    },
+    {
+     "add": "age|gopen",
+     "heldout_gain_scored": 3.756,
+     "heldout_after_refit": -1019.053
+    },
+    {
+     "add": "fit2|gsize",
+     "heldout_gain_scored": 3.963,
+     "heldout_after_refit": -1016.388
+    },
+    {
+     "add": "fit2|fit3",
+     "heldout_gain_scored": 3.172,
+     "heldout_after_refit": -1016.505
+    },
+    {
+     "add": "hyps|rare",
+     "heldout_gain_scored": 2.433,
+     "heldout_after_refit": -1008.04
+    },
+    {
+     "add": "fit2",
+     "heldout_gain_scored": 2.285,
+     "heldout_after_refit": -1007.63
+    },
+    {
+     "add": "same|gsize",
+     "heldout_gain_scored": 2.172,
+     "heldout_after_refit": -1004.525
+    }
+   ]
+  },
+  "M3": {
+   "proved": 672,
+   "of": 850,
+   "per_section": {
+    "implication and negation": 201,
+    "logical equivalence": 112,
+    "conjunction": 359
+   },
+   "gate": {
+    "impbi": true,
+    "biimp": true
+   },
+   "valid": true,
+   "spent_total": 80793099.0,
+   "allowance_total": 170000000.0,
+   "seconds": 1646.2,
+   "cpu_seconds": 1445.1,
+   "events": 1642,
+   "events_per_kind": [
+    433,
+    309,
+    900
+   ],
+   "search_taken_from_an_earlier_run": true,
+   "observers": [
+    "age|rare",
+    "hsize|slot",
+    "fit2|hsize",
+    "hyps|slot",
+    "fit3",
+    "dsize|rare",
+    "dsize|depth",
+    "fit2|same",
+    "fit3|gopen",
+    "new|gsize",
+    "hyps|depth",
+    "dsize|hyps",
+    "age|gopen",
+    "fit2|gsize",
+    "hyps|rare",
+    "same|gsize",
+    "age|slot",
+    "fit3|hsize",
+    "hsize|new",
+    "rare|same",
+    "fit3|depth"
+   ],
+   "l2": 1.0,
+   "chosen": [
+    {
+     "add": "age|slot",
+     "gain_scored": 18.861,
+     "after_refit": -2707.52
+    },
+    {
+     "add": "age|fit3",
+     "gain_scored": 15.179,
+     "after_refit": -2706.024
+    },
+    {
+     "add": "hsize|depth",
+     "gain_scored": 11.16,
+     "after_refit": -2708.557
+    },
+    {
+     "add": "same|slot",
+     "gain_scored": 7.594,
+     "after_refit": -2703.258
+    },
+    {
+     "add": "fit3|hsize",
+     "gain_scored": 6.722,
+     "after_refit": -2697.193
+    },
+    {
+     "add": "hsize|new",
+     "gain_scored": 3.768,
+     "after_refit": -2688.754
+    },
+    {
+     "add": "rare|same",
+     "gain_scored": 3.636,
+     "after_refit": -2686.992
+    },
+    {
+     "add": "fit3|depth",
+     "gain_scored": 3.175,
+     "after_refit": -2698.166
+    },
+    {
+     "remove": "dsize|hsize",
+     "after": -2682.319
+    },
+    {
+     "remove": "rare|slot",
+     "after": -2676.085
+    },
+    {
+     "remove": "fit3|new",
+     "after": -2672.7
+    },
+    {
+     "remove": "age|fit3",
+     "after": -2669.622
+    },
+    {
+     "remove": "same|slot",
+     "after": -2666.162
+    },
+    {
+     "remove": "fit2",
+     "after": -2665.115
+    },
+    {
+     "remove": "hsize|depth",
+     "after": -2664.577
+    },
+    {
+     "remove": "fit2|fit3",
+     "after": -2664.339
+    }
+   ]
+  }
+ },
+ "tests": {
+  "20000": {
+   "T0": {
+    "proved": 166,
+    "of": 769,
+    "units": 13627996.0,
+    "cpu_seconds": 136.4,
+    "rejected": [],
+    "per_section": {
+     "disjunction": 41,
+     "mixed connectives": 18,
+     "every later section": 107
+    }
+   },
+   "Tdepth": {
+    "proved": 356,
+    "of": 769,
+    "units": 9349835.0,
+    "cpu_seconds": 50.4,
+    "rejected": [],
+    "per_section": {
+     "disjunction": 62,
+     "mixed connectives": 41,
+     "every later section": 253
+    }
+   },
+   "T1": {
+    "proved": 574,
+    "of": 769,
+    "units": 4877397.0,
+    "cpu_seconds": 202.5,
+    "rejected": [],
+    "per_section": {
+     "disjunction": 89,
+     "mixed connectives": 67,
+     "every later section": 418
+    }
+   },
+   "TQ": {
+    "proved": 574,
+    "of": 769,
+    "units": 4877397.0,
+    "cpu_seconds": 220.2,
+    "rejected": [],
+    "per_section": {
+     "disjunction": 89,
+     "mixed connectives": 67,
+     "every later section": 418
+    }
+   },
+   "T2": {
+    "proved": 586,
+    "of": 769,
+    "units": 4521231.0,
+    "cpu_seconds": 224.7,
+    "rejected": [],
+    "per_section": {
+     "disjunction": 91,
+     "mixed connectives": 71,
+     "every later section": 424
+    }
+   },
+   "T3": {
+    "proved": 591,
+    "of": 769,
+    "units": 4241080.0,
+    "cpu_seconds": 209.3,
+    "rejected": [],
+    "per_section": {
+     "disjunction": 93,
+     "mixed connectives": 77,
+     "every later section": 421
+    }
+   }
+  },
+  "100000": {
+   "T0": {
+    "proved": 396,
+    "of": 769,
+    "units": 47492127.0,
+    "cpu_seconds": 503.3,
+    "rejected": [],
+    "per_section": {
+     "disjunction": 60,
+     "mixed connectives": 34,
+     "every later section": 302
+    }
+   },
+   "Tdepth": {
+    "proved": 422,
+    "of": 769,
+    "units": 39118682.0,
+    "cpu_seconds": 212.6,
+    "rejected": [],
+    "per_section": {
+     "disjunction": 74,
+     "mixed connectives": 49,
+     "every later section": 299
+    }
+   },
+   "T1": {
+    "proved": 628,
+    "of": 769,
+    "units": 17555016.0,
+    "cpu_seconds": 576.2,
+    "rejected": [],
+    "per_section": {
+     "disjunction": 97,
+     "mixed connectives": 77,
+     "every later section": 454
+    }
+   },
+   "TQ": {
+    "proved": 628,
+    "of": 769,
+    "units": 17555016.0,
+    "cpu_seconds": 613.7,
+    "rejected": [],
+    "per_section": {
+     "disjunction": 97,
+     "mixed connectives": 77,
+     "every later section": 454
+    }
+   },
+   "T2": {
+    "proved": 648,
+    "of": 769,
+    "units": 16097970.0,
+    "cpu_seconds": 666.1,
+    "rejected": [],
+    "per_section": {
+     "disjunction": 97,
+     "mixed connectives": 81,
+     "every later section": 470
+    }
+   },
+   "T3": {
+    "proved": 646,
+    "of": 769,
+    "units": 15658884.0,
+    "cpu_seconds": 582.4,
+    "rejected": [],
+    "per_section": {
+     "disjunction": 96,
+     "mixed connectives": 87,
+     "every later section": 463
+    }
+   }
+  }
+ },
+ "readings": {
+  "20000": {
+   "needed": {
+    "first_half": 16,
+    "second_half": 8
+   },
+   "test_theorems": 769,
+   "valid": true,
+   "T1_vs_T0": {
+    "difference": 408,
+    "gained": 408,
+    "lost": 0
+   },
+   "first_half_holds": true,
+   "T2_vs_T1": {
+    "difference": 12,
+    "gained": 27,
+    "lost": 15
+   },
+   "T3_vs_T2": {
+    "difference": 5,
+    "gained": 24,
+    "lost": 19
+   },
+   "T3_vs_TQ": {
+    "difference": 17,
+    "gained": 38,
+    "lost": 21
+   },
+   "T2_vs_TQ": {
+    "difference": 12,
+    "gained": 27,
+    "lost": 15
+   },
+   "second_half_parts": {
+    "T2 at least T1 + 1%, gained > lost": true,
+    "T3 not below T2": true,
+    "T3 at least TQ + 1%, gained > lost": true
+   },
+   "second_half_holds": true
+  },
+  "100000": {
+   "needed": {
+    "first_half": 16,
+    "second_half": 8
+   },
+   "test_theorems": 769,
+   "valid": true,
+   "T1_vs_T0": {
+    "difference": 232,
+    "gained": 232,
+    "lost": 0
+   },
+   "first_half_holds": true,
+   "T2_vs_T1": {
+    "difference": 20,
+    "gained": 35,
+    "lost": 15
+   },
+   "T3_vs_T2": {
+    "difference": -2,
+    "gained": 18,
+    "lost": 20
+   },
+   "T3_vs_TQ": {
+    "difference": 18,
+    "gained": 36,
+    "lost": 18
+   },
+   "T2_vs_TQ": {
+    "difference": 20,
+    "gained": 35,
+    "lost": 15
+   },
+   "second_half_parts": {
+    "T2 at least T1 + 1%, gained > lost": true,
+    "T3 not below T2": false,
+    "T3 at least TQ + 1%, gained > lost": true
+   },
+   "second_half_holds": false
+  }
+ },
+ "models": {
+  "M1": {
+   "same_as_design_x": true,
+   "observers_in_common": 13,
+   "only_y": 0,
+   "only_x": 0
+  },
+  "M2": {
+   "same_as_design_x": true,
+   "observers_in_common": 21,
+   "only_y": 0,
+   "only_x": 0
+  },
+  "M3": {
+   "same_as_design_x": false,
+   "observers_in_common": 19,
+   "only_y": 2,
+   "only_x": 11
+  }
+ },
+ "M1_and_M2_are_design_x": true,
+ "first_half_holds_at_both_budgets": true,
+ "second_half_holds_at_both_budgets": false,
+ "valid": true
+}

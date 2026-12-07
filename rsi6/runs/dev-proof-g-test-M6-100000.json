@@ -1,0 +1,3055 @@
+{
+"stage": "test",
+"design": "x in predicate calculus",
+"set.mm sha256": "6fe2ae61cb7ef74da2be30b3fbfc64f144c4e09bf502ff7570d6975d28290293",
+"ranges": {
+"kept": [
+1655,
+1813
+],
+"dev": [
+1813,
+2695
+],
+"section_starts": [
+1813,
+2183,
+2566
+]
+},
+"key": "M6",
+"budget": 100000.0,
+"of": 504,
+"proved": 346,
+"units": 17583982.0,
+"rejected": [],
+"kernel_refusals_before_acceptance": 32775,
+"seconds": 1672.3,
+"cpu_seconds": 1672.1,
+"rows": [
+{
+"label": "hbn1",
+"proved": true,
+"units": 1.0,
+"bits": 0.632
+},
+{
+"label": "hbe1",
+"proved": true,
+"units": 185.0,
+"bits": 12.988
+},
+{
+"label": "hbe1a",
+"proved": true,
+"units": 3819.0,
+"bits": 16.1
+},
+{
+"label": "nf5di",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "nf5-1",
+"proved": true,
+"units": 26305.0,
+"bits": 16.656
+},
+{
+"label": "nf5i",
+"proved": true,
+"units": 115.0,
+"bits": 5.459
+},
+{
+"label": "nf5dh",
+"proved": true,
+"units": 291.0,
+"bits": 6.318
+},
+{
+"label": "nf5dv",
+"proved": true,
+"units": 5.0,
+"bits": 1.0
+},
+{
+"label": "nfnaew",
+"proved": true,
+"units": 1435.0,
+"bits": 10.74
+},
+{
+"label": "nfe1",
+"proved": true,
+"units": 247.0,
+"bits": 8.602
+},
+{
+"label": "nfa1",
+"proved": true,
+"units": 8.0,
+"bits": 2.943
+},
+{
+"label": "nfna1",
+"proved": true,
+"units": 14.0,
+"bits": 3.785
+},
+{
+"label": "nfia1",
+"proved": true,
+"units": 9.0,
+"bits": 2.96
+},
+{
+"label": "nfnf1",
+"proved": true,
+"units": 10.0,
+"bits": 2.717
+},
+{
+"label": "modal5",
+"proved": true,
+"units": 18.0,
+"bits": 4.315
+},
+{
+"label": "nfs1v",
+"proved": true,
+"units": 5.0,
+"bits": 2.296
+},
+{
+"label": "alcoms",
+"proved": true,
+"units": 35.0,
+"bits": 4.778
+},
+{
+"label": "alcom",
+"proved": true,
+"units": 97.0,
+"bits": 10.718
+},
+{
+"label": "alrot3",
+"proved": true,
+"units": 4484.0,
+"bits": 18.507
+},
+{
+"label": "alrot4",
+"proved": true,
+"units": 39775.0,
+"bits": 22.627
+},
+{
+"label": "excom",
+"proved": true,
+"units": 12339.0,
+"bits": 20.821
+},
+{
+"label": "excomim",
+"proved": true,
+"units": 90.0,
+"bits": 10.307
+},
+{
+"label": "excom13",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "exrot3",
+"proved": true,
+"units": 78.0,
+"bits": 10.842
+},
+{
+"label": "exrot4",
+"proved": true,
+"units": 29215.0,
+"bits": 22.787
+},
+{
+"label": "hbal",
+"proved": true,
+"units": 199.0,
+"bits": 10.402
+},
+{
+"label": "hbald",
+"proved": true,
+"units": 1222.0,
+"bits": 13.007
+},
+{
+"label": "sbal",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "sbalv",
+"proved": true,
+"units": 55.0,
+"bits": 4.08
+},
+{
+"label": "hbsbw",
+"proved": true,
+"units": 85.0,
+"bits": 5.394
+},
+{
+"label": "sbcom2",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "nfa2",
+"proved": true,
+"units": 5.0,
+"bits": 1.5
+},
+{
+"label": "nfexhe",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "nfexa2",
+"proved": true,
+"units": 9.0,
+"bits": 2.733
+},
+{
+"label": "ax12v",
+"proved": true,
+"units": 264.0,
+"bits": 8.633
+},
+{
+"label": "ax12v2",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "ax12ev2",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "ax12ev2c",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "19.8a",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "19.8ad",
+"proved": true,
+"units": 81.0,
+"bits": 5.024
+},
+{
+"label": "sp",
+"proved": true,
+"units": 345.0,
+"bits": 9.58
+},
+{
+"label": "spi",
+"proved": true,
+"units": 383.0,
+"bits": 7.731
+},
+{
+"label": "sps",
+"proved": true,
+"units": 72.0,
+"bits": 5.444
+},
+{
+"label": "2sp",
+"proved": true,
+"units": 2.0,
+"bits": 1.867
+},
+{
+"label": "spsd",
+"proved": true,
+"units": 512.0,
+"bits": 8.197
+},
+{
+"label": "19.2g",
+"proved": true,
+"units": 32.0,
+"bits": 7.448
+},
+{
+"label": "19.21bi",
+"proved": true,
+"units": 34.0,
+"bits": 3.76
+},
+{
+"label": "19.21bbi",
+"proved": true,
+"units": 34.0,
+"bits": 3.426
+},
+{
+"label": "19.23bi",
+"proved": true,
+"units": 4116.0,
+"bits": 11.365
+},
+{
+"label": "nexr",
+"proved": true,
+"units": 2672.0,
+"bits": 10.827
+},
+{
+"label": "qexmid",
+"proved": true,
+"units": 12814.0,
+"bits": 16.626
+},
+{
+"label": "nf5r",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "nf5ri",
+"proved": true,
+"units": 229.0,
+"bits": 7.346
+},
+{
+"label": "nf5rd",
+"proved": true,
+"units": 109.0,
+"bits": 8.964
+},
+{
+"label": "spimedv",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "spimefv",
+"proved": true,
+"units": 36.0,
+"bits": 4.497
+},
+{
+"label": "nfim1",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "nfan1",
+"proved": true,
+"units": 272.0,
+"bits": 6.438
+},
+{
+"label": "19.3t",
+"proved": true,
+"units": 94.0,
+"bits": 7.787
+},
+{
+"label": "19.3",
+"proved": true,
+"units": 241.0,
+"bits": 6.078
+},
+{
+"label": "19.9d",
+"proved": true,
+"units": 100.0,
+"bits": 8.247
+},
+{
+"label": "19.9t",
+"proved": true,
+"units": 19772.0,
+"bits": 15.009
+},
+{
+"label": "19.9",
+"proved": true,
+"units": 241.0,
+"bits": 6.079
+},
+{
+"label": "19.21t",
+"proved": true,
+"units": 1063.0,
+"bits": 10.322
+},
+{
+"label": "19.21",
+"proved": true,
+"units": 322.0,
+"bits": 12.296
+},
+{
+"label": "stdpc5",
+"proved": true,
+"units": 769.0,
+"bits": 13.467
+},
+{
+"label": "19.21-2",
+"proved": true,
+"units": 3731.0,
+"bits": 11.623
+},
+{
+"label": "19.23t",
+"proved": true,
+"units": 1111.0,
+"bits": 10.264
+},
+{
+"label": "19.23",
+"proved": true,
+"units": 312.0,
+"bits": 12.294
+},
+{
+"label": "alimd",
+"proved": true,
+"units": 130.0,
+"bits": 8.296
+},
+{
+"label": "alrimi",
+"proved": true,
+"units": 308.0,
+"bits": 8.376
+},
+{
+"label": "alrimdd",
+"proved": true,
+"units": 44714.0,
+"bits": 18.433
+},
+{
+"label": "alrimd",
+"proved": true,
+"units": 528.0,
+"bits": 10.973
+},
+{
+"label": "eximd",
+"proved": true,
+"units": 155.0,
+"bits": 7.485
+},
+{
+"label": "exlimi",
+"proved": true,
+"units": 465.0,
+"bits": 7.071
+},
+{
+"label": "exlimd",
+"proved": true,
+"units": 178.0,
+"bits": 10.371
+},
+{
+"label": "exlimimdd",
+"proved": true,
+"units": 2493.0,
+"bits": 8.713
+},
+{
+"label": "exlimdd",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "nexd",
+"proved": true,
+"units": 57.0,
+"bits": 6.314
+},
+{
+"label": "albid",
+"proved": true,
+"units": 59.0,
+"bits": 6.736
+},
+{
+"label": "exbid",
+"proved": true,
+"units": 59.0,
+"bits": 6.742
+},
+{
+"label": "nfbidf",
+"proved": true,
+"units": 15739.0,
+"bits": 18.723
+},
+{
+"label": "19.16",
+"proved": true,
+"units": 6505.0,
+"bits": 12.791
+},
+{
+"label": "19.17",
+"proved": true,
+"units": 4116.0,
+"bits": 12.678
+},
+{
+"label": "19.27",
+"proved": true,
+"units": 2864.0,
+"bits": 15.886
+},
+{
+"label": "19.28",
+"proved": true,
+"units": 7308.0,
+"bits": 17.384
+},
+{
+"label": "19.19",
+"proved": true,
+"units": 3502.0,
+"bits": 11.907
+},
+{
+"label": "19.36",
+"proved": true,
+"units": 1355.0,
+"bits": 14.74
+},
+{
+"label": "19.36i",
+"proved": true,
+"units": 325.0,
+"bits": 7.374
+},
+{
+"label": "19.37",
+"proved": true,
+"units": 16934.0,
+"bits": 19.424
+},
+{
+"label": "19.32",
+"proved": true,
+"units": 70302.0,
+"bits": 21.912
+},
+{
+"label": "19.31",
+"proved": true,
+"units": 4432.0,
+"bits": 16.084
+},
+{
+"label": "19.41",
+"proved": true,
+"units": 10406.0,
+"bits": 18.247
+},
+{
+"label": "19.42",
+"proved": true,
+"units": 4138.0,
+"bits": 16.884
+},
+{
+"label": "19.44",
+"proved": true,
+"units": 4261.0,
+"bits": 16.901
+},
+{
+"label": "19.45",
+"proved": true,
+"units": 6736.0,
+"bits": 17.204
+},
+{
+"label": "spimfv",
+"proved": true,
+"units": 204.0,
+"bits": 7.176
+},
+{
+"label": "chvarfv",
+"proved": true,
+"units": 94677.0,
+"bits": 14.538
+},
+{
+"label": "cbv3v2",
+"proved": true,
+"units": 530.0,
+"bits": 9.421
+},
+{
+"label": "sbalex",
+"proved": true,
+"units": 7733.0,
+"bits": 15.575
+},
+{
+"label": "sb4av",
+"proved": true,
+"units": 83.0,
+"bits": 6.769
+},
+{
+"label": "sbimd",
+"proved": true,
+"units": 15528.0,
+"bits": 18.3
+},
+{
+"label": "sbbid",
+"proved": true,
+"units": 10685.0,
+"bits": 17.361
+},
+{
+"label": "2sbbid",
+"proved": true,
+"units": 14.0,
+"bits": 1.0
+},
+{
+"label": "sbequ1",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "sbequ2",
+"proved": true,
+"units": 34736.0,
+"bits": 15.066
+},
+{
+"label": "stdpc7",
+"proved": true,
+"units": 12.0,
+"bits": 6.332
+},
+{
+"label": "sbequ12",
+"proved": true,
+"units": 30.0,
+"bits": 5.398
+},
+{
+"label": "sbequ12r",
+"proved": true,
+"units": 416.0,
+"bits": 9.651
+},
+{
+"label": "sbelx",
+"proved": true,
+"units": 4.0,
+"bits": 2.971
+},
+{
+"label": "sbequ12a",
+"proved": true,
+"units": 197.0,
+"bits": 9.66
+},
+{
+"label": "sbid",
+"proved": true,
+"units": 286.0,
+"bits": 8.335
+},
+{
+"label": "sbcov",
+"proved": true,
+"units": 57.0,
+"bits": 7.255
+},
+{
+"label": "sb6a",
+"proved": true,
+"units": 18.0,
+"bits": 4.786
+},
+{
+"label": "sbid2vw",
+"proved": true,
+"units": 51.0,
+"bits": 7.4
+},
+{
+"label": "axc16g",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "axc16",
+"proved": true,
+"units": 1.0,
+"bits": 1.015
+},
+{
+"label": "axc16gb",
+"proved": true,
+"units": 45.0,
+"bits": 6.472
+},
+{
+"label": "axc16nf",
+"proved": true,
+"units": 183.0,
+"bits": 7.414
+},
+{
+"label": "axc11v",
+"proved": true,
+"units": 234.0,
+"bits": 9.553
+},
+{
+"label": "axc11rv",
+"proved": true,
+"units": 180.0,
+"bits": 9.206
+},
+{
+"label": "drsb2",
+"proved": true,
+"units": 1501.0,
+"bits": 12.41
+},
+{
+"label": "equsalv",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "equsexv",
+"proved": true,
+"units": 143.0,
+"bits": 8.827
+},
+{
+"label": "sbft",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "sbf",
+"proved": true,
+"units": 178.0,
+"bits": 7.878
+},
+{
+"label": "sbf2",
+"proved": true,
+"units": 9.0,
+"bits": 5.232
+},
+{
+"label": "sbh",
+"proved": true,
+"units": 737.0,
+"bits": 10.868
+},
+{
+"label": "hbs1",
+"proved": true,
+"units": 250.0,
+"bits": 14.893
+},
+{
+"label": "nfs1f",
+"proved": true,
+"units": 167.0,
+"bits": 7.399
+},
+{
+"label": "sb5",
+"proved": true,
+"units": 60.0,
+"bits": 6.917
+},
+{
+"label": "equs5av",
+"proved": true,
+"units": 21.0,
+"bits": 5.502
+},
+{
+"label": "2sb5",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "dfsb7",
+"proved": true,
+"units": 1703.0,
+"bits": 13.964
+},
+{
+"label": "sbn",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "sbex",
+"proved": true,
+"units": 9500.0,
+"bits": 14.501
+},
+{
+"label": "nf5",
+"proved": true,
+"units": 39.0,
+"bits": 5.782
+},
+{
+"label": "nf6",
+"proved": true,
+"units": 39.0,
+"bits": 5.864
+},
+{
+"label": "nf5d",
+"proved": true,
+"units": 363.0,
+"bits": 8.97
+},
+{
+"label": "nf5diOLD",
+"proved": true,
+"units": 2529.0,
+"bits": 10.212
+},
+{
+"label": "19.9h",
+"proved": true,
+"units": 2583.0,
+"bits": 11.684
+},
+{
+"label": "19.21h",
+"proved": true,
+"units": 417.0,
+"bits": 9.207
+},
+{
+"label": "19.23h",
+"proved": true,
+"units": 414.0,
+"bits": 9.207
+},
+{
+"label": "exlimih",
+"proved": true,
+"units": 200.0,
+"bits": 7.255
+},
+{
+"label": "exlimdh",
+"proved": true,
+"units": 1932.0,
+"bits": 11.395
+},
+{
+"label": "equsalhw",
+"proved": true,
+"units": 400.0,
+"bits": 7.119
+},
+{
+"label": "equsexhv",
+"proved": true,
+"units": 400.0,
+"bits": 7.119
+},
+{
+"label": "hba1",
+"proved": true,
+"units": 351.0,
+"bits": 11.871
+},
+{
+"label": "hbnt",
+"proved": true,
+"units": 962.0,
+"bits": 12.647
+},
+{
+"label": "hbn",
+"proved": true,
+"units": 3332.0,
+"bits": 11.83
+},
+{
+"label": "hbnd",
+"proved": true,
+"units": 699.0,
+"bits": 8.725
+},
+{
+"label": "hbim1",
+"proved": true,
+"units": 10798.0,
+"bits": 12.723
+},
+{
+"label": "hbimd",
+"proved": true,
+"units": 10168.0,
+"bits": 13.429
+},
+{
+"label": "hbim",
+"proved": true,
+"units": 207.0,
+"bits": 9.203
+},
+{
+"label": "hbanOLD",
+"proved": true,
+"units": 6.0,
+"bits": 0.5
+},
+{
+"label": "hb3anOLD",
+"proved": true,
+"units": 10.0,
+"bits": 0.5
+},
+{
+"label": "sbi2",
+"proved": true,
+"units": 848.0,
+"bits": 10.475
+},
+{
+"label": "sbim",
+"proved": true,
+"units": 117.0,
+"bits": 9.389
+},
+{
+"label": "sbrim",
+"proved": true,
+"units": 14214.0,
+"bits": 19.39
+},
+{
+"label": "sblim",
+"proved": true,
+"units": 8168.0,
+"bits": 13.647
+},
+{
+"label": "sbor",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "sbbi",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "sblbis",
+"proved": true,
+"units": 51.0,
+"bits": 4.995
+},
+{
+"label": "sbrbis",
+"proved": true,
+"units": 117.0,
+"bits": 5.587
+},
+{
+"label": "sbrbif",
+"proved": true,
+"units": 787.0,
+"bits": 8.976
+},
+{
+"label": "sbnf",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "sbiev",
+"proved": true,
+"units": 587.0,
+"bits": 7.08
+},
+{
+"label": "sbiedw",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "axc7",
+"proved": true,
+"units": 319.0,
+"bits": 8.342
+},
+{
+"label": "axc7e",
+"proved": true,
+"units": 87.0,
+"bits": 7.828
+},
+{
+"label": "modal-b",
+"proved": true,
+"units": 2497.0,
+"bits": 12.748
+},
+{
+"label": "19.9ht",
+"proved": true,
+"units": 8.0,
+"bits": 5.65
+},
+{
+"label": "axc4",
+"proved": true,
+"units": 22.0,
+"bits": 4.725
+},
+{
+"label": "axc4i",
+"proved": true,
+"units": 22.0,
+"bits": 5.727
+},
+{
+"label": "nfal",
+"proved": true,
+"units": 1633.0,
+"bits": 11.27
+},
+{
+"label": "nfex",
+"proved": true,
+"units": 89.0,
+"bits": 5.388
+},
+{
+"label": "hbex",
+"proved": true,
+"units": 165.0,
+"bits": 9.159
+},
+{
+"label": "nfnf",
+"proved": true,
+"units": 160.0,
+"bits": 6.344
+},
+{
+"label": "19.12",
+"proved": true,
+"units": 167.0,
+"bits": 12.664
+},
+{
+"label": "nfald",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "nfexd",
+"proved": true,
+"units": 62.0,
+"bits": 4.528
+},
+{
+"label": "nfsbv",
+"proved": true,
+"units": 485.0,
+"bits": 9.184
+},
+{
+"label": "sbco2v",
+"proved": true,
+"units": 43.0,
+"bits": 6.095
+},
+{
+"label": "aaan",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "eeor",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "cbv3v",
+"proved": true,
+"units": 443.0,
+"bits": 12.139
+},
+{
+"label": "cbv1v",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "cbv2w",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "cbvaldw",
+"proved": true,
+"units": 64.0,
+"bits": 4.37
+},
+{
+"label": "cbvexdw",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "cbv3hv",
+"proved": true,
+"units": 387.0,
+"bits": 9.645
+},
+{
+"label": "cbvalv1",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "cbvexv1",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "cbval2v",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "cbvex2v",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "dvelimhw",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "pm11.53",
+"proved": true,
+"units": 2762.0,
+"bits": 15.066
+},
+{
+"label": "19.12vv",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "eean",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "eeanv",
+"proved": true,
+"units": 17.0,
+"bits": 4.976
+},
+{
+"label": "eeeanv",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "ee4anv",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "sb8v",
+"proved": true,
+"units": 858.0,
+"bits": 11.918
+},
+{
+"label": "sb8f",
+"proved": true,
+"units": 261.0,
+"bits": 12.945
+},
+{
+"label": "sb8ef",
+"proved": true,
+"units": 520.0,
+"bits": 8.379
+},
+{
+"label": "2sb8ef",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "sb6rfv",
+"proved": true,
+"units": 142.0,
+"bits": 6.475
+},
+{
+"label": "sbnf2",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "exsb",
+"proved": true,
+"units": 111.0,
+"bits": 7.09
+},
+{
+"label": "2exsb",
+"proved": true,
+"units": 45033.0,
+"bits": 23.703
+},
+{
+"label": "sbbib",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "sbbibvv",
+"proved": true,
+"units": 18.0,
+"bits": 4.438
+},
+{
+"label": "cbvsbvf",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "cleljustALT",
+"proved": true,
+"units": 1.0,
+"bits": 0.5
+},
+{
+"label": "cleljustALT2",
+"proved": true,
+"units": 1.0,
+"bits": 0.909
+},
+{
+"label": "equs5aALT",
+"proved": true,
+"units": 1506.0,
+"bits": 13.989
+},
+{
+"label": "equs5eALT",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "axc11r",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "dral1v",
+"proved": true,
+"units": 7671.0,
+"bits": 14.681
+},
+{
+"label": "drex1v",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "drnf1v",
+"proved": true,
+"units": 385.0,
+"bits": 10.563
+},
+{
+"label": "ax13v",
+"proved": true,
+"units": 11.0,
+"bits": 3.334
+},
+{
+"label": "ax13lem1",
+"proved": true,
+"units": 12324.0,
+"bits": 17.578
+},
+{
+"label": "ax13",
+"proved": true,
+"units": 19.0,
+"bits": 4.03
+},
+{
+"label": "ax13lem2",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "nfeqf2",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "dveeq2",
+"proved": true,
+"units": 2.0,
+"bits": 3.703
+},
+{
+"label": "nfeqf1",
+"proved": true,
+"units": 32.0,
+"bits": 6.981
+},
+{
+"label": "dveeq1",
+"proved": true,
+"units": 19.0,
+"bits": 6.17
+},
+{
+"label": "nfeqf",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "axc9",
+"proved": true,
+"units": 1932.0,
+"bits": 11.236
+},
+{
+"label": "ax6e",
+"proved": true,
+"units": 4239.0,
+"bits": 16.295
+},
+{
+"label": "ax6",
+"proved": true,
+"units": 6.0,
+"bits": 3.247
+},
+{
+"label": "axc10",
+"proved": true,
+"units": 7201.0,
+"bits": 14.854
+},
+{
+"label": "spimt",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "spim",
+"proved": true,
+"units": 523.0,
+"bits": 8.483
+},
+{
+"label": "spimed",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "spime",
+"proved": true,
+"units": 43095.0,
+"bits": 14.45
+},
+{
+"label": "spimv",
+"proved": true,
+"units": 5.0,
+"bits": 1.0
+},
+{
+"label": "spimvALT",
+"proved": true,
+"units": 9.0,
+"bits": 1.444
+},
+{
+"label": "spimev",
+"proved": true,
+"units": 5.0,
+"bits": 1.0
+},
+{
+"label": "spv",
+"proved": true,
+"units": 208.0,
+"bits": 7.27
+},
+{
+"label": "spei",
+"proved": true,
+"units": 24656.0,
+"bits": 14.928
+},
+{
+"label": "chvar",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "chvarv",
+"proved": true,
+"units": 421.0,
+"bits": 6.827
+},
+{
+"label": "cbv3",
+"proved": true,
+"units": 826.0,
+"bits": 11.527
+},
+{
+"label": "cbval",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "cbvex",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "cbvalv",
+"proved": true,
+"units": 11.0,
+"bits": 1.934
+},
+{
+"label": "cbvexv",
+"proved": true,
+"units": 11.0,
+"bits": 1.934
+},
+{
+"label": "cbv1",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "cbv2",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "cbv3h",
+"proved": true,
+"units": 74564.0,
+"bits": 15.607
+},
+{
+"label": "cbv1h",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "cbv2h",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "cbvald",
+"proved": true,
+"units": 53.0,
+"bits": 4.897
+},
+{
+"label": "cbvexd",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "cbvaldva",
+"proved": true,
+"units": 261.0,
+"bits": 8.161
+},
+{
+"label": "cbvexdva",
+"proved": true,
+"units": 292.0,
+"bits": 8.054
+},
+{
+"label": "cbval2",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "cbvex2",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "cbval2vv",
+"proved": true,
+"units": 35.0,
+"bits": 3.731
+},
+{
+"label": "cbvex2vv",
+"proved": true,
+"units": 35.0,
+"bits": 3.731
+},
+{
+"label": "cbvex4v",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "equs4",
+"proved": true,
+"units": 147.0,
+"bits": 10.17
+},
+{
+"label": "equsal",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "equsex",
+"proved": true,
+"units": 39414.0,
+"bits": 21.247
+},
+{
+"label": "equsexALT",
+"proved": true,
+"units": 6.0,
+"bits": 0.5
+},
+{
+"label": "equsalh",
+"proved": true,
+"units": 390.0,
+"bits": 7.108
+},
+{
+"label": "equsexh",
+"proved": true,
+"units": 494.0,
+"bits": 7.91
+},
+{
+"label": "axc15",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "ax12",
+"proved": true,
+"units": 1.0,
+"bits": 1.979
+},
+{
+"label": "ax12b",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "ax13ALT",
+"proved": true,
+"units": 21.0,
+"bits": 5.377
+},
+{
+"label": "axc11n",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "aecom",
+"proved": true,
+"units": 359.0,
+"bits": 9.499
+},
+{
+"label": "aecoms",
+"proved": true,
+"units": 8.0,
+"bits": 3.577
+},
+{
+"label": "naecoms",
+"proved": true,
+"units": 380.0,
+"bits": 7.364
+},
+{
+"label": "axc11",
+"proved": true,
+"units": 77.0,
+"bits": 8.218
+},
+{
+"label": "hbae",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "hbnae",
+"proved": true,
+"units": 14.0,
+"bits": 4.961
+},
+{
+"label": "nfae",
+"proved": true,
+"units": 149.0,
+"bits": 8.818
+},
+{
+"label": "nfnae",
+"proved": true,
+"units": 35.0,
+"bits": 5.492
+},
+{
+"label": "hbnaes",
+"proved": true,
+"units": 70.0,
+"bits": 4.504
+},
+{
+"label": "axc16i",
+"proved": true,
+"units": 5.0,
+"bits": 1.438
+},
+{
+"label": "axc16nfALT",
+"proved": true,
+"units": 1.0,
+"bits": 0.5
+},
+{
+"label": "dral2",
+"proved": true,
+"units": 14.0,
+"bits": 4.508
+},
+{
+"label": "dral1",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "dral1ALT",
+"proved": true,
+"units": 3.0,
+"bits": 0.954
+},
+{
+"label": "drex1",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "drex2",
+"proved": true,
+"units": 24.0,
+"bits": 6.992
+},
+{
+"label": "drnf1",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "drnf2",
+"proved": true,
+"units": 16.0,
+"bits": 4.644
+},
+{
+"label": "nfald2",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "nfexd2",
+"proved": true,
+"units": 6691.0,
+"bits": 14.672
+},
+{
+"label": "exdistrf",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "dvelimf",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "dvelimdf",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "dvelimh",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "dvelim",
+"proved": true,
+"units": 20.0,
+"bits": 2.145
+},
+{
+"label": "dvelimv",
+"proved": true,
+"units": 9.0,
+"bits": 1.282
+},
+{
+"label": "dvelimnf",
+"proved": true,
+"units": 9.0,
+"bits": 1.0
+},
+{
+"label": "dveeq2ALT",
+"proved": true,
+"units": 2.0,
+"bits": 3.045
+},
+{
+"label": "equvini",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "equvel",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "equs5a",
+"proved": true,
+"units": 1.0,
+"bits": 1.34
+},
+{
+"label": "equs5e",
+"proved": true,
+"units": 1.0,
+"bits": 0.566
+},
+{
+"label": "equs45f",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "equs5",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "dveel1",
+"proved": true,
+"units": 12014.0,
+"bits": 14.544
+},
+{
+"label": "dveel2",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "axc14",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "sb6x",
+"proved": true,
+"units": 2632.0,
+"bits": 15.733
+},
+{
+"label": "sbequ5",
+"proved": true,
+"units": 59.0,
+"bits": 7.961
+},
+{
+"label": "sbequ6",
+"proved": true,
+"units": 49.0,
+"bits": 5.842
+},
+{
+"label": "sb5rf",
+"proved": true,
+"units": 202.0,
+"bits": 7.327
+},
+{
+"label": "sb6rf",
+"proved": true,
+"units": 154.0,
+"bits": 7.568
+},
+{
+"label": "ax12vALT",
+"proved": true,
+"units": 1.0,
+"bits": 1.606
+},
+{
+"label": "2ax6elem",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "2ax6e",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "2sb5rf",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "2sb6rf",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "sbel2x",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "sb4b",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "sb3b",
+"proved": true,
+"units": 156.0,
+"bits": 7.822
+},
+{
+"label": "sb3",
+"proved": true,
+"units": 43.0,
+"bits": 6.522
+},
+{
+"label": "sb1",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "sb2",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "sb4a",
+"proved": true,
+"units": 318.0,
+"bits": 11.069
+},
+{
+"label": "dfsb1",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "hbsb2",
+"proved": true,
+"units": 841.0,
+"bits": 10.412
+},
+{
+"label": "nfsb2",
+"proved": true,
+"units": 225.0,
+"bits": 8.781
+},
+{
+"label": "hbsb2a",
+"proved": true,
+"units": 124.0,
+"bits": 9.173
+},
+{
+"label": "sb4e",
+"proved": true,
+"units": 594.0,
+"bits": 9.674
+},
+{
+"label": "hbsb2e",
+"proved": true,
+"units": 2466.0,
+"bits": 15.569
+},
+{
+"label": "hbsb3",
+"proved": true,
+"units": 65.0,
+"bits": 10.951
+},
+{
+"label": "nfs1",
+"proved": true,
+"units": 51599.0,
+"bits": 15.666
+},
+{
+"label": "axc16ALT",
+"proved": true,
+"units": 1.0,
+"bits": 1.508
+},
+{
+"label": "axc16gALT",
+"proved": true,
+"units": 2.0,
+"bits": 1.825
+},
+{
+"label": "equsb1",
+"proved": true,
+"units": 10591.0,
+"bits": 18.76
+},
+{
+"label": "equsb2",
+"proved": true,
+"units": 169.0,
+"bits": 11.459
+},
+{
+"label": "dfsb2",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "dfsb3",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "drsb1",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "sb2ae",
+"proved": true,
+"units": 39011.0,
+"bits": 18.859
+},
+{
+"label": "sb6f",
+"proved": true,
+"units": 12918.0,
+"bits": 16.722
+},
+{
+"label": "sb5f",
+"proved": true,
+"units": 238.0,
+"bits": 12.87
+},
+{
+"label": "nfsb4t",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "nfsb4",
+"proved": true,
+"units": 3554.0,
+"bits": 13.693
+},
+{
+"label": "sbequ8",
+"proved": true,
+"units": 82839.0,
+"bits": 17.554
+},
+{
+"label": "sbie",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "sbied",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "sbiedv",
+"proved": true,
+"units": 152.0,
+"bits": 7.542
+},
+{
+"label": "2sbiev",
+"proved": true,
+"units": 76.0,
+"bits": 8.184
+},
+{
+"label": "sbcom3",
+"proved": true,
+"units": 70987.0,
+"bits": 24.743
+},
+{
+"label": "sbco",
+"proved": true,
+"units": 20606.0,
+"bits": 16.285
+},
+{
+"label": "sbid2",
+"proved": true,
+"units": 30.0,
+"bits": 8.13
+},
+{
+"label": "sbid2v",
+"proved": true,
+"units": 2.0,
+"bits": 1.797
+},
+{
+"label": "sbidm",
+"proved": true,
+"units": 4870.0,
+"bits": 16.171
+},
+{
+"label": "sbco2",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "sbco2d",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "sbco3",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "sbcom",
+"proved": true,
+"units": 8157.0,
+"bits": 20.192
+},
+{
+"label": "sbtrt",
+"proved": true,
+"units": 119.0,
+"bits": 6.945
+},
+{
+"label": "sbtr",
+"proved": true,
+"units": 71.0,
+"bits": 4.34
+},
+{
+"label": "sb8",
+"proved": true,
+"units": 2731.0,
+"bits": 16.681
+},
+{
+"label": "sb8e",
+"proved": true,
+"units": 2774.0,
+"bits": 16.608
+},
+{
+"label": "sb9",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "sb9i",
+"proved": true,
+"units": 345.0,
+"bits": 10.434
+},
+{
+"label": "sbhb",
+"proved": true,
+"units": 364.0,
+"bits": 9.952
+},
+{
+"label": "nfsbd",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "nfsb",
+"proved": true,
+"units": 34260.0,
+"bits": 15.884
+},
+{
+"label": "hbsb",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "sb7f",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "sb7h",
+"proved": true,
+"units": 175.0,
+"bits": 10.808
+},
+{
+"label": "sb10f",
+"proved": true,
+"units": 2198.0,
+"bits": 15.086
+},
+{
+"label": "sbal1",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "sbal2",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "2sb8e",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "dfmoeu",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "dfeumo",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "mojust",
+"proved": true,
+"units": 146.0,
+"bits": 9.204
+},
+{
+"label": "dfmo",
+"proved": true,
+"units": 80436.0,
+"bits": 21.597
+},
+{
+"label": "nexmo",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "exmo",
+"proved": true,
+"units": 1796.0,
+"bits": 10.612
+},
+{
+"label": "moabs",
+"proved": true,
+"units": 3313.0,
+"bits": 12.112
+},
+{
+"label": "moim",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "moimi",
+"proved": true,
+"units": 89.0,
+"bits": 5.999
+},
+{
+"label": "moimdv",
+"proved": true,
+"units": 224.0,
+"bits": 7.419
+},
+{
+"label": "mobi",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "mobii",
+"proved": true,
+"units": 111.0,
+"bits": 5.968
+},
+{
+"label": "mobidv",
+"proved": true,
+"units": 271.0,
+"bits": 7.559
+},
+{
+"label": "mobid",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "moa1",
+"proved": true,
+"units": 4.0,
+"bits": 1.85
+},
+{
+"label": "moan",
+"proved": true,
+"units": 3.0,
+"bits": 1.893
+},
+{
+"label": "moani",
+"proved": true,
+"units": 63.0,
+"bits": 4.502
+},
+{
+"label": "moor",
+"proved": true,
+"units": 6.0,
+"bits": 2.196
+},
+{
+"label": "mooran1",
+"proved": true,
+"units": 2520.0,
+"bits": 11.986
+},
+{
+"label": "mooran2",
+"proved": true,
+"units": 4029.0,
+"bits": 12.199
+},
+{
+"label": "nfmo1",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "nfmod2",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "nfmodv",
+"proved": true,
+"units": 132.0,
+"bits": 6.557
+},
+{
+"label": "nfmov",
+"proved": true,
+"units": 25248.0,
+"bits": 14.904
+},
+{
+"label": "nfmod",
+"proved": true,
+"units": 135.0,
+"bits": 6.557
+},
+{
+"label": "nfmo",
+"proved": true,
+"units": 42061.0,
+"bits": 16.207
+},
+{
+"label": "mof",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "mo3",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "mo",
+"proved": true,
+"units": 66.0,
+"bits": 7.342
+},
+{
+"label": "mo4",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "mo4f",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "eu3v",
+"proved": true,
+"units": 3264.0,
+"bits": 12.562
+},
+{
+"label": "eujust",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "eujustALT",
+"proved": true,
+"units": 1.0,
+"bits": 0.65
+},
+{
+"label": "eu6lem",
+"proved": true,
+"units": 18126.0,
+"bits": 16.517
+},
+{
+"label": "eu6",
+"proved": true,
+"units": 179.0,
+"bits": 7.693
+},
+{
+"label": "eu6im",
+"proved": true,
+"units": 349.0,
+"bits": 8.527
+},
+{
+"label": "eu6w",
+"proved": true,
+"units": 2.0,
+"bits": 0.5
+},
+{
+"label": "eu6wOLD",
+"proved": true,
+"units": 3.0,
+"bits": 0.5
+},
+{
+"label": "euf",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "euex",
+"proved": true,
+"units": 9984.0,
+"bits": 14.842
+},
+{
+"label": "eumo",
+"proved": true,
+"units": 4040.0,
+"bits": 12.965
+},
+{
+"label": "eumoi",
+"proved": true,
+"units": 67.0,
+"bits": 4.326
+},
+{
+"label": "exmoeub",
+"proved": true,
+"units": 54.0,
+"bits": 6.07
+},
+{
+"label": "exmoeu",
+"proved": true,
+"units": 24419.0,
+"bits": 15.309
+},
+{
+"label": "moeuex",
+"proved": true,
+"units": 40.0,
+"bits": 5.926
+},
+{
+"label": "moeu",
+"proved": true,
+"units": 644.0,
+"bits": 9.949
+},
+{
+"label": "eubi",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "eubii",
+"proved": true,
+"units": 102.0,
+"bits": 5.874
+},
+{
+"label": "eubidv",
+"proved": true,
+"units": 245.0,
+"bits": 7.556
+},
+{
+"label": "eubid",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "nfeu1ALT",
+"proved": true,
+"units": 1436.0,
+"bits": 10.14
+},
+{
+"label": "nfeu1",
+"proved": true,
+"units": 1.0,
+"bits": 0.5
+},
+{
+"label": "nfeud2",
+"proved": true,
+"units": 22973.0,
+"bits": 13.718
+},
+{
+"label": "nfeudw",
+"proved": true,
+"units": 132.0,
+"bits": 6.557
+},
+{
+"label": "nfeud",
+"proved": true,
+"units": 135.0,
+"bits": 6.557
+},
+{
+"label": "nfeuw",
+"proved": true,
+"units": 2086.0,
+"bits": 11.598
+},
+{
+"label": "nfeu",
+"proved": true,
+"units": 1215.0,
+"bits": 11.649
+},
+{
+"label": "dfeu",
+"proved": true,
+"units": 1.0,
+"bits": 0.5
+},
+{
+"label": "dfmo2",
+"proved": true,
+"units": 2.0,
+"bits": 1.617
+},
+{
+"label": "euequ",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "sb8eulem",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "sb8euv",
+"proved": true,
+"units": 24625.0,
+"bits": 17.953
+},
+{
+"label": "sb8eu",
+"proved": true,
+"units": 37674.0,
+"bits": 21.433
+},
+{
+"label": "sb8mo",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "cbvmovw",
+"proved": true,
+"units": 8432.0,
+"bits": 15.831
+},
+{
+"label": "cbvmow",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "cbvmo",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "cbveuvw",
+"proved": true,
+"units": 58942.0,
+"bits": 20.156
+},
+{
+"label": "cbveuw",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "cbveu",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "cbveuALT",
+"proved": true,
+"units": 30.0,
+"bits": 4.611
+},
+{
+"label": "eu2",
+"proved": true,
+"units": 5703.0,
+"bits": 12.285
+},
+{
+"label": "eu1",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "euor",
+"proved": true,
+"units": 17685.0,
+"bits": 13.168
+},
+{
+"label": "euorv",
+"proved": true,
+"units": 2.0,
+"bits": 1.0
+},
+{
+"label": "euor2",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "sbmo",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "eu4",
+"proved": true,
+"units": 13937.0,
+"bits": 19.166
+},
+{
+"label": "euimmo",
+"proved": true,
+"units": 307.0,
+"bits": 8.69
+},
+{
+"label": "euim",
+"proved": true,
+"units": 650.0,
+"bits": 10.994
+},
+{
+"label": "moanimlem",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "moanimv",
+"proved": true,
+"units": 64.0,
+"bits": 6.634
+},
+{
+"label": "moanim",
+"proved": true,
+"units": 280.0,
+"bits": 11.531
+},
+{
+"label": "euan",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "moanmo",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "moaneu",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "euanv",
+"proved": true,
+"units": 2.0,
+"bits": 1.0
+},
+{
+"label": "mopick",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "moexexlem",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "2moexv",
+"proved": true,
+"units": 370.0,
+"bits": 8.315
+},
+{
+"label": "moexexvw",
+"proved": true,
+"units": 1008.0,
+"bits": 11.318
+},
+{
+"label": "2moswapv",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "2euswapv",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "2euexv",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "2exeuv",
+"proved": true,
+"units": 51485.0,
+"bits": 16.205
+},
+{
+"label": "eupick",
+"proved": true,
+"units": 450.0,
+"bits": 9.314
+},
+{
+"label": "eupicka",
+"proved": true,
+"units": 3908.0,
+"bits": 13.08
+},
+{
+"label": "eupickb",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "eupickbi",
+"proved": true,
+"units": 3769.0,
+"bits": 13.294
+},
+{
+"label": "mopick2",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "moexex",
+"proved": true,
+"units": 167.0,
+"bits": 9.337
+},
+{
+"label": "moexexv",
+"proved": true,
+"units": 2.0,
+"bits": 1.0
+},
+{
+"label": "2moex",
+"proved": true,
+"units": 184.0,
+"bits": 10.638
+},
+{
+"label": "2euex",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "2eumo",
+"proved": true,
+"units": 190.0,
+"bits": 7.491
+},
+{
+"label": "2eu2ex",
+"proved": true,
+"units": 85.0,
+"bits": 6.68
+},
+{
+"label": "2moswap",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "2euswap",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "2exeu",
+"proved": true,
+"units": 29137.0,
+"bits": 16.507
+},
+{
+"label": "2mo2",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "2mo",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "2mos",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "2eu1",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "2eu1v",
+"proved": true,
+"units": 1.0,
+"bits": 1.41
+},
+{
+"label": "2eu2",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "2eu3",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "2eu4",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "2eu5",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "2eu6",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "2eu7",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "2eu8",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "euae",
+"proved": false,
+"units": 100001.0,
+"bits": null
+},
+{
+"label": "exists1",
+"proved": true,
+"units": 1807.0,
+"bits": 11.972
+},
+{
+"label": "exists2",
+"proved": false,
+"units": 100001.0,
+"bits": null
+}
+]
+}

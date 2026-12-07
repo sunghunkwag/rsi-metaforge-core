@@ -1,0 +1,108 @@
+{
+ "n": 1178,
+ "needed": 12,
+ "budgets": {
+  "20000": {
+   "proved": {
+    "T3": 716,
+    "T4": 724,
+    "T5": 725,
+    "T6": 735,
+    "TQ6": 596,
+    "TR": 722
+   },
+   "T4_vs_T3": {
+    "difference": 8,
+    "gained": 26,
+    "lost": 18
+   },
+   "T5_vs_T4": {
+    "difference": 1,
+    "gained": 16,
+    "lost": 15
+   },
+   "T6_vs_T5": {
+    "difference": 10,
+    "gained": 24,
+    "lost": 14
+   },
+   "T6_vs_T3": {
+    "difference": 19,
+    "gained": 45,
+    "lost": 26
+   },
+   "T6_vs_TQ6": {
+    "difference": 139,
+    "gained": 152,
+    "lost": 13
+   },
+   "T6_vs_TR": {
+    "difference": 13,
+    "gained": 35,
+    "lost": 22
+   },
+   "rules": {
+    "a": true,
+    "b": true,
+    "c": true,
+    "d": true
+   },
+   "extension": true
+  },
+  "100000": {
+   "proved": {
+    "T3": 779,
+    "T4": 789,
+    "T5": 801,
+    "T6": 807,
+    "TQ6": 679,
+    "TR": 785
+   },
+   "T4_vs_T3": {
+    "difference": 10,
+    "gained": 23,
+    "lost": 13
+   },
+   "T5_vs_T4": {
+    "difference": 12,
+    "gained": 25,
+    "lost": 13
+   },
+   "T6_vs_T5": {
+    "difference": 6,
+    "gained": 21,
+    "lost": 15
+   },
+   "T6_vs_T3": {
+    "difference": 28,
+    "gained": 48,
+    "lost": 20
+   },
+   "T6_vs_TQ6": {
+    "difference": 128,
+    "gained": 139,
+    "lost": 11
+   },
+   "T6_vs_TR": {
+    "difference": 22,
+    "gained": 40,
+    "lost": 18
+   },
+   "rules": {
+    "a": true,
+    "b": true,
+    "c": true,
+    "d": true
+   },
+   "extension": true
+  }
+ },
+ "a_holds": true,
+ "b_holds": true,
+ "c_holds": true,
+ "d_holds": true,
+ "extension_holds": true,
+ "same_model": {
+  "TQ6": "T1"
+ }
+}

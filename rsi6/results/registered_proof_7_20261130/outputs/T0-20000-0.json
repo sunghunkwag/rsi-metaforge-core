@@ -1,0 +1,5693 @@
+{
+"amendment": 7,
+"amendment_sha256": "9ad63ab056035814ca499985f5631a9c4edd105f30514254e59a84b1d48ba65b",
+"spec_digest": "8a6521f05013d7c1b008469a472128876371d7ef5515876a98c0f3dcf34305c6",
+"test": "T0",
+"budget": 20000.0,
+"part": 0,
+"model_digest": null,
+"n": 589,
+"proved": 154,
+"units": 9331971.0,
+"seconds": 151.5,
+"cpu_seconds": 151.4,
+"rows": [
+{
+"label": "minimp",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "minimp-syllsimp",
+"proved": true,
+"units": 367.0,
+"refused": 0,
+"bits": 10.27
+},
+{
+"label": "minimp-ax1",
+"proved": true,
+"units": 384.0,
+"refused": 0,
+"bits": 10.271
+},
+{
+"label": "minimp-ax2c",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "minimp-ax2",
+"proved": true,
+"units": 385.0,
+"refused": 0,
+"bits": 10.274
+},
+{
+"label": "minimp-pm2.43",
+"proved": true,
+"units": 378.0,
+"refused": 0,
+"bits": 10.275
+},
+{
+"label": "impsingle",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "impsingle-step4",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "impsingle-step8",
+"proved": true,
+"units": 7.0,
+"refused": 0,
+"bits": 10.278
+},
+{
+"label": "impsingle-ax1",
+"proved": true,
+"units": 7.0,
+"refused": 0,
+"bits": 10.28
+},
+{
+"label": "impsingle-step15",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "impsingle-step18",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "impsingle-step19",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "impsingle-step20",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "impsingle-step21",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "impsingle-step22",
+"proved": true,
+"units": 392.0,
+"refused": 0,
+"bits": 10.287
+},
+{
+"label": "impsingle-step25",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "impsingle-imim1",
+"proved": true,
+"units": 388.0,
+"refused": 0,
+"bits": 10.289
+},
+{
+"label": "impsingle-peirce",
+"proved": true,
+"units": 350.0,
+"refused": 0,
+"bits": 10.29
+},
+{
+"label": "tarski-bernays-ax2",
+"proved": true,
+"units": 15.0,
+"refused": 0,
+"bits": 10.291
+},
+{
+"label": "meredith",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "merlem1",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "merlem2",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "merlem3",
+"proved": true,
+"units": 15.0,
+"refused": 0,
+"bits": 10.296
+},
+{
+"label": "merlem4",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "merlem5",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "merlem6",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "merlem7",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "merlem8",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "merlem9",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "merlem10",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "merlem11",
+"proved": true,
+"units": 26.0,
+"refused": 0,
+"bits": 10.305
+},
+{
+"label": "merlem12",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "merlem13",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "luk-1",
+"proved": true,
+"units": 17.0,
+"refused": 0,
+"bits": 10.308
+},
+{
+"label": "luk-2",
+"proved": true,
+"units": 393.0,
+"refused": 0,
+"bits": 10.309
+},
+{
+"label": "luk-3",
+"proved": true,
+"units": 396.0,
+"refused": 0,
+"bits": 10.311
+},
+{
+"label": "luklem1",
+"proved": true,
+"units": 1241.0,
+"refused": 0,
+"bits": 10.312
+},
+{
+"label": "luklem2",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "luklem3",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "luklem4",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "luklem5",
+"proved": true,
+"units": 31.0,
+"refused": 0,
+"bits": 10.316
+},
+{
+"label": "luklem6",
+"proved": true,
+"units": 10.0,
+"refused": 0,
+"bits": 10.317
+},
+{
+"label": "luklem7",
+"proved": true,
+"units": 410.0,
+"refused": 0,
+"bits": 10.319
+},
+{
+"label": "luklem8",
+"proved": true,
+"units": 415.0,
+"refused": 0,
+"bits": 10.32
+},
+{
+"label": "ax1",
+"proved": true,
+"units": 4.0,
+"refused": 0,
+"bits": 10.321
+},
+{
+"label": "ax2",
+"proved": true,
+"units": 26.0,
+"refused": 0,
+"bits": 10.322
+},
+{
+"label": "ax3",
+"proved": true,
+"units": 408.0,
+"refused": 0,
+"bits": 10.323
+},
+{
+"label": "nic-dfim",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "nic-dfneg",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "nic-mp",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "nic-mpALT",
+"proved": true,
+"units": 46.0,
+"refused": 0,
+"bits": 5.087
+},
+{
+"label": "nic-ax",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "nic-axALT",
+"proved": true,
+"units": 1.0,
+"refused": 0,
+"bits": 5.248
+},
+{
+"label": "nic-imp",
+"proved": true,
+"units": 847.0,
+"refused": 0,
+"bits": 10.571
+},
+{
+"label": "nic-idlem1",
+"proved": true,
+"units": 206.0,
+"refused": 0,
+"bits": 10.644
+},
+{
+"label": "nic-idlem2",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "nic-id",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "nic-swap",
+"proved": true,
+"units": 224.0,
+"refused": 0,
+"bits": 10.853
+},
+{
+"label": "nic-isw1",
+"proved": true,
+"units": 882.0,
+"refused": 0,
+"bits": 10.919
+},
+{
+"label": "nic-isw2",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "nic-iimp1",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "nic-iimp2",
+"proved": true,
+"units": 1586.0,
+"refused": 0,
+"bits": 11.109
+},
+{
+"label": "nic-idel",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "nic-ich",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "nic-idbl",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "nic-bijust",
+"proved": true,
+"units": 1.0,
+"refused": 0,
+"bits": 5.672
+},
+{
+"label": "nic-bi1",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "nic-bi2",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "nic-stdmp",
+"proved": true,
+"units": 70.0,
+"refused": 0,
+"bits": 5.129
+},
+{
+"label": "nic-luk1",
+"proved": true,
+"units": 13.0,
+"refused": 0,
+"bits": 10.328
+},
+{
+"label": "nic-luk2",
+"proved": true,
+"units": 13.0,
+"refused": 0,
+"bits": 10.329
+},
+{
+"label": "nic-luk3",
+"proved": true,
+"units": 13.0,
+"refused": 0,
+"bits": 10.33
+},
+{
+"label": "lukshef-ax1",
+"proved": true,
+"units": 5.0,
+"refused": 0,
+"bits": 5.781
+},
+{
+"label": "lukshefth1",
+"proved": true,
+"units": 465.0,
+"refused": 0,
+"bits": 11.615
+},
+{
+"label": "lukshefth2",
+"proved": true,
+"units": 4.0,
+"refused": 0,
+"bits": 5.833
+},
+{
+"label": "renicax",
+"proved": true,
+"units": 8.0,
+"refused": 0,
+"bits": 5.858
+},
+{
+"label": "tbw-bijust",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "tbw-negdf",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "tbw-ax1",
+"proved": true,
+"units": 4.0,
+"refused": 0,
+"bits": 10.332
+},
+{
+"label": "tbw-ax2",
+"proved": true,
+"units": 8.0,
+"refused": 0,
+"bits": 10.333
+},
+{
+"label": "tbw-ax3",
+"proved": true,
+"units": 35.0,
+"refused": 0,
+"bits": 10.334
+},
+{
+"label": "tbw-ax4",
+"proved": true,
+"units": 61.0,
+"refused": 0,
+"bits": 10.335
+},
+{
+"label": "tbwsyl",
+"proved": true,
+"units": 942.0,
+"refused": 0,
+"bits": 10.337
+},
+{
+"label": "tbwlem1",
+"proved": true,
+"units": 13.0,
+"refused": 0,
+"bits": 10.338
+},
+{
+"label": "tbwlem2",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "tbwlem3",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "tbwlem4",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "tbwlem5",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "re1luk1",
+"proved": true,
+"units": 9.0,
+"refused": 0,
+"bits": 10.343
+},
+{
+"label": "re1luk2",
+"proved": true,
+"units": 13.0,
+"refused": 0,
+"bits": 10.344
+},
+{
+"label": "re1luk3",
+"proved": true,
+"units": 13.0,
+"refused": 0,
+"bits": 10.345
+},
+{
+"label": "merco1",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "merco1lem1",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "retbwax4",
+"proved": true,
+"units": 11.0,
+"refused": 0,
+"bits": 10.349
+},
+{
+"label": "retbwax2",
+"proved": true,
+"units": 14.0,
+"refused": 0,
+"bits": 10.35
+},
+{
+"label": "merco1lem2",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "merco1lem3",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "merco1lem4",
+"proved": true,
+"units": 46.0,
+"refused": 0,
+"bits": 10.353
+},
+{
+"label": "merco1lem5",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "merco1lem6",
+"proved": true,
+"units": 41.0,
+"refused": 0,
+"bits": 10.355
+},
+{
+"label": "merco1lem7",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "retbwax3",
+"proved": true,
+"units": 20.0,
+"refused": 0,
+"bits": 10.358
+},
+{
+"label": "merco1lem8",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "merco1lem9",
+"proved": true,
+"units": 34.0,
+"refused": 0,
+"bits": 10.36
+},
+{
+"label": "merco1lem10",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "merco1lem11",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "merco1lem12",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "merco1lem13",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "merco1lem14",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "merco1lem15",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "merco1lem16",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "merco1lem17",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "merco1lem18",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "retbwax1",
+"proved": true,
+"units": 25.0,
+"refused": 0,
+"bits": 10.371
+},
+{
+"label": "merco2",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "mercolem1",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "mercolem2",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "mercolem3",
+"proved": true,
+"units": 8.0,
+"refused": 0,
+"bits": 10.375
+},
+{
+"label": "mercolem4",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "mercolem5",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "mercolem6",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "mercolem7",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "mercolem8",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "re1tbw1",
+"proved": true,
+"units": 10.0,
+"refused": 0,
+"bits": 10.382
+},
+{
+"label": "re1tbw2",
+"proved": true,
+"units": 30.0,
+"refused": 0,
+"bits": 10.383
+},
+{
+"label": "re1tbw3",
+"proved": true,
+"units": 24.0,
+"refused": 0,
+"bits": 10.384
+},
+{
+"label": "re1tbw4",
+"proved": true,
+"units": 33.0,
+"refused": 0,
+"bits": 10.385
+},
+{
+"label": "rb-bijust",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "rb-imdf",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "anmp",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "rb-ax1",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "rb-ax2",
+"proved": true,
+"units": 9766.0,
+"refused": 0,
+"bits": 16.245
+},
+{
+"label": "rb-ax3",
+"proved": true,
+"units": 9686.0,
+"refused": 0,
+"bits": 16.27
+},
+{
+"label": "rb-ax4",
+"proved": true,
+"units": 9928.0,
+"refused": 0,
+"bits": 16.294
+},
+{
+"label": "rbsyl",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "rblem1",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "rblem2",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "rblem3",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "rblem4",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "rblem5",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "rblem6",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "rblem7",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "re1axmp",
+"proved": true,
+"units": 49.0,
+"refused": 0,
+"bits": 5.209
+},
+{
+"label": "re2luk1",
+"proved": true,
+"units": 4.0,
+"refused": 0,
+"bits": 10.388
+},
+{
+"label": "re2luk2",
+"proved": true,
+"units": 39.0,
+"refused": 0,
+"bits": 10.389
+},
+{
+"label": "re2luk3",
+"proved": true,
+"units": 39.0,
+"refused": 0,
+"bits": 10.39
+},
+{
+"label": "mptnan",
+"proved": true,
+"units": 7746.0,
+"refused": 0,
+"bits": 14.48
+},
+{
+"label": "mptxor",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "mtpor",
+"proved": true,
+"units": 7682.0,
+"refused": 0,
+"bits": 13.87
+},
+{
+"label": "mtpxor",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "stoic1a",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "stoic1b",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "stoic2a",
+"proved": true,
+"units": 1219.0,
+"refused": 0,
+"bits": 10.396
+},
+{
+"label": "stoic2b",
+"proved": true,
+"units": 1070.0,
+"refused": 0,
+"bits": 10.397
+},
+{
+"label": "stoic3",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "stoic4a",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "stoic4b",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "barbara",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "celarent",
+"proved": true,
+"units": 24.0,
+"refused": 0,
+"bits": 5.858
+},
+{
+"label": "darii",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "dariiALT",
+"proved": true,
+"units": 28.0,
+"refused": 0,
+"bits": 6.022
+},
+{
+"label": "ferio",
+"proved": true,
+"units": 28.0,
+"refused": 0,
+"bits": 6.044
+},
+{
+"label": "barbarilem",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "barbari",
+"proved": true,
+"units": 1566.0,
+"refused": 0,
+"bits": 11.97
+},
+{
+"label": "barbariALT",
+"proved": true,
+"units": 81.0,
+"refused": 0,
+"bits": 6.109
+},
+{
+"label": "celaront",
+"proved": true,
+"units": 87.0,
+"refused": 0,
+"bits": 6.129
+},
+{
+"label": "cesare",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "camestres",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "festino",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "festinoALT",
+"proved": true,
+"units": 28.0,
+"refused": 0,
+"bits": 6.17
+},
+{
+"label": "baroco",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "barocoALT",
+"proved": true,
+"units": 28.0,
+"refused": 0,
+"bits": 6.209
+},
+{
+"label": "cesaro",
+"proved": true,
+"units": 4117.0,
+"refused": 0,
+"bits": 12.458
+},
+{
+"label": "camestros",
+"proved": true,
+"units": 2852.0,
+"refused": 0,
+"bits": 12.496
+},
+{
+"label": "datisi",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "disamis",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "ferison",
+"proved": true,
+"units": 31.0,
+"refused": 0,
+"bits": 6.304
+},
+{
+"label": "bocardo",
+"proved": true,
+"units": 31.0,
+"refused": 0,
+"bits": 6.322
+},
+{
+"label": "darapti",
+"proved": true,
+"units": 2038.0,
+"refused": 0,
+"bits": 12.68
+},
+{
+"label": "daraptiALT",
+"proved": true,
+"units": 95.0,
+"refused": 0,
+"bits": 6.358
+},
+{
+"label": "felapton",
+"proved": true,
+"units": 122.0,
+"refused": 0,
+"bits": 6.375
+},
+{
+"label": "calemes",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "dimatis",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "fresison",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "calemos",
+"proved": true,
+"units": 5218.0,
+"refused": 0,
+"bits": 12.38
+},
+{
+"label": "fesapo",
+"proved": true,
+"units": 2338.0,
+"refused": 0,
+"bits": 12.886
+},
+{
+"label": "bamalip",
+"proved": true,
+"units": 2072.0,
+"refused": 0,
+"bits": 12.919
+},
+{
+"label": "axia1",
+"proved": true,
+"units": 664.0,
+"refused": 0,
+"bits": 10.846
+},
+{
+"label": "axia2",
+"proved": true,
+"units": 664.0,
+"refused": 0,
+"bits": 10.847
+},
+{
+"label": "axia3",
+"proved": true,
+"units": 670.0,
+"refused": 0,
+"bits": 10.848
+},
+{
+"label": "axin1",
+"proved": true,
+"units": 702.0,
+"refused": 0,
+"bits": 10.849
+},
+{
+"label": "axin2",
+"proved": true,
+"units": 728.0,
+"refused": 0,
+"bits": 10.849
+},
+{
+"label": "axio",
+"proved": true,
+"units": 341.0,
+"refused": 0,
+"bits": 9.461
+},
+{
+"label": "axi4",
+"proved": true,
+"units": 138.0,
+"refused": 0,
+"bits": 10.85
+},
+{
+"label": "axi5r",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "axial",
+"proved": true,
+"units": 115.0,
+"refused": 0,
+"bits": 10.852
+},
+{
+"label": "axie1",
+"proved": true,
+"units": 153.0,
+"refused": 0,
+"bits": 10.853
+},
+{
+"label": "axie2",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "axi9",
+"proved": true,
+"units": 2.0,
+"refused": 0,
+"bits": 6.476
+},
+{
+"label": "axi10",
+"proved": true,
+"units": 88.0,
+"refused": 0,
+"bits": 10.854
+},
+{
+"label": "axi12",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "axbnd",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "eqabdv",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "eqabcdv",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "eqabi",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "abid1",
+"proved": true,
+"units": 8066.0,
+"refused": 0,
+"bits": 15.711
+},
+{
+"label": "abid2",
+"proved": true,
+"units": 769.0,
+"refused": 0,
+"bits": 12.419
+},
+{
+"label": "eqab",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "eqabb",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "eqabcb",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "eqabrd",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "eqabri",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "eqabcri",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "clelab",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "clabel",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "sbab",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "nfcjust",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "nfci",
+"proved": true,
+"units": 10332.0,
+"refused": 0,
+"bits": 15.21
+},
+{
+"label": "nfcii",
+"proved": true,
+"units": 2103.0,
+"refused": 0,
+"bits": 12.373
+},
+{
+"label": "nfcr",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "nfcrALT",
+"proved": true,
+"units": 1.0,
+"refused": 0,
+"bits": 10.933
+},
+{
+"label": "nfcri",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "nfcd",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "nfcrd",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "nfcrii",
+"proved": true,
+"units": 17135.0,
+"refused": 0,
+"bits": 17.622
+},
+{
+"label": "nfceqdf",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "nfceqi",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "nfcxfr",
+"proved": true,
+"units": 19497.0,
+"refused": 0,
+"bits": 15.267
+},
+{
+"label": "nfcxfrd",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "nfcv",
+"proved": false,
+"units": 20001.0,
+"refused": 18,
+"bits": null
+},
+{
+"label": "nfcvd",
+"proved": true,
+"units": 13110.0,
+"refused": 0,
+"bits": 16.719
+},
+{
+"label": "nfab1",
+"proved": false,
+"units": 20001.0,
+"refused": 18,
+"bits": null
+},
+{
+"label": "nfnfc1",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "clelsb1fw",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "clelsb1f",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "nfab",
+"proved": false,
+"units": 20001.0,
+"refused": 30,
+"bits": null
+},
+{
+"label": "nfabg",
+"proved": false,
+"units": 20001.0,
+"refused": 15,
+"bits": null
+},
+{
+"label": "nfaba1",
+"proved": true,
+"units": 975.0,
+"refused": 0,
+"bits": 12.558
+},
+{
+"label": "nfaba1g",
+"proved": true,
+"units": 986.0,
+"refused": 0,
+"bits": 12.583
+},
+{
+"label": "nfeqd",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "nfeld",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "nfnfc",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "nfeq",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "nfel",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "nfeq1",
+"proved": true,
+"units": 1213.0,
+"refused": 0,
+"bits": 12.648
+},
+{
+"label": "nfel1",
+"proved": true,
+"units": 1195.0,
+"refused": 0,
+"bits": 12.662
+},
+{
+"label": "nfeq2",
+"proved": true,
+"units": 1221.0,
+"refused": 0,
+"bits": 12.675
+},
+{
+"label": "nfel2",
+"proved": true,
+"units": 1203.0,
+"refused": 0,
+"bits": 12.688
+},
+{
+"label": "drnfc1",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "drnfc2",
+"proved": true,
+"units": 18101.0,
+"refused": 0,
+"bits": 17.735
+},
+{
+"label": "nfabdw",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "nfabd",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "nfabd2",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "dvelimdc",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "dvelimc",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "nfcvf",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "nfcvf2",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "cleqf",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "eqabf",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "abid2f",
+"proved": false,
+"units": 20001.0,
+"refused": 1,
+"bits": null
+},
+{
+"label": "abid2fOLD",
+"proved": true,
+"units": 14.0,
+"refused": 0,
+"bits": 6.248
+},
+{
+"label": "sbabel",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "neii",
+"proved": true,
+"units": 16149.0,
+"refused": 0,
+"bits": 15.891
+},
+{
+"label": "neir",
+"proved": true,
+"units": 13420.0,
+"refused": 0,
+"bits": 15.223
+},
+{
+"label": "nne",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "neneqd",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "neneq",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "neqned",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "neqne",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "neirr",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "exmidne",
+"proved": true,
+"units": 18135.0,
+"refused": 0,
+"bits": 17.375
+},
+{
+"label": "eqneqall",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "nonconne",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "necon3ad",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "necon3bd",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "necon2ad",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "necon2bd",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "necon1ad",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "necon1bd",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "necon4ad",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "necon4bd",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "necon3d",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "necon1d",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "necon2d",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "necon4d",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "necon3ai",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "necon3bi",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "necon1ai",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "necon1bi",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "necon2ai",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "necon2bi",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "necon4ai",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "necon3i",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "necon1i",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "necon2i",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "necon4i",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "necon3abid",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "necon3bbid",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "necon1abid",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "necon1bbid",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "necon4abid",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "necon4bbid",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "necon2abid",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "necon2bbid",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "necon3bid",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "necon4bid",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "necon3abii",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "necon3bbii",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "necon1abii",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "necon1bbii",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "necon2abii",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "necon2bbii",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "necon3bii",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "necom",
+"proved": true,
+"units": 12578.0,
+"refused": 0,
+"bits": 19.132
+},
+{
+"label": "necomi",
+"proved": true,
+"units": 13414.0,
+"refused": 0,
+"bits": 15.268
+},
+{
+"label": "necomd",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "nesym",
+"proved": true,
+"units": 13483.0,
+"refused": 0,
+"bits": 19.136
+},
+{
+"label": "nesymi",
+"proved": true,
+"units": 908.0,
+"refused": 0,
+"bits": 12.12
+},
+{
+"label": "nesymir",
+"proved": true,
+"units": 660.0,
+"refused": 0,
+"bits": 11.456
+},
+{
+"label": "neeq1d",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "neeq2d",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "neeq12d",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "neeq1",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "neeq2",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "neeq1i",
+"proved": true,
+"units": 17641.0,
+"refused": 0,
+"bits": 19.14
+},
+{
+"label": "neeq2i",
+"proved": true,
+"units": 17652.0,
+"refused": 0,
+"bits": 19.144
+},
+{
+"label": "neeq12i",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "eqnetrd",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "eqnetrrd",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "neeqtrd",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "eqnetri",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "eqnetrri",
+"proved": true,
+"units": 3956.0,
+"refused": 0,
+"bits": 12.048
+},
+{
+"label": "neeqtri",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "neeqtrri",
+"proved": true,
+"units": 3825.0,
+"refused": 0,
+"bits": 12.1
+},
+{
+"label": "neeqtrrd",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "eqnetrrid",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "3netr3d",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "3netr4d",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "3netr3g",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "3netr4g",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "nebi",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "pm13.18",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "pm13.181",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "pm2.61ine",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "pm2.21ddne",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "pm2.61ne",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "pm2.61dne",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "pm2.61dane",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "pm2.61da2ne",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "pm2.61da3ne",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "pm2.61iine",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "mteqand",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "neor",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "neanior",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "ne3anior",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "neorian",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "nemtbir",
+"proved": true,
+"units": 1968.0,
+"refused": 0,
+"bits": 12.886
+},
+{
+"label": "nelne1",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "nelne2",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "elnelneqd",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "elnelneq2d",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "nelelne",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "neneor",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "nfne",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "nfned",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "nabbib",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "neli",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "nelir",
+"proved": true,
+"units": 13843.0,
+"refused": 0,
+"bits": 15.32
+},
+{
+"label": "nelcon3d",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "neleq12d",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "neleq1",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "neleq2",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "nfnel",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "nfneld",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "nnel",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "elnelne1",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "elnelne2",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "pm2.24nel",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "pm2.61danel",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "rgen",
+"proved": true,
+"units": 10824.0,
+"refused": 0,
+"bits": 15.324
+},
+{
+"label": "ralel",
+"proved": true,
+"units": 11265.0,
+"refused": 0,
+"bits": 16.758
+},
+{
+"label": "rgenw",
+"proved": true,
+"units": 18300.0,
+"refused": 0,
+"bits": 16.785
+},
+{
+"label": "rgen2w",
+"proved": true,
+"units": 684.0,
+"refused": 0,
+"bits": 11.615
+},
+{
+"label": "mprg",
+"proved": true,
+"units": 2602.0,
+"refused": 0,
+"bits": 11.561
+},
+{
+"label": "mprgbir",
+"proved": true,
+"units": 2599.0,
+"refused": 0,
+"bits": 11.613
+},
+{
+"label": "ralrid",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "raln",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "ralnex",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "dfrex2",
+"proved": true,
+"units": 12927.0,
+"refused": 0,
+"bits": 19.211
+},
+{
+"label": "nrex",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "alral",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "rexex",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "rextru",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "ralimi2",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "reximi2",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "ralimia",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "reximia",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "ralimiaa",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "ralimi",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "reximi",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "ral2imi",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "ralim",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "rexim",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "ralbii2",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "rexbii2",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "ralbiia",
+"proved": true,
+"units": 17986.0,
+"refused": 0,
+"bits": 19.226
+},
+{
+"label": "rexbiia",
+"proved": true,
+"units": 17955.0,
+"refused": 0,
+"bits": 19.229
+},
+{
+"label": "ralbii",
+"proved": true,
+"units": 18016.0,
+"refused": 0,
+"bits": 19.233
+},
+{
+"label": "rexbii",
+"proved": true,
+"units": 17987.0,
+"refused": 0,
+"bits": 19.237
+},
+{
+"label": "ralanid",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "rexanid",
+"proved": true,
+"units": 14047.0,
+"refused": 0,
+"bits": 19.244
+},
+{
+"label": "ralcom3",
+"proved": true,
+"units": 13330.0,
+"refused": 0,
+"bits": 19.248
+},
+{
+"label": "dfral2",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "rexnal",
+"proved": true,
+"units": 13018.0,
+"refused": 0,
+"bits": 19.255
+},
+{
+"label": "ralinexa",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "rexanali",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "ralbi",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "rexbi",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "ralrexbid",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "r19.35",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "r19.26m",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "r19.26",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "r19.26-3",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "ralbiim",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "r19.29",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "r19.29r",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "r19.29imd",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "r19.40",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "r19.30",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "r19.43",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "3r19.43",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "2ralimi",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "3ralimi",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "4ralimi",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "5ralimi",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "6ralimi",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "2ralbii",
+"proved": true,
+"units": 18063.0,
+"refused": 0,
+"bits": 19.291
+},
+{
+"label": "2rexbii",
+"proved": true,
+"units": 18048.0,
+"refused": 0,
+"bits": 19.295
+},
+{
+"label": "3ralbii",
+"proved": true,
+"units": 18095.0,
+"refused": 0,
+"bits": 19.299
+},
+{
+"label": "4ralbii",
+"proved": true,
+"units": 18115.0,
+"refused": 0,
+"bits": 19.302
+},
+{
+"label": "2ralbiim",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "ralnex2",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "ralnex3",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "rexnal2",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "rexnal3",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "nrexralim",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "r19.26-2",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "2r19.29",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "r19.29d2r",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "r2allem",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "r2exlem",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "hbralrimi",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "ralrimiv",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "ralrimiva",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "rexlimiva",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "rexlimiv",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "nrexdv",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "ralrimivw",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "rexlimivw",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "ralrimdv",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "rexlimdv",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "ralrimdva",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "rexlimdva",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "rexlimdvaa",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "rexlimdva2",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "r19.29an",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "rexlimdv3a",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "rexlimdvw",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "rexlimddv",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "r19.29a",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "ralimdv2",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "reximdv2",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "reximdvai",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "ralimdva",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "reximdva",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "ralimdv",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "reximdv",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "reximddv",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "reximddv3",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "reximssdv",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "ralbidv2",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "rexbidv2",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "ralbidva",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "rexbidva",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "ralbidv",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "rexbidv",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "r19.21v",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "r19.37v",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "r19.23v",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "r19.36v",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "r19.27v",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "r19.41v",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "r19.28v",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "r19.42v",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "r19.32v",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "r19.45v",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "r19.44v",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "r2al",
+"proved": true,
+"units": 13416.0,
+"refused": 0,
+"bits": 19.355
+},
+{
+"label": "r2ex",
+"proved": true,
+"units": 13246.0,
+"refused": 0,
+"bits": 19.359
+},
+{
+"label": "r3al",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "r3ex",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "rgen2",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "ralrimivv",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "rexlimivv",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "ralrimivva",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "ralrimdvv",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "rgen3",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "ralrimivvva",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "ralimdvva",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "reximdvva",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "ralimdvv",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "ralimd4v",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "ralimd6v",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "ralrimdvva",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "rexlimdvv",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "rexlimdvva",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "rexlimdvvva",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "reximddv2",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "r19.29vva",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "2rexbiia",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "2ralbidva",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "2rexbidva",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "2ralbidv",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "2rexbidv",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "rexralbidv",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "3ralbidv",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "4ralbidv",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "6ralbidv",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "r19.41vv",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "reeanlem",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "reeanv",
+"proved": true,
+"units": 13370.0,
+"refused": 0,
+"bits": 19.38
+},
+{
+"label": "3reeanv",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "2ralor",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "risset",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "nelb",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "rspw",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "cbvralvw",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "cbvrexvw",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "cbvraldva",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "cbvrexdva",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "cbvral2vw",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "cbvrex2vw",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "cbvral3vw",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "cbvral4vw",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "cbvral6vw",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "cbvral8vw",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "rsp",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "rspa",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "rspe",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "rspec",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "r19.21bi",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "r19.21be",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "r19.21t",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "r19.21",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "r19.23t",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "r19.23",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "ralrimi",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "ralrimia",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "rexlimi",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "ralimdaa",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "reximdai",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "r19.37",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "r19.41",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "ralrimd",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "rexlimd2",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "rexlimd",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "r19.29af2",
+"proved": false,
+"units": 20001.0,
+"refused": 6,
+"bits": null
+},
+{
+"label": "r19.29af",
+"proved": false,
+"units": 20001.0,
+"refused": 6,
+"bits": null
+},
+{
+"label": "reximd2a",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "ralbida",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "rexbida",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "ralbid",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "rexbid",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "rexbidvALT",
+"proved": true,
+"units": 869.0,
+"refused": 0,
+"bits": 11.086
+},
+{
+"label": "rexbidvaALT",
+"proved": true,
+"units": 874.0,
+"refused": 0,
+"bits": 11.087
+},
+{
+"label": "rsp2",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "rsp2e",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "rspec2",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "rspec3",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "r2alf",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "r2exf",
+"proved": true,
+"units": 18227.0,
+"refused": 0,
+"bits": 19.439
+},
+{
+"label": "2ralbida",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "nfra1",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "nfre1",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "ralcom4",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "rexcom4",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "ralcom",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+},
+{
+"label": "rexcom",
+"proved": false,
+"units": 20001.0,
+"refused": 0,
+"bits": null
+}
+],
+"proofs": {
+"minimp-syllsimp": [
+"wph",
+"wps",
+"wch",
+"jarr"
+],
+"minimp-ax1": [
+"wph",
+"wps",
+"ax-1"
+],
+"minimp-ax2": [
+"wph",
+"wps",
+"wch",
+"ax-2"
+],
+"minimp-pm2.43": [
+"wph",
+"wps",
+"pm2.43"
+],
+"impsingle-step8": [
+"wph",
+"wps",
+"wch",
+"minimp-syllsimp"
+],
+"impsingle-ax1": [
+"wph",
+"wps",
+"minimp-ax1"
+],
+"impsingle-step22": [
+"wph",
+"idALT"
+],
+"impsingle-imim1": [
+"wph",
+"wps",
+"wch",
+"imim1"
+],
+"impsingle-peirce": [
+"wph",
+"wps",
+"peirce"
+],
+"tarski-bernays-ax2": [
+"wph",
+"wps",
+"wch",
+"minimp-ax2"
+],
+"merlem3": [
+"wps",
+"wch",
+"wph",
+"impsingle-step8"
+],
+"merlem11": [
+"wph",
+"wps",
+"minimp-pm2.43"
+],
+"luk-1": [
+"wph",
+"wps",
+"wch",
+"impsingle-imim1"
+],
+"luk-2": [
+"wph",
+"pm2.18"
+],
+"luk-3": [
+"wph",
+"wps",
+"pm2.24"
+],
+"luklem1": [
+"wph",
+"wps",
+"wch",
+"luklem1.1",
+"luklem1.2",
+"syl"
+],
+"luklem5": [
+"wph",
+"wps",
+"impsingle-ax1"
+],
+"luklem6": [
+"wph",
+"wps",
+"merlem11"
+],
+"luklem7": [
+"wph",
+"wps",
+"wch",
+"pm2.04"
+],
+"luklem8": [
+"wph",
+"wps",
+"wch",
+"imim2"
+],
+"ax1": [
+"wph",
+"wps",
+"luklem5"
+],
+"ax2": [
+"wph",
+"wps",
+"wch",
+"tarski-bernays-ax2"
+],
+"ax3": [
+"wph",
+"wps",
+"con4"
+],
+"nic-mpALT": [
+"wph",
+"wps",
+"wch",
+"nic-jmin",
+"nic-jmaj",
+"nic-mp"
+],
+"nic-axALT": [
+"wph",
+"wps",
+"wch",
+"wth",
+"wta",
+"nic-ax"
+],
+"nic-imp": [
+"wph",
+"wch",
+"wps",
+"wnan",
+"wnan",
+"wth",
+"wch",
+"wnan",
+"wph",
+"wth",
+"wnan",
+"wph",
+"wth",
+"wnan",
+"wnan",
+"wnan",
+"wtru",
+"wtru",
+"wtru",
+"wnan",
+"wnan",
+"nic-imp.1",
+"wph",
+"wps",
+"wch",
+"wth",
+"wtru",
+"nic-axALT",
+"nic-mpALT"
+],
+"nic-idlem1": [
+"wph",
+"wch",
+"wps",
+"wnan",
+"wnan",
+"wtru",
+"wch",
+"wnan",
+"wph",
+"wtru",
+"wnan",
+"wph",
+"wtru",
+"wnan",
+"wnan",
+"wnan",
+"wta",
+"wta",
+"wta",
+"wnan",
+"wnan",
+"wth",
+"wph",
+"wps",
+"wch",
+"wtru",
+"wta",
+"nic-axALT",
+"nic-imp"
+],
+"nic-swap": [
+"wph",
+"wph",
+"wph",
+"wth",
+"wph",
+"nic-id",
+"nic-imp"
+],
+"nic-isw1": [
+"wth",
+"wph",
+"wnan",
+"wph",
+"wth",
+"wnan",
+"wph",
+"wth",
+"wnan",
+"nic-isw1.1",
+"wph",
+"wth",
+"nic-swap",
+"nic-mpALT"
+],
+"nic-iimp2": [
+"wch",
+"wch",
+"wnan",
+"wps",
+"wph",
+"wth",
+"wch",
+"wch",
+"wnan",
+"wph",
+"wps",
+"wnan",
+"nic-iimp2.1",
+"nic-isw1",
+"nic-iimp2.2",
+"nic-iimp1"
+],
+"nic-bijust": [
+"wta",
+"wta",
+"nic-swap"
+],
+"nic-stdmp": [
+"wph",
+"wps",
+"nic-smin",
+"nic-smaj",
+"ax-mp"
+],
+"nic-luk1": [
+"wph",
+"wps",
+"wch",
+"luk-1"
+],
+"nic-luk2": [
+"wph",
+"luk-2"
+],
+"nic-luk3": [
+"wph",
+"wps",
+"luk-3"
+],
+"lukshef-ax1": [
+"wph",
+"wps",
+"wch",
+"wth",
+"wth",
+"nic-axALT"
+],
+"lukshefth1": [
+"wta",
+"wta",
+"wta",
+"wta",
+"wps",
+"wnan",
+"wph",
+"wta",
+"wnan",
+"wph",
+"wta",
+"wnan",
+"wnan",
+"wnan",
+"wth",
+"wph",
+"wps",
+"wch",
+"wnan",
+"wnan",
+"wph",
+"wch",
+"wps",
+"wta",
+"lukshef-ax1",
+"nic-idlem2"
+],
+"lukshefth2": [
+"wth",
+"wta",
+"nic-swap"
+],
+"renicax": [
+"wph",
+"wps",
+"wch",
+"wth",
+"wta",
+"nic-axALT"
+],
+"tbw-ax1": [
+"wph",
+"wps",
+"wch",
+"nic-luk1"
+],
+"tbw-ax2": [
+"wph",
+"wps",
+"ax1"
+],
+"tbw-ax3": [
+"wph",
+"wps",
+"impsingle-peirce"
+],
+"tbw-ax4": [
+"wph",
+"falim"
+],
+"tbwsyl": [
+"wph",
+"wps",
+"wch",
+"tbwsyl.1",
+"tbwsyl.2",
+"luklem1"
+],
+"tbwlem1": [
+"wph",
+"wps",
+"wch",
+"luklem7"
+],
+"re1luk1": [
+"wph",
+"wps",
+"wch",
+"tbw-ax1"
+],
+"re1luk2": [
+"wph",
+"nic-luk2"
+],
+"re1luk3": [
+"wph",
+"wps",
+"nic-luk3"
+],
+"retbwax4": [
+"wph",
+"tbw-ax4"
+],
+"retbwax2": [
+"wph",
+"wps",
+"tbw-ax2"
+],
+"merco1lem4": [
+"wch",
+"wph",
+"wps",
+"merlem3"
+],
+"merco1lem6": [
+"wph",
+"wps",
+"wch",
+"merlem10"
+],
+"retbwax3": [
+"wph",
+"wps",
+"tbw-ax3"
+],
+"merco1lem9": [
+"wph",
+"wps",
+"luklem6"
+],
+"retbwax1": [
+"wph",
+"wps",
+"wch",
+"re1luk1"
+],
+"mercolem3": [
+"wps",
+"wch",
+"wph",
+"merco1lem15"
+],
+"re1tbw1": [
+"wph",
+"wps",
+"wch",
+"retbwax1"
+],
+"re1tbw2": [
+"wph",
+"wps",
+"retbwax2"
+],
+"re1tbw3": [
+"wph",
+"wps",
+"retbwax3"
+],
+"re1tbw4": [
+"wph",
+"retbwax4"
+],
+"rb-ax2": [
+"wph",
+"wps",
+"wo",
+"wps",
+"wph",
+"wo",
+"wph",
+"wps",
+"pm1.4",
+"imori"
+],
+"rb-ax3": [
+"wph",
+"wps",
+"wph",
+"wo",
+"wph",
+"wps",
+"olc",
+"imori"
+],
+"rb-ax4": [
+"wph",
+"wph",
+"wo",
+"wph",
+"wph",
+"pm1.2",
+"imori"
+],
+"re1axmp": [
+"wph",
+"wps",
+"re1axmp.min",
+"re1axmp.maj",
+"nic-stdmp"
+],
+"re2luk1": [
+"wph",
+"wps",
+"wch",
+"re1tbw1"
+],
+"re2luk2": [
+"wph",
+"re1luk2"
+],
+"re2luk3": [
+"wph",
+"wps",
+"re1luk3"
+],
+"mptnan": [
+"wps",
+"wph",
+"wps",
+"wa",
+"mptnan.maj",
+"wph",
+"wps",
+"mptnan.min",
+"biantrur",
+"mtbir"
+],
+"mtpor": [
+"wps",
+"wph",
+"wps",
+"wo",
+"mtpor.max",
+"wph",
+"wps",
+"mtpor.min",
+"biorfi",
+"mpbir"
+],
+"stoic2a": [
+"wph",
+"wps",
+"wch",
+"wth",
+"stoic2a.1",
+"stoic2a.2",
+"syldan"
+],
+"stoic2b": [
+"wph",
+"wps",
+"wch",
+"wth",
+"stoic2b.1",
+"stoic2b.2",
+"mpd3an3"
+],
+"celarent": [
+"wph",
+"wps",
+"wn",
+"wch",
+"vx",
+"celarent.maj",
+"celarent.min",
+"barbara"
+],
+"dariiALT": [
+"wph",
+"wps",
+"wch",
+"vx",
+"darii.maj",
+"darii.min",
+"darii"
+],
+"ferio": [
+"wph",
+"wps",
+"wn",
+"wch",
+"vx",
+"ferio.maj",
+"ferio.min",
+"dariiALT"
+],
+"barbari": [
+"wch",
+"wps",
+"vx",
+"barbari.e",
+"wph",
+"wps",
+"wch",
+"vx",
+"barbari.maj",
+"barbari.min",
+"barbara",
+"barbarilem"
+],
+"barbariALT": [
+"wph",
+"wps",
+"wch",
+"vx",
+"barbari.maj",
+"barbari.min",
+"barbari.e",
+"barbari"
+],
+"celaront": [
+"wph",
+"wps",
+"wn",
+"wch",
+"vx",
+"celaront.maj",
+"celaront.min",
+"celaront.e",
+"barbariALT"
+],
+"festinoALT": [
+"wph",
+"wps",
+"wch",
+"vx",
+"festino.maj",
+"festino.min",
+"festino"
+],
+"barocoALT": [
+"wph",
+"wps",
+"wch",
+"vx",
+"baroco.maj",
+"baroco.min",
+"baroco"
+],
+"cesaro": [
+"wph",
+"wps",
+"wch",
+"vx",
+"cesaro.maj",
+"wch",
+"wps",
+"vx",
+"cesaro.e",
+"cesaro.min",
+"barbarilem",
+"festinoALT"
+],
+"camestros": [
+"wph",
+"wps",
+"wch",
+"vx",
+"camestros.maj",
+"wch",
+"wps",
+"wn",
+"vx",
+"camestros.e",
+"camestros.min",
+"barbarilem",
+"barocoALT"
+],
+"ferison": [
+"wph",
+"wps",
+"wn",
+"wch",
+"vx",
+"ferison.maj",
+"ferison.min",
+"datisi"
+],
+"bocardo": [
+"wph",
+"wps",
+"wn",
+"wch",
+"vx",
+"bocardo.maj",
+"bocardo.min",
+"disamis"
+],
+"darapti": [
+"wph",
+"wps",
+"wch",
+"vx",
+"wph",
+"wps",
+"vx",
+"darapti.e",
+"darapti.maj",
+"barbarilem",
+"darapti.min",
+"disamis"
+],
+"daraptiALT": [
+"wph",
+"wps",
+"wch",
+"vx",
+"darapti.maj",
+"darapti.min",
+"darapti.e",
+"darapti"
+],
+"felapton": [
+"wph",
+"wps",
+"wn",
+"wch",
+"vx",
+"felapton.maj",
+"felapton.min",
+"felapton.e",
+"daraptiALT"
+],
+"calemos": [
+"wch",
+"wph",
+"wn",
+"vx",
+"calemos.e",
+"wph",
+"wps",
+"wch",
+"vx",
+"calemos.maj",
+"calemos.min",
+"calemes",
+"barbarilem"
+],
+"fesapo": [
+"wph",
+"wps",
+"wch",
+"vx",
+"fesapo.maj",
+"wps",
+"wch",
+"vx",
+"fesapo.e",
+"fesapo.min",
+"barbarilem",
+"fresison"
+],
+"bamalip": [
+"wph",
+"wps",
+"wch",
+"vx",
+"wph",
+"wps",
+"vx",
+"bamalip.e",
+"bamalip.maj",
+"barbarilem",
+"bamalip.min",
+"dimatis"
+],
+"axia1": [
+"wph",
+"wps",
+"simpl"
+],
+"axia2": [
+"wph",
+"wps",
+"simpr"
+],
+"axia3": [
+"wph",
+"wps",
+"pm3.2"
+],
+"axin1": [
+"wph",
+"pm2.01"
+],
+"axin2": [
+"wph",
+"wps",
+"pm2.21"
+],
+"axio": [
+"wph",
+"wps",
+"wch",
+"jaob"
+],
+"axi4": [
+"wph",
+"vx",
+"sp"
+],
+"axial": [
+"wph",
+"vx",
+"hba1"
+],
+"axie1": [
+"wph",
+"vx",
+"hbe1"
+],
+"axi9": [
+"vx",
+"vy",
+"ax6e"
+],
+"axi10": [
+"vx",
+"vy",
+"axc11n"
+],
+"abid1": [
+"vx",
+"cv",
+"cA",
+"wcel",
+"vx",
+"cA",
+"vx",
+"cv",
+"cA",
+"wcel",
+"biid",
+"eqabi"
+],
+"abid2": [
+"cA",
+"vx",
+"cv",
+"cA",
+"wcel",
+"vx",
+"cab",
+"vx",
+"cA",
+"abid1",
+"eqcomi"
+],
+"nfci": [
+"vx",
+"cA",
+"wnfc",
+"vy",
+"cv",
+"cA",
+"wcel",
+"vx",
+"wnf",
+"vy",
+"vx",
+"vy",
+"cA",
+"df-nfc",
+"nfci.1",
+"mpgbir"
+],
+"nfcii": [
+"vx",
+"vy",
+"cA",
+"vy",
+"cv",
+"cA",
+"wcel",
+"vx",
+"nfcii.1",
+"nf5i",
+"nfci"
+],
+"nfcrALT": [
+"vx",
+"vy",
+"cA",
+"nfcr"
+],
+"nfcrii": [
+"vy",
+"cv",
+"cA",
+"wcel",
+"vx",
+"vx",
+"vy",
+"cA",
+"nfcrii.1",
+"nfcri",
+"nf5ri"
+],
+"nfcxfr": [
+"vx",
+"cA",
+"wnfc",
+"vx",
+"cB",
+"wnfc",
+"nfcxfr.2",
+"vx",
+"cA",
+"cB",
+"nfcxfr.1",
+"nfceqi",
+"mpbir"
+],
+"nfcvd": [
+"vx",
+"cA",
+"wnfc",
+"wph",
+"vx",
+"cA",
+"nfcv",
+"a1i"
+],
+"nfaba1": [
+"wph",
+"vx",
+"wal",
+"vx",
+"vy",
+"wph",
+"vx",
+"nfa1",
+"nfabg"
+],
+"nfaba1g": [
+"wph",
+"vx",
+"wal",
+"vx",
+"vy",
+"wph",
+"vx",
+"nfa1",
+"nfabg"
+],
+"nfeq1": [
+"vx",
+"cA",
+"cB",
+"nfeq1.1",
+"vx",
+"cB",
+"nfcv",
+"nfeq"
+],
+"nfel1": [
+"vx",
+"cA",
+"cB",
+"nfeq1.1",
+"vx",
+"cB",
+"nfcv",
+"nfel"
+],
+"nfeq2": [
+"vx",
+"cA",
+"cB",
+"vx",
+"cA",
+"nfcv",
+"nfeq2.1",
+"nfeq"
+],
+"nfel2": [
+"vx",
+"cA",
+"cB",
+"vx",
+"cA",
+"nfcv",
+"nfeq2.1",
+"nfel"
+],
+"drnfc2": [
+"vx",
+"cv",
+"vy",
+"cv",
+"wceq",
+"vx",
+"wal",
+"vz",
+"cA",
+"cB",
+"vx",
+"vy",
+"vz",
+"nfae",
+"drnfc1.1",
+"nfceqdf"
+],
+"abid2fOLD": [
+"vx",
+"cA",
+"abid2f.1",
+"abid2f"
+],
+"neii": [
+"cA",
+"cB",
+"wne",
+"cA",
+"cB",
+"wceq",
+"wn",
+"neii.1",
+"cA",
+"cB",
+"df-ne",
+"mpbi"
+],
+"neir": [
+"cA",
+"cB",
+"wne",
+"cA",
+"cB",
+"wceq",
+"wn",
+"neir.1",
+"cA",
+"cB",
+"df-ne",
+"mpbir"
+],
+"exmidne": [
+"cA",
+"cB",
+"wceq",
+"cA",
+"cB",
+"wne",
+"cA",
+"cB",
+"neqne",
+"orri"
+],
+"necom": [
+"cA",
+"cB",
+"cB",
+"cA",
+"cA",
+"cB",
+"eqcom",
+"necon3bii"
+],
+"necomi": [
+"cB",
+"cA",
+"wne",
+"cA",
+"cB",
+"wne",
+"necomi.1",
+"cB",
+"cA",
+"necom",
+"mpbir"
+],
+"nesym": [
+"cB",
+"cA",
+"wceq",
+"cA",
+"cB",
+"cA",
+"cB",
+"eqcom",
+"necon3abii"
+],
+"nesymi": [
+"cB",
+"cA",
+"cA",
+"cB",
+"nesymi.1",
+"necomi",
+"neii"
+],
+"nesymir": [
+"cA",
+"cB",
+"cA",
+"cB",
+"nesymir.1",
+"neir",
+"necomi"
+],
+"neeq1i": [
+"cA",
+"cC",
+"cB",
+"cC",
+"cA",
+"cB",
+"cC",
+"neeq1i.1",
+"eqeq1i",
+"necon3bii"
+],
+"neeq2i": [
+"cC",
+"cA",
+"cC",
+"cB",
+"cA",
+"cB",
+"cC",
+"neeq1i.1",
+"eqeq2i",
+"necon3bii"
+],
+"eqnetrri": [
+"cB",
+"cA",
+"cC",
+"cA",
+"cB",
+"eqnetrr.1",
+"eqcomi",
+"eqnetrr.2",
+"eqnetri"
+],
+"neeqtrri": [
+"cA",
+"cB",
+"cC",
+"neeqtrr.1",
+"cC",
+"cB",
+"neeqtrr.2",
+"eqcomi",
+"neeqtri"
+],
+"nemtbir": [
+"wph",
+"cA",
+"cB",
+"wceq",
+"cA",
+"cB",
+"nemtbir.1",
+"neii",
+"nemtbir.2",
+"mtbir"
+],
+"nelir": [
+"cA",
+"cB",
+"wnel",
+"cA",
+"cB",
+"wcel",
+"wn",
+"nelir.1",
+"cA",
+"cB",
+"df-nel",
+"mpbir"
+],
+"rgen": [
+"wph",
+"vx",
+"cA",
+"wral",
+"vx",
+"cv",
+"cA",
+"wcel",
+"wph",
+"wi",
+"vx",
+"wph",
+"vx",
+"cA",
+"df-ral",
+"rgen.1",
+"mpgbir"
+],
+"ralel": [
+"vx",
+"cv",
+"cA",
+"wcel",
+"vx",
+"cA",
+"vx",
+"cv",
+"cA",
+"wcel",
+"impsingle-step22",
+"rgen"
+],
+"rgenw": [
+"wph",
+"vx",
+"cA",
+"wph",
+"vx",
+"cv",
+"cA",
+"wcel",
+"rgenw.1",
+"a1i",
+"rgen"
+],
+"rgen2w": [
+"wph",
+"vy",
+"cB",
+"wral",
+"vx",
+"cA",
+"wph",
+"vy",
+"cB",
+"rgenw.1",
+"rgenw",
+"rgenw"
+],
+"mprg": [
+"wph",
+"vx",
+"cA",
+"wral",
+"wps",
+"wph",
+"vx",
+"cA",
+"mprg.2",
+"rgen",
+"mprg.1",
+"re1axmp"
+],
+"mprgbir": [
+"wph",
+"wps",
+"vx",
+"cA",
+"wral",
+"wps",
+"vx",
+"cA",
+"mprgbir.2",
+"rgen",
+"mprgbir.1",
+"mpbir"
+],
+"dfrex2": [
+"wph",
+"wn",
+"vx",
+"cA",
+"wral",
+"wph",
+"vx",
+"cA",
+"wrex",
+"wph",
+"vx",
+"cA",
+"ralnex",
+"con2bii"
+],
+"ralbiia": [
+"wph",
+"wps",
+"vx",
+"cA",
+"cA",
+"vx",
+"cv",
+"cA",
+"wcel",
+"wph",
+"wps",
+"ralbiia.1",
+"pm5.74i",
+"ralbii2"
+],
+"rexbiia": [
+"wph",
+"wps",
+"vx",
+"cA",
+"cA",
+"vx",
+"cv",
+"cA",
+"wcel",
+"wph",
+"wps",
+"rexbiia.1",
+"pm5.32i",
+"rexbii2"
+],
+"ralbii": [
+"wph",
+"wps",
+"vx",
+"cA",
+"cA",
+"wph",
+"wps",
+"vx",
+"cv",
+"cA",
+"wcel",
+"ralbii.1",
+"imbi2i",
+"ralbii2"
+],
+"rexbii": [
+"wph",
+"wps",
+"vx",
+"cA",
+"cA",
+"wph",
+"wps",
+"vx",
+"cv",
+"cA",
+"wcel",
+"rexbii.1",
+"anbi2i",
+"rexbii2"
+],
+"rexanid": [
+"vx",
+"cv",
+"cA",
+"wcel",
+"wph",
+"wa",
+"wph",
+"vx",
+"cA",
+"cA",
+"vx",
+"cv",
+"cA",
+"wcel",
+"wph",
+"anabs5",
+"rexbii2"
+],
+"ralcom3": [
+"vx",
+"cv",
+"cB",
+"wcel",
+"wph",
+"wi",
+"vx",
+"cv",
+"cA",
+"wcel",
+"wph",
+"wi",
+"vx",
+"cA",
+"cB",
+"vx",
+"cv",
+"cA",
+"wcel",
+"vx",
+"cv",
+"cB",
+"wcel",
+"wph",
+"bi2.04",
+"ralbii2"
+],
+"rexnal": [
+"wph",
+"vx",
+"cA",
+"wral",
+"wph",
+"wn",
+"vx",
+"cA",
+"wrex",
+"wph",
+"vx",
+"cA",
+"dfral2",
+"con2bii"
+],
+"2ralbii": [
+"wph",
+"vy",
+"cB",
+"wral",
+"wps",
+"vy",
+"cB",
+"wral",
+"vx",
+"cA",
+"wph",
+"wps",
+"vy",
+"cB",
+"2ralbii.1",
+"ralbii",
+"ralbii"
+],
+"2rexbii": [
+"wph",
+"vy",
+"cB",
+"wrex",
+"wps",
+"vy",
+"cB",
+"wrex",
+"vx",
+"cA",
+"wph",
+"wps",
+"vy",
+"cB",
+"2rexbii.1",
+"rexbii",
+"rexbii"
+],
+"3ralbii": [
+"wph",
+"vz",
+"cC",
+"wral",
+"wps",
+"vz",
+"cC",
+"wral",
+"vx",
+"vy",
+"cA",
+"cB",
+"wph",
+"wps",
+"vz",
+"cC",
+"3ralbii.1",
+"ralbii",
+"2ralbii"
+],
+"4ralbii": [
+"wph",
+"vw",
+"cD",
+"wral",
+"wps",
+"vw",
+"cD",
+"wral",
+"vx",
+"vy",
+"vz",
+"cA",
+"cB",
+"cC",
+"wph",
+"wps",
+"vw",
+"cD",
+"4ralbii.1",
+"ralbii",
+"3ralbii"
+],
+"r2al": [
+"wph",
+"vx",
+"vy",
+"cA",
+"cB",
+"vx",
+"cv",
+"cA",
+"wcel",
+"vy",
+"cv",
+"cB",
+"wcel",
+"wph",
+"wi",
+"vy",
+"19.21v",
+"r2allem"
+],
+"r2ex": [
+"wph",
+"vx",
+"vy",
+"cA",
+"cB",
+"wph",
+"wn",
+"vx",
+"vy",
+"cA",
+"cB",
+"r2al",
+"r2exlem"
+],
+"reeanv": [
+"wph",
+"wps",
+"vx",
+"vy",
+"cA",
+"cB",
+"vx",
+"cv",
+"cA",
+"wcel",
+"wph",
+"wa",
+"vy",
+"cv",
+"cB",
+"wcel",
+"wps",
+"wa",
+"vx",
+"vy",
+"eeanv",
+"reeanlem"
+],
+"rexbidvALT": [
+"wph",
+"wps",
+"wch",
+"vx",
+"cA",
+"rexbidvALT.1",
+"rexbidv"
+],
+"rexbidvaALT": [
+"wph",
+"wps",
+"wch",
+"vx",
+"cA",
+"rexbidvaALT.1",
+"rexbidva"
+],
+"r2exf": [
+"wph",
+"vx",
+"vy",
+"cA",
+"cB",
+"wph",
+"wn",
+"vx",
+"vy",
+"cA",
+"cB",
+"r2exf.1",
+"r2alf",
+"r2exlem"
+]
+}
+}

@@ -1,0 +1,29 @@
+{
+ "what": "Process L (rsi6/results/process_l_20261201/PLAN.md), the incumbent's record on the five train kinds: process d's adopted learner, seeds 12101-12108, the registered budget. Development; nothing is written to the ledger; no reserve or sealed target is touched.",
+ "tests": [
+  "rsi6.tests.test_llm_harness"
+ ],
+ "fetch": [
+  "binpacking",
+  "jobshop",
+  "quadassign",
+  "knapsack",
+  "forecasting"
+ ],
+ "jobs": [
+  {
+   "id": "train-d1",
+   "module": "rsi6.experiments.dev_llm_eval",
+   "args": [
+    "--learners",
+    "d1",
+    "--categories",
+    "binpacking,jobshop,quadassign,knapsack,forecasting",
+    "--seeds",
+    "12101-12108",
+    "--out",
+    "run_out/train_d1.json"
+   ]
+  }
+ ]
+}

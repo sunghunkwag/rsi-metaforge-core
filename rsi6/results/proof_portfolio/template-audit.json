@@ -1,0 +1,89 @@
+{
+  "targets": {
+    "auxiliary": 107,
+    "uniqueness": 125,
+    "set_theory": 157
+  },
+  "training_proofs": [
+    24,
+    16,
+    18,
+    15
+  ],
+  "templates": [
+    0,
+    24,
+    40,
+    58,
+    73
+  ],
+  "solved_by_section": {
+    "auxiliary": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "uniqueness": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "set_theory": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "solved": [
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "units_by_section": {
+    "auxiliary": [
+      0,
+      32208,
+      51133,
+      66637,
+      74543
+    ],
+    "uniqueness": [
+      0,
+      32352,
+      51319,
+      67583,
+      74327
+    ],
+    "set_theory": [
+      0,
+      7472,
+      11665,
+      15375,
+      16803
+    ]
+  },
+  "units": [
+    0,
+    72032,
+    114117,
+    149595,
+    165673
+  ],
+  "new_labels": [
+    [],
+    [],
+    [],
+    [],
+    []
+  ],
+  "later_section_labels": [],
+  "success": false
+}

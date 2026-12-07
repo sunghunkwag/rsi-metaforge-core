@@ -1,0 +1,67 @@
+{
+ "what": "Further generations of design x's chain in predicate calculus (rsi6/results/generations_20261201/PLAN.md; instructions 26 and 27). Development only, on the train part of design p: generations 4, 5 and 6 from M3 as design p's record stores it; control R (one generation handed M3 with three times the allowance); control Q6 (one generation with nothing learned and six times the allowance). Every attempt is logged as it is made, so that a job the runner cuts can be resumed. No section of set.mm is opened; nothing is written to the ledger. CPU is not compared across jobs.",
+ "tests": [
+  "rsi6.tests.test_typed",
+  "rsi6.tests.test_generations"
+ ],
+ "fetch": [
+  "setmm"
+ ],
+ "jobs": [
+  {
+   "id": "chain",
+   "module": "rsi6.experiments.dev_proof_g",
+   "args": [
+    "train",
+    "--key",
+    "M3",
+    "--generations",
+    "3",
+    "--out",
+    "run_out/chain.json",
+    "--proofs",
+    "run_out/chain-proofs.json",
+    "--log",
+    "run_out/log"
+   ]
+  },
+  {
+   "id": "R",
+   "module": "rsi6.experiments.dev_proof_g",
+   "args": [
+    "control",
+    "--key",
+    "M3",
+    "--times",
+    "3",
+    "--name",
+    "R",
+    "--out",
+    "run_out/r.json",
+    "--proofs",
+    "run_out/r-proofs.json",
+    "--log",
+    "run_out/log"
+   ]
+  },
+  {
+   "id": "Q6",
+   "module": "rsi6.experiments.dev_proof_g",
+   "args": [
+    "control",
+    "--key",
+    "none",
+    "--times",
+    "6",
+    "--name",
+    "Q6",
+    "--out",
+    "run_out/q6.json",
+    "--proofs",
+    "run_out/q6-proofs.json",
+    "--log",
+    "run_out/log"
+   ]
+  }
+ ]
+}

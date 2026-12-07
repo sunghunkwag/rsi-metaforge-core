@@ -1,0 +1,191 @@
+{
+  "rounds": [
+    {
+      "generation": 1,
+      "adopted": true,
+      "train": {
+        "parent": 24
+      },
+      "gate": {
+        "parent": 11,
+        "candidate": 11
+      },
+      "gate_units": {
+        "parent": 17378,
+        "candidate": 16155
+      },
+      "audit": {
+        "parent": 22,
+        "candidate": 25,
+        "seed": 22
+      },
+      "selected_vs_parent": {
+        "gained": 4,
+        "lost": 1,
+        "net": 3
+      },
+      "candidate_vs_parent": {
+        "gained": 4,
+        "lost": 1,
+        "net": 3
+      },
+      "selected_vs_seed": {
+        "gained": 4,
+        "lost": 1,
+        "net": 3
+      },
+      "training_events": 71
+    },
+    {
+      "generation": 2,
+      "adopted": false,
+      "train": {
+        "parent": 16
+      },
+      "gate": {
+        "parent": 13,
+        "candidate": 13
+      },
+      "gate_units": {
+        "parent": 13990,
+        "candidate": 14367
+      },
+      "audit": {
+        "parent": 22,
+        "candidate": 24,
+        "seed": 21
+      },
+      "selected_vs_parent": {
+        "gained": 0,
+        "lost": 0,
+        "net": 0
+      },
+      "candidate_vs_parent": {
+        "gained": 3,
+        "lost": 1,
+        "net": 2
+      },
+      "selected_vs_seed": {
+        "gained": 2,
+        "lost": 1,
+        "net": 1
+      },
+      "training_events": 54
+    },
+    {
+      "generation": 3,
+      "adopted": false,
+      "train": {
+        "parent": 18
+      },
+      "gate": {
+        "parent": 5,
+        "candidate": 5
+      },
+      "gate_units": {
+        "parent": 33977,
+        "candidate": 33720
+      },
+      "audit": {
+        "parent": 12,
+        "candidate": 15,
+        "seed": 15
+      },
+      "selected_vs_parent": {
+        "gained": 0,
+        "lost": 0,
+        "net": 0
+      },
+      "candidate_vs_parent": {
+        "gained": 3,
+        "lost": 0,
+        "net": 3
+      },
+      "selected_vs_seed": {
+        "gained": 0,
+        "lost": 3,
+        "net": -3
+      },
+      "training_events": 61
+    },
+    {
+      "generation": 4,
+      "adopted": false,
+      "train": {
+        "parent": 15
+      },
+      "gate": {
+        "parent": 12,
+        "candidate": 12
+      },
+      "gate_units": {
+        "parent": 12941,
+        "candidate": 12750
+      },
+      "audit": {
+        "parent": 14,
+        "candidate": 15,
+        "seed": 14
+      },
+      "selected_vs_parent": {
+        "gained": 0,
+        "lost": 0,
+        "net": 0
+      },
+      "candidate_vs_parent": {
+        "gained": 1,
+        "lost": 0,
+        "net": 1
+      },
+      "selected_vs_seed": {
+        "gained": 0,
+        "lost": 0,
+        "net": 0
+      },
+      "training_events": 46
+    }
+  ],
+  "final": {
+    "G0": 26,
+    "G1": 27,
+    "G2": 27,
+    "G3": 27,
+    "G4": 27
+  },
+  "final_units": {
+    "G0": 75379,
+    "G1": 75331,
+    "G2": 75331,
+    "G3": 75331,
+    "G4": 75331
+  },
+  "final_adjacent": {
+    "G1-G0": {
+      "gained": 2,
+      "lost": 1,
+      "net": 1
+    },
+    "G2-G1": {
+      "gained": 0,
+      "lost": 0,
+      "net": 0
+    },
+    "G3-G2": {
+      "gained": 0,
+      "lost": 0,
+      "net": 0
+    },
+    "G4-G3": {
+      "gained": 0,
+      "lost": 0,
+      "net": 0
+    }
+  },
+  "final_vs_seed": {
+    "gained": 2,
+    "lost": 1,
+    "net": 1
+  },
+  "primary_success": false,
+  "secondary_success": false
+}

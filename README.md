@@ -1,197 +1,218 @@
 # RSI MetaForge Core
 
-[![Quick CI](https://github.com/sunghunkwag/rsi-metaforge-core/actions/workflows/quick-ci.yml/badge.svg)](https://github.com/sunghunkwag/rsi-metaforge-core/actions/workflows/quick-ci.yml)
-[![Full Evidence](https://github.com/sunghunkwag/rsi-metaforge-core/actions/workflows/full-evidence.yml/badge.svg)](https://github.com/sunghunkwag/rsi-metaforge-core/actions/workflows/full-evidence.yml)
-[![DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/sunghunkwag/rsi-metaforge-core)
+[![CI](https://github.com/sunghunkwag/rsi-metaforge-core/actions/workflows/ci.yml/badge.svg)](https://github.com/sunghunkwag/rsi-metaforge-core/actions/workflows/ci.yml)
+[![RSI-6 tests](https://github.com/sunghunkwag/rsi-metaforge-core/actions/workflows/rsi6-tests.yml/badge.svg)](https://github.com/sunghunkwag/rsi-metaforge-core/actions/workflows/rsi6-tests.yml)
 
-> A research runtime that lets a program **propose, test, and adopt its own improvements** — and only keeps the ones a sealed verifier can't reject.
+An experiment on **recursive improvement of a capability-acquisition mechanism**. One learner
+enters every environment with the same code, modifies its own learning mechanism, and keeps a
+modification only when it passes a gate on kinds of environment the search did not see. The
+environments are published benchmark families from operations research and prediction, fetched
+as data and scored against their published references; a third form, formal proof, reads the
+Metamath database `set.mm` and accepts a proof only if the checking rule of the language does.
 
-The question this repository is built to answer is not *"can a system look like it's improving?"* but *"is each improvement actually validated, or just plausible?"* Everything here exists to make that distinction measurable.
+## Status (2026-12-07)
 
-Project write-ups: [research overview](https://sunghunkwag.github.io/research/#program-synthesis) · [recursive self-improvement guide and test checklist](https://sunghunkwag.github.io/research/recursive-self-improvement/).
+* **What holds.** In formal proof, a search whose premise-ranking model is rebuilt each generation
+  from its own accepted proofs improves for three generations on 1,178 theorems no search had read
+  (registered as amendment 7): with nothing learned it proves 186 of them at 20,000 units a
+  theorem, then 596, 679 and 716 with the three models, and the third beats one generation given
+  the chain's whole budget (610). It holds at both budgets under the registered rules and under a
+  paired second reading (exact McNemar tests, Holm's correction). Every one of the 13,056 committed
+  proofs of these tests and their chains is accepted by the kernel's checker and by a second,
+  independently written checker.
+* **What is narrower than first recorded.** Generations 4 to 6 (amendment 8): 724, 725, 735 at
+  20,000 units. The registered threshold rules say the improvement extends to six generations at
+  both budgets; paired tests support it at 100,000 units and not at 20,000, and no single step after
+  the third generation is distinguishable from no change. The gains shrink: +410, +83, +37, then
+  +8, +1, +10 ([`rsi6/results/paired_reread_20261207/`](rsi6/results/paired_reread_20261207/)).
+* **What it is and is not.** The procedure that builds the next model is fixed and written by the
+  designer; what grows is the set of proofs it learns from. That is expert iteration in one domain,
+  with short proofs (median three inference steps): not a mechanism that improves its own way of
+  improving, and not domain-independent. Units, not CPU, were matched; a model costs about 4 to 8
+  times the CPU per unit.
+* **The heterogeneous environments.** No modification has carried a second step. The open design
+  accepted none of 912 candidates; process d adopted one field change through its gate (+0.0195,
+  confirmation +0.0009); designs s, t and v found that what the kinds share is found in one pass.
+* **The active line: process L.** A language model, run as sub-agents of the working session,
+  writes modifications of the learner's code. Generation 1's nominee passed its gate by the plan's
+  rule, but measured against the best answer the learner gives with nothing learned its learned
+  change is -0.016: it answers better without being shown to acquire more. Generation 2 (arm A:
+  proposers handed the brief and tools the generation 1 author left) started on 2026-12-07
+  ([`rsi6/results/process_l_20261201/`](rsi6/results/process_l_20261201/)).
+* **The sealed targets** (`facility`, `genassign`, `routing`, `satisfiability`; reserves `tour`,
+  `colouring`) stay sealed by the Owner's decision of 2026-12-07: with one adopted generation the
+  recursion claim cannot be tested. What has to hold before they are opened:
+  [`rsi6/results/sealed_readiness_20261207/`](rsi6/results/sealed_readiness_20261207/).
+* **Void.** The two-domain studies of 2026-12-04 to 12-06 cite outcomes whose code and outputs
+  are not in the repository ([`rsi6/results/two_domain/`](rsi6/results/two_domain/)).
 
----
+The full account, misses first: [`rsi6/RESULTS.md`](rsi6/RESULTS.md).
 
-## How it works
+## The hypothesis
 
-Every change — a synthesized program, a new macro, a forged primitive — goes through the same loop. Nothing is kept unless it survives **hidden, sealed gates** the search never sees.
+> A system that modifies its own capability-acquisition mechanism, and adopts only
+> independently validated modifications, becomes better at acquiring capabilities in kinds
+> of environment it has never met, at matched compute; and the modified mechanism is also
+> better at producing the next modification.
 
-```mermaid
-flowchart LR
-    A[Propose<br/>candidate] --> B[Run in<br/>sandbox]
-    B --> C{Sealed<br/>gates}
-    C -->|pass| D[Adopt &<br/>record lineage]
-    C -->|fail| E[Reject &<br/>roll back]
-    D --> A
-    E --> A
-```
+It fails if the modified mechanism is not better on unseen kinds of environment, or is better
+only by what extra compute, retained solutions, better uninformed search or chance explain. The
+protocol is [`rsi6/RESEARCH_PLAN.md`](rsi6/RESEARCH_PLAN.md); the directive it answers and every
+later instruction are recorded in [`rsi6/OWNER_DIRECTIVE.md`](rsi6/OWNER_DIRECTIVE.md).
 
-| Guardrail | What it prevents |
-| --- | --- |
-| **Hidden evaluation** | Answers aren't on disk — the search can't peek. |
-| **Frozen baseline** | Every gain is measured against a fixed reference, not itself. |
-| **Rollback on failure** | Speculative changes that fail finalization are reverted. |
-| **Anti-cheat gates** | Train-only fits and weakened verifiers are rejected, not counted. |
+## What has been measured
 
----
-
-## Results at a glance
-
-A staged research program (Phases 0–J) generalized these gated rules to the top-level searcher — and then to the instruction set itself — measuring every result on **frozen instruments** fixed *before* the runs. Each arm was reproduced twice, byte-for-byte.
-
-```
-Extended ISA (Phase J)  ████████████████████████████   28 / 33   ← T29 · T30 crossed their certificates
-Adaptive (live)         ██████████████████████████     26 / 33   ← T15 · T27 · T28 solved together
-Frozen baseline         ███████████████████            19 / 33
-                        └────────────────────────────┘
-                         designer tasks solved on the frozen Phase 0 instrument
-```
-
-**A separate domain — real file tasks.** The same gated discipline runs on CSV / log / config / repo files, scored by sealed hidden A/B on unseen eval seeds (the hidden expectations never touch the workspace):
-
-```
-File-world (csv_normalize · log_aggregate · config_migrate · repo_repair)
-Adaptive         ████████████████████████████   1.000   ← mean over the four families
-Frozen baseline  ██████                          0.204
-```
-
-Per-family breakdown in [EVIDENCE.md](EVIDENCE.md#file-world-evidence-battery).
-
-- **+7 tasks** over the frozen baseline in Phase I, then **+2 certified-infeasible tasks** in Phase J — none lost, every arm deterministic (two byte-identical runs each).
-- **Open, and labeled honestly:** T18 · T21 · T22 remain unsolved (missing vocabulary); T31 · T32 remain certified out of reach at the certified horizon even in the extended ISA; T29 · T30 crossed — each base-ISA impossibility certificate is committed beside its adopted solution.
-- Predictions were **registered before** the final runs and scored after — misses included, in [`SEQUENCING_RESULT.md`](docs/SEQUENCING_RESULT.md) and [`CROSSING_RESULT.md`](docs/CROSSING_RESULT.md).
-
-**Phase J: the certified boundary, crossed.** The closure certificates define where the base ISA ends; Phase J extended it through the same gate discipline and converted two certified-infeasible tasks into gate-adopted, instrument-verified solutions. From the gap analysis ([`ISA_GAP_J.md`](docs/ISA_GAP_J.md)), a two-primitive extension — `BCAST` (constant broadcast, lemma-justified) and `ZGT` (elementwise order test) — was frozen and user-approved in [`ISA_EXTENSION_SPEC.md`](docs/ISA_EXTENSION_SPEC.md); grants stay dormant by default (the incumbent configuration reproduces the committed Phase I artifact byte for byte) and became permanent only through the unchanged A/B + sealed-holdout discipline. Against pre-registered predictions ([`PREDICTIONS_J.md`](docs/PREDICTIONS_J.md)) and instruments frozen before any run, the crossing arm solved **28/33** (digest `1b36ff714b128546`, two byte-identical runs): **T29** fell at wave 1 with the certified-minimal 6-token program, and **T30** fell at wave 2 by composing the granted `ZGT` with an exploration-origin macro mined from the frozen Track 2 archive — a route no designer witness used. T31/T32 remain honest nulls with quantified bands; each crossed task's base-ISA impossibility certificate and its adopted solution are committed side by side. Full record: [`CROSSING_RESULT.md`](docs/CROSSING_RESULT.md).
-
----
-
-## Domains
-
-The same gated loop is measured across several substrates — not only the integer benchmark:
-
-- **Stack VM (33 integer tasks):** the core RSI-loop measurement baseline — synthesis, macros, and the extended ISA (`--mode demo`, `--mode test`).
-- **General-domain — list / string / grid / record** (Section 11): an oracle-scarce debate pipeline with four strategies — S1 a process scorer (`StepScorer`), S2 committee debate with an adversarial distinguisher, S3 a learned world model (`OpSemanticsModel`), and S4 oracle-free meta-learning config selection with a held-out Goodhart audit (`--mode directive-battery`).
-- **File-world — CSV / JSON / log / repo:** real file I/O scored by sealed hidden A/B; skill proposals mined from failure residues and adopted only through a validation gate (`--mode file-battery`).
-- **Self-forge → GD bridge:** system-synthesized fold primitives, admitted through sealed gates, are registered as general-domain feature atoms that extend the vocabulary the debate pipeline searches (`--mode forge-battery`).
-- **Abstract strategic planning — HDC/VSA + Kuramoto oscillators** (Section 14, *"measured, not mystified"*): an illustrative demo (`--mode hdc-rsi`) that encodes a symbolic action plan into hypervectors, performs analogical transfer via VSA bind/unbind, and selects steps by oscillator phase-locking; the measured interference-field battery is `--mode hdc-battery`.
-- **Self-curriculum — a closed task-generation loop** (Phase SC): the system poses its own tasks (each admitted only with a machine-checked feasibility witness, constructed from invertible primitives), solves them against sealed held-outs under an MDL cap, and composes adopted solutions into harder tasks — zero human-authored tasks added. Fourteen anti-gaming invariants each ship with a dedicated in-suite test — twelve construct the attack outright, determinism is proven by two-run digest identity, budgets are literal-pinned and bound into the source pin — and an append-only hash-chained ledger keeps every failure in the denominator (`--mode self-curriculum`, `--mode sc-battery`). Claim boundary: this is a closed-world compounding *measurement*, not an open-ended autonomy claim — transfer to the frozen human instrument is the pre-registered external test ([`SELF_CURRICULUM_SPEC.md`](docs/SELF_CURRICULUM_SPEC.md), [`PREDICTIONS_SC.md`](docs/PREDICTIONS_SC.md), [`SC_RESULT.md`](docs/SC_RESULT.md)). Phase SC2 makes the fence itself an evolution target: the system invents new task *kinds* as pure data over a human-frozen five-form meta-checker algebra, taps hash-pinned external corpus material, and spans capsule products (`--mode schema-forge`, `--mode sc2-battery`) — with schema admission gated by mutation-kill soundness, discrimination, non-collusion, and novelty checks, and headline credit granted only on measured transfer (I15–I23, [`SELF_CURRICULUM_SPEC_V2.md`](docs/SELF_CURRICULUM_SPEC_V2.md), [`PREDICTIONS_SC2.md`](docs/PREDICTIONS_SC2.md), [`SC2_RESULT.md`](docs/SC2_RESULT.md)). Claim boundary, verbatim from the directive: *the check-form algebra is the new fence. This directive moves the boundary one level up and measures whether the move pays; it does not remove the boundary.*
-- **Witness-sealed setter–solver — the oracle factory** (Ascent Phase K): the system manufactures its own tasks as `(task_spec, checker, witness)` triples — the checker is a budget-capped VM program, the witness is vault-sealed at emission — and admits a task only through four hermetic certificates: sealed-witness feasibility, strategy-level non-triviality against a null battery and a seeded random-program sampler, descriptor-cell novelty, and frozen-frontier difficulty (the current solver snapshot must certifiably fail the task at the frozen instrument budget). The headline event is a *crossing*: an admitted task later solved at the same frozen budget with the task's own mined macros excluded — improvement attributable only to library growth from other tasks. The final record certifies one crossing, credited to its setter lineage through the learnability-band reward, with pose allocation visibly following the credit; nine families remain archived as frontier markers, witnesses still sealed (`--mode ascent-k`, `--mode ascent-k-battery`; [`ASCENT_K_SPEC.md`](docs/ASCENT_K_SPEC.md), [`PREDICTIONS_K.md`](docs/PREDICTIONS_K.md), [`K_RESULT.md`](docs/K_RESULT.md)). Claim boundary: one certified crossing at the frozen budgets is the measured claim; the flywheel's throughput ceiling and the credit-vs-supplier gap are recorded findings, not smoothed curves.
-- **The ascent line, closed end to end** (Phases L–O): a single frozen MDL coding formula judges all vocabulary growth (2 adoptions, 203 exact-bit-delta rejections, and MORE certified crossings than raw adoption at identical budgets — [`L_RESULT.md`](docs/L_RESULT.md)); a proposal-ordering amortizer trained only on the system's own chain-verified ledgers triples certified passes per budget on sealed holdout families, with a failing retrain rolled back on record ([`M_RESULT.md`](docs/M_RESULT.md)); a frozen propositional proof kernel adopts 35 kernel-checked theorems with zero axiom adoptions and countermodel-archived refutations ([`N_RESULT.md`](docs/N_RESULT.md)); and the improver itself becomes a citizen — kernel-certified search transformations through one channel, counterfactual A/B adoptions (including an end-to-end ISA-extender protocol from impossibility pre-certificate to crossing evidence) through the other, with rejections and rollbacks on the same record ([`O_RESULT.md`](docs/O_RESULT.md)). Directive-level scoring, misses included: [`ASCENT_RESULT.md`](docs/ASCENT_RESULT.md).
-- **The ISA-extension coupling loop — does an open closure revive or re-saturate?** (Ascent Phase P): the mechanism a budget ladder cannot substitute for — a coupling loop that feeds K8-gated ISA extension back into K's task factory, so a crossed extension enlarges the closure the setter draws from (extended executor `ak_run_tokens_ext`, provably byte-equivalent to the untouched base executor at the base ISA; a mechanical request locator retargeted to K's own frontier markers; the Phase J speculative-grant discipline as the frozen admission gate K8; an append-only, hash-chained per-generation closure ledger K10). The pre-registered question — revive or re-saturate — is answered by measurement: from a base start under the frozen two-op catalog the trajectory **re-saturates** at exactly the frozen-K ceiling (coupling cum-crossed `[0,3,3,…]` = frozen 3, ISA never grows, at every mining budget), because K's setter never manufactures a task shaped like the capability it lacks — while a designer-stocked positive control certifies the same gate + extended executor DO cross genuine extension-requiring tasks (base 0 → admitted). The instrument budget is set above the extension-crossing search reach, so the null is a closure-shape result, not a budget artifact (`--mode ascent-p`, `--mode ascent-p-battery`; [`ASCENT_P_SPEC.md`](docs/ASCENT_P_SPEC.md), [`PREDICTIONS_P.md`](docs/PREDICTIONS_P.md), [`P_RESULT.md`](docs/P_RESULT.md)). Both outcomes were pre-declared wins; this is the definitive "even an open closure with a self-driven extender saturates" result. Claim boundary: exactly the gate-certified trajectory, bounded by the frozen catalog; no AGI / singularity / unbounded-capability claim.
-
----
-
-## Program-synthesis packages: RSI-2 and RSI-3
-
-Two standalone packages ask the same question on an external corpus (60 DreamCoder list-processing tasks; TRAIN 36 / VALIDATION 12 / sealed TEST 12) without importing the unified runtime. Both report their headline criteria as measured, misses included.
-
-| Package | What it tests | Measured outcome |
+| Line | What could be modified | Outcome |
 | --- | --- | --- |
-| [`rsi2/`](rsi2/) | A typed functional DSL with wake–sleep library learning, a recognition model, and a search heuristic the system synthesizes for itself | Null: 2/12 TEST on every arm and seed; no library entry and no heuristic adopted; criteria (a)–(e) fail ([`rsi2/RESULTS.md`](rsi2/RESULTS.md)) |
-| [`rsi3/`](rsi3/) | A memory-feedback core on RSI-2's frozen synthesizer: a frozen external verifier with receipts, episodic memory, a replay-trained value model, a budget controller, dormant pathways created from verified solutions, resumable search, and a binding integrator | First study: learned controller null, 6/36 TRAIN on every seed, equal to RSI-2; resumption alone with an even budget split, 7/36; all five pre-registered comparisons fail ([`rsi3/RESULTS.md`](rsi3/RESULTS.md)). Failure-memory study: keeping each task's public failures across grammar changes and pathways reaches **8/36 on every seed** at the same budget; the learned controller rises to 7/8/7, and a pathway created from the system's own earlier solution produces a verified solve on every seed; all 12 pre-registered predictions hit ([`rsi3/FAILURE_MEMORY_RESULTS.md`](rsi3/FAILURE_MEMORY_RESULTS.md)). VALIDATION unchanged in both studies |
+| Rounds 1, 2 and b1 (registered) | a version record of 38 fields | 6 nominees; none passed its gate |
+| Process c (registered, amendment 3) | the 38-field record, by four techniques | one provisional adoption, then stopped; not frozen, external gate not run |
+| Open design (registered, amendment 5) | the learner's representation and learning principle, as programs | 912 candidates, 0 accepted; the recursion was never exercised |
+| Process d, generation 1 (registered, amendment 6) | one field, `model.batch` 4 to 2 | adopted narrowly: gate +0.0195, confirmation +0.0009 |
+| Designs s, t, v (development) | an acquisition procedure; a learner of programs; a learner that searches | the first half in places; no second step in any |
+| Proof form, designs w to u (development) | which relations between goal and candidate the search's model observes, and their weights | the reach compounds for three generations in development |
+| **Amendment 7 (registered)** | design x's chain in predicate calculus, three generations | **both halves at both budgets**; holds under the paired second reading |
+| Amendment 8 (registered) | the same chain, generations 4 to 6 | holds by the registered thresholds at both budgets; by paired tests at 100,000 units only |
+| Process L, generation 1 (development) | the learner's code, written by a language model | adopted by the plan's rule; learned change -0.016 under the corrected reading |
+| Proof-search studies, 2026-12-02 to 12-04 (development) | premise filters, inherited updates, specialist routing, proof banks, a memory and plasticity controller | no improvement beyond the variation of small panels |
 
-RSI-3 replicates RSI-2's measured waste exactly — 99.1% of RSI-2's wake candidates go to tasks it leaves unsolved — and records its open problems as target properties with criteria. Its choice of experience replay over parameter anchoring comes from a separate regulation study ([`rsi3/studies/REGULATION_TOY_RESULTS.md`](rsi3/studies/REGULATION_TOY_RESULTS.md)). Predictions were committed before each study's final runs ([`rsi3/PREDICTIONS.md`](rsi3/PREDICTIONS.md), [`rsi3/PREDICTIONS_FAILURE_MEMORY.md`](rsi3/PREDICTIONS_FAILURE_MEMORY.md)).
+## How the claims are checked
+
+* **Registered before run.** Every registered test is recorded in the append-only, hash-chained
+  ledger [`rsi6/ledger/main.jsonl`](rsi6/ledger/main.jsonl) before its data are opened; CI checks
+  the chain on every push.
+* **Two Metamath checkers.** The kernel's checker (`rsi6/kernel/metamath.py`) and an independently
+  written one (`rsi6/experiments/independent_check.py`) must both accept every proof a count rests
+  on; CI runs the second on all committed proofs of the registered tests.
+* **Paired decision rules.** From 2026-12-07, readings use paired exact tests with Holm's
+  correction, a +-10% CPU band for matched controls, and replication on a disjoint panel
+  (`rsi6/RESEARCH_PLAN.md`, section 14; `rsi6/experiments/paired.py`).
+* **Role locks.** A learner run on a category is refused unless the ledger unlocks its role; the
+  ledger has never unlocked `target` or `reserve`.
+
+## The learner and its interface
+
+The learner (`rsi6/learner/`) sees no environment by name. The kernel (`rsi6/kernel/problem.py`)
+presents every instance in one of two generic forms: an *assignment* problem (variables take
+options; the published objective and constraints appear as term groups with exact incremental
+totals) or a *prediction* problem (observed entities with targets, query entities to predict).
+Entity order and labels are permuted on every run. Compute is enforced in counted work units and
+measured in CPU-seconds. The experiment's code calls no language model; in process L a language
+model proposes learner code, which is audited and then run by the kernel like any other learner.
+
+A third form, *proof*, presents a theorem of `set.mm` with its hypotheses and a library of
+earlier statements, never their proofs; an answer counts only if the checking rule accepts it.
+
+Three numbers are measured on fresh instances, never on training ones: *untrained* (the learner's
+uninformed behaviour), *acquired* (after acquisition) and *gain* (the difference).
+
+## Environments
+
+Adapters exist for 19 published benchmark families. Data are not committed: `rsi6/fetch.py`
+downloads each file from its publisher and pins it by SHA-256 in
+[`rsi6/environments/manifests/`](rsi6/environments/manifests/).
+
+| Role | Categories | Source |
+| --- | --- | --- |
+| source | bin packing, job shop, forecasting | OR-Library, JSPLIB, M4 |
+| adoption sets 1 to 3 (used once as gates, then joined the pool) | quadratic assignment, p-median; multidimensional knapsack, regression; set covering, graph partitioning | QAPLIB, OR-Library, SRSD-Feynman, DIMACS |
+| adoption set 5 (the gate of process d, then joined the pool) | weighted tardiness, quadratic 0-1, project scheduling, maximum clique | OR-Library, Biq Mac, PSPLIB, DIMACS |
+| targets (sealed; no learner has run on them) | satisfiability, vehicle routing, facility location, generalised assignment | SATLIB, CVRPLIB, OR-Library |
+| reserves (external gate of process c; no learner has run on them) | travelling salesman, graph colouring | TSPLIB, DIMACS |
+| the proof form (no role drawn) | `set.mm`: propositional calculus, predicate calculus with equality, and set theory up to "Subclasses and subsets"; the rest of the database is unread by any search | Metamath `set.mm` (CC0), pinned by commit and SHA-256 |
+
+## Reproduce
+
+Python 3.13 and NumPy 2.5.3; PyTorch (CPU) only for the controller study in `studies/memory_plasticity/`.
 
 ```bash
-pip install numpy   # rsi2/ and rsi3/ need NumPy; the unified runtime does not
+pip install numpy==2.5.3
 export PYTHONPATH=$PWD OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
-python -m unittest discover -s rsi2/tests        # 470 tests
-python -m unittest discover -s rsi3/tests -t .   # 39 tests
-python -m rsi3.experiment --config rsi3/experiment_config.json --output NEW_EMPTY_DIR
-python -m rsi3.experiment --config rsi3/experiment_config_failure_memory.json --output NEW_EMPTY_DIR2
+
+python -m rsi6.tests.test_kernel                 # kernel, adapters and the learner's contract (fetches the data)
+python -m rsi6.tests.test_proof                  # the proof form: reader, checker, search (fetches set.mm by hash)
+python -m rsi6.tests.test_independent_check      # the second checker: all of set.mm, altered proofs, every committed proof
+python -m rsi6.tests.test_paired                 # the paired tests of the decision rules
+python -m rsi6.tests.test_llm_harness            # process L: a proposed learner in the kernel, the audit, the gate's reading
+
+python -m rsi6.experiments.independent_check     # every committed proof of the registered tests, checked again
+python -m rsi6.experiments.reread_proof_paired   # the paired second reading of amendments 7 and 8
+python -m rsi6.experiments.report                # every number of the registered rounds, from the ledger
 ```
 
----
+Every test the CI runs is listed in [`.github/workflows/rsi6-tests.yml`](.github/workflows/rsi6-tests.yml);
+long runs go to GitHub-hosted runners through [`rsi6-runs.yml`](.github/workflows/rsi6-runs.yml)
+with the plans in `rsi6/runs/`.
 
-## What this is — and isn't
+## Layout
 
-| It is | It is not |
-| --- | --- |
-| Bounded, validation-gated self-modification | A general-intelligence claim |
-| A reference harness for verifier discipline | Proof of unrestricted recursive self-improvement |
-| Reproducible, gate-checked, artifact-backed | A drop-in production code-evolution system |
-| Multi-domain verifier (list / string / grid / record / file) | A single-domain benchmark |
-| Cross-substrate lesson transfer (VM → general-domain) | Domain-specific tuning |
-
-Full claim boundary and public validation record: **[EVIDENCE.md](EVIDENCE.md)**.
-
----
-
-## Quick start
-
-Single-file runtime, standard library only — no install step.
-
-```bash
-# See it run
-python rsi_levels_metaforge_unified.py --mode demo
-
-# Reproduce the headline comparison
-python rsi_levels_metaforge_unified.py --mode crossing-anchor   # extended ISA (Phase J)
-python rsi_levels_metaforge_unified.py --mode transfer-anchor   # adaptive (live)
-python rsi_levels_metaforge_unified.py --mode run-frozen        # frozen baseline
-
-# Run the full test suite (270 tests)
-python rsi_levels_metaforge_unified.py --mode test
+```
+AGENTS.md              rules for every agent working here (language, identity, records, direction)
+rsi6/
+  OWNER_DIRECTIVE.md   the research directive and every later instruction
+  RESEARCH_PLAN.md     the protocol; section 14: decision rules from 2026-12-07
+  RESULTS.md           what was measured, misses first
+  kernel/              problem forms, environment contract, measured runs, ledger, role locks, the Metamath checker
+  learner/             every design of the learner; the proof search and its models; proposed/ (process L)
+  meta/                spaces of versions and the rounds of self-modification
+  experiments/         drivers and readers of every process and test; paired.py; independent_check.py
+  open/                the open design's discovery of mechanisms; the relay
+  environments/        adapters and data manifests of the benchmark families
+  registry/            registrations, amendments, roles (written before the runs they govern)
+  runs/                plans for long runs on GitHub-hosted runners
+  ledger/main.jsonl    append-only, hash-chained record of every registered run and decision
+  results/             readings and development records
+  audit/               records of independent reviews and audits
+  tests/
+studies/               development studies outside the rsi6 package (memory_plasticity/: a PyTorch controller)
+docs/                  governance records: work orders, a draft amendment, the outer-loop ledger
+OUTER_LOOP_CONSTITUTION.md
 ```
 
-<details>
-<summary>More modes (evidence batteries, help)</summary>
+## What is not claimed
 
-```bash
-python rsi_levels_metaforge_unified.py --mode file-battery      # hidden A/B on real file tasks (csv, log, config, repo)
-python rsi_levels_metaforge_unified.py --mode forge-battery     # self-synthesized primitives lifted into the GD pipeline
-python rsi_levels_metaforge_unified.py --mode horizon-scan      # closure certificates
-python rsi_levels_metaforge_unified.py --mode cfs-battery       # continuous functional substrate search
-python rsi_levels_metaforge_unified.py --mode expansion-battery # residue-driven vocabulary expansion
-python rsi_levels_metaforge_unified.py --mode grammar-battery   # depth-1 grammar feature search
-python rsi_levels_metaforge_unified.py --mode grammar2-battery  # depth-2 grammar feature search
-python rsi_levels_metaforge_unified.py --mode self-curriculum   # closed self-curriculum loop (demo)
-python rsi_levels_metaforge_unified.py --mode sc-battery        # self-curriculum evidence battery
-python rsi_levels_metaforge_unified.py --mode schema-forge      # fence-expansion schema forge (demo)
-python rsi_levels_metaforge_unified.py --mode sc2-battery       # fence-expansion evidence battery
-python rsi_levels_metaforge_unified.py --mode ascent-k          # witness-sealed setter-solver (demo)
-python rsi_levels_metaforge_unified.py --mode ascent-k-battery  # ascent phase K evidence battery
-python rsi_levels_metaforge_unified.py --mode ascent-l-battery  # MDL master gate battery
-python rsi_levels_metaforge_unified.py --mode ascent-m-battery  # ledger-trained amortizer battery
-python rsi_levels_metaforge_unified.py --mode ascent-n-battery  # proof kernel & formal domain battery
-python rsi_levels_metaforge_unified.py --mode ascent-o-battery  # meta-improvement (two channels) battery
-python rsi_levels_metaforge_unified.py --mode ascent-p          # ISA-extension coupling loop (demo)
-python rsi_levels_metaforge_unified.py --mode ascent-p-battery  # ISA-extension coupling loop battery
-python rsi_levels_metaforge_unified.py --mode crossing-anchor   # Phase J: live arm + capability-grant channel
-python rsi_levels_metaforge_unified.py --help                   # everything else
-```
+* Amendment 7 shows both halves of the hypothesis for three generations of one mechanism in one
+  form. It is not recursive self-improvement without bound, not domain-independent, and not a
+  result on the sealed targets of the original registration. The mechanism's primitives, its
+  grammar of observers and its way to spend are its designer's; what the system changes is which
+  observers its model has and their weights, from its own record.
+* Thresholds chosen before a run are operating points, not facts; from 2026-12-07 readings also
+  carry paired tests.
+* Development readings are one run of each arm on one pool.
+* Nothing here is evidence about artificial general intelligence.
 
-</details>
+## Governance
 
----
+The repository is run under [`OUTER_LOOP_CONSTITUTION.md`](OUTER_LOOP_CONSTITUTION.md) and the
+rules in [`AGENTS.md`](AGENTS.md): work on branches and pull requests, everything in English,
+commits under the project's noreply identity, plans committed with their code and outputs,
+predictions registered before final runs, and misses scored, not reinterpreted.
 
-## Continuous validation
+## Earlier work
 
-Two workflows keep the claims honest on every change:
+Until 2026-11-22 this repository also held the earlier program-synthesis line: a single-file
+stack-VM runtime on 33 integer-list tasks (`rsi_levels_metaforge_unified.py`, Phases 0 to P) and
+the packages RSI-2, RSI-3 and RSI-5 on DreamCoder's list tasks. They were removed from the tree by
+the Owner's instruction of that date (`rsi6/OWNER_DIRECTIVE.md`, instruction 15). Nothing was
+rewritten; the earlier tree stays in the history:
 
-- **Quick CI** — compiles the runtime, checks the CLI, runs anti-cheat guards. Fast, on every push.
-- **Full Evidence** — runs every evidence battery (including the self-curriculum, fence-expansion, and all five ascent batteries twice each, asserting byte-identical digests and artifact equality) plus the full 270-test suite, then uploads the logs and JSON artifacts. Green means the whole record reproduced on a clean machine.
+* commit [`c4f0a86`](https://github.com/sunghunkwag/rsi-metaforge-core/tree/c4f0a8627a1c9f37dd3aa6291b0eee0c78648210)
+  (`main` until 2026-12-07): the unified runtime, `EVIDENCE.md`, the Phase 0 to P records under `docs/`,
+  RSI-2 and the first two studies of RSI-3;
+* commit [`572100d`](https://github.com/sunghunkwag/rsi-metaforge-core/tree/572100d05234b5d48f4ce01b34c28a87bc8ad0d0):
+  the same, with the later studies of RSI-3, RSI-5 and the exploratory loops;
+* branch `archive/branch-heads-20261207`: every branch that existed on 2026-12-07, with its head,
+  in `heads.json`; any of them can be restored with `git push origin <head>:refs/heads/<name>`.
 
----
+What that line found that still bears on this one: its task generator never manufactured a task
+shaped like a capability it lacked, so an open closure re-saturated (Phase P); RSI-2 was null; and
+its headline counts were measured on the same hold-out inputs its adoption gate used, which is why
+this line separates the data that decide from the data that report.
 
-## Learn more
+## Support
 
-Explore interactively on **[DeepWiki](https://deepwiki.com/sunghunkwag/rsi-metaforge-core)**, or read the reviewer docs:
-
-| Doc | Answers |
-| --- | --- |
-| [Overview](docs/00_overview.md) | Where do I start? |
-| [Architecture](docs/01_architecture.md) | How is it built? |
-| [RSI Loop](docs/02_rsi_loop.md) | Where is the self-improvement loop? |
-| [Validation Gates](docs/03_validation_gates.md) | How is cheating prevented? |
-| [Evidence Logs](docs/04_evidence_logs.md) | What was actually shown? |
-| [Limitations](docs/05_limitations.md) | Where does it stop? |
-| [General-Domain RSI](rsi_levels_metaforge_unified.py) | What domains beyond integer tasks are covered? (Section 11, line ~3384) |
-| [RSI-2](rsi2/RESULTS.md) | Does a self-improving program synthesizer compound on external tasks? |
-| [RSI-3](rsi3/ARCHITECTURE.md) | Does memory-regulated compute allocation change verified capability? |
-
-The Phases 0–I record — frozen instruments, registered predictions, per-phase reports, and final evaluations — lives under [`docs/`](docs/), starting from [`SEQUENCING_RESULT.md`](docs/SEQUENCING_RESULT.md). The Phase J record (certified-boundary crossing) runs from the gap analysis ([`ISA_GAP_J.md`](docs/ISA_GAP_J.md)) and the frozen, user-approved extension spec ([`ISA_EXTENSION_SPEC.md`](docs/ISA_EXTENSION_SPEC.md)) through the frozen evaluation instrument ([`frozen_holdout_extJ.json`](docs/frozen_holdout_extJ.json)), the pre-registered predictions ([`PREDICTIONS_J.md`](docs/PREDICTIONS_J.md)), and the final result with its committed artifact ([`CROSSING_RESULT.md`](docs/CROSSING_RESULT.md), [`final_live_phaseJ.json`](docs/final_live_phaseJ.json)).
+See [FUNDING.md](FUNDING.md).
 
 ---
 
-<sub>Maintained as a research artifact. Results, terminology, and implementation are experimental, bounded, and subject to revision.</sub>
+<sub>Intelligence Research Project. A research artifact: results, terminology and
+implementation are experimental and subject to revision.</sub>
