@@ -197,7 +197,7 @@ class SelfExpecting(base.Learner):
                 else:
                     keys_l = self._keys(held, held_lay, best_theta, held_seeds, shortlist)
                     signs = [sign(keys_l[i], start_keys[i]) for i in range(n_check)]
-                    extra, fresh_extra = [], 0
+                    extra, drawn = [], []
                     for j in np.argsort(last_drawn, kind="stable"):         # least recently drawn first; never drawn before all
                         i = int(fit[j])
                         if len(extra) >= EXTRA:
@@ -207,10 +207,10 @@ class SelfExpecting(base.Learner):
                         a = self._keys([problems[i]], [layouts[i]], best_theta, [seeds[i]], shortlist)[0]
                         b = self._keys([problems[i]], [layouts[i]], start, [seeds[i]], shortlist)[0]
                         extra.append(sign(a, b))
-                        fresh_extra += int(last_drawn[j] < 0)
+                        drawn.append(int(last_drawn[j]))
                     pooled = signs + extra
                     evidence = {"held": float(np.mean(signs)), "extra": float(np.mean(extra)) if extra else 0.0,
-                                "n_extra": len(extra), "fresh_extra": fresh_extra, "pooled": float(np.mean(pooled)),
+                                "n_extra": len(extra), "fresh_extra": sum(r < 0 for r in drawn), "pooled": float(np.mean(pooled)),
                                 "z": float(np.sum(pooled) / math.sqrt(len(pooled))),
                                 "rounds": math.log1p(report["iterations"]),
                                 "moved": float(np.sqrt(np.mean(((best_theta - start) / float(v["model.sigma"])) ** 2))),
@@ -218,6 +218,7 @@ class SelfExpecting(base.Learner):
                     if keys_p0 is not None and report["start"] == "m":
                         evidence["held_p0"] = float(np.mean([sign(keys_l[i], keys_p0[i]) for i in range(n_check)]))
                     report["evidence"] = evidence
+                    report["signs"] = {"held": signs, "extra": extra, "extra_last_drawn": drawn}
                     report["held_back_start"] = start_keys.mean(axis=0).tolist()
                     report["held_back_learned"] = keys_l.mean(axis=0).tolist()
                     decision, predicted = decide(self.model.get("gate"), evidence)
