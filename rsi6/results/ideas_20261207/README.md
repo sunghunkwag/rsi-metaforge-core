@@ -36,7 +36,7 @@ wrote, is +0.037 and +0.039 above `d1` on the same unseen kinds: nothing built h
   held-out category against +0.033 for the scans' own estimator (the mean change on the other
   categories), its three best +0.030 against +0.022; the CPU part flagged 78 % of the changes that
   cost more than 1.15 times the CPU (1.7 % false alarms). The most useful change for the score,
-  a short list of one, costs 1.8 to 2.9 times the CPU on six of seven categories: the CPU part
+  a short list of one, costs 1.8 to 2.9 times the CPU on five of seven categories: the CPU part
   is what keeps the learner from buying its gains with computing time.
 
 **P3.1: the learner that simulates itself (`ss0`) on kinds the model was never fitted on**
