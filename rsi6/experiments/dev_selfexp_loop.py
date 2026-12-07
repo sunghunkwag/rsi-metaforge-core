@@ -204,8 +204,10 @@ def evaluate(rows) -> dict:
         threshold = fitted["start"]["threshold"] if fitted["start"] is not None else None
         diffs, against_d1, believed, trusted, blank_trusted = [], [], 0, 0, 0
         for key, b in sorted(blank.items()):
+            if kept and key not in kept:                                                # a seed the second generation did not measure
+                continue
             base = _deployed(b, b["untrained"], None)                                   # the blank procedure
-            r, p = moved.get(key), kept.get(key, b)                                     # no first check was made: the blank run
+            r, p = moved.get(key), kept.get(key, b)
             e = r["report"].get("expectation_evidence") if r is not None else None
             if r is not None and key in at_m and e is not None and threshold is not None and e >= threshold:
                 value = _deployed(r, at_m[key]["acquired"], fitted["gate"])

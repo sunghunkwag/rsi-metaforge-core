@@ -183,6 +183,27 @@ unchanged files) are measured in the jobs of section B on the same seeds, and `s
 `ss0` is read by the same rule. This is a separate claim about the model of 2026-12-07; it is
 not a second chance for T1, and T1 is not a second chance for it.
 
+## The model the test is run with (written before any run of section B)
+
+Made on 2026-12-07 at 23:58 UTC by `dev_selfexp_loop make` from the 3,264 verification runs in
+`records/` (generation 1: 8 kinds, 96 seeds; generation 2: hosted run 47941718986, 96 seeds of
+six kinds and 24 of `setcover` and `partitioning`; no run failed). `rsi6/selfexp/model_g.json`,
+SHA-256 `25b375659ef9606d14392e32d8358ff87e76b8cd48cb3c836b61ea136ed084fd`; without its ends,
+`model_g_gate.json`, `580fb4ff630abfe574b65bf454f6381fad981a2875347e37e057624e3d7eacf0`.
+
+* Seven ends (every kind but `knapsack` is verified), in this order: `binpacking`'s (paid on
+  `knapsack` and `setcover`), `partitioning`'s (on `knapsack` and `quadassign`), `setcover`'s (on
+  `binpacking`), `quadassign`'s (on `partitioning`), then `tardiness`'s, `jobshop`'s, `pmedian`'s.
+* The first check's threshold: 0.25. The gate: keep what was learned if
+  0.073 + 1.055 pooled - 0.119 held + 0.065 log(1 + rounds) is positive.
+* The estimate from the loop's own runs (`readings/loop.json`; each kind with the gate and the
+  threshold fitted without it, and with ends that never saw it), against the blank procedure:
+  `binpacking` +0.0010, `jobshop` +0.0215, `knapsack` +0.0480, `partitioning` -0.0094, `pmedian`
+  +0.0064, `quadassign` +0.0105, `setcover` +0.0417, `tardiness` +0.0002; mean of kinds +0.0150,
+  against the incumbent +0.0142 (the blank procedure against the incumbent: -0.0008). The design
+  was made while looking at these kinds; this is no test. The loop is not repeated: section B is
+  run with this model.
+
 ## What is fixed in code
 
 `consolidate.py`: `T_MIN` 2, `Z_MIN` 3, `SE_FLOOR` 0.1, `FEATURES` (pooled, held, rounds),
@@ -218,7 +239,7 @@ in the last comparison), `FIRST_SHARE` 0.10. `dev_selfexp_loop.py`: `PAID_RUNS` 
   at or below 0 would have been chosen or not by noise; an end is now believed only on evidence
   in its favour. The same trial showed the command working: on `knapsack` the first check found
   `binpacking`'s end with evidence 1.0 in 7 of 8 runs and deploying it gained +0.054.
-* **2026-12-07, 23:10 to 23:14 UTC.** `setcover`'s two jobs of generation 1 were still running
+* **2026-12-07, 23:09 to 23:11 UTC.** `setcover`'s two jobs of generation 1 were still running
   after 56 minutes (the other seven kinds were in after 47), so generation 2 was pushed for the
   other seven kinds without `setcover`'s end, on branch `rsi6/run-llm-g1-gate` (a push to the
   first branch would have cancelled `setcover`'s jobs). `setcover`'s jobs ended 23 seconds after
