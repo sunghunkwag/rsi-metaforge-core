@@ -218,3 +218,12 @@ in the last comparison), `FIRST_SHARE` 0.10. `dev_selfexp_loop.py`: `PAID_RUNS` 
   at or below 0 would have been chosen or not by noise; an end is now believed only on evidence
   in its favour. The same trial showed the command working: on `knapsack` the first check found
   `binpacking`'s end with evidence 1.0 in 7 of 8 runs and deploying it gained +0.054.
+* **2026-12-07, 23:10 UTC, before any hosted run of generation 2.** `setcover`'s two jobs of
+  generation 1 were still running after 57 minutes (a run of it takes three CPU-minutes and
+  more; the other seven kinds were in after 47). Generation 2 of the other seven kinds is run now
+  on branch `rsi6/run-llm-g1-gate` (a push to the first branch would cancel `setcover`'s jobs),
+  with the ends of the six of them that are verified, so without `setcover`'s end. If
+  `setcover`'s generation 1 is in before the model is made, its runs are used for the model as
+  the others' are (its end among the ends, after those that paid; its rows in the gate), and its
+  own generation 2 is run only if that does not delay the model; if it is not in, the model is
+  made from seven kinds. Either way the README says which.
