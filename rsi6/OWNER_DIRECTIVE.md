@@ -1273,3 +1273,33 @@ supported), the loop in which its self-model is corrected by its own checks (the
 final picks beat the frozen model's by +0.020, Holm-adjusted p 0.020, but its self-prediction did
 not improve and a picker with no model matched it), and the corrected model on unseen kinds (not
 supported). The sealed targets were not touched.
+
+## Instruction 33 (2026-12-07, about 21:00 UTC), rendered in English
+
+After the four ideas were reported (none passed; the third idea's corrected self-model did not do
+better than the uncorrected one on kinds it had not seen), the Owner wrote (given in Korean):
+
+> Try an emergent method so that the transfer of the corrected model passes. An idea beyond the
+> range of human understanding.
+
+**How it is read.** The reading that failed was P3.3 of `results/ideas_20261207/PLAN.md`: a model
+the learner keeps of its own learning, corrected by its own checks, against the same learner with
+the uncorrected model, on kinds neither had seen. The instruction asks for another way of making
+such a model, so that this transfer holds. It does not ask for another rule to read it by: the
+rule of P3.3 stays as it was, the plan is fixed before any run on those kinds
+(`results/selfexp_20261208/PLAN.md`), and what comes out is reported as it comes out. The sealed
+targets stay sealed (instruction 31).
+
+**How instruction 33 was carried out (2026-12-08, by about 01:10 UTC).** The model of the learner
+was made in another way: from verification runs only (runs in which the learner is told where to
+start and what to deploy), as a list of the places where its learning ended on the kinds where
+learning verifiably paid, tried on a new kind before learning, and a gate over its own evidence
+for keeping what it learned. The loop ran on eight development kinds on hosted runners (3,264
+runs); its plan was changed three times, each change dated and made before the runs it governs
+and all before the test. The test was run once on the three unseen kinds of P3.3 with six times
+the seeds. **It did not pass**: +0.0037 (p 0.11) and +0.0018 (p 0.41) against the same learner
+without the model, where +0.005 on both panels was required. The gate alone carried a little
+(+0.0036 and +0.0050, p 0.001 and 0.0001); the ends carried between development kinds that share
+descriptors and not to the unseen kinds; and the corrected self-model of 2026-12-07, measured again
+with six times the runs, showed that its +0.013 had been noise. The rule was not changed and the
+test was not repeated (`results/selfexp_20261208/`). The sealed targets were not touched.

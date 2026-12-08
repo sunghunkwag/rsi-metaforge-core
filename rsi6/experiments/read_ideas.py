@@ -7,7 +7,7 @@
     python -m rsi6.experiments.read_ideas libraries --libraries libraries.json --out reading.json
 
 ``pair``: one learner (``b``) against another (``a``) on two panels of seeds measured by
-``dev_llm_eval``: the gate's reading of the means and of the 10 % point
+``dev_llm_eval`` (a panel measured in several jobs is given as its files separated by commas): the gate's reading of the means and of the 10 % point
 (``read_llm_gate.gate``), a two-sided sign-flip test of the acquired change with the kinds as groups
 (``paired.sign_flip``), the CPU ratio, and the plan's verdict (at least +0.005 on both panels, p
 below 0.05 on the deciding one, CPU at most 1.15 on both).
@@ -31,8 +31,12 @@ def _load(path: str) -> dict:
     return json.load(open(path))
 
 
-def panel(path: str, a: str, b: str, categories) -> dict:
-    evals = [_load(path)]
+def panel(path, a: str, b: str, categories) -> dict:
+    """One panel of seeds. ``path`` is one file of ``dev_llm_eval``, or several (a list, or names separated by
+    commas) when the panel was measured in several jobs: the runs are pooled, and the CPU ratio is of the sums over
+    all files (in every file both learners were measured on one machine)."""
+    paths = list(path) if isinstance(path, (list, tuple)) else str(path).split(",")
+    evals = [_load(p) for p in paths]
     reading = read_llm_gate.gate(evals, b, a, categories)
     base, other, unpaired = read_llm_gate.pairs(evals, b, a, sorted(set(categories)))
     diffs = {}
