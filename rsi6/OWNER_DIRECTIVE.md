@@ -1289,3 +1289,17 @@ such a model, so that this transfer holds. It does not ask for another rule to r
 rule of P3.3 stays as it was, the plan is fixed before any run on those kinds
 (`results/selfexp_20261208/PLAN.md`), and what comes out is reported as it comes out. The sealed
 targets stay sealed (instruction 31).
+
+**How instruction 33 was carried out (2026-12-08, by about 01:10 UTC).** The model of the learner
+was made in another way: from verification runs only (runs in which the learner is told where to
+start and what to deploy), as a list of the places where its learning ended on the kinds where
+learning verifiably paid, tried on a new kind before learning, and a gate over its own evidence
+for keeping what it learned. The loop ran on eight development kinds on hosted runners (3,264
+runs); its plan was changed three times, each change dated and made before the runs it governs
+and all before the test. The test was run once on the three unseen kinds of P3.3 with six times
+the seeds. **It did not pass**: +0.0037 (p 0.11) and +0.0018 (p 0.41) against the same learner
+without the model, where +0.005 on both panels was required. The gate alone carried a little
+(+0.0036 and +0.0050, p 0.001 and 0.0001); the ends carried between development kinds that share
+descriptors and not to the unseen kinds; and the corrected self-model of 2026-12-07, measured again
+with six times the runs, showed that its +0.013 had been noise. The rule was not changed and the
+test was not repeated (`results/selfexp_20261208/`). The sealed targets were not touched.

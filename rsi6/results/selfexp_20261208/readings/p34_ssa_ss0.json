@@ -1,0 +1,211 @@
+{
+ "a": "ss0",
+ "b": "ssa",
+ "categories": [
+  "clique",
+  "projects",
+  "quadratic"
+ ],
+ "deciding": {
+  "runs": 288,
+  "unpaired": 0,
+  "mean_change": {
+   "untrained": 0.0,
+   "acquired": 0.0037481661833257233,
+   "gain": 0.0037481661833257233
+  },
+  "lower_bound_10": -0.0008280656612355151,
+  "cpu": {
+   "incumbent": 4410.794,
+   "nominee": 4246.226,
+   "ratio": 0.9626897107414221
+  },
+  "errors": {
+   "incumbent": 0,
+   "nominee": 0
+  },
+  "per_category": {
+   "clique": {
+    "change": {
+     "untrained": 0.0,
+     "acquired": 0.007815606614921878,
+     "gain": 0.007815606614921878
+    },
+    "cpu_ratio": 0.9104478038530178,
+    "errors": {
+     "incumbent": 0,
+     "nominee": 0
+    },
+    "ss0": {
+     "untrained": 0.6029841185877646,
+     "acquired": 0.7308022871055524,
+     "gain": 0.12781816851778802
+    },
+    "ssa": {
+     "untrained": 0.6029841185877646,
+     "acquired": 0.7386178937204745,
+     "gain": 0.1356337751327099
+    }
+   },
+   "projects": {
+    "change": {
+     "untrained": 0.0,
+     "acquired": 0.0003943248207409061,
+     "gain": 0.0003943248207409061
+    },
+    "cpu_ratio": 0.9777890005442171,
+    "errors": {
+     "incumbent": 0,
+     "nominee": 0
+    },
+    "ss0": {
+     "untrained": 0.9758098688905402,
+     "acquired": 0.976095085876989,
+     "gain": 0.0002852169864489366
+    },
+    "ssa": {
+     "untrained": 0.9758098688905402,
+     "acquired": 0.97648941069773,
+     "gain": 0.0006795418071898427
+    }
+   },
+   "quadratic": {
+    "change": {
+     "untrained": 0.0,
+     "acquired": 0.0030345671143143862,
+     "gain": 0.0030345671143143862
+    },
+    "cpu_ratio": 1.0362856424785232,
+    "errors": {
+     "incumbent": 0,
+     "nominee": 0
+    },
+    "ss0": {
+     "untrained": 0.705834880616235,
+     "acquired": 0.899151384529515,
+     "gain": 0.19331650391327995
+    },
+    "ssa": {
+     "untrained": 0.705834880616235,
+     "acquired": 0.9021859516438292,
+     "gain": 0.19635107102759433
+    }
+   }
+  },
+  "sign_flip": {
+   "mean": 0.0037481661833257233,
+   "groups": 3,
+   "n": 288,
+   "p": 0.3070846457677116,
+   "resamples": 20000,
+   "seed": 20261207
+  }
+ },
+ "confirmation": {
+  "runs": 288,
+  "unpaired": 0,
+  "mean_change": {
+   "untrained": 0.0,
+   "acquired": 0.0002705527308824211,
+   "gain": 0.0002705527308824211
+  },
+  "lower_bound_10": -0.004396780988963633,
+  "cpu": {
+   "incumbent": 4178.125,
+   "nominee": 3927.651,
+   "ratio": 0.9400510994764397
+  },
+  "errors": {
+   "incumbent": 0,
+   "nominee": 0
+  },
+  "per_category": {
+   "clique": {
+    "change": {
+     "untrained": 0.0,
+     "acquired": 0.007467309321207792,
+     "gain": 0.007467309321207792
+    },
+    "cpu_ratio": 0.9264076851294829,
+    "errors": {
+     "incumbent": 0,
+     "nominee": 0
+    },
+    "ss0": {
+     "untrained": 0.6057325164035854,
+     "acquired": 0.7251077374279774,
+     "gain": 0.1193752210243922
+    },
+    "ssa": {
+     "untrained": 0.6057325164035854,
+     "acquired": 0.7325750467491853,
+     "gain": 0.1268425303456
+    }
+   },
+   "projects": {
+    "change": {
+     "untrained": 0.0,
+     "acquired": -0.0004186197371320403,
+     "gain": -0.0004186197371320403
+    },
+    "cpu_ratio": 0.9567618299911318,
+    "errors": {
+     "incumbent": 0,
+     "nominee": 0
+    },
+    "ss0": {
+     "untrained": 0.9754597674388673,
+     "acquired": 0.9766431972300577,
+     "gain": 0.0011834297911905306
+    },
+    "ssa": {
+     "untrained": 0.9754597674388673,
+     "acquired": 0.9762245774929257,
+     "gain": 0.0007648100540584903
+    }
+   },
+   "quadratic": {
+    "change": {
+     "untrained": 0.0,
+     "acquired": -0.006237031391428488,
+     "gain": -0.006237031391428488
+    },
+    "cpu_ratio": 0.9319994341626942,
+    "errors": {
+     "incumbent": 0,
+     "nominee": 0
+    },
+    "ss0": {
+     "untrained": 0.7031945512378593,
+     "acquired": 0.9009217530868653,
+     "gain": 0.19772720184900608
+    },
+    "ssa": {
+     "untrained": 0.7031945512378593,
+     "acquired": 0.8946847216954369,
+     "gain": 0.19149017045757763
+    }
+   }
+  },
+  "sign_flip": {
+   "mean": 0.00027055273088242123,
+   "groups": 3,
+   "n": 288,
+   "p": 0.9410529473526323,
+   "resamples": 20000,
+   "seed": 20261207
+  }
+ },
+ "met": {
+  "deciding_mean": false,
+  "confirmation_mean": false,
+  "deciding_p": false,
+  "cpu": true
+ },
+ "supported": false,
+ "rules": {
+  "margin": 0.005,
+  "alpha": 0.05,
+  "cpu_ratio": 1.15
+ }
+}

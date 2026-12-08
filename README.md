@@ -51,6 +51,18 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
   frozen (Holm-adjusted p 0.020), but its self-prediction did not improve, a picker with no model
   matched it, and nothing carried to unseen kinds; the other three acquired less than `d1`
   ([`rsi6/results/ideas_20261207/`](rsi6/results/ideas_20261207/)).
+* **Self-expectation (development, 2026-12-08).** A second way of making the learner's model of
+  itself, from verification runs only: a list of *ends* (on each kind where learning verifiably
+  paid, the weights it moved and where it left them), tried on a new kind before learning, and a
+  *gate* over its own evidence for keeping what it learned. The test fixed for it, by the rule
+  the first self-model failed, was not passed: on three unseen kinds the learner with the model
+  was +0.0037 (p 0.11) and +0.0018 (p 0.41) above the same learner without it (at least +0.005
+  on both panels was required). The gate alone carried a little (+0.0036 and +0.0050, p 0.001
+  and 0.0001, a description that decides nothing); the ends carried between development kinds
+  that share descriptors (one kind's end, deployed on another without any learning there, scored
+  above that kind's own learning) and not to the unseen kinds; and with six times the runs the
+  first self-model's +0.013 was noise
+  ([`rsi6/results/selfexp_20261208/`](rsi6/results/selfexp_20261208/)).
 * **The sealed targets** (`facility`, `genassign`, `routing`, `satisfiability`; reserves `tour`,
   `colouring`) stay sealed by the Owner's decision of 2026-12-07: with one adopted generation the
   recursion claim cannot be tested. What has to hold before they are opened:
@@ -88,6 +100,7 @@ later instruction are recorded in [`rsi6/OWNER_DIRECTIVE.md`](rsi6/OWNER_DIRECTI
 | Process L, generation 2, arm A (development) | the learner's code, written from the brief the generation 1 author left | nominee +0.071 on the train kinds, +0.004 / +0.003 on the hidden gate kinds: not adopted |
 | Proof-search studies, 2026-12-02 to 12-04 (development) | premise filters, inherited updates, specialist routing, proof banks, a memory and plasticity controller | no improvement beyond the variation of small panels |
 | Four ideas, 2026-12-07 (development) | the learner's own version chosen by a self-model of its learning; views; a goal-free acquisition; libraries handed down chains | none passed; a self-corrected self-model beat the frozen one in its loop (+0.020) and carried nothing to unseen kinds |
+| Self-expectation, 2026-12-08 (development) | where the learner starts and whether it keeps what it learned, by a model of itself made from verification runs | not passed: +0.004 and +0.002 on unseen kinds against the learner without the model (0.005 required); the gate alone +0.004 and +0.005 |
 
 ## How the claims are checked
 

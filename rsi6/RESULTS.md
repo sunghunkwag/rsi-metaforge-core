@@ -1035,3 +1035,39 @@ against `d1` unless named otherwise.
   kinds the model had not measured.
 * Process L's learner written by a language model (`g1a_s2`) is +0.037 and +0.039 above `d1` on
   the same unseen kinds; none of the four mechanisms comes near it.
+
+## Self-expectation (development, 2026-12-08)
+
+Run by a working session on instruction 33 (try an emergent method so that the transfer of the
+corrected model passes), by `results/selfexp_20261208/PLAN.md` (fixed before the runs it governs,
+with three dated changes, all before the test); the account and the records are in
+`results/selfexp_20261208/`. The rule is the one P3.3 failed by, unchanged: at least +0.005 on two
+panels of seeds, p below 0.05 on the first, CPU ratio at most 1.15.
+
+The learner's model of itself is made from verification runs only (runs in which it is told
+where to start and what to deploy): a list of *ends* (for each kind where learning verifiably
+paid, the weights learning moved and where it left them), tried on a new kind's held-back
+problems before learning; and a *gate* over its own evidence for keeping what it learned. The
+loop ran on eight development kinds (3,264 runs); the test on `quadratic`, `projects`, `clique`
+(288 runs per learner and panel), once.
+
+| reading | first panel | second panel | by the plan |
+| --- | --- | --- | --- |
+| **T1**: the learner with the model against the same learner without it | +0.0037 (p 0.113) | +0.0018 (p 0.406) | **not supported** |
+| T2: the learner with the model against `d1` | +0.0051 (p 0.038) | -0.0009 (p 0.617) | not supported |
+| the model without its ends (the gate alone) against the blank learner | +0.0036 (p 0.0012) | +0.0050 (p 0.0001) | description; decides nothing |
+| the ends: the model against the model without them (not named in the plan) | +0.0001 (p 0.95) | -0.0032 (p 0.024) | description |
+| P3.4: the corrected self-model of 2026-12-07 against the uncorrected, six times the runs | +0.0037 (p 0.307) | +0.0003 (p 0.941) | not supported |
+
+* The transfer did not pass. What the learner learned about its own evidence carried to kinds
+  it had not seen, with a small effect (+0.004 to +0.005, mostly on `clique`, where the
+  incumbent's rule drops learned weights worth more than +0.1 in a few runs); what it learned
+  about where its weights end did not.
+* Between the eight development kinds the ends do carry where kinds share the descriptors that
+  learning moves: `setcover`'s end, deployed on `binpacking` without any learning there, scores
+  0.9875 against 0.9861 for `binpacking`'s own learning; `binpacking`'s end is +0.033 above
+  `setcover`'s own learning and +0.058 on `knapsack`, where the incumbent's own learning gains
+  nothing; a search from `partitioning`'s end is +0.011 on `quadassign`. The loop's own estimate,
+  each kind left out in turn, was +0.015; it was made on the kinds the design was made on, and
+  the test gave a quarter of it or less.
+* The +0.013 that P3.3 found for the corrected self-model of 2026-12-07 was noise.
