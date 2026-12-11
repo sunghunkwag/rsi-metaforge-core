@@ -1,0 +1,49 @@
+{
+  "read_on": "2026-12-11",
+  "copied_code": "none; the code of latent/ was written for this repository from the reading below",
+  "repositories": [
+    {
+      "repository": "https://github.com/SamsungSAILMontreal/TinyRecursiveModels",
+      "commit": "c01103738605ba39d1430519b1ee0c62f4c707f8",
+      "license": "MIT (Copyright (c) 2025 Samsung Electronics Co., Ltd.)",
+      "files_and_functions_read": {
+        "models/recursive_reasoning/trm.py": [
+          "TinyRecursiveReasoningModel_ACTV1Config (H_cycles, L_cycles, L_layers, hidden_size, expansion, halt_max_steps, mlp_t, no_ACT_continue)",
+          "TinyRecursiveReasoningModel_ACTV1Block.__init__ and .forward (post-norm; attention or mlp_t token mixing; SwiGLU)",
+          "TinyRecursiveReasoningModel_ACTV1ReasoningModule.forward (hidden + input injection, then the layers)",
+          "TinyRecursiveReasoningModel_ACTV1_Inner.__init__ (embedding scale and init, H_init / L_init buffers, q_head init)",
+          "TinyRecursiveReasoningModel_ACTV1_Inner._input_embeddings, empty_carry, reset_carry",
+          "TinyRecursiveReasoningModel_ACTV1_Inner.forward (H_cycles - 1 cycles without gradients, then one with; z_L updated L_cycles times from z_H + input, then z_H from z_L; carry detached; lm_head on z_H; q_head)",
+          "TinyRecursiveReasoningModel_ACTV1.initial_carry and .forward (ACT wrapper: carry reset of halted sequences, step counter, halting by q_halt_logits with exploration)"
+        ],
+        "models/losses.py": [
+          "s, log_stablemax, stablemax_cross_entropy, softmax_cross_entropy",
+          "ACTLossHead.forward (per-token loss divided by label count; q_halt loss against sequence correctness)"
+        ],
+        "models/layers.py": [
+          "Attention.__init__ and .forward", "SwiGLU (inner width rounded to a multiple of 256)",
+          "rms_norm (no weights)", "LinearSwish"
+        ],
+        "pretrain.py": [
+          "train_batch (carry persists across optimizer steps; one supervision step per batch; loss scaled by 1/global_batch_size)",
+          "compute_lr (cosine schedule with warm-up)", "the EMA use in the training loop"
+        ],
+        "config/arch/trm.yaml": ["H_cycles 3, L_cycles 6, L_layers 2, hidden 512, halt_max_steps 16"],
+        "config/cfg_pretrain.yaml": ["lr 1e-4, weight decay 0.1, betas 0.9 / 0.95, warm-up 2000 steps"]
+      }
+    },
+    {
+      "repository": "https://github.com/facebookresearch/coconut",
+      "commit": "27273cb8cca4bb763c041a63b036d0c3b7cbbb48",
+      "license": "MIT (Copyright (c) Meta Platforms, Inc. and affiliates)",
+      "files_and_functions_read": {
+        "dataset.py": ["get_dataset (the fields of a ProsQA problem: question, steps, answer)"],
+        "README.md": ["the ProsQA section (data files and how they are used)"],
+        "args/prosqa_coconut.yaml": ["train_path and val_path of ProsQA"],
+        "data/prosqa_train.json, data/prosqa_valid.json, data/prosqa_test.json": [
+          "the data, fetched by latent/data/prosqa.py and checked against the SHA-256 pinned in latent/data/MANIFEST.json"
+        ]
+      }
+    }
+  ]
+}

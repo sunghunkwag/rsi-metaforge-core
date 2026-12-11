@@ -1,0 +1,4 @@
+# Fetched copies of the pinned ProsQA files (latent/data/prosqa.py verifies them by SHA-256).
+data/cache/
+# Model checkpoints written by runs (the raw results that readings rest on are committed).
+runs/*/ckpt/

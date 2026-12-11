@@ -21,7 +21,12 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
   its records stay ([`rsi6/OWNER_DIRECTIVE.md`](rsi6/OWNER_DIRECTIVE.md), instruction 34).
 * **Track A (lemma invention).** Its first run starts on 2026-12-11; no record yet.
 
-* **Track B (latent reasoning).** Its first run starts on 2026-12-11; no record yet.
+* **Track B (latent reasoning).** L01 (2026-12-12), pre-registered: a TRM-style backbone (one
+  2-layer core applied recursively with deep supervision) against a non-recurrent model of the same
+  size at equal training operations, a same-size model that reasons in explicit tokens, and
+  controls with nothing learned, on ProsQA's format with a depth-controlled generator whose shallow
+  cues are tied by construction; the gate and the horizon metric are fixed in
+  [`latent/runs/l01_trm_backbone/PROTOCOL.md`](latent/runs/l01_trm_backbone/PROTOCOL.md).
 
 * **What holds.** In formal proof, a search whose premise-ranking model is rebuilt each generation
   from its own accepted proofs improves for three generations on 1,178 theorems no search had read
@@ -175,6 +180,8 @@ python -m rsi6.tests.test_llm_harness            # process L: a proposed learner
 python -m rsi6.experiments.independent_check     # every committed proof of the registered tests, checked again
 python -m rsi6.experiments.reread_proof_paired   # the paired second reading of amendments 7 and 8
 python -m rsi6.experiments.report                # every number of the registered rounds, from the ledger
+
+python -m unittest latent.tests.test_latent      # Track B (needs PyTorch, CPU); a run: latent/runs/*/reproduce.sh
 ```
 
 Every test the CI runs is listed in [`.github/workflows/rsi6-tests.yml`](.github/workflows/rsi6-tests.yml);
@@ -202,6 +209,7 @@ rsi6/
   audit/               records of independent reviews and audits
   tests/
 studies/               development studies outside the rsi6 package (memory_plasticity/: a PyTorch controller)
+latent/                Track B: latent-space reasoning around one TRM-style backbone (PyTorch, CPU; ARCHITECTURE.md)
 docs/                  governance records: work orders, a draft amendment, the outer-loop ledger
 OUTER_LOOP_CONSTITUTION.md
 ```
