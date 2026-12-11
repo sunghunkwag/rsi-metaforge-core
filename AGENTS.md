@@ -33,6 +33,12 @@ Work on a branch and open a pull request; `main` changes only by merging a revie
 When work is merged into `main`, the root `README.md` is updated in the same pull request so that
 it describes the repository as it then is.
 
+Exception, by the Owner's choice of 2026-12-11 (`rsi6/OWNER_DIRECTIVE.md`, instruction 34): the
+scheduled research runs commit directly to `main`. They fetch the latest `main` before every push
+and integrate it without force-pushing; they never rewrite history, delete branches, or delete or
+rewrite earlier experiment folders or results; and the root `README.md` is updated in the same
+commit as the work it describes.
+
 ## 5. Records
 
 A plan, the reading of its run, and the code and outputs the reading rests on are committed
@@ -52,11 +58,21 @@ count rests on must be accepted by both Metamath checkers (`rsi6/kernel/metamath
 
 * The goal is a domain-independent mechanism that improves its own capability-acquisition
   mechanism (`rsi6/OWNER_DIRECTIVE.md`). Integer and list tasks are out of scope.
-* The proof form (`set.mm`) was closed as a line of work on 2026-12-01 (instructions 28 and 29);
-  its registered records stay. New work in it needs an explicit instruction from the Owner.
-* The active line is process L: a language model, run as sub-agents of the working session,
-  proposes modifications of the learner in the heterogeneous environments
-  (`rsi6/results/process_l_20261201/PLAN.md`).
+* The proof form (`set.mm`) was closed as a line of work on 2026-12-01 (instructions 28 and 29)
+  and is reopened by instruction 34 (2026-12-11) for Track A; its registered records stay.
+* The active lines, by instruction 34:
+  * **Track A, lemma invention in the proof form** (`rsi6/`): after each generation the system
+    invents lemmas from its own kernel-accepted proofs, both Metamath checkers accept each one, and
+    the next generation's model learns to use them. The invention step is written against an
+    interface that does not mention Metamath, so that it can later run in a second form.
+  * **Track B, latent-space reasoning around one backbone** (`latent/`, outside the package): a
+    TRM-style tiny recursive network; each run adds exactly one technique and compares it with the
+    backbone at equal compute.
+* A line is abandoned only after its original attempt and three fixes have all failed their
+  gates; after a failure the mechanism is not switched, the failure is diagnosed and one fix is
+  pre-registered (instruction 34, change C).
+* Process L (`rsi6/results/process_l_20261201/`) is not continued by the scheduled runs; its records
+  stay.
 * The sealed targets (`facility`, `genassign`, `routing`, `satisfiability`) and the reserves
   (`tour`, `colouring`) stay sealed until the conditions in
   `rsi6/results/sealed_readiness_20261207/README.md` hold (the Owner's decision of 2026-12-07).
@@ -65,7 +81,7 @@ count rests on must be accepted by both Metamath checkers (`rsi6/kernel/metamath
 
 The `rsi6` package imports no model or network library (`torch`, `transformers`, `anthropic`,
 `openai`, `requests`, `urllib`, `socket`, `http.client`; `rsi6/tests/test_kernel.py`). A study
-that needs one lives under `studies/`, outside the package.
+that needs one lives under `studies/` or `latent/`, outside the package.
 
 Every test module that is added is registered in `.github/workflows/rsi6-tests.yml`. A
 `unittest` module without a `__main__` block is run with `python -m unittest <module>`; running it

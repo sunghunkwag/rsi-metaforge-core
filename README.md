@@ -10,7 +10,18 @@ environments are published benchmark families from operations research and predi
 as data and scored against their published references; a third form, formal proof, reads the
 Metamath database `set.mm` and accepts a proof only if the checking rule of the language does.
 
-## Status (2026-12-07)
+## Status (2026-12-11)
+
+* **The direction from 2026-12-11 (instruction 34).** After a review of the whole program, the
+  Owner chose two active lines, run twice a day by scheduled runs that commit directly to `main`:
+  **Track A**, lemma invention in the proof form (the system invents lemmas from its own verified
+  proofs and adds them to its library), and **Track B**, latent-space reasoning rebuilt around one
+  TRM-style tiny recursive backbone in `latent/`, one technique per run. A line is abandoned only
+  after its original attempt and three fixes have failed their gates. Process L is not continued;
+  its records stay ([`rsi6/OWNER_DIRECTIVE.md`](rsi6/OWNER_DIRECTIVE.md), instruction 34).
+* **Track A (lemma invention).** Its first run starts on 2026-12-11; no record yet.
+
+* **Track B (latent reasoning).** Its first run starts on 2026-12-11; no record yet.
 
 * **What holds.** In formal proof, a search whose premise-ranking model is rebuilt each generation
   from its own accepted proofs improves for three generations on 1,178 theorems no search had read
@@ -33,9 +44,9 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
 * **The heterogeneous environments.** No modification has carried a second step. The open design
   accepted none of 912 candidates; process d adopted one field change through its gate (+0.0195,
   confirmation +0.0009); designs s, t and v found that what the kinds share is found in one pass.
-* **The active line: process L.** A language model, run as sub-agents of the working session,
-  writes modifications of the learner's code. Generation 1's nominee passed its gate by the plan's
-  rule, but measured against the best answer the learner gives with nothing learned its learned
+* **Process L (stopped by instruction 34; its records stay).** A language model, run as sub-agents
+  of the working session, writes modifications of the learner's code. Generation 1's nominee passed
+  its gate by the plan's rule, but measured against the best answer the learner gives with nothing learned its learned
   change is -0.016: it answers better without being shown to acquire more. In generation 2 (arm A,
   2026-12-07) three proposers handed the brief and tools the generation 1 author left all wrote an
   exact model of the objective searched with no unit spent; the nominee gained +0.071 on the train
@@ -210,9 +221,10 @@ OUTER_LOOP_CONSTITUTION.md
 ## Governance
 
 The repository is run under [`OUTER_LOOP_CONSTITUTION.md`](OUTER_LOOP_CONSTITUTION.md) and the
-rules in [`AGENTS.md`](AGENTS.md): work on branches and pull requests, everything in English,
-commits under the project's noreply identity, plans committed with their code and outputs,
-predictions registered before final runs, and misses scored, not reinterpreted.
+rules in [`AGENTS.md`](AGENTS.md): work on branches and pull requests (the scheduled research runs
+commit directly to `main`, by the Owner's choice of 2026-12-11), everything in English, commits
+under the project's noreply identity, plans committed with their code and outputs, predictions
+registered before final runs, and misses scored, not reinterpreted.
 
 ## Earlier work
 
