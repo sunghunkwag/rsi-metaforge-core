@@ -116,9 +116,17 @@ built from an analysis of official code.
 
 | technique | status | run |
 | --- | --- | --- |
-| backbone (TRM-style recursion, deep supervision) | measured in L01 | `runs/l01_trm_backbone/` |
+| backbone (TRM-style recursion, deep supervision) | L01 gate passed (development reading, three seeds); replication is L02 | `runs/l01_trm_backbone/` |
 | candidates 1 to 7 | not yet tried | |
 | LatentMAS, Cache-to-Cache, K-V cache alignment, Latent Recurrent Thoughts | on hold | |
+
+What L01 found (`runs/l01_trm_backbone/RESULTS.md`): trained on depths 3 to 6, the backbone
+answers every held-out problem to depth 12 (horizon 12, the panel's ceiling) where the same core
+applied once stays at chance (horizon 2), at the same training operations and less CPU. The
+explicit-token model matches it from 16 applications on; at 8 the backbone is far ahead. On
+ProsQA's own test split the backbone is at 0.998 after one supervision step and falls to 0.633 at
+four (it keeps iterating after it has the answer), which points at the first candidate technique,
+a learned exit.
 
 ## Layout
 

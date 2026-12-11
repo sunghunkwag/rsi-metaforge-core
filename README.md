@@ -21,12 +21,18 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
   its records stay ([`rsi6/OWNER_DIRECTIVE.md`](rsi6/OWNER_DIRECTIVE.md), instruction 34).
 * **Track A (lemma invention).** Its first run starts on 2026-12-11; no record yet.
 
-* **Track B (latent reasoning).** L01 (2026-12-12), pre-registered: a TRM-style backbone (one
-  2-layer core applied recursively with deep supervision) against a non-recurrent model of the same
-  size at equal training operations, a same-size model that reasons in explicit tokens, and
-  controls with nothing learned, on ProsQA's format with a depth-controlled generator whose shallow
-  cues are tied by construction; the gate and the horizon metric are fixed in
-  [`latent/runs/l01_trm_backbone/PROTOCOL.md`](latent/runs/l01_trm_backbone/PROTOCOL.md).
+* **Track B (latent reasoning), L01 (development, 2026-12-11): gate passed on three seeds.** A
+  TRM-style backbone (one 2-layer core of 73,089 parameters applied recursively with deep
+  supervision), trained on depths 3 to 6 of a depth-controlled generator in ProsQA's format whose
+  shallow cues are tied by construction, answers every held-out problem to depth 12 (horizon 12, the
+  panel's ceiling; read at chance-corrected accuracy 0.5); the same core applied once, at the same
+  3.0e12 training operations and more CPU, stays at chance (horizon 2; McNemar on depths 7 to 12,
+  Holm p < 1e-269 on every seed). A same-size model reasoning in explicit tokens matches the
+  backbone from 16 applications of the core on; at 8 the backbone is far ahead. On ProsQA's own test
+  split the backbone falls from 0.998 after one supervision step to 0.633 at the pre-registered four
+  (it keeps iterating after it has the answer). The core is told which facts share a symbol; it
+  does not learn routing by content. Replication on fresh seeds is next
+  ([`latent/runs/l01_trm_backbone/RESULTS.md`](latent/runs/l01_trm_backbone/RESULTS.md)).
 
 * **What holds.** In formal proof, a search whose premise-ranking model is rebuilt each generation
   from its own accepted proofs improves for three generations on 1,178 theorems no search had read

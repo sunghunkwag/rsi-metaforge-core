@@ -1,0 +1,17 @@
+{
+ "arm": "B",
+ "seed": 0,
+ "params_sha256": [
+  "83323922f108e0a4edbf6e9efce16e583e869ee38b69e6749ff3cae7647a8ddc",
+  "83323922f108e0a4edbf6e9efce16e583e869ee38b69e6749ff3cae7647a8ddc"
+ ],
+ "predictions_sha256": [
+  "3ce02ed4098d0e14a8e3d71bf788fa3067489ac1501d22ce48f1502b508e9880",
+  "3ce02ed4098d0e14a8e3d71bf788fa3067489ac1501d22ce48f1502b508e9880"
+ ],
+ "identical": true,
+ "cpu_s_train": [
+  51.016998310000005,
+  51.045397564
+ ]
+}
