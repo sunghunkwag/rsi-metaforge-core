@@ -1071,3 +1071,27 @@ loop ran on eight development kinds (3,264 runs); the test on `quadratic`, `proj
   each kind left out in turn, was +0.015; it was made on the kinds the design was made on, and
   the test gave a quarter of it or less.
 * The +0.013 that P3.3 found for the corrected self-model of 2026-12-07 was noise.
+
+## Track A, attempt 1: lemma invention (development, 2026-12-11, instruction 34)
+
+Plan, lemmas and panels committed before the runs (`results/lemma_invention_20261211/`, commit `ec83426`). After
+design x's sixth generation the system invented 28 lemmas from its own 195 accepted proofs of the train part
+(Tarski's system S2): fragments of two to four steps that recur in at least two proofs, generalized by
+anti-unification, chosen by greedy compression, each accepted by both Metamath checkers and placed after what its
+proof uses. Generation 7 then went once through the train part from M6, at 20,000 units a theorem, with the lemmas
+(L), without them (I), with 28 random fragments of the same proofs of the same sizes (R), and with every human
+statement of the train part (H); each made its model from its own proofs, and each was tested on the 504 theorems
+of the auxiliary axiom schemes and uniqueness at 20,000 units.
+
+* **Not passed.** L proves 320, I 318 (13 gained, 11 lost, exact McNemar p 0.84); R 312; H 326; nothing learned 71.
+  Only 4 of L's 13 gains cite a lemma (the plan required half). CPU per unit: L 0.86 of I. All 2,223 accepted
+  proofs and all 56 lemmas are accepted by both checkers; the replay of L's test is byte-identical.
+* **Reuse.** 23 of the 28 lemmas were used in generation 7 (47 proofs), but 44 of those theorems were proved without
+  lemmas too and 35 of the 53 citations are on a lemma's own source theorems: the reach moved by one theorem (193
+  against 192). On the panel 21 of 320 proofs cite a lemma (10 lemmas; one in 7 proofs), 17 of them for theorems the
+  incumbent also proves.
+* **Diagnosis** (for attempt 2, which keeps the gate, the metric and the panels): lemmas chosen by compressing
+  proofs already found did not extend what the generation could reach, so its next model learned almost nothing new;
+  the model-making step itself moves about 20 theorems of the panel either way (L and I differ on 24, 20 of them
+  without a lemma), which hides an effect of a few. Arm H, whose generation reached 290 of 354 with the human
+  lemmas, shows the route: more reach, a better model (+8 on I, not corrected, not part of the gate).

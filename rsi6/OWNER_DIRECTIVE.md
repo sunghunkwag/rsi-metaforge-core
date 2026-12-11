@@ -1362,3 +1362,14 @@ and replicates, the same mechanism is tested in a second form of the package. Pr
 continued by the scheduled runs; its records stay. The sealed targets and the reserves stay sealed
 (instruction 31), and no section of `set.mm` beyond the ones already read by a search is opened by
 Track A without a plan that says so.
+
+**How instruction 34 was carried out (2026-12-11, first scheduled run, by about 16:40 UTC).**
+
+* The decision above, `AGENTS.md` (sections 4, 7 and 8) and the root README were committed first (`63779b1`). In
+  `sakana-experiments` the README sentence and the note in the T55 folder had already been committed at 12:30 UTC;
+  nothing else was changed there.
+* **Track A, attempt 1** (`results/lemma_invention_20261211/`): 28 lemmas invented from the chain's own proofs, all
+  accepted by both checkers; the gate was not passed (320 against 318 on 504 unseen theorems; 4 of 13 gains cite a
+  lemma). By change C the mechanism is kept and the next run makes one fix (attempt 2 of at most 4).
+* **Track B, L01** (`latent/runs/l01_trm_backbone/`): a TRM-style backbone passed its gate on three seeds (horizon
+  12, the panel's ceiling, against 2 for the same core applied once); replication on fresh seeds is next.
