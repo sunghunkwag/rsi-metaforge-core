@@ -1,0 +1,15 @@
+{
+  "corpus": "6fe2ae61cb7ef74da2be30b3fbfc64f144c4e09bf502ff7570d6975d28290293",
+  "occurrences": {
+    "anchored_generations/shadow.json": 182,
+    "proof_portfolio/record.json": 382,
+    "two_domain/diverse-proofs.json": 129,
+    "two_domain/lemmas.json": 20,
+    "two_domain/skeletons.json": 350,
+    "two_domain/relative.json": 497,
+    "two_domain/frozen-proof-a.json": 245,
+    "two_domain/frozen-proof-b.json": 197
+  },
+  "distinct_certificates": 1233,
+  "distinct_targets": 1157
+}

@@ -67,8 +67,9 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
   `colouring`) stay sealed by the Owner's decision of 2026-12-07: with one adopted generation the
   recursion claim cannot be tested. What has to hold before they are opened:
   [`rsi6/results/sealed_readiness_20261207/`](rsi6/results/sealed_readiness_20261207/).
-* **Void.** The two-domain studies of 2026-12-04 to 12-06 cite outcomes whose code and outputs
-  are not in the repository ([`rsi6/results/two_domain/`](rsi6/results/two_domain/)).
+* **Recovered two-domain studies.** In the fifth exploratory study, proof counts increased
+  and forecast error fell together on both panels from G1 through G4. The fitting procedures
+  stayed fixed as their training records grew. [Runs, controls and limits](rsi6/results/two_domain/).
 
 The full account, misses first: [`rsi6/RESULTS.md`](rsi6/RESULTS.md).
 

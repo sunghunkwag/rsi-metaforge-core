@@ -984,9 +984,10 @@ and found three gaps in the record. What was done about each:
   learned; the first half survives a CPU comparison (the first model at 20,000 units proves 596
   with less CPU than the search with nothing learned spends proving 309 at 100,000), the second
   half has not been compared in CPU.
-* **Records.** The two-domain studies of 2026-12-04 to 12-06 cite outcomes whose code and outputs
-  are not in the repository; they are void as evidence (`results/two_domain/README.md`). Eight
-  test modules were not run by CI (six of them could not have been: they have no `__main__`
+* **Records.** At review time only plans were available for the two-domain studies of December 4–6.
+  The recovered code and outputs document five exploratory attempts. The fifth met its descriptive
+  endpoint on two panels with fixed learning procedures. [Archive and limitations](results/two_domain/README.md).
+  Eight test modules were missing from CI (six lacked a `__main__`
   block), among them that of the contextual replay pilot of 2026-12-01, which was in no other
   branch and is merged now; all are registered, with a PyTorch job for the controller.
 * **The sealed targets stay sealed** by the Owner's decision (instruction 31); why, and what has
