@@ -10,7 +10,7 @@ environments are published benchmark families from operations research and predi
 as data and scored against their published references; a third form, formal proof, reads the
 Metamath database `set.mm` and accepts a proof only if the checking rule of the language does.
 
-## Status (2026-12-11)
+## Status (2026-12-12)
 
 * **The direction from 2026-12-11 (instruction 34).** After a review of the whole program, the
   Owner chose two active lines, run twice a day by scheduled runs that commit directly to `main`:
@@ -39,8 +39,11 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
   backbone from 16 applications of the core on; at 8 the backbone is far ahead. On ProsQA's own test
   split the backbone falls from 0.998 after one supervision step to 0.633 at the pre-registered four
   (it keeps iterating after it has the answer). The core is told which facts share a symbol; it
-  does not learn routing by content. Replication on fresh seeds is next
+  does not learn routing by content
   ([`latent/runs/l01_trm_backbone/RESULTS.md`](latent/runs/l01_trm_backbone/RESULTS.md)).
+  **L02 (pre-registered 2026-12-12)** replicates the gate on fresh seeds 3 to 5 and the panel fixed
+  in L01 (generator seed 20261219), with the training budget halved and doubled beside the original
+  ([`latent/runs/l02_backbone_replication/PROTOCOL.md`](latent/runs/l02_backbone_replication/PROTOCOL.md)).
 
 * **What holds.** In formal proof, a search whose premise-ranking model is rebuilt each generation
   from its own accepted proofs improves for three generations on 1,178 theorems no search had read
