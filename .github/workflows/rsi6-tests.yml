@@ -145,6 +145,9 @@ jobs:
       - name: Self-expectation of 2026-12-08 (the learner that expects itself, the model made from verified runs, the loop; no data)
         run: python -m rsi6.tests.test_selfexp
 
+      - name: Lemma invention of Track A (the step on a toy domain; the proof form's adapter and both checkers; fetches set.mm by hash)
+        run: python -m rsi6.tests.test_invention
+
       # These modules have no __main__ block, so they are run through unittest; "python -m" on
       # them alone would run nothing and still succeed.
       - name: Proof-form studies of 2026-12-01 to 12-04 (shape filter, anchored update, portfolio, capsules, templates, context replay)
@@ -224,6 +227,9 @@ jobs:
 
       - name: Self-expectation of 2026-12-08 (the learner that expects itself, the model made from verified runs, the loop; no data)
         run: python -m rsi6.tests.test_selfexp
+
+      - name: Lemma invention of Track A (the step on a toy domain; the proof form's adapter and both checkers; fetches set.mm by hash)
+        run: python -m rsi6.tests.test_invention
 
       # These modules have no __main__ block, so they are run through unittest; "python -m" on
       # them alone would run nothing and still succeed.

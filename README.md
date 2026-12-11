@@ -19,7 +19,13 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
   TRM-style tiny recursive backbone in `latent/`, one technique per run. A line is abandoned only
   after its original attempt and three fixes have failed their gates. Process L is not continued;
   its records stay ([`rsi6/OWNER_DIRECTIVE.md`](rsi6/OWNER_DIRECTIVE.md), instruction 34).
-* **Track A (lemma invention).** Its first run starts on 2026-12-11; no record yet.
+* **Track A (lemma invention).** Attempt 1 is pre-registered (2026-12-11): after the chain's sixth
+  generation the system invents 28 lemmas from its own 195 accepted proofs of the train part (subproofs that recur
+  in at least two proofs, generalized by anti-unification, each accepted by both Metamath checkers), and generation
+  7, learning to use them, is compared at equal units with the same generation without them, with 28 random
+  fragments of the same proofs, with `set.mm`'s own lemmas, and with nothing learned, on 504 theorems no lemma or
+  model was made from ([`rsi6/results/lemma_invention_20261211/`](rsi6/results/lemma_invention_20261211/)). Its
+  results follow in the same folder.
 
 * **Track B (latent reasoning), L01 (development, 2026-12-11): gate passed on three seeds.** A
   TRM-style backbone (one 2-layer core of 73,089 parameters applied recursively with deep

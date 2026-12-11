@@ -1,0 +1,987 @@
+{
+ "arm": "L",
+ "set.mm sha256": "6fe2ae61cb7ef74da2be30b3fbfc64f144c4e09bf502ff7570d6975d28290293",
+ "corpus": "results/generations_20261201/proofs_chain.json",
+ "corpus_proofs": 195,
+ "count": 32,
+ "min_support": 2,
+ "max_steps": 4,
+ "max_holes": 3,
+ "random_seed": null,
+ "dev_text_sha256": "5b73c44ae20fc927de28f043370ecad1f8abd1431071d0af5e763c50510e5e58",
+ "lemmas": [
+  {
+   "name": "ilem1",
+   "shape": "sylbi(df-ex,con1i(_))",
+   "size": 3,
+   "support": 4,
+   "holes": 1,
+   "sources": [
+    "ax5e",
+    "eximi",
+    "exlimiv",
+    "spimfw"
+   ],
+   "label": "ilem1",
+   "offset": 633611,
+   "block": "\n  ${\n    $( Track A, arm L: invented from the sixth generation's own accepted proofs (shape sylbi(df-ex,con1i(_))). $)\n    ilem1.1 $e |- ( -. ps -> A. x -. ph ) $.\n    ilem1 $p |- ( E. x ph -> ps ) $=\n      wph vx wex wph wn vx wal wn wps wph vx df-ex wps wph wn vx wal ilem1.1 con1i sylbi $.\n  $}\n",
+   "statement": {
+    "premises": [
+     "( -. ps -> A. x -. ph )"
+    ],
+    "conclusion": "( E. x ph -> ps )"
+   },
+   "equals_panel_theorem": [],
+   "kernel": true,
+   "independent": true,
+   "refusal": ""
+  },
+  {
+   "name": "ilem2",
+   "shape": "bicomi(bitr3i(19.23v,albii(_)))",
+   "size": 4,
+   "support": 2,
+   "holes": 1,
+   "sources": [
+    "19.23vv",
+    "pm11.53v"
+   ],
+   "label": "ilem2",
+   "offset": 692105,
+   "block": "\n  ${\n    $( Track A, arm L: invented from the sixth generation's own accepted proofs (shape bicomi(bitr3i(19.23v,albii(_)))). $)\n    $d th y $.\n    ilem2.1 $e |- ( ( ch -> th ) <-> A. x ( ph -> ps ) ) $.\n    ilem2 $p |- ( A. y A. x ( ph -> ps ) <-> ( E. y ch -> th ) ) $=\n      wch vy wex wth wi wph wps wi vx wal vy wal wch vy wex wth wi wch wth wi vy wal wph wps wi vx wal vy wal wch wth vy 19.23v wch wth wi wph wps wi vx wal vy ilem2.1 albii bitr3i bicomi $.\n  $}\n",
+   "statement": {
+    "premises": [
+     "( ( ch -> th ) <-> A. x ( ph -> ps ) )"
+    ],
+    "conclusion": "( A. y A. x ( ph -> ps ) <-> ( E. y ch -> th ) )"
+   },
+   "equals_panel_theorem": [],
+   "kernel": true,
+   "independent": true,
+   "refusal": ""
+  },
+  {
+   "name": "ilem3",
+   "shape": "bitr3i(19.23v,albii(bicomi(_)))",
+   "size": 4,
+   "support": 2,
+   "holes": 1,
+   "sources": [
+    "19.23vv",
+    "pm11.53v"
+   ],
+   "label": "ilem3",
+   "offset": 692105,
+   "block": "\n  ${\n    $( Track A, arm L: invented from the sixth generation's own accepted proofs (shape bitr3i(19.23v,albii(bicomi(_)))). $)\n    $d ps x $.\n    ilem3.1 $e |- ( A. y ( ch -> th ) <-> ( ph -> ps ) ) $.\n    ilem3 $p |- ( ( E. x ph -> ps ) <-> A. x A. y ( ch -> th ) ) $=\n      wph vx wex wps wi wph wps wi vx wal wch wth wi vy wal vx wal wph wps vx 19.23v wph wps wi wch wth wi vy wal vx wch wth wi vy wal wph wps wi ilem3.1 bicomi albii bitr3i $.\n  $}\n",
+   "statement": {
+    "premises": [
+     "( A. y ( ch -> th ) <-> ( ph -> ps ) )"
+    ],
+    "conclusion": "( ( E. x ph -> ps ) <-> A. x A. y ( ch -> th ) )"
+   },
+   "equals_panel_theorem": [],
+   "kernel": true,
+   "independent": true,
+   "refusal": ""
+  },
+  {
+   "name": "ilem4",
+   "shape": "ax-mp(ax-6,speimfwALT(_))",
+   "size": 3,
+   "support": 2,
+   "holes": 1,
+   "sources": [
+    "19.2",
+    "spimew"
+   ],
+   "label": "ilem4",
+   "offset": 704205,
+   "block": "\n  ${\n    $( Track A, arm L: invented from the sixth generation's own accepted proofs (shape ax-mp(ax-6,speimfwALT(_))). $)\n    ilem4.1 $e |- ( x = y -> ( ph -> ps ) ) $.\n    ilem4 $p |- ( A. x ph -> E. x ps ) $=\n      vx cv vy cv wceq wn vx wal wn wph vx wal wps vx wex wi vx vy ax-6 wph wps vx vy ilem4.1 speimfwALT ax-mp $.\n  $}\n",
+   "statement": {
+    "premises": [
+     "( x = y -> ( ph -> ps ) )"
+    ],
+    "conclusion": "( A. x ph -> E. x ps )"
+   },
+   "equals_panel_theorem": [],
+   "kernel": true,
+   "independent": true,
+   "refusal": ""
+  },
+  {
+   "name": "ilem5",
+   "shape": "bitr3i(alnex,albii(_))",
+   "size": 3,
+   "support": 2,
+   "holes": 1,
+   "sources": [
+    "empty",
+    "exbii"
+   ],
+   "label": "ilem5",
+   "offset": 648158,
+   "block": "\n  ${\n    $( Track A, arm L: invented from the sixth generation's own accepted proofs (shape bitr3i(alnex,albii(_))). $)\n    ilem5.1 $e |- ( -. ph <-> ps ) $.\n    ilem5 $p |- ( -. E. x ph <-> A. x ps ) $=\n      wph vx wex wn wph wn vx wal wps vx wal wph vx alnex wph wn wps vx ilem5.1 albii bitr3i $.\n  $}\n",
+   "statement": {
+    "premises": [
+     "( -. ph <-> ps )"
+    ],
+    "conclusion": "( -. E. x ph <-> A. x ps )"
+   },
+   "equals_panel_theorem": [],
+   "kernel": true,
+   "independent": true,
+   "refusal": ""
+  },
+  {
+   "name": "ilem6",
+   "shape": "eximii(ax6ev,_)",
+   "size": 2,
+   "support": 4,
+   "holes": 1,
+   "sources": [
+    "speiv",
+    "speivw",
+    "spimevw",
+    "spimvw"
+   ],
+   "label": "ilem6",
+   "offset": 705906,
+   "block": "\n  ${\n    $( Track A, arm L: invented from the sixth generation's own accepted proofs (shape eximii(ax6ev,_)). $)\n    $d x y $.\n    ilem6.1 $e |- ( x = y -> ph ) $.\n    ilem6 $p |- E. x ph $=\n      vx cv vy cv wceq wph vx vx vy ax6ev ilem6.1 eximii $.\n  $}\n",
+   "statement": {
+    "premises": [
+     "( x = y -> ph )"
+    ],
+    "conclusion": "E. x ph"
+   },
+   "equals_panel_theorem": [],
+   "kernel": true,
+   "independent": true,
+   "refusal": ""
+  },
+  {
+   "name": "ilem7",
+   "shape": "eximii(ax6ev,sylibr(_,_))",
+   "size": 3,
+   "support": 2,
+   "holes": 2,
+   "sources": [
+    "speiv",
+    "speivw"
+   ],
+   "label": "ilem7",
+   "offset": 705906,
+   "block": "\n  ${\n    $( Track A, arm L: invented from the sixth generation's own accepted proofs (shape eximii(ax6ev,sylibr(_,_))). $)\n    $d x y $.\n    ilem7.1 $e |- ( x = y -> ps ) $.\n    ilem7.2 $e |- ( ph <-> ps ) $.\n    ilem7 $p |- E. x ph $=\n      vx cv vy cv wceq wph vx vx vy ax6ev vx cv vy cv wceq wps wph ilem7.1 ilem7.2 sylibr eximii $.\n  $}\n",
+   "statement": {
+    "premises": [
+     "( x = y -> ps )",
+     "( ph <-> ps )"
+    ],
+    "conclusion": "E. x ph"
+   },
+   "equals_panel_theorem": [],
+   "kernel": true,
+   "independent": true,
+   "refusal": ""
+  },
+  {
+   "name": "ilem8",
+   "shape": "biadanii(_,impbid2(_,al2imi(_)))",
+   "size": 3,
+   "support": 2,
+   "holes": 3,
+   "sources": [
+    "2albiim",
+    "albiim"
+   ],
+   "label": "ilem8",
+   "offset": 646504,
+   "block": "\n  ${\n    $( Track A, arm L: invented from the sixth generation's own accepted proofs (shape biadanii(_,impbid2(_,al2imi(_)))). $)\n    ilem8.1 $e |- ( A. x ph -> A. x ps ) $.\n    ilem8.2 $e |- ( A. x ph -> A. x ch ) $.\n    ilem8.3 $e |- ( ps -> ( ch -> ph ) ) $.\n    ilem8 $p |- ( A. x ph <-> ( A. x ps /\\ A. x ch ) ) $=\n      wph vx wal wps vx wal wch vx wal ilem8.1 wps vx wal wph vx wal wch vx wal ilem8.2 wps wch wph vx ilem8.3 al2imi impbid2 biadanii $.\n  $}\n",
+   "statement": {
+    "premises": [
+     "( A. x ph -> A. x ps )",
+     "( A. x ph -> A. x ch )",
+     "( ps -> ( ch -> ph ) )"
+    ],
+    "conclusion": "( A. x ph <-> ( A. x ps /\\ A. x ch ) )"
+   },
+   "equals_panel_theorem": [],
+   "kernel": true,
+   "independent": true,
+   "refusal": ""
+  },
+  {
+   "name": "ilem9",
+   "shape": "bitr3i(albii(_),_)",
+   "size": 2,
+   "support": 3,
+   "holes": 2,
+   "sources": [
+    "19.28v",
+    "alexn",
+    "equsalvw"
+   ],
+   "label": "ilem9",
+   "offset": 648158,
+   "block": "\n  ${\n    $( Track A, arm L: invented from the sixth generation's own accepted proofs (shape bitr3i(albii(_),_)). $)\n    ilem9.1 $e |- ( ch <-> ph ) $.\n    ilem9.2 $e |- ( A. x ch <-> ps ) $.\n    ilem9 $p |- ( A. x ph <-> ps ) $=\n      wph vx wal wch vx wal wps wch wph vx ilem9.1 albii ilem9.2 bitr3i $.\n  $}\n",
+   "statement": {
+    "premises": [
+     "( ch <-> ph )",
+     "( A. x ch <-> ps )"
+    ],
+    "conclusion": "( A. x ph <-> ps )"
+   },
+   "equals_panel_theorem": [],
+   "kernel": true,
+   "independent": true,
+   "refusal": ""
+  },
+  {
+   "name": "ilem10",
+   "shape": "al2imi(impbi)",
+   "size": 2,
+   "support": 2,
+   "holes": 0,
+   "sources": [
+    "2albiim",
+    "albiim"
+   ],
+   "label": "ilem10",
+   "offset": 646504,
+   "block": "\n  ${\n    $( Track A, arm L: invented from the sixth generation's own accepted proofs (shape al2imi(impbi)). $)\n    ilem10 $p |- ( A. x ( ph -> ps ) -> ( A. x ( ps -> ph ) -> A. x ( ph <-> ps ) ) ) $=\n      wph wps wi wps wph wi wph wps wb vx wph wps impbi al2imi $.\n  $}\n",
+   "statement": {
+    "premises": [],
+    "conclusion": "( A. x ( ph -> ps ) -> ( A. x ( ps -> ph ) -> A. x ( ph <-> ps ) ) )"
+   },
+   "equals_panel_theorem": [],
+   "kernel": true,
+   "independent": true,
+   "refusal": ""
+  },
+  {
+   "name": "ilem11",
+   "shape": "alimi(orc)",
+   "size": 2,
+   "support": 2,
+   "holes": 0,
+   "sources": [
+    "19.33",
+    "19.34"
+   ],
+   "label": "ilem11",
+   "offset": 645716,
+   "block": "\n  ${\n    $( Track A, arm L: invented from the sixth generation's own accepted proofs (shape alimi(orc)). $)\n    ilem11 $p |- ( A. x ph -> A. x ( ph \\/ ps ) ) $=\n      wph wph wps wo vx wph wps orc alimi $.\n  $}\n",
+   "statement": {
+    "premises": [],
+    "conclusion": "( A. x ph -> A. x ( ph \\/ ps ) )"
+   },
+   "equals_panel_theorem": [],
+   "kernel": true,
+   "independent": true,
+   "refusal": ""
+  },
+  {
+   "name": "ilem12",
+   "shape": "bicomi(19.41v)",
+   "size": 2,
+   "support": 2,
+   "holes": 0,
+   "sources": [
+    "19.41vv",
+    "19.41vvvv"
+   ],
+   "label": "ilem12",
+   "offset": 694604,
+   "block": "\n  ${\n    $( Track A, arm L: invented from the sixth generation's own accepted proofs (shape bicomi(19.41v)). $)\n    $d ps x $.\n    ilem12 $p |- ( ( E. x ph /\\ ps ) <-> E. x ( ph /\\ ps ) ) $=\n      wph wps wa vx wex wph vx wex wps wa wph wps vx 19.41v bicomi $.\n  $}\n",
+   "statement": {
+    "premises": [],
+    "conclusion": "( ( E. x ph /\\ ps ) <-> E. x ( ph /\\ ps ) )"
+   },
+   "equals_panel_theorem": [],
+   "kernel": true,
+   "independent": true,
+   "refusal": ""
+  },
+  {
+   "name": "ilem13",
+   "shape": "albii(bicomi(_))",
+   "size": 2,
+   "support": 4,
+   "holes": 1,
+   "sources": [
+    "19.23vv",
+    "2nalexn",
+    "alexn",
+    "pm11.53v"
+   ],
+   "label": "ilem13",
+   "offset": 648158,
+   "block": "\n  ${\n    $( Track A, arm L: invented from the sixth generation's own accepted proofs (shape albii(bicomi(_))). $)\n    ilem13.1 $e |- ( ps <-> ph ) $.\n    ilem13 $p |- ( A. x ph <-> A. x ps ) $=\n      wph wps vx wps wph ilem13.1 bicomi albii $.\n  $}\n",
+   "statement": {
+    "premises": [
+     "( ps <-> ph )"
+    ],
+    "conclusion": "( A. x ph <-> A. x ps )"
+   },
+   "equals_panel_theorem": [],
+   "kernel": true,
+   "independent": true,
+   "refusal": ""
+  },
+  {
+   "name": "ilem14",
+   "shape": "bitr2i(df-ex,_)",
+   "size": 2,
+   "support": 2,
+   "holes": 1,
+   "sources": [
+    "2nalexn",
+    "exbii"
+   ],
+   "label": "ilem14",
+   "offset": 633611,
+   "block": "\n  ${\n    $( Track A, arm L: invented from the sixth generation's own accepted proofs (shape bitr2i(df-ex,_)). $)\n    ilem14.1 $e |- ( -. A. x -. ps <-> ph ) $.\n    ilem14 $p |- ( ph <-> E. x ps ) $=\n      wps vx wex wps wn vx wal wn wph wps vx df-ex ilem14.1 bitr2i $.\n  $}\n",
+   "statement": {
+    "premises": [
+     "( -. A. x -. ps <-> ph )"
+    ],
+    "conclusion": "( ph <-> E. x ps )"
+   },
+   "equals_panel_theorem": [],
+   "kernel": true,
+   "independent": true,
+   "refusal": ""
+  },
+  {
+   "name": "ilem15",
+   "shape": "bitr4i(exnalimn,_)",
+   "size": 2,
+   "support": 2,
+   "holes": 1,
+   "sources": [
+    "19.41v",
+    "equsexvw"
+   ],
+   "label": "ilem15",
+   "offset": 655412,
+   "block": "\n  ${\n    $( Track A, arm L: invented from the sixth generation's own accepted proofs (shape bitr4i(exnalimn,_)). $)\n    ilem15.1 $e |- ( ch <-> -. A. x ( ph -> -. ps ) ) $.\n    ilem15 $p |- ( E. x ( ph /\\ ps ) <-> ch ) $=\n      wph wps wa vx wex wph wps wn wi vx wal wn wch wph wps vx exnalimn ilem15.1 bitr4i $.\n  $}\n",
+   "statement": {
+    "premises": [
+     "( ch <-> -. A. x ( ph -> -. ps ) )"
+    ],
+    "conclusion": "( E. x ( ph /\\ ps ) <-> ch )"
+   },
+   "equals_panel_theorem": [],
+   "kernel": true,
+   "independent": true,
+   "refusal": ""
+  },
+  {
+   "name": "ilem16",
+   "shape": "bitri(_,19.42v)",
+   "size": 2,
+   "support": 2,
+   "holes": 1,
+   "sources": [
+    "19.42vv",
+    "19.42vvv"
+   ],
+   "label": "ilem16",
+   "offset": 696085,
+   "block": "\n  ${\n    $( Track A, arm L: invented from the sixth generation's own accepted proofs (shape bitri(_,19.42v)). $)\n    $d ps y $.\n    ilem16.1 $e |- ( E. y E. x ph <-> E. y ( ps /\\ E. x ch ) ) $.\n    ilem16 $p |- ( E. y E. x ph <-> ( ps /\\ E. y E. x ch ) ) $=\n      wph vx wex vy wex wps wch vx wex wa vy wex wps wch vx wex vy wex wa ilem16.1 wps wch vx wex vy 19.42v bitri $.\n  $}\n",
+   "statement": {
+    "premises": [
+     "( E. y E. x ph <-> E. y ( ps /\\ E. x ch ) )"
+    ],
+    "conclusion": "( E. y E. x ph <-> ( ps /\\ E. y E. x ch ) )"
+   },
+   "equals_panel_theorem": [],
+   "kernel": true,
+   "independent": true,
+   "refusal": ""
+  },
+  {
+   "name": "ilem17",
+   "shape": "bitri(_,alnex)",
+   "size": 2,
+   "support": 2,
+   "holes": 1,
+   "sources": [
+    "alex",
+    "alinexa"
+   ],
+   "label": "ilem17",
+   "offset": 634001,
+   "block": "\n  ${\n    $( Track A, arm L: invented from the sixth generation's own accepted proofs (shape bitri(_,alnex)). $)\n    ilem17.1 $e |- ( A. x ph <-> A. x -. ps ) $.\n    ilem17 $p |- ( A. x ph <-> -. E. x ps ) $=\n      wph vx wal wps wn vx wal wps vx wex wn ilem17.1 wps vx alnex bitri $.\n  $}\n",
+   "statement": {
+    "premises": [
+     "( A. x ph <-> A. x -. ps )"
+    ],
+    "conclusion": "( A. x ph <-> -. E. x ps )"
+   },
+   "equals_panel_theorem": [],
+   "kernel": true,
+   "independent": true,
+   "refusal": ""
+  },
+  {
+   "name": "ilem18",
+   "shape": "bitri(exdistr,_)",
+   "size": 2,
+   "support": 2,
+   "holes": 1,
+   "sources": [
+    "19.42vv",
+    "exdistrv"
+   ],
+   "label": "ilem18",
+   "offset": 696350,
+   "block": "\n  ${\n    $( Track A, arm L: invented from the sixth generation's own accepted proofs (shape bitri(exdistr,_)). $)\n    $d ph x $.\n    ilem18.1 $e |- ( E. y ( ph /\\ E. x ps ) <-> ( ch /\\ E. z th ) ) $.\n    ilem18 $p |- ( E. y E. x ( ph /\\ ps ) <-> ( ch /\\ E. z th ) ) $=\n      wph wps wa vx wex vy wex wph wps vx wex wa vy wex wch wth vz wex wa wph wps vy vx exdistr ilem18.1 bitri $.\n  $}\n",
+   "statement": {
+    "premises": [
+     "( E. y ( ph /\\ E. x ps ) <-> ( ch /\\ E. z th ) )"
+    ],
+    "conclusion": "( E. y E. x ( ph /\\ ps ) <-> ( ch /\\ E. z th ) )"
+   },
+   "equals_panel_theorem": [],
+   "kernel": true,
+   "independent": true,
+   "refusal": ""
+  },
+  {
+   "name": "ilem19",
+   "shape": "ja(_,ala1)",
+   "size": 2,
+   "support": 2,
+   "holes": 1,
+   "sources": [
+    "19.21v",
+    "19.38"
+   ],
+   "label": "ilem19",
+   "offset": 645903,
+   "block": "\n  ${\n    $( Track A, arm L: invented from the sixth generation's own accepted proofs (shape ja(_,ala1)). $)\n    ilem19.1 $e |- ( -. ph -> A. x ( ch -> ps ) ) $.\n    ilem19 $p |- ( ( ph -> A. x ps ) -> A. x ( ch -> ps ) ) $=\n      wph wps vx wal wch wps wi vx wal ilem19.1 wps wch vx ala1 ja $.\n  $}\n",
+   "statement": {
+    "premises": [
+     "( -. ph -> A. x ( ch -> ps ) )"
+    ],
+    "conclusion": "( ( ph -> A. x ps ) -> A. x ( ch -> ps ) )"
+   },
+   "equals_panel_theorem": [],
+   "kernel": true,
+   "independent": true,
+   "refusal": ""
+  },
+  {
+   "name": "ilem20",
+   "shape": "ja(_,exa1)",
+   "size": 2,
+   "support": 2,
+   "holes": 1,
+   "sources": [
+    "19.37v",
+    "19.39"
+   ],
+   "label": "ilem20",
+   "offset": 653328,
+   "block": "\n  ${\n    $( Track A, arm L: invented from the sixth generation's own accepted proofs (shape ja(_,exa1)). $)\n    ilem20.1 $e |- ( -. ph -> E. x ( ch -> ps ) ) $.\n    ilem20 $p |- ( ( ph -> E. x ps ) -> E. x ( ch -> ps ) ) $=\n      wph wps vx wex wch wps wi vx wex ilem20.1 wps wch vx exa1 ja $.\n  $}\n",
+   "statement": {
+    "premises": [
+     "( -. ph -> E. x ( ch -> ps ) )"
+    ],
+    "conclusion": "( ( ph -> E. x ps ) -> E. x ( ch -> ps ) )"
+   },
+   "equals_panel_theorem": [],
+   "kernel": true,
+   "independent": true,
+   "refusal": ""
+  },
+  {
+   "name": "ilem21",
+   "shape": "mpbir(_,df-ex)",
+   "size": 2,
+   "support": 2,
+   "holes": 1,
+   "sources": [
+    "ax6ev",
+    "exgen"
+   ],
+   "label": "ilem21",
+   "offset": 633611,
+   "block": "\n  ${\n    $( Track A, arm L: invented from the sixth generation's own accepted proofs (shape mpbir(_,df-ex)). $)\n    ilem21.1 $e |- -. A. x -. x = y $.\n    ilem21 $p |- E. x x = y $=\n      vx cv vy cv wceq vx wex vx cv vy cv wceq wn vx wal wn ilem21.1 vx cv vy cv wceq vx df-ex mpbir $.\n  $}\n",
+   "statement": {
+    "premises": [
+     "-. A. x -. x = y"
+    ],
+    "conclusion": "E. x x = y"
+   },
+   "equals_panel_theorem": [],
+   "kernel": true,
+   "independent": true,
+   "refusal": ""
+  },
+  {
+   "name": "ilem22",
+   "shape": "mpbir(ax-6,_)",
+   "size": 2,
+   "support": 2,
+   "holes": 1,
+   "sources": [
+    "ax6ev",
+    "exgen"
+   ],
+   "label": "ilem22",
+   "offset": 704205,
+   "block": "\n  ${\n    $( Track A, arm L: invented from the sixth generation's own accepted proofs (shape mpbir(ax-6,_)). $)\n    ilem22.1 $e |- ( E. x x = y <-> -. A. x -. x = y ) $.\n    ilem22 $p |- E. x x = y $=\n      vx cv vy cv wceq vx wex vx cv vy cv wceq wn vx wal wn vx vy ax-6 ilem22.1 mpbir $.\n  $}\n",
+   "statement": {
+    "premises": [
+     "( E. x x = y <-> -. A. x -. x = y )"
+    ],
+    "conclusion": "E. x x = y"
+   },
+   "equals_panel_theorem": [],
+   "kernel": true,
+   "independent": true,
+   "refusal": ""
+  },
+  {
+   "name": "ilem23",
+   "shape": "3bitr3i(_,_,pm4.64)",
+   "size": 2,
+   "support": 2,
+   "holes": 2,
+   "sources": [
+    "19.32v",
+    "19.45v"
+   ],
+   "label": "ilem23",
+   "offset": 631883,
+   "block": "\n  ${\n    $( Track A, arm L: invented from the sixth generation's own accepted proofs (shape 3bitr3i(_,_,pm4.64)). $)\n    ilem23.1 $e |- ( th <-> ( -. ps -> ch ) ) $.\n    ilem23.2 $e |- ( th <-> ph ) $.\n    ilem23 $p |- ( ph <-> ( ps \\/ ch ) ) $=\n      wth wps wn wch wi wph wps wch wo ilem23.1 ilem23.2 wps wch pm4.64 3bitr3i $.\n  $}\n",
+   "statement": {
+    "premises": [
+     "( th <-> ( -. ps -> ch ) )",
+     "( th <-> ph )"
+    ],
+    "conclusion": "( ph <-> ( ps \\/ ch ) )"
+   },
+   "equals_panel_theorem": [],
+   "kernel": true,
+   "independent": true,
+   "refusal": ""
+  },
+  {
+   "name": "ilem24",
+   "shape": "bitr3i(_,biancomi(_))",
+   "size": 2,
+   "support": 2,
+   "holes": 2,
+   "sources": [
+    "19.28v",
+    "19.42v"
+   ],
+   "label": "ilem24",
+   "offset": 631883,
+   "block": "\n  ${\n    $( Track A, arm L: invented from the sixth generation's own accepted proofs (shape bitr3i(_,biancomi(_))). $)\n    ilem24.1 $e |- ( th <-> ph ) $.\n    ilem24.2 $e |- ( th <-> ( ch /\\ ps ) ) $.\n    ilem24 $p |- ( ph <-> ( ps /\\ ch ) ) $=\n      wph wth wps wch wa ilem24.1 wth wps wch ilem24.2 biancomi bitr3i $.\n  $}\n",
+   "statement": {
+    "premises": [
+     "( th <-> ph )",
+     "( th <-> ( ch /\\ ps ) )"
+    ],
+    "conclusion": "( ph <-> ( ps /\\ ch ) )"
+   },
+   "equals_panel_theorem": [],
+   "kernel": true,
+   "independent": true,
+   "refusal": ""
+  },
+  {
+   "name": "ilem25",
+   "shape": "bitr4i(_,con2bii(_))",
+   "size": 2,
+   "support": 2,
+   "holes": 2,
+   "sources": [
+    "19.9v",
+    "equsexvw"
+   ],
+   "label": "ilem25",
+   "offset": 633294,
+   "block": "\n  ${\n    $( Track A, arm L: invented from the sixth generation's own accepted proofs (shape bitr4i(_,con2bii(_))). $)\n    ilem25.1 $e |- ( E. x ph <-> -. A. x ch ) $.\n    ilem25.2 $e |- ( A. x ch <-> -. ps ) $.\n    ilem25 $p |- ( E. x ph <-> ps ) $=\n      wph vx wex wch vx wal wn wps ilem25.1 wch vx wal wps ilem25.2 con2bii bitr4i $.\n  $}\n",
+   "statement": {
+    "premises": [
+     "( E. x ph <-> -. A. x ch )",
+     "( A. x ch <-> -. ps )"
+    ],
+    "conclusion": "( E. x ph <-> ps )"
+   },
+   "equals_panel_theorem": [],
+   "kernel": true,
+   "independent": true,
+   "refusal": ""
+  },
+  {
+   "name": "ilem26",
+   "shape": "con1i(sylbir(_,_))",
+   "size": 2,
+   "support": 2,
+   "holes": 2,
+   "sources": [
+    "19.38",
+    "eximi"
+   ],
+   "label": "ilem26",
+   "offset": 631883,
+   "block": "\n  ${\n    $( Track A, arm L: invented from the sixth generation's own accepted proofs (shape con1i(sylbir(_,_))). $)\n    ilem26.1 $e |- ( ch <-> -. ps ) $.\n    ilem26.2 $e |- ( ch -> ph ) $.\n    ilem26 $p |- ( -. ph -> ps ) $=\n      wps wph wps wn wch wph ilem26.1 ilem26.2 sylbir con1i $.\n  $}\n",
+   "statement": {
+    "premises": [
+     "( ch <-> -. ps )",
+     "( ch -> ph )"
+    ],
+    "conclusion": "( -. ph -> ps )"
+   },
+   "equals_panel_theorem": [],
+   "kernel": true,
+   "independent": true,
+   "refusal": ""
+  },
+  {
+   "name": "ilem27",
+   "shape": "3bitr3i(_,albii(_),_)",
+   "size": 2,
+   "support": 2,
+   "holes": 3,
+   "sources": [
+    "19.31v",
+    "19.32v"
+   ],
+   "label": "ilem27",
+   "offset": 648158,
+   "block": "\n  ${\n    $( Track A, arm L: invented from the sixth generation's own accepted proofs (shape 3bitr3i(_,albii(_),_)). $)\n    ilem27.1 $e |- ( A. x ta <-> et ) $.\n    ilem27.2 $e |- ( ta <-> ( ph \\/ ps ) ) $.\n    ilem27.3 $e |- ( et <-> ( ch \\/ th ) ) $.\n    ilem27 $p |- ( A. x ( ph \\/ ps ) <-> ( ch \\/ th ) ) $=\n      wta vx wal wet wph wps wo vx wal wch wth wo ilem27.1 wta wph wps wo vx ilem27.2 albii ilem27.3 3bitr3i $.\n  $}\n",
+   "statement": {
+    "premises": [
+     "( A. x ta <-> et )",
+     "( ta <-> ( ph \\/ ps ) )",
+     "( et <-> ( ch \\/ th ) )"
+    ],
+    "conclusion": "( A. x ( ph \\/ ps ) <-> ( ch \\/ th ) )"
+   },
+   "equals_panel_theorem": [],
+   "kernel": true,
+   "independent": true,
+   "refusal": ""
+  },
+  {
+   "name": "ilem28",
+   "shape": "impbii(_,ja(_,_))",
+   "size": 2,
+   "support": 2,
+   "holes": 3,
+   "sources": [
+    "19.21v",
+    "19.37v"
+   ],
+   "label": "ilem28",
+   "offset": 631883,
+   "block": "\n  ${\n    $( Track A, arm L: invented from the sixth generation's own accepted proofs (shape impbii(_,ja(_,_))). $)\n    ilem28.1 $e |- ( ph -> ( ps -> ch ) ) $.\n    ilem28.2 $e |- ( -. ps -> ph ) $.\n    ilem28.3 $e |- ( ch -> ph ) $.\n    ilem28 $p |- ( ph <-> ( ps -> ch ) ) $=\n      wph wps wch wi ilem28.1 wps wch wph ilem28.2 ilem28.3 ja impbii $.\n  $}\n",
+   "statement": {
+    "premises": [
+     "( ph -> ( ps -> ch ) )",
+     "( -. ps -> ph )",
+     "( ch -> ph )"
+    ],
+    "conclusion": "( ph <-> ( ps -> ch ) )"
+   },
+   "equals_panel_theorem": [],
+   "kernel": true,
+   "independent": true,
+   "refusal": ""
+  }
+ ],
+ "stats": {
+  "fragment_shapes": 837,
+  "recurring_admissible": 36,
+  "considered": [
+   {
+    "shape": "alrimih(ax-5,_)",
+    "support": 2,
+    "size": 2,
+    "taken": false,
+    "why": "already in the library"
+   },
+   {
+    "shape": "bicomi(bitr3i(_,_))",
+    "support": 4,
+    "size": 2,
+    "taken": false,
+    "why": "already in the library"
+   },
+   {
+    "shape": "exbidh(ax-5,_)",
+    "support": 2,
+    "size": 2,
+    "taken": false,
+    "why": "already in the library"
+   },
+   {
+    "shape": "mpbir(_,df-nf)",
+    "support": 2,
+    "size": 2,
+    "taken": false,
+    "why": "already in the library"
+   },
+   {
+    "shape": "mpbir(ax-6,df-ex)",
+    "support": 2,
+    "size": 3,
+    "taken": false,
+    "why": "already in the library"
+   },
+   {
+    "shape": "spnfw(ax-5)",
+    "support": 2,
+    "size": 2,
+    "taken": false,
+    "why": "already in the library"
+   },
+   {
+    "shape": "sylibr(_,bibi12i(_,_))",
+    "support": 2,
+    "size": 2,
+    "taken": false,
+    "why": "already in the library"
+   },
+   {
+    "shape": "sylbi(df-ex,con1i(_))",
+    "support": 4,
+    "fresh_support": 4,
+    "size": 3,
+    "taken": true,
+    "why": ""
+   },
+   {
+    "shape": "bicomi(bitr3i(19.23v,albii(_)))",
+    "support": 2,
+    "fresh_support": 2,
+    "size": 4,
+    "taken": true,
+    "why": ""
+   },
+   {
+    "shape": "bitr3i(19.23v,albii(bicomi(_)))",
+    "support": 2,
+    "fresh_support": 2,
+    "size": 4,
+    "taken": true,
+    "why": ""
+   },
+   {
+    "shape": "ax-mp(ax-6,speimfwALT(_))",
+    "support": 2,
+    "fresh_support": 2,
+    "size": 3,
+    "taken": true,
+    "why": ""
+   },
+   {
+    "shape": "bitr3i(alnex,albii(_))",
+    "support": 2,
+    "fresh_support": 2,
+    "size": 3,
+    "taken": true,
+    "why": ""
+   },
+   {
+    "shape": "eximii(ax6ev,_)",
+    "support": 4,
+    "fresh_support": 4,
+    "size": 2,
+    "taken": true,
+    "why": ""
+   },
+   {
+    "shape": "eximii(ax6ev,sylibr(_,_))",
+    "support": 2,
+    "fresh_support": 2,
+    "size": 3,
+    "taken": true,
+    "why": ""
+   },
+   {
+    "shape": "biadanii(_,impbid2(_,al2imi(_)))",
+    "support": 2,
+    "fresh_support": 2,
+    "size": 3,
+    "taken": true,
+    "why": ""
+   },
+   {
+    "shape": "bitr3i(albii(_),_)",
+    "support": 3,
+    "fresh_support": 3,
+    "size": 2,
+    "taken": true,
+    "why": ""
+   },
+   {
+    "shape": "al2imi(impbi)",
+    "support": 2,
+    "fresh_support": 2,
+    "size": 2,
+    "taken": true,
+    "why": ""
+   },
+   {
+    "shape": "alimi(orc)",
+    "support": 2,
+    "fresh_support": 2,
+    "size": 2,
+    "taken": true,
+    "why": ""
+   },
+   {
+    "shape": "bicomi(19.41v)",
+    "support": 2,
+    "fresh_support": 2,
+    "size": 2,
+    "taken": true,
+    "why": ""
+   },
+   {
+    "shape": "albii(bicomi(_))",
+    "support": 4,
+    "fresh_support": 2,
+    "size": 2,
+    "taken": true,
+    "why": ""
+   },
+   {
+    "shape": "bitr2i(df-ex,_)",
+    "support": 2,
+    "fresh_support": 2,
+    "size": 2,
+    "taken": true,
+    "why": ""
+   },
+   {
+    "shape": "bitr4i(exnalimn,_)",
+    "support": 2,
+    "fresh_support": 2,
+    "size": 2,
+    "taken": true,
+    "why": ""
+   },
+   {
+    "shape": "bitri(_,19.42v)",
+    "support": 2,
+    "fresh_support": 2,
+    "size": 2,
+    "taken": true,
+    "why": ""
+   },
+   {
+    "shape": "bitri(_,alnex)",
+    "support": 2,
+    "fresh_support": 2,
+    "size": 2,
+    "taken": true,
+    "why": ""
+   },
+   {
+    "shape": "bitri(exdistr,_)",
+    "support": 2,
+    "fresh_support": 2,
+    "size": 2,
+    "taken": true,
+    "why": ""
+   },
+   {
+    "shape": "ja(_,ala1)",
+    "support": 2,
+    "fresh_support": 2,
+    "size": 2,
+    "taken": true,
+    "why": ""
+   },
+   {
+    "shape": "ja(_,exa1)",
+    "support": 2,
+    "fresh_support": 2,
+    "size": 2,
+    "taken": true,
+    "why": ""
+   },
+   {
+    "shape": "mpbir(_,df-ex)",
+    "support": 2,
+    "fresh_support": 2,
+    "size": 2,
+    "taken": true,
+    "why": ""
+   },
+   {
+    "shape": "mpbir(ax-6,_)",
+    "support": 2,
+    "fresh_support": 2,
+    "size": 2,
+    "taken": true,
+    "why": ""
+   },
+   {
+    "shape": "3bitr3i(_,_,pm4.64)",
+    "support": 2,
+    "fresh_support": 2,
+    "size": 2,
+    "taken": true,
+    "why": ""
+   },
+   {
+    "shape": "bitr3i(_,biancomi(_))",
+    "support": 2,
+    "fresh_support": 2,
+    "size": 2,
+    "taken": true,
+    "why": ""
+   },
+   {
+    "shape": "bitr4i(_,con2bii(_))",
+    "support": 2,
+    "fresh_support": 2,
+    "size": 2,
+    "taken": true,
+    "why": ""
+   },
+   {
+    "shape": "con1i(sylbir(_,_))",
+    "support": 2,
+    "fresh_support": 2,
+    "size": 2,
+    "taken": true,
+    "why": ""
+   },
+   {
+    "shape": "3bitr3i(_,albii(_),_)",
+    "support": 2,
+    "fresh_support": 2,
+    "size": 2,
+    "taken": true,
+    "why": ""
+   },
+   {
+    "shape": "impbii(_,ja(_,_))",
+    "support": 2,
+    "fresh_support": 2,
+    "size": 2,
+    "taken": true,
+    "why": ""
+   },
+   {
+    "shape": "ax-mp(ax-6,_)",
+    "support": 3,
+    "fresh_support": 1,
+    "size": 2,
+    "taken": false,
+    "why": "fresh support below 2"
+   }
+  ]
+ },
+ "all_accepted_by_both": true
+}
