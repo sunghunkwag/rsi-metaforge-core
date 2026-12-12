@@ -31,9 +31,11 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
   cited lemma** (p 0.18); but the chain with them proves 323 against 318 (16 gained, 11 lost, p 0.44): the model the
   generation hands on moves 9 theorems each way (against the incumbent's model with the same lemmas), as much as the
   lemmas do, and the gate needs far more in a family of six comparisons.
-  Attempt 4, the last the line allows, fixes one diagnosed cause: the reach of the lemma set on the panel's sections or
-  the variation of the model made from the generation with lemmas
-  ([`rsi6/results/lemma_invention_3_20261212/`](rsi6/results/lemma_invention_3_20261212/)).
+  Attempt 4, the last the line allows, is pre-registered (2026-12-13): the model the generation hands on could not tell
+  an invented lemma from a given statement (with the lemmas it cited one in 15 panel proofs, the incumbent's model in
+  16), so it gets one more primitive to observe, whether a candidate is one of the system's invented steps; everything
+  else is attempt 3's ([`rsi6/results/lemma_invention_4_20261213/PLAN.md`](rsi6/results/lemma_invention_4_20261213/PLAN.md);
+  attempt 3: [`rsi6/results/lemma_invention_3_20261212/`](rsi6/results/lemma_invention_3_20261212/)).
 
 * **Track B (latent reasoning), L01 and L02 (development, 2026-12-11 and 12-12): the backbone's gate passed and
   replicated.** In L01 a

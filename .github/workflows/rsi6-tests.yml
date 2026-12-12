@@ -154,6 +154,9 @@ jobs:
       - name: Lemma invention of Track A, attempt 3 (the most general statement of a fragment's steps; toy domains; the proof form's candidates through both checkers; fetches set.mm by hash)
         run: python -m rsi6.tests.test_invention_general
 
+      - name: Lemma invention of Track A, attempt 4 (the primitive inv in design x's grammar; synthetic records; the proof form's search with and without it; fetches set.mm by hash)
+        run: python -m rsi6.tests.test_invention_aware
+
       # These modules have no __main__ block, so they are run through unittest; "python -m" on
       # them alone would run nothing and still succeed.
       - name: Proof-form studies of 2026-12-01 to 12-04 (shape filter, anchored update, portfolio, capsules, templates, context replay)
@@ -242,6 +245,9 @@ jobs:
 
       - name: Lemma invention of Track A, attempt 3 (the most general statement of a fragment's steps; toy domains; the proof form's candidates through both checkers; fetches set.mm by hash)
         run: python -m rsi6.tests.test_invention_general
+
+      - name: Lemma invention of Track A, attempt 4 (the primitive inv in design x's grammar; synthetic records; the proof form's search with and without it; fetches set.mm by hash)
+        run: python -m rsi6.tests.test_invention_aware
 
       # These modules have no __main__ block, so they are run through unittest; "python -m" on
       # them alone would run nothing and still succeed.
