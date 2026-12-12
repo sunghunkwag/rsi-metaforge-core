@@ -31,7 +31,10 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
   theorem (319). Library changes move the budget's frontier more than the lemmas do (16 random fragments cost 12
   theorems). Attempt 3 fixes one diagnosed cause, the leading one being lemmas too specific to apply beyond the
   theorems that selected them
-  ([`rsi6/results/lemma_invention_20261212/`](rsi6/results/lemma_invention_20261212/)).
+  ([`rsi6/results/lemma_invention_20261212/`](rsi6/results/lemma_invention_20261212/)). **Attempt 3 (pre-registered,
+  2026-12-12)**: each fragment becomes the most general statement its own steps allow (explanation-based
+  generalization: the steps' schemas unified under the fragment's wiring), with attempt 2's selection by measured use
+  ([`rsi6/results/lemma_invention_3_20261212/`](rsi6/results/lemma_invention_3_20261212/)).
 
 * **Track B (latent reasoning), L01 and L02 (development, 2026-12-11 and 12-12): the backbone's gate passed and
   replicated.** In L01 a
