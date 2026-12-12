@@ -121,10 +121,10 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
   earlier tasks scored lower on reacquisition. On fixed tasks, adding residual statistics
   produced one joint gain on A and none on B. Both panels missed the two-step criterion.
   [Results and resumable checkpoints](rsi6/results/latent_stream/).
-* **Shared prediction policy (development).** A new test transfers the learned weights on
-  backtest evidence between time series and physical laws. It requires both domains to
-  improve in the same consecutive generations on two disjoint panels.
-  [Protocol and controls](rsi6/results/skill_transfer/PLAN.md).
+* **Shared prediction policy (development).** On two disjoint panels the same three
+  transitions, G3 to G6, improved both M4 forecasting and SRSD regression. Only the
+  forecasting endpoint gains survived correction. Learning the two domains separately
+  scored higher on regression. [Trajectories and controls](rsi6/results/skill_transfer/).
 
 The full account, misses first: [`rsi6/RESULTS.md`](rsi6/RESULTS.md).
 
