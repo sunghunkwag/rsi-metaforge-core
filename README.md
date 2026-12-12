@@ -19,21 +19,20 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
   TRM-style tiny recursive backbone in `latent/`, one technique per run. A line is abandoned only
   after its original attempt and three fixes have failed their gates. Process L is not continued;
   its records stay ([`rsi6/OWNER_DIRECTIVE.md`](rsi6/OWNER_DIRECTIVE.md), instruction 34).
-* **Track A (lemma invention), attempt 2 of at most 4: not passed (development, 2026-12-12).** Attempt 1 (2026-12-11)
-  invented 28 lemmas from the chain's own 195 accepted proofs by compressing recurring subproofs; on 504 theorems no
-  lemma or model was made from they gave 320 against 318 without them (p 0.84), mostly re-proving their own source
-  theorems ([`rsi6/results/lemma_invention_20261211/`](rsi6/results/lemma_invention_20261211/)). Attempt 2 kept the
-  mechanism and changed only the choice: of 694 candidates (one per fragment shape, all accepted by both Metamath
-  checkers), the 16 that the search cited, in a trial on the train part, in proofs of other theorems it could not
-  prove, or proved more expensively, without them. With the model fixed they lift the next generation's reach from
-  192 to 211 of 354, but 13 of the 20 gains cite no lemma; on the 504 unseen theorems the chain with them proves 320
-  against 318 (8 gained, 6 lost, p 0.79), 5 of its proofs cite one, and with the incumbent's model they add one
-  theorem (319). Library changes move the budget's frontier more than the lemmas do (16 random fragments cost 12
-  theorems). Attempt 3 fixes one diagnosed cause, the leading one being lemmas too specific to apply beyond the
-  theorems that selected them
-  ([`rsi6/results/lemma_invention_20261212/`](rsi6/results/lemma_invention_20261212/)). **Attempt 3 (pre-registered,
-  2026-12-12)**: each fragment becomes the most general statement its own steps allow (explanation-based
-  generalization: the steps' schemas unified under the fragment's wiring), with attempt 2's selection by measured use
+* **Track A (lemma invention), attempt 3 of at most 4: not passed (development, 2026-12-12).** Attempt 1 (2026-12-11)
+  invented 28 lemmas from the chain's own 195 accepted proofs by compressing recurring subproofs; attempt 2 kept the 16
+  of 694 candidates that a trial on the train part found cited on other theorems; both gave 320 against 318 on 504
+  theorems no lemma or model was made from ([`rsi6/results/lemma_invention_20261211/`](rsi6/results/lemma_invention_20261211/),
+  [`rsi6/results/lemma_invention_20261212/`](rsi6/results/lemma_invention_20261212/)). Attempt 3 kept attempt 2's
+  selection and changed only how a fragment becomes a lemma: the most general statement its own steps allow
+  (explanation-based generalization), not the instances it was seen in. Twice as many candidates earned a use (31), the
+  next generation's reach with the model fixed rose to 217 of 354 (192 without lemmas), and on the panel 15 proofs cite
+  a lemma (attempt 2: 5). **With the model held fixed the lemmas gain 7 panel theorems and lose 2, every gain through a
+  cited lemma** (p 0.18); but the chain with them proves 323 against 318 (16 gained, 11 lost, p 0.44): the model the
+  generation hands on moves 9 theorems each way (against the incumbent's model with the same lemmas), as much as the
+  lemmas do, and the gate needs far more in a family of six comparisons.
+  Attempt 4, the last the line allows, fixes one diagnosed cause: the reach of the lemma set on the panel's sections or
+  the variation of the model made from the generation with lemmas
   ([`rsi6/results/lemma_invention_3_20261212/`](rsi6/results/lemma_invention_3_20261212/)).
 
 * **Track B (latent reasoning), L01 and L02 (development, 2026-12-11 and 12-12): the backbone's gate passed and
@@ -154,6 +153,7 @@ later instruction are recorded in [`rsi6/OWNER_DIRECTIVE.md`](rsi6/OWNER_DIRECTI
 | Self-expectation, 2026-12-08 (development) | where the learner starts and whether it keeps what it learned, by a model of itself made from verification runs | not passed: +0.004 and +0.002 on unseen kinds against the learner without the model (0.005 required); the gate alone +0.004 and +0.005 |
 | Track A, attempt 1: lemma invention, 2026-12-11 (development) | the library, by lemmas invented from the chain's own proofs | not passed: 320 against 318 without them (p 0.84); 21 of 320 proofs cite a lemma |
 | Track A, attempt 2: lemmas kept by their measured use, 2026-12-12 (development) | the library, by lemmas the search cited on other train theorems | not passed: 320 against 318 (p 0.79); 5 of 320 proofs cite a lemma; with the model fixed +1 |
+| Track A, attempt 3: lemmas stated as the most general statement of their steps, 2026-12-12 (development) | the library, by generalized lemmas the search cited on other train theorems | not passed: 323 against 318 (p 0.44); 15 of 323 proofs cite a lemma; with the model fixed +7 / -2, every gain through a lemma |
 | Track B, L01 and L02: a TRM-style backbone, 2026-12-11 and 12-12 (development) | how one small core is applied: recursively with deep supervision, or once | passed and replicated: horizon 12 against 2 on six seeds and two panels, at half, the same and double the budget |
 
 ## How the claims are checked
@@ -216,6 +216,7 @@ python -m rsi6.tests.test_paired                 # the paired tests of the decis
 python -m rsi6.tests.test_llm_harness            # process L: a proposed learner in the kernel, the audit, the gate's reading
 python -m rsi6.tests.test_invention              # Track A: lemma invention on a toy domain; the proof form's adapter and both checkers
 python -m rsi6.tests.test_invention_select       # Track A, attempt 2: candidates kept by their measured use; both checkers
+python -m rsi6.tests.test_invention_general      # Track A, attempt 3: the most general statement of a fragment's steps; both checkers
 
 python -m rsi6.experiments.independent_check     # every committed proof of the registered tests, checked again
 python -m rsi6.experiments.reread_proof_paired   # the paired second reading of amendments 7 and 8

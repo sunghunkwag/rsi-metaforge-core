@@ -1,0 +1,31 @@
+{
+ "proved": {
+  "T0": 71,
+  "I": 318,
+  "L": 323,
+  "R": 317,
+  "H": 326,
+  "IL": 323
+ },
+ "gate": {
+  "a_L_beats_I": false,
+  "b_L_beats_R": false,
+  "c_gain_from_lemmas": false,
+  "d_cpu": true,
+  "e_valid": true,
+  "passed": false
+ },
+ "cpu_per_unit_ratio_L_over_I": 0.9546
+}
+L_vs_I {'a': 323, 'b': 318, 'difference': 5, 'gained': 16, 'lost': 11, 'p': 0.44206833839416504, 'holm_adjusted': 1.0}
+L_vs_R {'a': 323, 'b': 317, 'difference': 6, 'gained': 16, 'lost': 10, 'p': 0.32693958282470703, 'holm_adjusted': 1.0}
+L_vs_H {'a': 323, 'b': 326, 'difference': -3, 'gained': 9, 'lost': 12, 'p': 0.6636238098144531}
+L_vs_T0 {'a': 323, 'b': 71, 'difference': 252, 'gained': 252, 'lost': 0, 'p': 2.7635739376302223e-76}
+I_vs_T0 {'a': 318, 'b': 71, 'difference': 247, 'gained': 248, 'lost': 1, 'p': 5.5271478752604446e-73}
+R_vs_I {'a': 317, 'b': 318, 'difference': -1, 'gained': 7, 'lost': 8, 'p': 1.0}
+H_vs_I {'a': 326, 'b': 318, 'difference': 8, 'gained': 10, 'lost': 2, 'p': 0.03857421875}
+IL_vs_I {'a': 323, 'b': 318, 'difference': 5, 'gained': 7, 'lost': 2, 'p': 0.1796875}
+L_vs_IL {'a': 323, 'b': 323, 'difference': 0, 'gained': 9, 'lost': 9, 'p': 1.0}
+family: {'attempt2_L_vs_R': {'p': 0.004343509674072266, 'adjusted': 0.026061058044433594, 'rejected': True}, 'attempt1_L_vs_R': {'p': 0.11531829833984375, 'adjusted': 0.5765914916992188, 'rejected': False}, 'attempt3_L_vs_R': {'p': 0.32693958282470703, 'adjusted': 1.0, 'rejected': False}, 'attempt3_L_vs_I': {'p': 0.44206833839416504, 'adjusted': 1.0, 'rejected': False}, 'attempt2_L_vs_I': {'p': 0.79052734375, 'adjusted': 1.0, 'rejected': False}, 'attempt1_L_vs_I': {'p': 0.8388197422027588, 'adjusted': 1.0, 'rejected': False}}
+reuse: {'lemmas': 31, 'L_test_proofs': 323, 'L_test_proofs_citing_a_lemma': 15, 'L_test_proofs_citing_a_lemma_also_proved_by_I': 8, 'L_gain_over_I': 16, 'L_gain_citing_a_lemma': 7, 'IL_test_proofs_citing_a_lemma': 16, 'IL_gain_over_I': 7, 'IL_gain_citing_a_lemma': 7, 'gen_L_proofs_citing_a_lemma': 68, 'gen_L_citations': 79, 'gen_L_citations_on_a_source': 26, 'R_test_proofs_citing_a_fragment': 4, 'R_gen_proofs_citing_a_fragment': 32}
+identical to attempt 1: {'gen_I': {'rows_identical': True, 'proofs_identical': True}, 'gen_H': {'rows_identical': True, 'proofs_identical': True}, 'test_I': {'rows_identical': True, 'proofs_identical': True}, 'test_H': {'rows_identical': True, 'proofs_identical': True}, 'test_T0': {'rows_identical': True, 'proofs_identical': True}}

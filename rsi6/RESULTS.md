@@ -1120,3 +1120,28 @@ incumbent's model with the kept lemmas); the Holm family holds both attempts' co
   sections rarely need. Library changes move the budget's frontier more than the lemmas do (13 uncited gains in
   generation 7; random fragments cost 12 panel theorems). The leading candidate for the fix: generalize each candidate
   to the most general statement its steps allow, so that it applies wherever its steps would.
+
+## Track A, attempt 3: lemmas generalized to the most general statement of their steps (development, 2026-12-12, instruction 34)
+
+Plan and code committed before the invention stages (`results/lemma_invention_3_20261212/`, commit `581faec`), the
+stages' outputs before any arm ran on the panel (commit `13b9549`). The one change from attempt 2 is how a fragment
+becomes a lemma: the most general statement its own steps allow (explanation-based generalization: every step's
+assertion instantiated with fresh sorted variables, the fragment's wiring solved by unification), not the
+anti-unification of the instances it was seen in. Attempt 2's trial, utility and selection are kept; arm R's random
+fragments are generalized the same way. 683 candidates (525 strictly more general than attempt 2's), all accepted by
+both checkers; 31 kept (attempt 2: 16). The Holm family holds the three attempts' six comparisons.
+
+* **Not passed** (attempt 3 of at most 4). L proves 323, I 318 (16 gained, 11 lost, exact McNemar p 0.44, Holm 1.0);
+  R 317; H 326; IL 323; nothing learned 71. 7 of L's 16 gains cite a lemma (the plan required half). CPU per unit: L
+  0.955 of I. All 2,572 accepted proofs and all 745 lemmas and candidates are accepted by both checkers; L's replay
+  and arms I, H and T0 against attempt 1's records are byte-identical.
+* **Use.** The trial cited 45 candidates on theorems they were not made from (attempt 2: 23). In generation 7 the
+  reach rose from 192 to 217 with the model fixed (12 of 30 gains cite a lemma). On the panel 15 of 323 proofs cite a
+  kept lemma (attempt 2: 5). **With the model held fixed (IL) the lemmas gain 7 theorems and lose 2, and every one of
+  the 7 cites a lemma** (p 0.18; four families of the auxiliary axiom schemes); L's other 9 gains and its 11 losses
+  come from the model the generation hands on (L and IL differ on 18 theorems, 9 / 9).
+* **Diagnosis** (for attempt 4, the last the line allows, which keeps the gate, the metric and the panel): the
+  generalized lemmas work where they apply, but they apply to few panel theorems (8 of 31 used there, 7 helped), so
+  their effect (+5 to +7) is the size of the variation the retrained model adds and far below what a family of six
+  comparisons needs. The two candidate causes for the last fix are the reach of the lemma set on the panel's sections
+  and the variation of the model made from the generation with lemmas.
