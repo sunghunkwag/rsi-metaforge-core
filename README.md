@@ -143,6 +143,11 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
   [Replaying the training prefix](rsi6/results/update_rule_fix1/) also failed.
   [Removing expert identity preferences](rsi6/results/update_rule_fix2/)
   gave four positive endpoints but only one simultaneous step.
+  [Conditioning the direction on each task's observation backtests](rsi6/results/update_rule_fix3/)
+  improved both domains on both panels for five consecutive steps. **The fixed
+  window failed confirmation.** On unseen queries, panel B regression declined
+  at every step. The controls did not establish a recurring advantage from
+  changing the update rule or from sharing feedback across domains.
 
 The full account, misses first: [`rsi6/RESULTS.md`](rsi6/RESULTS.md).
 
