@@ -1373,3 +1373,16 @@ Track A without a plan that says so.
   lemma). By change C the mechanism is kept and the next run makes one fix (attempt 2 of at most 4).
 * **Track B, L01** (`latent/runs/l01_trm_backbone/`): a TRM-style backbone passed its gate on three seeds (horizon
   12, the panel's ceiling, against 2 for the same core applied once); replication on fresh seeds is next.
+
+**The second scheduled run (2026-12-11, 22:53 UTC, to 2026-12-12, about 00:45 UTC).** Nothing of instruction 34's
+record needed adding: the decision, `AGENTS.md` and the note in `sakana-experiments` were in place, and nothing was
+changed in `sakana-experiments`.
+
+* **Track B, L02** (`latent/runs/l02_backbone_replication/`): L01's pass was confirmed first, as change C's rule for a
+  passing line requires: on fresh seeds and the replication panel fixed in L01 the gate holds (horizon 12 against 2 on
+  every seed), and at half and double the training budget too. The budget changes how far one supervision step
+  reaches, not the final answer. The backbone is replicated; the next run adds its first technique (a learned exit).
+* **Track A, attempt 2** (`results/lemma_invention_20261212/`): the fix of attempt 1's diagnosed cause (lemmas chosen
+  by compression, not by use): 16 of 694 candidates kept by their cited use on other train theorems. Not passed: 320
+  against 318 on the panel (p 0.79), 5 proofs cite a kept lemma, +1 with the model fixed. By change C the mechanism is
+  kept and the next run makes one more fix (attempt 3 of at most 4).

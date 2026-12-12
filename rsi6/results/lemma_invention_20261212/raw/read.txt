@@ -1,0 +1,31 @@
+{
+ "proved": {
+  "T0": 71,
+  "I": 318,
+  "L": 320,
+  "R": 306,
+  "H": 326,
+  "IL": 319
+ },
+ "gate": {
+  "a_L_beats_I": false,
+  "b_L_beats_R": true,
+  "c_gain_from_lemmas": false,
+  "d_cpu": true,
+  "e_valid": true,
+  "passed": false
+ },
+ "cpu_per_unit_ratio_L_over_I": 0.9854
+}
+L_vs_I {'a': 320, 'b': 318, 'difference': 2, 'gained': 8, 'lost': 6, 'p': 0.79052734375, 'holm_adjusted': 1.0}
+L_vs_R {'a': 320, 'b': 306, 'difference': 14, 'gained': 18, 'lost': 4, 'p': 0.004343509674072266, 'holm_adjusted': 0.017374038696289062}
+L_vs_H {'a': 320, 'b': 326, 'difference': -6, 'gained': 3, 'lost': 9, 'p': 0.14599609375}
+L_vs_T0 {'a': 320, 'b': 71, 'difference': 249, 'gained': 249, 'lost': 0, 'p': 2.210859150104178e-75}
+I_vs_T0 {'a': 318, 'b': 71, 'difference': 247, 'gained': 248, 'lost': 1, 'p': 5.5271478752604446e-73}
+R_vs_I {'a': 306, 'b': 318, 'difference': -12, 'gained': 4, 'lost': 16, 'p': 0.01181793212890625}
+H_vs_I {'a': 326, 'b': 318, 'difference': 8, 'gained': 10, 'lost': 2, 'p': 0.03857421875}
+IL_vs_I {'a': 319, 'b': 318, 'difference': 1, 'gained': 2, 'lost': 1, 'p': 1.0}
+L_vs_IL {'a': 320, 'b': 319, 'difference': 1, 'gained': 6, 'lost': 5, 'p': 1.0}
+family: {'attempt2_L_vs_R': {'p': 0.004343509674072266, 'adjusted': 0.017374038696289062, 'rejected': True}, 'attempt1_L_vs_R': {'p': 0.11531829833984375, 'adjusted': 0.34595489501953125, 'rejected': False}, 'attempt2_L_vs_I': {'p': 0.79052734375, 'adjusted': 1.0, 'rejected': False}, 'attempt1_L_vs_I': {'p': 0.8388197422027588, 'adjusted': 1.0, 'rejected': False}}
+reuse: {'lemmas': 16, 'L_test_proofs': 320, 'L_test_proofs_citing_a_lemma': 5, 'L_test_proofs_citing_a_lemma_also_proved_by_I': 3, 'L_gain_over_I': 8, 'L_gain_citing_a_lemma': 2, 'IL_test_proofs_citing_a_lemma': 5, 'IL_gain_over_I': 2, 'IL_gain_citing_a_lemma': 2, 'gen_L_proofs_citing_a_lemma': 44, 'gen_L_citations': 49, 'gen_L_citations_on_a_source': 13, 'R_test_proofs_citing_a_fragment': 2, 'R_gen_proofs_citing_a_fragment': 16}
+identical to attempt 1: {'gen_I': {'rows_identical': True, 'proofs_identical': True}, 'gen_H': {'rows_identical': True, 'proofs_identical': True}, 'test_I': {'rows_identical': True, 'proofs_identical': True}, 'test_H': {'rows_identical': True, 'proofs_identical': True}, 'test_T0': {'rows_identical': True, 'proofs_identical': True}}

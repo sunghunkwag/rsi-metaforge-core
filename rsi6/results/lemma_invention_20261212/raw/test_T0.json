@@ -1,0 +1,4237 @@
+{
+"stage": "test",
+"arm": "T0",
+"budget": 20000.0,
+"set.mm sha256": "6fe2ae61cb7ef74da2be30b3fbfc64f144c4e09bf502ff7570d6975d28290293",
+"dev_text_sha256": "50d05f517d5173d123258db8505bea097e187b6759be5f4f3fda1fa595d6d4a9",
+"of": 504,
+"proved": 71,
+"units": 9017028.0,
+"cpu_seconds": 85.42,
+"seconds": 85.6,
+"kernel_refusals_before_acceptance": 338,
+"rejected": [],
+"proofs_citing_lemmas": 0,
+"rows": [
+{
+"label": "hbn1",
+"proved": true,
+"units": 1.0,
+"bits": 10.499,
+"lemmas": []
+},
+{
+"label": "hbe1",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "hbe1a",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "nf5di",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "nf5-1",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "nf5i",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "nf5dh",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "nf5dv",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "nfnaew",
+"proved": true,
+"units": 11479.0,
+"bits": 16.363,
+"lemmas": []
+},
+{
+"label": "nfe1",
+"proved": true,
+"units": 11105.0,
+"bits": 16.387,
+"lemmas": []
+},
+{
+"label": "nfa1",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "nfna1",
+"proved": true,
+"units": 378.0,
+"bits": 11.861,
+"lemmas": []
+},
+{
+"label": "nfia1",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "nfnf1",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "modal5",
+"proved": true,
+"units": 4.0,
+"bits": 10.505,
+"lemmas": []
+},
+{
+"label": "nfs1v",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "alcoms",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "alcom",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "alrot3",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "alrot4",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "excom",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "excomim",
+"proved": true,
+"units": 18517.0,
+"bits": 19.494,
+"lemmas": []
+},
+{
+"label": "excom13",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "exrot3",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "exrot4",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "hbal",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "hbald",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sbal",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sbalv",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "hbsbw",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sbcom2",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "nfa2",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "nfexhe",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "nfexa2",
+"proved": true,
+"units": 7351.0,
+"bits": 16.578,
+"lemmas": []
+},
+{
+"label": "ax12v",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "ax12v2",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "ax12ev2",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "ax12ev2c",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "19.8a",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "19.8ad",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sp",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "spi",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sps",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "2sp",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "spsd",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "19.2g",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "19.21bi",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "19.21bbi",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "19.23bi",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "nexr",
+"proved": true,
+"units": 17154.0,
+"bits": 16.527,
+"lemmas": []
+},
+{
+"label": "qexmid",
+"proved": true,
+"units": 11300.0,
+"bits": 16.142,
+"lemmas": []
+},
+{
+"label": "nf5r",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "nf5ri",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "nf5rd",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "spimedv",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "spimefv",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "nfim1",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "nfan1",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "19.3t",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "19.3",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "19.9d",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "19.9t",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "19.9",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "19.21t",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "19.21",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "stdpc5",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "19.21-2",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "19.23t",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "19.23",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "alimd",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "alrimi",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "alrimdd",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "alrimd",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "eximd",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "exlimi",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "exlimd",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "exlimimdd",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "exlimdd",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "nexd",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "albid",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "exbid",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "nfbidf",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "19.16",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "19.17",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "19.27",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "19.28",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "19.19",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "19.36",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "19.36i",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "19.37",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "19.32",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "19.31",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "19.41",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "19.42",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "19.44",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "19.45",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "spimfv",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "chvarfv",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "cbv3v2",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sbalex",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sb4av",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sbimd",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sbbid",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "2sbbid",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sbequ1",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sbequ2",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "stdpc7",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sbequ12",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sbequ12r",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sbelx",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sbequ12a",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sbid",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sbcov",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sb6a",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sbid2vw",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "axc16g",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "axc16",
+"proved": true,
+"units": 1.0,
+"bits": 10.568,
+"lemmas": []
+},
+{
+"label": "axc16gb",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "axc16nf",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "axc11v",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "axc11rv",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "drsb2",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "equsalv",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "equsexv",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sbft",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sbf",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sbf2",
+"proved": true,
+"units": 3920.0,
+"bits": 15.244,
+"lemmas": []
+},
+{
+"label": "sbh",
+"proved": true,
+"units": 4626.0,
+"bits": 15.247,
+"lemmas": []
+},
+{
+"label": "hbs1",
+"proved": true,
+"units": 9819.0,
+"bits": 16.745,
+"lemmas": []
+},
+{
+"label": "nfs1f",
+"proved": true,
+"units": 6630.0,
+"bits": 15.249,
+"lemmas": []
+},
+{
+"label": "sb5",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "equs5av",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "2sb5",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "dfsb7",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sbn",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sbex",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "nf5",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "nf6",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "nf5d",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "nf5diOLD",
+"proved": true,
+"units": 26.0,
+"bits": 6.19,
+"lemmas": []
+},
+{
+"label": "19.9h",
+"proved": true,
+"units": 4700.0,
+"bits": 15.307,
+"lemmas": []
+},
+{
+"label": "19.21h",
+"proved": true,
+"units": 4699.0,
+"bits": 15.31,
+"lemmas": []
+},
+{
+"label": "19.23h",
+"proved": true,
+"units": 4705.0,
+"bits": 15.313,
+"lemmas": []
+},
+{
+"label": "exlimih",
+"proved": true,
+"units": 13864.0,
+"bits": 16.787,
+"lemmas": []
+},
+{
+"label": "exlimdh",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "equsalhw",
+"proved": true,
+"units": 5484.0,
+"bits": 15.315,
+"lemmas": []
+},
+{
+"label": "equsexhv",
+"proved": true,
+"units": 5502.0,
+"bits": 15.318,
+"lemmas": []
+},
+{
+"label": "hba1",
+"proved": true,
+"units": 9855.0,
+"bits": 16.789,
+"lemmas": []
+},
+{
+"label": "hbnt",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "hbn",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "hbnd",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "hbim1",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "hbimd",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "hbim",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "hbanOLD",
+"proved": true,
+"units": 1232.0,
+"bits": 10.586,
+"lemmas": []
+},
+{
+"label": "hb3anOLD",
+"proved": true,
+"units": 1721.0,
+"bits": 10.587,
+"lemmas": []
+},
+{
+"label": "sbi2",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sbim",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sbrim",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sblim",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sbor",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sbbi",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sblbis",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sbrbis",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sbrbif",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sbnf",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sbiev",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sbiedw",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "axc7",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "axc7e",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "modal-b",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "19.9ht",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "axc4",
+"proved": true,
+"units": 9950.0,
+"bits": 16.803,
+"lemmas": []
+},
+{
+"label": "axc4i",
+"proved": true,
+"units": 12352.0,
+"bits": 16.804,
+"lemmas": []
+},
+{
+"label": "nfal",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "nfex",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "hbex",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "nfnf",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "19.12",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "nfald",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "nfexd",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "nfsbv",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sbco2v",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "aaan",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "eeor",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "cbv3v",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "cbv1v",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "cbv2w",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "cbvaldw",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "cbvexdw",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "cbv3hv",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "cbvalv1",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "cbvexv1",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "cbval2v",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "cbvex2v",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "dvelimhw",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "pm11.53",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "19.12vv",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "eean",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "eeanv",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "eeeanv",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "ee4anv",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sb8v",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sb8f",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sb8ef",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "2sb8ef",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sb6rfv",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sbnf2",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "exsb",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "2exsb",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sbbib",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sbbibvv",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "cbvsbvf",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "cleljustALT",
+"proved": true,
+"units": 39.0,
+"bits": 9.197,
+"lemmas": []
+},
+{
+"label": "cleljustALT2",
+"proved": true,
+"units": 1.0,
+"bits": 9.2,
+"lemmas": []
+},
+{
+"label": "equs5aALT",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "equs5eALT",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "axc11r",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "dral1v",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "drex1v",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "drnf1v",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "ax13v",
+"proved": true,
+"units": 1.0,
+"bits": 10.612,
+"lemmas": []
+},
+{
+"label": "ax13lem1",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "ax13",
+"proved": true,
+"units": 3.0,
+"bits": 10.614,
+"lemmas": []
+},
+{
+"label": "ax13lem2",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "nfeqf2",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "dveeq2",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "nfeqf1",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "dveeq1",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "nfeqf",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "axc9",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "ax6e",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "ax6",
+"proved": true,
+"units": 4.0,
+"bits": 6.044,
+"lemmas": []
+},
+{
+"label": "axc10",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "spimt",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "spim",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "spimed",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "spime",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "spimv",
+"proved": true,
+"units": 12391.0,
+"bits": 16.911,
+"lemmas": []
+},
+{
+"label": "spimvALT",
+"proved": true,
+"units": 573.0,
+"bits": 10.627,
+"lemmas": []
+},
+{
+"label": "spimev",
+"proved": true,
+"units": 12320.0,
+"bits": 16.913,
+"lemmas": []
+},
+{
+"label": "spv",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "spei",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "chvar",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "chvarv",
+"proved": true,
+"units": 4068.0,
+"bits": 11.696,
+"lemmas": []
+},
+{
+"label": "cbv3",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "cbval",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "cbvex",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "cbvalv",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "cbvexv",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "cbv1",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "cbv2",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "cbv3h",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "cbv1h",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "cbv2h",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "cbvald",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "cbvexd",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "cbvaldva",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "cbvexdva",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "cbval2",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "cbvex2",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "cbval2vv",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "cbvex2vv",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "cbvex4v",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "equs4",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "equsal",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "equsex",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "equsexALT",
+"proved": true,
+"units": 520.0,
+"bits": 9.234,
+"lemmas": []
+},
+{
+"label": "equsalh",
+"proved": true,
+"units": 5895.0,
+"bits": 15.558,
+"lemmas": []
+},
+{
+"label": "equsexh",
+"proved": true,
+"units": 5787.0,
+"bits": 15.56,
+"lemmas": []
+},
+{
+"label": "axc15",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "ax12",
+"proved": true,
+"units": 58.0,
+"bits": 10.642,
+"lemmas": []
+},
+{
+"label": "ax12b",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "ax13ALT",
+"proved": true,
+"units": 14.0,
+"bits": 10.644,
+"lemmas": []
+},
+{
+"label": "axc11n",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "aecom",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "aecoms",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "naecoms",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "axc11",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "hbae",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "hbnae",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "nfae",
+"proved": true,
+"units": 10746.0,
+"bits": 16.972,
+"lemmas": []
+},
+{
+"label": "nfnae",
+"proved": true,
+"units": 785.0,
+"bits": 12.68,
+"lemmas": []
+},
+{
+"label": "hbnaes",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "axc16i",
+"proved": true,
+"units": 65.0,
+"bits": 10.651,
+"lemmas": []
+},
+{
+"label": "axc16nfALT",
+"proved": true,
+"units": 41.0,
+"bits": 10.652,
+"lemmas": []
+},
+{
+"label": "dral2",
+"proved": true,
+"units": 15872.0,
+"bits": 17.01,
+"lemmas": []
+},
+{
+"label": "dral1",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "dral1ALT",
+"proved": true,
+"units": 583.0,
+"bits": 10.655,
+"lemmas": []
+},
+{
+"label": "drex1",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "drex2",
+"proved": true,
+"units": 15896.0,
+"bits": 17.014,
+"lemmas": []
+},
+{
+"label": "drnf1",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "drnf2",
+"proved": true,
+"units": 15904.0,
+"bits": 17.016,
+"lemmas": []
+},
+{
+"label": "nfald2",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "nfexd2",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "exdistrf",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "dvelimf",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "dvelimdf",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "dvelimh",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "dvelim",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "dvelimv",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "dvelimnf",
+"proved": true,
+"units": 18871.0,
+"bits": 17.024,
+"lemmas": []
+},
+{
+"label": "dveeq2ALT",
+"proved": true,
+"units": 17.0,
+"bits": 10.667,
+"lemmas": []
+},
+{
+"label": "equvini",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "equvel",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "equs5a",
+"proved": true,
+"units": 29.0,
+"bits": 10.67,
+"lemmas": []
+},
+{
+"label": "equs5e",
+"proved": true,
+"units": 29.0,
+"bits": 10.671,
+"lemmas": []
+},
+{
+"label": "equs45f",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "equs5",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "dveel1",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "dveel2",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "axc14",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sb6x",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sbequ5",
+"proved": true,
+"units": 4386.0,
+"bits": 15.605,
+"lemmas": []
+},
+{
+"label": "sbequ6",
+"proved": true,
+"units": 4392.0,
+"bits": 15.608,
+"lemmas": []
+},
+{
+"label": "sb5rf",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sb6rf",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "ax12vALT",
+"proved": true,
+"units": 73.0,
+"bits": 10.675,
+"lemmas": []
+},
+{
+"label": "2ax6elem",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "2ax6e",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "2sb5rf",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "2sb6rf",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sbel2x",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sb4b",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sb3b",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sb3",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sb1",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sb2",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sb4a",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "dfsb1",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "hbsb2",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "nfsb2",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "hbsb2a",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sb4e",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "hbsb2e",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "hbsb3",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "nfs1",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "axc16ALT",
+"proved": true,
+"units": 66.0,
+"bits": 10.687,
+"lemmas": []
+},
+{
+"label": "axc16gALT",
+"proved": true,
+"units": 68.0,
+"bits": 10.688,
+"lemmas": []
+},
+{
+"label": "equsb1",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "equsb2",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "dfsb2",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "dfsb3",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "drsb1",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sb2ae",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sb6f",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sb5f",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "nfsb4t",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "nfsb4",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sbequ8",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sbie",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sbied",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sbiedv",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "2sbiev",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sbcom3",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sbco",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sbid2",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sbid2v",
+"proved": true,
+"units": 4498.0,
+"bits": 15.665,
+"lemmas": []
+},
+{
+"label": "sbidm",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sbco2",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sbco2d",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sbco3",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sbcom",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sbtrt",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sbtr",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sb8",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sb8e",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sb9",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sb9i",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sbhb",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "nfsbd",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "nfsb",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "hbsb",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sb7f",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sb7h",
+"proved": true,
+"units": 5230.0,
+"bits": 15.725,
+"lemmas": []
+},
+{
+"label": "sb10f",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sbal1",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sbal2",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "2sb8e",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "dfmoeu",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "dfeumo",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "mojust",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "dfmo",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "nexmo",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "exmo",
+"proved": true,
+"units": 9002.0,
+"bits": 16.702,
+"lemmas": []
+},
+{
+"label": "moabs",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "moim",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "moimi",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "moimdv",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "mobi",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "mobii",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "mobidv",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "mobid",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "moa1",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "moan",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "moani",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "moor",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "mooran1",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "mooran2",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "nfmo1",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "nfmod2",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "nfmodv",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "nfmov",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "nfmod",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "nfmo",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "mof",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "mo3",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "mo",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "mo4",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "mo4f",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "eu3v",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "eujust",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "eujustALT",
+"proved": true,
+"units": 1.0,
+"bits": 9.355,
+"lemmas": []
+},
+{
+"label": "eu6lem",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "eu6",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "eu6im",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "eu6w",
+"proved": true,
+"units": 11.0,
+"bits": 9.362,
+"lemmas": []
+},
+{
+"label": "eu6wOLD",
+"proved": true,
+"units": 21.0,
+"bits": 9.364,
+"lemmas": []
+},
+{
+"label": "euf",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "euex",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "eumo",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "eumoi",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "exmoeub",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "exmoeu",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "moeuex",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "moeu",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "eubi",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "eubii",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "eubidv",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "eubid",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "nfeu1ALT",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "nfeu1",
+"proved": true,
+"units": 1.0,
+"bits": 6.476,
+"lemmas": []
+},
+{
+"label": "nfeud2",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "nfeudw",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "nfeud",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "nfeuw",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "nfeu",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "dfeu",
+"proved": true,
+"units": 8.0,
+"bits": 9.375,
+"lemmas": []
+},
+{
+"label": "dfmo2",
+"proved": true,
+"units": 11.0,
+"bits": 9.377,
+"lemmas": []
+},
+{
+"label": "euequ",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sb8eulem",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sb8euv",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sb8eu",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sb8mo",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "cbvmovw",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "cbvmow",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "cbvmo",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "cbveuvw",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "cbveuw",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "cbveu",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "cbveuALT",
+"proved": true,
+"units": 675.0,
+"bits": 9.401,
+"lemmas": []
+},
+{
+"label": "eu2",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "eu1",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "euor",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "euorv",
+"proved": true,
+"units": 13144.0,
+"bits": 17.248,
+"lemmas": []
+},
+{
+"label": "euor2",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "sbmo",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "eu4",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "euimmo",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "euim",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "moanimlem",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "moanimv",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "moanim",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "euan",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "moanmo",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "moaneu",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "euanv",
+"proved": true,
+"units": 4831.0,
+"bits": 15.944,
+"lemmas": []
+},
+{
+"label": "mopick",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "moexexlem",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "2moexv",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "moexexvw",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "2moswapv",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "2euswapv",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "2euexv",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "2exeuv",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "eupick",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "eupicka",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "eupickb",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "eupickbi",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "mopick2",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "moexex",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "moexexv",
+"proved": true,
+"units": 13289.0,
+"bits": 17.263,
+"lemmas": []
+},
+{
+"label": "2moex",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "2euex",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "2eumo",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "2eu2ex",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "2moswap",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "2euswap",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "2exeu",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "2mo2",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "2mo",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "2mos",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "2eu1",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "2eu1v",
+"proved": true,
+"units": 1.0,
+"bits": 10.747,
+"lemmas": []
+},
+{
+"label": "2eu2",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "2eu3",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "2eu4",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "2eu5",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "2eu6",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "2eu7",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "2eu8",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "euae",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "exists1",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+},
+{
+"label": "exists2",
+"proved": false,
+"units": 20001.0,
+"bits": null,
+"lemmas": []
+}
+],
+"proofs": {
+"hbn1": [
+"wph",
+"vx",
+"ax-10"
+],
+"nfnaew": [
+"vx",
+"cv",
+"vy",
+"cv",
+"wceq",
+"vx",
+"wal",
+"wn",
+"vz",
+"vx",
+"vy",
+"vz",
+"hbnaev",
+"nf5i"
+],
+"nfe1": [
+"wph",
+"vx",
+"wex",
+"vx",
+"wph",
+"vx",
+"hbe1",
+"nf5i"
+],
+"nfna1": [
+"wph",
+"vx",
+"wal",
+"vx",
+"wph",
+"vx",
+"nfa1",
+"nfn"
+],
+"modal5": [
+"wph",
+"wn",
+"vx",
+"hbn1"
+],
+"excomim": [
+"wph",
+"vx",
+"wex",
+"vy",
+"wex",
+"wph",
+"vy",
+"wex",
+"vx",
+"wex",
+"wph",
+"vy",
+"vx",
+"excom",
+"biimpri"
+],
+"nfexa2": [
+"wph",
+"vx",
+"wal",
+"vx",
+"vy",
+"wph",
+"vx",
+"hbe1a",
+"nfexhe"
+],
+"nexr": [
+"wph",
+"wph",
+"vx",
+"wex",
+"nexr.1",
+"wph",
+"vx",
+"19.8a",
+"mto"
+],
+"qexmid": [
+"wph",
+"wph",
+"vx",
+"wal",
+"vx",
+"wph",
+"vx",
+"wal",
+"vx",
+"19.8a",
+"19.35ri"
+],
+"axc16": [
+"wph",
+"vx",
+"vy",
+"vx",
+"axc16g"
+],
+"sbf2": [
+"wph",
+"vx",
+"wal",
+"vx",
+"vy",
+"wph",
+"vx",
+"nfa1",
+"sbf"
+],
+"sbh": [
+"wph",
+"vx",
+"vy",
+"wph",
+"vx",
+"sbh.1",
+"nf5i",
+"sbf"
+],
+"hbs1": [
+"wph",
+"vx",
+"vy",
+"wsb",
+"vx",
+"wph",
+"vx",
+"vy",
+"nfs1v",
+"nf5ri"
+],
+"nfs1f": [
+"wph",
+"vx",
+"vy",
+"wsb",
+"wph",
+"vx",
+"wph",
+"vx",
+"vy",
+"nfs1f.1",
+"sbf",
+"nfs1f.1",
+"nfxfr"
+],
+"nf5diOLD": [
+"wph",
+"vx",
+"nf5diOLD.1",
+"nf5di"
+],
+"19.9h": [
+"wph",
+"vx",
+"wph",
+"vx",
+"19.9h.1",
+"nf5i",
+"19.9"
+],
+"19.21h": [
+"wph",
+"wps",
+"vx",
+"wph",
+"vx",
+"19.21h.1",
+"nf5i",
+"19.21"
+],
+"19.23h": [
+"wph",
+"wps",
+"vx",
+"wps",
+"vx",
+"19.23h.1",
+"nf5i",
+"19.23"
+],
+"exlimih": [
+"wph",
+"wps",
+"vx",
+"wps",
+"vx",
+"exlimih.1",
+"nf5i",
+"exlimih.2",
+"exlimi"
+],
+"equsalhw": [
+"wph",
+"wps",
+"vx",
+"vy",
+"wps",
+"vx",
+"equsalhw.1",
+"nf5i",
+"equsalhw.2",
+"equsalv"
+],
+"equsexhv": [
+"wph",
+"wps",
+"vx",
+"vy",
+"wps",
+"vx",
+"equsalhw.1",
+"nf5i",
+"equsalhw.2",
+"equsexv"
+],
+"hba1": [
+"wph",
+"vx",
+"wal",
+"vx",
+"wph",
+"vx",
+"nfa1",
+"nf5ri"
+],
+"hbanOLD": [
+"wph",
+"wps",
+"vx",
+"hbOLD.1",
+"hbOLD.2",
+"hban"
+],
+"hb3anOLD": [
+"wph",
+"wps",
+"wch",
+"vx",
+"hbOLD.1",
+"hbOLD.2",
+"hbOLD.3",
+"hb3an"
+],
+"axc4": [
+"wph",
+"vx",
+"wal",
+"wps",
+"vx",
+"wph",
+"vx",
+"nfa1",
+"stdpc5"
+],
+"axc4i": [
+"wph",
+"vx",
+"wal",
+"wps",
+"vx",
+"wph",
+"vx",
+"nfa1",
+"axc4i.1",
+"alrimi"
+],
+"cleljustALT": [
+"vx",
+"vy",
+"vz",
+"cleljust"
+],
+"cleljustALT2": [
+"vx",
+"vy",
+"vz",
+"cleljustALT"
+],
+"ax13v": [
+"vx",
+"vy",
+"vz",
+"ax-13"
+],
+"ax13": [
+"vx",
+"vy",
+"vz",
+"ax-13"
+],
+"ax6": [
+"vx",
+"vy",
+"ax-6"
+],
+"spimv": [
+"wph",
+"wps",
+"vx",
+"vy",
+"wps",
+"vx",
+"nfv",
+"spimv.1",
+"spim"
+],
+"spimvALT": [
+"wph",
+"wps",
+"vx",
+"vy",
+"spimv.1",
+"spimv"
+],
+"spimev": [
+"wph",
+"wps",
+"vx",
+"vy",
+"wph",
+"vx",
+"nfv",
+"spimev.1",
+"spime"
+],
+"chvarv": [
+"wph",
+"wps",
+"vx",
+"vy",
+"wps",
+"vx",
+"nfv",
+"chvarv.1",
+"chvarv.2",
+"chvar"
+],
+"equsexALT": [
+"wph",
+"wps",
+"vx",
+"vy",
+"equsal.1",
+"equsal.2",
+"equsex"
+],
+"equsalh": [
+"wph",
+"wps",
+"vx",
+"vy",
+"wps",
+"vx",
+"equsalh.1",
+"nf5i",
+"equsalh.2",
+"equsal"
+],
+"equsexh": [
+"wph",
+"wps",
+"vx",
+"vy",
+"wps",
+"vx",
+"equsalh.1",
+"nf5i",
+"equsalh.2",
+"equsexALT"
+],
+"ax12": [
+"wph",
+"vx",
+"vy",
+"ax-12"
+],
+"ax13ALT": [
+"vx",
+"vy",
+"vz",
+"ax13"
+],
+"nfae": [
+"vx",
+"cv",
+"vy",
+"cv",
+"wceq",
+"vx",
+"wal",
+"vz",
+"vx",
+"vy",
+"vz",
+"hbae",
+"nf5i"
+],
+"nfnae": [
+"vx",
+"cv",
+"vy",
+"cv",
+"wceq",
+"vx",
+"wal",
+"vz",
+"vx",
+"vy",
+"vz",
+"nfae",
+"nfn"
+],
+"axc16i": [
+"wph",
+"vx",
+"vy",
+"axc16"
+],
+"axc16nfALT": [
+"wph",
+"vx",
+"vy",
+"vz",
+"axc16nf"
+],
+"dral2": [
+"vx",
+"cv",
+"vy",
+"cv",
+"wceq",
+"vx",
+"wal",
+"wph",
+"wps",
+"vz",
+"vx",
+"vy",
+"vz",
+"nfae",
+"dral1.1",
+"albid"
+],
+"dral1ALT": [
+"wph",
+"wps",
+"vx",
+"vy",
+"dral1.1",
+"dral1"
+],
+"drex2": [
+"vx",
+"cv",
+"vy",
+"cv",
+"wceq",
+"vx",
+"wal",
+"wph",
+"wps",
+"vz",
+"vx",
+"vy",
+"vz",
+"nfae",
+"dral1.1",
+"exbid"
+],
+"drnf2": [
+"vx",
+"cv",
+"vy",
+"cv",
+"wceq",
+"vx",
+"wal",
+"wph",
+"wps",
+"vz",
+"vx",
+"vy",
+"vz",
+"nfae",
+"dral1.1",
+"nfbidf"
+],
+"dvelimnf": [
+"wph",
+"wps",
+"vx",
+"vy",
+"vz",
+"dvelimnf.1",
+"wps",
+"vz",
+"nfv",
+"dvelimnf.2",
+"dvelimf"
+],
+"dveeq2ALT": [
+"vx",
+"vy",
+"vz",
+"dveeq2"
+],
+"equs5a": [
+"wph",
+"vx",
+"vy",
+"equs5aALT"
+],
+"equs5e": [
+"wph",
+"vx",
+"vy",
+"equs5eALT"
+],
+"sbequ5": [
+"vx",
+"cv",
+"vy",
+"cv",
+"wceq",
+"vx",
+"wal",
+"vz",
+"vw",
+"vx",
+"vy",
+"vz",
+"nfae",
+"sbf"
+],
+"sbequ6": [
+"vx",
+"cv",
+"vy",
+"cv",
+"wceq",
+"vx",
+"wal",
+"wn",
+"vz",
+"vw",
+"vx",
+"vy",
+"vz",
+"nfnae",
+"sbf"
+],
+"ax12vALT": [
+"wph",
+"vx",
+"vy",
+"ax12v2"
+],
+"axc16ALT": [
+"wph",
+"vx",
+"vy",
+"axc16"
+],
+"axc16gALT": [
+"wph",
+"vx",
+"vy",
+"vz",
+"axc16g"
+],
+"sbid2v": [
+"wph",
+"vx",
+"vy",
+"wph",
+"vx",
+"nfv",
+"sbid2"
+],
+"sb7h": [
+"wph",
+"vx",
+"vy",
+"vz",
+"wph",
+"vz",
+"sb7h.1",
+"nf5i",
+"sb7f"
+],
+"exmo": [
+"wph",
+"vx",
+"wex",
+"wph",
+"vx",
+"wmo",
+"wph",
+"vx",
+"nexmo",
+"orri"
+],
+"eujustALT": [
+"wph",
+"vx",
+"vy",
+"vz",
+"eujust"
+],
+"eu6w": [
+"wph",
+"vx",
+"vy",
+"eu6"
+],
+"eu6wOLD": [
+"wph",
+"vx",
+"vy",
+"eu6"
+],
+"nfeu1": [
+"wph",
+"vx",
+"nfeu1ALT"
+],
+"dfeu": [
+"wph",
+"vx",
+"df-eu"
+],
+"dfmo2": [
+"wph",
+"vx",
+"vy",
+"dfmo"
+],
+"cbveuALT": [
+"wph",
+"wps",
+"vx",
+"vy",
+"cbveu.1",
+"cbveu.2",
+"cbveu.3",
+"cbveu"
+],
+"euorv": [
+"wph",
+"wps",
+"vx",
+"wph",
+"vx",
+"nfv",
+"euor"
+],
+"euanv": [
+"wph",
+"wps",
+"vx",
+"wph",
+"vx",
+"nfv",
+"euan"
+],
+"moexexv": [
+"wph",
+"wps",
+"vx",
+"vy",
+"wph",
+"vy",
+"nfv",
+"moexex"
+],
+"2eu1v": [
+"wph",
+"vx",
+"vy",
+"2eu1"
+]
+}
+}

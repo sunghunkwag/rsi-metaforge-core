@@ -1,0 +1,432 @@
+{
+ "set.mm sha256": "6fe2ae61cb7ef74da2be30b3fbfc64f144c4e09bf502ff7570d6975d28290293",
+ "panel": {
+  "of": 504,
+  "file": "../lemma_invention_20261211/panel_dev.json"
+ },
+ "missing": [],
+ "validity": {
+  "test_T0": {
+   "proofs": 71,
+   "refused": 0,
+   "examples": []
+  },
+  "test_I": {
+   "proofs": 318,
+   "refused": 0,
+   "examples": []
+  },
+  "test_L": {
+   "proofs": 320,
+   "refused": 0,
+   "examples": []
+  },
+  "test_R": {
+   "proofs": 306,
+   "refused": 0,
+   "examples": []
+  },
+  "test_H": {
+   "proofs": 326,
+   "refused": 0,
+   "examples": []
+  },
+  "test_IL": {
+   "proofs": 319,
+   "refused": 0,
+   "examples": []
+  },
+  "gen_I": {
+   "proofs": 192,
+   "refused": 0,
+   "examples": []
+  },
+  "gen_L": {
+   "proofs": 211,
+   "refused": 0,
+   "examples": []
+  },
+  "gen_R": {
+   "proofs": 193,
+   "refused": 0,
+   "examples": []
+  },
+  "gen_H": {
+   "proofs": 290,
+   "refused": 0,
+   "examples": []
+  }
+ },
+ "lemmas_accepted_by_both": {
+  "L": true,
+  "R": true
+ },
+ "family": {
+  "attempt2_L_vs_R": {
+   "p": 0.004343509674072266,
+   "adjusted": 0.017374038696289062,
+   "rejected": true
+  },
+  "attempt1_L_vs_R": {
+   "p": 0.11531829833984375,
+   "adjusted": 0.34595489501953125,
+   "rejected": false
+  },
+  "attempt2_L_vs_I": {
+   "p": 0.79052734375,
+   "adjusted": 1.0,
+   "rejected": false
+  },
+  "attempt1_L_vs_I": {
+   "p": 0.8388197422027588,
+   "adjusted": 1.0,
+   "rejected": false
+  }
+ },
+ "proved": {
+  "T0": 71,
+  "I": 318,
+  "L": 320,
+  "R": 306,
+  "H": 326,
+  "IL": 319
+ },
+ "comparisons": {
+  "L_vs_I": {
+   "a": 320,
+   "b": 318,
+   "difference": 2,
+   "gained": 8,
+   "lost": 6,
+   "p": 0.79052734375,
+   "holm_adjusted": 1.0
+  },
+  "L_vs_R": {
+   "a": 320,
+   "b": 306,
+   "difference": 14,
+   "gained": 18,
+   "lost": 4,
+   "p": 0.004343509674072266,
+   "holm_adjusted": 0.017374038696289062
+  },
+  "L_vs_H": {
+   "a": 320,
+   "b": 326,
+   "difference": -6,
+   "gained": 3,
+   "lost": 9,
+   "p": 0.14599609375
+  },
+  "L_vs_T0": {
+   "a": 320,
+   "b": 71,
+   "difference": 249,
+   "gained": 249,
+   "lost": 0,
+   "p": 2.210859150104178e-75
+  },
+  "I_vs_T0": {
+   "a": 318,
+   "b": 71,
+   "difference": 247,
+   "gained": 248,
+   "lost": 1,
+   "p": 5.5271478752604446e-73
+  },
+  "R_vs_I": {
+   "a": 306,
+   "b": 318,
+   "difference": -12,
+   "gained": 4,
+   "lost": 16,
+   "p": 0.01181793212890625
+  },
+  "H_vs_I": {
+   "a": 326,
+   "b": 318,
+   "difference": 8,
+   "gained": 10,
+   "lost": 2,
+   "p": 0.03857421875
+  },
+  "IL_vs_I": {
+   "a": 319,
+   "b": 318,
+   "difference": 1,
+   "gained": 2,
+   "lost": 1,
+   "p": 1.0
+  },
+  "L_vs_IL": {
+   "a": 320,
+   "b": 319,
+   "difference": 1,
+   "gained": 6,
+   "lost": 5,
+   "p": 1.0
+  }
+ },
+ "by_section": {
+  "T0": {
+   "auxiliary": 59,
+   "uniqueness": 12
+  },
+  "I": {
+   "auxiliary": 256,
+   "uniqueness": 62
+  },
+  "L": {
+   "auxiliary": 257,
+   "uniqueness": 63
+  },
+  "R": {
+   "auxiliary": 245,
+   "uniqueness": 61
+  },
+  "H": {
+   "auxiliary": 264,
+   "uniqueness": 62
+  },
+  "IL": {
+   "auxiliary": 256,
+   "uniqueness": 63
+  },
+  "of": {
+   "auxiliary": 379,
+   "uniqueness": 125
+  }
+ },
+ "reuse": {
+  "lemmas": 16,
+  "L_test_proofs": 320,
+  "L_test_proofs_citing_a_lemma": 5,
+  "L_test_proofs_citing_a_lemma_also_proved_by_I": 3,
+  "L_gain_over_I": 8,
+  "L_gain_citing_a_lemma": 2,
+  "L_gain_labels": [
+   "dfmo",
+   "equsex",
+   "exmoeu",
+   "nf5r",
+   "nfeud2",
+   "nfexd2",
+   "qexmid",
+   "sbco"
+  ],
+  "L_gain_citing_labels": [
+   "exmoeu",
+   "nf5r"
+  ],
+  "L_loss_to_I": [
+   "alrimdd",
+   "cbvmovw",
+   "eu6lem",
+   "sbequ2",
+   "sbex",
+   "spime"
+  ],
+  "lemmas_used_on_panel": {
+   "L": 4,
+   "IL": 5,
+   "R": 2
+  },
+  "uses_per_lemma_test": {
+   "L": {
+    "jlem13": 1,
+    "jlem15": 1,
+    "jlem16": 1,
+    "jlem6": 2
+   },
+   "IL": {
+    "jlem13": 1,
+    "jlem15": 1,
+    "jlem16": 1,
+    "jlem6": 1,
+    "jlem9": 1
+   },
+   "R": {
+    "rjlem6": 1,
+    "rjlem9": 1
+   }
+  },
+  "IL_test_proofs_citing_a_lemma": 5,
+  "IL_gain_over_I": 2,
+  "IL_gain_citing_a_lemma": 2,
+  "IL_loss_to_I": [
+   "sbex"
+  ],
+  "gen_L_proofs_citing_a_lemma": 44,
+  "gen_L_citations": 49,
+  "gen_L_citations_on_a_source": 13,
+  "uses_per_lemma_gen": {
+   "L": {
+    "jlem1": 6,
+    "jlem10": 2,
+    "jlem11": 2,
+    "jlem12": 4,
+    "jlem13": 2,
+    "jlem14": 3,
+    "jlem16": 2,
+    "jlem2": 5,
+    "jlem3": 6,
+    "jlem4": 3,
+    "jlem5": 6,
+    "jlem6": 1,
+    "jlem7": 2,
+    "jlem8": 3,
+    "jlem9": 2
+   },
+   "R": {
+    "rjlem1": 1,
+    "rjlem10": 1,
+    "rjlem11": 1,
+    "rjlem12": 2,
+    "rjlem14": 1,
+    "rjlem15": 1,
+    "rjlem16": 1,
+    "rjlem3": 1,
+    "rjlem4": 1,
+    "rjlem5": 1,
+    "rjlem6": 2,
+    "rjlem7": 1,
+    "rjlem8": 1,
+    "rjlem9": 1
+   }
+  },
+  "R_test_proofs_citing_a_fragment": 2,
+  "R_gen_proofs_citing_a_fragment": 16,
+  "lemmas_equal_to_panel_theorems": {
+   "L": [],
+   "R": []
+  }
+ },
+ "units_on_common": {
+  "theorems": 312,
+  "L_fewer": 138,
+  "L_more": 132,
+  "L_fewer_citing": 2
+ },
+ "compute": {
+  "test_T0": {
+   "units": 9017028.0,
+   "cpu_seconds": 85.42,
+   "ms_per_unit": 0.00947
+  },
+  "test_I": {
+   "units": 4248839.0,
+   "cpu_seconds": 282.72,
+   "ms_per_unit": 0.06654
+  },
+  "test_L": {
+   "units": 4163149.0,
+   "cpu_seconds": 272.99,
+   "ms_per_unit": 0.06557
+  },
+  "test_R": {
+   "units": 4409417.0,
+   "cpu_seconds": 298.69,
+   "ms_per_unit": 0.06774
+  },
+  "test_H": {
+   "units": 3873165.0,
+   "cpu_seconds": 260.86,
+   "ms_per_unit": 0.06735
+  },
+  "test_IL": {
+   "units": 4220893.0,
+   "cpu_seconds": 287.28,
+   "ms_per_unit": 0.06806
+  },
+  "gen_I": {
+   "units": 3385404.0,
+   "cpu_seconds": 238.87,
+   "proved": 192,
+   "of": 354,
+   "events": 602,
+   "observers": 31,
+   "ms_per_unit": 0.07056
+  },
+  "gen_L": {
+   "units": 2983913.0,
+   "cpu_seconds": 203.98,
+   "proved": 211,
+   "of": 354,
+   "events": 655,
+   "observers": 30,
+   "ms_per_unit": 0.06836
+  },
+  "gen_R": {
+   "units": 3362595.0,
+   "cpu_seconds": 231.85,
+   "proved": 193,
+   "of": 354,
+   "events": 601,
+   "observers": 33,
+   "ms_per_unit": 0.06895
+  },
+  "gen_H": {
+   "units": 1469758.0,
+   "cpu_seconds": 96.72,
+   "proved": 290,
+   "of": 354,
+   "events": 889,
+   "observers": 35,
+   "ms_per_unit": 0.06581
+  },
+  "validation": {
+   "units": 1341127.0,
+   "cpu_seconds": 88.76,
+   "proved": 293,
+   "of": 354
+  }
+ },
+ "cpu_per_unit_ratio_L_over_I": 0.9854,
+ "test_cpu_ratio_L_over_I": 0.9656,
+ "cpu_matched_control": null,
+ "replay_L": {
+  "rows_identical": true,
+  "proofs_identical": true
+ },
+ "identical_to_attempt_1": {
+  "gen_I": {
+   "rows_identical": true,
+   "proofs_identical": true
+  },
+  "gen_H": {
+   "rows_identical": true,
+   "proofs_identical": true
+  },
+  "test_I": {
+   "rows_identical": true,
+   "proofs_identical": true
+  },
+  "test_H": {
+   "rows_identical": true,
+   "proofs_identical": true
+  },
+  "test_T0": {
+   "rows_identical": true,
+   "proofs_identical": true
+  }
+ },
+ "attempt_1_L": {
+  "proved": 320,
+  "L2_vs_L1": {
+   "a": 320,
+   "b": 320,
+   "difference": 0,
+   "gained": 9,
+   "lost": 9,
+   "p": 1.0
+  }
+ },
+ "gate": {
+  "a_L_beats_I": false,
+  "b_L_beats_R": true,
+  "c_gain_from_lemmas": false,
+  "d_cpu": true,
+  "e_valid": true,
+  "passed": false
+ }
+}

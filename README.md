@@ -19,23 +19,22 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
   TRM-style tiny recursive backbone in `latent/`, one technique per run. A line is abandoned only
   after its original attempt and three fixes have failed their gates. Process L is not continued;
   its records stay ([`rsi6/OWNER_DIRECTIVE.md`](rsi6/OWNER_DIRECTIVE.md), instruction 34).
-* **Track A (lemma invention), attempt 1 of at most 4: not passed (development, 2026-12-11).** After the chain's
-  sixth generation the system invented 28 lemmas from its own 195 accepted proofs of the train part (subproofs that
-  recur in at least two proofs, generalized by anti-unification); both Metamath checkers accept all 28, and the
-  next generation used 23 of them. On 504 theorems no lemma or model was made from, the chain with them proves 320
-  against 318 without them at equal units (13 gained, 11 lost, exact McNemar p 0.84), 312 with 28 random fragments
-  instead, 326 with `set.mm`'s own lemmas in the generation, 71 with nothing learned; only 21 of its 320 proofs and 4
-  of its 13 gains cite a lemma. The lemmas mostly re-proved the theorems they came from (the generation's reach moved
-  by one theorem); the next attempt changes how lemmas are chosen, not the mechanism
-  ([`rsi6/results/lemma_invention_20261211/`](rsi6/results/lemma_invention_20261211/)).
-  **Attempt 2 (pre-registered 2026-12-12)** fixes the diagnosed cause: candidate lemmas (one per fragment shape of the
-  chain's own proofs) are kept only if, in a trial on the train part under the test's library rule, the search cites
-  them in proofs of other theorems that it did not prove, or proved with more units, without them; the gate, the
-  metric and the panel are attempt 1's, and the family counts attempt 1
-  ([`rsi6/results/lemma_invention_20261212/PLAN.md`](rsi6/results/lemma_invention_20261212/PLAN.md)). The trial kept
-  16 of 694 candidates (both checkers accept all 694); committed before any arm runs on the panel.
+* **Track A (lemma invention), attempt 2 of at most 4: not passed (development, 2026-12-12).** Attempt 1 (2026-12-11)
+  invented 28 lemmas from the chain's own 195 accepted proofs by compressing recurring subproofs; on 504 theorems no
+  lemma or model was made from they gave 320 against 318 without them (p 0.84), mostly re-proving their own source
+  theorems ([`rsi6/results/lemma_invention_20261211/`](rsi6/results/lemma_invention_20261211/)). Attempt 2 kept the
+  mechanism and changed only the choice: of 694 candidates (one per fragment shape, all accepted by both Metamath
+  checkers), the 16 that the search cited, in a trial on the train part, in proofs of other theorems it could not
+  prove, or proved more expensively, without them. With the model fixed they lift the next generation's reach from
+  192 to 211 of 354, but 13 of the 20 gains cite no lemma; on the 504 unseen theorems the chain with them proves 320
+  against 318 (8 gained, 6 lost, p 0.79), 5 of its proofs cite one, and with the incumbent's model they add one
+  theorem (319). Library changes move the budget's frontier more than the lemmas do (16 random fragments cost 12
+  theorems). Attempt 3 fixes one diagnosed cause, the leading one being lemmas too specific to apply beyond the
+  theorems that selected them
+  ([`rsi6/results/lemma_invention_20261212/`](rsi6/results/lemma_invention_20261212/)).
 
-* **Track B (latent reasoning), L01 (development, 2026-12-11): gate passed on three seeds.** A
+* **Track B (latent reasoning), L01 and L02 (development, 2026-12-11 and 12-12): the backbone's gate passed and
+  replicated.** In L01 a
   TRM-style backbone (one 2-layer core of 73,089 parameters applied recursively with deep
   supervision), trained on depths 3 to 6 of a depth-controlled generator in ProsQA's format whose
   shallow cues are tied by construction, answers every held-out problem to depth 12 (horizon 12, the
@@ -147,6 +146,8 @@ later instruction are recorded in [`rsi6/OWNER_DIRECTIVE.md`](rsi6/OWNER_DIRECTI
 | Four ideas, 2026-12-07 (development) | the learner's own version chosen by a self-model of its learning; views; a goal-free acquisition; libraries handed down chains | none passed; a self-corrected self-model beat the frozen one in its loop (+0.020) and carried nothing to unseen kinds |
 | Self-expectation, 2026-12-08 (development) | where the learner starts and whether it keeps what it learned, by a model of itself made from verification runs | not passed: +0.004 and +0.002 on unseen kinds against the learner without the model (0.005 required); the gate alone +0.004 and +0.005 |
 | Track A, attempt 1: lemma invention, 2026-12-11 (development) | the library, by lemmas invented from the chain's own proofs | not passed: 320 against 318 without them (p 0.84); 21 of 320 proofs cite a lemma |
+| Track A, attempt 2: lemmas kept by their measured use, 2026-12-12 (development) | the library, by lemmas the search cited on other train theorems | not passed: 320 against 318 (p 0.79); 5 of 320 proofs cite a lemma; with the model fixed +1 |
+| Track B, L01 and L02: a TRM-style backbone, 2026-12-11 and 12-12 (development) | how one small core is applied: recursively with deep supervision, or once | passed and replicated: horizon 12 against 2 on six seeds and two panels, at half, the same and double the budget |
 
 ## How the claims are checked
 
@@ -207,6 +208,7 @@ python -m rsi6.tests.test_independent_check      # the second checker: all of se
 python -m rsi6.tests.test_paired                 # the paired tests of the decision rules
 python -m rsi6.tests.test_llm_harness            # process L: a proposed learner in the kernel, the audit, the gate's reading
 python -m rsi6.tests.test_invention              # Track A: lemma invention on a toy domain; the proof form's adapter and both checkers
+python -m rsi6.tests.test_invention_select       # Track A, attempt 2: candidates kept by their measured use; both checkers
 
 python -m rsi6.experiments.independent_check     # every committed proof of the registered tests, checked again
 python -m rsi6.experiments.reread_proof_paired   # the paired second reading of amendments 7 and 8
