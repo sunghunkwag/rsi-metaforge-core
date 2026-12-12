@@ -157,6 +157,7 @@ jobs:
         run: >-
           python -m unittest rsi6.tests.test_skill_experts rsi6.tests.test_skill_transfer
           rsi6.tests.test_transfer_panels rsi6.tests.test_transfer_reading
+          rsi6.tests.test_transfer_confirmation
 
       - name: Self-simulation of 2026-12-07 (the budget replay, the self-model, the learner that simulates itself, the loop's arms; no data)
         run: python -m rsi6.tests.test_selfsim
