@@ -140,6 +140,7 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
   generations. Two separate panels compare it to a fixed gradient, independent
   learners and a control that accumulates gradients at the initial rule.
   In the first attempt none of six transitions improved both domains in both panels.
+  [Replaying the training prefix](rsi6/results/update_rule_fix1/) also failed.
 
 The full account, misses first: [`rsi6/RESULTS.md`](rsi6/RESULTS.md).
 
