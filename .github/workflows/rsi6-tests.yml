@@ -291,3 +291,8 @@ jobs:
       # (latent/exit.py): its distribution, Ouro's two objectives, the backbone left on its own trajectory.
       - name: Track B, L03 (deeper problems, the learned exit; no data)
         run: python -m unittest latent.tests.test_exit
+
+      # L04: the exit's gate trained on problems some of which need a second supervision step
+      # (latent/exit_deep.py): the gate's stream, Stage II with the next step's label, the gate's phase.
+      - name: Track B, L04 (the learned exit's gate training; no data)
+        run: python -m unittest latent.tests.test_exit_deep

@@ -70,6 +70,10 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
   or five supervision steps** (seven to nine levels per step, no fall through sixteen steps on this panel; not yet
   replicated); on ProsQA's split the exit keeps 0.94 to 0.96 where four fixed steps fall to 0.74 to 0.77, still below
   one fixed step (0.98 to 1.00) ([`latent/runs/l03_learned_exit/RESULTS.md`](latent/runs/l03_learned_exit/RESULTS.md)).
+  **L04 (2026-12-13), the exit's fix 1 (attempt 2 of at most 4), is pre-registered**: the same gate and Q-exit, with the
+  gate trained after the backbone, the backbone frozen, on problems of depths 3 to 12 and graphs of 30 to 66 nodes (some
+  need a second supervision step), with Stage II labelled by the next step's improvement; L03's gate, panel and seeds
+  ([`latent/runs/l04_exit_gate_training/PROTOCOL.md`](latent/runs/l04_exit_gate_training/PROTOCOL.md)).
 
 * **What holds.** In formal proof, a search whose premise-ranking model is rebuilt each generation
   from its own accepted proofs improves for three generations on 1,178 theorems no search had read
