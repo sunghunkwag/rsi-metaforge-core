@@ -1,0 +1,1 @@
+pool: 837 fragment shapes, 683 candidates, 683 placed, 683 accepted by both checkers (0.8 CPU s)

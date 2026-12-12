@@ -1,0 +1,442 @@
+{
+"candidates_accepted": 683,
+"with_utility": {
+"0": 652,
+"1": 23,
+"2": 6,
+"3": 1,
+"5": 1
+},
+"cited_on_other_theorems": 45,
+"kept": [
+"qlem117",
+"qlem683",
+"qlem173",
+"qlem191",
+"qlem277",
+"qlem638",
+"qlem653",
+"qlem150",
+"qlem103",
+"qlem178",
+"qlem540",
+"qlem62",
+"qlem73",
+"qlem233",
+"qlem237",
+"qlem271",
+"qlem317",
+"qlem358",
+"qlem418",
+"qlem565",
+"qlem616",
+"qlem618",
+"qlem620",
+"qlem655",
+"qlem50",
+"qlem212",
+"qlem311",
+"qlem448",
+"qlem464",
+"qlem607",
+"qlem141"
+],
+"utility": {
+"qlem103": {
+"helped": [
+"2albiim"
+],
+"cited": [
+"2albiim"
+]
+},
+"qlem117": {
+"helped": [
+"19.3v",
+"naev2",
+"spimvw",
+"spsv",
+"spvv"
+],
+"cited": [
+"19.3v",
+"19.9v",
+"naev2",
+"spimvw",
+"spsv",
+"spvv",
+"spvw"
+]
+},
+"qlem123": {
+"helped": [],
+"cited": [
+"sb1v"
+]
+},
+"qlem141": {
+"helped": [
+"sban"
+],
+"cited": [
+"sban"
+]
+},
+"qlem150": {
+"helped": [
+"19.26",
+"2albiim"
+],
+"cited": [
+"19.26",
+"19.26-2",
+"2albiim"
+]
+},
+"qlem173": {
+"helped": [
+"19.29r",
+"19.29r2"
+],
+"cited": [
+"19.29r",
+"19.29r2"
+]
+},
+"qlem178": {
+"helped": [
+"2nexaln"
+],
+"cited": [
+"2nexaln"
+]
+},
+"qlem191": {
+"helped": [
+"nfd",
+"nfrd"
+],
+"cited": [
+"nfd",
+"nfi",
+"nfrd",
+"nfri"
+]
+},
+"qlem212": {
+"helped": [
+"cbvexvw"
+],
+"cited": [
+"cbvexvw"
+]
+},
+"qlem22": {
+"helped": [],
+"cited": [
+"3exbii"
+]
+},
+"qlem228": {
+"helped": [],
+"cited": [
+"19.36iv"
+]
+},
+"qlem233": {
+"helped": [
+"4exdistr"
+],
+"cited": [
+"4exdistr"
+]
+},
+"qlem237": {
+"helped": [
+"4exdistr"
+],
+"cited": [
+"4exdistr"
+]
+},
+"qlem271": {
+"helped": [
+"alinexa"
+],
+"cited": [
+"alinexa"
+]
+},
+"qlem277": {
+"helped": [
+"2exanali",
+"2nexaln"
+],
+"cited": [
+"2exanali",
+"2nexaln"
+]
+},
+"qlem289": {
+"helped": [],
+"cited": [
+"19.36iv"
+]
+},
+"qlem311": {
+"helped": [
+"equsexvw"
+],
+"cited": [
+"equsexvw"
+]
+},
+"qlem317": {
+"helped": [
+"19.41vvvv"
+],
+"cited": [
+"19.41vvvv"
+]
+},
+"qlem358": {
+"helped": [
+"emptyal"
+],
+"cited": [
+"emptyal"
+]
+},
+"qlem366": {
+"helped": [],
+"cited": [
+"eximii"
+]
+},
+"qlem37": {
+"helped": [],
+"cited": [
+"19.44v"
+]
+},
+"qlem374": {
+"helped": [],
+"cited": [
+"2exbii",
+"3exbii",
+"exancom"
+]
+},
+"qlem377": {
+"helped": [],
+"cited": [
+"19.44v"
+]
+},
+"qlem39": {
+"helped": [],
+"cited": [
+"19.44v"
+]
+},
+"qlem418": {
+"helped": [
+"aleximi"
+],
+"cited": [
+"aleximi"
+]
+},
+"qlem448": {
+"helped": [
+"19.38b"
+],
+"cited": [
+"19.38b"
+]
+},
+"qlem464": {
+"helped": [
+"19.35"
+],
+"cited": [
+"19.35"
+]
+},
+"qlem469": {
+"helped": [],
+"cited": [
+"19.9v"
+]
+},
+"qlem50": {
+"helped": [
+"19.43"
+],
+"cited": [
+"19.43"
+]
+},
+"qlem535": {
+"helped": [],
+"cited": [
+"albii"
+]
+},
+"qlem540": {
+"helped": [
+"nfnt"
+],
+"cited": [
+"nfnt"
+]
+},
+"qlem565": {
+"helped": [
+"alexbii"
+],
+"cited": [
+"albii",
+"alexbii"
+]
+},
+"qlem607": {
+"helped": [
+"19.8aw"
+],
+"cited": [
+"19.8aw"
+]
+},
+"qlem616": {
+"helped": [
+"spsv"
+],
+"cited": [
+"spsv"
+]
+},
+"qlem618": {
+"helped": [
+"nsb"
+],
+"cited": [
+"nsb"
+]
+},
+"qlem62": {
+"helped": [
+"4exdistr"
+],
+"cited": [
+"4exdistr"
+]
+},
+"qlem620": {
+"helped": [
+"aleximi"
+],
+"cited": [
+"aleximi"
+]
+},
+"qlem627": {
+"helped": [],
+"cited": [
+"elequ2g"
+]
+},
+"qlem638": {
+"helped": [
+"19.24",
+"19.35"
+],
+"cited": [
+"19.24",
+"19.35"
+]
+},
+"qlem646": {
+"helped": [],
+"cited": [
+"19.36iv"
+]
+},
+"qlem653": {
+"helped": [
+"alexbii",
+"cbvexdvaw"
+],
+"cited": [
+"alexbii",
+"cbvexdvaw"
+]
+},
+"qlem655": {
+"helped": [
+"nfbiit"
+],
+"cited": [
+"nfbiit"
+]
+},
+"qlem683": {
+"helped": [
+"2exnexn",
+"exnal",
+"exnalimn"
+],
+"cited": [
+"2exnexn",
+"exnal",
+"exnalimn"
+]
+},
+"qlem73": {
+"helped": [
+"ax13dgen3"
+],
+"cited": [
+"ax13dgen3"
+]
+},
+"qlem85": {
+"helped": [],
+"cited": [
+"2albidv"
+]
+}
+},
+"kept_strictly_more_general": 22,
+"kept_shape_seen_once": 28,
+"trial": {
+"proved": 299,
+"units": 1227709.0,
+"cpu_seconds": 100.7
+},
+"baseline": {
+"file": "results/lemma_invention_20261211/raw/gen_H.json",
+"proved": 290,
+"units": 1469758.0,
+"cpu_seconds": 105.25
+},
+"trial_gained": [
+"19.26",
+"19.35",
+"19.43",
+"19.8aw",
+"4exdistr",
+"alexbii",
+"aleximi",
+"ax12i",
+"ax13dgen3",
+"nfbiit",
+"sban",
+"spimfw"
+],
+"trial_lost": [
+"cbvalvw",
+"cbvex4vw",
+"sbjust"
+]
+}
