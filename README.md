@@ -135,10 +135,11 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
   the two domains separately scored higher on regression.
   [Trajectories and controls](rsi6/results/skill_transfer/).
 * **A fresh policy at every generation (development, 2026-12-12).** The
-  [update-rule study](rsi6/results/update_rule/PLAN.md) changes how a learner
+  [update-rule study](rsi6/results/update_rule/) changes how a learner
   spends a single step of fixed length. Only the update rule survives between
   generations. Two separate panels compare it to a fixed gradient, independent
   learners and a control that accumulates gradients at the initial rule.
+  In the first attempt none of six transitions improved both domains in both panels.
 
 The full account, misses first: [`rsi6/RESULTS.md`](rsi6/RESULTS.md).
 
