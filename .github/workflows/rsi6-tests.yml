@@ -145,6 +145,12 @@ jobs:
           rsi6.tests.test_proof_skeletons rsi6.tests.test_forecast_blends
           rsi6.tests.test_residual_curriculum rsi6.tests.test_frozen_panels
 
+      - name: Continual weight-space learning, checkpoint continuation and generation probes
+        run: >-
+          python -m unittest rsi6.tests.test_latent_stream rsi6.tests.test_latent_resume
+          rsi6.tests.test_latent_generations rsi6.tests.test_latent_panels
+          rsi6.tests.test_latent_evidence rsi6.tests.test_latent_evidence_probe
+
       - name: Self-simulation of 2026-12-07 (the budget replay, the self-model, the learner that simulates itself, the loop's arms; no data)
         run: python -m rsi6.tests.test_selfsim
 

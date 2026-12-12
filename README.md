@@ -10,7 +10,7 @@ environments are published benchmark families from operations research and predi
 as data and scored against their published references; a third form, formal proof, reads the
 Metamath database `set.mm` and accepts a proof only if the checking rule of the language does.
 
-## Status (2026-12-07)
+## Status (2026-12-12)
 
 * **What holds.** In formal proof, a search whose premise-ranking model is rebuilt each generation
   from its own accepted proofs improves for three generations on 1,178 theorems no search had read
@@ -70,6 +70,13 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
 * **Recovered two-domain studies.** In the fifth exploratory study, proof counts increased
   and forecast error fell together on both panels from G1 through G4. The fitting procedures
   stayed fixed as their training records grew. [Runs, controls and limits](rsi6/results/two_domain/).
+* **Continual weight-space learning (development).** A learner carries predictor weights and a
+  reward-trained update policy across forecasting and scientific regression. On two disjoint
+  streams it scored 0.00114 and 0.00459 above resetting both each episode, averaged across the
+  two domains. It beat fixed ridge on one stream and fell behind it on the other. Two of four
+  earlier tasks scored lower on reacquisition. On fixed tasks, adding residual statistics
+  produced one joint gain on A and none on B. Both panels missed the two-step criterion.
+  [Results and resumable checkpoints](rsi6/results/latent_stream/).
 
 The full account, misses first: [`rsi6/RESULTS.md`](rsi6/RESULTS.md).
 
