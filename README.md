@@ -141,6 +141,8 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
   learners and a control that accumulates gradients at the initial rule.
   In the first attempt none of six transitions improved both domains in both panels.
   [Replaying the training prefix](rsi6/results/update_rule_fix1/) also failed.
+  [Removing expert identity preferences](rsi6/results/update_rule_fix2/)
+  gave four positive endpoints but only one simultaneous step.
 
 The full account, misses first: [`rsi6/RESULTS.md`](rsi6/RESULTS.md).
 
