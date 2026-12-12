@@ -1,0 +1,1228 @@
+{
+"arm": "L",
+"set.mm sha256": "6fe2ae61cb7ef74da2be30b3fbfc64f144c4e09bf502ff7570d6975d28290293",
+"corpus": "results/generations_20261201/proofs_chain.json",
+"count": 32,
+"min_utility": 1,
+"max_steps": 4,
+"max_holes": 3,
+"random_seed": null,
+"dev_text_sha256": "71661240ec72f9625c698d4de8a2935c60fae9802deb1aebb5908ac99cf6a89a",
+"lemmas": [
+{
+"name": "klem1",
+"shape": "alrimiv(con3i(_))",
+"size": 2,
+"support": 1,
+"holes": 1,
+"sources": [
+"exlimiv"
+],
+"label": "klem1",
+"offset": 684413,
+"block": "\n  ${\n    $( Track A, attempt 3, arm L: invented from the sixth generation's own accepted proofs, generalized to the most general statement of its steps, and kept by its use on other train theorems (shape alrimiv(con3i(_))). $)\n    $d ph x $.\n    klem1.1 $e |- ( ps -> ph ) $.\n    klem1 $p |- ( -. ph -> A. x -. ps ) $=\n      wph wn wps wn vx wps wph klem1.1 con3i alrimiv $.\n  $}\n",
+"statement": {
+"premises": [
+"( ps -> ph )"
+],
+"conclusion": "( -. ph -> A. x -. ps )"
+},
+"equals_panel_theorem": [],
+"pool_label": "qlem117",
+"utility": 5,
+"helped": [
+"19.3v",
+"naev2",
+"spimvw",
+"spsv",
+"spvv"
+],
+"cited_on_other_theorems": [
+"19.3v",
+"19.9v",
+"naev2",
+"spimvw",
+"spsv",
+"spvv",
+"spvw"
+],
+"strictly_more_general": false,
+"anti_unified": {
+"premises": [
+"( ps -> ph )"
+],
+"conclusion": "( -. ph -> A. x -. ps )"
+},
+"kernel": true,
+"independent": true,
+"refusal": ""
+},
+{
+"name": "klem2",
+"shape": "xchbinxr(df-ex,albii(_))",
+"size": 3,
+"support": 1,
+"holes": 1,
+"sources": [
+"2exnaln"
+],
+"label": "klem2",
+"offset": 648158,
+"block": "\n  ${\n    $( Track A, attempt 3, arm L: invented from the sixth generation's own accepted proofs, generalized to the most general statement of its steps, and kept by its use on other train theorems (shape xchbinxr(df-ex,albii(_))). $)\n    klem2.1 $e |- ( ps <-> -. ph ) $.\n    klem2 $p |- ( E. x ph <-> -. A. x ps ) $=\n      wph vx wex wph wn vx wal wps vx wal wph vx df-ex wps wph wn vx klem2.1 albii xchbinxr $.\n  $}\n",
+"statement": {
+"premises": [
+"( ps <-> -. ph )"
+],
+"conclusion": "( E. x ph <-> -. A. x ps )"
+},
+"equals_panel_theorem": [],
+"pool_label": "qlem683",
+"utility": 3,
+"helped": [
+"2exnexn",
+"exnal",
+"exnalimn"
+],
+"cited_on_other_theorems": [
+"2exnexn",
+"exnal",
+"exnalimn"
+],
+"strictly_more_general": true,
+"anti_unified": {
+"premises": [
+"( A. x -. ph <-> -. E. x ph )"
+],
+"conclusion": "( E. y E. x ph <-> -. A. y A. x -. ph )"
+},
+"kernel": true,
+"independent": true,
+"refusal": ""
+},
+{
+"name": "klem3",
+"shape": "bicomd(iba)",
+"size": 2,
+"support": 1,
+"holes": 0,
+"sources": [
+"19.27v"
+],
+"label": "klem3",
+"offset": 631883,
+"block": "\n  ${\n    $( Track A, attempt 3, arm L: invented from the sixth generation's own accepted proofs, generalized to the most general statement of its steps, and kept by its use on other train theorems (shape bicomd(iba)). $)\n    klem3 $p |- ( ph -> ( ( ps /\\ ph ) <-> ps ) ) $=\n      wph wps wps wph wa wph wps iba bicomd $.\n  $}\n",
+"statement": {
+"premises": [],
+"conclusion": "( ph -> ( ( ps /\\ ph ) <-> ps ) )"
+},
+"equals_panel_theorem": [],
+"pool_label": "qlem173",
+"utility": 2,
+"helped": [
+"19.29r",
+"19.29r2"
+],
+"cited_on_other_theorems": [
+"19.29r",
+"19.29r2"
+],
+"strictly_more_general": false,
+"anti_unified": {
+"premises": [],
+"conclusion": "( ph -> ( ( ps /\\ ph ) <-> ps ) )"
+},
+"kernel": true,
+"independent": true,
+"refusal": ""
+},
+{
+"name": "klem4",
+"shape": "bicomi(df-nf)",
+"size": 2,
+"support": 1,
+"holes": 0,
+"sources": [
+"nf4"
+],
+"label": "klem4",
+"offset": 637286,
+"block": "\n  ${\n    $( Track A, attempt 3, arm L: invented from the sixth generation's own accepted proofs, generalized to the most general statement of its steps, and kept by its use on other train theorems (shape bicomi(df-nf)). $)\n    klem4 $p |- ( ( E. x ph -> A. x ph ) <-> F/ x ph ) $=\n      wph vx wnf wph vx wex wph vx wal wi wph vx df-nf bicomi $.\n  $}\n",
+"statement": {
+"premises": [],
+"conclusion": "( ( E. x ph -> A. x ph ) <-> F/ x ph )"
+},
+"equals_panel_theorem": [],
+"pool_label": "qlem191",
+"utility": 2,
+"helped": [
+"nfd",
+"nfrd"
+],
+"cited_on_other_theorems": [
+"nfd",
+"nfi",
+"nfrd",
+"nfri"
+],
+"strictly_more_general": false,
+"anti_unified": {
+"premises": [],
+"conclusion": "( ( E. x ph -> A. x ph ) <-> F/ x ph )"
+},
+"kernel": true,
+"independent": true,
+"refusal": ""
+},
+{
+"name": "klem5",
+"shape": "bitr3i(alnex,albii(_))",
+"size": 3,
+"support": 2,
+"holes": 1,
+"sources": [
+"empty",
+"exbii"
+],
+"label": "klem5",
+"offset": 648158,
+"block": "\n  ${\n    $( Track A, attempt 3, arm L: invented from the sixth generation's own accepted proofs, generalized to the most general statement of its steps, and kept by its use on other train theorems (shape bitr3i(alnex,albii(_))). $)\n    klem5.1 $e |- ( -. ph <-> ps ) $.\n    klem5 $p |- ( -. E. x ph <-> A. x ps ) $=\n      wph vx wex wn wph wn vx wal wps vx wal wph vx alnex wph wn wps vx klem5.1 albii bitr3i $.\n  $}\n",
+"statement": {
+"premises": [
+"( -. ph <-> ps )"
+],
+"conclusion": "( -. E. x ph <-> A. x ps )"
+},
+"equals_panel_theorem": [],
+"pool_label": "qlem277",
+"utility": 2,
+"helped": [
+"2exanali",
+"2nexaln"
+],
+"cited_on_other_theorems": [
+"2exanali",
+"2nexaln"
+],
+"strictly_more_general": false,
+"anti_unified": {
+"premises": [
+"( -. ph <-> ps )"
+],
+"conclusion": "( -. E. x ph <-> A. x ps )"
+},
+"kernel": true,
+"independent": true,
+"refusal": ""
+},
+{
+"name": "klem6",
+"shape": "sylbir(exnal,eximi(_))",
+"size": 3,
+"support": 1,
+"holes": 1,
+"sources": [
+"19.38"
+],
+"label": "klem6",
+"offset": 652911,
+"block": "\n  ${\n    $( Track A, attempt 3, arm L: invented from the sixth generation's own accepted proofs, generalized to the most general statement of its steps, and kept by its use on other train theorems (shape sylbir(exnal,eximi(_))). $)\n    klem6.1 $e |- ( -. ph -> ps ) $.\n    klem6 $p |- ( -. A. x ph -> E. x ps ) $=\n      wph vx wal wn wph wn vx wex wps vx wex wph vx exnal wph wn wps vx klem6.1 eximi sylbir $.\n  $}\n",
+"statement": {
+"premises": [
+"( -. ph -> ps )"
+],
+"conclusion": "( -. A. x ph -> E. x ps )"
+},
+"equals_panel_theorem": [],
+"pool_label": "qlem638",
+"utility": 2,
+"helped": [
+"19.24",
+"19.35"
+],
+"cited_on_other_theorems": [
+"19.24",
+"19.35"
+],
+"strictly_more_general": true,
+"anti_unified": {
+"premises": [
+"( -. ( ph -> ps ) -> ph )"
+],
+"conclusion": "( -. A. x ( ph -> ps ) -> E. x ph )"
+},
+"kernel": true,
+"independent": true,
+"refusal": ""
+},
+{
+"name": "klem7",
+"shape": "sylibr(_,bibi12i(df-ex,df-ex))",
+"size": 4,
+"support": 1,
+"holes": 1,
+"sources": [
+"exbidh"
+],
+"label": "klem7",
+"offset": 633611,
+"block": "\n  ${\n    $( Track A, attempt 3, arm L: invented from the sixth generation's own accepted proofs, generalized to the most general statement of its steps, and kept by its use on other train theorems (shape sylibr(_,bibi12i(df-ex,df-ex))). $)\n    klem7.1 $e |- ( ph -> ( -. A. x -. ps <-> -. A. y -. ch ) ) $.\n    klem7 $p |- ( ph -> ( E. x ps <-> E. y ch ) ) $=\n      wph wps wn vx wal wn wch wn vy wal wn wb wps vx wex wch vy wex wb klem7.1 wps vx wex wps wn vx wal wn wch vy wex wch wn vy wal wn wps vx df-ex wch vy df-ex bibi12i sylibr $.\n  $}\n",
+"statement": {
+"premises": [
+"( ph -> ( -. A. x -. ps <-> -. A. y -. ch ) )"
+],
+"conclusion": "( ph -> ( E. x ps <-> E. y ch ) )"
+},
+"equals_panel_theorem": [],
+"pool_label": "qlem653",
+"utility": 2,
+"helped": [
+"alexbii",
+"cbvexdvaw"
+],
+"cited_on_other_theorems": [
+"alexbii",
+"cbvexdvaw"
+],
+"strictly_more_general": true,
+"anti_unified": {
+"premises": [
+"( ph -> ( -. A. x -. ps <-> -. A. x -. ch ) )"
+],
+"conclusion": "( ph -> ( E. x ps <-> E. x ch ) )"
+},
+"kernel": true,
+"independent": true,
+"refusal": ""
+},
+{
+"name": "klem8",
+"shape": "biadanii(alimi(_),impbid2(_,al2imi(_)))",
+"size": 4,
+"support": 1,
+"holes": 3,
+"sources": [
+"albiim"
+],
+"label": "klem8",
+"offset": 646504,
+"block": "\n  ${\n    $( Track A, attempt 3, arm L: invented from the sixth generation's own accepted proofs, generalized to the most general statement of its steps, and kept by its use on other train theorems (shape biadanii(alimi(_),impbid2(_,al2imi(_)))). $)\n    klem8.1 $e |- ( ph -> ps ) $.\n    klem8.2 $e |- ( A. x ph -> A. x ch ) $.\n    klem8.3 $e |- ( ps -> ( ch -> ph ) ) $.\n    klem8 $p |- ( A. x ph <-> ( A. x ps /\\ A. x ch ) ) $=\n      wph vx wal wps vx wal wch vx wal wph wps vx klem8.1 alimi wps vx wal wph vx wal wch vx wal klem8.2 wps wch wph vx klem8.3 al2imi impbid2 biadanii $.\n  $}\n",
+"statement": {
+"premises": [
+"( ph -> ps )",
+"( A. x ph -> A. x ch )",
+"( ps -> ( ch -> ph ) )"
+],
+"conclusion": "( A. x ph <-> ( A. x ps /\\ A. x ch ) )"
+},
+"equals_panel_theorem": [],
+"pool_label": "qlem150",
+"utility": 2,
+"helped": [
+"19.26",
+"2albiim"
+],
+"cited_on_other_theorems": [
+"19.26",
+"19.26-2",
+"2albiim"
+],
+"strictly_more_general": true,
+"anti_unified": {
+"premises": [
+"( ( ph <-> ps ) -> ( ph -> ps ) )",
+"( A. x ( ph <-> ps ) -> A. x ( ps -> ph ) )",
+"( ( ph -> ps ) -> ( ( ps -> ph ) -> ( ph <-> ps ) ) )"
+],
+"conclusion": "( A. x ( ph <-> ps ) <-> ( A. x ( ph -> ps ) /\\ A. x ( ps -> ph ) ) )"
+},
+"kernel": true,
+"independent": true,
+"refusal": ""
+},
+{
+"name": "klem9",
+"shape": "alimi(biimp)",
+"size": 2,
+"support": 1,
+"holes": 0,
+"sources": [
+"albiim"
+],
+"label": "klem9",
+"offset": 645716,
+"block": "\n  ${\n    $( Track A, attempt 3, arm L: invented from the sixth generation's own accepted proofs, generalized to the most general statement of its steps, and kept by its use on other train theorems (shape alimi(biimp)). $)\n    klem9 $p |- ( A. x ( ph <-> ps ) -> A. x ( ph -> ps ) ) $=\n      wph wps wb wph wps wi vx wph wps biimp alimi $.\n  $}\n",
+"statement": {
+"premises": [],
+"conclusion": "( A. x ( ph <-> ps ) -> A. x ( ph -> ps ) )"
+},
+"equals_panel_theorem": [],
+"pool_label": "qlem103",
+"utility": 1,
+"helped": [
+"2albiim"
+],
+"cited_on_other_theorems": [
+"2albiim"
+],
+"strictly_more_general": false,
+"anti_unified": {
+"premises": [],
+"conclusion": "( A. x ( ph <-> ps ) -> A. x ( ph -> ps ) )"
+},
+"kernel": true,
+"independent": true,
+"refusal": ""
+},
+{
+"name": "klem10",
+"shape": "bicomi(alnex)",
+"size": 2,
+"support": 1,
+"holes": 0,
+"sources": [
+"nf3"
+],
+"label": "klem10",
+"offset": 634001,
+"block": "\n  ${\n    $( Track A, attempt 3, arm L: invented from the sixth generation's own accepted proofs, generalized to the most general statement of its steps, and kept by its use on other train theorems (shape bicomi(alnex)). $)\n    klem10 $p |- ( -. E. x ph <-> A. x -. ph ) $=\n      wph wn vx wal wph vx wex wn wph vx alnex bicomi $.\n  $}\n",
+"statement": {
+"premises": [],
+"conclusion": "( -. E. x ph <-> A. x -. ph )"
+},
+"equals_panel_theorem": [],
+"pool_label": "qlem178",
+"utility": 1,
+"helped": [
+"2nexaln"
+],
+"cited_on_other_theorems": [
+"2nexaln"
+],
+"strictly_more_general": false,
+"anti_unified": {
+"premises": [],
+"conclusion": "( -. E. x ph <-> A. x -. ph )"
+},
+"kernel": true,
+"independent": true,
+"refusal": ""
+},
+{
+"name": "klem11",
+"shape": "nfrd(idALT)",
+"size": 2,
+"support": 1,
+"holes": 0,
+"sources": [
+"19.38a"
+],
+"label": "klem11",
+"offset": 639065,
+"block": "\n  ${\n    $( Track A, attempt 3, arm L: invented from the sixth generation's own accepted proofs, generalized to the most general statement of its steps, and kept by its use on other train theorems (shape nfrd(idALT)). $)\n    klem11 $p |- ( F/ x ph -> ( E. x ph -> A. x ph ) ) $=\n      wph vx wnf wph vx wph vx wnf idALT nfrd $.\n  $}\n",
+"statement": {
+"premises": [],
+"conclusion": "( F/ x ph -> ( E. x ph -> A. x ph ) )"
+},
+"equals_panel_theorem": [],
+"pool_label": "qlem540",
+"utility": 1,
+"helped": [
+"nfnt"
+],
+"cited_on_other_theorems": [
+"nfnt"
+],
+"strictly_more_general": false,
+"anti_unified": {
+"premises": [],
+"conclusion": "( F/ x ph -> ( E. x ph -> A. x ph ) )"
+},
+"kernel": true,
+"independent": true,
+"refusal": ""
+},
+{
+"name": "klem12",
+"shape": "3bitrri(exbii(_),19.42v,anass)",
+"size": 4,
+"support": 1,
+"holes": 1,
+"sources": [
+"3exdistr"
+],
+"label": "klem12",
+"offset": 696085,
+"block": "\n  ${\n    $( Track A, attempt 3, arm L: invented from the sixth generation's own accepted proofs, generalized to the most general statement of its steps, and kept by its use on other train theorems (shape 3bitrri(exbii(_),19.42v,anass)). $)\n    $d ph x $.\n    $d ps x $.\n    klem12.1 $e |- ( th <-> ( ( ph /\\ ps ) /\\ ch ) ) $.\n    klem12 $p |- ( ( ph /\\ ( ps /\\ E. x ch ) ) <-> E. x th ) $=\n      wth vx wex wph wps wa wch wa vx wex wph wps wa wch vx wex wa wph wps wch vx wex wa wa wth wph wps wa wch wa vx klem12.1 exbii wph wps wa wch vx 19.42v wph wps wch vx wex anass 3bitrri $.\n  $}\n",
+"statement": {
+"premises": [
+"( th <-> ( ( ph /\\ ps ) /\\ ch ) )"
+],
+"conclusion": "( ( ph /\\ ( ps /\\ E. x ch ) ) <-> E. x th )"
+},
+"equals_panel_theorem": [],
+"pool_label": "qlem62",
+"utility": 1,
+"helped": [
+"4exdistr"
+],
+"cited_on_other_theorems": [
+"4exdistr"
+],
+"strictly_more_general": true,
+"anti_unified": {
+"premises": [
+"( ( ph /\\ ps /\\ ch ) <-> ( ( ph /\\ ps ) /\\ ch ) )"
+],
+"conclusion": "( ( ph /\\ ( ps /\\ E. x ch ) ) <-> E. x ( ph /\\ ps /\\ ch ) )"
+},
+"kernel": true,
+"independent": true,
+"refusal": ""
+},
+{
+"name": "klem13",
+"shape": "a1i(ax-gen(_))",
+"size": 2,
+"support": 1,
+"holes": 1,
+"sources": [
+"spfalw"
+],
+"label": "klem13",
+"offset": 641043,
+"block": "\n  ${\n    $( Track A, attempt 3, arm L: invented from the sixth generation's own accepted proofs, generalized to the most general statement of its steps, and kept by its use on other train theorems (shape a1i(ax-gen(_))). $)\n    klem13.1 $e |- ps $.\n    klem13 $p |- ( ph -> A. x ps ) $=\n      wps vx wal wph wps vx klem13.1 ax-gen a1i $.\n  $}\n",
+"statement": {
+"premises": [
+"ps"
+],
+"conclusion": "( ph -> A. x ps )"
+},
+"equals_panel_theorem": [],
+"pool_label": "qlem73",
+"utility": 1,
+"helped": [
+"ax13dgen3"
+],
+"cited_on_other_theorems": [
+"ax13dgen3"
+],
+"strictly_more_general": true,
+"anti_unified": {
+"premises": [
+"-. ph"
+],
+"conclusion": "( -. ph -> A. x -. ph )"
+},
+"kernel": true,
+"independent": true,
+"refusal": ""
+},
+{
+"name": "klem14",
+"shape": "bitr3i(19.41v,exbii(bicomi(_)))",
+"size": 4,
+"support": 1,
+"holes": 1,
+"sources": [
+"19.41vv"
+],
+"label": "klem14",
+"offset": 694604,
+"block": "\n  ${\n    $( Track A, attempt 3, arm L: invented from the sixth generation's own accepted proofs, generalized to the most general statement of its steps, and kept by its use on other train theorems (shape bitr3i(19.41v,exbii(bicomi(_)))). $)\n    $d ps x $.\n    klem14.1 $e |- ( ch <-> ( ph /\\ ps ) ) $.\n    klem14 $p |- ( ( E. x ph /\\ ps ) <-> E. x ch ) $=\n      wph vx wex wps wa wph wps wa vx wex wch vx wex wph wps vx 19.41v wph wps wa wch vx wch wph wps wa klem14.1 bicomi exbii bitr3i $.\n  $}\n",
+"statement": {
+"premises": [
+"( ch <-> ( ph /\\ ps ) )"
+],
+"conclusion": "( ( E. x ph /\\ ps ) <-> E. x ch )"
+},
+"equals_panel_theorem": [],
+"pool_label": "qlem233",
+"utility": 1,
+"helped": [
+"4exdistr"
+],
+"cited_on_other_theorems": [
+"4exdistr"
+],
+"strictly_more_general": true,
+"anti_unified": {
+"premises": [
+"( E. x ( ph /\\ ps ) <-> ( E. x ph /\\ ps ) )"
+],
+"conclusion": "( ( E. y E. x ph /\\ ps ) <-> E. y E. x ( ph /\\ ps ) )"
+},
+"kernel": true,
+"independent": true,
+"refusal": ""
+},
+{
+"name": "klem15",
+"shape": "bitr3i(2exbii(_),exdistr)",
+"size": 3,
+"support": 1,
+"holes": 1,
+"sources": [
+"3exdistr"
+],
+"label": "klem15",
+"offset": 696350,
+"block": "\n  ${\n    $( Track A, attempt 3, arm L: invented from the sixth generation's own accepted proofs, generalized to the most general statement of its steps, and kept by its use on other train theorems (shape bitr3i(2exbii(_),exdistr)). $)\n    $d ps x $.\n    klem15.1 $e |- ( ( ps /\\ ch ) <-> ph ) $.\n    klem15 $p |- ( E. y E. x ph <-> E. y ( ps /\\ E. x ch ) ) $=\n      wph vx wex vy wex wps wch wa vx wex vy wex wps wch vx wex wa vy wex wps wch wa wph vy vx klem15.1 2exbii wps wch vy vx exdistr bitr3i $.\n  $}\n",
+"statement": {
+"premises": [
+"( ( ps /\\ ch ) <-> ph )"
+],
+"conclusion": "( E. y E. x ph <-> E. y ( ps /\\ E. x ch ) )"
+},
+"equals_panel_theorem": [],
+"pool_label": "qlem237",
+"utility": 1,
+"helped": [
+"4exdistr"
+],
+"cited_on_other_theorems": [
+"4exdistr"
+],
+"strictly_more_general": true,
+"anti_unified": {
+"premises": [
+"( ( ph /\\ ( ps /\\ E. x ch ) ) <-> E. x ( ph /\\ ps /\\ ch ) )"
+],
+"conclusion": "( E. z E. y E. x ( ph /\\ ps /\\ ch ) <-> E. z ( ph /\\ E. y ( ps /\\ E. x ch ) ) )"
+},
+"kernel": true,
+"independent": true,
+"refusal": ""
+},
+{
+"name": "klem16",
+"shape": "bitr3i(albii(bicomi(_)),alnex)",
+"size": 4,
+"support": 1,
+"holes": 1,
+"sources": [
+"alex",
+"alexn"
+],
+"label": "klem16",
+"offset": 648158,
+"block": "\n  ${\n    $( Track A, attempt 3, arm L: invented from the sixth generation's own accepted proofs, generalized to the most general statement of its steps, and kept by its use on other train theorems (shape bitr3i(albii(bicomi(_)),alnex)). $)\n    klem16.1 $e |- ( ph <-> -. ps ) $.\n    klem16 $p |- ( A. x ph <-> -. E. x ps ) $=\n      wph vx wal wps wn vx wal wps vx wex wn wps wn wph vx wph wps wn klem16.1 bicomi albii wps vx alnex bitr3i $.\n  $}\n",
+"statement": {
+"premises": [
+"( ph <-> -. ps )"
+],
+"conclusion": "( A. x ph <-> -. E. x ps )"
+},
+"equals_panel_theorem": [],
+"pool_label": "qlem271",
+"utility": 1,
+"helped": [
+"alinexa"
+],
+"cited_on_other_theorems": [
+"alinexa"
+],
+"strictly_more_general": true,
+"anti_unified": {
+"premises": [
+"( E. x -. ph <-> -. A. x ph )"
+],
+"conclusion": "( A. y E. x -. ph <-> -. E. y A. x ph )"
+},
+"kernel": true,
+"independent": true,
+"refusal": ""
+},
+{
+"name": "klem17",
+"shape": "bitri(2exbii(_),19.41vv)",
+"size": 3,
+"support": 1,
+"holes": 1,
+"sources": [
+"19.41vvv"
+],
+"label": "klem17",
+"offset": 694942,
+"block": "\n  ${\n    $( Track A, attempt 3, arm L: invented from the sixth generation's own accepted proofs, generalized to the most general statement of its steps, and kept by its use on other train theorems (shape bitri(2exbii(_),19.41vv)). $)\n    $d ch x $.\n    $d ch y $.\n    klem17.1 $e |- ( ph <-> ( ps /\\ ch ) ) $.\n    klem17 $p |- ( E. y E. x ph <-> ( E. y E. x ps /\\ ch ) ) $=\n      wph vx wex vy wex wps wch wa vx wex vy wex wps vx wex vy wex wch wa wph wps wch wa vy vx klem17.1 2exbii wps wch vy vx 19.41vv bitri $.\n  $}\n",
+"statement": {
+"premises": [
+"( ph <-> ( ps /\\ ch ) )"
+],
+"conclusion": "( E. y E. x ph <-> ( E. y E. x ps /\\ ch ) )"
+},
+"equals_panel_theorem": [],
+"pool_label": "qlem317",
+"utility": 1,
+"helped": [
+"19.41vvvv"
+],
+"cited_on_other_theorems": [
+"19.41vvvv"
+],
+"strictly_more_general": true,
+"anti_unified": {
+"premises": [
+"( E. x ( ph /\\ ps ) <-> ( E. x ph /\\ ps ) )"
+],
+"conclusion": "( E. z E. y E. x ( ph /\\ ps ) <-> ( E. z E. y E. x ph /\\ ps ) )"
+},
+"kernel": true,
+"independent": true,
+"refusal": ""
+},
+{
+"name": "klem18",
+"shape": "con1i(sylbir(exnal,eximi(_)))",
+"size": 4,
+"support": 1,
+"holes": 1,
+"sources": [
+"19.38"
+],
+"label": "klem18",
+"offset": 652911,
+"block": "\n  ${\n    $( Track A, attempt 3, arm L: invented from the sixth generation's own accepted proofs, generalized to the most general statement of its steps, and kept by its use on other train theorems (shape con1i(sylbir(exnal,eximi(_)))). $)\n    klem18.1 $e |- ( -. ps -> ph ) $.\n    klem18 $p |- ( -. E. x ph -> A. x ps ) $=\n      wps vx wal wph vx wex wps vx wal wn wps wn vx wex wph vx wex wps vx exnal wps wn wph vx klem18.1 eximi sylbir con1i $.\n  $}\n",
+"statement": {
+"premises": [
+"( -. ps -> ph )"
+],
+"conclusion": "( -. E. x ph -> A. x ps )"
+},
+"equals_panel_theorem": [],
+"pool_label": "qlem358",
+"utility": 1,
+"helped": [
+"emptyal"
+],
+"cited_on_other_theorems": [
+"emptyal"
+],
+"strictly_more_general": true,
+"anti_unified": {
+"premises": [
+"( -. ( ph -> ps ) -> ph )"
+],
+"conclusion": "( -. E. x ph -> A. x ( ph -> ps ) )"
+},
+"kernel": true,
+"independent": true,
+"refusal": ""
+},
+{
+"name": "klem19",
+"shape": "imbitrrdi(con3rr3(al2imi(_)),df-ex)",
+"size": 4,
+"support": 1,
+"holes": 1,
+"sources": [
+"speimfw"
+],
+"label": "klem19",
+"offset": 646504,
+"block": "\n  ${\n    $( Track A, attempt 3, arm L: invented from the sixth generation's own accepted proofs, generalized to the most general statement of its steps, and kept by its use on other train theorems (shape imbitrrdi(con3rr3(al2imi(_)),df-ex)). $)\n    klem19.1 $e |- ( ps -> ( -. ch -> ph ) ) $.\n    klem19 $p |- ( -. A. x ph -> ( A. x ps -> E. x ch ) ) $=\n      wph vx wal wn wps vx wal wch wn vx wal wn wch vx wex wps vx wal wch wn vx wal wph vx wal wps wch wn wph vx klem19.1 al2imi con3rr3 wch vx df-ex imbitrrdi $.\n  $}\n",
+"statement": {
+"premises": [
+"( ps -> ( -. ch -> ph ) )"
+],
+"conclusion": "( -. A. x ph -> ( A. x ps -> E. x ch ) )"
+},
+"equals_panel_theorem": [],
+"pool_label": "qlem418",
+"utility": 1,
+"helped": [
+"aleximi"
+],
+"cited_on_other_theorems": [
+"aleximi"
+],
+"strictly_more_general": true,
+"anti_unified": {
+"premises": [
+"( ph -> ( -. ps -> -. x = y ) )"
+],
+"conclusion": "( -. A. x -. x = y -> ( A. x ph -> E. x ps ) )"
+},
+"kernel": true,
+"independent": true,
+"refusal": ""
+},
+{
+"name": "klem20",
+"shape": "syl(_,albi)",
+"size": 2,
+"support": 1,
+"holes": 1,
+"sources": [
+"albidh"
+],
+"label": "klem20",
+"offset": 647319,
+"block": "\n  ${\n    $( Track A, attempt 3, arm L: invented from the sixth generation's own accepted proofs, generalized to the most general statement of its steps, and kept by its use on other train theorems (shape syl(_,albi)). $)\n    klem20.1 $e |- ( ph -> A. x ( ps <-> ch ) ) $.\n    klem20 $p |- ( ph -> ( A. x ps <-> A. x ch ) ) $=\n      wph wps wch wb vx wal wps vx wal wch vx wal wb klem20.1 wps wch vx albi syl $.\n  $}\n",
+"statement": {
+"premises": [
+"( ph -> A. x ( ps <-> ch ) )"
+],
+"conclusion": "( ph -> ( A. x ps <-> A. x ch ) )"
+},
+"equals_panel_theorem": [],
+"pool_label": "qlem565",
+"utility": 1,
+"helped": [
+"alexbii"
+],
+"cited_on_other_theorems": [
+"albii",
+"alexbii"
+],
+"strictly_more_general": false,
+"anti_unified": {
+"premises": [
+"( ph -> A. x ( ps <-> ch ) )"
+],
+"conclusion": "( ph -> ( A. x ps <-> A. x ch ) )"
+},
+"kernel": true,
+"independent": true,
+"refusal": ""
+},
+{
+"name": "klem21",
+"shape": "sylbi(alex,con1i(19.2d(_)))",
+"size": 4,
+"support": 1,
+"holes": 1,
+"sources": [
+"spnfw"
+],
+"label": "klem21",
+"offset": 709360,
+"block": "\n  ${\n    $( Track A, attempt 3, arm L: invented from the sixth generation's own accepted proofs, generalized to the most general statement of its steps, and kept by its use on other train theorems (shape sylbi(alex,con1i(19.2d(_)))). $)\n    klem21.1 $e |- ( -. ps -> A. x -. ph ) $.\n    klem21 $p |- ( A. x ph -> ps ) $=\n      wph vx wal wph wn vx wex wn wps wph vx alex wps wph wn vx wex wps wn wph wn vx klem21.1 19.2d con1i sylbi $.\n  $}\n",
+"statement": {
+"premises": [
+"( -. ps -> A. x -. ph )"
+],
+"conclusion": "( A. x ph -> ps )"
+},
+"equals_panel_theorem": [],
+"pool_label": "qlem616",
+"utility": 1,
+"helped": [
+"spsv"
+],
+"cited_on_other_theorems": [
+"spsv"
+],
+"strictly_more_general": true,
+"anti_unified": {
+"premises": [
+"( -. ph -> A. x -. ph )"
+],
+"conclusion": "( A. x ph -> ph )"
+},
+"kernel": true,
+"independent": true,
+"refusal": ""
+},
+{
+"name": "klem22",
+"shape": "sylbi(alnex,_)",
+"size": 2,
+"support": 1,
+"holes": 1,
+"sources": [
+"nfntht2"
+],
+"label": "klem22",
+"offset": 634001,
+"block": "\n  ${\n    $( Track A, attempt 3, arm L: invented from the sixth generation's own accepted proofs, generalized to the most general statement of its steps, and kept by its use on other train theorems (shape sylbi(alnex,_)). $)\n    klem22.1 $e |- ( -. E. x ph -> ps ) $.\n    klem22 $p |- ( A. x -. ph -> ps ) $=\n      wph wn vx wal wph vx wex wn wps wph vx alnex klem22.1 sylbi $.\n  $}\n",
+"statement": {
+"premises": [
+"( -. E. x ph -> ps )"
+],
+"conclusion": "( A. x -. ph -> ps )"
+},
+"equals_panel_theorem": [],
+"pool_label": "qlem618",
+"utility": 1,
+"helped": [
+"nsb"
+],
+"cited_on_other_theorems": [
+"nsb"
+],
+"strictly_more_general": true,
+"anti_unified": {
+"premises": [
+"( -. E. x ph -> F/ x ph )"
+],
+"conclusion": "( A. x -. ph -> F/ x ph )"
+},
+"kernel": true,
+"independent": true,
+"refusal": ""
+},
+{
+"name": "klem23",
+"shape": "sylbi(df-ex,con1i(_))",
+"size": 3,
+"support": 4,
+"holes": 1,
+"sources": [
+"ax5e",
+"eximi",
+"exlimiv",
+"spimfw"
+],
+"label": "klem23",
+"offset": 633611,
+"block": "\n  ${\n    $( Track A, attempt 3, arm L: invented from the sixth generation's own accepted proofs, generalized to the most general statement of its steps, and kept by its use on other train theorems (shape sylbi(df-ex,con1i(_))). $)\n    klem23.1 $e |- ( -. ps -> A. x -. ph ) $.\n    klem23 $p |- ( E. x ph -> ps ) $=\n      wph vx wex wph wn vx wal wn wps wph vx df-ex wps wph wn vx wal klem23.1 con1i sylbi $.\n  $}\n",
+"statement": {
+"premises": [
+"( -. ps -> A. x -. ph )"
+],
+"conclusion": "( E. x ph -> ps )"
+},
+"equals_panel_theorem": [],
+"pool_label": "qlem620",
+"utility": 1,
+"helped": [
+"aleximi"
+],
+"cited_on_other_theorems": [
+"aleximi"
+],
+"strictly_more_general": false,
+"anti_unified": {
+"premises": [
+"( -. ps -> A. x -. ph )"
+],
+"conclusion": "( E. x ph -> ps )"
+},
+"kernel": true,
+"independent": true,
+"refusal": ""
+},
+{
+"name": "klem24",
+"shape": "sylibr(_,bibi12i(df-nf,df-nf))",
+"size": 4,
+"support": 1,
+"holes": 1,
+"sources": [
+"nfbidv"
+],
+"label": "klem24",
+"offset": 637286,
+"block": "\n  ${\n    $( Track A, attempt 3, arm L: invented from the sixth generation's own accepted proofs, generalized to the most general statement of its steps, and kept by its use on other train theorems (shape sylibr(_,bibi12i(df-nf,df-nf))). $)\n    klem24.1 $e |- ( ph -> ( ( E. x ps -> A. x ps ) <-> ( E. y ch -> A. y ch ) ) ) $.\n    klem24 $p |- ( ph -> ( F/ x ps <-> F/ y ch ) ) $=\n      wph wps vx wex wps vx wal wi wch vy wex wch vy wal wi wb wps vx wnf wch vy wnf wb klem24.1 wps vx wnf wps vx wex wps vx wal wi wch vy wnf wch vy wex wch vy wal wi wps vx df-nf wch vy df-nf bibi12i sylibr $.\n  $}\n",
+"statement": {
+"premises": [
+"( ph -> ( ( E. x ps -> A. x ps ) <-> ( E. y ch -> A. y ch ) ) )"
+],
+"conclusion": "( ph -> ( F/ x ps <-> F/ y ch ) )"
+},
+"equals_panel_theorem": [],
+"pool_label": "qlem655",
+"utility": 1,
+"helped": [
+"nfbiit"
+],
+"cited_on_other_theorems": [
+"nfbiit"
+],
+"strictly_more_general": true,
+"anti_unified": {
+"premises": [
+"( ph -> ( ( E. x ps -> A. x ps ) <-> ( E. x ch -> A. x ch ) ) )"
+],
+"conclusion": "( ph -> ( F/ x ps <-> F/ x ch ) )"
+},
+"kernel": true,
+"independent": true,
+"refusal": ""
+},
+{
+"name": "klem25",
+"shape": "3bitr3i(_,exbii(pm4.64),_)",
+"size": 3,
+"support": 1,
+"holes": 2,
+"sources": [
+"19.45v"
+],
+"label": "klem25",
+"offset": 656354,
+"block": "\n  ${\n    $( Track A, attempt 3, arm L: invented from the sixth generation's own accepted proofs, generalized to the most general statement of its steps, and kept by its use on other train theorems (shape 3bitr3i(_,exbii(pm4.64),_)). $)\n    klem25.1 $e |- ( E. x ( -. ph -> ps ) <-> th ) $.\n    klem25.2 $e |- ( th <-> ch ) $.\n    klem25 $p |- ( E. x ( ph \\/ ps ) <-> ch ) $=\n      wph wn wps wi vx wex wth wph wps wo vx wex wch klem25.1 wph wn wps wi wph wps wo vx wph wps pm4.64 exbii klem25.2 3bitr3i $.\n  $}\n",
+"statement": {
+"premises": [
+"( E. x ( -. ph -> ps ) <-> th )",
+"( th <-> ch )"
+],
+"conclusion": "( E. x ( ph \\/ ps ) <-> ch )"
+},
+"equals_panel_theorem": [],
+"pool_label": "qlem50",
+"utility": 1,
+"helped": [
+"19.43"
+],
+"cited_on_other_theorems": [
+"19.43"
+],
+"strictly_more_general": true,
+"anti_unified": {
+"premises": [
+"( E. x ( -. ph -> ps ) <-> ( -. ph -> E. x ps ) )",
+"( ( -. ph -> E. x ps ) <-> ( ph \\/ E. x ps ) )"
+],
+"conclusion": "( E. x ( ph \\/ ps ) <-> ( ph \\/ E. x ps ) )"
+},
+"kernel": true,
+"independent": true,
+"refusal": ""
+},
+{
+"name": "klem26",
+"shape": "bitr2i(_,con1bii(bitr3i(alnex,_)))",
+"size": 4,
+"support": 1,
+"holes": 2,
+"sources": [
+"exbii"
+],
+"label": "klem26",
+"offset": 634001,
+"block": "\n  ${\n    $( Track A, attempt 3, arm L: invented from the sixth generation's own accepted proofs, generalized to the most general statement of its steps, and kept by its use on other train theorems (shape bitr2i(_,con1bii(bitr3i(alnex,_)))). $)\n    klem26.1 $e |- ( ps <-> -. ch ) $.\n    klem26.2 $e |- ( A. x -. ph <-> ch ) $.\n    klem26 $p |- ( E. x ph <-> ps ) $=\n      wps wch wn wph vx wex klem26.1 wph vx wex wch wph vx wex wn wph wn vx wal wch wph vx alnex klem26.2 bitr3i con1bii bitr2i $.\n  $}\n",
+"statement": {
+"premises": [
+"( ps <-> -. ch )",
+"( A. x -. ph <-> ch )"
+],
+"conclusion": "( E. x ph <-> ps )"
+},
+"equals_panel_theorem": [],
+"pool_label": "qlem212",
+"utility": 1,
+"helped": [
+"cbvexvw"
+],
+"cited_on_other_theorems": [
+"cbvexvw"
+],
+"strictly_more_general": true,
+"anti_unified": {
+"premises": [
+"( E. x ps <-> -. A. x -. ps )",
+"( A. x -. ph <-> A. x -. ps )"
+],
+"conclusion": "( E. x ph <-> E. x ps )"
+},
+"kernel": true,
+"independent": true,
+"refusal": ""
+},
+{
+"name": "klem27",
+"shape": "bitr4i(exnalimn,xchbinxr(_,_))",
+"size": 3,
+"support": 1,
+"holes": 2,
+"sources": [
+"19.41v"
+],
+"label": "klem27",
+"offset": 655412,
+"block": "\n  ${\n    $( Track A, attempt 3, arm L: invented from the sixth generation's own accepted proofs, generalized to the most general statement of its steps, and kept by its use on other train theorems (shape bitr4i(exnalimn,xchbinxr(_,_))). $)\n    klem27.1 $e |- ( ch <-> -. th ) $.\n    klem27.2 $e |- ( A. x ( ph -> -. ps ) <-> th ) $.\n    klem27 $p |- ( E. x ( ph /\\ ps ) <-> ch ) $=\n      wph wps wa vx wex wph wps wn wi vx wal wn wch wph wps vx exnalimn wch wth wph wps wn wi vx wal klem27.1 klem27.2 xchbinxr bitr4i $.\n  $}\n",
+"statement": {
+"premises": [
+"( ch <-> -. th )",
+"( A. x ( ph -> -. ps ) <-> th )"
+],
+"conclusion": "( E. x ( ph /\\ ps ) <-> ch )"
+},
+"equals_panel_theorem": [],
+"pool_label": "qlem311",
+"utility": 1,
+"helped": [
+"equsexvw"
+],
+"cited_on_other_theorems": [
+"equsexvw"
+],
+"strictly_more_general": true,
+"anti_unified": {
+"premises": [
+"( ( E. x ph /\\ ps ) <-> -. ( E. x ph -> -. ps ) )",
+"( A. x ( ph -> -. ps ) <-> ( E. x ph -> -. ps ) )"
+],
+"conclusion": "( E. x ( ph /\\ ps ) <-> ( E. x ph /\\ ps ) )"
+},
+"kernel": true,
+"independent": true,
+"refusal": ""
+},
+{
+"name": "klem28",
+"shape": "impbid2(_,syl5com(nfrd(idALT),_))",
+"size": 4,
+"support": 1,
+"holes": 2,
+"sources": [
+"19.38a"
+],
+"label": "klem28",
+"offset": 639065,
+"block": "\n  ${\n    $( Track A, attempt 3, arm L: invented from the sixth generation's own accepted proofs, generalized to the most general statement of its steps, and kept by its use on other train theorems (shape impbid2(_,syl5com(nfrd(idALT),_))). $)\n    klem28.1 $e |- ( ps -> ch ) $.\n    klem28.2 $e |- ( ch -> ( ( E. x ph -> A. x ph ) -> ps ) ) $.\n    klem28 $p |- ( F/ x ph -> ( ps <-> ch ) ) $=\n      wph vx wnf wps wch klem28.1 wph vx wnf wph vx wex wph vx wal wi wch wps wph vx wnf wph vx wph vx wnf idALT nfrd klem28.2 syl5com impbid2 $.\n  $}\n",
+"statement": {
+"premises": [
+"( ps -> ch )",
+"( ch -> ( ( E. x ph -> A. x ph ) -> ps ) )"
+],
+"conclusion": "( F/ x ph -> ( ps <-> ch ) )"
+},
+"equals_panel_theorem": [],
+"pool_label": "qlem448",
+"utility": 1,
+"helped": [
+"19.38b"
+],
+"cited_on_other_theorems": [
+"19.38b"
+],
+"strictly_more_general": true,
+"anti_unified": {
+"premises": [
+"( ( E. x ph -> A. x ps ) -> A. x ( ph -> ps ) )",
+"( A. x ( ph -> ps ) -> ( ( E. x ph -> A. x ph ) -> ( E. x ph -> A. x ps ) ) )"
+],
+"conclusion": "( F/ x ph -> ( ( E. x ph -> A. x ps ) <-> A. x ( ph -> ps ) ) )"
+},
+"kernel": true,
+"independent": true,
+"refusal": ""
+},
+{
+"name": "klem29",
+"shape": "impbii(_,ja(_,exa1))",
+"size": 3,
+"support": 1,
+"holes": 2,
+"sources": [
+"19.37v"
+],
+"label": "klem29",
+"offset": 653328,
+"block": "\n  ${\n    $( Track A, attempt 3, arm L: invented from the sixth generation's own accepted proofs, generalized to the most general statement of its steps, and kept by its use on other train theorems (shape impbii(_,ja(_,exa1))). $)\n    klem29.1 $e |- ( E. x ( ph -> ps ) -> ( ch -> E. x ps ) ) $.\n    klem29.2 $e |- ( -. ch -> E. x ( ph -> ps ) ) $.\n    klem29 $p |- ( E. x ( ph -> ps ) <-> ( ch -> E. x ps ) ) $=\n      wph wps wi vx wex wch wps vx wex wi klem29.1 wch wps vx wex wph wps wi vx wex klem29.2 wps wph vx exa1 ja impbii $.\n  $}\n",
+"statement": {
+"premises": [
+"( E. x ( ph -> ps ) -> ( ch -> E. x ps ) )",
+"( -. ch -> E. x ( ph -> ps ) )"
+],
+"conclusion": "( E. x ( ph -> ps ) <-> ( ch -> E. x ps ) )"
+},
+"equals_panel_theorem": [],
+"pool_label": "qlem464",
+"utility": 1,
+"helped": [
+"19.35"
+],
+"cited_on_other_theorems": [
+"19.35"
+],
+"strictly_more_general": true,
+"anti_unified": {
+"premises": [
+"( E. x ( ph -> ps ) -> ( ph -> E. x ps ) )",
+"( -. ph -> E. x ( ph -> ps ) )"
+],
+"conclusion": "( E. x ( ph -> ps ) <-> ( ph -> E. x ps ) )"
+},
+"kernel": true,
+"independent": true,
+"refusal": ""
+},
+{
+"name": "klem30",
+"shape": "sylbi(_,con1i(sylbir(alnex,_)))",
+"size": 4,
+"support": 1,
+"holes": 2,
+"sources": [
+"eximi"
+],
+"label": "klem30",
+"offset": 634001,
+"block": "\n  ${\n    $( Track A, attempt 3, arm L: invented from the sixth generation's own accepted proofs, generalized to the most general statement of its steps, and kept by its use on other train theorems (shape sylbi(_,con1i(sylbir(alnex,_)))). $)\n    klem30.1 $e |- ( ph <-> -. ch ) $.\n    klem30.2 $e |- ( A. x -. ps -> ch ) $.\n    klem30 $p |- ( ph -> E. x ps ) $=\n      wph wch wn wps vx wex klem30.1 wps vx wex wch wps vx wex wn wps wn vx wal wch wps vx alnex klem30.2 sylbir con1i sylbi $.\n  $}\n",
+"statement": {
+"premises": [
+"( ph <-> -. ch )",
+"( A. x -. ps -> ch )"
+],
+"conclusion": "( ph -> E. x ps )"
+},
+"equals_panel_theorem": [],
+"pool_label": "qlem607",
+"utility": 1,
+"helped": [
+"19.8aw"
+],
+"cited_on_other_theorems": [
+"19.8aw"
+],
+"strictly_more_general": true,
+"anti_unified": {
+"premises": [
+"( E. x ph <-> -. A. x -. ph )",
+"( A. x -. ps -> A. x -. ph )"
+],
+"conclusion": "( E. x ph -> E. x ps )"
+},
+"kernel": true,
+"independent": true,
+"refusal": ""
+},
+{
+"name": "klem31",
+"shape": "biadanii(_,impbid2(_,_))",
+"size": 2,
+"support": 2,
+"holes": 3,
+"sources": [
+"2albiim",
+"albiim"
+],
+"label": "klem31",
+"offset": 631883,
+"block": "\n  ${\n    $( Track A, attempt 3, arm L: invented from the sixth generation's own accepted proofs, generalized to the most general statement of its steps, and kept by its use on other train theorems (shape biadanii(_,impbid2(_,_))). $)\n    klem31.1 $e |- ( ph -> ps ) $.\n    klem31.2 $e |- ( ph -> ch ) $.\n    klem31.3 $e |- ( ps -> ( ch -> ph ) ) $.\n    klem31 $p |- ( ph <-> ( ps /\\ ch ) ) $=\n      wph wps wch klem31.1 wps wph wch klem31.2 klem31.3 impbid2 biadanii $.\n  $}\n",
+"statement": {
+"premises": [
+"( ph -> ps )",
+"( ph -> ch )",
+"( ps -> ( ch -> ph ) )"
+],
+"conclusion": "( ph <-> ( ps /\\ ch ) )"
+},
+"equals_panel_theorem": [],
+"pool_label": "qlem141",
+"utility": 1,
+"helped": [
+"sban"
+],
+"cited_on_other_theorems": [
+"sban"
+],
+"strictly_more_general": true,
+"anti_unified": {
+"premises": [
+"( A. x ph -> A. x ps )",
+"( A. x ph -> A. x ch )",
+"( A. x ps -> ( A. x ch -> A. x ph ) )"
+],
+"conclusion": "( A. x ph <-> ( A. x ps /\\ A. x ch ) )"
+},
+"kernel": true,
+"independent": true,
+"refusal": ""
+}
+],
+"all_accepted_by_both": true
+}
