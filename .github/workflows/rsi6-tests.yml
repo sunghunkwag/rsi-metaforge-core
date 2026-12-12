@@ -164,6 +164,7 @@ jobs:
           python -m unittest rsi6.tests.test_meta_holdout rsi6.tests.test_update_rule
           rsi6.tests.test_dev_update_rule rsi6.tests.test_update_reading rsi6.tests.test_replay_update
           rsi6.tests.test_rule_confirmation rsi6.tests.test_exchangeable_rule
+          rsi6.tests.test_conditional_rule
 
       - name: Self-simulation of 2026-12-07 (the budget replay, the self-model, the learner that simulates itself, the loop's arms; no data)
         run: python -m rsi6.tests.test_selfsim
