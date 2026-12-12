@@ -1,0 +1,7 @@
+worker 1/2: panel 3400 problems, sha256 44314b8052dcb37209f4510b2f8d2d05b72b75929ff1002b9cecff00ce14e007
+BX s7: train 3.004e+12 ops, 490 steps, 7872 problems, 45 cpu-s; elapsed 166 s
+B s6: train 3.004e+12 ops, 490 steps, 7872 problems, 52 cpu-s; elapsed 319 s
+B s7: train 3.004e+12 ops, 490 steps, 7872 problems, 51 cpu-s; elapsed 470 s
+F s6: train 3.001e+12 ops, 2610 steps, 167040 problems, 81 cpu-s; elapsed 553 s
+F s8: train 3.001e+12 ops, 2610 steps, 167040 problems, 85 cpu-s; elapsed 639 s
+worker 1 done, 639 s

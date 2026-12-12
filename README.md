@@ -57,10 +57,17 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
   0.99 to 1.00 after one supervision step and 0.37 to 1.00 after four at every budget: it still does
   not stop. Next: the first technique, a learned exit, and a panel past depth 12
   ([`latent/runs/l02_backbone_replication/RESULTS.md`](latent/runs/l02_backbone_replication/RESULTS.md)).
-  **L03 (pre-registered, 2026-12-12)**: the first technique, Ouro's learned exit (an exit distribution over supervision
-  steps, trained with its entropy-regularized and improvement-labelled objectives), against the backbone run for at
-  least the exit's realized mean steps, on a panel of 78-node graphs up to depth 36
-  ([`latent/runs/l03_learned_exit/PROTOCOL.md`](latent/runs/l03_learned_exit/PROTOCOL.md)).
+* **Track B, L03 (development, 2026-12-12): the first technique, a learned exit, does not pass.** Ouro's exit (an exit
+  distribution over supervision steps, trained with Ouro's entropy-regularized and improvement-labelled objectives; the
+  backbone's weights stay bit-identical to the backbone alone) stops after 1.0 to 1.7 supervision steps on average and
+  never after more than two, whatever the problem's depth; on a fresh panel of 78-node graphs to depth 36 its horizon is
+  10 to 11 against 16 to 19 for the same backbone run for two steps on every problem (at most twice the exit's mean
+  compute), on all three seeds (Holm p below 1e-30), and no threshold puts it above the fixed-step curve. It stays behind
+  its off flag; the next run of the technique makes one fix (attempt 2 of at most 4). Reported beside the gate: **the
+  backbone itself, trained on depths 3 to 6 of 30-node graphs, answers problems to depth 36 on 78-node graphs with four
+  or five supervision steps** (seven to nine levels per step, no fall through sixteen steps on this panel; not yet
+  replicated); on ProsQA's split the exit keeps 0.94 to 0.96 where four fixed steps fall to 0.74 to 0.77, still below
+  one fixed step (0.98 to 1.00) ([`latent/runs/l03_learned_exit/RESULTS.md`](latent/runs/l03_learned_exit/RESULTS.md)).
 
 * **What holds.** In formal proof, a search whose premise-ranking model is rebuilt each generation
   from its own accepted proofs improves for three generations on 1,178 theorems no search had read
@@ -155,6 +162,7 @@ later instruction are recorded in [`rsi6/OWNER_DIRECTIVE.md`](rsi6/OWNER_DIRECTI
 | Track A, attempt 2: lemmas kept by their measured use, 2026-12-12 (development) | the library, by lemmas the search cited on other train theorems | not passed: 320 against 318 (p 0.79); 5 of 320 proofs cite a lemma; with the model fixed +1 |
 | Track A, attempt 3: lemmas stated as the most general statement of their steps, 2026-12-12 (development) | the library, by generalized lemmas the search cited on other train theorems | not passed: 323 against 318 (p 0.44); 15 of 323 proofs cite a lemma; with the model fixed +7 / -2, every gain through a lemma |
 | Track B, L01 and L02: a TRM-style backbone, 2026-12-11 and 12-12 (development) | how one small core is applied: recursively with deep supervision, or once | passed and replicated: horizon 12 against 2 on six seeds and two panels, at half, the same and double the budget |
+| Track B, L03: a learned exit (Ouro), 2026-12-12 (development) | when the backbone stops: by a gate trained with Ouro's objectives, or after a fixed number of steps | not passed: horizon 10 to 11 against 16 to 19 at matched compute on a panel to depth 36; the exit does not depend on the problem |
 
 ## How the claims are checked
 
@@ -222,7 +230,7 @@ python -m rsi6.experiments.independent_check     # every committed proof of the 
 python -m rsi6.experiments.reread_proof_paired   # the paired second reading of amendments 7 and 8
 python -m rsi6.experiments.report                # every number of the registered rounds, from the ledger
 
-python -m unittest latent.tests.test_latent      # Track B (needs PyTorch, CPU); a run: latent/runs/*/reproduce.sh
+python -m unittest latent.tests.test_latent latent.tests.test_exit   # Track B (needs PyTorch, CPU); a run: latent/runs/*/reproduce.sh
 ```
 
 Every test the CI runs is listed in [`.github/workflows/rsi6-tests.yml`](.github/workflows/rsi6-tests.yml);

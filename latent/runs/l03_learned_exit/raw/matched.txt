@@ -1,0 +1,30 @@
+B s8 at x1.1 of the budget: 50.4 cpu-s (0.919 of BX's)
+{
+ "seed": 8,
+ "BX_train_cpu_s": 54.81625253600001,
+ "tried": [
+  {
+   "k": 1,
+   "budget_scale": 1.1,
+   "cpu_s": 50.38580408599999,
+   "ratio_to_BX": 0.9191763711484954
+  }
+ ],
+ "in_band": true,
+ "scored": "arm_B_s8_cpu1.json",
+ "K_B": 2,
+ "horizon_BX": 11,
+ "horizon_B_at_K_B": 18,
+ "deeper_right_BX": 1970,
+ "deeper_right_B_at_K_B": 2108,
+ "mcnemar": {
+  "a": 1970,
+  "b": 2108,
+  "difference": -138,
+  "gained": 375,
+  "lost": 513,
+  "p": 4.101291392074706e-06
+ },
+ "seed_passes": false,
+ "B_params_sha256": "afde3b945d1059fa25f0ea9d552f7e86e7b660ec5e898b867436c9d002c9f7b0"
+}

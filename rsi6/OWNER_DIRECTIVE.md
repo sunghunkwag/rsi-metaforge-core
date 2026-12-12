@@ -1386,3 +1386,20 @@ changed in `sakana-experiments`.
   by compression, not by use): 16 of 694 candidates kept by their cited use on other train theorems. Not passed: 320
   against 318 on the panel (p 0.79), 5 proofs cite a kept lemma, +1 with the model fixed. By change C the mechanism is
   kept and the next run makes one more fix (attempt 3 of at most 4).
+
+**The third scheduled run (2026-12-12, 10:53 UTC to about 12:45 UTC).** Nothing of instruction 34's record needed
+adding: the decision, `AGENTS.md` and the note in `sakana-experiments` were in place, and nothing was changed in
+`sakana-experiments`.
+
+* **Track A, attempt 3** (`results/lemma_invention_3_20261212/`): the fix of attempt 2's diagnosed cause (candidates as
+  specific as the single instances they were seen in): each fragment stated as the most general statement its own steps
+  allow (explanation-based generalization), with attempt 2's selection by measured use. Not passed: 323 against 318 on
+  the panel (16 gained, 11 lost, p 0.44); with the model held fixed the lemmas gain 7 theorems and lose 2, every gain
+  through a cited lemma. By change C the mechanism is kept and the next run makes the last fix the line allows
+  (attempt 4 of at most 4).
+* **Track B, L03** (`latent/runs/l03_learned_exit/`): the first technique added to the replicated backbone, Ouro's
+  learned exit, on a panel of 78-node graphs to depth 36. Not passed on any seed: the exit stops by the second
+  supervision step whatever the problem, and the backbone run for two steps reaches far deeper at at most twice its
+  compute. The exit stays behind its off flag; the next run of the technique makes one fix (attempt 2 of at most 4).
+  Reported beside the gate: the backbone alone answers problems to depth 36 on graphs 2.6 times larger than any
+  trained, given four or five supervision steps.
