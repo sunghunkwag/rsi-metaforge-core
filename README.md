@@ -58,6 +58,10 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
   0.99 to 1.00 after one supervision step and 0.37 to 1.00 after four at every budget: it still does
   not stop. Next: the first technique, a learned exit, and a panel past depth 12
   ([`latent/runs/l02_backbone_replication/RESULTS.md`](latent/runs/l02_backbone_replication/RESULTS.md)).
+  **L03 (pre-registered, 2026-12-12)**: the first technique, Ouro's learned exit (an exit distribution over supervision
+  steps, trained with its entropy-regularized and improvement-labelled objectives), against the backbone run for at
+  least the exit's realized mean steps, on a panel of 78-node graphs up to depth 36
+  ([`latent/runs/l03_learned_exit/PROTOCOL.md`](latent/runs/l03_learned_exit/PROTOCOL.md)).
 
 * **What holds.** In formal proof, a search whose premise-ranking model is rebuilt each generation
   from its own accepted proofs improves for three generations on 1,178 theorems no search had read

@@ -280,3 +280,8 @@ jobs:
       # controls, the operation counts and the training loop. No network: ProsQA is not fetched.
       - name: Track B, latent reasoning (generator, models, counts, training loop; no data)
         run: python -m unittest latent.tests.test_latent
+
+      # L03: the deeper problems and the larger vocabulary (latent/data/deep.py), the learned exit
+      # (latent/exit.py): its distribution, Ouro's two objectives, the backbone left on its own trajectory.
+      - name: Track B, L03 (deeper problems, the learned exit; no data)
+        run: python -m unittest latent.tests.test_exit
