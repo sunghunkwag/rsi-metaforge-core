@@ -1,0 +1,22 @@
+{
+  "source": "ProsQA, from the repository of COCONUT (Hao et al., arXiv 2412.06769)",
+  "repository": "https://github.com/facebookresearch/coconut",
+  "commit": "27273cb8cca4bb763c041a63b036d0c3b7cbbb48",
+  "license": "MIT (Copyright (c) Meta Platforms, Inc. and affiliates); the data files are fetched, not committed",
+  "url_template": "https://raw.githubusercontent.com/facebookresearch/coconut/{commit}/data/{name}",
+  "files": {
+    "prosqa_train.json": {
+      "bytes": 30872695,
+      "sha256": "99e40ce7e9107fd02e35bcd78a7a4479bd57f415bab0a6efd37cc11a72e594f6"
+    },
+    "prosqa_valid.json": {
+      "bytes": 518208,
+      "sha256": "c74e0de24f1e90ec48b1a993e6458a7be4caeef3928f5104e3c2e45d689a5249"
+    },
+    "prosqa_test.json": {
+      "bytes": 856611,
+      "sha256": "82ddc0afe6ee30eb31bb16fa208e293e55278a20fa987098d48519cae7e12680"
+    }
+  },
+  "pinned": "2026-12-11, from a clone at the pinned commit, before any model of latent/ was trained or evaluated on the files; one statistics script read them first (depths, sizes and how far shallow cues go; its numbers are in runs/l01_trm_backbone/PROTOCOL.md)"
+}

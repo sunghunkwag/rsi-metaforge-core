@@ -10,11 +10,13 @@ on:
     paths:
       - "rsi6/**"
       - "studies/**"
+      - "latent/**"
       - ".github/workflows/rsi6-tests.yml"
   pull_request:
     paths:
       - "rsi6/**"
       - "studies/**"
+      - "latent/**"
       - ".github/workflows/rsi6-tests.yml"
   workflow_dispatch:
 
@@ -160,6 +162,12 @@ jobs:
       - name: Self-expectation of 2026-12-08 (the learner that expects itself, the model made from verified runs, the loop; no data)
         run: python -m rsi6.tests.test_selfexp
 
+      - name: Lemma invention of Track A (the step on a toy domain; the proof form's adapter and both checkers; fetches set.mm by hash)
+        run: python -m rsi6.tests.test_invention
+
+      - name: Lemma invention of Track A, attempt 2 (candidates kept by their measured use; toy domain; the proof form's candidates through both checkers; fetches set.mm by hash)
+        run: python -m rsi6.tests.test_invention_select
+
       # These modules have no __main__ block, so they are run through unittest; "python -m" on
       # them alone would run nothing and still succeed.
       - name: Proof-form studies of 2026-12-01 to 12-04 (shape filter, anchored update, portfolio, capsules, templates, context replay)
@@ -240,6 +248,12 @@ jobs:
       - name: Self-expectation of 2026-12-08 (the learner that expects itself, the model made from verified runs, the loop; no data)
         run: python -m rsi6.tests.test_selfexp
 
+      - name: Lemma invention of Track A (the step on a toy domain; the proof form's adapter and both checkers; fetches set.mm by hash)
+        run: python -m rsi6.tests.test_invention
+
+      - name: Lemma invention of Track A, attempt 2 (candidates kept by their measured use; toy domain; the proof form's candidates through both checkers; fetches set.mm by hash)
+        run: python -m rsi6.tests.test_invention_select
+
       # These modules have no __main__ block, so they are run through unittest; "python -m" on
       # them alone would run nothing and still succeed.
       - name: Proof-form studies of 2026-12-01 to 12-04 (shape filter, anchored update, portfolio, capsules, templates, context replay)
@@ -248,9 +262,9 @@ jobs:
           rsi6.tests.test_proof_portfolio rsi6.tests.test_proof_capsules rsi6.tests.test_proof_templates
           rsi6.tests.test_context_replay
 
-  # The memory and plasticity controller (studies/memory_plasticity/) needs PyTorch, which no other
-  # job installs and which the rsi6 package may not import (test_kernel). Its tests read small
-  # databases written into the tests, not set.mm.
+  # The memory and plasticity controller (studies/memory_plasticity/) and Track B (latent/) need
+  # PyTorch, which no other job installs and which the rsi6 package may not import (test_kernel).
+  # Their tests read small databases written into the tests, not set.mm, and fetch nothing.
   torch:
     name: Memory and plasticity controller (PyTorch, CPU)
     runs-on: ubuntu-latest
@@ -272,3 +286,8 @@ jobs:
 
       - name: Controller cell and its proof-search adapter
         run: python -m unittest studies.memory_plasticity.test_memory_plastic_cell studies.memory_plasticity.test_memory_plastic_prover
+
+      # Track B (latent/): the depth-controlled generator, the encoding, the backbone and its two
+      # controls, the operation counts and the training loop. No network: ProsQA is not fetched.
+      - name: Track B, latent reasoning (generator, models, counts, training loop; no data)
+        run: python -m unittest latent.tests.test_latent

@@ -1,0 +1,337 @@
+{
+ "set.mm sha256": "6fe2ae61cb7ef74da2be30b3fbfc64f144c4e09bf502ff7570d6975d28290293",
+ "panel": {
+  "of": 504,
+  "sha256": "b5a5760024bcec1f07b4afb1cdb173553684dad545b14ab96f647e36942352ee"
+ },
+ "missing": [],
+ "validity": {
+  "test_T0": {
+   "proofs": 71,
+   "refused": 0,
+   "examples": []
+  },
+  "test_I": {
+   "proofs": 318,
+   "refused": 0,
+   "examples": []
+  },
+  "test_L": {
+   "proofs": 320,
+   "refused": 0,
+   "examples": []
+  },
+  "test_R": {
+   "proofs": 312,
+   "refused": 0,
+   "examples": []
+  },
+  "test_H": {
+   "proofs": 326,
+   "refused": 0,
+   "examples": []
+  },
+  "gen_I": {
+   "proofs": 192,
+   "refused": 0,
+   "examples": []
+  },
+  "gen_L": {
+   "proofs": 193,
+   "refused": 0,
+   "examples": []
+  },
+  "gen_R": {
+   "proofs": 201,
+   "refused": 0,
+   "examples": []
+  },
+  "gen_H": {
+   "proofs": 290,
+   "refused": 0,
+   "examples": []
+  }
+ },
+ "lemmas_accepted_by_both": {
+  "L": true,
+  "R": true
+ },
+ "proved": {
+  "T0": 71,
+  "I": 318,
+  "L": 320,
+  "R": 312,
+  "H": 326
+ },
+ "comparisons": {
+  "L_vs_I": {
+   "a": 320,
+   "b": 318,
+   "difference": 2,
+   "gained": 13,
+   "lost": 11,
+   "p": 0.8388197422027588,
+   "holm_adjusted": 0.8388197422027588
+  },
+  "L_vs_R": {
+   "a": 320,
+   "b": 312,
+   "difference": 8,
+   "gained": 14,
+   "lost": 6,
+   "p": 0.11531829833984375,
+   "holm_adjusted": 0.2306365966796875
+  },
+  "L_vs_H": {
+   "a": 320,
+   "b": 326,
+   "difference": -6,
+   "gained": 5,
+   "lost": 11,
+   "p": 0.210113525390625
+  },
+  "L_vs_T0": {
+   "a": 320,
+   "b": 71,
+   "difference": 249,
+   "gained": 249,
+   "lost": 0,
+   "p": 2.210859150104178e-75
+  },
+  "I_vs_T0": {
+   "a": 318,
+   "b": 71,
+   "difference": 247,
+   "gained": 248,
+   "lost": 1,
+   "p": 5.5271478752604446e-73
+  },
+  "R_vs_I": {
+   "a": 312,
+   "b": 318,
+   "difference": -6,
+   "gained": 5,
+   "lost": 11,
+   "p": 0.210113525390625
+  },
+  "H_vs_I": {
+   "a": 326,
+   "b": 318,
+   "difference": 8,
+   "gained": 10,
+   "lost": 2,
+   "p": 0.03857421875
+  }
+ },
+ "by_section": {
+  "T0": {
+   "auxiliary": 59,
+   "uniqueness": 12
+  },
+  "I": {
+   "auxiliary": 256,
+   "uniqueness": 62
+  },
+  "L": {
+   "auxiliary": 255,
+   "uniqueness": 65
+  },
+  "R": {
+   "auxiliary": 251,
+   "uniqueness": 61
+  },
+  "H": {
+   "auxiliary": 264,
+   "uniqueness": 62
+  },
+  "of": {
+   "auxiliary": 379,
+   "uniqueness": 125
+  }
+ },
+ "reuse": {
+  "L_test_proofs": 320,
+  "L_test_proofs_citing_a_lemma": 21,
+  "L_gain_over_I": 13,
+  "L_gain_citing_a_lemma": 4,
+  "L_gain_labels": [
+   "19.32",
+   "19.37",
+   "2exeu",
+   "2exeuv",
+   "2exsb",
+   "alrot4",
+   "equsex",
+   "exmoeu",
+   "nfeud2",
+   "nfexd2",
+   "qexmid",
+   "sb2ae",
+   "sbco"
+  ],
+  "L_gain_citing_labels": [
+   "19.32",
+   "alrot4",
+   "equsex",
+   "exmoeu"
+  ],
+  "L_loss_to_I": [
+   "19.16",
+   "axc10",
+   "cbvmovw",
+   "hbim1",
+   "nfbidf",
+   "sbbid",
+   "sbequ2",
+   "sbex",
+   "sbimd",
+   "spei",
+   "spime"
+  ],
+  "uses_per_lemma_test": {
+   "ilem1": 1,
+   "ilem13": 7,
+   "ilem21": 1,
+   "ilem23": 1,
+   "ilem24": 2,
+   "ilem25": 3,
+   "ilem26": 1,
+   "ilem27": 2,
+   "ilem28": 2,
+   "ilem9": 2
+  },
+  "uses_per_lemma_gen": {
+   "ilem1": 4,
+   "ilem10": 1,
+   "ilem11": 2,
+   "ilem12": 3,
+   "ilem13": 5,
+   "ilem15": 2,
+   "ilem16": 1,
+   "ilem17": 2,
+   "ilem18": 2,
+   "ilem19": 2,
+   "ilem2": 2,
+   "ilem20": 1,
+   "ilem22": 1,
+   "ilem23": 1,
+   "ilem24": 1,
+   "ilem25": 1,
+   "ilem26": 4,
+   "ilem27": 2,
+   "ilem28": 1,
+   "ilem4": 5,
+   "ilem5": 5,
+   "ilem8": 4,
+   "ilem9": 1
+  },
+  "lemmas_used_on_panel": 10,
+  "lemmas_used_in_generation": 23,
+  "lemmas": 28,
+  "L_gen_proofs_citing_a_lemma": 47,
+  "R_test_proofs_citing_a_lemma": 2,
+  "R_gen_proofs_citing_a_lemma": 25,
+  "lemmas_equal_to_panel_theorems": {
+   "L": [],
+   "R": []
+  }
+ },
+ "compute": {
+  "test_T0": {
+   "units": 9017028.0,
+   "cpu_seconds": 100.86,
+   "ms_per_unit": 0.01119
+  },
+  "test_I": {
+   "units": 4248839.0,
+   "cpu_seconds": 339.15,
+   "ms_per_unit": 0.07982
+  },
+  "test_L": {
+   "units": 4199049.0,
+   "cpu_seconds": 287.66,
+   "ms_per_unit": 0.06851
+  },
+  "test_R": {
+   "units": 4336482.0,
+   "cpu_seconds": 327.46,
+   "ms_per_unit": 0.07551
+  },
+  "test_H": {
+   "units": 3873165.0,
+   "cpu_seconds": 281.96,
+   "ms_per_unit": 0.0728
+  },
+  "gen_I": {
+   "units": 3385404.0,
+   "cpu_seconds": 271.75,
+   "proved": 192,
+   "of": 354,
+   "events": 602,
+   "observers": 31,
+   "ms_per_unit": 0.08027
+  },
+  "gen_L": {
+   "units": 3333181.0,
+   "cpu_seconds": 254.26,
+   "proved": 193,
+   "of": 354,
+   "events": 553,
+   "observers": 33,
+   "ms_per_unit": 0.07628
+  },
+  "gen_R": {
+   "units": 3217133.0,
+   "cpu_seconds": 255.32,
+   "proved": 201,
+   "of": 354,
+   "events": 623,
+   "observers": 30,
+   "ms_per_unit": 0.07936
+  },
+  "gen_H": {
+   "units": 1469758.0,
+   "cpu_seconds": 105.25,
+   "proved": 290,
+   "of": 354,
+   "events": 889,
+   "observers": 35,
+   "ms_per_unit": 0.07161
+  }
+ },
+ "cpu_per_unit_ratio_L_over_I": 0.8583,
+ "test_cpu_ratio_L_over_I": 0.8482,
+ "cpu_matched_control": null,
+ "replay_L": {
+  "rows_identical": true,
+  "proofs_identical": true
+ },
+ "reference_M6": {
+  "proved": 318,
+  "same_panel": true,
+  "L_vs_M6": {
+   "a": 320,
+   "b": 318,
+   "difference": 2,
+   "gained": 11,
+   "lost": 9,
+   "p": 0.8238029479980469
+  },
+  "I_vs_M6": {
+   "a": 318,
+   "b": 318,
+   "difference": 0,
+   "gained": 4,
+   "lost": 4,
+   "p": 1.0
+  }
+ },
+ "gate": {
+  "a_L_beats_I": false,
+  "b_L_beats_R": false,
+  "c_gain_from_lemmas": false,
+  "d_cpu": true,
+  "e_valid": true,
+  "passed": false
+ }
+}

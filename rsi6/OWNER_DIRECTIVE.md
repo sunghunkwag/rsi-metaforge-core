@@ -1303,3 +1303,86 @@ without the model, where +0.005 on both panels was required. The gate alone carr
 descriptors and not to the unseen kinds; and the corrected self-model of 2026-12-07, measured again
 with six times the runs, showed that its +0.013 had been noise. The rule was not changed and the
 test was not repeated (`results/selfexp_20261208/`). The sealed targets were not touched.
+
+## Instruction 34 (2026-12-11, 12:09 UTC): the Owner's decision, verbatim
+
+The Owner asked whether the research was going in the right direction. The review that followed
+found:
+
+1. Integrating twelve latent-reasoning techniques at once runs against what the field has shown
+   (TRM, arXiv 2510.04871, generalized better than HRM by dropping its hierarchy and keeping one
+   2-layer network; the ARC Prize analysis of HRM found that the hierarchy added little and that
+   the outer refinement loop carried the performance), and a failure of the whole could not be
+   traced to any part.
+2. Four of the twelve (LatentMAS, Cache-to-Cache, K-V cache alignment, Latent Recurrent Thoughts)
+   work on pretrained language models and lose their meaning in tiny models trained from scratch
+   on this machine.
+3. The planned decisive experiment (eight arms at three budgets in about 60 minutes) left about
+   two minutes per training run.
+4. The JEPA + liquid (CfC) hybrid was already tried in sakana-experiments
+   (`02_theta/jepa_liquid_theta200m_audit` and `02_theta/theta_full_latent_384_audit`) and lost to
+   a plain dense update.
+5. Switching to a new mechanism after every failed gate left the Sakana T-series (T6 to T54)
+   without a promotion in any run that records a verdict.
+6. The only compounding measured in the Owner's work is this package's proof form (amendments 7
+   and 8: 186, 596, 679 and 716 of 1,178 unseen theorems at 20,000 units, then +8, +1 and +10:
+   saturating).
+
+The Owner then wrote:
+
+> 그렇다면 바꿀거 바꿔라 니 의견대로! 수정 해라!
+
+(In English: "Then change what should be changed, as you recommend! Make the changes!")
+
+**The changes.**
+
+* **A.** The proof form is the main line again, and its next mechanism is lemma invention: the
+  system invents new lemmas from its own verified proofs and adds them to its library (Track A).
+* **B.** The latent-reasoning line is rebuilt around one backbone, a TRM-style tiny recursive
+  network; each run adds one technique and compares it with the backbone at equal compute.
+  LatentMAS, Cache-to-Cache, K-V cache alignment and Latent Recurrent Thoughts are on hold. The
+  JEPA + liquid hybrid is not retried unless the plan states what differs from the earlier audits
+  (Track B, in the top-level folder `latent/`, outside this package because it may use PyTorch).
+* **C.** A line is abandoned only after its original attempt and three fixes have all failed their
+  gates. After a failed gate the mechanism is not switched: the failure is diagnosed from the
+  committed raw results and one fix aimed at the diagnosed cause is pre-registered; it may not
+  change the gate, the metric or the held-out data after seeing results, and it counts the line's
+  earlier attempts in its family of comparisons (`RESEARCH_PLAN.md`, section 14.2).
+* **D.** The Sakana T-series (repository `sakana-experiments`) stops after T54.
+
+With it the Owner chose (2026-12-11) that the work continues as scheduled runs, twice a day, which
+commit directly to `main` (`AGENTS.md`, rule 4).
+
+**How it is read, against instructions 28 and 29.** Instructions 28 and 29 closed the proof form on
+2026-12-01 because it is one domain, while the directive asks for a domain-independent mechanism.
+Track A answers that concern: the invention mechanism is written against a domain-independent
+interface (verified solutions as trees of reusable steps, with no mention of Metamath), the proof
+form is its first test bed because exact checking makes illusions hard, and once it passes there
+and replicates, the same mechanism is tested in a second form of the package. Process L is not
+continued by the scheduled runs; its records stay. The sealed targets and the reserves stay sealed
+(instruction 31), and no section of `set.mm` beyond the ones already read by a search is opened by
+Track A without a plan that says so.
+
+**How instruction 34 was carried out (2026-12-11, first scheduled run, by about 16:40 UTC).**
+
+* The decision above, `AGENTS.md` (sections 4, 7 and 8) and the root README were committed first (`63779b1`). In
+  `sakana-experiments` the README sentence and the note in the T55 folder had already been committed at 12:30 UTC;
+  nothing else was changed there.
+* **Track A, attempt 1** (`results/lemma_invention_20261211/`): 28 lemmas invented from the chain's own proofs, all
+  accepted by both checkers; the gate was not passed (320 against 318 on 504 unseen theorems; 4 of 13 gains cite a
+  lemma). By change C the mechanism is kept and the next run makes one fix (attempt 2 of at most 4).
+* **Track B, L01** (`latent/runs/l01_trm_backbone/`): a TRM-style backbone passed its gate on three seeds (horizon
+  12, the panel's ceiling, against 2 for the same core applied once); replication on fresh seeds is next.
+
+**The second scheduled run (2026-12-11, 22:53 UTC, to 2026-12-12, about 00:45 UTC).** Nothing of instruction 34's
+record needed adding: the decision, `AGENTS.md` and the note in `sakana-experiments` were in place, and nothing was
+changed in `sakana-experiments`.
+
+* **Track B, L02** (`latent/runs/l02_backbone_replication/`): L01's pass was confirmed first, as change C's rule for a
+  passing line requires: on fresh seeds and the replication panel fixed in L01 the gate holds (horizon 12 against 2 on
+  every seed), and at half and double the training budget too. The budget changes how far one supervision step
+  reaches, not the final answer. The backbone is replicated; the next run adds its first technique (a learned exit).
+* **Track A, attempt 2** (`results/lemma_invention_20261212/`): the fix of attempt 1's diagnosed cause (lemmas chosen
+  by compression, not by use): 16 of 694 candidates kept by their cited use on other train theorems. Not passed: 320
+  against 318 on the panel (p 0.79), 5 proofs cite a kept lemma, +1 with the model fixed. By change C the mechanism is
+  kept and the next run makes one more fix (attempt 3 of at most 4).

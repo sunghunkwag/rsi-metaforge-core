@@ -12,6 +12,50 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
 
 ## Status (2026-12-12)
 
+* **The direction from 2026-12-11 (instruction 34).** After a review of the whole program, the
+  Owner chose two active lines, run twice a day by scheduled runs that commit directly to `main`:
+  **Track A**, lemma invention in the proof form (the system invents lemmas from its own verified
+  proofs and adds them to its library), and **Track B**, latent-space reasoning rebuilt around one
+  TRM-style tiny recursive backbone in `latent/`, one technique per run. A line is abandoned only
+  after its original attempt and three fixes have failed their gates. Process L is not continued;
+  its records stay ([`rsi6/OWNER_DIRECTIVE.md`](rsi6/OWNER_DIRECTIVE.md), instruction 34).
+* **Track A (lemma invention), attempt 2 of at most 4: not passed (development, 2026-12-12).** Attempt 1 (2026-12-11)
+  invented 28 lemmas from the chain's own 195 accepted proofs by compressing recurring subproofs; on 504 theorems no
+  lemma or model was made from they gave 320 against 318 without them (p 0.84), mostly re-proving their own source
+  theorems ([`rsi6/results/lemma_invention_20261211/`](rsi6/results/lemma_invention_20261211/)). Attempt 2 kept the
+  mechanism and changed only the choice: of 694 candidates (one per fragment shape, all accepted by both Metamath
+  checkers), the 16 that the search cited, in a trial on the train part, in proofs of other theorems it could not
+  prove, or proved more expensively, without them. With the model fixed they lift the next generation's reach from
+  192 to 211 of 354, but 13 of the 20 gains cite no lemma; on the 504 unseen theorems the chain with them proves 320
+  against 318 (8 gained, 6 lost, p 0.79), 5 of its proofs cite one, and with the incumbent's model they add one
+  theorem (319). Library changes move the budget's frontier more than the lemmas do (16 random fragments cost 12
+  theorems). Attempt 3 fixes one diagnosed cause, the leading one being lemmas too specific to apply beyond the
+  theorems that selected them
+  ([`rsi6/results/lemma_invention_20261212/`](rsi6/results/lemma_invention_20261212/)).
+
+* **Track B (latent reasoning), L01 and L02 (development, 2026-12-11 and 12-12): the backbone's gate passed and
+  replicated.** In L01 a
+  TRM-style backbone (one 2-layer core of 73,089 parameters applied recursively with deep
+  supervision), trained on depths 3 to 6 of a depth-controlled generator in ProsQA's format whose
+  shallow cues are tied by construction, answers every held-out problem to depth 12 (horizon 12, the
+  panel's ceiling; read at chance-corrected accuracy 0.5); the same core applied once, at the same
+  3.0e12 training operations and more CPU, stays at chance (horizon 2; McNemar on depths 7 to 12,
+  Holm p < 1e-269 on every seed). A same-size model reasoning in explicit tokens matches the
+  backbone from 16 applications of the core on; at 8 the backbone is far ahead. On ProsQA's own test
+  split the backbone falls from 0.998 after one supervision step to 0.633 at the pre-registered four
+  (it keeps iterating after it has the answer). The core is told which facts share a symbol; it
+  does not learn routing by content
+  ([`latent/runs/l01_trm_backbone/RESULTS.md`](latent/runs/l01_trm_backbone/RESULTS.md)).
+  **L02 (2026-12-12): replicated.** On fresh seeds 3 to 5 and the panel fixed in L01 (3,000 problems
+  no model had seen), the gate holds at L01's budget (horizon 12 against 2 on every seed; depths 7 to
+  12: 1,800 of 1,800 against 851 to 934, Holm p < 1e-260), and also at half and at double the
+  budget. The budget changes how far one supervision step reaches (mean right at depths 7 to 12
+  after 8 applications: 1,428, 1,563, 1,640 of 1,800 from half to double), not the final answer; the
+  core applied once stays at chance with twice the training. On ProsQA's split the backbone is at
+  0.99 to 1.00 after one supervision step and 0.37 to 1.00 after four at every budget: it still does
+  not stop. Next: the first technique, a learned exit, and a panel past depth 12
+  ([`latent/runs/l02_backbone_replication/RESULTS.md`](latent/runs/l02_backbone_replication/RESULTS.md)).
+
 * **What holds.** In formal proof, a search whose premise-ranking model is rebuilt each generation
   from its own accepted proofs improves for three generations on 1,178 theorems no search had read
   (registered as amendment 7): with nothing learned it proves 186 of them at 20,000 units a
@@ -33,9 +77,9 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
 * **The heterogeneous environments.** No modification has carried a second step. The open design
   accepted none of 912 candidates; process d adopted one field change through its gate (+0.0195,
   confirmation +0.0009); designs s, t and v found that what the kinds share is found in one pass.
-* **The active line: process L.** A language model, run as sub-agents of the working session,
-  writes modifications of the learner's code. Generation 1's nominee passed its gate by the plan's
-  rule, but measured against the best answer the learner gives with nothing learned its learned
+* **Process L (stopped by instruction 34; its records stay).** A language model, run as sub-agents
+  of the working session, writes modifications of the learner's code. Generation 1's nominee passed
+  its gate by the plan's rule, but measured against the best answer the learner gives with nothing learned its learned
   change is -0.016: it answers better without being shown to acquire more. In generation 2 (arm A,
   2026-12-07) three proposers handed the brief and tools the generation 1 author left all wrote an
   exact model of the objective searched with no unit spent; the nominee gained +0.071 on the train
@@ -109,6 +153,9 @@ later instruction are recorded in [`rsi6/OWNER_DIRECTIVE.md`](rsi6/OWNER_DIRECTI
 | Proof-search studies, 2026-12-02 to 12-04 (development) | premise filters, inherited updates, specialist routing, proof banks, a memory and plasticity controller | no improvement beyond the variation of small panels |
 | Four ideas, 2026-12-07 (development) | the learner's own version chosen by a self-model of its learning; views; a goal-free acquisition; libraries handed down chains | none passed; a self-corrected self-model beat the frozen one in its loop (+0.020) and carried nothing to unseen kinds |
 | Self-expectation, 2026-12-08 (development) | where the learner starts and whether it keeps what it learned, by a model of itself made from verification runs | not passed: +0.004 and +0.002 on unseen kinds against the learner without the model (0.005 required); the gate alone +0.004 and +0.005 |
+| Track A, attempt 1: lemma invention, 2026-12-11 (development) | the library, by lemmas invented from the chain's own proofs | not passed: 320 against 318 without them (p 0.84); 21 of 320 proofs cite a lemma |
+| Track A, attempt 2: lemmas kept by their measured use, 2026-12-12 (development) | the library, by lemmas the search cited on other train theorems | not passed: 320 against 318 (p 0.79); 5 of 320 proofs cite a lemma; with the model fixed +1 |
+| Track B, L01 and L02: a TRM-style backbone, 2026-12-11 and 12-12 (development) | how one small core is applied: recursively with deep supervision, or once | passed and replicated: horizon 12 against 2 on six seeds and two panels, at half, the same and double the budget |
 
 ## How the claims are checked
 
@@ -168,10 +215,14 @@ python -m rsi6.tests.test_proof                  # the proof form: reader, check
 python -m rsi6.tests.test_independent_check      # the second checker: all of set.mm, altered proofs, every committed proof
 python -m rsi6.tests.test_paired                 # the paired tests of the decision rules
 python -m rsi6.tests.test_llm_harness            # process L: a proposed learner in the kernel, the audit, the gate's reading
+python -m rsi6.tests.test_invention              # Track A: lemma invention on a toy domain; the proof form's adapter and both checkers
+python -m rsi6.tests.test_invention_select       # Track A, attempt 2: candidates kept by their measured use; both checkers
 
 python -m rsi6.experiments.independent_check     # every committed proof of the registered tests, checked again
 python -m rsi6.experiments.reread_proof_paired   # the paired second reading of amendments 7 and 8
 python -m rsi6.experiments.report                # every number of the registered rounds, from the ledger
+
+python -m unittest latent.tests.test_latent      # Track B (needs PyTorch, CPU); a run: latent/runs/*/reproduce.sh
 ```
 
 Every test the CI runs is listed in [`.github/workflows/rsi6-tests.yml`](.github/workflows/rsi6-tests.yml);
@@ -199,6 +250,7 @@ rsi6/
   audit/               records of independent reviews and audits
   tests/
 studies/               development studies outside the rsi6 package (memory_plasticity/: a PyTorch controller)
+latent/                Track B: latent-space reasoning around one TRM-style backbone (PyTorch, CPU; ARCHITECTURE.md)
 docs/                  governance records: work orders, a draft amendment, the outer-loop ledger
 OUTER_LOOP_CONSTITUTION.md
 ```
@@ -218,9 +270,10 @@ OUTER_LOOP_CONSTITUTION.md
 ## Governance
 
 The repository is run under [`OUTER_LOOP_CONSTITUTION.md`](OUTER_LOOP_CONSTITUTION.md) and the
-rules in [`AGENTS.md`](AGENTS.md): work on branches and pull requests, everything in English,
-commits under the project's noreply identity, plans committed with their code and outputs,
-predictions registered before final runs, and misses scored, not reinterpreted.
+rules in [`AGENTS.md`](AGENTS.md): work on branches and pull requests (the scheduled research runs
+commit directly to `main`, by the Owner's choice of 2026-12-11), everything in English, commits
+under the project's noreply identity, plans committed with their code and outputs, predictions
+registered before final runs, and misses scored, not reinterpreted.
 
 ## Earlier work
 

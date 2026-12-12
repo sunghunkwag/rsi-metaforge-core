@@ -1,0 +1,6 @@
+gen I: 192 of 354, 3385404 units, 238.87 CPU s, 602 events, 0 proofs cite a lemma; model 31 observers
+test I at 20000: 318 of 504, 4248839 units, 282.72 CPU s, 0 proofs cite a lemma
+gen L: 211 of 354, 2983913 units, 203.98 CPU s, 655 events, 44 proofs cite a lemma; model 30 observers
+test L at 20000: 320 of 504, 4163149 units, 272.99 CPU s, 5 proofs cite a lemma
+test T0 at 20000: 71 of 504, 9017028 units, 85.42 CPU s, 0 proofs cite a lemma
+test IL at 20000: 319 of 504, 4220893 units, 287.28 CPU s, 5 proofs cite a lemma

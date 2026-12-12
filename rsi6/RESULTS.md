@@ -1072,3 +1072,52 @@ loop ran on eight development kinds (3,264 runs); the test on `quadratic`, `proj
   each kind left out in turn, was +0.015; it was made on the kinds the design was made on, and
   the test gave a quarter of it or less.
 * The +0.013 that P3.3 found for the corrected self-model of 2026-12-07 was noise.
+
+## Track A, attempt 1: lemma invention (development, 2026-12-11, instruction 34)
+
+Plan, lemmas and panels committed before the runs (`results/lemma_invention_20261211/`, commit `ec83426`). After
+design x's sixth generation the system invented 28 lemmas from its own 195 accepted proofs of the train part
+(Tarski's system S2): fragments of two to four steps that recur in at least two proofs, generalized by
+anti-unification, chosen by greedy compression, each accepted by both Metamath checkers and placed after what its
+proof uses. Generation 7 then went once through the train part from M6, at 20,000 units a theorem, with the lemmas
+(L), without them (I), with 28 random fragments of the same proofs of the same sizes (R), and with every human
+statement of the train part (H); each made its model from its own proofs, and each was tested on the 504 theorems
+of the auxiliary axiom schemes and uniqueness at 20,000 units.
+
+* **Not passed.** L proves 320, I 318 (13 gained, 11 lost, exact McNemar p 0.84); R 312; H 326; nothing learned 71.
+  Only 4 of L's 13 gains cite a lemma (the plan required half). CPU per unit: L 0.86 of I. All 2,223 accepted
+  proofs and all 56 lemmas are accepted by both checkers; the replay of L's test is byte-identical.
+* **Reuse.** 23 of the 28 lemmas were used in generation 7 (47 proofs), but 44 of those theorems were proved without
+  lemmas too and 35 of the 53 citations are on a lemma's own source theorems: the reach moved by one theorem (193
+  against 192). On the panel 21 of 320 proofs cite a lemma (10 lemmas; one in 7 proofs), 17 of them for theorems the
+  incumbent also proves.
+* **Diagnosis** (for attempt 2, which keeps the gate, the metric and the panels): lemmas chosen by compressing
+  proofs already found did not extend what the generation could reach, so its next model learned almost nothing new;
+  the model-making step itself moves about 20 theorems of the panel either way (L and I differ on 24, 20 of them
+  without a lemma), which hides an effect of a few. Arm H, whose generation reached 290 of 354 with the human
+  lemmas, shows the route: more reach, a better model (+8 on I, not corrected, not part of the gate).
+
+## Track A, attempt 2: lemmas kept by their measured use (development, 2026-12-12, instruction 34)
+
+Plan and code committed before the invention stages (`results/lemma_invention_20261212/`, commit `ab13da9`), the
+stages' outputs before any arm ran on the panel (commit `34f8780`). The one change from attempt 1 is how lemmas are
+chosen: one candidate per fragment shape of the sixth generation's 195 proofs (694, all accepted by both checkers),
+kept only if, in a trial on the train part with every candidate in arm H's library (the test's own rule), the search
+cites it in a proof of a theorem it was not made from that the pass without candidates did not prove or proved with
+more units. 16 were kept (utility 3, 2, 2 and thirteen 1). Gate, metric, panel and arms are attempt 1's, plus IL (the
+incumbent's model with the kept lemmas); the Holm family holds both attempts' comparisons.
+
+* **Not passed** (attempt 2 of at most 4). L proves 320, I 318 (8 gained, 6 lost, exact McNemar p 0.79, Holm 1.0);
+  R 306; H 326; IL 319; nothing learned 71. Only 2 of L's 8 gains cite a lemma. L beats R (18 / 4, Holm p 0.017)
+  because R falls 12 below I, not because L rises. CPU per unit: L 0.985 of I. All 2,546 accepted proofs and all 726
+  lemmas and candidates are accepted by both checkers; L's replay and arms I, H and T0 against attempt 1's records
+  are byte-identical.
+* **Use.** In generation 7 the reach rose from 192 to 211 with the model fixed, but 13 of the 20 gains cite no lemma
+  and 5 of the other 7 are the theorems that selected their lemma. On the panel 5 of 320 proofs cite a kept lemma
+  (4 lemmas); with the model fixed (IL) they add one theorem.
+* **Diagnosis** (for attempt 3, which keeps the gate, the metric and the panel): the selection selects, but from
+  candidates that help almost nowhere beyond their own theorems (23 of 694 cited on another train theorem even with
+  all in the library; 13 of the 16 kept are a single instance renamed), and from S2's proofs, which the panel's
+  sections rarely need. Library changes move the budget's frontier more than the lemmas do (13 uncited gains in
+  generation 7; random fragments cost 12 panel theorems). The leading candidate for the fix: generalize each candidate
+  to the most general statement its steps allow, so that it applies wherever its steps would.
