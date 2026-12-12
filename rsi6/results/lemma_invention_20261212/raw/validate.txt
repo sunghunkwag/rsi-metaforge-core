@@ -1,0 +1,1 @@
+validate: 293 of 354 with 694 candidates, 1341127 units, 88.76 CPU s, 120 proofs cite a candidate

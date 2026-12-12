@@ -1,0 +1,561 @@
+{
+"arm": "R",
+"set.mm sha256": "6fe2ae61cb7ef74da2be30b3fbfc64f144c4e09bf502ff7570d6975d28290293",
+"corpus": "results/generations_20261201/proofs_chain.json",
+"count": 32,
+"min_utility": 1,
+"max_steps": 4,
+"max_holes": 3,
+"random_seed": 20261212,
+"dev_text_sha256": "aee21e36f18f0069fec9bab31ec84cc549faa8d2042b3bc4875c7763e350636b",
+"lemmas": [
+{
+"name": "rjlem1",
+"shape": "biimtrdi(_,exsimpr)",
+"size": 2,
+"support": 1,
+"holes": 1,
+"sources": [
+"eximdv"
+],
+"label": "rjlem1",
+"offset": 662952,
+"block": "\n  ${\n    $( Track A, attempt 2, arm R: a random fragment of the sixth generation's own accepted proofs (shape biimtrdi(_,exsimpr)). $)\n    rjlem1.1 $e |- ( ph -> ( E. x ps <-> E. x ( ps /\\ ch ) ) ) $.\n    rjlem1 $p |- ( ph -> ( E. x ps -> E. x ch ) ) $=\n      wph wps vx wex wps wch wa vx wex wch vx wex rjlem1.1 wps wch vx exsimpr biimtrdi $.\n  $}\n",
+"statement": {
+"premises": [
+"( ph -> ( E. x ps <-> E. x ( ps /\\ ch ) ) )"
+],
+"conclusion": "( ph -> ( E. x ps -> E. x ch ) )"
+},
+"equals_panel_theorem": [],
+"kernel": true,
+"independent": true,
+"refusal": ""
+},
+{
+"name": "rjlem2",
+"shape": "bitr3i(_,2exbii(_))",
+"size": 2,
+"support": 1,
+"holes": 2,
+"sources": [
+"4exdistrv"
+],
+"label": "rjlem2",
+"offset": 656622,
+"block": "\n  ${\n    $( Track A, attempt 2, arm R: a random fragment of the sixth generation's own accepted proofs (shape bitr3i(_,2exbii(_))). $)\n    rjlem2.1 $e |- ( E. y E. w ( E. x ph /\\ E. z ps ) <-> ( E. y E. x ph /\\ E. w E. z ps ) ) $.\n    rjlem2.2 $e |- ( ( E. x ph /\\ E. z ps ) <-> E. x E. z ( ph /\\ ps ) ) $.\n    rjlem2 $p |- ( ( E. y E. x ph /\\ E. w E. z ps ) <-> E. y E. w E. x E. z ( ph /\\ ps ) ) $=\n      wph vx wex vy wex wps vz wex vw wex wa wph vx wex wps vz wex wa vw wex vy wex wph wps wa vz wex vx wex vw wex vy wex rjlem2.1 wph vx wex wps vz wex wa wph wps wa vz wex vx wex vy vw rjlem2.2 2exbii bitr3i $.\n  $}\n",
+"statement": {
+"premises": [
+"( E. y E. w ( E. x ph /\\ E. z ps ) <-> ( E. y E. x ph /\\ E. w E. z ps ) )",
+"( ( E. x ph /\\ E. z ps ) <-> E. x E. z ( ph /\\ ps ) )"
+],
+"conclusion": "( ( E. y E. x ph /\\ E. w E. z ps ) <-> E. y E. w E. x E. z ( ph /\\ ps ) )"
+},
+"equals_panel_theorem": [],
+"kernel": true,
+"independent": true,
+"refusal": ""
+},
+{
+"name": "rjlem3",
+"shape": "biadanii(alimi(_),impbid2(_,_))",
+"size": 3,
+"support": 1,
+"holes": 3,
+"sources": [
+"albiim"
+],
+"label": "rjlem3",
+"offset": 645716,
+"block": "\n  ${\n    $( Track A, attempt 2, arm R: a random fragment of the sixth generation's own accepted proofs (shape biadanii(alimi(_),impbid2(_,_))). $)\n    rjlem3.1 $e |- ( ( ph <-> ps ) -> ( ph -> ps ) ) $.\n    rjlem3.2 $e |- ( A. x ( ph <-> ps ) -> A. x ( ps -> ph ) ) $.\n    rjlem3.3 $e |- ( A. x ( ph -> ps ) -> ( A. x ( ps -> ph ) -> A. x ( ph <-> ps ) ) ) $.\n    rjlem3 $p |- ( A. x ( ph <-> ps ) <-> ( A. x ( ph -> ps ) /\\ A. x ( ps -> ph ) ) ) $=\n      wph wps wb vx wal wph wps wi vx wal wps wph wi vx wal wph wps wb wph wps wi vx rjlem3.1 alimi wph wps wi vx wal wph wps wb vx wal wps wph wi vx wal rjlem3.2 rjlem3.3 impbid2 biadanii $.\n  $}\n",
+"statement": {
+"premises": [
+"( ( ph <-> ps ) -> ( ph -> ps ) )",
+"( A. x ( ph <-> ps ) -> A. x ( ps -> ph ) )",
+"( A. x ( ph -> ps ) -> ( A. x ( ps -> ph ) -> A. x ( ph <-> ps ) ) )"
+],
+"conclusion": "( A. x ( ph <-> ps ) <-> ( A. x ( ph -> ps ) /\\ A. x ( ps -> ph ) ) )"
+},
+"equals_panel_theorem": [],
+"kernel": true,
+"independent": true,
+"refusal": ""
+},
+{
+"name": "rjlem4",
+"shape": "alimi(pm2.27)",
+"size": 2,
+"support": 1,
+"holes": 0,
+"sources": [
+"19.36imv"
+],
+"label": "rjlem4",
+"offset": 645716,
+"block": "\n  ${\n    $( Track A, attempt 2, arm R: a random fragment of the sixth generation's own accepted proofs (shape alimi(pm2.27)). $)\n    rjlem4 $p |- ( A. x ph -> A. x ( ( ph -> ps ) -> ps ) ) $=\n      wph wph wps wi wps wi vx wph wps pm2.27 alimi $.\n  $}\n",
+"statement": {
+"premises": [],
+"conclusion": "( A. x ph -> A. x ( ( ph -> ps ) -> ps ) )"
+},
+"equals_panel_theorem": [],
+"kernel": true,
+"independent": true,
+"refusal": ""
+},
+{
+"name": "rjlem5",
+"shape": "syl(_,ax-5)",
+"size": 2,
+"support": 1,
+"holes": 1,
+"sources": [
+"ax5ea"
+],
+"label": "rjlem5",
+"offset": 679213,
+"block": "\n  ${\n    $( Track A, attempt 2, arm R: a random fragment of the sixth generation's own accepted proofs (shape syl(_,ax-5)). $)\n    $d ph x $.\n    rjlem5.1 $e |- ( E. x ph -> ph ) $.\n    rjlem5 $p |- ( E. x ph -> A. x ph ) $=\n      wph vx wex wph wph vx wal rjlem5.1 wph vx ax-5 syl $.\n  $}\n",
+"statement": {
+"premises": [
+"( E. x ph -> ph )"
+],
+"conclusion": "( E. x ph -> A. x ph )"
+},
+"equals_panel_theorem": [],
+"kernel": true,
+"independent": true,
+"refusal": ""
+},
+{
+"name": "rjlem6",
+"shape": "sylibr(_,tbt(_))",
+"size": 2,
+"support": 1,
+"holes": 2,
+"sources": [
+"speivw"
+],
+"label": "rjlem6",
+"offset": 632554,
+"block": "\n  ${\n    $( Track A, attempt 2, arm R: a random fragment of the sixth generation's own accepted proofs (shape sylibr(_,tbt(_))). $)\n    rjlem6.1 $e |- ( x = y -> ( ph <-> ps ) ) $.\n    rjlem6.2 $e |- ps $.\n    rjlem6 $p |- ( x = y -> ph ) $=\n      vx cv vy cv wceq wph wps wb wph rjlem6.1 wps wph rjlem6.2 tbt sylibr $.\n  $}\n",
+"statement": {
+"premises": [
+"( x = y -> ( ph <-> ps ) )",
+"ps"
+],
+"conclusion": "( x = y -> ph )"
+},
+"equals_panel_theorem": [],
+"kernel": true,
+"independent": true,
+"refusal": ""
+},
+{
+"name": "rjlem7",
+"shape": "19.37iv(eximii(_,_))",
+"size": 2,
+"support": 1,
+"holes": 2,
+"sources": [
+"spimevw"
+],
+"label": "rjlem7",
+"offset": 694177,
+"block": "\n  ${\n    $( Track A, attempt 2, arm R: a random fragment of the sixth generation's own accepted proofs (shape 19.37iv(eximii(_,_))). $)\n    $d ph x $.\n    rjlem7.1 $e |- E. x x = y $.\n    rjlem7.2 $e |- ( x = y -> ( ph -> ps ) ) $.\n    rjlem7 $p |- ( ph -> E. x ps ) $=\n      wph wps vx vx cv vy cv wceq wph wps wi vx rjlem7.1 rjlem7.2 eximii 19.37iv $.\n  $}\n",
+"statement": {
+"premises": [
+"E. x x = y",
+"( x = y -> ( ph -> ps ) )"
+],
+"conclusion": "( ph -> E. x ps )"
+},
+"equals_panel_theorem": [],
+"kernel": true,
+"independent": true,
+"refusal": ""
+},
+{
+"name": "rjlem8",
+"shape": "biadanii(2alimi(_),impbid2(_,al2imi(_)))",
+"size": 4,
+"support": 1,
+"holes": 3,
+"sources": [
+"2albiim"
+],
+"label": "rjlem8",
+"offset": 646504,
+"block": "\n  ${\n    $( Track A, attempt 2, arm R: a random fragment of the sixth generation's own accepted proofs (shape biadanii(2alimi(_),impbid2(_,al2imi(_)))). $)\n    rjlem8.1 $e |- ( ( ph <-> ps ) -> ( ph -> ps ) ) $.\n    rjlem8.2 $e |- ( A. y A. x ( ph <-> ps ) -> A. y A. x ( ps -> ph ) ) $.\n    rjlem8.3 $e |- ( A. x ( ph -> ps ) -> ( A. x ( ps -> ph ) -> A. x ( ph <-> ps ) ) ) $.\n    rjlem8 $p |- ( A. y A. x ( ph <-> ps ) <-> ( A. y A. x ( ph -> ps ) /\\ A. y A. x ( ps -> ph ) ) ) $=\n      wph wps wb vx wal vy wal wph wps wi vx wal vy wal wps wph wi vx wal vy wal wph wps wb wph wps wi vy vx rjlem8.1 2alimi wph wps wi vx wal vy wal wph wps wb vx wal vy wal wps wph wi vx wal vy wal rjlem8.2 wph wps wi vx wal wps wph wi vx wal wph wps wb vx wal vy rjlem8.3 al2imi impbid2 biadanii $.\n  $}\n",
+"statement": {
+"premises": [
+"( ( ph <-> ps ) -> ( ph -> ps ) )",
+"( A. y A. x ( ph <-> ps ) -> A. y A. x ( ps -> ph ) )",
+"( A. x ( ph -> ps ) -> ( A. x ( ps -> ph ) -> A. x ( ph <-> ps ) ) )"
+],
+"conclusion": "( A. y A. x ( ph <-> ps ) <-> ( A. y A. x ( ph -> ps ) /\\ A. y A. x ( ps -> ph ) ) )"
+},
+"equals_panel_theorem": [],
+"kernel": true,
+"independent": true,
+"refusal": ""
+},
+{
+"name": "rjlem9",
+"shape": "albii(orcom)",
+"size": 2,
+"support": 1,
+"holes": 0,
+"sources": [
+"19.31v"
+],
+"label": "rjlem9",
+"offset": 648158,
+"block": "\n  ${\n    $( Track A, attempt 2, arm R: a random fragment of the sixth generation's own accepted proofs (shape albii(orcom)). $)\n    rjlem9 $p |- ( A. x ( ph \\/ ps ) <-> A. x ( ps \\/ ph ) ) $=\n      wph wps wo wps wph wo vx wph wps orcom albii $.\n  $}\n",
+"statement": {
+"premises": [],
+"conclusion": "( A. x ( ph \\/ ps ) <-> A. x ( ps \\/ ph ) )"
+},
+"equals_panel_theorem": [],
+"kernel": true,
+"independent": true,
+"refusal": ""
+},
+{
+"name": "rjlem10",
+"shape": "sylibr(con3i(alimi(simplim)),_)",
+"size": 4,
+"support": 1,
+"holes": 1,
+"sources": [
+"19.24"
+],
+"label": "rjlem10",
+"offset": 645716,
+"block": "\n  ${\n    $( Track A, attempt 2, arm R: a random fragment of the sixth generation's own accepted proofs (shape sylibr(con3i(alimi(simplim)),_)). $)\n    rjlem10.1 $e |- ( E. x ( ph -> ps ) <-> -. A. x -. ( ph -> ps ) ) $.\n    rjlem10 $p |- ( -. A. x ph -> E. x ( ph -> ps ) ) $=\n      wph vx wal wn wph wps wi wn vx wal wn wph wps wi vx wex wph wps wi wn vx wal wph vx wal wph wps wi wn wph vx wph wps simplim alimi con3i rjlem10.1 sylibr $.\n  $}\n",
+"statement": {
+"premises": [
+"( E. x ( ph -> ps ) <-> -. A. x -. ( ph -> ps ) )"
+],
+"conclusion": "( -. A. x ph -> E. x ( ph -> ps ) )"
+},
+"equals_panel_theorem": [],
+"kernel": true,
+"independent": true,
+"refusal": ""
+},
+{
+"name": "rjlem11",
+"shape": "exbii(df-3an)",
+"size": 2,
+"support": 1,
+"holes": 0,
+"sources": [
+"3exdistr"
+],
+"label": "rjlem11",
+"offset": 656354,
+"block": "\n  ${\n    $( Track A, attempt 2, arm R: a random fragment of the sixth generation's own accepted proofs (shape exbii(df-3an)). $)\n    rjlem11 $p |- ( E. x ( ph /\\ ps /\\ ch ) <-> E. x ( ( ph /\\ ps ) /\\ ch ) ) $=\n      wph wps wch w3a wph wps wa wch wa vx wph wps wch df-3an exbii $.\n  $}\n",
+"statement": {
+"premises": [],
+"conclusion": "( E. x ( ph /\\ ps /\\ ch ) <-> E. x ( ( ph /\\ ps ) /\\ ch ) )"
+},
+"equals_panel_theorem": [],
+"kernel": true,
+"independent": true,
+"refusal": ""
+},
+{
+"name": "rjlem12",
+"shape": "bitr4i(imbi1i(_),con1b)",
+"size": 3,
+"support": 1,
+"holes": 1,
+"sources": [
+"eximal"
+],
+"label": "rjlem12",
+"offset": 633294,
+"block": "\n  ${\n    $( Track A, attempt 2, arm R: a random fragment of the sixth generation's own accepted proofs (shape bitr4i(imbi1i(_),con1b)). $)\n    rjlem12.1 $e |- ( E. x ph <-> -. A. x -. ph ) $.\n    rjlem12 $p |- ( ( E. x ph -> ps ) <-> ( -. ps -> A. x -. ph ) ) $=\n      wph vx wex wps wi wph wn vx wal wn wps wi wps wn wph wn vx wal wi wph vx wex wph wn vx wal wn wps rjlem12.1 imbi1i wps wph wn vx wal con1b bitr4i $.\n  $}\n",
+"statement": {
+"premises": [
+"( E. x ph <-> -. A. x -. ph )"
+],
+"conclusion": "( ( E. x ph -> ps ) <-> ( -. ps -> A. x -. ph ) )"
+},
+"equals_panel_theorem": [],
+"kernel": true,
+"independent": true,
+"refusal": ""
+},
+{
+"name": "rjlem13",
+"shape": "impbid2(_,al2imi(al2imi(impbi)))",
+"size": 4,
+"support": 1,
+"holes": 1,
+"sources": [
+"2albiim"
+],
+"label": "rjlem13",
+"offset": 646504,
+"block": "\n  ${\n    $( Track A, attempt 2, arm R: a random fragment of the sixth generation's own accepted proofs (shape impbid2(_,al2imi(al2imi(impbi)))). $)\n    rjlem13.1 $e |- ( A. y A. x ( ph <-> ps ) -> A. y A. x ( ps -> ph ) ) $.\n    rjlem13 $p |- ( A. y A. x ( ph -> ps ) -> ( A. y A. x ( ph <-> ps ) <-> A. y A. x ( ps -> ph ) ) ) $=\n      wph wps wi vx wal vy wal wph wps wb vx wal vy wal wps wph wi vx wal vy wal rjlem13.1 wph wps wi vx wal wps wph wi vx wal wph wps wb vx wal vy wph wps wi wps wph wi wph wps wb vx wph wps impbi al2imi al2imi impbid2 $.\n  $}\n",
+"statement": {
+"premises": [
+"( A. y A. x ( ph <-> ps ) -> A. y A. x ( ps -> ph ) )"
+],
+"conclusion": "( A. y A. x ( ph -> ps ) -> ( A. y A. x ( ph <-> ps ) <-> A. y A. x ( ps -> ph ) ) )"
+},
+"equals_panel_theorem": [],
+"kernel": true,
+"independent": true,
+"refusal": ""
+},
+{
+"name": "rjlem14",
+"shape": "ja(alrimiv(_),ala1)",
+"size": 3,
+"support": 1,
+"holes": 1,
+"sources": [
+"19.21v"
+],
+"label": "rjlem14",
+"offset": 684413,
+"block": "\n  ${\n    $( Track A, attempt 2, arm R: a random fragment of the sixth generation's own accepted proofs (shape ja(alrimiv(_),ala1)). $)\n    $d ph x $.\n    rjlem14.1 $e |- ( -. ph -> ( ph -> ps ) ) $.\n    rjlem14 $p |- ( ( ph -> A. x ps ) -> A. x ( ph -> ps ) ) $=\n      wph wps vx wal wph wps wi vx wal wph wn wph wps wi vx rjlem14.1 alrimiv wps wph vx ala1 ja $.\n  $}\n",
+"statement": {
+"premises": [
+"( -. ph -> ( ph -> ps ) )"
+],
+"conclusion": "( ( ph -> A. x ps ) -> A. x ( ph -> ps ) )"
+},
+"equals_panel_theorem": [],
+"kernel": true,
+"independent": true,
+"refusal": ""
+},
+{
+"name": "rjlem15",
+"shape": "bitr3i(19.23v,_)",
+"size": 2,
+"support": 1,
+"holes": 1,
+"sources": [
+"pm11.53v"
+],
+"label": "rjlem15",
+"offset": 692105,
+"block": "\n  ${\n    $( Track A, attempt 2, arm R: a random fragment of the sixth generation's own accepted proofs (shape bitr3i(19.23v,_)). $)\n    $d ps x $.\n    $d x y $.\n    rjlem15.1 $e |- ( A. x ( ph -> A. y ps ) <-> A. x A. y ( ph -> ps ) ) $.\n    rjlem15 $p |- ( ( E. x ph -> A. y ps ) <-> A. x A. y ( ph -> ps ) ) $=\n      wph vx wex wps vy wal wi wph wps vy wal wi vx wal wph wps wi vy wal vx wal wph wps vy wal vx 19.23v rjlem15.1 bitr3i $.\n  $}\n",
+"statement": {
+"premises": [
+"( A. x ( ph -> A. y ps ) <-> A. x A. y ( ph -> ps ) )"
+],
+"conclusion": "( ( E. x ph -> A. y ps ) <-> A. x A. y ( ph -> ps ) )"
+},
+"equals_panel_theorem": [],
+"kernel": true,
+"independent": true,
+"refusal": ""
+},
+{
+"name": "rjlem16",
+"shape": "ja(sylibr(_,df-ex),19.2d(_))",
+"size": 4,
+"support": 1,
+"holes": 2,
+"sources": [
+"19.24"
+],
+"label": "rjlem16",
+"offset": 709360,
+"block": "\n  ${\n    $( Track A, attempt 2, arm R: a random fragment of the sixth generation's own accepted proofs (shape ja(sylibr(_,df-ex),19.2d(_))). $)\n    rjlem16.1 $e |- ( -. A. x ph -> -. A. x -. ( ph -> ps ) ) $.\n    rjlem16.2 $e |- ( A. x ps -> A. x ( ph -> ps ) ) $.\n    rjlem16 $p |- ( ( A. x ph -> A. x ps ) -> E. x ( ph -> ps ) ) $=\n      wph vx wal wps vx wal wph wps wi vx wex wph vx wal wn wph wps wi wn vx wal wn wph wps wi vx wex rjlem16.1 wph wps wi vx df-ex sylibr wps vx wal wph wps wi vx rjlem16.2 19.2d ja $.\n  $}\n",
+"statement": {
+"premises": [
+"( -. A. x ph -> -. A. x -. ( ph -> ps ) )",
+"( A. x ps -> A. x ( ph -> ps ) )"
+],
+"conclusion": "( ( A. x ph -> A. x ps ) -> E. x ( ph -> ps ) )"
+},
+"equals_panel_theorem": [],
+"kernel": true,
+"independent": true,
+"refusal": ""
+}
+],
+"all_accepted_by_both": true,
+"draws": [
+{
+"shape": "biimtrdi(_,exsimpr)",
+"source": "eximdv",
+"size": 2,
+"taken": true,
+"why": ""
+},
+{
+"shape": "bitr3i(_,2exbii(_))",
+"source": "4exdistrv",
+"size": 2,
+"taken": true,
+"why": ""
+},
+{
+"shape": "con3i(eximi(trud))",
+"source": "emptyex",
+"size": 3,
+"taken": false,
+"why": "already in the library"
+},
+{
+"shape": "biadanii(alimi(_),impbid2(_,_))",
+"source": "albiim",
+"size": 3,
+"taken": true,
+"why": ""
+},
+{
+"shape": "alimi(pm2.27)",
+"source": "19.36imv",
+"size": 2,
+"taken": true,
+"why": ""
+},
+{
+"shape": "syl(_,ax-5)",
+"source": "ax5ea",
+"size": 2,
+"taken": true,
+"why": ""
+},
+{
+"shape": "nfd(ax-1)",
+"source": "nftht",
+"size": 2,
+"taken": false,
+"why": "already in the library"
+},
+{
+"shape": "eximi(simpl)",
+"source": "exsimpl",
+"size": 2,
+"taken": false,
+"why": "already in the library"
+},
+{
+"shape": "mpg(nfntht2,_)",
+"source": "nfnth",
+"size": 2,
+"taken": false,
+"why": "already in the library"
+},
+{
+"shape": "imim2d(alim)",
+"source": "sylgt",
+"size": 2,
+"taken": false,
+"why": "already in the library"
+},
+{
+"shape": "mpbir(_,df-nf)",
+"source": "nfv",
+"size": 2,
+"taken": false,
+"why": "already in the library"
+},
+{
+"shape": "nfd(ax-1)",
+"source": "nftht",
+"size": 2,
+"taken": false,
+"why": "already in the library"
+},
+{
+"shape": "sylibr(_,tbt(_))",
+"source": "speivw",
+"size": 2,
+"taken": true,
+"why": ""
+},
+{
+"shape": "19.37iv(eximii(_,_))",
+"source": "spimevw",
+"size": 2,
+"taken": true,
+"why": ""
+},
+{
+"shape": "biadanii(2alimi(_),impbid2(_,al2imi(_)))",
+"source": "2albiim",
+"size": 4,
+"taken": true,
+"why": ""
+},
+{
+"shape": "albii(orcom)",
+"source": "19.31v",
+"size": 2,
+"taken": true,
+"why": ""
+},
+{
+"shape": "bitri(2exbii(19.41v),19.41vv)",
+"source": "19.41vvv",
+"size": 4,
+"taken": false,
+"why": "already in the library"
+},
+{
+"shape": "sylibr(con3i(alimi(simplim)),_)",
+"source": "19.24",
+"size": 4,
+"taken": true,
+"why": ""
+},
+{
+"shape": "exbii(df-3an)",
+"source": "3exdistr",
+"size": 2,
+"taken": true,
+"why": ""
+},
+{
+"shape": "bitr4i(imbi1i(_),con1b)",
+"source": "eximal",
+"size": 3,
+"taken": true,
+"why": ""
+},
+{
+"shape": "sylibr(alrimdv(con3d(_)),eximal)",
+"source": "exlimdv",
+"size": 4,
+"taken": false,
+"why": "already in the library"
+},
+{
+"shape": "impbid2(_,al2imi(al2imi(impbi)))",
+"source": "2albiim",
+"size": 4,
+"taken": true,
+"why": ""
+},
+{
+"shape": "ja(alrimiv(_),ala1)",
+"source": "19.21v",
+"size": 3,
+"taken": true,
+"why": ""
+},
+{
+"shape": "bitr3i(19.23v,_)",
+"source": "pm11.53v",
+"size": 2,
+"taken": true,
+"why": ""
+},
+{
+"shape": "ja(sylibr(_,df-ex),19.2d(_))",
+"source": "19.24",
+"size": 4,
+"taken": true,
+"why": ""
+}
+]
+}

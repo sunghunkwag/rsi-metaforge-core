@@ -1,0 +1,524 @@
+{
+"arm": "L",
+"set.mm sha256": "6fe2ae61cb7ef74da2be30b3fbfc64f144c4e09bf502ff7570d6975d28290293",
+"corpus": "results/generations_20261201/proofs_chain.json",
+"count": 32,
+"min_utility": 1,
+"max_steps": 4,
+"max_holes": 3,
+"random_seed": null,
+"dev_text_sha256": "667a66a3c35e1bf433e715932c7954bdb278ad5a5a1edcdc716c242ab5ded0c3",
+"lemmas": [
+{
+"name": "jlem1",
+"shape": "alrimiv(con3i(_))",
+"size": 2,
+"support": 1,
+"holes": 1,
+"sources": [
+"exlimiv"
+],
+"label": "jlem1",
+"offset": 684413,
+"block": "\n  ${\n    $( Track A, attempt 2, arm L: invented from the sixth generation's own accepted proofs and kept by its use on other train theorems (shape alrimiv(con3i(_))). $)\n    $d ph x $.\n    jlem1.1 $e |- ( ps -> ph ) $.\n    jlem1 $p |- ( -. ph -> A. x -. ps ) $=\n      wph wn wps wn vx wps wph jlem1.1 con3i alrimiv $.\n  $}\n",
+"statement": {
+"premises": [
+"( ps -> ph )"
+],
+"conclusion": "( -. ph -> A. x -. ps )"
+},
+"equals_panel_theorem": [],
+"pool_label": "plem114",
+"utility": 3,
+"helped": [
+"19.3v",
+"naev2",
+"spimvw"
+],
+"cited_on_other_theorems": [
+"19.3v",
+"cbvalivw",
+"naev2",
+"spimvw",
+"spvw"
+],
+"kernel": true,
+"independent": true,
+"refusal": ""
+},
+{
+"name": "jlem2",
+"shape": "bicomi(df-nf)",
+"size": 2,
+"support": 1,
+"holes": 0,
+"sources": [
+"nf4"
+],
+"label": "jlem2",
+"offset": 637286,
+"block": "\n  ${\n    $( Track A, attempt 2, arm L: invented from the sixth generation's own accepted proofs and kept by its use on other train theorems (shape bicomi(df-nf)). $)\n    jlem2 $p |- ( ( E. x ph -> A. x ph ) <-> F/ x ph ) $=\n      wph vx wnf wph vx wex wph vx wal wi wph vx df-nf bicomi $.\n  $}\n",
+"statement": {
+"premises": [],
+"conclusion": "( ( E. x ph -> A. x ph ) <-> F/ x ph )"
+},
+"equals_panel_theorem": [],
+"pool_label": "plem190",
+"utility": 2,
+"helped": [
+"nfd",
+"nfrd"
+],
+"cited_on_other_theorems": [
+"nfd",
+"nfi",
+"nfrd",
+"nfri"
+],
+"kernel": true,
+"independent": true,
+"refusal": ""
+},
+{
+"name": "jlem3",
+"shape": "bitr3i(alnex,albii(_))",
+"size": 3,
+"support": 2,
+"holes": 1,
+"sources": [
+"empty",
+"exbii"
+],
+"label": "jlem3",
+"offset": 648158,
+"block": "\n  ${\n    $( Track A, attempt 2, arm L: invented from the sixth generation's own accepted proofs and kept by its use on other train theorems (shape bitr3i(alnex,albii(_))). $)\n    jlem3.1 $e |- ( -. ph <-> ps ) $.\n    jlem3 $p |- ( -. E. x ph <-> A. x ps ) $=\n      wph vx wex wn wph wn vx wal wps vx wal wph vx alnex wph wn wps vx jlem3.1 albii bitr3i $.\n  $}\n",
+"statement": {
+"premises": [
+"( -. ph <-> ps )"
+],
+"conclusion": "( -. E. x ph <-> A. x ps )"
+},
+"equals_panel_theorem": [],
+"pool_label": "plem280",
+"utility": 2,
+"helped": [
+"2nexaln",
+"ru0"
+],
+"cited_on_other_theorems": [
+"2nexaln",
+"ru0"
+],
+"kernel": true,
+"independent": true,
+"refusal": ""
+},
+{
+"name": "jlem4",
+"shape": "bicomd(iba)",
+"size": 2,
+"support": 1,
+"holes": 0,
+"sources": [
+"19.27v"
+],
+"label": "jlem4",
+"offset": 631883,
+"block": "\n  ${\n    $( Track A, attempt 2, arm L: invented from the sixth generation's own accepted proofs and kept by its use on other train theorems (shape bicomd(iba)). $)\n    jlem4 $p |- ( ph -> ( ( ps /\\ ph ) <-> ps ) ) $=\n      wph wps wps wph wa wph wps iba bicomd $.\n  $}\n",
+"statement": {
+"premises": [],
+"conclusion": "( ph -> ( ( ps /\\ ph ) <-> ps ) )"
+},
+"equals_panel_theorem": [],
+"pool_label": "plem171",
+"utility": 1,
+"helped": [
+"19.29r2"
+],
+"cited_on_other_theorems": [
+"19.29r",
+"19.29r2"
+],
+"kernel": true,
+"independent": true,
+"refusal": ""
+},
+{
+"name": "jlem5",
+"shape": "bicomi(alnex)",
+"size": 2,
+"support": 1,
+"holes": 0,
+"sources": [
+"nf3"
+],
+"label": "jlem5",
+"offset": 634001,
+"block": "\n  ${\n    $( Track A, attempt 2, arm L: invented from the sixth generation's own accepted proofs and kept by its use on other train theorems (shape bicomi(alnex)). $)\n    jlem5 $p |- ( -. E. x ph <-> A. x -. ph ) $=\n      wph wn vx wal wph vx wex wn wph vx alnex bicomi $.\n  $}\n",
+"statement": {
+"premises": [],
+"conclusion": "( -. E. x ph <-> A. x -. ph )"
+},
+"equals_panel_theorem": [],
+"pool_label": "plem176",
+"utility": 1,
+"helped": [
+"2nexaln"
+],
+"cited_on_other_theorems": [
+"2nexaln"
+],
+"kernel": true,
+"independent": true,
+"refusal": ""
+},
+{
+"name": "jlem6",
+"shape": "nfrd(idALT)",
+"size": 2,
+"support": 1,
+"holes": 0,
+"sources": [
+"19.38a"
+],
+"label": "jlem6",
+"offset": 639065,
+"block": "\n  ${\n    $( Track A, attempt 2, arm L: invented from the sixth generation's own accepted proofs and kept by its use on other train theorems (shape nfrd(idALT)). $)\n    jlem6 $p |- ( F/ x ph -> ( E. x ph -> A. x ph ) ) $=\n      wph vx wnf wph vx wph vx wnf idALT nfrd $.\n  $}\n",
+"statement": {
+"premises": [],
+"conclusion": "( F/ x ph -> ( E. x ph -> A. x ph ) )"
+},
+"equals_panel_theorem": [],
+"pool_label": "plem548",
+"utility": 1,
+"helped": [
+"nfnt"
+],
+"cited_on_other_theorems": [
+"nfnt"
+],
+"kernel": true,
+"independent": true,
+"refusal": ""
+},
+{
+"name": "jlem7",
+"shape": "speimfwALT(idd)",
+"size": 2,
+"support": 1,
+"holes": 0,
+"sources": [
+"19.2"
+],
+"label": "jlem7",
+"offset": 701681,
+"block": "\n  ${\n    $( Track A, attempt 2, arm L: invented from the sixth generation's own accepted proofs and kept by its use on other train theorems (shape speimfwALT(idd)). $)\n    jlem7 $p |- ( -. A. x -. x = y -> ( A. x ph -> E. x ph ) ) $=\n      wph wph vx vy vx cv vy cv wceq wph idd speimfwALT $.\n  $}\n",
+"statement": {
+"premises": [],
+"conclusion": "( -. A. x -. x = y -> ( A. x ph -> E. x ph ) )"
+},
+"equals_panel_theorem": [],
+"pool_label": "plem568",
+"utility": 1,
+"helped": [
+"19.8w"
+],
+"cited_on_other_theorems": [
+"19.8w"
+],
+"kernel": true,
+"independent": true,
+"refusal": ""
+},
+{
+"name": "jlem8",
+"shape": "sylib(alimi(pm2.27),19.23v)",
+"size": 4,
+"support": 1,
+"holes": 0,
+"sources": [
+"19.36imv"
+],
+"label": "jlem8",
+"offset": 692105,
+"block": "\n  ${\n    $( Track A, attempt 2, arm L: invented from the sixth generation's own accepted proofs and kept by its use on other train theorems (shape sylib(alimi(pm2.27),19.23v)). $)\n    $d ps x $.\n    jlem8 $p |- ( A. x ph -> ( E. x ( ph -> ps ) -> ps ) ) $=\n      wph vx wal wph wps wi wps wi vx wal wph wps wi vx wex wps wi wph wph wps wi wps wi vx wph wps pm2.27 alimi wph wps wi wps vx 19.23v sylib $.\n  $}\n",
+"statement": {
+"premises": [],
+"conclusion": "( A. x ph -> ( E. x ( ph -> ps ) -> ps ) )"
+},
+"equals_panel_theorem": [],
+"pool_label": "plem653",
+"utility": 1,
+"helped": [
+"19.36iv"
+],
+"cited_on_other_theorems": [
+"19.36iv"
+],
+"kernel": true,
+"independent": true,
+"refusal": ""
+},
+{
+"name": "jlem9",
+"shape": "syl(_,albi)",
+"size": 2,
+"support": 1,
+"holes": 1,
+"sources": [
+"albidh"
+],
+"label": "jlem9",
+"offset": 647319,
+"block": "\n  ${\n    $( Track A, attempt 2, arm L: invented from the sixth generation's own accepted proofs and kept by its use on other train theorems (shape syl(_,albi)). $)\n    jlem9.1 $e |- ( ph -> A. x ( ps <-> ch ) ) $.\n    jlem9 $p |- ( ph -> ( A. x ps <-> A. x ch ) ) $=\n      wph wps wch wb vx wal wps vx wal wch vx wal wb jlem9.1 wps wch vx albi syl $.\n  $}\n",
+"statement": {
+"premises": [
+"( ph -> A. x ( ps <-> ch ) )"
+],
+"conclusion": "( ph -> ( A. x ps <-> A. x ch ) )"
+},
+"equals_panel_theorem": [],
+"pool_label": "plem572",
+"utility": 1,
+"helped": [
+"alexbii"
+],
+"cited_on_other_theorems": [
+"alexbii"
+],
+"kernel": true,
+"independent": true,
+"refusal": ""
+},
+{
+"name": "jlem10",
+"shape": "sylibr(con3i(alimi(_)),df-ex)",
+"size": 4,
+"support": 1,
+"holes": 1,
+"sources": [
+"19.24"
+],
+"label": "jlem10",
+"offset": 645716,
+"block": "\n  ${\n    $( Track A, attempt 2, arm L: invented from the sixth generation's own accepted proofs and kept by its use on other train theorems (shape sylibr(con3i(alimi(_)),df-ex)). $)\n    jlem10.1 $e |- ( -. ( ph -> ps ) -> ph ) $.\n    jlem10 $p |- ( -. A. x ph -> E. x ( ph -> ps ) ) $=\n      wph vx wal wn wph wps wi wn vx wal wn wph wps wi vx wex wph wps wi wn vx wal wph vx wal wph wps wi wn wph vx jlem10.1 alimi con3i wph wps wi vx df-ex sylibr $.\n  $}\n",
+"statement": {
+"premises": [
+"( -. ( ph -> ps ) -> ph )"
+],
+"conclusion": "( -. A. x ph -> E. x ( ph -> ps ) )"
+},
+"equals_panel_theorem": [],
+"pool_label": "plem673",
+"utility": 1,
+"helped": [
+"19.35"
+],
+"cited_on_other_theorems": [
+"19.35"
+],
+"kernel": true,
+"independent": true,
+"refusal": ""
+},
+{
+"name": "jlem11",
+"shape": "mpgbi(a1bi(_),_)",
+"size": 2,
+"support": 1,
+"holes": 2,
+"sources": [
+"hbth"
+],
+"label": "jlem11",
+"offset": 641747,
+"block": "\n  ${\n    $( Track A, attempt 2, arm L: invented from the sixth generation's own accepted proofs and kept by its use on other train theorems (shape mpgbi(a1bi(_),_)). $)\n    jlem11.1 $e |- ph $.\n    jlem11.2 $e |- ph $.\n    jlem11 $p |- ( ph -> A. x ph ) $=\n      wph wph wph vx wal wi vx wph wph vx wal jlem11.1 a1bi jlem11.2 mpgbi $.\n  $}\n",
+"statement": {
+"premises": [
+"ph",
+"ph"
+],
+"conclusion": "( ph -> A. x ph )"
+},
+"equals_panel_theorem": [],
+"pool_label": "plem547",
+"utility": 1,
+"helped": [
+"ax13dgen3"
+],
+"cited_on_other_theorems": [
+"ax13dgen3"
+],
+"kernel": true,
+"independent": true,
+"refusal": ""
+},
+{
+"name": "jlem12",
+"shape": "syl(_,ax-mp(ax-6,_))",
+"size": 3,
+"support": 1,
+"holes": 2,
+"sources": [
+"spimew"
+],
+"label": "jlem12",
+"offset": 704205,
+"block": "\n  ${\n    $( Track A, attempt 2, arm L: invented from the sixth generation's own accepted proofs and kept by its use on other train theorems (shape syl(_,ax-mp(ax-6,_))). $)\n    jlem12.1 $e |- ( ph -> A. x ph ) $.\n    jlem12.2 $e |- ( -. A. x -. x = y -> ( A. x ph -> E. x ps ) ) $.\n    jlem12 $p |- ( ph -> E. x ps ) $=\n      wph wph vx wal wps vx wex jlem12.1 vx cv vy cv wceq wn vx wal wn wph vx wal wps vx wex wi vx vy ax-6 jlem12.2 ax-mp syl $.\n  $}\n",
+"statement": {
+"premises": [
+"( ph -> A. x ph )",
+"( -. A. x -. x = y -> ( A. x ph -> E. x ps ) )"
+],
+"conclusion": "( ph -> E. x ps )"
+},
+"equals_panel_theorem": [],
+"pool_label": "plem576",
+"utility": 1,
+"helped": [
+"19.8w"
+],
+"cited_on_other_theorems": [
+"19.8w"
+],
+"kernel": true,
+"independent": true,
+"refusal": ""
+},
+{
+"name": "jlem13",
+"shape": "sylibr(notbid(_),bibi12i(df-ex,_))",
+"size": 4,
+"support": 1,
+"holes": 2,
+"sources": [
+"exbidh"
+],
+"label": "jlem13",
+"offset": 633611,
+"block": "\n  ${\n    $( Track A, attempt 2, arm L: invented from the sixth generation's own accepted proofs and kept by its use on other train theorems (shape sylibr(notbid(_),bibi12i(df-ex,_))). $)\n    jlem13.1 $e |- ( ph -> ( A. x -. ps <-> A. x -. ch ) ) $.\n    jlem13.2 $e |- ( E. x ch <-> -. A. x -. ch ) $.\n    jlem13 $p |- ( ph -> ( E. x ps <-> E. x ch ) ) $=\n      wph wps wn vx wal wn wch wn vx wal wn wb wps vx wex wch vx wex wb wph wps wn vx wal wch wn vx wal jlem13.1 notbid wps vx wex wps wn vx wal wn wch vx wex wch wn vx wal wn wps vx df-ex jlem13.2 bibi12i sylibr $.\n  $}\n",
+"statement": {
+"premises": [
+"( ph -> ( A. x -. ps <-> A. x -. ch ) )",
+"( E. x ch <-> -. A. x -. ch )"
+],
+"conclusion": "( ph -> ( E. x ps <-> E. x ch ) )"
+},
+"equals_panel_theorem": [],
+"pool_label": "plem685",
+"utility": 1,
+"helped": [
+"alexbii"
+],
+"cited_on_other_theorems": [
+"alexbii"
+],
+"kernel": true,
+"independent": true,
+"refusal": ""
+},
+{
+"name": "jlem14",
+"shape": "biadanii(_,impbid2(_,al2imi(_)))",
+"size": 3,
+"support": 2,
+"holes": 3,
+"sources": [
+"2albiim",
+"albiim"
+],
+"label": "jlem14",
+"offset": 646504,
+"block": "\n  ${\n    $( Track A, attempt 2, arm L: invented from the sixth generation's own accepted proofs and kept by its use on other train theorems (shape biadanii(_,impbid2(_,al2imi(_)))). $)\n    jlem14.1 $e |- ( A. x ph -> A. x ps ) $.\n    jlem14.2 $e |- ( A. x ph -> A. x ch ) $.\n    jlem14.3 $e |- ( ps -> ( ch -> ph ) ) $.\n    jlem14 $p |- ( A. x ph <-> ( A. x ps /\\ A. x ch ) ) $=\n      wph vx wal wps vx wal wch vx wal jlem14.1 wps vx wal wph vx wal wch vx wal jlem14.2 wps wch wph vx jlem14.3 al2imi impbid2 biadanii $.\n  $}\n",
+"statement": {
+"premises": [
+"( A. x ph -> A. x ps )",
+"( A. x ph -> A. x ch )",
+"( ps -> ( ch -> ph ) )"
+],
+"conclusion": "( A. x ph <-> ( A. x ps /\\ A. x ch ) )"
+},
+"equals_panel_theorem": [],
+"pool_label": "plem140",
+"utility": 1,
+"helped": [
+"19.26"
+],
+"cited_on_other_theorems": [
+"19.26",
+"19.26-2"
+],
+"kernel": true,
+"independent": true,
+"refusal": ""
+},
+{
+"name": "jlem15",
+"shape": "impbii(_,ja(_,_))",
+"size": 2,
+"support": 2,
+"holes": 3,
+"sources": [
+"19.21v",
+"19.37v"
+],
+"label": "jlem15",
+"offset": 631883,
+"block": "\n  ${\n    $( Track A, attempt 2, arm L: invented from the sixth generation's own accepted proofs and kept by its use on other train theorems (shape impbii(_,ja(_,_))). $)\n    jlem15.1 $e |- ( ph -> ( ps -> ch ) ) $.\n    jlem15.2 $e |- ( -. ps -> ph ) $.\n    jlem15.3 $e |- ( ch -> ph ) $.\n    jlem15 $p |- ( ph <-> ( ps -> ch ) ) $=\n      wph wps wch wi jlem15.1 wps wch wph jlem15.2 jlem15.3 ja impbii $.\n  $}\n",
+"statement": {
+"premises": [
+"( ph -> ( ps -> ch ) )",
+"( -. ps -> ph )",
+"( ch -> ph )"
+],
+"conclusion": "( ph <-> ( ps -> ch ) )"
+},
+"equals_panel_theorem": [],
+"pool_label": "plem471",
+"utility": 1,
+"helped": [
+"19.35"
+],
+"cited_on_other_theorems": [
+"19.35"
+],
+"kernel": true,
+"independent": true,
+"refusal": ""
+},
+{
+"name": "jlem16",
+"shape": "sylibr(imbi12d(_,_),bibi12i(df-nf,_))",
+"size": 4,
+"support": 1,
+"holes": 3,
+"sources": [
+"nfbidv"
+],
+"label": "jlem16",
+"offset": 637286,
+"block": "\n  ${\n    $( Track A, attempt 2, arm L: invented from the sixth generation's own accepted proofs and kept by its use on other train theorems (shape sylibr(imbi12d(_,_),bibi12i(df-nf,_))). $)\n    jlem16.1 $e |- ( ph -> ( E. x ps <-> E. x ch ) ) $.\n    jlem16.2 $e |- ( ph -> ( A. x ps <-> A. x ch ) ) $.\n    jlem16.3 $e |- ( F/ x ch <-> ( E. x ch -> A. x ch ) ) $.\n    jlem16 $p |- ( ph -> ( F/ x ps <-> F/ x ch ) ) $=\n      wph wps vx wex wps vx wal wi wch vx wex wch vx wal wi wb wps vx wnf wch vx wnf wb wph wps vx wex wch vx wex wps vx wal wch vx wal jlem16.1 jlem16.2 imbi12d wps vx wnf wps vx wex wps vx wal wi wch vx wnf wch vx wex wch vx wal wi wps vx df-nf jlem16.3 bibi12i sylibr $.\n  $}\n",
+"statement": {
+"premises": [
+"( ph -> ( E. x ps <-> E. x ch ) )",
+"( ph -> ( A. x ps <-> A. x ch ) )",
+"( F/ x ch <-> ( E. x ch -> A. x ch ) )"
+],
+"conclusion": "( ph -> ( F/ x ps <-> F/ x ch ) )"
+},
+"equals_panel_theorem": [],
+"pool_label": "plem678",
+"utility": 1,
+"helped": [
+"nfbiit"
+],
+"cited_on_other_theorems": [
+"nfbiit"
+],
+"kernel": true,
+"independent": true,
+"refusal": ""
+}
+],
+"all_accepted_by_both": true
+}

@@ -1,0 +1,246 @@
+{
+"candidates_accepted": 694,
+"with_utility": {
+"0": 678,
+"1": 13,
+"2": 2,
+"3": 1
+},
+"cited_on_other_theorems": 23,
+"kept": [
+"plem114",
+"plem190",
+"plem280",
+"plem171",
+"plem176",
+"plem548",
+"plem568",
+"plem653",
+"plem572",
+"plem673",
+"plem547",
+"plem576",
+"plem685",
+"plem140",
+"plem471",
+"plem678"
+],
+"utility": {
+"plem114": {
+"helped": [
+"19.3v",
+"naev2",
+"spimvw"
+],
+"cited": [
+"19.3v",
+"cbvalivw",
+"naev2",
+"spimvw",
+"spvw"
+]
+},
+"plem126": {
+"helped": [],
+"cited": [
+"sb1v"
+]
+},
+"plem140": {
+"helped": [
+"19.26"
+],
+"cited": [
+"19.26",
+"19.26-2"
+]
+},
+"plem171": {
+"helped": [
+"19.29r2"
+],
+"cited": [
+"19.29r",
+"19.29r2"
+]
+},
+"plem176": {
+"helped": [
+"2nexaln"
+],
+"cited": [
+"2nexaln"
+]
+},
+"plem190": {
+"helped": [
+"nfd",
+"nfrd"
+],
+"cited": [
+"nfd",
+"nfi",
+"nfrd",
+"nfri"
+]
+},
+"plem212": {
+"helped": [],
+"cited": [
+"2exbii",
+"3exbii",
+"exancom"
+]
+},
+"plem280": {
+"helped": [
+"2nexaln",
+"ru0"
+],
+"cited": [
+"2nexaln",
+"ru0"
+]
+},
+"plem471": {
+"helped": [
+"19.35"
+],
+"cited": [
+"19.35"
+]
+},
+"plem547": {
+"helped": [
+"ax13dgen3"
+],
+"cited": [
+"ax13dgen3"
+]
+},
+"plem548": {
+"helped": [
+"nfnt"
+],
+"cited": [
+"nfnt"
+]
+},
+"plem568": {
+"helped": [
+"19.8w"
+],
+"cited": [
+"19.8w"
+]
+},
+"plem572": {
+"helped": [
+"alexbii"
+],
+"cited": [
+"alexbii"
+]
+},
+"plem576": {
+"helped": [
+"19.8w"
+],
+"cited": [
+"19.8w"
+]
+},
+"plem610": {
+"helped": [],
+"cited": [
+"exlimivv"
+]
+},
+"plem642": {
+"helped": [],
+"cited": [
+"eximii"
+]
+},
+"plem650": {
+"helped": [],
+"cited": [
+"eximii"
+]
+},
+"plem653": {
+"helped": [
+"19.36iv"
+],
+"cited": [
+"19.36iv"
+]
+},
+"plem656": {
+"helped": [],
+"cited": [
+"equcomi"
+]
+},
+"plem673": {
+"helped": [
+"19.35"
+],
+"cited": [
+"19.35"
+]
+},
+"plem678": {
+"helped": [
+"nfbiit"
+],
+"cited": [
+"nfbiit"
+]
+},
+"plem685": {
+"helped": [
+"alexbii"
+],
+"cited": [
+"alexbii"
+]
+},
+"plem93": {
+"helped": [],
+"cited": [
+"2exbii",
+"3exbii",
+"exancom"
+]
+}
+},
+"trial": {
+"proved": 293,
+"units": 1341127.0,
+"cpu_seconds": 88.76
+},
+"baseline": {
+"file": "results/lemma_invention_20261211/raw/gen_H.json",
+"proved": 290,
+"units": 1469758.0,
+"cpu_seconds": 105.25
+},
+"trial_gained": [
+"19.26",
+"19.35",
+"alexbii",
+"ax12i",
+"ax13dgen3",
+"nfbiit",
+"ru0",
+"spimfw"
+],
+"trial_lost": [
+"19.38b",
+"cbvalvw",
+"cbvex4vw",
+"cbvexdvaw",
+"cbvexvw"
+]
+}
