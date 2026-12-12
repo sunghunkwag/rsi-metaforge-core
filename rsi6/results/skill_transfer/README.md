@@ -35,6 +35,37 @@ losses. Both forecasting endpoint tests had adjusted p = 0.0032 and both regress
 endpoint tests had adjusted p = 1.0. The unit of replication is a series or a law.
 Intervals of the same series and rows of the same law do not count as separate tasks.
 
+## Frozen-policy check on additional inputs
+
+After the initial reading, we fixed [the exact G3 through G6 interval and new
+inputs](CONFIRMATION.md) locally at `e060e15`. We used the same trained checkpoints,
+4,096 additional M4 series and separate observations and queries for the same 39 laws.
+The three specified transitions cleared the minimum gains in all four cells. The full
+seven-checkpoint trajectory also rose at every transition in this second measurement.
+[All item scores and controls](confirmation.json)
+
+| Generation | A forecasting | A regression | B forecasting | B regression |
+| --- | ---: | ---: | ---: | ---: |
+| G0 | 0.935819 | 0.653848 | 0.933997 | 0.712514 |
+| G1 | 0.935958 | 0.655291 | 0.934165 | 0.713557 |
+| G2 | 0.936113 | 0.658003 | 0.934250 | 0.714039 |
+| G3 | 0.936205 | 0.658937 | 0.934359 | 0.715283 |
+| G4 | 0.936321 | 0.659577 | 0.934465 | 0.716529 |
+| G5 | 0.936379 | 0.660880 | 0.934592 | 0.717522 |
+| G6 | 0.936443 | 0.662238 | 0.934741 | 0.719928 |
+
+The original B regression streak survived 18 of 19 single-law omissions. One omission
+changed the G4 to G5 gain to −0.000060. The other original cells and all four cells in
+the new-input check retained the G3 to G6 increases under every single-item omission.
+This sensitivity check was added after the first measurement. The reported means include
+every eligible case.
+
+With Holm correction over the combined 116 comparisons, the forecasting endpoint
+gains had adjusted p = 0.0058 in every panel and reading. Regression endpoint gains
+had adjusted p = 1.0 throughout. On the repeat, separate learning again scored higher
+on regression, by 0.001872 in A and 0.004719 in B. The repeated score increases describe
+these 39 laws. No additional independent laws entered the second measurement.
+
 ## Where the gains came from
 
 The policy starts with a softmax over each predictor's relative performance on three
@@ -75,12 +106,15 @@ The original run used Python 3.12.14 and NumPy 2.5.5 on Windows. From the reposi
 ```sh
 python -m rsi6.fetch forecasting
 python -m rsi6.fetch regression
-python -m unittest rsi6.tests.test_skill_experts rsi6.tests.test_skill_transfer rsi6.tests.test_transfer_panels rsi6.tests.test_transfer_reading
+python -m unittest rsi6.tests.test_skill_experts rsi6.tests.test_skill_transfer rsi6.tests.test_transfer_panels rsi6.tests.test_transfer_reading rsi6.tests.test_transfer_confirmation
 python -m rsi6.experiments.dev_skill_transfer fit --out replay-policies.json
 python -m rsi6.experiments.dev_skill_transfer score --frozen replay-policies.json --out replay-scores.json
+python -m rsi6.experiments.confirm_skill_transfer --out replay-confirmation.json
 ```
 
-To rescore the saved policies, omit `--frozen`. Compare states and scores separately from
+The confirmation command always reads the archived policies and primary scores. To rescore
+the original examples with the archived policies, omit `--frozen` from the score command.
+Compare states and scores separately from
 CPU readings and their enclosing digests. To continue a policy in a new process, supply
 new labelled training tasks to `learn`. Each task contains context inputs, context targets,
 query inputs, training query targets and an ordered flag. The predictor takes only context
