@@ -28,6 +28,11 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
   of its 13 gains cite a lemma. The lemmas mostly re-proved the theorems they came from (the generation's reach moved
   by one theorem); the next attempt changes how lemmas are chosen, not the mechanism
   ([`rsi6/results/lemma_invention_20261211/`](rsi6/results/lemma_invention_20261211/)).
+  **Attempt 2 (pre-registered 2026-12-12)** fixes the diagnosed cause: candidate lemmas (one per fragment shape of the
+  chain's own proofs) are kept only if, in a trial on the train part under the test's library rule, the search cites
+  them in proofs of other theorems that it did not prove, or proved with more units, without them; the gate, the
+  metric and the panel are attempt 1's, and the family counts attempt 1
+  ([`rsi6/results/lemma_invention_20261212/PLAN.md`](rsi6/results/lemma_invention_20261212/PLAN.md)).
 
 * **Track B (latent reasoning), L01 (development, 2026-12-11): gate passed on three seeds.** A
   TRM-style backbone (one 2-layer core of 73,089 parameters applied recursively with deep
