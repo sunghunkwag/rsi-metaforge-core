@@ -2,6 +2,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from rsi6.experiments import resume_latent_stream as resume
 from rsi6.kernel.ledger import digest
@@ -33,6 +34,27 @@ class TestLatentResume(unittest.TestCase):
         record["panels"]["B"]["checkpoint"]["latent_stream"]["baseline"] += 1.0
         with self.assertRaisesRegex(ValueError, "digest"):
             resume.restore(record, "B")
+
+    def test_corrupted_history_cannot_release_scored_examples(self):
+        archive = resume.PACKAGE / "results/latent_stream/run.json"
+        record = json.loads(archive.read_bytes())
+        env = GroupedData()
+        domain = resume.DOMAINS[0]
+        pools = [row["task"].copy() for panel in record["panels"].values()
+                 for row in panel["episodes"] if row["task"]["domain"] == domain]
+        other = record["panels"]["B"]["episodes"]
+        task = next(row["task"] for row in other if row["task"]["domain"] == domain)
+        task["fresh"] = task["fresh"][1:]
+        with (patch.object(resume, "checked_environment", return_value=env),
+              patch.object(resume, "tasks", return_value=pools),
+              self.assertRaisesRegex(ValueError, "original fresh")):
+            resume.advance(record, "A", domain)
+        other[2]["arms"]["full"]["memory_in"] = "broken"
+        with self.assertRaisesRegex(ValueError, "lineage"):
+            resume.restore(record, "A")
+        del record["panels"]["B"]
+        with self.assertRaisesRegex(ValueError, "both original"):
+            resume.restore(record, "A")
 
     def test_reuse_and_cross_split_checks(self):
         env = GroupedData()
