@@ -41,9 +41,15 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
   (it keeps iterating after it has the answer). The core is told which facts share a symbol; it
   does not learn routing by content
   ([`latent/runs/l01_trm_backbone/RESULTS.md`](latent/runs/l01_trm_backbone/RESULTS.md)).
-  **L02 (pre-registered 2026-12-12)** replicates the gate on fresh seeds 3 to 5 and the panel fixed
-  in L01 (generator seed 20261219), with the training budget halved and doubled beside the original
-  ([`latent/runs/l02_backbone_replication/PROTOCOL.md`](latent/runs/l02_backbone_replication/PROTOCOL.md)).
+  **L02 (2026-12-12): replicated.** On fresh seeds 3 to 5 and the panel fixed in L01 (3,000 problems
+  no model had seen), the gate holds at L01's budget (horizon 12 against 2 on every seed; depths 7 to
+  12: 1,800 of 1,800 against 851 to 934, Holm p < 1e-260), and also at half and at double the
+  budget. The budget changes how far one supervision step reaches (mean right at depths 7 to 12
+  after 8 applications: 1,428, 1,563, 1,640 of 1,800 from half to double), not the final answer; the
+  core applied once stays at chance with twice the training. On ProsQA's split the backbone is at
+  0.99 to 1.00 after one supervision step and 0.37 to 1.00 after four at every budget: it still does
+  not stop. Next: the first technique, a learned exit, and a panel past depth 12
+  ([`latent/runs/l02_backbone_replication/RESULTS.md`](latent/runs/l02_backbone_replication/RESULTS.md)).
 
 * **What holds.** In formal proof, a search whose premise-ranking model is rebuilt each generation
   from its own accepted proofs improves for three generations on 1,178 theorems no search had read

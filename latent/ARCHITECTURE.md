@@ -116,7 +116,7 @@ built from an analysis of official code.
 
 | technique | status | run |
 | --- | --- | --- |
-| backbone (TRM-style recursion, deep supervision) | L01 gate passed (development reading, three seeds); replication is L02 | `runs/l01_trm_backbone/` |
+| backbone (TRM-style recursion, deep supervision) | L01 gate passed (seeds 0 to 2); **replicated by L02** (seeds 3 to 5, a fresh panel; also at half and double the training budget) | `runs/l01_trm_backbone/`, `runs/l02_backbone_replication/` |
 | candidates 1 to 7 | not yet tried | |
 | LatentMAS, Cache-to-Cache, K-V cache alignment, Latent Recurrent Thoughts | on hold | |
 
@@ -127,6 +127,15 @@ explicit-token model matches it from 16 applications on; at 8 the backbone is fa
 ProsQA's own test split the backbone is at 0.998 after one supervision step and falls to 0.633 at
 four (it keeps iterating after it has the answer), which points at the first candidate technique,
 a learned exit.
+
+What L02 found (`runs/l02_backbone_replication/RESULTS.md`): the same gate on seeds 3 to 5 and a
+panel no model had seen, at 1.5e12, 3.0e12 and 6.0e12 training operations: the backbone at the
+ceiling (horizon 12) and the core applied once at chance (horizon 2) at every budget and seed. The
+budget changes the reach of one supervision step (mean right at depths 7 to 12 after 8 applications:
+1,428, 1,563, 1,640 of 1,800), not the final answer; doubling F's training does not move it off
+chance. On ProsQA's split the backbone is at 0.992 to 1.000 after one supervision step and at 0.372
+to 0.996 after four, at every budget: more training does not teach it to stop. The next run adds
+the first candidate technique (a learned exit) and moves the panel past depth 12.
 
 ## Layout
 

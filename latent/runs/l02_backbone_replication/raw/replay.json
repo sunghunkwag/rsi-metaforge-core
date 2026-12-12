@@ -1,0 +1,18 @@
+{
+ "arm": "B",
+ "seed": 3,
+ "budget_label": "x1",
+ "params_sha256": [
+  "3a8d0c0d346489df0517af06c3870a0652001cfcd1167ef1167de76fc0b39be9",
+  "3a8d0c0d346489df0517af06c3870a0652001cfcd1167ef1167de76fc0b39be9"
+ ],
+ "predictions_sha256": [
+  "5b8db0ebcf5b63036a9cc1c50f82942b57d8b8f9920ca5ace3b4d41f154a9d3a",
+  "5b8db0ebcf5b63036a9cc1c50f82942b57d8b8f9920ca5ace3b4d41f154a9d3a"
+ ],
+ "identical": true,
+ "cpu_s_train": [
+  44.038679834999925,
+  44.744675526
+ ]
+}

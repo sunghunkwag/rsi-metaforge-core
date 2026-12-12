@@ -1,0 +1,16 @@
+worker 1/2: panel 3000 problems, sha256 d1330f1b3a8fc298ddbd50f313be62920a9ac3bf3820f37e0ff8aeba039eeb56
+E s4 x2: train 6.000e+12 ops, 5219 steps, 334016 problems, 176 cpu-s; elapsed 185 s
+F s3 x2: train 6.000e+12 ops, 5219 steps, 334016 problems, 146 cpu-s; elapsed 332 s
+F s4 x2: train 6.000e+12 ops, 5219 steps, 334016 problems, 146 cpu-s; elapsed 479 s
+B s3 x2: train 6.003e+12 ops, 979 steps, 15680 problems, 87 cpu-s; elapsed 573 s
+B s5 x2: train 6.003e+12 ops, 979 steps, 15680 problems, 91 cpu-s; elapsed 674 s
+E s4 x1: train 3.001e+12 ops, 2610 steps, 167040 problems, 85 cpu-s; elapsed 767 s
+F s3 x1: train 3.001e+12 ops, 2610 steps, 167040 problems, 71 cpu-s; elapsed 839 s
+F s5 x1: train 3.001e+12 ops, 2610 steps, 167040 problems, 77 cpu-s; elapsed 917 s
+B s5 x1: train 3.004e+12 ops, 490 steps, 7872 problems, 43 cpu-s; elapsed 970 s
+E s4 x0.5: train 1.500e+12 ops, 1305 steps, 83520 problems, 46 cpu-s; elapsed 1023 s
+F s3 x0.5: train 1.500e+12 ops, 1305 steps, 83520 problems, 37 cpu-s; elapsed 1060 s
+F s4 x0.5: train 1.500e+12 ops, 1305 steps, 83520 problems, 37 cpu-s; elapsed 1098 s
+B s3 x0.5: train 1.502e+12 ops, 245 steps, 3968 problems, 23 cpu-s; elapsed 1131 s
+B s5 x0.5: train 1.502e+12 ops, 245 steps, 3968 problems, 23 cpu-s; elapsed 1164 s
+worker 1 done, 1164 s

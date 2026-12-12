@@ -1,0 +1,18 @@
+worker 0/2: panel 3000 problems, sha256 d1330f1b3a8fc298ddbd50f313be62920a9ac3bf3820f37e0ff8aeba039eeb56
+E s3 x2: train 6.000e+12 ops, 5219 steps, 334016 problems, 175 cpu-s; elapsed 190 s
+E s5 x2: train 6.000e+12 ops, 5219 steps, 334016 problems, 172 cpu-s; elapsed 370 s
+F s5 x2: train 6.000e+12 ops, 5219 steps, 334016 problems, 146 cpu-s; elapsed 517 s
+B s4 x2: train 6.003e+12 ops, 979 steps, 15680 problems, 90 cpu-s; elapsed 616 s
+E s3 x1: train 3.001e+12 ops, 2610 steps, 167040 problems, 89 cpu-s; elapsed 713 s
+E s5 x1: train 3.001e+12 ops, 2610 steps, 167040 problems, 88 cpu-s; elapsed 809 s
+F s4 x1: train 3.001e+12 ops, 2610 steps, 167040 problems, 74 cpu-s; elapsed 883 s
+B s3 x1: train 3.004e+12 ops, 490 steps, 7872 problems, 44 cpu-s; elapsed 937 s
+B s4 x1: train 3.004e+12 ops, 490 steps, 7872 problems, 46 cpu-s; elapsed 992 s
+E s3 x0.5: train 1.500e+12 ops, 1305 steps, 83520 problems, 45 cpu-s; elapsed 1043 s
+E s5 x0.5: train 1.500e+12 ops, 1305 steps, 83520 problems, 45 cpu-s; elapsed 1096 s
+F s5 x0.5: train 1.500e+12 ops, 1305 steps, 83520 problems, 39 cpu-s; elapsed 1135 s
+B s4 x0.5: train 1.502e+12 ops, 245 steps, 3968 problems, 24 cpu-s; elapsed 1168 s
+Zinit s3 x0: train 0.000e+00 ops, 0 steps, 0 problems, 0 cpu-s; elapsed 1177 s
+Zinit s4 x0: train 0.000e+00 ops, 0 steps, 0 problems, 0 cpu-s; elapsed 1187 s
+Zinit s5 x0: train 0.000e+00 ops, 0 steps, 0 problems, 0 cpu-s; elapsed 1196 s
+worker 0 done, 1196 s

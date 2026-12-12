@@ -1,0 +1,79 @@
+{
+ "model": {
+  "width": 64,
+  "heads": 4,
+  "inner": 128,
+  "layers": 2,
+  "mixer": "graph"
+ },
+ "backbone": {
+  "n": 3,
+  "T": 2,
+  "n_sup_train": 4,
+  "n_sup_eval": 4
+ },
+ "optimizer": {
+  "name": "AdamW",
+  "lr": 0.001,
+  "betas": [
+   0.9,
+   0.95
+  ],
+  "weight_decay": 0.01,
+  "warmup_fraction": 0.05,
+  "clip": 1.0,
+  "batch_size": 64
+ },
+ "budgets_training_flops": {
+  "x0.5": 1500000000000.0,
+  "x1": 3000000000000.0,
+  "x2": 6000000000000.0
+ },
+ "primary_budget": "x1",
+ "seeds": [
+  3,
+  4,
+  5
+ ],
+ "stream_seed": "100 + seed",
+ "init_seed": "1000 + seed",
+ "train_depths": [
+  3,
+  4,
+  5,
+  6
+ ],
+ "replication_panel": {
+  "depths": [
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "per_depth": 300,
+  "seed": 20261219,
+  "sha256": "d1330f1b3a8fc298ddbd50f313be62920a9ac3bf3820f37e0ff8aeba039eeb56"
+ },
+ "explicit_caps": [
+  8,
+  16,
+  24,
+  32
+ ],
+ "prosqa_test": "prosqa_test.json",
+ "threshold_raw_accuracy": 0.75,
+ "deeper_than_trained": [
+  7,
+  8,
+  9,
+  10,
+  11,
+  12
+ ]
+}
