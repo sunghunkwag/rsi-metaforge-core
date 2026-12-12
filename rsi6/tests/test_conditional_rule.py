@@ -27,6 +27,15 @@ def utility(state, rows, form):
 
 
 class TestConditionalRule(unittest.TestCase):
+    def test_shorter_window_cannot_substitute_for_five_steps(self):
+        from rsi6.experiments.confirm_conditional import passes
+
+        reading = dict(endpoint=dict(joint_positive=True),
+                       transitions=[dict(generation=i, joint_positive=True) for i in range(1, 7)])
+        self.assertTrue(passes(reading, "joint_positive"))
+        reading["transitions"][4]["joint_positive"] = False
+        self.assertFalse(passes(reading, "joint_positive"))
+
     def test_map_and_context_gradients_match_mixture_utility_after_learning(self):
         parent = conditional.learn(conditional.initial(), wave(1))
         support, validation = rule.support(wave(2)), wave(3)
