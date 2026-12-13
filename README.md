@@ -10,15 +10,37 @@ environments are published benchmark families from operations research and predi
 as data and scored against their published references; a third form, formal proof, reads the
 Metamath database `set.mm` and accepts a proof only if the checking rule of the language does.
 
-## Status (2026-12-13)
+## Status (2026-12-14)
 
-* **The direction from 2026-12-11 (instruction 34).** After a review of the whole program, the
-  Owner chose two active lines, run twice a day by scheduled runs that commit directly to `main`:
+* **The direction from 2026-12-14 KST (instruction 35): Track R, the recursive improver.** After a
+  second review of the whole repository found that the only compounding ever measured here (the
+  proof form's chain, amendments 7 and 8) came from a builder its designer fixed, and that knobs
+  turned inside a fixed frame saturated, the Owner approved one line for every scheduled run: the
+  system changes **the procedure that builds its next generation** (data selection and weighting,
+  the observers of its premise-ranking model, the objective and its fitting, how the search spends
+  its units, the curriculum) **and the procedure that proposes those changes**. The builder B and
+  the improver I are versioned by content hash in [`rsi6/improver/`](rsi6/improver/); they cannot
+  touch the kernel, the checkers, the panels, scoring, the gates or the ledger. Exploration keeps an
+  archive of screened versions on development panels and claims nothing; claims are made only by
+  three gates registered before the first candidate
+  ([`rsi6/registry/track_r.json`](rsi6/registry/track_r.json)): **R1** (a found builder beats the
+  starting builder on a sealed panel at matched compute, then replicates on a second), **R2** (an
+  improver changed by its own edit produces better changes than its parent) and **R3** (three
+  successive R1 levels, each found by an improver that passed R2). Only R3 may be called recursive
+  self-improvement. Tracks A and B are on hold with their records kept, and process L is superseded
+  (language-model proposals continue only as one proposer inside the improver)
+  ([`rsi6/OWNER_DIRECTIVE.md`](rsi6/OWNER_DIRECTIVE.md), instruction 35; records in
+  [`rsi6/results/track_r/`](rsi6/results/track_r/)).
+* **Track R, phase 0 (machinery; no candidate generated yet, no gate used).** The sealed panels are
+  pinned by hash: S1, the 369 theorems of "Subclasses and subsets" and "Basic operations on classes",
+  and S2, the 300 theorems of "The empty set" through "Power classes", sections no search has read.
+  See [`rsi6/results/track_r/README.md`](rsi6/results/track_r/README.md) for what is built and what
+  is next.
+* **The direction from 2026-12-11 to 12-13 (instruction 34; on hold since instruction 35).** The
+  Owner chose two lines, run twice a day by scheduled runs that commit directly to `main`:
   **Track A**, lemma invention in the proof form (the system invents lemmas from its own verified
   proofs and adds them to its library), and **Track B**, latent-space reasoning rebuilt around one
-  TRM-style tiny recursive backbone in `latent/`, one technique per run. A line is abandoned only
-  after its original attempt and three fixes have failed their gates. Process L is not continued;
-  its records stay ([`rsi6/OWNER_DIRECTIVE.md`](rsi6/OWNER_DIRECTIVE.md), instruction 34).
+  TRM-style tiny recursive backbone in `latent/`, one technique per run. Their readings follow.
 * **Track A (lemma invention): abandoned after its original attempt and three fixes (development, 2026-12-11 to
   12-13).** Every attempt invented lemmas from the chain's own accepted proofs of the train part (Tarski's system S2),
   both Metamath checkers accepted every lemma, and the next generation's model learned from proofs that cite them; none

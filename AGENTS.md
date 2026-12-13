@@ -59,8 +59,33 @@ count rests on must be accepted by both Metamath checkers (`rsi6/kernel/metamath
 * The goal is a domain-independent mechanism that improves its own capability-acquisition
   mechanism (`rsi6/OWNER_DIRECTIVE.md`). Integer and list tasks are out of scope.
 * The proof form (`set.mm`) was closed as a line of work on 2026-12-01 (instructions 28 and 29)
-  and is reopened by instruction 34 (2026-12-11) for Track A; its registered records stay.
-* The active lines, by instruction 34:
+  and is reopened by instruction 34 (2026-12-11); its registered records stay.
+* **The active line, by instruction 35 (2026-12-14 KST): Track R, the recursive improver**
+  (`rsi6/improver/`, records in `rsi6/results/track_r/`). It takes the whole of every scheduled run.
+  The base system is design x's proof search and its builder B (the procedure that turns the
+  system's own kernel-accepted proofs and failures into the next generation's model, search and
+  curriculum); the improver I proposes changes to B and to I itself, screens them on development
+  panels, keeps an archive and chooses parents. B and I are versioned by content hash under
+  `rsi6/improver/`; everything else (the kernel, both checkers, `set.mm` and its pins, every panel,
+  scoring, the gates, the ledger and CI) is read-only to them, and no version of B or I may read a
+  panel's files, use the network, or write outside its run directory. Claims are made only by the
+  gates R1 to R3 registered in `rsi6/registry/track_r.json` (recorded in the ledger before the
+  first candidate), on sealed panels at full scale; only R3 may be called recursive
+  self-improvement.
+* **Discipline (instruction 35, change D; it replaces instruction 34's change C).** The working
+  session builds the machinery and does not hand-design improvements of B or I. A change to B or I
+  that is not a bug fix is a designer intervention, recorded in the ledger with its reason; a level
+  of R1 to R3 reached after an intervention counts only from that point. A bug fix is recorded as
+  such, with a failing test first, and every reading it affected is redone. After six consecutive
+  meta-generations in which no candidate beats its parent at screening, generation stops, the cause
+  is diagnosed from the committed raw records, and one registered designer intervention is aimed at
+  it. Every candidate records its origin (internal or language model), parent and diff, and every
+  claim is reported over all candidates and over internal edits only.
+* **On hold by instruction 35, records kept:** Tracks A and B below. Their code is not run by the
+  scheduled runs except as optional components inside the builder's modification space.
+* **Process L is superseded** (instruction 35, change C): language-model proposals continue only as
+  one proposer inside the improver, as sub-agents of the working session.
+* Tracks A and B as instruction 34 set them (on hold):
   * **Track A, the proof form** (`rsi6/`), opened by instruction 34 as lemma invention: after each
     generation the system invents lemmas from its own kernel-accepted proofs, both Metamath checkers
     accept each one, and the next generation's model learns to use them; the invention step is
@@ -74,11 +99,10 @@ count rests on must be accepted by both Metamath checkers (`rsi6/kernel/metamath
   * **Track B, latent-space reasoning around one backbone** (`latent/`, outside the package): a
     TRM-style tiny recursive network; each run adds exactly one technique and compares it with the
     backbone at equal compute.
-* A line is abandoned only after its original attempt and three fixes have all failed their
-  gates; after a failure the mechanism is not switched, the failure is diagnosed and one fix is
-  pre-registered (instruction 34, change C).
-* Process L (`rsi6/results/process_l_20261201/`) is not continued by the scheduled runs; its records
-  stay.
+* Instruction 34's rule that a line is abandoned only after its original attempt and three fixes
+  have all failed their gates governed Tracks A and B; it is replaced for Track R by the discipline
+  above (instruction 35, change D).
+* Process L's records (`rsi6/results/process_l_20261201/`) stay.
 * The sealed targets (`facility`, `genassign`, `routing`, `satisfiability`) and the reserves
   (`tour`, `colouring`) stay sealed until the conditions in
   `rsi6/results/sealed_readiness_20261207/README.md` hold (the Owner's decision of 2026-12-07).

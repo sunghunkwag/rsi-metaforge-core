@@ -1,0 +1,23 @@
+# Track R: the recursive improver (instruction 35)
+
+The active line from 2026-12-14 (KST). The decision, its definitions and its gates are recorded in
+`rsi6/OWNER_DIRECTIVE.md`, instruction 35; the rules for agents in `AGENTS.md`, section 7.
+
+## Phase 0, run 1 (2026-12-13, 22:53 UTC): machinery
+
+* **Sealed panels pinned** (`rsi6/improver/panels.py`, `rsi6/registry/track_r_panels.json`). No theorem of the
+  region already read is unused: the pool (1,620 theorems; development), the kept propositional section (158),
+  "Other axiomatizations related to classical predicate calculus" (45) and set theory from "Elementary properties of
+  class abstractions" (975) were the registered test of amendments 7 and 8 (1,178 in all), Tarski's system S2 (354) is
+  the chain's train part, the auxiliary axiom schemes and uniqueness (504) the development panel, and the start of ZF
+  set theory (157) the class check of 2026-11-30. So both panels come from sections no search has read, each the next
+  whole sections in order until it holds at least 300 theorems the typed search can read:
+  * **S1**: "Subclasses and subsets, proper subclasses and subsets" (144) and "Basic operations on classes" (225):
+    369 theorems, sha256 `ed6665620c5295c7a9f960773d57981f2054a2cf5c0d6ef6546ffce1dfb7a211`;
+  * **S2**: "The empty set" (202), "The conditional operator for classes" (57), "The weak deduction theorem for set
+    theory" (16) and "Power classes" (25): 300 theorems, sha256
+    `1e0c5dee9edbeef20a45d173aa1b89a3325ac978ae2c2e181f03031380310369`.
+
+  A single next section ("Subclasses and subsets", 144 theorems) is far below the "about 300" the directive names as
+  enough, which is why each panel takes whole sections until it reaches 300; the reading is recorded here and in the
+  registration.
