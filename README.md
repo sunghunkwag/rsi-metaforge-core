@@ -148,6 +148,11 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
   window failed confirmation.** On unseen queries, panel B regression declined
   at every step. The controls did not establish a recurring advantage from
   changing the update rule or from sharing feedback across domains.
+* **An optimizer that applies its own step to itself (development, 2026-12-13).**
+  The [registered transfer study](rsi6/results/recursive_optimizer/PLAN.md)
+  trains on quarterly histories, admits changes on fresh source problems and
+  tests the same optimizer on digit recognition, chess endgame classification
+  and resource allocation. A separate control freezes only the outer optimizer.
 
 The full account, misses first: [`rsi6/RESULTS.md`](rsi6/RESULTS.md).
 
