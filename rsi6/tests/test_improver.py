@@ -130,6 +130,58 @@ class StartingBuilder(unittest.TestCase):
         self.assertEqual(plan["retry_units"], 0.0)
         self.assertEqual(self.b0.search(), {"step": 1.0, "max_bits": 400.0})
 
+    def test_every_attempt_sees_only_earlier_statements_retries_included(self):
+        """Bug fix of 2026-12-13 (Track R run 1): the retry phase handed the search the whole library of the pass,
+        statements later than the theorem included."""
+        src = surface.read("B", B0)
+        g = surface.genome(src)
+        g["curriculum"]["units"] = 100.0
+        g["curriculum"]["retry_failed"] = 100.0
+        b = surface.load_source(surface.set_genome(src, g), "B0_retry")
+        seen = []
+        real = self.C._attempt
+
+        def spy(world, model, spend, label, units, library, record):
+            idx = world.db.assertions[label].index
+            seen.append((label, max(e.index for e in library.entries.values()), idx))
+            return real(world, model, spend, label, units, library, record)
+
+        self.C._attempt = spy
+        try:
+            out = self.C.generation(self.world, b, self.world.m6, allowance=100.0 * 2 * len(self.world.train))
+        finally:
+            self.C._attempt = real
+        self.assertTrue(any(x["try"] == 2 for x in out["rows"]))
+        late = [(lab, top, idx) for lab, top, idx in seen if top >= idx]
+        self.assertEqual(late, [])
+
+    def test_an_arm_starts_with_no_history_of_another_arm(self):
+        """Bug fix of 2026-12-13 (Track R run 1): an arm of the R1 procedure began with the record of the arm run
+        before it, which a curriculum that reads the record would have used."""
+        from rsi6.improver import gates
+        src = surface.read("B", B0)
+        g = surface.genome(src)
+        g["curriculum"]["units"] = 30.0
+        inner = surface.load_source(surface.set_genome(src, g), "B0_small")
+        seen = []
+
+        class Spy:
+            def curriculum(self, train, history, allowance):
+                seen.append(len(history))
+                return inner.curriculum(train, history, allowance)
+
+            def __getattr__(self, name):
+                return getattr(inner, name)
+
+        old_units, old_panel = self.C.GEN_UNITS, self.world.dev_panel
+        self.C.GEN_UNITS, self.world.dev_panel = 30.0, self.world.dev_panel[:4]
+        try:
+            gates.run_arm(self.world, Spy(), 1, 1.0, 30.0, log=None)
+            gates.run_arm(self.world, Spy(), 1, 1.0, 30.0, log=None)
+        finally:
+            self.C.GEN_UNITS, self.world.dev_panel = old_units, old_panel
+        self.assertEqual(seen, [0, 0])
+
     def test_build_is_design_x_make(self):
         from rsi6.learner import design_x as X
         src = surface.read("B", B0)

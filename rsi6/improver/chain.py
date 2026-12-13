@@ -82,17 +82,18 @@ def _attempt(world, model, spend, label, units, library, record):
         prover.rejected
 
 
-def generation(world, builder, model_state, allowance=None, guard=None, scale: float = 1.0) -> dict:
+def generation(world, builder, model_state, allowance=None, guard=None, scale: float = 1.0, history=None) -> dict:
     """One pass of the chain on the train part, guided by ``model_state``; the builder decides the curriculum and the
     spending. ``scale`` multiplies every unit the builder's curriculum names and the allowance (a control given more
-    compute: one generation with the chain's whole budget, or a CPU-matched control)."""
+    compute: one generation with the chain's whole budget, or a CPU-matched control). ``history`` is the record of
+    this chain's earlier passes, oldest first (none for the first)."""
     db, r = world.db, world.r
     allowance = (GEN_UNITS * len(world.train) if allowance is None else allowance) * scale
     model = builder.model(model_state, SCHEMA)
     spend = builder.search()
     if guard:
         guard.check()
-    history = getattr(world, "history", [])
+    history = [] if history is None else history
     plan = builder.curriculum(world.train + world.pool, history, allowance)
     if guard:
         guard.check()
@@ -112,13 +113,15 @@ def generation(world, builder, model_state, allowance=None, guard=None, scale: f
     rows, proofs, events, spent, refused, rejected = [], {}, [], 0.0, 0, []
     t0, c0 = time.time(), time.process_time()
 
-    def run(label, units):
+    def run(label, units, first=True):
         nonlocal spent, refused
         units = min(units, allowance - spent)
         if units <= 0:
             return None
         idx = known[label]["index"]
-        lib = full if in_order else earlier(full, idx)
+        # only statements earlier than the theorem: the incremental library of an in-order first pass is exactly
+        # that; a retry (after the pass) or an attempt out of order takes the earlier part of the whole library
+        lib = full if (in_order and first) else earlier(full, idx)
         ok, used, bits, proof, ev, reason, ref = _attempt(world, model, spend, label, units, lib, True)
         spent += used
         refused += ref
@@ -164,7 +167,7 @@ def generation(world, builder, model_state, allowance=None, guard=None, scale: f
         entries = {label: e for label, a, e in statements}
         from rsi6.learner.typed import entry as _entry
         for lab in failed:
-            out = run(lab, retry)
+            out = run(lab, retry, first=False)
             if out is None:
                 break
             rows.append({"label": lab, "proved": out[0], "units": out[1], "bits": out[2], "try": 2})
@@ -220,12 +223,12 @@ def chain(world, builder, generations: int, gen_allowance=None, test_units: floa
     """``generations`` passes from M6 (or ``start_state``), the builder making each next model from the record so
     far; then the last model on the development panel."""
     state = start_state if start_state is not None else world.m6
-    world.history = []
+    history = []
     gens = []
     for g in range(generations):
-        out = generation(world, builder, state, allowance=gen_allowance, guard=guard)
-        world.history.append({"events": out["events"], "rows": out["rows"]})
-        state, bcpu = build(world, builder, world.history, state, guard=guard)
+        out = generation(world, builder, state, allowance=gen_allowance, guard=guard, history=history)
+        history.append({"events": out["events"], "rows": out["rows"]})
+        state, bcpu = build(world, builder, history, state, guard=guard)
         gens.append({k: v for k, v in out.items() if k not in ("events",)} | {"n_events": len(out["events"]),
                                                                              "builder_cpu_seconds": bcpu,
                                                                              "model_state": state})

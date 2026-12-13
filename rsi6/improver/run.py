@@ -68,8 +68,8 @@ def cmd_reproduce(args) -> None:
     b0 = load_builder(args.builder)
     g.check()
     out = C.generation(world, b0, world.m6, guard=g)
-    world.history = [{"events": out["events"], "rows": out["rows"]}]
-    state, bcpu = C.build(world, b0, world.history, world.m6, guard=g)
+    history = [{"events": out["events"], "rows": out["rows"]}]
+    state, bcpu = C.build(world, b0, history, world.m6, guard=g)
     t = C.test(world, b0, state, 20000.0, guard=g)
     same = {
         "generation_rows": [(x["label"], x["proved"], x["units"], x["bits"]) for x in out["rows"]] ==

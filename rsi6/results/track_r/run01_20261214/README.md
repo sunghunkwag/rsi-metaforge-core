@@ -44,6 +44,20 @@ results. So this run recorded the decision and began phase 0.
    with origin `lm` after the audit). `meta.py` was run only by its test, on a temporary archive and store: no
    candidate of the archive exists.
 
+## Bug fixes (ledger record 9921)
+
+Two bugs of the fixed harness, each shown by a test that failed on the code before the fix (commit `02d1685`) and
+passes after:
+
+1. **A retry saw later statements.** The retry phase of a generation (`curriculum.retry_failed`) handed the search the
+   whole library of the pass, theorems later than the one retried included. The kernel refuses any proof that cites a
+   later assertion, so nothing unsound was counted, but such a search wasted units on candidates it may not use.
+   Affected: the job `null-edit` of the plan below, launched before the fix (its F retries failed theorems); **that
+   reading is void and is redone** with the fixed harness in the next plan.
+2. **An arm inherited another arm's record.** In R1's procedure an arm's first generation was handed the record of the
+   arm run before it; a curriculum that reads the record would have used it. Affected: no reading (every curriculum
+   run so far ignores the record).
+
 ## Launched (collected by the next run)
 
 Plan `track-r-p0-calibration` on branch `rsi6/run-track-r-p0-calibration`, five jobs:
@@ -53,7 +67,7 @@ Plan `track-r-p0-calibration` on branch `rsi6/run-track-r-p0-calibration`, five 
 | `reproduce` | the starting point at full scale on a hosted runner (the check of item 8 again, with that machine's CPU) |
 | `salts-a`, `salts-b` | B0 and seven fold salts of it under the screening protocol: the starting point at screening scale and the noise from which m is fixed |
 | `null-salt` | R1's procedure on the development panel's 504 theorems: F = B0 under another fold salt, against B0 and QF |
-| `null-edit` | the same with F = B0 plus one random internal edit drawn by I0's operators without ranking (seed 20261214: `curriculum.retry_failed` 0 to 5,000) |
+| `null-edit` | the same with F = B0 plus one random internal edit drawn by I0's operators without ranking (seed 20261214: `curriculum.retry_failed` 0 to 5,000); **void by bug 1**, to be redone |
 
 ## Next (phase 0, run 2)
 

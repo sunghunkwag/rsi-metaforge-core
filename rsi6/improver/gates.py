@@ -22,9 +22,8 @@ def run_arm(world, builder, generations: int, scale: float, test_units: float, g
     state = world.m6
     hist, gens, cpu = [], [], 0.0
     for g in range(generations):
-        out = C.generation(world, builder, state, guard=guard, scale=scale)
+        out = C.generation(world, builder, state, guard=guard, scale=scale, history=hist)
         hist.append({"events": out["events"], "rows": out["rows"]})
-        world.history = hist
         state, bcpu = C.build(world, builder, hist, state, guard=guard)
         cpu += out["cpu_seconds"] + bcpu
         gens.append({k: v for k, v in out.items() if k != "events"} | {"n_events": len(out["events"]),
