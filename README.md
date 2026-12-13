@@ -164,6 +164,10 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
   in both panels. On 90 new, larger cases, feasible value averaged 98.58%
   of the best known value versus 98.11% for Nesterov. One panel missed
   the corrected significance threshold. Both streams stalled at G23 and G24.
+  A [source-only continuation](rsi6/results/annual_momentum/) admitted
+  six of sixteen changes on shorter annual histories through G32.
+  Ten proposals improved the new task but harmed quarterly retention.
+  Both streams reproduced exactly after a disk restart at G28.
 
 The full account, misses first: [`rsi6/RESULTS.md`](rsi6/RESULTS.md).
 

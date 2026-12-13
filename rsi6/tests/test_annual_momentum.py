@@ -53,3 +53,20 @@ class AnnualStream(unittest.TestCase):
         first["digest"] = digest({k: v for k, v in first.items() if k != "digest"})
         with self.assertRaisesRegex(ValueError, "source block"):
             study.run(data, 26, first)
+
+    def test_archived_annual_chain_without_external_data(self):
+        folder = Path(__file__).resolve().parents[1] / "results"
+        first, final = [study.read(folder / f"annual_momentum/g{g}.json") for g in (28, 32)]
+        parents = {p: study.read(folder / f"momentum_transfer/session_{p}.json") for p in study.PANELS}
+        meta = first["source"]
+        self.assertEqual(digest(meta), study.SOURCE)
+        study.resume(first, meta, parents)
+        sessions, logs = study.resume(final, meta, parents)
+        seen = set()
+        for p in study.PANELS:
+            self.assertEqual(first["logs"][p], logs[p][:4])
+            self.assertEqual(sessions[p]["generation"], 32)
+            self.assertEqual(len(sessions[p]["consumed"]), 4160)
+            self.assertEqual(sum(row["decision"]["accepted"] for row in logs[p]), 3)
+            seen.update(sessions[p]["consumed"])
+        self.assertEqual(len(seen), 8320)
