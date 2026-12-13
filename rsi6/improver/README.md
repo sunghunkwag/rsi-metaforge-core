@@ -30,6 +30,8 @@ generation 7 of arm I of `rsi6/results/countermodels_20261213/` and its test.
 | `archive.py` | the archive, `rsi6/results/track_r/archive.jsonl`: append-only and hash-chained, a `version` record per version and a `screen` record per screening |
 | `run.py` | the runner a plan's jobs run: `reproduce`, `screen`, `null` |
 | `collect.py` | collecting a plan's artifacts from GitHub's API into the records |
+| `check.py` | every proof in a run's records checked again, in a process that loads no version, by both Metamath checkers |
+| `meta.py` | one meta-generation (the improver run in a sandboxed child; children stored and archived; the screening plan); `add_lm` for a language-model proposer's version |
 
 ## The self-application link
 

@@ -37,6 +37,7 @@ results. So this run recorded the decision and began phase 0.
    generation 7 on the train part at 20,000 units: **192 of 354, 602 events, the same model state; test 318 of 504**,
    every row and every proof identical to arm I of `rsi6/results/countermodels_20261213/`, with the same units
    (3,385,404 and 4,248,839). CPU 310 and 385 seconds (another machine than that run's 252 and 317; not compared).
+   All 510 proofs pass both Metamath checkers again in a fresh process (`rsi6/improver/check.py`).
 9. **The path for launching and collecting runs**: `rsi6/runs/track-r-p0-calibration.json` (below), `collect.py`, and
    `meta.py` (one meta-generation: the child process that runs the improver in the sandbox, the archive records and the
    screening plan it writes, four screening processes per job; `add_lm` enters a language-model proposer's version

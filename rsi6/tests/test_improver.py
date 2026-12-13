@@ -206,6 +206,27 @@ class MetaGeneration(unittest.TestCase):
             self.assertLessEqual(len(plan["jobs"]), 6)
 
 
+class BothCheckers(unittest.TestCase):
+    def test_every_proof_of_the_reproduction_passes_both_checkers_and_an_altered_one_does_not(self):
+        from rsi6.fetch import fetch
+        from rsi6.improver import check
+        fetch("setmm", quiet=True)
+        path = os.path.join(ROOT, "rsi6", "results", "track_r", "run01_20261214", "raw", "local_reproduce.json")
+        report = check.check([path])[path]
+        self.assertEqual(report["proofs"], 192 + 318)
+        self.assertEqual((report["refused_kernel"], report["refused_independent"]), ([], []))
+        rec = check.load(path)
+        label, proof = next((k, v) for k, v in rec["test"]["proofs"].items() if len(v) > 3)
+        with tempfile.TemporaryDirectory() as d:
+            bad = os.path.join(d, "bad.json")
+            with open(bad, "w") as f:
+                json.dump({"test": {"proofs": {label: proof[:-1]}}}, f)
+            r = check.check([bad])[bad]
+            self.assertEqual(r["proofs"], 1)
+            self.assertEqual(len(r["refused_kernel"]), 1)
+            self.assertEqual(len(r["refused_independent"]), 1)
+
+
 if __name__ == "__main__":
     sys.setrecursionlimit(20000)
     unittest.main()
