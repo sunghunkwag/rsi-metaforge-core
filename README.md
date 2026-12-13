@@ -34,6 +34,13 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
   attempts 1 to 3: [`rsi6/results/lemma_invention_20261211/`](rsi6/results/lemma_invention_20261211/),
   [`rsi6/results/lemma_invention_20261212/`](rsi6/results/lemma_invention_20261212/),
   [`rsi6/results/lemma_invention_3_20261212/`](rsi6/results/lemma_invention_3_20261212/)).
+* **Track A, mechanism 2 (pre-registered 2026-12-13): countermodels the system invents for its own library.** With
+  nothing given about what its constructors mean, the system searches for a table of every constructor such that every
+  statement of its library is valid, and its search drops a goal that one of these interpretations refutes (false at an
+  assignment where the theorem's hypotheses hold, whatever its open variables become): such a goal has no derivation.
+  Attempt 1 of the new line; the plan, its gate and its expectation (unlikely to pass: on train theorems the refuted
+  goals were ones the search abandons cheaply) are in
+  [`rsi6/results/countermodels_20261213/PLAN.md`](rsi6/results/countermodels_20261213/PLAN.md).
 
 * **Track B (latent reasoning), L01 and L02 (development, 2026-12-11 and 12-12): the backbone's gate passed and
   replicated.** In L01 a
@@ -78,6 +85,11 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
   after the first step), which puts the comparison at four steps, where the CPU-matched backbone reaches the panel's
   ceiling (the exit's horizons 36 and 31 against 36 on both). It stays behind its off flag; the next run of the technique makes fix 2
   ([`latent/runs/l04_exit_gate_training/RESULTS.md`](latent/runs/l04_exit_gate_training/RESULTS.md)).
+* **Track B, L05 (pre-registered 2026-12-13): the exit's fix 2 (attempt 3 of at most 4).** L04's records show three
+  quarters of the exit's extra steps on problems the backbone has already answered after one step: Stage II's soft label
+  trains the exit after a step the next one does not improve towards 0.56, just above Q-exit's 0.5. The fix sharpens
+  that label (k = 300 instead of Ouro's 50), a value chosen on two throwaway seeds; the gate, panel and seeds are L04's
+  ([`latent/runs/l05_exit_sharp_label/PROTOCOL.md`](latent/runs/l05_exit_sharp_label/PROTOCOL.md)).
 
 * **What holds.** In formal proof, a search whose premise-ranking model is rebuilt each generation
   from its own accepted proofs improves for three generations on 1,178 theorems no search had read
@@ -238,12 +250,13 @@ python -m rsi6.tests.test_invention              # Track A: lemma invention on a
 python -m rsi6.tests.test_invention_select       # Track A, attempt 2: candidates kept by their measured use; both checkers
 python -m rsi6.tests.test_invention_general      # Track A, attempt 3: the most general statement of a fragment's steps; both checkers
 python -m rsi6.tests.test_invention_aware        # Track A, attempt 4: the primitive inv in design x's grammar; the search with and without it
+python -m rsi6.tests.test_countermodels          # Track A, mechanism 2: interpretations invented for a library; the filtered search
 
 python -m rsi6.experiments.independent_check     # every committed proof of the registered tests, checked again
 python -m rsi6.experiments.reread_proof_paired   # the paired second reading of amendments 7 and 8
 python -m rsi6.experiments.report                # every number of the registered rounds, from the ledger
 
-python -m unittest latent.tests.test_latent latent.tests.test_exit latent.tests.test_exit_deep   # Track B (needs PyTorch, CPU); a run: latent/runs/*/reproduce.sh
+python -m unittest latent.tests.test_latent latent.tests.test_exit latent.tests.test_exit_deep latent.tests.test_exit_sharp   # Track B (needs PyTorch, CPU); a run: latent/runs/*/reproduce.sh
 ```
 
 Every test the CI runs is listed in [`.github/workflows/rsi6-tests.yml`](.github/workflows/rsi6-tests.yml);
