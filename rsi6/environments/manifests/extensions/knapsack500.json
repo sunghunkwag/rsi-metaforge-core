@@ -1,0 +1,25 @@
+{
+ "name": "extensions/knapsack500",
+ "category": "knapsack",
+ "source": "OR-Library (J. E. Beasley), Chu and Beasley multidimensional knapsack, 500 items per problem, mknapcb3, mknapcb6 and mknapcb9",
+ "description": "https://people.brunel.ac.uk/~mastjjb/jeb/orlib/mknapinfo.html",
+ "terms": "OR-Library, MIT licence, Copyright (c) (2010) (J E Beasley). Fetched by hash.",
+ "reference": "The original knapsack manifest pins mkcbres.txt with best feasible values, not proven optima.",
+ "files": [
+  {
+   "url": "https://people.brunel.ac.uk/~mastjjb/jeb/orlib/files/mknapcb3.txt",
+   "path": "mknapcb3.txt",
+   "sha256": "163821f9990e1e408b7a550dad0f22f4be9195843123227b5f82b2d71e29a0fd"
+  },
+  {
+   "url": "https://people.brunel.ac.uk/~mastjjb/jeb/orlib/files/mknapcb6.txt",
+   "path": "mknapcb6.txt",
+   "sha256": "ba56d75ecae68e94581b477bd36b925034c04ee6e4b03876a816de9031a3e321"
+  },
+  {
+   "url": "https://people.brunel.ac.uk/~mastjjb/jeb/orlib/files/mknapcb9.txt",
+   "path": "mknapcb9.txt",
+   "sha256": "c834aef31173394b6d4b5651b0a1a2d0f0a597c27411203b367c51f26f11fe4a"
+  }
+ ]
+}

@@ -158,6 +158,9 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
   ten. The fixed accelerated solver still produced better mean packing
   values at G16. Matched outer step lengths explained much of the early
   gain. The study includes portable checkpoints and independent replay.
+  A [G16 to G24 follow-up](rsi6/results/momentum_transfer/PLAN.md) tests
+  whether removing only the part of momentum that opposes descent can
+  improve allocation while preserving classification performance.
 
 The full account, misses first: [`rsi6/RESULTS.md`](rsi6/RESULTS.md).
 
