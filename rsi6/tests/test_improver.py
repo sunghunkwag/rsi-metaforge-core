@@ -176,6 +176,36 @@ class SelfApplication(unittest.TestCase):
         self.assertLess(max(data), min(other))
 
 
+class MetaGeneration(unittest.TestCase):
+    def test_a_meta_generation_runs_the_improver_in_the_sandbox_and_writes_versions_archive_and_plan(self):
+        from rsi6.improver import archive as A, meta
+        with tempfile.TemporaryDirectory() as d:
+            root = os.path.join(d, "versions")
+            for kind, h in (("B", B0), ("I", I0)):
+                self.assertEqual(surface.store(kind, surface.read(kind, h), root), h)
+            path = os.path.join(d, "archive.jsonl")
+            book = A.open_archive(path)
+            A.add_version(book, "B", B0, None, "seed", surface.genome(surface.read("B", B0)))
+            A.add_version(book, "I", I0, None, "seed", surface.genome(surface.read("I", I0)))
+            A.add_screen(book, B0, "test", None, 100, 252, 1.0, margin=3)
+            out = meta.propose(I0, 1, 20261214, "plan", jobs=3, archive_path=path, versions_root=root, runs_dir=d)
+            self.assertEqual(out["incumbent"], B0)
+            self.assertEqual(len(out["made"]), 12)
+            view = A.view(A.open_archive(path))
+            kids = [v for v in view if v.get("meta_generation") == 1]
+            self.assertEqual(len(kids), 12)
+            self.assertTrue(all(k["origin"] == "internal" and k["parent"] == B0 and k["improver"] == I0 for k in kids))
+            for k in kids:
+                src = surface.read("B", k["hash"], root)
+                self.assertEqual(sandbox.audit_source(src), [])
+                self.assertEqual(surface.genome(src), k["genome"])
+            with open(os.path.join(d, "plan.json")) as f:
+                plan = json.load(f)
+            named = [a for j in plan["jobs"] for a in j["args"] if len(a) == 64]
+            self.assertEqual(sorted(named), sorted(out["made"]))
+            self.assertLessEqual(len(plan["jobs"]), 6)
+
+
 if __name__ == "__main__":
     sys.setrecursionlimit(20000)
     unittest.main()

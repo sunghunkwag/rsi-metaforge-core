@@ -39,7 +39,9 @@ results. So this run recorded the decision and began phase 0.
    (3,385,404 and 4,248,839). CPU 310 and 385 seconds (another machine than that run's 252 and 317; not compared).
 9. **The path for launching and collecting runs**: `rsi6/runs/track-r-p0-calibration.json` (below), `collect.py`, and
    `meta.py` (one meta-generation: the child process that runs the improver in the sandbox, the archive records and the
-   screening plan it writes). `meta.py` has not been run: no candidate exists.
+   screening plan it writes, four screening processes per job; `add_lm` enters a language-model proposer's version
+   with origin `lm` after the audit). `meta.py` was run only by its test, on a temporary archive and store: no
+   candidate of the archive exists.
 
 ## Launched (collected by the next run)
 
@@ -55,8 +57,9 @@ Plan `track-r-p0-calibration` on branch `rsi6/run-track-r-p0-calibration`, five 
 ## Next (phase 0, run 2)
 
 Collect the plan; record the screened counts of the eight salts and m in the ledger; read the two null calibrations
-(R1 is void if the salt null passes); then, if phase 0 is complete, the first meta-generation (`meta.py propose` with
-I0) and its screening plan.
+(R1 is void if the salt null passes); write the confirmation's test on a sealed panel (every earlier statement of
+set.mm in the library, as amendment 7's arm C) as a parameter of `gates.r1` that leaves its development path
+unchanged; then, with phase 0 complete, the first meta-generation (`meta.py propose` with I0) and its screening plan.
 
 ## Literature
 

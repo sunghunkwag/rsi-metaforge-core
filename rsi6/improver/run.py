@@ -92,22 +92,53 @@ def cmd_reproduce(args) -> None:
         sys.exit(1)
 
 
-def cmd_screen(args) -> None:
-    world = C.World()
-    sandbox.enter(args.out)
+def _screen_one(world, h: str, args) -> None:
     g = guard()
-    for h in args.builder:
-        b = load_builder(h)
-        g.check()
-        t0, c0 = time.time(), time.process_time()
-        res = C.chain(world, b, args.gens, gen_allowance=args.gen_units * len(world.train), test_units=args.test_units,
-                      every=args.every, guard=g, log=print)
-        rec = {"builder": h, "gens": args.gens, "gen_units": args.gen_units, "test_units": args.test_units,
-               "every": args.every, "cpu_seconds": round(time.process_time() - c0, 2),
-               "seconds": round(time.time() - t0, 1), **res}
-        write(os.path.join(args.out, f"screen_{h[:16]}.json"), rec)
-        print(f"screen {h[:16]}: {res['test']['proved']} of {res['test']['of']} "
-              f"({rec['cpu_seconds']} CPU s)", flush=True)
+    b = load_builder(h)
+    g.check()
+    t0, c0 = time.time(), time.process_time()
+    res = C.chain(world, b, args.gens, gen_allowance=args.gen_units * len(world.train), test_units=args.test_units,
+                  every=args.every, guard=g, log=lambda m: print(f"[{h[:8]}] {m}", flush=True))
+    rec = {"builder": h, "gens": args.gens, "gen_units": args.gen_units, "test_units": args.test_units,
+           "every": args.every, "cpu_seconds": round(time.process_time() - c0, 2),
+           "seconds": round(time.time() - t0, 1), "procs": args.procs, **res}
+    write(os.path.join(args.out, f"screen_{h[:16]}.json"), rec)
+    print(f"screen {h[:16]}: {res['test']['proved']} of {res['test']['of']} ({rec['cpu_seconds']} CPU s)", flush=True)
+
+
+def _screen_child(world, h: str, args) -> None:
+    sandbox.enter(args.out)
+    _screen_one(world, h, args)
+
+
+def cmd_screen(args) -> None:
+    """Each builder in turn, or ``--procs`` of them at a time in forked processes (each enters the sandbox itself;
+    the parent runs no version's code). CPU is measured per process."""
+    world = C.World()
+    if args.procs <= 1:
+        sandbox.enter(args.out)
+        for h in args.builder:
+            _screen_one(world, h, args)
+        return
+    import multiprocessing as mp
+    os.makedirs(args.out, exist_ok=True)
+    ctx = mp.get_context("fork")
+    queue, running, codes = list(args.builder), [], {}
+    while queue or running:
+        while queue and len(running) < args.procs:
+            h = queue.pop(0)
+            p = ctx.Process(target=_screen_child, args=(world, h, args))
+            p.start()
+            running.append((h, p))
+        for h, p in list(running):
+            p.join(timeout=0.5)
+            if not p.is_alive():
+                running.remove((h, p))
+                codes[h] = p.exitcode
+    bad = {h[:16]: c for h, c in codes.items() if c != 0}
+    if bad:
+        print(f"screen: failed {bad}", flush=True)
+        sys.exit(1)
 
 
 def cmd_null(args) -> None:
@@ -138,6 +169,7 @@ def main() -> None:
     s.add_argument("--gen-units", type=float, default=5000.0)
     s.add_argument("--test-units", type=float, default=5000.0)
     s.add_argument("--every", type=int, default=2)
+    s.add_argument("--procs", type=int, default=1)
     s.add_argument("--out", required=True)
     n = sub.add_parser("null")
     n.add_argument("--found", required=True)
