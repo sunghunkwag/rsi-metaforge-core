@@ -158,9 +158,12 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
   ten. The fixed accelerated solver still produced better mean packing
   values at G16. Matched outer step lengths explained much of the early
   gain. The study includes portable checkpoints and independent replay.
-  A [G16 to G24 follow-up](rsi6/results/momentum_transfer/PLAN.md) tests
-  whether removing only the part of momentum that opposes descent can
-  improve allocation while preserving classification performance.
+  The [G16 to G24 follow-up](rsi6/results/momentum_transfer/) removed
+  the component of momentum opposing descent. Both classification log
+  scores and both allocation measures rose together for four more steps
+  in both panels. On 90 new, larger cases, feasible value averaged 98.58%
+  of the best known value versus 98.11% for Nesterov. One panel missed
+  the corrected significance threshold. Both streams stalled at G23 and G24.
 
 The full account, misses first: [`rsi6/RESULTS.md`](rsi6/RESULTS.md).
 
