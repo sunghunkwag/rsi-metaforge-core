@@ -149,10 +149,15 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
   at every step. The controls did not establish a recurring advantage from
   changing the update rule or from sharing feedback across domains.
 * **An optimizer that applies its own step to itself (development, 2026-12-13).**
-  The [registered transfer study](rsi6/results/recursive_optimizer/PLAN.md)
+  The [registered transfer study](rsi6/results/recursive_optimizer/)
   trains on quarterly histories, admits changes on fresh source problems and
   tests the same optimizer on digit recognition, chess endgame classification
   and resource allocation. A separate control freezes only the outer optimizer.
+  In both panels the correct-class log score improved for 16 consecutive
+  updates on both classification tasks. The allocation bound improved for
+  ten. The fixed accelerated solver still produced better mean packing
+  values at G16. Matched outer step lengths explained much of the early
+  gain. The study includes portable checkpoints and independent replay.
 
 The full account, misses first: [`rsi6/RESULTS.md`](rsi6/RESULTS.md).
 
