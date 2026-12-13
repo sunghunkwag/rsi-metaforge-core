@@ -1,8 +1,10 @@
 """Tests on synthetic observations only."""
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 
+from rsi6.learner import design_t
 from rsi6.learner.skill_experts import candidates, names
 
 
@@ -29,6 +31,28 @@ class TestSkillExperts(unittest.TestCase):
         padded = np.column_stack([np.zeros(len(x)), permuted])
         alternative = candidates(padded[:-12], y[:-12], padded[-12:], False)
         np.testing.assert_allclose(alternative, predictions, rtol=1e-6, atol=1e-12 * abs(y).max())
+
+    def test_log_kernel_ignores_roundoff_in_self_distances(self):
+        rng = np.random.default_rng(12)
+        x = np.exp(rng.uniform(-5, 5, (180, 3)))
+        y = -2e-38 * x[:, 0] ** 1.25 / x[:, 1] ** 0.4
+        original = design_t._d2
+
+        def predict(count):
+            # Simulate two BLAS reductions with different counts of tiny
+            # positive diagonal entries in the Gram distance formula.
+            def distances(a, b):
+                d = original(a, b)
+                if a is b:
+                    np.fill_diagonal(d, 0.)
+                    idx = np.arange(count)
+                    d[idx, idx] = np.finfo(float).eps
+                return d
+
+            with patch.object(design_t, "_d2", side_effect=distances):
+                return candidates(x[:-12], y[:-12], x[-12:], False)[names(False).index("log_kernel")]
+
+        np.testing.assert_allclose(predict(18), predict(22), rtol=1e-6, atol=1e-12 * abs(y).max())
 
     def test_quadratic_and_nearest_use_observations_only(self):
         rng = np.random.default_rng(123)

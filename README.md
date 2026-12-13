@@ -208,6 +208,15 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
   Ten proposals improved the new task but harmed quarterly retention.
   Both streams reproduced exactly after a disk restart at G28.
 
+**Replaying historical prediction studies.** Use commit
+[`6c3b017`](https://github.com/sunghunkwag/rsi-metaforge-core/commit/6c3b0172b7cbc1d562160e0ee9864c005231a421)
+in a separate checkout when reproducing the archived `skill_transfer` and
+`update_rule` studies, including fixes 1 through 3. Their source hashes pin
+the original log kernel. Subsequent code sets self-distances to zero before
+estimating the bandwidth and solves the kernel system directly. This corrects
+a sensitivity to rounding under unit changes. The archived results are
+unchanged, and their replay checks reject a different predictor version.
+
 The full account, misses first: [`rsi6/RESULTS.md`](rsi6/RESULTS.md).
 
 ## The hypothesis

@@ -41,6 +41,20 @@ def _ordered(history, horizon):
     return np.stack([np.full(horizon, history[-1]), smooth, drift, seasonal, ar, theta])
 
 
+def _log_kernel(x, y, q):
+    """Predict with the log-space RBF kernel using off-diagonal distances."""
+    dxx = design_t._d2(x, x)
+    # Tiny positive self-distances from the Gram product can change the
+    # median's rank after a unit conversion or column permutation.
+    np.fill_diagonal(dxx, 0.)
+    positive = dxx[dxx > 0]
+    width = 2 * .65**2 * (np.median(positive) if positive.size else 1.)
+    mean = y.mean()
+    gram = np.exp(-dxx / width) + (1e-6 * len(x) + 1e-10) * np.eye(len(x))
+    alpha = np.linalg.solve(gram, y - mean)
+    return np.exp(-design_t._d2(q, x) / width) @ alpha + mean
+
+
 def _unordered(x, y, q):
     # Rescale before forming second moments. The training columns alone set every scale.
     scale = np.max(np.abs(x), axis=0)
@@ -57,7 +71,7 @@ def _unordered(x, y, q):
     _, quadratic = design_t._ridge(raw, y, queries, degree=2, lam=1e-5)
     _, power = design_t._ridge(log_x, log_y, log_q, degree=1, lam=1e-6)
     _, local = design_t._loclin(raw, y, queries, K=max(12, 3 * raw.shape[1]), lam=1e-4)
-    _, kernel = design_t._krr(log_x, log_y, log_q, ell=0.65, lam=1e-6)
+    kernel = _log_kernel(log_x, log_y, log_q)
     return np.stack([nearest, linear, quadratic, sign * inverse(power), local, sign * inverse(kernel)])
 
 
