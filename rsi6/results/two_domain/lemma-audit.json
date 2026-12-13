@@ -1,0 +1,58 @@
+{
+  "bank_sizes": [
+    0,
+    7,
+    8,
+    8,
+    8
+  ],
+  "training_dependent": [
+    [],
+    [],
+    [],
+    []
+  ],
+  "longest_training_chain": [
+    "hbn1"
+  ],
+  "longest_target_chain": [],
+  "successes": [
+    2,
+    2,
+    2,
+    2,
+    2
+  ],
+  "units": [
+    62016,
+    62030,
+    62032,
+    62032,
+    62032
+  ],
+  "adjacent": [
+    {
+      "gained": [],
+      "lost": []
+    },
+    {
+      "gained": [],
+      "lost": []
+    },
+    {
+      "gained": [],
+      "lost": []
+    },
+    {
+      "gained": [],
+      "lost": []
+    }
+  ],
+  "final_vs_seed": {
+    "gained": [],
+    "lost": []
+  },
+  "nonempty_masks": 0,
+  "lost_after_deletion": {},
+  "survived_after_deletion": []
+}

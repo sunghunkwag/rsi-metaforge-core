@@ -1,0 +1,212 @@
+{
+  "targets": 256,
+  "bank_sizes": [
+    0,
+    171,
+    320,
+    439,
+    553
+  ],
+  "training_sources": [
+    {
+      "skeleton": 0,
+      "m3": 43
+    },
+    {
+      "skeleton": 4,
+      "m3": 36
+    },
+    {
+      "skeleton": 6,
+      "m3": 28
+    },
+    {
+      "skeleton": 1,
+      "m3": 26
+    }
+  ],
+  "retained": [
+    0,
+    12,
+    15,
+    17
+  ],
+  "solved": [
+    0,
+    12,
+    15,
+    17,
+    18
+  ],
+  "units": [
+    0,
+    81829,
+    118226,
+    140054,
+    160178
+  ],
+  "control_solved": 135,
+  "control_units": 420136,
+  "adjacent": [
+    {
+      "gained": [
+        "13an22anassOLD",
+        "3jaaoOLD",
+        "3jaoiOLD",
+        "4anpull2OLD",
+        "ad5ant124OLD",
+        "ad5ant125OLD",
+        "ad5ant134OLD",
+        "ad5ant135OLD",
+        "bifal",
+        "bitru",
+        "mptru",
+        "trujust"
+      ],
+      "lost": []
+    },
+    {
+      "gained": [
+        "nanbi12d",
+        "nanbi12i",
+        "nanbi2i"
+      ],
+      "lost": []
+    },
+    {
+      "gained": [
+        "3an6",
+        "trubifal"
+      ],
+      "lost": []
+    },
+    {
+      "gained": [
+        "3imp2"
+      ],
+      "lost": []
+    }
+  ],
+  "final_vs_control": {
+    "gained": [],
+    "lost": [
+      "13an22anass",
+      "3anassrs",
+      "3anasss",
+      "3anbi12d",
+      "3anbi13d",
+      "3anbi1d",
+      "3anbi23d",
+      "3anbi2d",
+      "3anbi3d",
+      "3anidm12",
+      "3anidm13",
+      "3anidm23",
+      "3bior1fand",
+      "3exp2",
+      "3expd",
+      "3impdi",
+      "3jaod",
+      "3jaoi",
+      "3orel13",
+      "3orel2",
+      "3orel3",
+      "3pm3.2ni",
+      "4anpull2",
+      "ad5ant123",
+      "ad5ant124",
+      "ad5ant125",
+      "ad5ant134",
+      "ad5ant135",
+      "ad5ant145",
+      "ad5ant234",
+      "ad5ant235",
+      "ad5ant245",
+      "an3andi",
+      "dfnan2",
+      "dfnot",
+      "dftru2",
+      "ex3",
+      "exp516",
+      "exp520",
+      "exp5o",
+      "fal",
+      "falanfal",
+      "falantru",
+      "falbifal",
+      "falbitru",
+      "falim",
+      "falimd",
+      "falimfal",
+      "falimtru",
+      "falnanfal",
+      "falnantru",
+      "falnorfal",
+      "falnortru",
+      "falorfal",
+      "falortru",
+      "falxorfal",
+      "falxortru",
+      "hadass",
+      "hadrot",
+      "inegd",
+      "intn3an1d",
+      "mp3an",
+      "mp3an2",
+      "mp3an3",
+      "nanan",
+      "nanbi1",
+      "nanbi12",
+      "nanbi1d",
+      "nanbi1i",
+      "nanbi2",
+      "nanbi2d",
+      "nanim",
+      "nannan",
+      "nannot",
+      "nanor",
+      "nbfal",
+      "norasslem1",
+      "norasslem2",
+      "norasslem3",
+      "nornot",
+      "notfal",
+      "nottru",
+      "pm2.21fal",
+      "syl3an1b",
+      "syl3an1br",
+      "syl3an2b",
+      "syl3an2br",
+      "syl3an3b",
+      "syl3an3br",
+      "tbtru",
+      "tru",
+      "truan",
+      "truanfal",
+      "truantru",
+      "trubitru",
+      "trud",
+      "truimfal",
+      "truimtru",
+      "trunanfal",
+      "trunantru",
+      "trunorfal",
+      "trunortru",
+      "truorfal",
+      "truortru",
+      "trut",
+      "truxorfal",
+      "truxortru",
+      "xnor",
+      "xor2",
+      "xorcom",
+      "xorexmid",
+      "xornan",
+      "xornan2",
+      "xorneg",
+      "xorneg1",
+      "xorneg2",
+      "xoror"
+    ]
+  }
+}

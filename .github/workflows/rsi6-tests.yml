@@ -136,6 +136,49 @@ jobs:
       - name: The second Metamath checker; every committed proof of the registered tests through it
         run: python -m rsi6.tests.test_independent_check
 
+      - name: Verify the archived two-domain certificates with both checkers
+        run: |
+          python -m rsi6.experiments.check_two_domain_certificates > "$RUNNER_TEMP/certificates.json"
+          diff -u rsi6/results/two_domain/certificates.json "$RUNNER_TEMP/certificates.json"
+
+      - name: Two-domain learners and joint scoring
+        run: >-
+          python -m unittest rsi6.tests.test_conditional_policy rsi6.tests.test_lemma_join
+          rsi6.tests.test_proof_skeletons rsi6.tests.test_forecast_blends
+          rsi6.tests.test_residual_curriculum rsi6.tests.test_frozen_panels
+
+      - name: Continual weight-space learning, checkpoint continuation and generation probes
+        run: >-
+          python -m unittest rsi6.tests.test_latent_stream rsi6.tests.test_latent_resume
+          rsi6.tests.test_latent_generations rsi6.tests.test_latent_panels
+          rsi6.tests.test_latent_evidence rsi6.tests.test_latent_evidence_probe
+
+      - name: Shared predictor policy, fixed input panels and paired readings
+        run: >-
+          python -m unittest rsi6.tests.test_skill_experts rsi6.tests.test_skill_transfer
+          rsi6.tests.test_transfer_panels rsi6.tests.test_transfer_reading
+          rsi6.tests.test_transfer_confirmation
+
+      - name: Learning the policy update on released prediction data
+        run: >-
+          python -m unittest rsi6.tests.test_meta_holdout rsi6.tests.test_update_rule
+          rsi6.tests.test_dev_update_rule rsi6.tests.test_update_reading rsi6.tests.test_replay_update
+          rsi6.tests.test_rule_confirmation rsi6.tests.test_exchangeable_rule
+          rsi6.tests.test_conditional_rule
+
+      - name: Self-applied optimizer and cold transfer controls
+        run: >-
+          python -m unittest rsi6.tests.test_recursive_optimizer rsi6.tests.test_optimizer_reading
+          rsi6.tests.test_cold_allocation rsi6.tests.test_cold_classes
+          rsi6.tests.test_continue_optimizer rsi6.tests.test_optimizer_session
+
+      - name: Momentum geometry and disjoint allocation probes
+        run: >-
+          python -m unittest rsi6.tests.test_projected_momentum
+          rsi6.tests.test_momentum_reading rsi6.tests.test_large_allocation
+          rsi6.tests.test_momentum_session
+          rsi6.tests.test_annual_momentum
+
       - name: Self-simulation of 2026-12-07 (the budget replay, the self-model, the learner that simulates itself, the loop's arms; no data)
         run: python -m rsi6.tests.test_selfsim
 

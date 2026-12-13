@@ -157,8 +157,65 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
   `colouring`) stay sealed by the Owner's decision of 2026-12-07: with one adopted generation the
   recursion claim cannot be tested. What has to hold before they are opened:
   [`rsi6/results/sealed_readiness_20261207/`](rsi6/results/sealed_readiness_20261207/).
-* **Void.** The two-domain studies of 2026-12-04 to 12-06 cite outcomes whose code and outputs
-  are not in the repository ([`rsi6/results/two_domain/`](rsi6/results/two_domain/)).
+* **Recovered two-domain studies.** In the fifth exploratory study, proof counts increased
+  and forecast error fell together on both panels from G1 through G4. The fitting procedures
+  stayed fixed as their training records grew. [Runs, controls and limits](rsi6/results/two_domain/).
+* **Continual weight-space learning (development).** A learner carries predictor weights and a
+  reward-trained update policy across forecasting and scientific regression. On two disjoint
+  streams it scored 0.00114 and 0.00459 above resetting both each episode, averaged across the
+  two domains. It beat fixed ridge on one stream and fell behind it on the other. Two of four
+  earlier tasks scored lower on reacquisition. On fixed tasks, adding residual statistics
+  produced one joint gain on A and none on B. Both panels missed the two-step criterion.
+  [Results and resumable checkpoints](rsi6/results/latent_stream/).
+* **Shared prediction policy (development).** On two disjoint panels the same three
+  transitions, G3 to G6, improved both M4 forecasting and SRSD regression. The same
+  checkpoints repeated the three gains on 4,096 additional series and new samples of
+  the same 39 laws. Only the forecasting endpoint gains survived correction. Learning
+  the two domains separately scored higher on regression.
+  [Trajectories and controls](rsi6/results/skill_transfer/).
+* **A fresh policy at every generation (development, 2026-12-12).** The
+  [update-rule study](rsi6/results/update_rule/) changes how a learner
+  spends a single step of fixed length. Only the update rule survives between
+  generations. Two separate panels compare it to a fixed gradient, independent
+  learners and a control that accumulates gradients at the initial rule.
+  In the first attempt none of six transitions improved both domains in both panels.
+  [Replaying the training prefix](rsi6/results/update_rule_fix1/) also failed.
+  [Removing expert identity preferences](rsi6/results/update_rule_fix2/)
+  gave four positive endpoints but only one simultaneous step.
+  [Conditioning the direction on each task's observation backtests](rsi6/results/update_rule_fix3/)
+  improved both domains on both panels for five consecutive steps. **The fixed
+  window failed confirmation.** On unseen queries, panel B regression declined
+  at every step. The controls did not establish a recurring advantage from
+  changing the update rule or from sharing feedback across domains.
+* **An optimizer that applies its own step to itself (development, 2026-12-13).**
+  The [registered transfer study](rsi6/results/recursive_optimizer/)
+  trains on quarterly histories, admits changes on fresh source problems and
+  tests the same optimizer on digit recognition, chess endgame classification
+  and resource allocation. A separate control freezes only the outer optimizer.
+  In both panels the correct-class log score improved for 16 consecutive
+  updates on both classification tasks. The allocation bound improved for
+  ten. The fixed accelerated solver still produced better mean packing
+  values at G16. Matched outer step lengths explained much of the early
+  gain. The study includes portable checkpoints and independent replay.
+  The [G16 to G24 follow-up](rsi6/results/momentum_transfer/) removed
+  the component of momentum opposing descent. Both classification log
+  scores and both allocation measures rose together for four more steps
+  in both panels. On 90 new, larger cases, feasible value averaged 98.58%
+  of the best known value versus 98.11% for Nesterov. One panel missed
+  the corrected significance threshold. Both streams stalled at G23 and G24.
+  A [source-only continuation](rsi6/results/annual_momentum/) admitted
+  six of sixteen changes on shorter annual histories through G32.
+  Ten proposals improved the new task but harmed quarterly retention.
+  Both streams reproduced exactly after a disk restart at G28.
+
+**Replaying historical prediction studies.** Use commit
+[`6c3b017`](https://github.com/sunghunkwag/rsi-metaforge-core/commit/6c3b0172b7cbc1d562160e0ee9864c005231a421)
+in a separate checkout when reproducing the archived `skill_transfer` and
+`update_rule` studies, including fixes 1 through 3. Their source hashes pin
+the original log kernel. Subsequent code sets self-distances to zero before
+estimating the bandwidth and solves the kernel system directly. This corrects
+a sensitivity to rounding under unit changes. The archived results are
+unchanged, and their replay checks reject a different predictor version.
 
 The full account, misses first: [`rsi6/RESULTS.md`](rsi6/RESULTS.md).
 

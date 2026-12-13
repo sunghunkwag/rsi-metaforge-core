@@ -1,0 +1,120 @@
+{
+  "eligible": [
+    "G1->G2",
+    "G2->G3",
+    "G3->G4"
+  ],
+  "fourth": {
+    "proof_targets": 384,
+    "solved": [
+      0,
+      14,
+      20,
+      24,
+      29
+    ],
+    "m3_solved": 266,
+    "series": 512,
+    "smape": [
+      12.431292272065326,
+      11.34879871282391,
+      11.065234496556359,
+      11.067928036813644,
+      10.99719621915938
+    ],
+    "eligible_joint_transitions": [
+      true,
+      false,
+      true
+    ],
+    "success": false
+  },
+  "fifth": {
+    "A": {
+      "proof_targets": 256,
+      "solved": [
+        0,
+        1,
+        3,
+        4,
+        6
+      ],
+      "m3_solved": 231,
+      "series": 4096,
+      "residual": {
+        "smape": [
+          14.279677419637686,
+          13.091709943572543,
+          12.767493278998092,
+          12.664044687990033,
+          12.633164224557387
+        ],
+        "eligible_joint_transitions": [
+          true,
+          true,
+          true
+        ],
+        "success": true
+      },
+      "frozen_blend": {
+        "smape": [
+          14.279677419637686,
+          13.151495633470477,
+          12.833476614553582,
+          12.46535588405665,
+          12.404670502207567
+        ],
+        "eligible_joint_transitions": [
+          true,
+          true,
+          true
+        ],
+        "success": true
+      }
+    },
+    "B": {
+      "proof_targets": 256,
+      "solved": [
+        0,
+        12,
+        15,
+        17,
+        18
+      ],
+      "m3_solved": 135,
+      "series": 4096,
+      "residual": {
+        "smape": [
+          13.660020571070357,
+          12.442387222201145,
+          12.060999516345108,
+          11.937442055818044,
+          11.897220388311824
+        ],
+        "eligible_joint_transitions": [
+          true,
+          true,
+          true
+        ],
+        "success": true
+      },
+      "frozen_blend": {
+        "smape": [
+          13.660020571070357,
+          12.482096073240077,
+          12.212760346678001,
+          11.995608343496489,
+          11.921962030597745
+        ],
+        "eligible_joint_transitions": [
+          true,
+          true,
+          true
+        ],
+        "success": true
+      }
+    }
+  },
+  "replicated": true,
+  "frozen_blend_replicated": true
+}
