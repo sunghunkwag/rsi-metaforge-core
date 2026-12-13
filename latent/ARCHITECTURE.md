@@ -117,7 +117,7 @@ built from an analysis of official code.
 | technique | status | run |
 | --- | --- | --- |
 | backbone (TRM-style recursion, deep supervision) | L01 gate passed (seeds 0 to 2); **replicated by L02** (seeds 3 to 5, a fresh panel; also at half and double the training budget) | `runs/l01_trm_backbone/`, `runs/l02_backbone_replication/` |
-| 1. learned adaptive exit (Ouro: exit distribution over supervision steps, Stage I and Stage II gate objectives, Q-exit at q = 0.5) | **L03: not passed (seeds 6 to 8); kept behind its off flag** (`gate=None` in `exit.py`): the exit barely depends on the problem (its `lambda` is about 0.5 at every step, spread 0.01 to 0.02), stops by the second supervision step on every problem, and at matched inference compute is far below the backbone run for two steps (horizon 10 to 11 against 16 to 19). Attempt 1 of at most 4: the next run of this technique makes one fix | `runs/l03_learned_exit/` |
+| 1. learned adaptive exit (Ouro: exit distribution over supervision steps, Stage I and Stage II gate objectives, Q-exit at q = 0.5) | **L03: not passed (seeds 6 to 8)**: trained on the backbone's own batches the exit barely depends on the problem (`lambda` about 0.5 everywhere) and stops by the second step. **L04 (fix 1): not passed (seed 8 passes, 6 and 7 fail)**: with its gate trained after the backbone, frozen, on problems of depths 3 to 12 and graphs of 30 to 66 nodes, labelled by the next step's improvement (`exit_deep.py`), the exit depends strongly on depth (Spearman 0.79 to 0.91) and beats the CPU-matched backbone on seed 8 (horizon 34 against 26), but it spends about one step more than an oracle (it almost never leaves after the first step), so on seeds 6 and 7 it meets the backbone at four steps, at the panel's ceiling. **Kept behind its off flag** (`gate=None`). Attempt 2 of at most 4: the next run of this technique makes fix 2 | `runs/l03_learned_exit/`, `runs/l04_exit_gate_training/` |
 | candidates 2 to 7 | not yet tried | |
 | LatentMAS, Cache-to-Cache, K-V cache alignment, Latent Recurrent Thoughts | on hold | |
 
@@ -154,6 +154,17 @@ it still falls after the first step, and the exit avoids most of that fall (0.94
 candidate is a per-problem training signal for the exit (labels of whether the current answer is
 already right, as TRM's halting head has, or training problems that need more than one step).
 
+What L04 found (`runs/l04_exit_gate_training/RESULTS.md`): the fix of L03's diagnosed cause (the gate's
+training signal did not distinguish problems) trains the same gate, with the backbone frozen after its training, on
+1,024 problems of depths 3 to 12 on graphs of 30 to 66 nodes (some need a second supervision step), for 3,000 updates,
+with Stage II labelled by whether the next step lowers the loss. The exit became strongly problem-dependent (mean exit
+step from about 2 at depths 7 to 12 to 4.0 to 5.0 at depth 36), and on seed 8 it beat the backbone trained to the same
+CPU at matched inference compute (horizon 34 against 26). It failed on seeds 6 and 7: its mean (3.16 and 3.18 steps,
+against 2.0 and 2.2 for an oracle) put the comparison at four steps, where the CPU-matched backbone reaches the panel's
+ceiling. The records point at two causes for fix 2 (attempt 3 of at most 4): the gate almost never exits after the
+first step (its `lambda` there is 0.04 to 0.11 on the panel), and its input, the answer state averaged over tokens,
+reads size as depth on the largest graphs (depth-3 problems on 78-node graphs ran 5.9 steps on seed 6).
+
 L03 also uses the larger vocabulary and deeper problems of `data/deep.py` (64 names, 80 words;
 graphs of `2 D + 6` nodes); `exit.py` holds the backbone with that vocabulary (`DeepBackbone`),
 the one-pass control (`DeepOnePass`), the gate, and the training and evaluation loops.
@@ -165,10 +176,11 @@ data/       prosqa.py (ProsQA fetched from the pinned commit, checked by SHA-256
             generator.py (depth-controlled problems in ProsQA's format), encode.py, cues.py,
             deep.py (larger graphs and vocabulary, from L03)
 exit.py     the learned exit (Ouro; off flag gate=None) and the larger-vocabulary backbone (L03)
+exit_deep.py the exit's gate trained on problems that need a second step (L04, fix 1)
 model/      core.py (the core, the backbone, the two controls), flops.py (operation counts)
 train.py    training under one budget of counted operations; evaluation
 stats.py    the horizon; paired exact tests (from rsi6/experiments/paired.py)
-tests/      python -m unittest latent.tests.test_latent latent.tests.test_exit
+tests/      python -m unittest latent.tests.test_latent latent.tests.test_exit latent.tests.test_exit_deep
 runs/lNN_*/ one folder per run: PROTOCOL.md, LITERATURE.md, UPSTREAM.json, FROZEN.sha256,
             reproduce.sh, run.py, read.py, raw/, RESULTS.md
 ```

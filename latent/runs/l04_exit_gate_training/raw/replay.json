@@ -1,0 +1,21 @@
+{
+ "arm": "BX",
+ "seed": 6,
+ "params_sha256": [
+  "15fe0ddbab1b757b2d377c7f7f9ef83907f60f2dd36cd31e37e9246c5672dce0",
+  "15fe0ddbab1b757b2d377c7f7f9ef83907f60f2dd36cd31e37e9246c5672dce0"
+ ],
+ "gate_sha256": [
+  "1d74cd1938a6baf3afa785a5be3122d73e28adb8a7a7b0811533e7783f9571b7",
+  "1d74cd1938a6baf3afa785a5be3122d73e28adb8a7a7b0811533e7783f9571b7"
+ ],
+ "predictions_sha256": [
+  "b8b3d3ce8c6600ae9c4572c1bf494888b349369dcdd747a51ecc00a5b402f61e",
+  "b8b3d3ce8c6600ae9c4572c1bf494888b349369dcdd747a51ecc00a5b402f61e"
+ ],
+ "identical": true,
+ "cpu_s_train": [
+  69.36919288200002,
+  67.503686196
+ ]
+}

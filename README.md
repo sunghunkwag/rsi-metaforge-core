@@ -68,10 +68,16 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
   or five supervision steps** (seven to nine levels per step, no fall through sixteen steps on this panel; not yet
   replicated); on ProsQA's split the exit keeps 0.94 to 0.96 where four fixed steps fall to 0.74 to 0.77, still below
   one fixed step (0.98 to 1.00) ([`latent/runs/l03_learned_exit/RESULTS.md`](latent/runs/l03_learned_exit/RESULTS.md)).
-  **L04 (2026-12-13), the exit's fix 1 (attempt 2 of at most 4), is pre-registered**: the same gate and Q-exit, with the
-  gate trained after the backbone, the backbone frozen, on problems of depths 3 to 12 and graphs of 30 to 66 nodes (some
-  need a second supervision step), with Stage II labelled by the next step's improvement; L03's gate, panel and seeds
-  ([`latent/runs/l04_exit_gate_training/PROTOCOL.md`](latent/runs/l04_exit_gate_training/PROTOCOL.md)).
+* **Track B, L04 (development, 2026-12-13): the exit's fix 1 (attempt 2 of at most 4) does not pass, on two of three
+  seeds.** The same gate and Q-exit, with the gate trained after the backbone, the backbone frozen, on problems of depths
+  3 to 12 and graphs of 30 to 66 nodes (some need a second supervision step), with Stage II labelled by the next step's
+  improvement. **The exit now depends on the problem** (Spearman 0.79 to 0.91 between depth and exit step, against L03's
+  -0.14 to 0.58; about 2 steps at depths 7 to 12, 4.0 to 5.0 at depth 36) and on seed 8 beats the backbone trained to the
+  same CPU at matched inference compute (horizon 34 against 26; 434 against 63 discordant problems, Holm p 2e-68). On
+  seeds 6 and 7 it spends about one step more than an oracle (3.16 and 3.18 against 2.0 and 2.2; it almost never leaves
+  after the first step), which puts the comparison at four steps, where the CPU-matched backbone reaches the panel's
+  ceiling (the exit's horizons 36 and 31 against 36 on both). It stays behind its off flag; the next run of the technique makes fix 2
+  ([`latent/runs/l04_exit_gate_training/RESULTS.md`](latent/runs/l04_exit_gate_training/RESULTS.md)).
 
 * **What holds.** In formal proof, a search whose premise-ranking model is rebuilt each generation
   from its own accepted proofs improves for three generations on 1,178 theorems no search had read
@@ -168,6 +174,7 @@ later instruction are recorded in [`rsi6/OWNER_DIRECTIVE.md`](rsi6/OWNER_DIRECTI
 | Track A, attempt 4: the next model tells invented lemmas from given statements, 2026-12-13 (development) | the model's primitives, by one that sees whether a candidate was invented | not passed: 328 against 318 (p 0.076, Holm 0.45); 7 of 18 gains through a lemma; the line is abandoned (original attempt and three fixes failed) |
 | Track B, L01 and L02: a TRM-style backbone, 2026-12-11 and 12-12 (development) | how one small core is applied: recursively with deep supervision, or once | passed and replicated: horizon 12 against 2 on six seeds and two panels, at half, the same and double the budget |
 | Track B, L03: a learned exit (Ouro), 2026-12-12 (development) | when the backbone stops: by a gate trained with Ouro's objectives, or after a fixed number of steps | not passed: horizon 10 to 11 against 16 to 19 at matched compute on a panel to depth 36; the exit does not depend on the problem |
+| Track B, L04: the exit's gate trained on problems that need a second step, 2026-12-13 (development) | how the exit's gate is trained: after the backbone, on problems of varied depth and size, labelled by the next step | not passed: seed 8 passes (horizon 34 against 26), seeds 6 and 7 fail (36 against 36, 31 against 36 at four steps); the exit now depends on depth (Spearman 0.79 to 0.91) |
 
 ## How the claims are checked
 
@@ -230,12 +237,13 @@ python -m rsi6.tests.test_llm_harness            # process L: a proposed learner
 python -m rsi6.tests.test_invention              # Track A: lemma invention on a toy domain; the proof form's adapter and both checkers
 python -m rsi6.tests.test_invention_select       # Track A, attempt 2: candidates kept by their measured use; both checkers
 python -m rsi6.tests.test_invention_general      # Track A, attempt 3: the most general statement of a fragment's steps; both checkers
+python -m rsi6.tests.test_invention_aware        # Track A, attempt 4: the primitive inv in design x's grammar; the search with and without it
 
 python -m rsi6.experiments.independent_check     # every committed proof of the registered tests, checked again
 python -m rsi6.experiments.reread_proof_paired   # the paired second reading of amendments 7 and 8
 python -m rsi6.experiments.report                # every number of the registered rounds, from the ledger
 
-python -m unittest latent.tests.test_latent latent.tests.test_exit   # Track B (needs PyTorch, CPU); a run: latent/runs/*/reproduce.sh
+python -m unittest latent.tests.test_latent latent.tests.test_exit latent.tests.test_exit_deep   # Track B (needs PyTorch, CPU); a run: latent/runs/*/reproduce.sh
 ```
 
 Every test the CI runs is listed in [`.github/workflows/rsi6-tests.yml`](.github/workflows/rsi6-tests.yml);

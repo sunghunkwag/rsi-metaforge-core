@@ -1,0 +1,18 @@
+{
+ "seed": 8,
+ "BX_train_cpu_s": 66.46453337899996,
+ "B_train_cpu_s": 55.85803729799997,
+ "ratio": 1.1898830784979937,
+ "tried": [
+  {
+   "k": 1,
+   "budget_scale": 1.1,
+   "cpu_s": 60.511313527,
+   "ratio_to_BX": 0.9104301264246755
+  }
+ ],
+ "due": true,
+ "K_B": 3,
+ "scored": "arm_B_s8_cpu1.json",
+ "in_band": true
+}

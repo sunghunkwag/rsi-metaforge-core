@@ -1415,3 +1415,9 @@ needed adding: the decision, `AGENTS.md` and the note in `sakana-experiments` we
   passed: 328 against 318 (18 gained, 8 lost, p 0.076, Holm 0.45 in the family of eight), 7 of 18 gains through a lemma.
   **By change C the line is abandoned** (its original attempt and three fixes failed their gates); the attempt's README
   records why, `AGENTS.md` section 7 says so, and the next Track A run starts a new mechanism.
+* **Track B, L04** (`latent/runs/l04_exit_gate_training/`): fix 1 of the learned exit (attempt 2 of at most 4), aimed at
+  L03's diagnosed cause (the gate's training signal did not distinguish problems): the gate trained after the backbone,
+  frozen, on problems of depths 3 to 12 and graphs of 30 to 66 nodes, labelled by the next step's improvement. Not
+  passed: the exit now depends on depth (Spearman 0.79 to 0.91) and passes on seed 8 (horizon 34 against 26 against the
+  CPU-matched backbone), but on seeds 6 and 7 it spends about one step more than an oracle and meets the backbone at four
+  steps, at the panel's ceiling. The exit stays behind its off flag; the next run of the technique makes fix 2.
