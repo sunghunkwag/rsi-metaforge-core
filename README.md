@@ -208,6 +208,10 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
   Ten proposals improved the new task but harmed quarterly retention.
   Both streams reproduced exactly after a disk restart at G28.
 
+An opt-in [Track A diagnostic](rsi6/results/recursive_induction/PLAN.md)
+tests whether a program induced from proof traces can improve the way
+its own successor learns. The official countermodel gate stays separate.
+
 **Replaying historical prediction studies.** Use commit
 [`6c3b017`](https://github.com/sunghunkwag/rsi-metaforge-core/commit/6c3b0172b7cbc1d562160e0ee9864c005231a421)
 in a separate checkout when reproducing the archived `skill_transfer` and
