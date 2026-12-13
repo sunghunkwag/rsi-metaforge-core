@@ -183,6 +183,7 @@ jobs:
         run: >-
           python -m unittest rsi6.tests.test_recursive_induction rsi6.tests.test_induction_proofs
           rsi6.tests.test_induction_reading rsi6.tests.test_induction_transfer
+          rsi6.tests.test_continued_induction_reading
 
       - name: Self-simulation of 2026-12-07 (the budget replay, the self-model, the learner that simulates itself, the loop's arms; no data)
         run: python -m rsi6.tests.test_selfsim
