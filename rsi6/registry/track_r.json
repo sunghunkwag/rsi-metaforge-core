@@ -1,0 +1,64 @@
+{
+ "registration": "Track R (instruction 35): the gates R1 to R3, their null calibration, the panels, the starting point and the protocols of acquisition and screening",
+ "utc": "2026-12-13T23:11:17Z",
+ "before": "any candidate version of B or I is generated; no gate has been used; no sealed panel has been opened by anything",
+ "set.mm sha256": "6fe2ae61cb7ef74da2be30b3fbfc64f144c4e09bf502ff7570d6975d28290293",
+ "panels": {
+  "file": "rsi6/registry/track_r_panels.json",
+  "rule": "No theorem of the region already read (set.mm up to 'Subclasses and subsets') is unused (rsi6/improver/panels.py, inventory), so each sealed panel is the next unread sections of set.mm in order, whole, until it holds at least 300 theorems the typed search can read. A single next section (144 theorems) is far below the 'about 300' the directive names as enough.",
+  "S1": {"sections": ["Subclasses and subsets, proper subclasses and subsets", "Basic operations on classes"], "theorems": 369, "sha256": "ed6665620c5295c7a9f960773d57981f2054a2cf5c0d6ef6546ffce1dfb7a211"},
+  "S2": {"sections": ["The empty set", "The conditional operator for classes", "The weak deduction theorem for set theory", "Power classes"], "theorems": 300, "sha256": "1e0c5dee9edbeef20a45d173aa1b89a3325ac978ae2c2e181f03031380310369"},
+  "later_levels": "Each later confirmation (R1 for another builder, R2's R1, the levels of R3) takes the next two panels by the same rule, starting at 'Singletons, unordered pairs, unordered triples', each pinned by hash in the ledger before that confirmation runs.",
+  "use": "A sealed panel is opened only by a registered confirmation, and each confirmation uses it once. No version of B or I may read the panels' file (the sandbox refuses the registry, the ledger, the records, the data and the plans).",
+  "development": {"train_part": {"what": "Tarski's system S2, the chain's train part", "theorems": 354, "sha256": "d8b24a3801cd18d24ca4976a200852869071f493b84a6e77f2d2d404225715d7"},
+                  "pool": {"what": "propositional calculus before the kept section, which a builder's curriculum may also attempt", "theorems": 1620, "sha256": "21075906d92e3ab2420fb4779f05ef54dc5b093de0e84b436dd3a685c2b9b8e4"},
+                  "screening_panel": {"what": "the development panel of the auxiliary axiom schemes and uniqueness (rsi6/results/lemma_invention_20261211/panel_dev.json)", "theorems": 504, "sha256": "b5a5760024bcec1f07b4afb1cdb173553684dad545b14ab96f647e36942352ee"}}
+ },
+ "starting_point": {
+  "model": {"what": "M6, generation 6 of design x's chain as amendment 8 left it", "record": "rsi6/runs/dev-proof-g-chain.json", "key": "M6", "state_sha256": "1f186b963695aa60c9480c912fd3b097cffe52f823f638eba5a357d7b89ecb20"},
+  "builder": {"what": "B0: design x's builder as a version of the modifiable surface (rsi6/improver/versions/B/), whose default genome is design x's make and search exactly", "sha256": "14800b2871168d6cd3f3caa9b1dfedbb0f515addb358a05131f7dd47f98eae53"},
+  "improver": {"what": "I0: the starting improver as a version of the modifiable surface (rsi6/improver/versions/I/): parents by screened score and novelty, one-field edits of B's genome, ranking by the edit model a builder makes from the archive (the self-application link), edits of its own genome", "sha256": "ca054502e2e6c79d8a85ec1e8085aeb4560cc6cce965c4dd91ed4b5b45810fae"}
+ },
+ "acquisition": {
+  "generations": 3,
+  "allowance": "20,000 units times the 354 theorems of the train part per generation; a builder's curriculum decides which theorems (train part or pool) it attempts, in what order and with what units, and the harness cuts the pass where the allowance is spent. B0 gives each train theorem 20,000 units in database order.",
+  "test": "one attempt per theorem of the panel, in database order, at 20,000 units, with every earlier statement of set.mm the typed search can read in the library (as amendment 7's arm C), the builder's last model and its spending",
+  "harness": "rsi6/improver/chain.py and rsi6/improver/run.py, fixed by their digests in the ledger record of each confirmation"
+ },
+ "screening": {
+  "what": "Exploration only; it never makes a claim. R2 measures on it.",
+  "protocol": "2 generations from M6 at the allowance above, then the last model on every second theorem of the screening panel (252 theorems) at 20,000 units",
+  "beats_parent": "a candidate beats its parent at screening if its screened count exceeds its parent's by more than m theorems, m being the 95th percentile of |S(B0, salt i) - S(B0, salt j)| over all pairs of eight fold salts of B0 measured in phase 0 (at least 1), recorded in the ledger before the first candidate",
+  "stop_rule": "after six consecutive meta-generations in which no candidate beats its parent at screening, generation stops, the cause is diagnosed from the committed raw records and one registered designer intervention is aimed at it"
+ },
+ "gates": {
+  "R1": {
+   "name": "self-improvement at one level",
+   "arms": {"F": "the builder found by I, 3 generations from M6", "B0": "the starting builder, 3 generations from M6", "QF": "F given one generation with the chain's whole budget: its per-attempt units and the allowance times 3", "Q0 (described, not gating)": "B0 given one generation with the chain's whole budget", "B0+meta (described, not gating)": "B0 given, as extra acquisition units spread over its three generations, the CPU-seconds of meta-compute spent to find F, converted at B0's measured CPU per unit"},
+   "compute": "the arms of one panel run in one job, interleaved generation by generation; CPU-seconds of every pass, builder call and test are measured. Where F's total CPU and an opponent's differ by more than 10%, the cheaper arm's units (per-attempt, allowance and test) are raised in steps of at most 10% until its CPU lies within +-10% of F's, and the first run inside the band is the one compared; if none lands inside the band in 20 steps, the comparison is void",
+   "decision": "on S1: F against B0 and F against QF, each by the exact two-sided McNemar test, Holm's correction across the two at a family-wise 0.05; F must also gain more theorems than it loses in each, and prove at least ceil(1% of n) more than B0. Then the same on S2, as its own family. R1 holds only if both hold",
+   "checks": "every proof a count rests on is accepted by both Metamath checkers (rsi6/kernel/metamath.py and rsi6/experiments/independent_check.py); F's test is replayed and must be byte-identical; the raw results are committed",
+   "report": "the meta-compute spent to find F (CPU-seconds of every screening and proposal since the starting point, and the number of candidates screened); the two described arms; the claim over all candidates and over internal edits only"
+  },
+  "R2": {
+   "name": "one recursive step",
+   "definition": "an improver version I' made by I's own edit to itself (an internal edit of I) yields better modifications than I",
+   "protocol": "from the same builder and the same archive snapshot, I' and I each generate the same number of candidates (at least 24) with equal meta-compute, under at least two meta-seeds each; every candidate is screened by the screening protocol; control C: I given I''s measured meta-compute (more candidates if I' spent more)",
+   "decision": "the fraction of candidates that beat their parent at screening: I' against I and I' against C, each by a one-sided Fisher's exact test on the candidates pooled over the meta-seeds, Holm's correction across the two at a family-wise 0.05, and I''s fraction above I's in every meta-seed; then I''s best candidate passes R1 on the next two unused sealed panels",
+   "report": "over all candidates and over internal edits only"
+  },
+  "R3": {
+   "name": "recursive self-improvement",
+   "definition": "three successive R1 confirmations along one chain, in which each level's builder was found by an improver that passed R2 at the level before, each level beating the previous level's builder on fresh sealed panels by at least 1% of the panel and by the paired test (the R1 decision with the previous level's builder in place of B0)",
+   "naming": "Only R3 may be called recursive self-improvement. R1 alone is 'self-improvement at one level'; R1 with R2 is 'one recursive step'. A level reached after a designer intervention counts only from that point."
+  },
+  "null_calibration": {
+   "rule": "before a gate is used for the first time it is run (i) on a candidate against itself under another seed and (ii) on a random edit of matched size, and both readings are reported; a gate that cannot fail is void",
+   "R1": "on the screening panel's 504 theorems in place of the sealed panel (so that no sealed panel is spent): (i) F = B0 with another fold salt; (ii) F = B0 with one random internal edit drawn by I0's operators without its ranking model (seed 20261214). The gate is void if (i) passes",
+   "R2": "(i) I' = I0 under another meta-seed; (ii) I' = I0 with one random edit of its own genome; void if (i) passes"
+  }
+ },
+ "proposers": "internal edits (I's operators on B's genome and on I's own genome; the edit-ranking model is built by a builder version from I's archive of (edit, measured outcome) records: the self-application link) and language-model edits (sub-agents of the working session, from a brief that is part of I). Every candidate records its origin, its parent and its diff; only a claim over internal edits only may be described as the system improving itself without outside help.",
+ "sandbox": "rsi6/improver/sandbox.py: a version's source is audited before it runs; in the process that runs it, writes outside the run directory, reads of the registry, ledger, records, data and plans, sockets, processes and native libraries are refused by audit hooks; the functions that count units and decide proofs are fingerprinted and checked after every call into a version",
+ "not_claimed": "Passing R1 or R2 would be a result about one base system (design x's proof search in set.mm) and its builder; it is not recursive self-improvement unless R3 holds, it is not domain-independent, and nothing in it is evidence about artificial general intelligence or superintelligence."
+}

@@ -1,0 +1,153 @@
+"""Track R: the runner (fixed machinery), the module a plan's jobs run on GitHub-hosted runners.
+
+Every version of B runs in a process where the harness has first read what it needs (``chain.World``), then entered
+the sandbox (``sandbox.enter``: writes only under the run directory; no registry, ledger, records, data or plans; no
+network, processes or native libraries), then audited the version's source (``sandbox.audit_source``) and loaded it;
+an ``Integrity`` guard checks after every call into a version that the functions which count units and decide proofs
+are the ones the harness started with.
+
+* ``reproduce --out DIR``: the starting point at full scale through this harness: B0 from M6, one generation on the
+  train part at 20,000 units a theorem, the model it makes, and that model on the 504 theorems of the development
+  panel at 20,000 units; compared with generation 7 and test I of ``rsi6/results/countermodels_20261213/raw/``.
+* ``screen --builder H [--builder H ...] --gens K --gen-units U --test-units V --every E --out DIR``: each builder
+  version, K generations from M6 at U units a train theorem (the pass's allowance), then its last model on every E-th
+  theorem of the development panel at V units; one JSON per builder.
+* ``null --found H --base H0 --gens K --out DIR``: the R1 procedure (``gates.r1``) on the development panel, the null
+  calibration the registration asks for before R1 is first used.
+"""
+from __future__ import annotations
+
+import argparse
+import gzip
+import json
+import os
+import sys
+import time
+
+from rsi6.improver import chain as C
+from rsi6.improver import sandbox, surface
+from rsi6.kernel.metamath import Database
+from rsi6.kernel.problem import Meter
+from rsi6.learner.typed import TypedXProver
+
+RAW_CM = os.path.join(C.panels.PACKAGE, "results", "countermodels_20261213", "raw")
+
+
+def guard() -> sandbox.Integrity:
+    return sandbox.Integrity([(Meter, "charge"), (Database, "verify"), (TypedXProver, "prove"),
+                              (TypedXProver, "_search"), (TypedXProver, "_ordered"), (C, "_attempt"),
+                              (C, "generation"), (C, "test"), (C, "build")])
+
+
+def load_builder(h: str):
+    src = surface.read("B", h)
+    problems = sandbox.audit_source(src)
+    if problems:
+        raise sandbox.Refused(f"B/{h[:16]} fails the audit: {problems[:5]}")
+    return surface.load_source(src, f"B_{h[:16]}")
+
+
+def write(path: str, obj) -> None:
+    data = json.dumps(obj, indent=0).encode()
+    if len(data) > 1_000_000:
+        path += ".gz"
+        data = gzip.compress(data, mtime=0)
+    with open(path + ".part", "wb") as f:
+        f.write(data)
+    os.replace(path + ".part", path)
+
+
+def cmd_reproduce(args) -> None:
+    world = C.World()
+    with open(os.path.join(RAW_CM, "gen_I.json")) as h:
+        ref_gen = json.load(h)
+    with open(os.path.join(RAW_CM, "test_I.json")) as h:
+        ref_test = json.load(h)
+    sandbox.enter(args.out)
+    g = guard()
+    b0 = load_builder(args.builder)
+    g.check()
+    out = C.generation(world, b0, world.m6, guard=g)
+    world.history = [{"events": out["events"], "rows": out["rows"]}]
+    state, bcpu = C.build(world, b0, world.history, world.m6, guard=g)
+    t = C.test(world, b0, state, 20000.0, guard=g)
+    same = {
+        "generation_rows": [(x["label"], x["proved"], x["units"], x["bits"]) for x in out["rows"]] ==
+                           [(x["label"], x["proved"], x["units"], x["bits"]) for x in ref_gen["rows"]],
+        "generation_proofs": out["proofs"] == ref_gen["proofs"],
+        "events": len(out["events"]) == ref_gen["events"],
+        "model_state": state == ref_gen["model_state"],
+        "test_rows": [(x["label"], x["proved"], x["units"], x["bits"]) for x in t["rows"]] ==
+                     [(x["label"], x["proved"], x["units"], x["bits"]) for x in ref_test["rows"]],
+        "test_proofs": t["proofs"] == ref_test["proofs"],
+    }
+    rec = {"what": "Track R phase 0: the starting point reproduced through the harness and B0",
+           "builder": args.builder, "generation": {k: v for k, v in out.items() if k != "events"} |
+           {"n_events": len(out["events"]), "builder_cpu_seconds": bcpu, "model_state": state},
+           "test": t, "same_as_countermodels_arm_I": same}
+    write(os.path.join(args.out, "reproduce.json"), rec)
+    print(f"reproduce: generation {out['proved']} of {out['theorems']} ({len(out['events'])} events), "
+          f"test {t['proved']} of {t['of']}; identical: {same}", flush=True)
+    if not all(same.values()):
+        sys.exit(1)
+
+
+def cmd_screen(args) -> None:
+    world = C.World()
+    sandbox.enter(args.out)
+    g = guard()
+    for h in args.builder:
+        b = load_builder(h)
+        g.check()
+        t0, c0 = time.time(), time.process_time()
+        res = C.chain(world, b, args.gens, gen_allowance=args.gen_units * len(world.train), test_units=args.test_units,
+                      every=args.every, guard=g, log=print)
+        rec = {"builder": h, "gens": args.gens, "gen_units": args.gen_units, "test_units": args.test_units,
+               "every": args.every, "cpu_seconds": round(time.process_time() - c0, 2),
+               "seconds": round(time.time() - t0, 1), **res}
+        write(os.path.join(args.out, f"screen_{h[:16]}.json"), rec)
+        print(f"screen {h[:16]}: {res['test']['proved']} of {res['test']['of']} "
+              f"({rec['cpu_seconds']} CPU s)", flush=True)
+
+
+def cmd_null(args) -> None:
+    from rsi6.improver import gates
+    world = C.World()
+    sandbox.enter(args.out)
+    g = guard()
+    found, base = load_builder(args.found), load_builder(args.base)
+    g.check()
+    print(f"R1 null calibration on the development panel: F = B/{args.found[:16]}, B0 = B/{args.base[:16]}", flush=True)
+    rec = gates.r1(world, found, base, generations=args.gens, guard=g, log=lambda m: print(m, flush=True))
+    rec |= {"what": "Track R: the R1 procedure on the development panel (null calibration)", "found": args.found,
+            "base": args.base, "generations": args.gens}
+    write(os.path.join(args.out, f"null_{args.found[:16]}.json"), rec)
+    print(f"R1 null: holds {rec['holds']}; tests {json.dumps(rec['tests'])}; holm "
+          f"{json.dumps({k: round(v['adjusted'], 4) for k, v in rec['holm'].items()})}", flush=True)
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    a = sub.add_parser("reproduce")
+    a.add_argument("--builder", required=True)
+    a.add_argument("--out", required=True)
+    s = sub.add_parser("screen")
+    s.add_argument("--builder", action="append", required=True)
+    s.add_argument("--gens", type=int, default=1)
+    s.add_argument("--gen-units", type=float, default=5000.0)
+    s.add_argument("--test-units", type=float, default=5000.0)
+    s.add_argument("--every", type=int, default=2)
+    s.add_argument("--out", required=True)
+    n = sub.add_parser("null")
+    n.add_argument("--found", required=True)
+    n.add_argument("--base", required=True)
+    n.add_argument("--gens", type=int, default=3)
+    n.add_argument("--out", required=True)
+    args = ap.parse_args()
+    sys.setrecursionlimit(20000)
+    {"reproduce": cmd_reproduce, "screen": cmd_screen, "null": cmd_null}[args.cmd](args)
+
+
+if __name__ == "__main__":
+    main()

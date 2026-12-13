@@ -3,6 +3,18 @@
 The active line from 2026-12-14 (KST). The decision, its definitions and its gates are recorded in
 `rsi6/OWNER_DIRECTIVE.md`, instruction 35; the rules for agents in `AGENTS.md`, section 7.
 
+## Where it stands
+
+**Phase 0 (machinery), after run 1.** Built: the sealed panels, the modifiable surface (B0 and I0), the sandboxed
+runner, the archive, the self-application link, the gates' registration (ledger record 9920) and the path for
+launching and collecting runs; the starting point is reproduced exactly through the new harness. Launched: the plan
+`track-r-p0-calibration` (the screening noise of eight fold salts of B0, R1's null calibration, the reproduction on a
+hosted runner). No candidate has been generated, no gate used, no sealed panel read.
+
+| Run | Folder | What |
+| --- | --- | --- |
+| 1 (2026-12-13, 22:53 UTC) | [`run01_20261214/`](run01_20261214/README.md) | phase 0: decision, panels, surface, sandbox, archive, registration, reproduction; calibration plan launched |
+
 ## Phase 0, run 1 (2026-12-13, 22:53 UTC): machinery
 
 * **Sealed panels pinned** (`rsi6/improver/panels.py`, `rsi6/registry/track_r_panels.json`). No theorem of the

@@ -31,11 +31,18 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
   (language-model proposals continue only as one proposer inside the improver)
   ([`rsi6/OWNER_DIRECTIVE.md`](rsi6/OWNER_DIRECTIVE.md), instruction 35; records in
   [`rsi6/results/track_r/`](rsi6/results/track_r/)).
-* **Track R, phase 0 (machinery; no candidate generated yet, no gate used).** The sealed panels are
-  pinned by hash: S1, the 369 theorems of "Subclasses and subsets" and "Basic operations on classes",
-  and S2, the 300 theorems of "The empty set" through "Power classes", sections no search has read.
-  See [`rsi6/results/track_r/README.md`](rsi6/results/track_r/README.md) for what is built and what
-  is next.
+* **Track R, phase 0 (machinery; 2026-12-13 UTC, run 1): no candidate generated yet, no gate used,
+  no sealed panel read.** The sealed panels are pinned by hash: S1, the 369 theorems of "Subclasses
+  and subsets" and "Basic operations on classes", and S2, the 300 theorems of "The empty set" through
+  "Power classes", sections no search has read (no theorem of the region already read is unused).
+  The starting builder B0 is design x's builder as a version of the modifiable surface; through the
+  new harness it reproduces the chain's next step exactly (generation 7 from M6: 192 of 354 train
+  theorems, 602 events, the same model; 318 of the 504 development-panel theorems, every proof
+  identical). The improver I0, the sandbox, the archive and the self-application link (a builder's
+  `build` also fits the model that ranks the improver's edits) are built and tested; the gates were
+  registered in the ledger (record 9920) before any candidate. Running on hosted runners: the
+  screening protocol's noise (eight fold salts of B0) and R1's null calibration
+  ([`rsi6/results/track_r/README.md`](rsi6/results/track_r/README.md)).
 * **The direction from 2026-12-11 to 12-13 (instruction 34; on hold since instruction 35).** The
   Owner chose two lines, run twice a day by scheduled runs that commit directly to `main`:
   **Track A**, lemma invention in the proof form (the system invents lemmas from its own verified
@@ -279,6 +286,7 @@ later instruction are recorded in [`rsi6/OWNER_DIRECTIVE.md`](rsi6/OWNER_DIRECTI
 | Track B, L03: a learned exit (Ouro), 2026-12-12 (development) | when the backbone stops: by a gate trained with Ouro's objectives, or after a fixed number of steps | not passed: horizon 10 to 11 against 16 to 19 at matched compute on a panel to depth 36; the exit does not depend on the problem |
 | Track B, L04: the exit's gate trained on problems that need a second step, 2026-12-13 (development) | how the exit's gate is trained: after the backbone, on problems of varied depth and size, labelled by the next step | not passed: seed 8 passes (horizon 34 against 26), seeds 6 and 7 fail (36 against 36, 31 against 36 at four steps); the exit now depends on depth (Spearman 0.79 to 0.91) |
 | Track B, L05: the exit's Stage II label sharpened, 2026-12-13 (development) | how sharply the gate's label marks a step the next one does not improve (k = 300 instead of 50) | not passed: mean below 3 on every seed; seed 8 passes (27 against 26), seeds 6 and 7 fail (29 against 32; 30 against 29 but fewer right) at three steps |
+| Track R, phase 0, 2026-12-13 (machinery) | the builder B (curriculum, spending, data selection and weighting, observers, objective) and the improver I, as content-hashed versions | B0 reproduces the chain's generation 7 and its test exactly; gates R1 to R3 registered before any candidate; no candidate yet |
 
 ## How the claims are checked
 
@@ -343,6 +351,9 @@ python -m rsi6.tests.test_invention_select       # Track A, attempt 2: candidate
 python -m rsi6.tests.test_invention_general      # Track A, attempt 3: the most general statement of a fragment's steps; both checkers
 python -m rsi6.tests.test_invention_aware        # Track A, attempt 4: the primitive inv in design x's grammar; the search with and without it
 python -m rsi6.tests.test_countermodels          # Track A, mechanism 2: interpretations invented for a library; the filtered search
+python -m rsi6.tests.test_improver               # Track R: the surface, the sandbox, B0 against design x's builder, the self-application link
+python -m rsi6.improver.panels                   # Track R: the read region's inventory and the sealed panels, checked against their pins
+python -m rsi6.improver.run reproduce --builder 14800b2871168d6cd3f3caa9b1dfedbb0f515addb358a05131f7dd47f98eae53 --out run_out/reproduce
 
 python -m rsi6.experiments.independent_check     # every committed proof of the registered tests, checked again
 python -m rsi6.experiments.reread_proof_paired   # the paired second reading of amendments 7 and 8
@@ -365,6 +376,8 @@ rsi6/
   RESULTS.md           what was measured, misses first
   kernel/              problem forms, environment contract, measured runs, ledger, role locks, the Metamath checker
   learner/             every design of the learner; the proof search and its models; proposed/ (process L)
+  improver/            Track R: versions of the builder B and the improver I (versions/), the panels, the sandbox,
+                       the harness, the gates' procedures, the archive, the runner
   meta/                spaces of versions and the rounds of self-modification
   experiments/         drivers and readers of every process and test; paired.py; independent_check.py
   open/                the open design's discovery of mechanisms; the relay

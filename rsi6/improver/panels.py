@@ -88,7 +88,8 @@ def labels_digest(labels) -> str:
 
 
 def setmm_text() -> str:
-    raw = open(SETMM, "rb").read()
+    with open(SETMM, "rb") as h:
+        raw = h.read()
     if sha(raw) != SETMM_SHA256:
         raise RuntimeError("set.mm is not the pinned file")
     return raw.decode()
@@ -142,7 +143,8 @@ def sealed(text: str) -> dict:
 
 
 def dev_panel() -> list:
-    plan = json.load(open(DEV_PANEL_FILE))
+    with open(DEV_PANEL_FILE) as h:
+        plan = json.load(h)
     if labels_digest(plan["panel"]) != DEV_PANEL_SHA256:
         raise RuntimeError("the development panel is not the one fixed on 2026-12-11")
     return plan["panel"]
@@ -150,7 +152,8 @@ def dev_panel() -> list:
 
 def load_sealed(key: str, expect_sha256: str) -> list:
     """The labels of a sealed panel, checked against the digest its registration pins (used only by a confirmation)."""
-    st = json.load(open(SEALED_FILE))[key]
+    with open(SEALED_FILE) as h:
+        st = json.load(h)[key]
     if labels_digest(st["labels"]) != expect_sha256 or st["sha256"] != expect_sha256:
         raise RuntimeError(f"{key} is not the panel the registration pins")
     return st["labels"]
@@ -171,7 +174,8 @@ def main() -> None:
                        "set.mm sha256": SETMM_SHA256, "min_panel": MIN_PANEL, "read_region": inv, **panels}, h, indent=1)
         print("written", SEALED_FILE)
     else:
-        st = json.load(open(SEALED_FILE))
+        with open(SEALED_FILE) as h:
+            st = json.load(h)
         for key in panels:
             if st[key]["sha256"] != panels[key]["sha256"]:
                 raise SystemExit(f"{key} differs from the pinned file")

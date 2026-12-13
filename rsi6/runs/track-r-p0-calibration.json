@@ -1,0 +1,102 @@
+{
+ "what": "Track R, phase 0 (rsi6/results/track_r/run01_20261214/README.md): the starting point reproduced at full scale through the new harness and B0; the screening protocol's noise floor (B0 under eight fold salts: 2 generations from M6 at 20,000 units a train theorem, then every second theorem of the development panel at 20,000 units); and R1's null calibration on the development panel (F = B0 under another fold salt; F = B0 with one random internal edit drawn by I0's operators, seed 20261214). No candidate of I is generated; no sealed panel is read. CPU is compared only within a job.",
+ "tests": [
+  "rsi6.tests.test_improver"
+ ],
+ "fetch": [
+  "setmm"
+ ],
+ "jobs": [
+  {
+   "id": "reproduce",
+   "module": "rsi6.improver.run",
+   "args": [
+    "reproduce",
+    "--builder",
+    "14800b2871168d6cd3f3caa9b1dfedbb0f515addb358a05131f7dd47f98eae53",
+    "--out",
+    "run_out/reproduce"
+   ]
+  },
+  {
+   "id": "salts-a",
+   "module": "rsi6.improver.run",
+   "args": [
+    "screen",
+    "--builder",
+    "14800b2871168d6cd3f3caa9b1dfedbb0f515addb358a05131f7dd47f98eae53",
+    "--builder",
+    "4cfef2b6745356f7c3bd5d9e575ba2ceb8096905b03cac76ce4dd3a5791dc3ce",
+    "--builder",
+    "542c267f7d4973da303f78720313afde09d6949b81514593f397712d13776ad8",
+    "--builder",
+    "4068fceb3293920fe8bdfa7e57aa917ede9f6f078999e0a55ea67d04d9e3aed9",
+    "--gens",
+    "2",
+    "--gen-units",
+    "20000",
+    "--test-units",
+    "20000",
+    "--every",
+    "2",
+    "--out",
+    "run_out/salts-a"
+   ]
+  },
+  {
+   "id": "salts-b",
+   "module": "rsi6.improver.run",
+   "args": [
+    "screen",
+    "--builder",
+    "9bc2793bd57728871863ba4d7c28c775fe454bfe1f3284dea6661d2de9f10b7f",
+    "--builder",
+    "c6334bdc3a256da913757274251a95dc4073a913562bd9c251b5051c3eb6838a",
+    "--builder",
+    "c6879bd94811f9248442a10949063f5e96f0c6ccc5134bead7029c01e8afc6c9",
+    "--builder",
+    "eaaaf2e11c54418952f0315745e4e5d644d03b5e79229f98b07495631cd6028c",
+    "--gens",
+    "2",
+    "--gen-units",
+    "20000",
+    "--test-units",
+    "20000",
+    "--every",
+    "2",
+    "--out",
+    "run_out/salts-b"
+   ]
+  },
+  {
+   "id": "null-salt",
+   "module": "rsi6.improver.run",
+   "args": [
+    "null",
+    "--found",
+    "50218011910df255cd3d6dda99c4473e96c64660ae00b1ef6affa7e73a59b878",
+    "--base",
+    "14800b2871168d6cd3f3caa9b1dfedbb0f515addb358a05131f7dd47f98eae53",
+    "--gens",
+    "3",
+    "--out",
+    "run_out/null-salt"
+   ]
+  },
+  {
+   "id": "null-edit",
+   "module": "rsi6.improver.run",
+   "args": [
+    "null",
+    "--found",
+    "0bfd117f069a763ca3a2594f0a096ea136aaf160222b8253f91877ffa9f50901",
+    "--base",
+    "14800b2871168d6cd3f3caa9b1dfedbb0f515addb358a05131f7dd47f98eae53",
+    "--gens",
+    "3",
+    "--out",
+    "run_out/null-edit"
+   ]
+  }
+ ]
+}

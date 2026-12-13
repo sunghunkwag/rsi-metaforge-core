@@ -1,0 +1,65 @@
+# Track R, run 1 (2026-12-13, 22:53 UTC; 2026-12-14, 07:53 KST): phase 0, the machinery
+
+The first scheduled run under instruction 35. Nothing was left by the previous run: the fifth run of Track A and B
+(2026-12-13, 10:53 UTC) ran its arms on its own worker and launched no plan, and no registration was left without
+results. So this run recorded the decision and began phase 0.
+
+**Phase: 0 (machinery). No candidate of I was generated. No gate was used. No sealed panel was read.**
+
+## Done
+
+1. **The decision** (instruction 35) recorded in `rsi6/OWNER_DIRECTIVE.md`, `AGENTS.md` section 7 amended (Track R
+   active; Tracks A and B on hold, records kept; process L superseded; the discipline rules), the root README updated.
+2. **Sealed panels pinned** (`rsi6/improver/panels.py`, `rsi6/registry/track_r_panels.json`): S1, 369 theorems of
+   "Subclasses and subsets" and "Basic operations on classes" (sha256 `ed666562...`); S2, 300 theorems of "The empty
+   set" through "Power classes" (sha256 `1e0c5dee...`). The inventory shows no unused theorem in the region already
+   read (`../README.md`).
+3. **The modifiable surface** (`rsi6/improver/`, see its README): B0 (`14800b2871168d6c`), design x's builder as a
+   version whose `GENOME` an internal edit changes, and I0 (`ca054502e2e6c79d`), the starting improver (parents by
+   screened score and novelty; one-field edits of B's genome over curriculum, spending, data selection and weighting,
+   observers and their abstractions, and the objective; ranking by an edit model; edits of its own genome; the brief
+   for language-model proposers).
+4. **The sandboxed runner** (`sandbox.py`, `run.py`): a version's source is audited before it runs; in its process,
+   writes outside the run directory, reads of the registry, ledger, records, data and plans, sockets, processes and
+   native libraries are refused by audit hooks; the functions that count units and decide proofs are fingerprinted and
+   checked after every call into a version.
+5. **The archive** (`archive.py`, `rsi6/results/track_r/archive.jsonl`): append-only and hash-chained; B0 and I0
+   entered as seeds, and the null calibration's nine versions as `calibration` (never parents).
+6. **The self-application link**: `I0.edit_events` turns the archive into events and a builder's `build` fits the edit
+   model on them; in a synthetic archive where one kind of edit pays, B0's model ranks every edit of that kind first
+   (`rsi6/tests/test_improver.py`).
+7. **The gates registered** before any candidate (`rsi6/registry/track_r.json`, ledger record 9920): R1, R2, R3, their
+   null calibration, the acquisition protocol (3 generations from M6 at 20,000 units a train theorem; the test at
+   20,000 units with every earlier statement in the library), and the screening protocol (2 generations; every second
+   theorem of the development panel; a candidate beats its parent if it proves more than m more, m from the noise of
+   eight fold salts of B0, to be recorded in the ledger before the first candidate).
+8. **The starting point reproduced through the new harness** (this machine, `raw/local_reproduce.json`): B0 from M6,
+   generation 7 on the train part at 20,000 units: **192 of 354, 602 events, the same model state; test 318 of 504**,
+   every row and every proof identical to arm I of `rsi6/results/countermodels_20261213/`, with the same units
+   (3,385,404 and 4,248,839). CPU 310 and 385 seconds (another machine than that run's 252 and 317; not compared).
+9. **The path for launching and collecting runs**: `rsi6/runs/track-r-p0-calibration.json` (below), `collect.py`, and
+   `meta.py` (one meta-generation: the child process that runs the improver in the sandbox, the archive records and the
+   screening plan it writes). `meta.py` has not been run: no candidate exists.
+
+## Launched (collected by the next run)
+
+Plan `track-r-p0-calibration` on branch `rsi6/run-track-r-p0-calibration`, five jobs:
+
+| Job | What |
+| --- | --- |
+| `reproduce` | the starting point at full scale on a hosted runner (the check of item 8 again, with that machine's CPU) |
+| `salts-a`, `salts-b` | B0 and seven fold salts of it under the screening protocol: the starting point at screening scale and the noise from which m is fixed |
+| `null-salt` | R1's procedure on the development panel's 504 theorems: F = B0 under another fold salt, against B0 and QF |
+| `null-edit` | the same with F = B0 plus one random internal edit drawn by I0's operators without ranking (seed 20261214: `curriculum.retry_failed` 0 to 5,000) |
+
+## Next (phase 0, run 2)
+
+Collect the plan; record the screened counts of the eight salts and m in the ledger; read the two null calibrations
+(R1 is void if the salt null passes); then, if phase 0 is complete, the first meta-generation (`meta.py propose` with
+I0) and its screening plan.
+
+## Literature
+
+`LITERATURE.md`: the Darwin Gödel Machine and STOP for orientation, and two papers new since the previous runs,
+"Waiting for Gödel" (evolved editors did not consistently beat their initial versions: the second half is the hard
+part) and Recursa (the improver is never modified).
