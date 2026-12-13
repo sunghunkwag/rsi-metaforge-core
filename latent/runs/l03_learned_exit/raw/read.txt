@@ -1,0 +1,4 @@
+seed 6: BX mean steps 1.019 K_B 2 horizon BX 10 B@K_B 19; deeper right 1683 vs 2125, p 4.9e-43, Holm 9.8e-43; trunk identical True; spearman -0.1438
+seed 7: BX mean steps 1.736 K_B 2 horizon BX 11 B@K_B 16; deeper right 1855 vs 2004, p 1.95e-31, Holm 1.95e-31; trunk identical True; spearman 0.5849
+seed 8: BX mean steps 1.698 K_B 2 horizon BX 11 B@K_B 19; deeper right 1970 vs 2161, p 6.01e-46, Holm 1.8e-45; trunk identical True; spearman 0.5453
+gate: {'per_seed': {6: {'horizon': False, 'mcnemar': False, 'passes': False}, 7: {'horizon': False, 'mcnemar': False, 'passes': False}, 8: {'horizon': False, 'mcnemar': False, 'passes': False}}, 'passed': False}

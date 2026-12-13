@@ -1,0 +1,19 @@
+B s6 at x1.1: 54.8 cpu-s (0.998 of BX's)
+{
+ "seed": 6,
+ "BX_train_cpu_s": 54.964150796999995,
+ "B_train_cpu_s": 46.630759424000004,
+ "ratio": 1.1787101792022487,
+ "tried": [
+  {
+   "k": 1,
+   "budget_scale": 1.1,
+   "cpu_s": 54.839535067999996,
+   "ratio_to_BX": 0.9977327816914657
+  }
+ ],
+ "due": true,
+ "K_B": 3,
+ "scored": "arm_B_s6_cpu1.json",
+ "in_band": true
+}

@@ -1,0 +1,7 @@
+worker 0/2: panel 3400 problems, sha256 44314b8052dcb37209f4510b2f8d2d05b72b75929ff1002b9cecff00ce14e007
+BX s6: train 3.004e+12 ops, 490 steps, 60 cpu-s; total with the gate's phase 69 cpu-s; elapsed 240 s
+BX s8: train 3.004e+12 ops, 490 steps, 56 cpu-s; total with the gate's phase 66 cpu-s; elapsed 440 s
+Zinit s6: train 0.000e+00 ops, 0 steps, 0 cpu-s; total with the gate's phase 0 cpu-s; elapsed 473 s
+Zinit s7: train 0.000e+00 ops, 0 steps, 0 cpu-s; total with the gate's phase 0 cpu-s; elapsed 504 s
+Zinit s8: train 0.000e+00 ops, 0 steps, 0 cpu-s; total with the gate's phase 0 cpu-s; elapsed 537 s
+worker 0 done, 537 s

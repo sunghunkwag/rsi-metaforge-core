@@ -1,0 +1,5 @@
+gen R: 195 of 354, 3310607 units, 246.59 CPU s, 583 events, 32 proofs cite a lemma; model 33 observers
+test R at 20000: 317 of 504, 4213846 units, 313.14 CPU s, 4 proofs cite a lemma
+gen H: 290 of 354, 1469758 units, 107.09 CPU s, 889 events, 0 proofs cite a lemma; model 35 observers
+test H at 20000: 326 of 504, 3873165 units, 285.8 CPU s, 0 proofs cite a lemma
+test L at 20000: 323 of 504, 4065340 units, 273.31 CPU s, 15 proofs cite a lemma

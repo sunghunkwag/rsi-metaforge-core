@@ -1,0 +1,132 @@
+{
+ "model": {
+  "width": 64,
+  "heads": 4,
+  "inner": 128,
+  "layers": 2,
+  "mixer": "graph",
+  "n_symbols": 146
+ },
+ "backbone": {
+  "n": 3,
+  "T": 2,
+  "n_sup_train": 4
+ },
+ "exit": {
+  "source": "Ouro, arXiv 2510.25741",
+  "reads": "mean over tokens of y after a supervision step",
+  "stage1_beta": 0.05,
+  "stage2_k": 50.0,
+  "stage2_gamma": 0.005,
+  "q": 0.5,
+  "k_max": 16
+ },
+ "optimizer": {
+  "name": "AdamW",
+  "lr": 0.001,
+  "betas": [
+   0.9,
+   0.95
+  ],
+  "weight_decay": 0.01,
+  "warmup_fraction": 0.05,
+  "clip": 1.0,
+  "batch_size": 64
+ },
+ "budget_training_flops": 3000000000000.0,
+ "seeds": [
+  6,
+  7,
+  8
+ ],
+ "stream_seed": "100 + seed",
+ "init_seed": "1000 + seed",
+ "train_depths": [
+  3,
+  4,
+  5,
+  6
+ ],
+ "train_graph": {
+  "nodes": 30,
+  "facts": 36
+ },
+ "panel": {
+  "depths": [
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29,
+   30,
+   31,
+   32,
+   33,
+   34,
+   35,
+   36
+  ],
+  "per_depth": 100,
+  "seed": 20261221,
+  "nodes": 78,
+  "facts": 84,
+  "sha256": "44314b8052dcb37209f4510b2f8d2d05b72b75929ff1002b9cecff00ce14e007"
+ },
+ "deeper_than_trained": [
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20,
+  21,
+  22,
+  23,
+  24,
+  25,
+  26,
+  27,
+  28,
+  29,
+  30,
+  31,
+  32,
+  33,
+  34,
+  35,
+  36
+ ],
+ "zinit_k_max": 4,
+ "prosqa_test": "prosqa_test.json",
+ "threshold_raw_accuracy": 0.75
+}

@@ -1,0 +1,7 @@
+decisive run start 2026-12-12T12:12:39Z
+workers done 2026-12-12T12:23:51Z
+replay done 2026-12-12T12:26:41Z
+read done 2026-12-12T12:27:11Z
+matched control start 2026-12-12T12:28:21Z
+matched control done 2026-12-12T12:32:38Z
+note: the matched control's first start (12:28:21Z) was stopped by the session's command time limit before it wrote anything; it was started again at about 12:29:55Z and is the run recorded in matched.txt and matched_s8.json

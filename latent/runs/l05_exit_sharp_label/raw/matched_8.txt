@@ -1,0 +1,19 @@
+B s8 at x1.1: 51.7 cpu-s (0.936 of BX's)
+{
+ "seed": 8,
+ "BX_train_cpu_s": 55.243055921999996,
+ "B_train_cpu_s": 46.39323313099999,
+ "ratio": 1.190756758987046,
+ "tried": [
+  {
+   "k": 1,
+   "budget_scale": 1.1,
+   "cpu_s": 51.710832040999996,
+   "ratio_to_BX": 0.9360603098064072
+  }
+ ],
+ "due": true,
+ "K_B": 3,
+ "scored": "arm_B_s8_cpu1.json",
+ "in_band": true
+}

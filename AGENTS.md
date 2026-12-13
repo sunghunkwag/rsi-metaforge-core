@@ -61,10 +61,16 @@ count rests on must be accepted by both Metamath checkers (`rsi6/kernel/metamath
 * The proof form (`set.mm`) was closed as a line of work on 2026-12-01 (instructions 28 and 29)
   and is reopened by instruction 34 (2026-12-11) for Track A; its registered records stay.
 * The active lines, by instruction 34:
-  * **Track A, lemma invention in the proof form** (`rsi6/`): after each generation the system
-    invents lemmas from its own kernel-accepted proofs, both Metamath checkers accept each one, and
-    the next generation's model learns to use them. The invention step is written against an
-    interface that does not mention Metamath, so that it can later run in a second form.
+  * **Track A, the proof form** (`rsi6/`), opened by instruction 34 as lemma invention: after each
+    generation the system invents lemmas from its own kernel-accepted proofs, both Metamath checkers
+    accept each one, and the next generation's model learns to use them; the invention step is
+    written against an interface that does not mention Metamath, so that it can later run in a
+    second form. That first mechanism was abandoned on 2026-12-13 after its original attempt and
+    three fixes failed their gates (`rsi6/results/lemma_invention_4_20261213/README.md`). Its second
+    mechanism, started the same day as change C requires, is **countermodels the system invents for
+    its own library**: interpretations of every constructor, found with no semantics given, in which
+    every statement of the library is valid, used by the chain's search to drop goals they refute
+    (`rsi6/learner/countermodels.py`, which names no domain; `rsi6/results/countermodels_20261213/`).
   * **Track B, latent-space reasoning around one backbone** (`latent/`, outside the package): a
     TRM-style tiny recursive network; each run adds exactly one technique and compares it with the
     backbone at equal compute.

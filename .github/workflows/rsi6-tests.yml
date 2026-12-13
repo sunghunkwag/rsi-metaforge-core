@@ -197,6 +197,12 @@ jobs:
       - name: Lemma invention of Track A, attempt 3 (the most general statement of a fragment's steps; toy domains; the proof form's candidates through both checkers; fetches set.mm by hash)
         run: python -m rsi6.tests.test_invention_general
 
+      - name: Lemma invention of Track A, attempt 4 (the primitive inv in design x's grammar; synthetic records; the proof form's search with and without it; fetches set.mm by hash)
+        run: python -m rsi6.tests.test_invention_aware
+
+      - name: Countermodels of Track A, mechanism 2 (interpretations found for a toy calculus and for set.mm's library; the filtered search finds the same proofs; fetches set.mm by hash)
+        run: python -m rsi6.tests.test_countermodels
+
       # These modules have no __main__ block, so they are run through unittest; "python -m" on
       # them alone would run nothing and still succeed.
       - name: Proof-form studies of 2026-12-01 to 12-04 (shape filter, anchored update, portfolio, capsules, templates, context replay)
@@ -286,6 +292,12 @@ jobs:
       - name: Lemma invention of Track A, attempt 3 (the most general statement of a fragment's steps; toy domains; the proof form's candidates through both checkers; fetches set.mm by hash)
         run: python -m rsi6.tests.test_invention_general
 
+      - name: Lemma invention of Track A, attempt 4 (the primitive inv in design x's grammar; synthetic records; the proof form's search with and without it; fetches set.mm by hash)
+        run: python -m rsi6.tests.test_invention_aware
+
+      - name: Countermodels of Track A, mechanism 2 (interpretations found for a toy calculus and for set.mm's library; the filtered search finds the same proofs; fetches set.mm by hash)
+        run: python -m rsi6.tests.test_countermodels
+
       # These modules have no __main__ block, so they are run through unittest; "python -m" on
       # them alone would run nothing and still succeed.
       - name: Proof-form studies of 2026-12-01 to 12-04 (shape filter, anchored update, portfolio, capsules, templates, context replay)
@@ -328,3 +340,13 @@ jobs:
       # (latent/exit.py): its distribution, Ouro's two objectives, the backbone left on its own trajectory.
       - name: Track B, L03 (deeper problems, the learned exit; no data)
         run: python -m unittest latent.tests.test_exit
+
+      # L04: the exit's gate trained on problems some of which need a second supervision step
+      # (latent/exit_deep.py): the gate's stream, Stage II with the next step's label, the gate's phase.
+      - name: Track B, L04 (the learned exit's gate training; no data)
+        run: python -m unittest latent.tests.test_exit_deep
+
+      # L05: the exit's Stage II label of the next step made sharper (latent/exit_sharp.py): the label's
+      # optimum at k = 50 and k = 300, the hard limit of the pilots, the gate's phase at k.
+      - name: Track B, L05 (the learned exit's sharper label; no data)
+        run: python -m unittest latent.tests.test_exit_sharp

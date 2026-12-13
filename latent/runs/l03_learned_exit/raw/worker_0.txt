@@ -1,0 +1,9 @@
+worker 0/2: panel 3400 problems, sha256 44314b8052dcb37209f4510b2f8d2d05b72b75929ff1002b9cecff00ce14e007
+BX s6: train 3.004e+12 ops, 490 steps, 7872 problems, 50 cpu-s; elapsed 184 s
+BX s8: train 3.004e+12 ops, 490 steps, 7872 problems, 55 cpu-s; elapsed 356 s
+B s8: train 3.004e+12 ops, 490 steps, 7872 problems, 49 cpu-s; elapsed 509 s
+F s7: train 3.001e+12 ops, 2610 steps, 167040 problems, 87 cpu-s; elapsed 597 s
+Zinit s6: train 0.000e+00 ops, 0 steps, 0 problems, 0 cpu-s; elapsed 623 s
+Zinit s7: train 0.000e+00 ops, 0 steps, 0 problems, 0 cpu-s; elapsed 649 s
+Zinit s8: train 0.000e+00 ops, 0 steps, 0 problems, 0 cpu-s; elapsed 670 s
+worker 0 done, 670 s

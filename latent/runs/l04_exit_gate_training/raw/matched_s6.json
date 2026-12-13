@@ -1,0 +1,24 @@
+{
+ "seed": 6,
+ "BX_train_cpu_s": 69.36919288200002,
+ "B_train_cpu_s": 59.655625500000006,
+ "ratio": 1.1628273494844172,
+ "tried": [
+  {
+   "k": 1,
+   "budget_scale": 1.1,
+   "cpu_s": 60.375167129000005,
+   "ratio_to_BX": 0.8703455326588672
+  },
+  {
+   "k": 2,
+   "budget_scale": 1.2,
+   "cpu_s": 66.31662558000001,
+   "ratio_to_BX": 0.9559953464185094
+  }
+ ],
+ "due": true,
+ "K_B": 4,
+ "scored": "arm_B_s6_cpu2.json",
+ "in_band": true
+}

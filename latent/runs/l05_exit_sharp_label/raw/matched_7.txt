@@ -1,0 +1,26 @@
+B s7 at x1.1: 49.0 cpu-s (0.798 of BX's)
+B s7 at x1.2: 58.1 cpu-s (0.947 of BX's)
+{
+ "seed": 7,
+ "BX_train_cpu_s": 61.42935947999999,
+ "B_train_cpu_s": 53.07906454299999,
+ "ratio": 1.1573180501369862,
+ "tried": [
+  {
+   "k": 1,
+   "budget_scale": 1.1,
+   "cpu_s": 48.9952732,
+   "ratio_to_BX": 0.7975872386550238
+  },
+  {
+   "k": 2,
+   "budget_scale": 1.2,
+   "cpu_s": 58.146094967999986,
+   "ratio_to_BX": 0.9465521936124215
+  }
+ ],
+ "due": true,
+ "K_B": 3,
+ "scored": "arm_B_s7_cpu2.json",
+ "in_band": true
+}

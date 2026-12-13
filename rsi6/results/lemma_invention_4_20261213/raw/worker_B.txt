@@ -1,0 +1,5 @@
+gen R: 195 of 354, 3310607 units, 364.05 CPU s, 583 events (32 choose an invented step), 32 proofs cite a lemma; model 34 observers, 1 hold inv: ['inv|depth']
+test R at 20000: 316 of 504, 4195389 units, 445.07 CPU s, 5 proofs cite a lemma
+gen H: 290 of 354, 1469758 units, 153.72 CPU s, 889 events (0 choose an invented step), 0 proofs cite a lemma; model 35 observers, 0 hold inv: []
+test H at 20000: 326 of 504, 3873165 units, 414.58 CPU s, 0 proofs cite a lemma
+test L at 20000: 328 of 504, 4042060 units, 447.35 CPU s, 15 proofs cite a lemma

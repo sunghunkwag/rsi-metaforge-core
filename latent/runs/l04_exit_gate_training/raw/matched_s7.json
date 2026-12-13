@@ -1,0 +1,24 @@
+{
+ "seed": 7,
+ "BX_train_cpu_s": 70.904695001,
+ "B_train_cpu_s": 60.2544059,
+ "ratio": 1.176755358250076,
+ "tried": [
+  {
+   "k": 1,
+   "budget_scale": 1.1,
+   "cpu_s": 60.78423290399999,
+   "ratio_to_BX": 0.857266685980988
+  },
+  {
+   "k": 2,
+   "budget_scale": 1.2,
+   "cpu_s": 67.814051231,
+   "ratio_to_BX": 0.9564112958957597
+  }
+ ],
+ "due": true,
+ "K_B": 4,
+ "scored": "arm_B_s7_cpu2.json",
+ "in_band": true
+}

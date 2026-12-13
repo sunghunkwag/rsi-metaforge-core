@@ -10,7 +10,7 @@ environments are published benchmark families from operations research and predi
 as data and scored against their published references; a third form, formal proof, reads the
 Metamath database `set.mm` and accepts a proof only if the checking rule of the language does.
 
-## Status (2026-12-12)
+## Status (2026-12-13)
 
 * **The direction from 2026-12-11 (instruction 34).** After a review of the whole program, the
   Owner chose two active lines, run twice a day by scheduled runs that commit directly to `main`:
@@ -19,22 +19,33 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
   TRM-style tiny recursive backbone in `latent/`, one technique per run. A line is abandoned only
   after its original attempt and three fixes have failed their gates. Process L is not continued;
   its records stay ([`rsi6/OWNER_DIRECTIVE.md`](rsi6/OWNER_DIRECTIVE.md), instruction 34).
-* **Track A (lemma invention), attempt 2 of at most 4: not passed (development, 2026-12-12).** Attempt 1 (2026-12-11)
-  invented 28 lemmas from the chain's own 195 accepted proofs by compressing recurring subproofs; on 504 theorems no
-  lemma or model was made from they gave 320 against 318 without them (p 0.84), mostly re-proving their own source
-  theorems ([`rsi6/results/lemma_invention_20261211/`](rsi6/results/lemma_invention_20261211/)). Attempt 2 kept the
-  mechanism and changed only the choice: of 694 candidates (one per fragment shape, all accepted by both Metamath
-  checkers), the 16 that the search cited, in a trial on the train part, in proofs of other theorems it could not
-  prove, or proved more expensively, without them. With the model fixed they lift the next generation's reach from
-  192 to 211 of 354, but 13 of the 20 gains cite no lemma; on the 504 unseen theorems the chain with them proves 320
-  against 318 (8 gained, 6 lost, p 0.79), 5 of its proofs cite one, and with the incumbent's model they add one
-  theorem (319). Library changes move the budget's frontier more than the lemmas do (16 random fragments cost 12
-  theorems). Attempt 3 fixes one diagnosed cause, the leading one being lemmas too specific to apply beyond the
-  theorems that selected them
-  ([`rsi6/results/lemma_invention_20261212/`](rsi6/results/lemma_invention_20261212/)). **Attempt 3 (pre-registered,
-  2026-12-12)**: each fragment becomes the most general statement its own steps allow (explanation-based
-  generalization: the steps' schemas unified under the fragment's wiring), with attempt 2's selection by measured use
-  ([`rsi6/results/lemma_invention_3_20261212/`](rsi6/results/lemma_invention_3_20261212/)).
+* **Track A (lemma invention): abandoned after its original attempt and three fixes (development, 2026-12-11 to
+  12-13).** Every attempt invented lemmas from the chain's own accepted proofs of the train part (Tarski's system S2),
+  both Metamath checkers accepted every lemma, and the next generation's model learned from proofs that cite them; none
+  passed the gate fixed by attempt 1 on 504 panel theorems no lemma or model was made from: attempt 1 (lemmas by
+  compression) and attempt 2 (kept by measured use) 320 against 318; attempt 3 (each lemma the most general statement
+  of its steps) 323; **attempt 4 (2026-12-13; the next model given a primitive that tells an invented lemma from a given
+  statement) 328 against 318** (18 gained, 8 lost, p 0.076, Holm 0.45 in the family of eight comparisons; against random
+  fragments p 0.023, Holm 0.16), with only 7 of the 18 gains through a cited lemma, the same 7 as attempt 3. With the
+  model held fixed the lemmas gain 7 panel theorems and lose 2, every gain through a lemma; nothing in four attempts
+  moved that past 7, while the retrained model moves 15 to 18 panel theorems whenever the library changes, and
+  set.mm's own lemmas of the train part do about as well (+8). By instruction 34 the line is abandoned; the next Track A
+  run starts a new mechanism ([`rsi6/results/lemma_invention_4_20261213/README.md`](rsi6/results/lemma_invention_4_20261213/README.md);
+  attempts 1 to 3: [`rsi6/results/lemma_invention_20261211/`](rsi6/results/lemma_invention_20261211/),
+  [`rsi6/results/lemma_invention_20261212/`](rsi6/results/lemma_invention_20261212/),
+  [`rsi6/results/lemma_invention_3_20261212/`](rsi6/results/lemma_invention_3_20261212/)).
+* **Track A, mechanism 2, attempt 1 (development, 2026-12-13): countermodels the system invents for its own library; not
+  passed.** With nothing given about what its constructors mean, the system searches for a table of every constructor
+  such that every statement of its library is valid, keeps the tables valid as the library grows, and its search drops a
+  goal one of them refutes (false where the theorem's hypotheses hold, whatever its open variables become), which has no
+  derivation. It found the classical truth tables and quantifiers that change nothing: logic over one individual. On the
+  504 panel theorems the chain with the filter proves **320 against 318** (2 gained, none lost, p 0.5): sound and never
+  worse (the same proofs on every theorem both prove, fewer units on 192 of them, 1.9% fewer units in all, 0.98 of the CPU
+  per unit), but far below the gate; generation 7 proved the same train theorems with the same proofs, so the model it
+  handed on is the incumbent's. Random interpretations never checked against the library leave 5 theorems. The records
+  point at the cause for the next fix (attempt 2 of at most 4): with one value for individuals the library forces every
+  quantifier to be the identity, so nothing false because of quantifiers, substitution or uniqueness, the panel's
+  subject, can be refuted ([`rsi6/results/countermodels_20261213/README.md`](rsi6/results/countermodels_20261213/README.md)).
 
 * **Track B (latent reasoning), L01 and L02 (development, 2026-12-11 and 12-12): the backbone's gate passed and
   replicated.** In L01 a
@@ -58,10 +69,38 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
   0.99 to 1.00 after one supervision step and 0.37 to 1.00 after four at every budget: it still does
   not stop. Next: the first technique, a learned exit, and a panel past depth 12
   ([`latent/runs/l02_backbone_replication/RESULTS.md`](latent/runs/l02_backbone_replication/RESULTS.md)).
-  **L03 (pre-registered, 2026-12-12)**: the first technique, Ouro's learned exit (an exit distribution over supervision
-  steps, trained with its entropy-regularized and improvement-labelled objectives), against the backbone run for at
-  least the exit's realized mean steps, on a panel of 78-node graphs up to depth 36
-  ([`latent/runs/l03_learned_exit/PROTOCOL.md`](latent/runs/l03_learned_exit/PROTOCOL.md)).
+* **Track B, L03 (development, 2026-12-12): the first technique, a learned exit, does not pass.** Ouro's exit (an exit
+  distribution over supervision steps, trained with Ouro's entropy-regularized and improvement-labelled objectives; the
+  backbone's weights stay bit-identical to the backbone alone) stops after 1.0 to 1.7 supervision steps on average and
+  never after more than two, whatever the problem's depth; on a fresh panel of 78-node graphs to depth 36 its horizon is
+  10 to 11 against 16 to 19 for the same backbone run for two steps on every problem (at most twice the exit's mean
+  compute), on all three seeds (Holm p below 1e-30), and no threshold puts it above the fixed-step curve. It stays behind
+  its off flag; the next run of the technique makes one fix (attempt 2 of at most 4). Reported beside the gate: **the
+  backbone itself, trained on depths 3 to 6 of 30-node graphs, answers problems to depth 36 on 78-node graphs with four
+  or five supervision steps** (seven to nine levels per step, no fall through sixteen steps on this panel; not yet
+  replicated); on ProsQA's split the exit keeps 0.94 to 0.96 where four fixed steps fall to 0.74 to 0.77, still below
+  one fixed step (0.98 to 1.00) ([`latent/runs/l03_learned_exit/RESULTS.md`](latent/runs/l03_learned_exit/RESULTS.md)).
+* **Track B, L04 (development, 2026-12-13): the exit's fix 1 (attempt 2 of at most 4) does not pass, on two of three
+  seeds.** The same gate and Q-exit, with the gate trained after the backbone, the backbone frozen, on problems of depths
+  3 to 12 and graphs of 30 to 66 nodes (some need a second supervision step), with Stage II labelled by the next step's
+  improvement. **The exit now depends on the problem** (Spearman 0.79 to 0.91 between depth and exit step, against L03's
+  -0.14 to 0.58; about 2 steps at depths 7 to 12, 4.0 to 5.0 at depth 36) and on seed 8 beats the backbone trained to the
+  same CPU at matched inference compute (horizon 34 against 26; 434 against 63 discordant problems, Holm p 2e-68). On
+  seeds 6 and 7 it spends about one step more than an oracle (3.16 and 3.18 against 2.0 and 2.2; it almost never leaves
+  after the first step), which puts the comparison at four steps, where the CPU-matched backbone reaches the panel's
+  ceiling (the exit's horizons 36 and 31 against 36 on both). It stays behind its off flag; the next run of the technique makes fix 2
+  ([`latent/runs/l04_exit_gate_training/RESULTS.md`](latent/runs/l04_exit_gate_training/RESULTS.md)).
+* **Track B, L05 (development, 2026-12-13): the exit's fix 2 (attempt 3 of at most 4) does not pass, on two of three
+  seeds.** L04's records put three quarters of the exit's extra steps on problems the backbone answers after one step,
+  where Stage II's soft label trains the exit towards 0.56, just above Q-exit's 0.5. Sharpening the label (k = 300 instead
+  of Ouro's 50, chosen on two throwaway seeds) moved the exit as aimed: it now leaves after the first step on 112 to 416
+  problems (L04: 22 to 165) and its mean is below 3 on every seed (2.79, 2.91, 2.53), so the comparison is at three
+  steps. But it also ends the deepest problems earlier (horizons 29, 30, 27 against L04's 36, 31, 34). Against the
+  backbone trained to the same CPU at three steps it passes on seed 8 (27 against 26; 310 against 184 discordant, Holm p
+  8e-8), is behind on seed 6 (29 against 32) and level on seed 7 (30 against 29 in horizon, 2,596 against 2,625 right);
+  that control's own three-step horizon moves from 25 to 32 with its training budget. It stays behind its off flag; the
+  next run of the technique makes fix 3, the last
+  ([`latent/runs/l05_exit_sharp_label/RESULTS.md`](latent/runs/l05_exit_sharp_label/RESULTS.md)).
 
 * **What holds.** In formal proof, a search whose premise-ranking model is rebuilt each generation
   from its own accepted proofs improves for three generations on 1,178 theorems no search had read
@@ -202,7 +241,13 @@ later instruction are recorded in [`rsi6/OWNER_DIRECTIVE.md`](rsi6/OWNER_DIRECTI
 | Self-expectation, 2026-12-08 (development) | where the learner starts and whether it keeps what it learned, by a model of itself made from verification runs | not passed: +0.004 and +0.002 on unseen kinds against the learner without the model (0.005 required); the gate alone +0.004 and +0.005 |
 | Track A, attempt 1: lemma invention, 2026-12-11 (development) | the library, by lemmas invented from the chain's own proofs | not passed: 320 against 318 without them (p 0.84); 21 of 320 proofs cite a lemma |
 | Track A, attempt 2: lemmas kept by their measured use, 2026-12-12 (development) | the library, by lemmas the search cited on other train theorems | not passed: 320 against 318 (p 0.79); 5 of 320 proofs cite a lemma; with the model fixed +1 |
+| Track A, attempt 3: lemmas stated as the most general statement of their steps, 2026-12-12 (development) | the library, by generalized lemmas the search cited on other train theorems | not passed: 323 against 318 (p 0.44); 15 of 323 proofs cite a lemma; with the model fixed +7 / -2, every gain through a lemma |
+| Track A, attempt 4: the next model tells invented lemmas from given statements, 2026-12-13 (development) | the model's primitives, by one that sees whether a candidate was invented | not passed: 328 against 318 (p 0.076, Holm 0.45); 7 of 18 gains through a lemma; the line is abandoned (original attempt and three fixes failed) |
+| Track A, mechanism 2, attempt 1: countermodels the system invents for its own library, 2026-12-13 (development) | the search, by goals dropped when an interpretation of the library's constructors, found with no semantics given, refutes them | not passed: 320 against 318 (2 gained, none lost, p 0.5); same proofs with fewer units; the interpretations (one individual) cannot see quantifiers |
 | Track B, L01 and L02: a TRM-style backbone, 2026-12-11 and 12-12 (development) | how one small core is applied: recursively with deep supervision, or once | passed and replicated: horizon 12 against 2 on six seeds and two panels, at half, the same and double the budget |
+| Track B, L03: a learned exit (Ouro), 2026-12-12 (development) | when the backbone stops: by a gate trained with Ouro's objectives, or after a fixed number of steps | not passed: horizon 10 to 11 against 16 to 19 at matched compute on a panel to depth 36; the exit does not depend on the problem |
+| Track B, L04: the exit's gate trained on problems that need a second step, 2026-12-13 (development) | how the exit's gate is trained: after the backbone, on problems of varied depth and size, labelled by the next step | not passed: seed 8 passes (horizon 34 against 26), seeds 6 and 7 fail (36 against 36, 31 against 36 at four steps); the exit now depends on depth (Spearman 0.79 to 0.91) |
+| Track B, L05: the exit's Stage II label sharpened, 2026-12-13 (development) | how sharply the gate's label marks a step the next one does not improve (k = 300 instead of 50) | not passed: mean below 3 on every seed; seed 8 passes (27 against 26), seeds 6 and 7 fail (29 against 32; 30 against 29 but fewer right) at three steps |
 
 ## How the claims are checked
 
@@ -264,12 +309,15 @@ python -m rsi6.tests.test_paired                 # the paired tests of the decis
 python -m rsi6.tests.test_llm_harness            # process L: a proposed learner in the kernel, the audit, the gate's reading
 python -m rsi6.tests.test_invention              # Track A: lemma invention on a toy domain; the proof form's adapter and both checkers
 python -m rsi6.tests.test_invention_select       # Track A, attempt 2: candidates kept by their measured use; both checkers
+python -m rsi6.tests.test_invention_general      # Track A, attempt 3: the most general statement of a fragment's steps; both checkers
+python -m rsi6.tests.test_invention_aware        # Track A, attempt 4: the primitive inv in design x's grammar; the search with and without it
+python -m rsi6.tests.test_countermodels          # Track A, mechanism 2: interpretations invented for a library; the filtered search
 
 python -m rsi6.experiments.independent_check     # every committed proof of the registered tests, checked again
 python -m rsi6.experiments.reread_proof_paired   # the paired second reading of amendments 7 and 8
 python -m rsi6.experiments.report                # every number of the registered rounds, from the ledger
 
-python -m unittest latent.tests.test_latent      # Track B (needs PyTorch, CPU); a run: latent/runs/*/reproduce.sh
+python -m unittest latent.tests.test_latent latent.tests.test_exit latent.tests.test_exit_deep latent.tests.test_exit_sharp   # Track B (needs PyTorch, CPU); a run: latent/runs/*/reproduce.sh
 ```
 
 Every test the CI runs is listed in [`.github/workflows/rsi6-tests.yml`](.github/workflows/rsi6-tests.yml);

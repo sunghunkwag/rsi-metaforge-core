@@ -1386,3 +1386,59 @@ changed in `sakana-experiments`.
   by compression, not by use): 16 of 694 candidates kept by their cited use on other train theorems. Not passed: 320
   against 318 on the panel (p 0.79), 5 proofs cite a kept lemma, +1 with the model fixed. By change C the mechanism is
   kept and the next run makes one more fix (attempt 3 of at most 4).
+
+**The third scheduled run (2026-12-12, 10:53 UTC to about 12:45 UTC).** Nothing of instruction 34's record needed
+adding: the decision, `AGENTS.md` and the note in `sakana-experiments` were in place, and nothing was changed in
+`sakana-experiments`.
+
+* **Track A, attempt 3** (`results/lemma_invention_3_20261212/`): the fix of attempt 2's diagnosed cause (candidates as
+  specific as the single instances they were seen in): each fragment stated as the most general statement its own steps
+  allow (explanation-based generalization), with attempt 2's selection by measured use. Not passed: 323 against 318 on
+  the panel (16 gained, 11 lost, p 0.44); with the model held fixed the lemmas gain 7 theorems and lose 2, every gain
+  through a cited lemma. By change C the mechanism is kept and the next run makes the last fix the line allows
+  (attempt 4 of at most 4).
+* **Track B, L03** (`latent/runs/l03_learned_exit/`): the first technique added to the replicated backbone, Ouro's
+  learned exit, on a panel of 78-node graphs to depth 36. Not passed on any seed: the exit stops by the second
+  supervision step whatever the problem, and the backbone run for two steps reaches far deeper at at most twice its
+  compute. The exit stays behind its off flag; the next run of the technique makes one fix (attempt 2 of at most 4).
+  Reported beside the gate: the backbone alone answers problems to depth 36 on graphs 2.6 times larger than any
+  trained, given four or five supervision steps.
+
+**The fourth scheduled run (2026-12-12, 22:53 UTC, to 2026-12-13, about 01:00 UTC).** Nothing of instruction 34's record
+needed adding: the decision, `AGENTS.md` and the note in `sakana-experiments` were in place, and nothing was changed in
+`sakana-experiments`.
+
+* **Track A, attempt 4** (`results/lemma_invention_4_20261213/`): the last fix the line allows, aimed at the cause attempt
+  3's records show (the model the generation hands on could not tell an invented lemma from a given statement): one more
+  primitive in design x's grammar, whether a candidate is an invented step. The improver chose an observer of it first,
+  but on the panel the model used the lemmas as before (15 proofs cite one; the same 7 gains through a lemma). Not
+  passed: 328 against 318 (18 gained, 8 lost, p 0.076, Holm 0.45 in the family of eight), 7 of 18 gains through a lemma.
+  **By change C the line is abandoned** (its original attempt and three fixes failed their gates); the attempt's README
+  records why, `AGENTS.md` section 7 says so, and the next Track A run starts a new mechanism.
+* **Track B, L04** (`latent/runs/l04_exit_gate_training/`): fix 1 of the learned exit (attempt 2 of at most 4), aimed at
+  L03's diagnosed cause (the gate's training signal did not distinguish problems): the gate trained after the backbone,
+  frozen, on problems of depths 3 to 12 and graphs of 30 to 66 nodes, labelled by the next step's improvement. Not
+  passed: the exit now depends on depth (Spearman 0.79 to 0.91) and passes on seed 8 (horizon 34 against 26 against the
+  CPU-matched backbone), but on seeds 6 and 7 it spends about one step more than an oracle and meets the backbone at four
+  steps, at the panel's ceiling. The exit stays behind its off flag; the next run of the technique makes fix 2.
+
+**The fifth scheduled run (2026-12-13, 10:53 UTC, to about 13:30 UTC).** Nothing of instruction 34's record needed
+adding: the decision, `AGENTS.md` and the note in `sakana-experiments` were in place, and nothing was changed in
+`sakana-experiments`. `AGENTS.md` section 7 now names Track A's second mechanism.
+
+* **Track A, mechanism 2, attempt 1** (`results/countermodels_20261213/`): the new mechanism change C asks for after the
+  lemma line was abandoned: **countermodels the system invents for its own library**. With nothing given about what its
+  constructors mean, the system searches for a table of every constructor such that every statement of the pool and the
+  train part is valid (it found the classical truth tables, and quantifiers that leave a value unchanged: the semantics
+  of a world with one individual), keeps the tables valid as the library grows, and its search drops any goal that one of
+  them refutes, which therefore has no derivation. Not passed: the chain with the filter proves 320 of the 504 panel
+  theorems against the incumbent's 318 (2 gained, none lost, p 0.5), with the same proofs on every theorem both prove and
+  fewer units on 192 of them; the generation it learns from is the incumbent's, proof for proof, so its model is the
+  incumbent's. The interpretations flatten quantifiers, so the goals they refute are ones the search abandons cheaply.
+  By change C the mechanism is kept and the next run of the line makes one fix (attempt 2 of at most 4).
+* **Track B, L05** (`latent/runs/l05_exit_sharp_label/`): fix 2 of the learned exit (attempt 3 of at most 4), aimed at
+  L04's diagnosed cause (Stage II's soft label trains the exit after a step the next one does not improve towards 0.56,
+  just above q): the label sharpened, k = 300 instead of 50. The exit's mean fell below 3 on every seed, but it ends the
+  deepest problems earlier; not passed: seed 8 passes, seed 6 is behind and seed 7 level against the CPU-matched backbone
+  at three steps, whose own horizon moves from 25 to 32 with its training budget. The exit stays behind its off flag; the
+  next run of the technique makes fix 3, the last.
