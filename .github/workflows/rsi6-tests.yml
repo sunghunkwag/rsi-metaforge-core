@@ -170,6 +170,7 @@ jobs:
         run: >-
           python -m unittest rsi6.tests.test_recursive_optimizer rsi6.tests.test_optimizer_reading
           rsi6.tests.test_cold_allocation rsi6.tests.test_cold_classes
+          rsi6.tests.test_continue_optimizer
 
       - name: Self-simulation of 2026-12-07 (the budget replay, the self-model, the learner that simulates itself, the loop's arms; no data)
         run: python -m rsi6.tests.test_selfsim
