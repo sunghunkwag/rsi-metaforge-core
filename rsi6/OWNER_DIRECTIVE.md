@@ -1421,3 +1421,24 @@ needed adding: the decision, `AGENTS.md` and the note in `sakana-experiments` we
   passed: the exit now depends on depth (Spearman 0.79 to 0.91) and passes on seed 8 (horizon 34 against 26 against the
   CPU-matched backbone), but on seeds 6 and 7 it spends about one step more than an oracle and meets the backbone at four
   steps, at the panel's ceiling. The exit stays behind its off flag; the next run of the technique makes fix 2.
+
+**The fifth scheduled run (2026-12-13, 10:53 UTC, to about 13:30 UTC).** Nothing of instruction 34's record needed
+adding: the decision, `AGENTS.md` and the note in `sakana-experiments` were in place, and nothing was changed in
+`sakana-experiments`. `AGENTS.md` section 7 now names Track A's second mechanism.
+
+* **Track A, mechanism 2, attempt 1** (`results/countermodels_20261213/`): the new mechanism change C asks for after the
+  lemma line was abandoned: **countermodels the system invents for its own library**. With nothing given about what its
+  constructors mean, the system searches for a table of every constructor such that every statement of the pool and the
+  train part is valid (it found the classical truth tables, and quantifiers that leave a value unchanged: the semantics
+  of a world with one individual), keeps the tables valid as the library grows, and its search drops any goal that one of
+  them refutes, which therefore has no derivation. Not passed: the chain with the filter proves 320 of the 504 panel
+  theorems against the incumbent's 318 (2 gained, none lost, p 0.5), with the same proofs on every theorem both prove and
+  fewer units on 192 of them; the generation it learns from is the incumbent's, proof for proof, so its model is the
+  incumbent's. The interpretations flatten quantifiers, so the goals they refute are ones the search abandons cheaply.
+  By change C the mechanism is kept and the next run of the line makes one fix (attempt 2 of at most 4).
+* **Track B, L05** (`latent/runs/l05_exit_sharp_label/`): fix 2 of the learned exit (attempt 3 of at most 4), aimed at
+  L04's diagnosed cause (Stage II's soft label trains the exit after a step the next one does not improve towards 0.56,
+  just above q): the label sharpened, k = 300 instead of 50. The exit's mean fell below 3 on every seed, but it ends the
+  deepest problems earlier; not passed: seed 8 passes, seed 6 is behind and seed 7 level against the CPU-matched backbone
+  at three steps, whose own horizon moves from 25 to 32 with its training budget. The exit stays behind its off flag; the
+  next run of the technique makes fix 3, the last.

@@ -34,13 +34,18 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
   attempts 1 to 3: [`rsi6/results/lemma_invention_20261211/`](rsi6/results/lemma_invention_20261211/),
   [`rsi6/results/lemma_invention_20261212/`](rsi6/results/lemma_invention_20261212/),
   [`rsi6/results/lemma_invention_3_20261212/`](rsi6/results/lemma_invention_3_20261212/)).
-* **Track A, mechanism 2 (pre-registered 2026-12-13): countermodels the system invents for its own library.** With
-  nothing given about what its constructors mean, the system searches for a table of every constructor such that every
-  statement of its library is valid, and its search drops a goal that one of these interpretations refutes (false at an
-  assignment where the theorem's hypotheses hold, whatever its open variables become): such a goal has no derivation.
-  Attempt 1 of the new line; the plan, its gate and its expectation (unlikely to pass: on train theorems the refuted
-  goals were ones the search abandons cheaply) are in
-  [`rsi6/results/countermodels_20261213/PLAN.md`](rsi6/results/countermodels_20261213/PLAN.md).
+* **Track A, mechanism 2, attempt 1 (development, 2026-12-13): countermodels the system invents for its own library; not
+  passed.** With nothing given about what its constructors mean, the system searches for a table of every constructor
+  such that every statement of its library is valid, keeps the tables valid as the library grows, and its search drops a
+  goal one of them refutes (false where the theorem's hypotheses hold, whatever its open variables become), which has no
+  derivation. It found the classical truth tables and quantifiers that change nothing: logic over one individual. On the
+  504 panel theorems the chain with the filter proves **320 against 318** (2 gained, none lost, p 0.5): sound and never
+  worse (the same proofs on every theorem both prove, fewer units on 192 of them, 1.9% fewer units in all, 0.98 of the CPU
+  per unit), but far below the gate; generation 7 proved the same train theorems with the same proofs, so the model it
+  handed on is the incumbent's. Random interpretations never checked against the library leave 5 theorems. The records
+  point at the cause for the next fix (attempt 2 of at most 4): with one value for individuals the library forces every
+  quantifier to be the identity, so nothing false because of quantifiers, substitution or uniqueness, the panel's
+  subject, can be refuted ([`rsi6/results/countermodels_20261213/README.md`](rsi6/results/countermodels_20261213/README.md)).
 
 * **Track B (latent reasoning), L01 and L02 (development, 2026-12-11 and 12-12): the backbone's gate passed and
   replicated.** In L01 a
@@ -85,11 +90,17 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
   after the first step), which puts the comparison at four steps, where the CPU-matched backbone reaches the panel's
   ceiling (the exit's horizons 36 and 31 against 36 on both). It stays behind its off flag; the next run of the technique makes fix 2
   ([`latent/runs/l04_exit_gate_training/RESULTS.md`](latent/runs/l04_exit_gate_training/RESULTS.md)).
-* **Track B, L05 (pre-registered 2026-12-13): the exit's fix 2 (attempt 3 of at most 4).** L04's records show three
-  quarters of the exit's extra steps on problems the backbone has already answered after one step: Stage II's soft label
-  trains the exit after a step the next one does not improve towards 0.56, just above Q-exit's 0.5. The fix sharpens
-  that label (k = 300 instead of Ouro's 50), a value chosen on two throwaway seeds; the gate, panel and seeds are L04's
-  ([`latent/runs/l05_exit_sharp_label/PROTOCOL.md`](latent/runs/l05_exit_sharp_label/PROTOCOL.md)).
+* **Track B, L05 (development, 2026-12-13): the exit's fix 2 (attempt 3 of at most 4) does not pass, on two of three
+  seeds.** L04's records put three quarters of the exit's extra steps on problems the backbone answers after one step,
+  where Stage II's soft label trains the exit towards 0.56, just above Q-exit's 0.5. Sharpening the label (k = 300 instead
+  of Ouro's 50, chosen on two throwaway seeds) moved the exit as aimed: it now leaves after the first step on 112 to 416
+  problems (L04: 22 to 165) and its mean is below 3 on every seed (2.79, 2.91, 2.53), so the comparison is at three
+  steps. But it also ends the deepest problems earlier (horizons 29, 30, 27 against L04's 36, 31, 34). Against the
+  backbone trained to the same CPU at three steps it passes on seed 8 (27 against 26; 310 against 184 discordant, Holm p
+  8e-8), is behind on seed 6 (29 against 32) and level on seed 7 (30 against 29 in horizon, 2,596 against 2,625 right);
+  that control's own three-step horizon moves from 25 to 32 with its training budget. It stays behind its off flag; the
+  next run of the technique makes fix 3, the last
+  ([`latent/runs/l05_exit_sharp_label/RESULTS.md`](latent/runs/l05_exit_sharp_label/RESULTS.md)).
 
 * **What holds.** In formal proof, a search whose premise-ranking model is rebuilt each generation
   from its own accepted proofs improves for three generations on 1,178 theorems no search had read
@@ -184,9 +195,11 @@ later instruction are recorded in [`rsi6/OWNER_DIRECTIVE.md`](rsi6/OWNER_DIRECTI
 | Track A, attempt 2: lemmas kept by their measured use, 2026-12-12 (development) | the library, by lemmas the search cited on other train theorems | not passed: 320 against 318 (p 0.79); 5 of 320 proofs cite a lemma; with the model fixed +1 |
 | Track A, attempt 3: lemmas stated as the most general statement of their steps, 2026-12-12 (development) | the library, by generalized lemmas the search cited on other train theorems | not passed: 323 against 318 (p 0.44); 15 of 323 proofs cite a lemma; with the model fixed +7 / -2, every gain through a lemma |
 | Track A, attempt 4: the next model tells invented lemmas from given statements, 2026-12-13 (development) | the model's primitives, by one that sees whether a candidate was invented | not passed: 328 against 318 (p 0.076, Holm 0.45); 7 of 18 gains through a lemma; the line is abandoned (original attempt and three fixes failed) |
+| Track A, mechanism 2, attempt 1: countermodels the system invents for its own library, 2026-12-13 (development) | the search, by goals dropped when an interpretation of the library's constructors, found with no semantics given, refutes them | not passed: 320 against 318 (2 gained, none lost, p 0.5); same proofs with fewer units; the interpretations (one individual) cannot see quantifiers |
 | Track B, L01 and L02: a TRM-style backbone, 2026-12-11 and 12-12 (development) | how one small core is applied: recursively with deep supervision, or once | passed and replicated: horizon 12 against 2 on six seeds and two panels, at half, the same and double the budget |
 | Track B, L03: a learned exit (Ouro), 2026-12-12 (development) | when the backbone stops: by a gate trained with Ouro's objectives, or after a fixed number of steps | not passed: horizon 10 to 11 against 16 to 19 at matched compute on a panel to depth 36; the exit does not depend on the problem |
 | Track B, L04: the exit's gate trained on problems that need a second step, 2026-12-13 (development) | how the exit's gate is trained: after the backbone, on problems of varied depth and size, labelled by the next step | not passed: seed 8 passes (horizon 34 against 26), seeds 6 and 7 fail (36 against 36, 31 against 36 at four steps); the exit now depends on depth (Spearman 0.79 to 0.91) |
+| Track B, L05: the exit's Stage II label sharpened, 2026-12-13 (development) | how sharply the gate's label marks a step the next one does not improve (k = 300 instead of 50) | not passed: mean below 3 on every seed; seed 8 passes (27 against 26), seeds 6 and 7 fail (29 against 32; 30 against 29 but fewer right) at three steps |
 
 ## How the claims are checked
 

@@ -1,0 +1,10 @@
+start 2026-12-13T12:24:34Z
+gen I: 192 of 354, 3385404 units, 251.56 CPU s, 602 events, 0 goals dropped; model 31 observers
+gen S: 192 of 354, 3361940 units, 256.0 CPU s, 602 events, 130232 goals dropped; model 31 observers
+test I at 20000: 318 of 504, 4248839 units, 316.58 CPU s, 0 goals dropped
+test S at 20000: 320 of 504, 4167382 units, 304.32 CPU s, 111770 goals dropped
+test IS at 20000: 320 of 504, 4167382 units, 299.95 CPU s, 111770 goals dropped
+test R at 20000: 5 of 504, 661581 units, 18.48 CPU s, 287014 goals dropped
+test T0 at 20000: 71 of 504, 9017028 units, 87.63 CPU s, 0 goals dropped
+test S at 20000: 320 of 504, 4167382 units, 298.73 CPU s, 111770 goals dropped
+end 2026-12-13T12:55:31Z

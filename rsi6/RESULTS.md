@@ -1167,3 +1167,31 @@ attempt 3's, byte for byte. The Holm family holds the four attempts' eight compa
   of how they are chosen, stated or weighed moved that past 7; the model the generation hands on moves 15 to 18 panel
   theorems whenever the library changes, as much as the lemmas do; set.mm's own lemmas of the train part do about as
   well (+8). The next Track A run starts a new mechanism (`results/lemma_invention_4_20261213/README.md`).
+
+## Track A, mechanism 2, attempt 1: countermodels the system invents for its own library (development, 2026-12-13, instruction 34)
+
+Plan, code and the invention stage's outputs committed before any arm ran (`results/countermodels_20261213/`, commit
+`7c566ce`). The new mechanism change C asks for after the lemma line was abandoned: with nothing given about what its
+constructors mean, the system searches for a table of every constructor (two values for `wff` and `class`, one for
+`setvar`) such that every statement of the pool and the train part is valid (`learner/countermodels.py`, which names no
+domain), keeps the tables valid as the library grows, and design x's typed search drops any goal one of them refutes
+(`learner/countermodels_mm.py`): false at an assignment where the theorem's hypotheses hold, whatever its open variables
+become, so it has no derivation. The Holm family holds this protocol's two comparisons.
+
+* **Not passed** (attempt 1 of at most 4). S (the chain with the filter) proves 320 of 504, I 318: 2 gained, none lost
+  (exact McNemar p 0.5, Holm 1.0); IS (the filter with the incumbent's model) is S, row for row, because generation 7
+  with the filter proved the same 192 train theorems with the same proofs, so the model it handed on is the incumbent's.
+  Random interpretations, never checked against the library, leave 5; nothing learned 71. CPU per unit: S 0.98 of I.
+  All 1,418 accepted proofs are accepted by both checkers; arms I and T0 and generation 7 of I reproduce attempt 4's
+  records; S's replay is byte-identical.
+* **What was invented.** Eight interpretations of 22 constructors (1,081 tables tried, 0.04 CPU-seconds): the classical
+  truth tables, and quantifiers that leave a value unchanged (the semantics of a world with one individual, which is all
+  the library allows with one value for individuals). None was dropped during the test; each was extended by the
+  definitions of `E*` and `E!`.
+* **Use.** The filter dropped goals in the search of 389 of the 504 panel theorems (111,770 goals) and saved 1.9% of the
+  units; on the 318 theorems both arms prove it finds the same proofs with fewer units on 192 and more on none. The two
+  gains (`qexmid`, `nfeud2`) are theorems the incumbent gives up on at 20,000 units.
+* **Diagnosis** (for attempt 2): the interpretations cannot see quantifiers, which the panel's sections are about, and
+  what they refute (propositionally false subgoals deep in a proof) the cost-bounded search already abandons cheaply. A
+  fix would let a formula's value depend on the individuals (more than one value for them, with the distinct-variable
+  conditions used) (`results/countermodels_20261213/README.md`).
