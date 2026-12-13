@@ -1145,3 +1145,25 @@ both checkers; 31 kept (attempt 2: 16). The Holm family holds the three attempts
   their effect (+5 to +7) is the size of the variation the retrained model adds and far below what a family of six
   comparisons needs. The two candidate causes for the last fix are the reach of the lemma set on the panel's sections
   and the variation of the model made from the generation with lemmas.
+
+## Track A, attempt 4: the next model can tell an invented lemma from a given statement (development, 2026-12-13, instruction 34)
+
+Plan and code committed before any arm ran (`results/lemma_invention_4_20261213/`, commit `c23593c`). The one change from
+attempt 3 is in the model the generation hands on: design xi (`learner/design_xi.py`) is design x with one more candidate
+primitive, whether a candidate is one of the system's invented steps, which design x's improver may observe. Attempt 3's
+kept lemmas and random fragments are reused (pinned by its `FROZEN_INVENTION.sha256`); generation 7's search is
+attempt 3's, byte for byte. The Holm family holds the four attempts' eight comparisons.
+
+* **Not passed** (attempt 4 of at most 4, the last fix). L proves 328, I 318 (18 gained, 8 lost, exact McNemar p 0.076,
+  Holm 0.45); R 316 (L against R p 0.023, Holm 0.16); H 326; IL 323; nothing learned 71. 7 of L's 18 gains cite a lemma
+  (the plan required half). CPU per unit: L 1.011 of I. All 2,576 accepted proofs and all 62 lemmas are accepted by both
+  checkers; L's replay, arms I, H and T0 against attempt 1's records, and L's and R's generation and IL's test against
+  attempt 3's are byte-identical.
+* **Use.** The improver chose an observer of the primitive first (`hsize|inv`, 2.9 nats held out), but on the panel the
+  model uses the lemmas as before: 15 of 328 proofs cite one (IL: 16), and the 7 gains through a lemma are attempt 3's 7.
+  L's other 11 gains and all 8 losses cite none: the model's variation.
+* **The line is abandoned** (instruction 34, change C: the original attempt and three fixes have failed their gates).
+  With the model fixed the invented lemmas gain 7 panel theorems and lose 2, every gain through a lemma, and no change
+  of how they are chosen, stated or weighed moved that past 7; the model the generation hands on moves 15 to 18 panel
+  theorems whenever the library changes, as much as the lemmas do; set.mm's own lemmas of the train part do about as
+  well (+8). The next Track A run starts a new mechanism (`results/lemma_invention_4_20261213/README.md`).

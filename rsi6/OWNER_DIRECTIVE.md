@@ -1403,3 +1403,15 @@ adding: the decision, `AGENTS.md` and the note in `sakana-experiments` were in p
   compute. The exit stays behind its off flag; the next run of the technique makes one fix (attempt 2 of at most 4).
   Reported beside the gate: the backbone alone answers problems to depth 36 on graphs 2.6 times larger than any
   trained, given four or five supervision steps.
+
+**The fourth scheduled run (2026-12-12, 22:53 UTC, to 2026-12-13, about 01:00 UTC).** Nothing of instruction 34's record
+needed adding: the decision, `AGENTS.md` and the note in `sakana-experiments` were in place, and nothing was changed in
+`sakana-experiments`.
+
+* **Track A, attempt 4** (`results/lemma_invention_4_20261213/`): the last fix the line allows, aimed at the cause attempt
+  3's records show (the model the generation hands on could not tell an invented lemma from a given statement): one more
+  primitive in design x's grammar, whether a candidate is an invented step. The improver chose an observer of it first,
+  but on the panel the model used the lemmas as before (15 proofs cite one; the same 7 gains through a lemma). Not
+  passed: 328 against 318 (18 gained, 8 lost, p 0.076, Holm 0.45 in the family of eight), 7 of 18 gains through a lemma.
+  **By change C the line is abandoned** (its original attempt and three fixes failed their gates); the attempt's README
+  records why, `AGENTS.md` section 7 says so, and the next Track A run starts a new mechanism.

@@ -64,7 +64,10 @@ count rests on must be accepted by both Metamath checkers (`rsi6/kernel/metamath
   * **Track A, lemma invention in the proof form** (`rsi6/`): after each generation the system
     invents lemmas from its own kernel-accepted proofs, both Metamath checkers accept each one, and
     the next generation's model learns to use them. The invention step is written against an
-    interface that does not mention Metamath, so that it can later run in a second form.
+    interface that does not mention Metamath, so that it can later run in a second form. Its first
+    mechanism, lemma invention, was abandoned on 2026-12-13 after its original attempt and three
+    fixes failed their gates (`rsi6/results/lemma_invention_4_20261213/README.md`); the next Track A
+    run starts a new mechanism, as change C of instruction 34 requires.
   * **Track B, latent-space reasoning around one backbone** (`latent/`, outside the package): a
     TRM-style tiny recursive network; each run adds exactly one technique and compares it with the
     backbone at equal compute.

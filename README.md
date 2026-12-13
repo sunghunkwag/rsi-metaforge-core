@@ -10,7 +10,7 @@ environments are published benchmark families from operations research and predi
 as data and scored against their published references; a third form, formal proof, reads the
 Metamath database `set.mm` and accepts a proof only if the checking rule of the language does.
 
-## Status (2026-12-12)
+## Status (2026-12-13)
 
 * **The direction from 2026-12-11 (instruction 34).** After a review of the whole program, the
   Owner chose two active lines, run twice a day by scheduled runs that commit directly to `main`:
@@ -19,23 +19,21 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
   TRM-style tiny recursive backbone in `latent/`, one technique per run. A line is abandoned only
   after its original attempt and three fixes have failed their gates. Process L is not continued;
   its records stay ([`rsi6/OWNER_DIRECTIVE.md`](rsi6/OWNER_DIRECTIVE.md), instruction 34).
-* **Track A (lemma invention), attempt 3 of at most 4: not passed (development, 2026-12-12).** Attempt 1 (2026-12-11)
-  invented 28 lemmas from the chain's own 195 accepted proofs by compressing recurring subproofs; attempt 2 kept the 16
-  of 694 candidates that a trial on the train part found cited on other theorems; both gave 320 against 318 on 504
-  theorems no lemma or model was made from ([`rsi6/results/lemma_invention_20261211/`](rsi6/results/lemma_invention_20261211/),
-  [`rsi6/results/lemma_invention_20261212/`](rsi6/results/lemma_invention_20261212/)). Attempt 3 kept attempt 2's
-  selection and changed only how a fragment becomes a lemma: the most general statement its own steps allow
-  (explanation-based generalization), not the instances it was seen in. Twice as many candidates earned a use (31), the
-  next generation's reach with the model fixed rose to 217 of 354 (192 without lemmas), and on the panel 15 proofs cite
-  a lemma (attempt 2: 5). **With the model held fixed the lemmas gain 7 panel theorems and lose 2, every gain through a
-  cited lemma** (p 0.18); but the chain with them proves 323 against 318 (16 gained, 11 lost, p 0.44): the model the
-  generation hands on moves 9 theorems each way (against the incumbent's model with the same lemmas), as much as the
-  lemmas do, and the gate needs far more in a family of six comparisons.
-  Attempt 4, the last the line allows, is pre-registered (2026-12-13): the model the generation hands on could not tell
-  an invented lemma from a given statement (with the lemmas it cited one in 15 panel proofs, the incumbent's model in
-  16), so it gets one more primitive to observe, whether a candidate is one of the system's invented steps; everything
-  else is attempt 3's ([`rsi6/results/lemma_invention_4_20261213/PLAN.md`](rsi6/results/lemma_invention_4_20261213/PLAN.md);
-  attempt 3: [`rsi6/results/lemma_invention_3_20261212/`](rsi6/results/lemma_invention_3_20261212/)).
+* **Track A (lemma invention): abandoned after its original attempt and three fixes (development, 2026-12-11 to
+  12-13).** Every attempt invented lemmas from the chain's own accepted proofs of the train part (Tarski's system S2),
+  both Metamath checkers accepted every lemma, and the next generation's model learned from proofs that cite them; none
+  passed the gate fixed by attempt 1 on 504 panel theorems no lemma or model was made from: attempt 1 (lemmas by
+  compression) and attempt 2 (kept by measured use) 320 against 318; attempt 3 (each lemma the most general statement
+  of its steps) 323; **attempt 4 (2026-12-13; the next model given a primitive that tells an invented lemma from a given
+  statement) 328 against 318** (18 gained, 8 lost, p 0.076, Holm 0.45 in the family of eight comparisons; against random
+  fragments p 0.023, Holm 0.16), with only 7 of the 18 gains through a cited lemma, the same 7 as attempt 3. With the
+  model held fixed the lemmas gain 7 panel theorems and lose 2, every gain through a lemma; nothing in four attempts
+  moved that past 7, while the retrained model moves 15 to 18 panel theorems whenever the library changes, and
+  set.mm's own lemmas of the train part do about as well (+8). By instruction 34 the line is abandoned; the next Track A
+  run starts a new mechanism ([`rsi6/results/lemma_invention_4_20261213/README.md`](rsi6/results/lemma_invention_4_20261213/README.md);
+  attempts 1 to 3: [`rsi6/results/lemma_invention_20261211/`](rsi6/results/lemma_invention_20261211/),
+  [`rsi6/results/lemma_invention_20261212/`](rsi6/results/lemma_invention_20261212/),
+  [`rsi6/results/lemma_invention_3_20261212/`](rsi6/results/lemma_invention_3_20261212/)).
 
 * **Track B (latent reasoning), L01 and L02 (development, 2026-12-11 and 12-12): the backbone's gate passed and
   replicated.** In L01 a
@@ -167,6 +165,7 @@ later instruction are recorded in [`rsi6/OWNER_DIRECTIVE.md`](rsi6/OWNER_DIRECTI
 | Track A, attempt 1: lemma invention, 2026-12-11 (development) | the library, by lemmas invented from the chain's own proofs | not passed: 320 against 318 without them (p 0.84); 21 of 320 proofs cite a lemma |
 | Track A, attempt 2: lemmas kept by their measured use, 2026-12-12 (development) | the library, by lemmas the search cited on other train theorems | not passed: 320 against 318 (p 0.79); 5 of 320 proofs cite a lemma; with the model fixed +1 |
 | Track A, attempt 3: lemmas stated as the most general statement of their steps, 2026-12-12 (development) | the library, by generalized lemmas the search cited on other train theorems | not passed: 323 against 318 (p 0.44); 15 of 323 proofs cite a lemma; with the model fixed +7 / -2, every gain through a lemma |
+| Track A, attempt 4: the next model tells invented lemmas from given statements, 2026-12-13 (development) | the model's primitives, by one that sees whether a candidate was invented | not passed: 328 against 318 (p 0.076, Holm 0.45); 7 of 18 gains through a lemma; the line is abandoned (original attempt and three fixes failed) |
 | Track B, L01 and L02: a TRM-style backbone, 2026-12-11 and 12-12 (development) | how one small core is applied: recursively with deep supervision, or once | passed and replicated: horizon 12 against 2 on six seeds and two panels, at half, the same and double the budget |
 | Track B, L03: a learned exit (Ouro), 2026-12-12 (development) | when the backbone stops: by a gate trained with Ouro's objectives, or after a fixed number of steps | not passed: horizon 10 to 11 against 16 to 19 at matched compute on a panel to depth 36; the exit does not depend on the problem |
 

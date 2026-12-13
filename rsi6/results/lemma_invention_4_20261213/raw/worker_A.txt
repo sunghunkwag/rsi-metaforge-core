@@ -1,0 +1,6 @@
+gen I: 192 of 354, 3385404 units, 370.73 CPU s, 602 events (0 choose an invented step), 0 proofs cite a lemma; model 31 observers, 0 hold inv: []
+test I at 20000: 318 of 504, 4248839 units, 430.59 CPU s, 0 proofs cite a lemma
+gen L: 217 of 354, 2800693 units, 289.12 CPU s, 620 events (80 choose an invented step), 68 proofs cite a lemma; model 33 observers, 1 hold inv: ['hsize|inv']
+test L at 20000: 328 of 504, 4042060 units, 414.27 CPU s, 15 proofs cite a lemma
+test T0 at 20000: 71 of 504, 9017028 units, 142.56 CPU s, 0 proofs cite a lemma
+test IL at 20000: 323 of 504, 4126301 units, 505.41 CPU s, 16 proofs cite a lemma
