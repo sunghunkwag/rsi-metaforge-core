@@ -6,10 +6,12 @@ The active line from 2026-12-14 (KST). The decision, its definitions and its gat
 ## Where it stands
 
 **Phase 0 (machinery), after run 1.** Built: the sealed panels, the modifiable surface (B0 and I0), the sandboxed
-runner, the archive, the self-application link, the gates' registration (ledger record 9920) and the path for
-launching and collecting runs; the starting point is reproduced exactly through the new harness. Launched: the plan
-`track-r-p0-calibration` (the screening noise of eight fold salts of B0, R1's null calibration, the reproduction on a
-hosted runner). No candidate has been generated, no gate used, no sealed panel read.
+runner, the archive, the self-application link, the gates' registration (ledger record 9920), the rule for when a
+candidate qualifies for a sealed panel (record 9922), the two-checker re-verification and the path for launching and
+collecting runs; the starting point is reproduced exactly through the new harness, here and on a hosted runner. Two
+bugs of the harness were fixed with failing tests first (record 9921). Launched: the plan `track-r-p0-calibration`
+(the screening noise of eight fold salts of B0, R1's null calibration, the reproduction on a hosted runner). No
+candidate has been generated, no gate used, no sealed panel read.
 
 | Run | Folder | What |
 | --- | --- | --- |

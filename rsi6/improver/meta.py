@@ -29,7 +29,7 @@ from rsi6.improver import sandbox, surface
 
 PACKAGE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ROOT = os.path.dirname(PACKAGE)
-SCREEN = ["--gens", "2", "--gen-units", "20000", "--test-units", "20000", "--every", "2", "--procs", "4"]
+SCREEN = ["--gens", "2", "--gen-units", "20000", "--test-units", "20000", "--every", "2"]   # one CPU per hosted job (nproc 1)
 
 
 def incumbent(view: list) -> dict:

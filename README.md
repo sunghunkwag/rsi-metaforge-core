@@ -36,11 +36,14 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
   and subsets" and "Basic operations on classes", and S2, the 300 theorems of "The empty set" through
   "Power classes", sections no search has read (no theorem of the region already read is unused).
   The starting builder B0 is design x's builder as a version of the modifiable surface; through the
-  new harness it reproduces the chain's next step exactly (generation 7 from M6: 192 of 354 train
-  theorems, 602 events, the same model; 318 of the 504 development-panel theorems, every proof
-  identical). The improver I0, the sandbox, the archive and the self-application link (a builder's
-  `build` also fits the model that ranks the improver's edits) are built and tested; the gates were
-  registered in the ledger (record 9920) before any candidate. Running on hosted runners: the
+  new harness it reproduces the chain's next step exactly, here and on a hosted runner (generation 7
+  from M6: 192 of 354 train theorems, 602 events, the same model; 318 of the 504 development-panel
+  theorems; every row and proof identical, all 510 proofs accepted again by both checkers). The
+  improver I0, the sandbox, the archive and the self-application link (a builder's `build` also
+  fits the model that ranks the improver's edits) are built and tested; the gates (ledger record
+  9920) and the rule for when a candidate qualifies for a sealed panel (record 9922) were
+  registered before any candidate. Two bugs of the harness were fixed with failing tests first
+  (record 9921); one voids a calibration job, which is redone. Running on hosted runners: the
   screening protocol's noise (eight fold salts of B0) and R1's null calibration
   ([`rsi6/results/track_r/README.md`](rsi6/results/track_r/README.md)).
 * **The direction from 2026-12-11 to 12-13 (instruction 34; on hold since instruction 35).** The

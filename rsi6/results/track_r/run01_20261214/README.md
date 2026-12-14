@@ -40,9 +40,24 @@ results. So this run recorded the decision and began phase 0.
    All 510 proofs pass both Metamath checkers again in a fresh process (`rsi6/improver/check.py`).
 9. **The path for launching and collecting runs**: `rsi6/runs/track-r-p0-calibration.json` (below), `collect.py`, and
    `meta.py` (one meta-generation: the child process that runs the improver in the sandbox, the archive records and the
-   screening plan it writes, four screening processes per job; `add_lm` enters a language-model proposer's version
+   screening plan it writes; `add_lm` enters a language-model proposer's version
    with origin `lm` after the audit). `meta.py` was run only by its test, on a temporary archive and store: no
    candidate of the archive exists.
+
+## Collected in this run
+
+* **`reproduce` (hosted runner, AMD EPYC 9V74, one CPU: `nproc` printed 1):** identical again: generation 7 192 of
+  354 with 602 events and the same model, test 318 of 504, every row and proof as arm I of the countermodel run;
+  CPU 361 seconds for the generation, 4.1 for the builder and 438 for the test (`raw/runner_partial/`). A hosted job
+  has one CPU, so a screening job runs its builders one after another (`run.py screen --procs` is kept for machines
+  with more; the plans use one process).
+
+## When a candidate qualifies (ledger record 9922)
+
+Registered before any candidate (`rsi6/registry/track_r_qualification.json`): a builder qualifies for an R1
+confirmation on the sealed panels only if it beats its parent and B0 at screening by more than m **and** R1's
+procedure holds for it on the development panel's 504 theorems (exploration, no claim). Each sealed panel is used
+once, so a screening gain that is noise must not spend one.
 
 ## Bug fixes (ledger record 9921)
 

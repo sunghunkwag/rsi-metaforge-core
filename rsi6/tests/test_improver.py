@@ -279,6 +279,31 @@ class BothCheckers(unittest.TestCase):
             self.assertEqual(len(r["refused_independent"]), 1)
 
 
+class Readings(unittest.TestCase):
+    def test_the_margin_is_the_nearest_rank_95th_percentile_of_pairwise_differences(self):
+        from rsi6.improver.read import margin
+        r = margin([100, 103, 98, 101, 99, 104, 100, 102])
+        self.assertEqual((r["pairs"], r["rank"], r["m"]), (28, 27, 5))
+        self.assertEqual(margin([7, 7, 7])["m"], 1)
+
+    def test_screens_enter_the_archive_with_their_parent_and_gain(self):
+        from rsi6.improver import archive as A
+        from rsi6.improver.read import score
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "archive.jsonl")
+            book = A.open_archive(path)
+            A.add_version(book, "B", "a" * 64, None, "seed", {})
+            A.add_version(book, "B", "b" * 64, "a" * 64, "internal", {})
+            A.add_version(book, "B", "c" * 64, "a" * 64, "internal", {})
+            for h, n in (("a", 100), ("b", 106), ("c", 103)):
+                with open(os.path.join(d, f"screen_{h * 16}.json"), "w") as f:
+                    json.dump({"builder": h * 64, "test": {"proved": n, "of": 252}, "cpu_seconds": 1.0}, f)
+            added = score(d, "plan", 1, 4, archive_path=path)
+            self.assertEqual([(r["hash"][0], r["gain"], r["beats_parent"]) for r in added],
+                             [("a", None, None), ("b", 6, True), ("c", 3, False)])
+            self.assertEqual(score(d, "plan", 1, 4, archive_path=path), [])
+
+
 if __name__ == "__main__":
     sys.setrecursionlimit(20000)
     unittest.main()

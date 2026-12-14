@@ -18,6 +18,18 @@ B0 (`14800b2871168d6c`) is design x's builder exactly: on the same events its `b
 weight, as `rsi6/learner/design_x.py`'s `make` (`rsi6/tests/test_improver.py`), and through the harness it reproduces
 generation 7 of arm I of `rsi6/results/countermodels_20261213/` and its test.
 
+## What a builder can and cannot change
+
+A builder decides the curriculum (which train or pool theorems a generation attempts, in what order, with what units,
+whether failures are retried), the search's spending (`step`, `max_bits`, and the model's `eps` and `floor`), which
+passes' records become training data and with what weights, the observers of its model (any composition of the
+fourteen primitives the search computes for a goal and its candidates, up to triples, and abstractions that merge a
+primitive's values) and the objective and its fitting (penalties, folds, the selection threshold). Its `model` may
+compute any function of those primitives. It cannot change the search's algorithm, the primitives the search computes,
+the units the meter counts, the library rule or the kernel. A language-model edit may rewrite every function of a
+builder within that interface; widening the interface (for example handing the model the goal and candidate trees
+themselves) would be a change of the fixed machinery, which only a registered designer intervention may make.
+
 ## The fixed machinery (read-only to every version)
 
 | Module | What |
@@ -40,3 +52,23 @@ The same `build` that turns the search's accepted proofs into the next premise-r
 one event per parent and meta-generation (its screened children's edit primitives, and which child gained most), and a
 builder's `build` fits the same conditional logit on them under the edit schema `I.EDIT_SCHEMA`. A better builder is
 then also a better ranker of edits; R2 tests whether that, or any other change of I, makes better next modifications.
+
+## How a scheduled run proceeds (the working session's checklist)
+
+1. **Collect** the plan the previous run launched: `python -m rsi6.improver.collect <run id> <run folder>/raw/<plan>`
+   (the run id from `gh api repos/sunghunkwag/rsi-metaforge-core/actions/runs?branch=rsi6/run-<plan>`). Check every
+   proof of the outputs with both checkers: `python -m rsi6.improver.check <files>`.
+2. **Score and archive**: for every screened builder, `archive.add_screen(book, hash, plan, run_id, proved, of,
+   cpu_seconds, margin=m, parent_proved=<the parent's screened count>)`. m is in the ledger (type
+   `track_r_screening_margin`).
+3. **One meta-generation** (after phase 0): `python -m rsi6.improver.meta propose --improver <I> --meta-generation
+   <n> --seed <n> --plan track-r-mg<n>`; optionally language-model candidates, each written by a sub-agent from the
+   improver's `BRIEF` and entered by `meta.add_lm`; then commit the versions, the archive and the plan, and push the
+   plan to `rsi6/run-track-r-mg<n>` (one plan in flight; at most six jobs; one CPU per hosted job, so about 16
+   minutes per screened candidate).
+4. **Stop rule**: six consecutive meta-generations with no candidate beating its parent by more than m stop
+   generation; the cause is diagnosed from the raw records and one registered designer intervention is made.
+5. **A candidate that qualifies** (`rsi6/registry/track_r_qualification.json`, ledger record 9922: it beats its
+   parent and B0 at screening by more than m, and R1's procedure holds for it on the development panel's 504
+   theorems): register its R1 confirmation in the ledger (candidate, panels S1 and S2, code digests) before running
+   it; the sealed panels are read only by that confirmation.
