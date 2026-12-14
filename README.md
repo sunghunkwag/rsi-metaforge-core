@@ -73,6 +73,11 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
   also solved 329. The candidate failed development qualification.
   None of 14 new screens cleared the parent margin. The highest count
   was 171, with 170 for internal edits and for internal builder lineages.
+* **[Track R meta-generation 4](rsi6/results/track_r/mg04_20261215/).**
+  A sandboxed replay measured all 48 proposed edit costs at four bits
+  each. The next screens include twelve internal changes and two
+  language-model proposals for sharing statistical evidence across
+  features or adjusting regularization by the number of supporting proofs.
 * **The direction from 2026-12-11 to 12-13 (instruction 34; on hold since instruction 35).** The
   Owner chose two lines, run twice a day by scheduled runs that commit directly to `main`:
   **Track A**, lemma invention in the proof form (the system invents lemmas from its own verified
