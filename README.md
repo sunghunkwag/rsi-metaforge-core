@@ -67,6 +67,11 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
   added pool examples to a bit-weighted builder and scored 169 of 252,
   up nine over both its parent and B0. It used 42% more training units
   than its parent. The gain still needs a CPU-matched development check.
+* **[Track R meta-generation 3](rsi6/results/track_r/mg03_20261214/).**
+  The plan pairs the 504-theorem development comparison with 14 new
+  screens. The first winning edit supplied one training example, but
+  the resulting model assigned tied costs. A replay checks the proposal
+  hashes with and without access to edit features.
 * **The direction from 2026-12-11 to 12-13 (instruction 34; on hold since instruction 35).** The
   Owner chose two lines, run twice a day by scheduled runs that commit directly to `main`:
   **Track A**, lemma invention in the proof form (the system invents lemmas from its own verified

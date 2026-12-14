@@ -1,0 +1,381 @@
+{
+ "archive_head": "a18e50f0845dc7525d637289ddbae755ec0178400f4453d8820ad1d62b56f337",
+ "incumbent": "90f599109240ec73861d906fd40dcb8d1eaaddbe42e3d0bced64a9aeb5bef68a",
+ "improver": "ca054502e2e6c79d8a85ec1e8085aeb4560cc6cce965c4dd91ed4b5b45810fae",
+ "seed": 3,
+ "parents": [
+  "96a41eba5ca578b4e73a1dc352958afbaa7bcc56fb2c5029161fc6f260a8c442",
+  "f6ffd03ea26de3bd77351ed2801c7e72e953ea832390e7c2256a80ee0a942404",
+  "90f599109240ec73861d906fd40dcb8d1eaaddbe42e3d0bced64a9aeb5bef68a"
+ ],
+ "observed": {
+  "edit_events": 1,
+  "model": {
+   "specs": [],
+   "l2": 1.0,
+   "eps": 0.05,
+   "floor": 0.5,
+   "events": 1,
+   "chosen": [],
+   "weights": {}
+  },
+  "cpu_ns": 46875000,
+  "proposals": [
+   {
+    "parent": "96a41eba5ca578b4e73a1dc352958afbaa7bcc56fb2c5029161fc6f260a8c442",
+    "edits": [
+     {
+      "component": "observers",
+      "field": "start",
+      "old": "guide",
+      "new": "empty"
+     }
+    ],
+    "ranked": true,
+    "hash": "4b6cf398d70f4ecc44aafb33b7a21adc65b1cd538be3ad9e33b000818d4d3b72"
+   },
+   {
+    "parent": "96a41eba5ca578b4e73a1dc352958afbaa7bcc56fb2c5029161fc6f260a8c442",
+    "edits": [
+     {
+      "component": "observers",
+      "field": "max_specs",
+      "old": 40,
+      "new": 60
+     }
+    ],
+    "ranked": true,
+    "hash": "df02ebe65d419d392fa1759f815ce9c8ed6a253bad3e4ea023995f4aa06bed8b"
+   },
+   {
+    "parent": "96a41eba5ca578b4e73a1dc352958afbaa7bcc56fb2c5029161fc6f260a8c442",
+    "edits": [
+     {
+      "component": "data",
+      "field": "decay",
+      "old": 1.0,
+      "new": 0.5
+     }
+    ],
+    "ranked": true,
+    "hash": "c27bc5df0d23721b6c7dfb633222e4313ef17c15a471ca98f3426a0648b2325d"
+   },
+   {
+    "parent": "96a41eba5ca578b4e73a1dc352958afbaa7bcc56fb2c5029161fc6f260a8c442",
+    "edits": [
+     {
+      "component": "spending",
+      "field": "step",
+      "old": 1.0,
+      "new": 2.0
+     }
+    ],
+    "ranked": false,
+    "hash": "8045db89988b844623abf6b64bc70310288c099de3c2a26343e63bcd79679cf7"
+   },
+   {
+    "parent": "f6ffd03ea26de3bd77351ed2801c7e72e953ea832390e7c2256a80ee0a942404",
+    "edits": [
+     {
+      "component": "curriculum",
+      "field": "order",
+      "old": "database",
+      "new": "size"
+     }
+    ],
+    "ranked": true,
+    "hash": "1b617066d52615a3138f13ba15554e30a72ffa1264594696b65e923b10d22019"
+   },
+   {
+    "parent": "f6ffd03ea26de3bd77351ed2801c7e72e953ea832390e7c2256a80ee0a942404",
+    "edits": [
+     {
+      "component": "objective",
+      "field": "select_l2",
+      "old": 1.0,
+      "new": 4.0
+     }
+    ],
+    "ranked": true,
+    "hash": "3c66f8f49c2ed5c4d37e92e519ed30d1e3898eebecfbbf30aed0d1def45b6f1b"
+   },
+   {
+    "parent": "f6ffd03ea26de3bd77351ed2801c7e72e953ea832390e7c2256a80ee0a942404",
+    "edits": [
+     {
+      "component": "observers",
+      "field": "gain",
+      "old": 0.5,
+      "new": 1.0
+     }
+    ],
+    "ranked": true,
+    "hash": "b1bf3b803086006fbf4345aa9e01dbfacff7de37e66845e5e30b9042114e94ee"
+   },
+   {
+    "parent": "f6ffd03ea26de3bd77351ed2801c7e72e953ea832390e7c2256a80ee0a942404",
+    "edits": [
+     {
+      "component": "observers",
+      "field": "max_order",
+      "old": 2,
+      "new": 3
+     }
+    ],
+    "ranked": false,
+    "hash": "8e479913f6cab4fac62dd0c66fbcc796eded648dcee83396090aa40032505e0c"
+   },
+   {
+    "parent": "90f599109240ec73861d906fd40dcb8d1eaaddbe42e3d0bced64a9aeb5bef68a",
+    "edits": [
+     {
+      "component": "observers",
+      "field": "abstractions",
+      "old": [],
+      "new": [
+       [
+        "hsize",
+        [
+         0,
+         0,
+         0,
+         1
+        ]
+       ]
+      ]
+     }
+    ],
+    "ranked": true,
+    "hash": "a8ec01473c8bd2186f7f99d30688da0d2576d30f0485c1a68b10c49344ddccd0"
+   },
+   {
+    "parent": "90f599109240ec73861d906fd40dcb8d1eaaddbe42e3d0bced64a9aeb5bef68a",
+    "edits": [
+     {
+      "component": "objective",
+      "field": "l2_grid",
+      "old": [
+       0.25,
+       1.0,
+       4.0
+      ],
+      "new": [
+       1.0
+      ]
+     }
+    ],
+    "ranked": true,
+    "hash": "a97ca3e073815889eafa3ec49496d764d0dab759657189611b08e9a3e14cc3a1"
+   },
+   {
+    "parent": "90f599109240ec73861d906fd40dcb8d1eaaddbe42e3d0bced64a9aeb5bef68a",
+    "edits": [
+     {
+      "component": "spending",
+      "field": "eps",
+      "old": 0.05,
+      "new": 0.1
+     }
+    ],
+    "ranked": true,
+    "hash": "89dde810ed5ee901a28c4d27b720e0a659d7f9e1ed52f89353c0b5f0781b4035"
+   },
+   {
+    "parent": "90f599109240ec73861d906fd40dcb8d1eaaddbe42e3d0bced64a9aeb5bef68a",
+    "edits": [
+     {
+      "component": "curriculum",
+      "field": "units",
+      "old": 20000.0,
+      "new": 15000.0
+     }
+    ],
+    "ranked": false,
+    "hash": "474039e5e6845758716281821a36b690f23a16447d6a6a414706216cb42d320a"
+   }
+  ],
+  "entered": [
+   "4b6cf398d70f4ecc44aafb33b7a21adc65b1cd538be3ad9e33b000818d4d3b72",
+   "df02ebe65d419d392fa1759f815ce9c8ed6a253bad3e4ea023995f4aa06bed8b",
+   "c27bc5df0d23721b6c7dfb633222e4313ef17c15a471ca98f3426a0648b2325d",
+   "8045db89988b844623abf6b64bc70310288c099de3c2a26343e63bcd79679cf7",
+   "1b617066d52615a3138f13ba15554e30a72ffa1264594696b65e923b10d22019",
+   "3c66f8f49c2ed5c4d37e92e519ed30d1e3898eebecfbbf30aed0d1def45b6f1b",
+   "b1bf3b803086006fbf4345aa9e01dbfacff7de37e66845e5e30b9042114e94ee",
+   "8e479913f6cab4fac62dd0c66fbcc796eded648dcee83396090aa40032505e0c",
+   "a8ec01473c8bd2186f7f99d30688da0d2576d30f0485c1a68b10c49344ddccd0",
+   "a97ca3e073815889eafa3ec49496d764d0dab759657189611b08e9a3e14cc3a1",
+   "89dde810ed5ee901a28c4d27b720e0a659d7f9e1ed52f89353c0b5f0781b4035",
+   "474039e5e6845758716281821a36b690f23a16447d6a6a414706216cb42d320a"
+  ]
+ },
+ "without_edit_features": {
+  "edit_events": 0,
+  "model": null,
+  "cpu_ns": 62500000,
+  "proposals": [
+   {
+    "parent": "96a41eba5ca578b4e73a1dc352958afbaa7bcc56fb2c5029161fc6f260a8c442",
+    "edits": [
+     {
+      "component": "objective",
+      "field": "l2_grid",
+      "old": [
+       0.25,
+       1.0,
+       4.0
+      ],
+      "new": [
+       1.0
+      ]
+     }
+    ],
+    "ranked": false,
+    "hash": "70874ac9c0365e70b480e871670fad353f13a32d51ce66a8a03d683b8eb72ed6"
+   },
+   {
+    "parent": "96a41eba5ca578b4e73a1dc352958afbaa7bcc56fb2c5029161fc6f260a8c442",
+    "edits": [
+     {
+      "component": "data",
+      "field": "weight",
+      "old": "none",
+      "new": "bits"
+     }
+    ],
+    "ranked": false,
+    "hash": "b87b0c14cbb00417562f9d777deb91180ce05377f2a9dfcc8db8c95346d27ea4"
+   },
+   {
+    "parent": "96a41eba5ca578b4e73a1dc352958afbaa7bcc56fb2c5029161fc6f260a8c442",
+    "edits": [
+     {
+      "component": "spending",
+      "field": "step",
+      "old": 1.0,
+      "new": 2.0
+     }
+    ],
+    "ranked": false,
+    "hash": "8045db89988b844623abf6b64bc70310288c099de3c2a26343e63bcd79679cf7"
+   },
+   {
+    "parent": "96a41eba5ca578b4e73a1dc352958afbaa7bcc56fb2c5029161fc6f260a8c442",
+    "edits": [
+     {
+      "component": "data",
+      "field": "decay",
+      "old": 1.0,
+      "new": 0.5
+     }
+    ],
+    "ranked": false,
+    "hash": "c27bc5df0d23721b6c7dfb633222e4313ef17c15a471ca98f3426a0648b2325d"
+   },
+   {
+    "parent": "f6ffd03ea26de3bd77351ed2801c7e72e953ea832390e7c2256a80ee0a942404",
+    "edits": [
+     {
+      "component": "curriculum",
+      "field": "units",
+      "old": 20000.0,
+      "new": 30000.0
+     }
+    ],
+    "ranked": false,
+    "hash": "dcbb162a8fc0b6489fec7a6a35ba097ae9189e1733036dd97ca049d782170418"
+   },
+   {
+    "parent": "f6ffd03ea26de3bd77351ed2801c7e72e953ea832390e7c2256a80ee0a942404",
+    "edits": [
+     {
+      "component": "curriculum",
+      "field": "pool_share",
+      "old": 1.0,
+      "new": 0.0
+     }
+    ],
+    "ranked": false,
+    "hash": "7ae34f4ed347e742455e559b0f09dbf463ac12e0640b2fb2e2c9faae679d2e2a"
+   },
+   {
+    "parent": "f6ffd03ea26de3bd77351ed2801c7e72e953ea832390e7c2256a80ee0a942404",
+    "edits": [
+     {
+      "component": "spending",
+      "field": "max_bits",
+      "old": 400.0,
+      "new": 800.0
+     }
+    ],
+    "ranked": false,
+    "hash": "9b941aa7150487b41bac31969458d3e792b93fe7850bb1f0b1ab91e41cb2fc6f"
+   },
+   {
+    "parent": "f6ffd03ea26de3bd77351ed2801c7e72e953ea832390e7c2256a80ee0a942404",
+    "edits": [
+     {
+      "component": "spending",
+      "field": "step",
+      "old": 1.0,
+      "new": 0.5
+     }
+    ],
+    "ranked": false,
+    "hash": "c2c09dbc8306e6fc6ce16b72c8268f0330f67e0ff2d67de64382a495de911fc2"
+   },
+   {
+    "parent": "90f599109240ec73861d906fd40dcb8d1eaaddbe42e3d0bced64a9aeb5bef68a",
+    "edits": [
+     {
+      "component": "observers",
+      "field": "max_specs",
+      "old": 40,
+      "new": 20
+     }
+    ],
+    "ranked": false,
+    "hash": "384e749b2de24602518c70e283b304e671869157b9a1f6a394f27758d37fda41"
+   },
+   {
+    "parent": "90f599109240ec73861d906fd40dcb8d1eaaddbe42e3d0bced64a9aeb5bef68a",
+    "edits": [
+     {
+      "component": "curriculum",
+      "field": "units",
+      "old": 20000.0,
+      "new": 30000.0
+     }
+    ],
+    "ranked": false,
+    "hash": "4251901a76f2c31bb922bdfb7478f4a55e0d0b3b2d3b148b908fcd113732ff7a"
+   },
+   {
+    "parent": "90f599109240ec73861d906fd40dcb8d1eaaddbe42e3d0bced64a9aeb5bef68a",
+    "edits": [
+     {
+      "component": "spending",
+      "field": "eps",
+      "old": 0.05,
+      "new": 0.2
+     }
+    ],
+    "ranked": false,
+    "hash": "ff9a1b8440ccbb521a7b135cbb536fc318f45014b0392c8f65674b8d3503ccab"
+   },
+   {
+    "parent": "90f599109240ec73861d906fd40dcb8d1eaaddbe42e3d0bced64a9aeb5bef68a",
+    "edits": [
+     {
+      "component": "objective",
+      "field": "select_l2",
+      "old": 1.0,
+      "new": 0.25
+     }
+    ],
+    "ranked": false,
+    "hash": "2c416e2ebf5f66b3a8d809dcff819363760b67d7122426d01e1e478f9ed9bf3c"
+   }
+  ]
+ }
+}
