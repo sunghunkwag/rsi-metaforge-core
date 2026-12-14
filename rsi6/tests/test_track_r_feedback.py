@@ -5,9 +5,30 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from rsi6.improver import archive, check, feedback, proposal_audit, screen_audit, surface
+from rsi6.improver import archive, check, feedback, proposal_audit, retention, screen_audit, surface
 from rsi6.tests.test_improver import B0, I0
 from rsi6.tests.test_screen_audit import checked
+
+
+class Retention(unittest.TestCase):
+    def test_recovery_prior_sibling_and_shared_discovery(self):
+        first = {"a": (B0, {1, 3}), "b": (B0, {1, 2, 4})}
+        later = {"c": ("a", {1, 2, 4, 5}), "d": ("b", {1, 5})}
+        rows = retention.summarize({1, 2}, [first, later])
+        self.assertEqual(rows[1]["versions"]["c"], dict(
+            parent="a", proved=4, retained=1, gained=3, lost=1, recovered=1,
+            new_to_lineage=2, new_to_archive=1, never_lost_since_B0=1))
+        self.assertEqual(rows[1]["versions"]["d"]["new_to_archive"], 1)
+        self.assertEqual(rows[1]["new_cases"], 1)
+        self.assertEqual(rows[1]["cumulative_coverage"], 5)
+        self.assertEqual(rows, retention.summarize({1, 2}, [first, dict(reversed(list(later.items())))]))
+
+    def test_reject_sibling_parent_and_duplicate_builder(self):
+        wave = {"a": (B0, {1})}
+        with self.assertRaises(ValueError):
+            retention.summarize({1}, [dict(wave, b=("a", {1}))])
+        with self.assertRaises(ValueError):
+            retention.summarize({1}, [wave, wave])
 
 
 class Feedback(unittest.TestCase):
@@ -97,6 +118,25 @@ class Feedback(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "replay differs"):
             proposal_audit.replay(dict(batch, made=[]), path=self.path, root=self.root)
         self.assertEqual(before, self.path.read_bytes())
+
+    def test_retention_checks_raw_solve_sets_before_reporting(self):
+        hashes = self.wave()
+        with patch.object(check, "check", side_effect=checked):
+            report = self.read()
+        folder = self.folder / "mg01_fixture"
+        raw = folder / "raw"
+        raw.mkdir(parents=True)
+        for item in self.folder.glob("screen_*.json"):
+            (raw / item.name).write_bytes(item.read_bytes())
+        report_file = folder / "screens.json"
+        report_file.write_text(json.dumps(report))
+        rows = retention.audit(1, path=self.path)
+        self.assertEqual(rows[0]["new_cases"], 9)
+        self.assertEqual(rows[0]["versions"][hashes[0]]["retained"], 160)
+        report["versions"][hashes[0]]["gained"][0] = "wrong"
+        report_file.write_text(json.dumps(report))
+        with self.assertRaisesRegex(ValueError, "does not match"):
+            retention.audit(1, path=self.path)
 
     def test_lineage_reporting_does_not_change_screening(self):
         parent, child = "a" * 64, "b" * 64

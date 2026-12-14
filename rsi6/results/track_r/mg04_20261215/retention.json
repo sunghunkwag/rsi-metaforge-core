@@ -1,0 +1,650 @@
+[
+ {
+  "cumulative_coverage": 172,
+  "generation": 1,
+  "new_cases": 12,
+  "prior_coverage": 160,
+  "versions": {
+   "0496166e756db0baf20db62388f60cd923371509271c620d8b16104e0c8b8f42": {
+    "gained": 4,
+    "lost": 4,
+    "never_lost_since_B0": 156,
+    "new_to_archive": 4,
+    "new_to_lineage": 4,
+    "parent": "14800b2871168d6cd3f3caa9b1dfedbb0f515addb358a05131f7dd47f98eae53",
+    "proved": 160,
+    "recovered": 0,
+    "retained": 156
+   },
+   "230a64a3325e47c9c4edabf7ac377b14273b6f25ee7ddc4f684c9c34bb49bbd7": {
+    "gained": 7,
+    "lost": 2,
+    "never_lost_since_B0": 158,
+    "new_to_archive": 7,
+    "new_to_lineage": 7,
+    "parent": "14800b2871168d6cd3f3caa9b1dfedbb0f515addb358a05131f7dd47f98eae53",
+    "proved": 165,
+    "recovered": 0,
+    "retained": 158
+   },
+   "4ac05d70695a38a543dd307bc83ea4dbc8cc29231e0a5b5b5c9cff2976beea0b": {
+    "gained": 5,
+    "lost": 5,
+    "never_lost_since_B0": 155,
+    "new_to_archive": 5,
+    "new_to_lineage": 5,
+    "parent": "14800b2871168d6cd3f3caa9b1dfedbb0f515addb358a05131f7dd47f98eae53",
+    "proved": 160,
+    "recovered": 0,
+    "retained": 155
+   },
+   "4d7c0eb43c9eda10c87469940d5d41643b88ac1f856ba6f5e85b8aad83e360a5": {
+    "gained": 0,
+    "lost": 0,
+    "never_lost_since_B0": 160,
+    "new_to_archive": 0,
+    "new_to_lineage": 0,
+    "parent": "14800b2871168d6cd3f3caa9b1dfedbb0f515addb358a05131f7dd47f98eae53",
+    "proved": 160,
+    "recovered": 0,
+    "retained": 160
+   },
+   "538c86d25caaad300821a39eb5a8ebd4ee3506a75f0c4453e2053aeb6b3345c1": {
+    "gained": 0,
+    "lost": 2,
+    "never_lost_since_B0": 158,
+    "new_to_archive": 0,
+    "new_to_lineage": 0,
+    "parent": "14800b2871168d6cd3f3caa9b1dfedbb0f515addb358a05131f7dd47f98eae53",
+    "proved": 158,
+    "recovered": 0,
+    "retained": 158
+   },
+   "5c6c2be7914dc2277c8147a475978f9e9d1832f9dc54f5a6e07ac720dbadbba2": {
+    "gained": 0,
+    "lost": 0,
+    "never_lost_since_B0": 160,
+    "new_to_archive": 0,
+    "new_to_lineage": 0,
+    "parent": "14800b2871168d6cd3f3caa9b1dfedbb0f515addb358a05131f7dd47f98eae53",
+    "proved": 160,
+    "recovered": 0,
+    "retained": 160
+   },
+   "6471d40f626cc7512ceafeb60aa5867827fb8522d3a4bb7ef2f3683d6996ff74": {
+    "gained": 9,
+    "lost": 2,
+    "never_lost_since_B0": 158,
+    "new_to_archive": 9,
+    "new_to_lineage": 9,
+    "parent": "14800b2871168d6cd3f3caa9b1dfedbb0f515addb358a05131f7dd47f98eae53",
+    "proved": 167,
+    "recovered": 0,
+    "retained": 158
+   },
+   "7ae34f4ed347e742455e559b0f09dbf463ac12e0640b2fb2e2c9faae679d2e2a": {
+    "gained": 5,
+    "lost": 4,
+    "never_lost_since_B0": 156,
+    "new_to_archive": 5,
+    "new_to_lineage": 5,
+    "parent": "14800b2871168d6cd3f3caa9b1dfedbb0f515addb358a05131f7dd47f98eae53",
+    "proved": 161,
+    "recovered": 0,
+    "retained": 156
+   },
+   "884b2b7acd198aa32061b24a6db75cf67c793832458b992a30f049556623e23a": {
+    "gained": 0,
+    "lost": 0,
+    "never_lost_since_B0": 160,
+    "new_to_archive": 0,
+    "new_to_lineage": 0,
+    "parent": "14800b2871168d6cd3f3caa9b1dfedbb0f515addb358a05131f7dd47f98eae53",
+    "proved": 160,
+    "recovered": 0,
+    "retained": 160
+   },
+   "88ef9a798b78eb1e0db49d559bb32d1a90387903ff344988038e80564b943150": {
+    "gained": 0,
+    "lost": 6,
+    "never_lost_since_B0": 154,
+    "new_to_archive": 0,
+    "new_to_lineage": 0,
+    "parent": "14800b2871168d6cd3f3caa9b1dfedbb0f515addb358a05131f7dd47f98eae53",
+    "proved": 154,
+    "recovered": 0,
+    "retained": 154
+   },
+   "96a41eba5ca578b4e73a1dc352958afbaa7bcc56fb2c5029161fc6f260a8c442": {
+    "gained": 0,
+    "lost": 0,
+    "never_lost_since_B0": 160,
+    "new_to_archive": 0,
+    "new_to_lineage": 0,
+    "parent": "14800b2871168d6cd3f3caa9b1dfedbb0f515addb358a05131f7dd47f98eae53",
+    "proved": 160,
+    "recovered": 0,
+    "retained": 160
+   },
+   "a0d3f517c96611e98c7d26a8532b6a2433ba7c4f51f6e1b301d3cc65f0f4c363": {
+    "gained": 0,
+    "lost": 0,
+    "never_lost_since_B0": 160,
+    "new_to_archive": 0,
+    "new_to_lineage": 0,
+    "parent": "14800b2871168d6cd3f3caa9b1dfedbb0f515addb358a05131f7dd47f98eae53",
+    "proved": 160,
+    "recovered": 0,
+    "retained": 160
+   },
+   "a2fb5e6f5c7f7fd993c59cbde1157822d2a3ce941aed6691dce2bbf4ccf0cb0b": {
+    "gained": 6,
+    "lost": 1,
+    "never_lost_since_B0": 159,
+    "new_to_archive": 6,
+    "new_to_lineage": 6,
+    "parent": "14800b2871168d6cd3f3caa9b1dfedbb0f515addb358a05131f7dd47f98eae53",
+    "proved": 165,
+    "recovered": 0,
+    "retained": 159
+   },
+   "fe1e8d8d3436b8647e7093328498d8fd6508d2d663dea75496bced745ef9897c": {
+    "gained": 7,
+    "lost": 2,
+    "never_lost_since_B0": 158,
+    "new_to_archive": 7,
+    "new_to_lineage": 7,
+    "parent": "14800b2871168d6cd3f3caa9b1dfedbb0f515addb358a05131f7dd47f98eae53",
+    "proved": 165,
+    "recovered": 0,
+    "retained": 158
+   }
+  }
+ },
+ {
+  "cumulative_coverage": 177,
+  "generation": 2,
+  "new_cases": 5,
+  "prior_coverage": 172,
+  "versions": {
+   "1caeea59bbc667a91f781d1694d6a5b578c58221551b912cdf17fc76a004ec42": {
+    "gained": 4,
+    "lost": 6,
+    "never_lost_since_B0": 152,
+    "new_to_archive": 0,
+    "new_to_lineage": 2,
+    "parent": "4ac05d70695a38a543dd307bc83ea4dbc8cc29231e0a5b5b5c9cff2976beea0b",
+    "proved": 158,
+    "recovered": 2,
+    "retained": 154
+   },
+   "297ac537f4f682c4c7218e063ef565afc9ed56ecc9fa4b3b8d49aa2a628dd05d": {
+    "gained": 0,
+    "lost": 3,
+    "never_lost_since_B0": 158,
+    "new_to_archive": 0,
+    "new_to_lineage": 0,
+    "parent": "fe1e8d8d3436b8647e7093328498d8fd6508d2d663dea75496bced745ef9897c",
+    "proved": 162,
+    "recovered": 0,
+    "retained": 162
+   },
+   "73ad9a4844a1245961cb36ee811d38a02e884a94e0e113ba224bccf717b765e7": {
+    "gained": 0,
+    "lost": 9,
+    "never_lost_since_B0": 154,
+    "new_to_archive": 0,
+    "new_to_lineage": 0,
+    "parent": "fe1e8d8d3436b8647e7093328498d8fd6508d2d663dea75496bced745ef9897c",
+    "proved": 156,
+    "recovered": 0,
+    "retained": 156
+   },
+   "878f5bb10f9198c7d10c3de18ce28af2e64c8d77c61303764f36dc1e8b9b0595": {
+    "gained": 3,
+    "lost": 1,
+    "never_lost_since_B0": 158,
+    "new_to_archive": 2,
+    "new_to_lineage": 3,
+    "parent": "6471d40f626cc7512ceafeb60aa5867827fb8522d3a4bb7ef2f3683d6996ff74",
+    "proved": 169,
+    "recovered": 0,
+    "retained": 166
+   },
+   "90f599109240ec73861d906fd40dcb8d1eaaddbe42e3d0bced64a9aeb5bef68a": {
+    "gained": 9,
+    "lost": 0,
+    "never_lost_since_B0": 155,
+    "new_to_archive": 2,
+    "new_to_lineage": 7,
+    "parent": "4ac05d70695a38a543dd307bc83ea4dbc8cc29231e0a5b5b5c9cff2976beea0b",
+    "proved": 169,
+    "recovered": 2,
+    "retained": 160
+   },
+   "a39bffbdccd7f03ca63dbfb101a7316e798e7ad3d1192151db4741ab2671aee1": {
+    "gained": 7,
+    "lost": 2,
+    "never_lost_since_B0": 154,
+    "new_to_archive": 1,
+    "new_to_lineage": 4,
+    "parent": "4ac05d70695a38a543dd307bc83ea4dbc8cc29231e0a5b5b5c9cff2976beea0b",
+    "proved": 165,
+    "recovered": 3,
+    "retained": 158
+   },
+   "acf41d856049f98da9aea437bc3dd4413f76490da4fe010ac6572057d07689ec": {
+    "gained": 1,
+    "lost": 6,
+    "never_lost_since_B0": 157,
+    "new_to_archive": 1,
+    "new_to_lineage": 1,
+    "parent": "fe1e8d8d3436b8647e7093328498d8fd6508d2d663dea75496bced745ef9897c",
+    "proved": 160,
+    "recovered": 0,
+    "retained": 159
+   },
+   "adf3d1f861f62908d37f3b8f2cdbd8100b4925823de7b0c6117e3280d2dda432": {
+    "gained": 5,
+    "lost": 3,
+    "never_lost_since_B0": 155,
+    "new_to_archive": 0,
+    "new_to_lineage": 2,
+    "parent": "7ae34f4ed347e742455e559b0f09dbf463ac12e0640b2fb2e2c9faae679d2e2a",
+    "proved": 163,
+    "recovered": 3,
+    "retained": 158
+   },
+   "b04d709b48dba37ff6902cadb6756235fd14a4268ec991488876218c6e6b1088": {
+    "gained": 2,
+    "lost": 5,
+    "never_lost_since_B0": 153,
+    "new_to_archive": 0,
+    "new_to_lineage": 0,
+    "parent": "4ac05d70695a38a543dd307bc83ea4dbc8cc29231e0a5b5b5c9cff2976beea0b",
+    "proved": 157,
+    "recovered": 2,
+    "retained": 155
+   },
+   "d2eaa070a8d509962493983348375c1b8ff88fdfcb8636d895d7a3d8683e238b": {
+    "gained": 2,
+    "lost": 1,
+    "never_lost_since_B0": 158,
+    "new_to_archive": 1,
+    "new_to_lineage": 2,
+    "parent": "6471d40f626cc7512ceafeb60aa5867827fb8522d3a4bb7ef2f3683d6996ff74",
+    "proved": 168,
+    "recovered": 0,
+    "retained": 166
+   },
+   "d2f2e14080ea7cda2c3923e80dae219963392bfa3e76a0fd8b162077f0565c51": {
+    "gained": 2,
+    "lost": 3,
+    "never_lost_since_B0": 156,
+    "new_to_archive": 0,
+    "new_to_lineage": 1,
+    "parent": "fe1e8d8d3436b8647e7093328498d8fd6508d2d663dea75496bced745ef9897c",
+    "proved": 164,
+    "recovered": 1,
+    "retained": 162
+   },
+   "ef73b8fda4ba756d685a9259fb06f9f5e222af7461eb65358cecd85bfa47292d": {
+    "gained": 5,
+    "lost": 2,
+    "never_lost_since_B0": 156,
+    "new_to_archive": 0,
+    "new_to_lineage": 1,
+    "parent": "7ae34f4ed347e742455e559b0f09dbf463ac12e0640b2fb2e2c9faae679d2e2a",
+    "proved": 164,
+    "recovered": 4,
+    "retained": 159
+   },
+   "f6ffd03ea26de3bd77351ed2801c7e72e953ea832390e7c2256a80ee0a942404": {
+    "gained": 6,
+    "lost": 1,
+    "never_lost_since_B0": 156,
+    "new_to_archive": 1,
+    "new_to_lineage": 5,
+    "parent": "7ae34f4ed347e742455e559b0f09dbf463ac12e0640b2fb2e2c9faae679d2e2a",
+    "proved": 166,
+    "recovered": 1,
+    "retained": 160
+   },
+   "ffceadf76c410398857ceede610d768114396fa9dcf98135cbb3101a6c431a9b": {
+    "gained": 1,
+    "lost": 15,
+    "never_lost_since_B0": 145,
+    "new_to_archive": 0,
+    "new_to_lineage": 0,
+    "parent": "7ae34f4ed347e742455e559b0f09dbf463ac12e0640b2fb2e2c9faae679d2e2a",
+    "proved": 147,
+    "recovered": 1,
+    "retained": 146
+   }
+  }
+ },
+ {
+  "cumulative_coverage": 179,
+  "generation": 3,
+  "new_cases": 2,
+  "prior_coverage": 177,
+  "versions": {
+   "1b617066d52615a3138f13ba15554e30a72ffa1264594696b65e923b10d22019": {
+    "gained": 5,
+    "lost": 2,
+    "never_lost_since_B0": 156,
+    "new_to_archive": 1,
+    "new_to_lineage": 3,
+    "parent": "f6ffd03ea26de3bd77351ed2801c7e72e953ea832390e7c2256a80ee0a942404",
+    "proved": 169,
+    "recovered": 2,
+    "retained": 164
+   },
+   "3c66f8f49c2ed5c4d37e92e519ed30d1e3898eebecfbbf30aed0d1def45b6f1b": {
+    "gained": 5,
+    "lost": 1,
+    "never_lost_since_B0": 156,
+    "new_to_archive": 0,
+    "new_to_lineage": 3,
+    "parent": "f6ffd03ea26de3bd77351ed2801c7e72e953ea832390e7c2256a80ee0a942404",
+    "proved": 170,
+    "recovered": 2,
+    "retained": 165
+   },
+   "474039e5e6845758716281821a36b690f23a16447d6a6a414706216cb42d320a": {
+    "gained": 1,
+    "lost": 3,
+    "never_lost_since_B0": 155,
+    "new_to_archive": 0,
+    "new_to_lineage": 1,
+    "parent": "90f599109240ec73861d906fd40dcb8d1eaaddbe42e3d0bced64a9aeb5bef68a",
+    "proved": 167,
+    "recovered": 0,
+    "retained": 166
+   },
+   "4b6cf398d70f4ecc44aafb33b7a21adc65b1cd538be3ad9e33b000818d4d3b72": {
+    "gained": 6,
+    "lost": 1,
+    "never_lost_since_B0": 159,
+    "new_to_archive": 0,
+    "new_to_lineage": 6,
+    "parent": "96a41eba5ca578b4e73a1dc352958afbaa7bcc56fb2c5029161fc6f260a8c442",
+    "proved": 165,
+    "recovered": 0,
+    "retained": 159
+   },
+   "8045db89988b844623abf6b64bc70310288c099de3c2a26343e63bcd79679cf7": {
+    "gained": 7,
+    "lost": 1,
+    "never_lost_since_B0": 159,
+    "new_to_archive": 1,
+    "new_to_lineage": 7,
+    "parent": "96a41eba5ca578b4e73a1dc352958afbaa7bcc56fb2c5029161fc6f260a8c442",
+    "proved": 166,
+    "recovered": 0,
+    "retained": 159
+   },
+   "89dde810ed5ee901a28c4d27b720e0a659d7f9e1ed52f89353c0b5f0781b4035": {
+    "gained": 1,
+    "lost": 2,
+    "never_lost_since_B0": 155,
+    "new_to_archive": 0,
+    "new_to_lineage": 0,
+    "parent": "90f599109240ec73861d906fd40dcb8d1eaaddbe42e3d0bced64a9aeb5bef68a",
+    "proved": 168,
+    "recovered": 1,
+    "retained": 167
+   },
+   "8e479913f6cab4fac62dd0c66fbcc796eded648dcee83396090aa40032505e0c": {
+    "gained": 3,
+    "lost": 1,
+    "never_lost_since_B0": 156,
+    "new_to_archive": 0,
+    "new_to_lineage": 2,
+    "parent": "f6ffd03ea26de3bd77351ed2801c7e72e953ea832390e7c2256a80ee0a942404",
+    "proved": 168,
+    "recovered": 1,
+    "retained": 165
+   },
+   "a6010c8eaadb1f15ed975cdd376a3bae47b5fcfe2bc71c25b0aaabe1d8d8eb2b": {
+    "gained": 2,
+    "lost": 1,
+    "never_lost_since_B0": 155,
+    "new_to_archive": 0,
+    "new_to_lineage": 2,
+    "parent": "90f599109240ec73861d906fd40dcb8d1eaaddbe42e3d0bced64a9aeb5bef68a",
+    "proved": 170,
+    "recovered": 0,
+    "retained": 168
+   },
+   "a8ec01473c8bd2186f7f99d30688da0d2576d30f0485c1a68b10c49344ddccd0": {
+    "gained": 2,
+    "lost": 2,
+    "never_lost_since_B0": 155,
+    "new_to_archive": 0,
+    "new_to_lineage": 2,
+    "parent": "90f599109240ec73861d906fd40dcb8d1eaaddbe42e3d0bced64a9aeb5bef68a",
+    "proved": 169,
+    "recovered": 0,
+    "retained": 167
+   },
+   "a97ca3e073815889eafa3ec49496d764d0dab759657189611b08e9a3e14cc3a1": {
+    "gained": 0,
+    "lost": 3,
+    "never_lost_since_B0": 155,
+    "new_to_archive": 0,
+    "new_to_lineage": 0,
+    "parent": "90f599109240ec73861d906fd40dcb8d1eaaddbe42e3d0bced64a9aeb5bef68a",
+    "proved": 166,
+    "recovered": 0,
+    "retained": 166
+   },
+   "b1bf3b803086006fbf4345aa9e01dbfacff7de37e66845e5e30b9042114e94ee": {
+    "gained": 3,
+    "lost": 1,
+    "never_lost_since_B0": 156,
+    "new_to_archive": 0,
+    "new_to_lineage": 2,
+    "parent": "f6ffd03ea26de3bd77351ed2801c7e72e953ea832390e7c2256a80ee0a942404",
+    "proved": 168,
+    "recovered": 1,
+    "retained": 165
+   },
+   "b5834eecf5affe14c29be21cc07d0cd0129f79cd6bbd828cf6b04c06d7a66f4c": {
+    "gained": 4,
+    "lost": 2,
+    "never_lost_since_B0": 155,
+    "new_to_archive": 0,
+    "new_to_lineage": 2,
+    "parent": "90f599109240ec73861d906fd40dcb8d1eaaddbe42e3d0bced64a9aeb5bef68a",
+    "proved": 171,
+    "recovered": 2,
+    "retained": 167
+   },
+   "c27bc5df0d23721b6c7dfb633222e4313ef17c15a471ca98f3426a0648b2325d": {
+    "gained": 0,
+    "lost": 0,
+    "never_lost_since_B0": 160,
+    "new_to_archive": 0,
+    "new_to_lineage": 0,
+    "parent": "96a41eba5ca578b4e73a1dc352958afbaa7bcc56fb2c5029161fc6f260a8c442",
+    "proved": 160,
+    "recovered": 0,
+    "retained": 160
+   },
+   "df02ebe65d419d392fa1759f815ce9c8ed6a253bad3e4ea023995f4aa06bed8b": {
+    "gained": 0,
+    "lost": 0,
+    "never_lost_since_B0": 160,
+    "new_to_archive": 0,
+    "new_to_lineage": 0,
+    "parent": "96a41eba5ca578b4e73a1dc352958afbaa7bcc56fb2c5029161fc6f260a8c442",
+    "proved": 160,
+    "recovered": 0,
+    "retained": 160
+   }
+  }
+ },
+ {
+  "cumulative_coverage": 181,
+  "generation": 4,
+  "new_cases": 2,
+  "prior_coverage": 179,
+  "versions": {
+   "0c9a76c2548b1e2bce2e8bed868a11cfd807e1709c5d251cfdcbc4b1ace0e203": {
+    "gained": 2,
+    "lost": 1,
+    "never_lost_since_B0": 155,
+    "new_to_archive": 0,
+    "new_to_lineage": 1,
+    "parent": "3c66f8f49c2ed5c4d37e92e519ed30d1e3898eebecfbbf30aed0d1def45b6f1b",
+    "proved": 171,
+    "recovered": 1,
+    "retained": 169
+   },
+   "1252b07f13ef9ecc2d8a496fc38fb8e1e88489ae7e4c0d156975939f0485e675": {
+    "gained": 0,
+    "lost": 0,
+    "never_lost_since_B0": 156,
+    "new_to_archive": 0,
+    "new_to_lineage": 0,
+    "parent": "3c66f8f49c2ed5c4d37e92e519ed30d1e3898eebecfbbf30aed0d1def45b6f1b",
+    "proved": 170,
+    "recovered": 0,
+    "retained": 170
+   },
+   "1812cbb11669920025a56c7b3758b8e215191ed4349e1e1af253e9228a027f02": {
+    "gained": 0,
+    "lost": 0,
+    "never_lost_since_B0": 154,
+    "new_to_archive": 0,
+    "new_to_lineage": 0,
+    "parent": "a39bffbdccd7f03ca63dbfb101a7316e798e7ad3d1192151db4741ab2671aee1",
+    "proved": 165,
+    "recovered": 0,
+    "retained": 165
+   },
+   "195a7c06920f1290dc00ab32dc7c0948e00cd8fb111a8e30243afb858c7d3c4d": {
+    "gained": 3,
+    "lost": 0,
+    "never_lost_since_B0": 158,
+    "new_to_archive": 0,
+    "new_to_lineage": 2,
+    "parent": "878f5bb10f9198c7d10c3de18ce28af2e64c8d77c61303764f36dc1e8b9b0595",
+    "proved": 172,
+    "recovered": 1,
+    "retained": 169
+   },
+   "4762c12752a37af2992196fcd6226b335d3639486e492c678d865484ec2f7ccb": {
+    "gained": 0,
+    "lost": 0,
+    "never_lost_since_B0": 156,
+    "new_to_archive": 0,
+    "new_to_lineage": 0,
+    "parent": "3c66f8f49c2ed5c4d37e92e519ed30d1e3898eebecfbbf30aed0d1def45b6f1b",
+    "proved": 170,
+    "recovered": 0,
+    "retained": 170
+   },
+   "73ad36018dc98a6201f56401b65c382cf7b97e2cc437bd87b308d382f90addb8": {
+    "gained": 4,
+    "lost": 3,
+    "never_lost_since_B0": 158,
+    "new_to_archive": 0,
+    "new_to_lineage": 2,
+    "parent": "878f5bb10f9198c7d10c3de18ce28af2e64c8d77c61303764f36dc1e8b9b0595",
+    "proved": 170,
+    "recovered": 2,
+    "retained": 166
+   },
+   "73c7109444c800858615ecfdb57864d35a0fa58d20ec44b74e328fc7f3bb8669": {
+    "gained": 5,
+    "lost": 3,
+    "never_lost_since_B0": 153,
+    "new_to_archive": 2,
+    "new_to_lineage": 4,
+    "parent": "a39bffbdccd7f03ca63dbfb101a7316e798e7ad3d1192151db4741ab2671aee1",
+    "proved": 167,
+    "recovered": 1,
+    "retained": 162
+   },
+   "7e478549b4672f8ae9749bb3a62f122fcb712a8a610cc6ba972da32e7e92464f": {
+    "gained": 2,
+    "lost": 2,
+    "never_lost_since_B0": 157,
+    "new_to_archive": 0,
+    "new_to_lineage": 2,
+    "parent": "878f5bb10f9198c7d10c3de18ce28af2e64c8d77c61303764f36dc1e8b9b0595",
+    "proved": 169,
+    "recovered": 0,
+    "retained": 167
+   },
+   "82ada0585ab9d43a12c7909580b7d83fcfd4fc0db1291bf8be0ea93fa937947b": {
+    "gained": 5,
+    "lost": 6,
+    "never_lost_since_B0": 152,
+    "new_to_archive": 1,
+    "new_to_lineage": 2,
+    "parent": "a39bffbdccd7f03ca63dbfb101a7316e798e7ad3d1192151db4741ab2671aee1",
+    "proved": 164,
+    "recovered": 3,
+    "retained": 159
+   },
+   "90fa731724fde753a5e86bdb411f19962d357a67a87d68d89f67bc4141461f5d": {
+    "gained": 2,
+    "lost": 16,
+    "never_lost_since_B0": 149,
+    "new_to_archive": 0,
+    "new_to_lineage": 0,
+    "parent": "a39bffbdccd7f03ca63dbfb101a7316e798e7ad3d1192151db4741ab2671aee1",
+    "proved": 151,
+    "recovered": 2,
+    "retained": 149
+   },
+   "92909431ed28eea3209305ff9de80e911419762e5caa356d3596059b2848b5b8": {
+    "gained": 0,
+    "lost": 0,
+    "never_lost_since_B0": 158,
+    "new_to_archive": 0,
+    "new_to_lineage": 0,
+    "parent": "878f5bb10f9198c7d10c3de18ce28af2e64c8d77c61303764f36dc1e8b9b0595",
+    "proved": 169,
+    "recovered": 0,
+    "retained": 169
+   },
+   "a6490288a7eef60365e994fbcf0b70c64918730d909432005c61e353d15f5990": {
+    "gained": 1,
+    "lost": 3,
+    "never_lost_since_B0": 156,
+    "new_to_archive": 0,
+    "new_to_lineage": 0,
+    "parent": "3c66f8f49c2ed5c4d37e92e519ed30d1e3898eebecfbbf30aed0d1def45b6f1b",
+    "proved": 168,
+    "recovered": 1,
+    "retained": 167
+   },
+   "e40eb22640adbd31486c3f723885124c9cba9c5bf4a41fec02ab9faca2351bc1": {
+    "gained": 0,
+    "lost": 0,
+    "never_lost_since_B0": 155,
+    "new_to_archive": 0,
+    "new_to_lineage": 0,
+    "parent": "b5834eecf5affe14c29be21cc07d0cd0129f79cd6bbd828cf6b04c06d7a66f4c",
+    "proved": 171,
+    "recovered": 0,
+    "retained": 171
+   },
+   "eaaa1060581a62f91856f37433cb7e89fdd76172b46bef51b80f13f742800202": {
+    "gained": 1,
+    "lost": 1,
+    "never_lost_since_B0": 155,
+    "new_to_archive": 0,
+    "new_to_lineage": 0,
+    "parent": "b5834eecf5affe14c29be21cc07d0cd0129f79cd6bbd828cf6b04c06d7a66f4c",
+    "proved": 171,
+    "recovered": 1,
+    "retained": 170
+   }
+  }
+ }
+]

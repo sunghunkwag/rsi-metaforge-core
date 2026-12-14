@@ -70,3 +70,76 @@ All fourteen sources passed the audit. The builders also processed
 a synthetic seven-event edit history in the sandbox. Each separated
 costs in that fixture. Synthetic checks supply no evidence of learning
 from real edits. Language-model generation cost is unmeasured.
+
+## Results
+
+[Run 49326544373](https://github.com/sunghunkwag/rsi-metaforge-core/actions/runs/49326544373)
+used frozen commit `06ad4869f56b072917d6f8c95f1970f56655f0f3`. All
+six ZIP digests matched the [manifest](raw/run.json). Both checkers
+accepted 14,228 proof occurrences in the fourteen raw screens and
+the reference screen. The [complete reading](screens.json) reports
+the paired differences from B0. Below, gains and losses refer to
+each candidate's immediate parent on the same 252 cases.
+
+| Builder | Parent | Change | Proved | Gained / lost |
+| --- | --- | --- | ---: | ---: |
+| 73ad3601 | 878f5bb1 | Size ordering | 170 | 4 / 3 |
+| 195a7c06 | 878f5bb1 | All passes | 172 | 3 / 0 |
+| 92909431 | 878f5bb1 | Higher bit limit | 169 | 0 / 0 |
+| 7e478549 | 878f5bb1 | First-order features | 169 | 2 / 2 |
+| 82ada058 | a39bffbd | Higher cost floor | 164 | 5 / 6 |
+| 90fa7317 | a39bffbd | Fixed regularization | 151 | 2 / 16 |
+| 1812cbb1 | a39bffbd | More observers | 165 | 0 / 0 |
+| 73c71094 | a39bffbd | Lower exploration | 167 | 5 / 3 |
+| 1252b07f | 3c66f8f4 | Decay | 170 | 0 / 0 |
+| a6490288 | 3c66f8f4 | Fixed regularization | 168 | 1 / 3 |
+| 4762c127 | 3c66f8f4 | Retry failures | 170 | 0 / 0 |
+| 0c9a76c2 | 3c66f8f4 | Higher cost floor | 171 | 2 / 1 |
+| e40eb226 | b5834eec | Shared effects (LM) | 171 | 0 / 0 |
+| eaaa1060 | b5834eec | Support-based penalty (LM) | 171 | 1 / 1 |
+
+| Group | Beat parent by at least nine | Best | Screening CPU seconds |
+| --- | ---: | ---: | ---: |
+| All proposals | 0 / 14 | 172 | 16,415.63 |
+| Internal edits | 0 / 12 | 172 | 13,998.07 |
+| Exclusively internal builder ancestry | 0 / 8 | 171 | 9,243.45 |
+
+This is the second consecutive miss. No new development comparison
+is due. Across four batches, one of 56 edits cleared both screening
+margins, including one of 48 internal edits and one of 40 with
+exclusively internal builder ancestry. That candidate subsequently
+failed the comparison with the single-generation control.
+
+## What accumulated
+
+The [retention report](retention.json) follows parent hashes across
+all four completed waves. The highest-scoring lineage follows B0
+(160), `6471d40f` (167), `878f5bb1` (169) and `195a7c06` (172).
+The last edit descends from the second wave, skipping the third.
+The parent was a language-model edit. None of these three steps gained
+nine. These are retrospective scores on a repeatedly used panel.
+
+The last edit trained its second model on 2,798 events compared
+with 1,587 for its parent. It kept all 169 parent solves. Of the
+three gains, one recovered a case previously solved on this lineage
+and two were new to the lineage. Other lineages had already solved
+both. Across all earlier candidates and B0, 179 distinct cases had
+been solved. Two more came from `73c71094`, including one also solved
+by `82ada058`. This raises combined coverage to 181. No single model
+solved that many.
+
+The two language-model changes also illustrate why totals alone
+can mislead. The shared-effects change preserved both fitted states
+and the parent's solve set. The support-based penalty changed the
+weights and exchanged one solve for another. On a separate branch,
+retrying failures used 244 extra attempts and 4,863,425 additional
+training units with no change in test solves.
+
+Recompute the counts from the repository root. The reader compares
+raw cases with recorded screens and measures novelty against all
+prior waves before counting a new wave. It supplies no features,
+labels or additional training events to the improver.
+
+```sh
+python -m rsi6.improver.retention --through 4
+```

@@ -5,10 +5,11 @@ The active line from 2026-12-14 (KST). The decision, its definitions and its gat
 
 ## Where it stands
 
-**[Meta-generation 4](mg04_20261215/README.md)** screens 14 candidates.
-The new cost replay checks whether I0 can distinguish proposals before
-selection. All 48 costs tied across three parent pools. There is still
-only one eligible winning group in the archive.
+**[Meta-generation 4](mg04_20261215/README.md) completed.** The best
+of 14 edits scored 172 of 252. It gained three over its parent and
+lost none. Neither it nor any other edit cleared the parent margin.
+The consecutive miss count is two. One winning group is available
+for training the edit ranker. All 48 costs tied across three pools.
 
 **[Meta-generation 3](mg03_20261214/README.md) completed.** The
 second-generation screening winner beat the CPU-matched baseline

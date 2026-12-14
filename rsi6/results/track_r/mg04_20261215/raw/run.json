@@ -1,0 +1,87 @@
+{
+ "run_id": 49326544373,
+ "head": "06ad4869f56b072917d6f8c95f1970f56655f0f3",
+ "branch": "rsi6/run-track-r-mg4",
+ "run_url": "https://github.com/sunghunkwag/rsi-metaforge-core/actions/runs/49326544373",
+ "jobs": [
+  {
+   "id": 151783841344,
+   "name": "Read the plan",
+   "conclusion": "success"
+  },
+  {
+   "id": 151783984790,
+   "name": "Fetch the published benchmark data",
+   "conclusion": "success"
+  },
+  {
+   "id": 151784194828,
+   "name": "track-r-mg4 / screen-0",
+   "conclusion": "success"
+  },
+  {
+   "id": 151784194851,
+   "name": "track-r-mg4 / screen-2",
+   "conclusion": "success"
+  },
+  {
+   "id": 151784194927,
+   "name": "track-r-mg4 / screen-4",
+   "conclusion": "success"
+  },
+  {
+   "id": 151784194931,
+   "name": "track-r-mg4 / screen-5",
+   "conclusion": "success"
+  },
+  {
+   "id": 151784194956,
+   "name": "track-r-mg4 / screen-3",
+   "conclusion": "success"
+  },
+  {
+   "id": 151784195084,
+   "name": "track-r-mg4 / screen-1",
+   "conclusion": "success"
+  }
+ ],
+ "artifacts": [
+  {
+   "id": 16785580960,
+   "name": "track-r-mg4-screen-1",
+   "size_in_bytes": 135484,
+   "digest": "sha256:2dc17711c96af48ab07ecce86be6a7b3fe2fdaa392723ada5302a2731516d46a"
+  },
+  {
+   "id": 16782501332,
+   "name": "track-r-mg4-screen-4",
+   "size_in_bytes": 84522,
+   "digest": "sha256:b19e93fc7c179d188159408794c18286055bbdc93ef755010b92e7309ddb53b8"
+  },
+  {
+   "id": 16782397104,
+   "name": "track-r-mg4-screen-5",
+   "size_in_bytes": 83102,
+   "digest": "sha256:94dd0e8b1f31530d07bda8274005250a9c2f745517f4d3f79b945c860389cf0c"
+  },
+  {
+   "id": 16782192974,
+   "name": "track-r-mg4-screen-3",
+   "size_in_bytes": 105025,
+   "digest": "sha256:ca3739f896da97c12056dbf8e5126a5599bb0fb9a2aa537c1741eab5270a6b1b"
+  },
+  {
+   "id": 16781878363,
+   "name": "track-r-mg4-screen-0",
+   "size_in_bytes": 130966,
+   "digest": "sha256:ded3f165a9e8d0885be93a5b88481ab84690920261a57d4daa393c93c7c8b2bd"
+  },
+  {
+   "id": 16778091316,
+   "name": "track-r-mg4-screen-2",
+   "size_in_bytes": 106444,
+   "digest": "sha256:446ed7f843a8226d91da2a8c71b606962db093999a81bfa27b5fea1568a22024"
+  }
+ ],
+ "zip_hashes_verified": true
+}
