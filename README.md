@@ -63,10 +63,10 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
   The [feedback reader](rsi6/improver/feedback.py) verifies complete
   batches before carrying their outcomes into the next proposal round.
 * **[Track R meta-generation 2](rsi6/results/track_r/mg02_20261214/).**
-  I0 chose three parents from the measured archive for twelve internal
-  edits. Two independent proposals test selective replay and within-proof
-  weighting on the pool builder. No edit yet qualified for training the
-  proposal ranking model.
+  One of 14 edits cleared both screening margins. The internal edit
+  added pool examples to a bit-weighted builder and scored 169 of 252,
+  up nine over both its parent and B0. It used 42% more training units
+  than its parent. The gain still needs a CPU-matched development check.
 * **The direction from 2026-12-11 to 12-13 (instruction 34; on hold since instruction 35).** The
   Owner chose two lines, run twice a day by scheduled runs that commit directly to `main`:
   **Track A**, lemma invention in the proof form (the system invents lemmas from its own verified

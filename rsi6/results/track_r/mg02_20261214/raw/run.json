@@ -1,0 +1,87 @@
+{
+ "run_id": 49251787762,
+ "head": "0cf170bf5f87b508e08313f7489468c168097d1c",
+ "branch": "rsi6/run-track-r-mg2",
+ "run_url": "https://github.com/sunghunkwag/rsi-metaforge-core/actions/runs/49251787762",
+ "jobs": [
+  {
+   "id": 151523419958,
+   "name": "Read the plan",
+   "conclusion": "success"
+  },
+  {
+   "id": 151523510272,
+   "name": "Fetch the published benchmark data",
+   "conclusion": "success"
+  },
+  {
+   "id": 151523712013,
+   "name": "track-r-mg2 / screen-0",
+   "conclusion": "success"
+  },
+  {
+   "id": 151523712044,
+   "name": "track-r-mg2 / screen-5",
+   "conclusion": "success"
+  },
+  {
+   "id": 151523712096,
+   "name": "track-r-mg2 / screen-3",
+   "conclusion": "success"
+  },
+  {
+   "id": 151523712151,
+   "name": "track-r-mg2 / screen-1",
+   "conclusion": "success"
+  },
+  {
+   "id": 151523712188,
+   "name": "track-r-mg2 / screen-4",
+   "conclusion": "success"
+  },
+  {
+   "id": 151523712208,
+   "name": "track-r-mg2 / screen-2",
+   "conclusion": "success"
+  }
+ ],
+ "artifacts": [
+  {
+   "id": 16739216962,
+   "name": "track-r-mg2-screen-1",
+   "size_in_bytes": 121782,
+   "digest": "sha256:e081da9aa91b53e5c2017a901deb1d3069a857508e5bbc818f573d7140869f40"
+  },
+  {
+   "id": 16738130025,
+   "name": "track-r-mg2-screen-2",
+   "size_in_bytes": 60137,
+   "digest": "sha256:f980b76ad2a4b4fa9924cbebae6860996fd393731fdfd22831b0acef20bbdfc9"
+  },
+  {
+   "id": 16737879490,
+   "name": "track-r-mg2-screen-4",
+   "size_in_bytes": 82772,
+   "digest": "sha256:eeb92b9a11bd027e1e37609d85a6bd2cf315421189da6d8b8e9aa7695d756df1"
+  },
+  {
+   "id": 16737493129,
+   "name": "track-r-mg2-screen-5",
+   "size_in_bytes": 60098,
+   "digest": "sha256:4e8bc860ada75fdfd6f98155d89612e35f596e5f7ee8848f17e9bb79edf0a7d8"
+  },
+  {
+   "id": 16737441881,
+   "name": "track-r-mg2-screen-0",
+   "size_in_bytes": 132341,
+   "digest": "sha256:e62e016d7b1942a8317e4f1d345bbdee899468f38e751d08761ff34fa4898ea4"
+  },
+  {
+   "id": 16734993374,
+   "name": "track-r-mg2-screen-3",
+   "size_in_bytes": 57766,
+   "digest": "sha256:2233d8a4eeb4fb73188cea6b69c04e8d6ea0069d477c6b080fdc32a7667eda18"
+  }
+ ],
+ "zip_hashes_verified": true
+}

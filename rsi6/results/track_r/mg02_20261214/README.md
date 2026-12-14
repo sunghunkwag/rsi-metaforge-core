@@ -49,3 +49,49 @@ edit-model interface on a synthetic fixture. Only real screening results
 can enter the archive. The six jobs screen groups of 3, 3, 2, 2, 2 and 2
 on the 252 development targets. The proposal worker CPU is recorded
 separately. Language-model generation cost is unmeasured.
+
+## Screening outcome
+
+[Run 49251787762](https://github.com/sunghunkwag/rsi-metaforge-core/actions/runs/49251787762)
+completed at commit `0cf170bf5f87b508e08313f7489468c168097d1c`.
+All six ZIP digests matched the [manifest](raw/run.json). The two proof
+checkers accepted all 10,442 proof occurrences across the fourteen
+records and the reference B0 screen. The [complete audit](screens.json)
+includes every gain and loss against B0. All rows use the same 252
+development targets. A positive delta alone is insufficient for selection.
+
+| Builder | Parent score | Change | Proved | Delta vs parent | Gained / lost vs B0 |
+| --- | ---: | --- | ---: | ---: | ---: |
+| 90f59910 | 160 | Pool examples | **169** | **+9** | 12 / 3 |
+| 1caeea59 | 160 | Third-order observers | 158 | -2 | 4 / 6 |
+| b04d709b | 160 | Three passes of history | 157 | -3 | 2 / 5 |
+| a39bffbd | 160 | Empty observer start | 165 | +5 | 8 / 3 |
+| ffceadf7 | 161 | Size ordering | 147 | -14 | 1 / 14 |
+| ef73b8fd | 161 | Less exploration | 164 | +3 | 4 / 0 |
+| f6ffd03e | 161 | Pool examples | 166 | +5 | 9 / 3 |
+| adf3d1f8 | 161 | Bit weighting | 163 | +2 | 5 / 2 |
+| acf41d85 | 165 | Two passes of history | 160 | -5 | 3 / 3 |
+| d2f2e140 | 165 | 10,000 units per attempt | 164 | -1 | 7 / 3 |
+| 73ad9a48 | 165 | 40,000 units per attempt | 156 | -9 | 2 / 6 |
+| 297ac537 | 165 | Unproved first | 162 | -3 | 4 / 2 |
+| 878f5bb1 | 167 | Selective replay (LM) | 169 | +2 | 11 / 2 |
+| d2eaa070 | 167 | Within-proof weighting (LM) | 168 | +1 | 10 / 2 |
+
+The internal edit `90f59910` kept all 160 solves of its immediate
+parent `4ac05d70` and gained nine. Against the earlier pool-only
+builder `6471d40f` it gained three and lost one. The four observed
+counts are 160 for B0, 160 with bit weighting alone, 167 with pool
+access alone and 169 with both. There is little evidence here that
+the combination explains more than pool access. The candidate used
+708 attempts per pass and 9,466,974 total training units against
+354 and 6,684,102 for its parent under identical caps.
+
+One of 14 proposals cleared both margins, or one of 12 internal
+edits. Across two batches the counts are one of 28 and one of 24.
+This resets the consecutive miss count to zero. Screening cost
+16,107.62 CPU seconds this batch, including 13,998.59 for internal
+edits. Cumulative screening cost is 33,744.11 CPU seconds, including
+29,169.43 for internal edits. Cross-job CPU totals describe cost only.
+The [qualification rule](../../../registry/track_r_qualification.json)
+now calls for a 504-theorem development comparison against B0 and
+the one-generation control. The candidate has no sealed confirmation.
