@@ -133,7 +133,8 @@ def propose(improver: str, meta_generation: int, seed: int, plan: str, jobs: int
                     for k, g in enumerate(groups)]}
     with open(os.path.join(runs_dir, f"{plan}.json"), "w") as f:
         json.dump(out, f, indent=1)
-    return {"made": made, "edit_events": res["edit_events"], "parents": res["parents"], "incumbent": inc["hash"]}
+    return {"made": made, "edit_events": res["edit_events"], "parents": res["parents"], "incumbent": inc["hash"],
+            "proposal_cpu_ns": res["cpu_ns"]}
 
 
 API_FUNCTIONS = {"B": ("curriculum", "search", "build", "model"),
