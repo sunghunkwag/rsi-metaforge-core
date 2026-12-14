@@ -16,6 +16,14 @@ bugs of the harness were fixed with failing tests first (record 9921). The scree
 | Run | Folder | What |
 | --- | --- | --- |
 | 1 (2026-12-13, 22:53 UTC) | [`run01_20261214/`](run01_20261214/README.md) | phase 0: decision, panels, surface, sandbox, archive, registration, reproduction; screening calibrated (m = 8); R1's null calibration running |
+| 2 (2026-12-14, 16:02 UTC) | [`run02_20261215/`](run02_20261215/README.md) | a second Track R line found in draft pull requests #81 and #82; nothing written to the archive, ledger, surface or harness; run 1's nulls collected (void as calibrations: `main`'s R1 procedure departs from its registration in three ways); #82's development reading recomputed |
+
+**After run 2 (2026-12-14, 16:02 UTC).** Run 1's plan is collected: both of R1's null calibrations fail R1, but
+neither ran by the registered procedure (`main`'s `gates.r1` runs its arms in sequence, compares a cheaper F unmatched,
+and never checks a twentieth matching step), so R1's null calibration on `main` is outstanding and no gate may be used
+on `main` until those defects are fixed. A parallel line in draft pull requests #81 and #82, not merged, has repaired
+them and run three meta-generations from the same snapshot; to keep the append-only records from forking, run 2
+launched no meta-generation and asks the Owner how the two lines join ([`run02_20261215/README.md`](run02_20261215/README.md)).
 
 ## Phase 0, run 1 (2026-12-13, 22:53 UTC): machinery
 

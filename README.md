@@ -10,8 +10,18 @@ environments are published benchmark families from operations research and predi
 as data and scored against their published references; a third form, formal proof, reads the
 Metamath database `set.mm` and accepts a proof only if the checking rule of the language does.
 
-## Status (2026-12-14)
+## Status (2026-12-15)
 
+* **Track R, run 2 (2026-12-15 KST): a second, parallel Track R line found; nothing written to Track R's records on
+  `main`.** Draft pull requests #81 and #82, started from `main` after run 1 and not merged, repair R1's procedure and
+  have run meta-generations 1 to 3 on hosted runners (the fourth is running): by their records one of 42 screened
+  candidates cleared the screening margins, and it failed development qualification (329 of 504 against the
+  CPU-matched B0's 315, but 329 also for one generation given the whole budget). This run confirmed against the
+  registration the three defects of `main`'s R1 procedure that #82 repairs, collected run 1's two null calibrations
+  (both fail R1, as a null should, but neither ran as registered, so R1's null calibration on `main` is still
+  outstanding), and recomputed #82's development reading exactly (all 4,465 of its proofs pass both checkers). No
+  meta-generation was launched, so that the append-only archive and ledger do not fork; the Owner decides how the two
+  lines join ([`rsi6/results/track_r/run02_20261215/README.md`](rsi6/results/track_r/run02_20261215/README.md)).
 * **The direction from 2026-12-14 KST (instruction 35): Track R, the recursive improver.** After a
   second review of the whole repository found that the only compounding ever measured here (the
   proof form's chain, amendments 7 and 8) came from a builder its designer fixed, and that knobs

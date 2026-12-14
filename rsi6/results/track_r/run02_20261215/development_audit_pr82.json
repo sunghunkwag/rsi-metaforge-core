@@ -1,0 +1,96 @@
+{
+ "dev.json.gz": {
+  "base": "14800b2871168d6cd3f3caa9b1dfedbb0f515addb358a05131f7dd47f98eae53",
+  "checkers": {
+   "proofs": 4465,
+   "refused_independent": [],
+   "refused_kernel": []
+  },
+  "decision": {
+   "compute": {
+    "B0": {
+     "as_registered": true,
+     "cheaper_arm": "B0",
+     "cpu_F": 2174.63,
+     "cpu_compared": [
+      2174.63,
+      2208.46
+     ],
+     "cpu_opponent_as_run": 1945.14,
+     "needs_match": true,
+     "relative_as_run": -0.1055,
+     "relative_compared": 0.0156,
+     "rerun_arm": "B0"
+    },
+    "QF": {
+     "as_registered": true,
+     "cheaper_arm": null,
+     "cpu_F": 2174.63,
+     "cpu_compared": [
+      2174.63,
+      2376.29
+     ],
+     "cpu_opponent_as_run": 2376.29,
+     "needs_match": false,
+     "relative_as_run": 0.0927,
+     "relative_compared": 0.0927,
+     "rerun_arm": null
+    }
+   },
+   "holds_recomputed": false,
+   "holds_recorded": false,
+   "holm": {
+    "F_vs_B0": {
+     "adjusted": 0.018711,
+     "rejected": true
+    },
+    "F_vs_QF": {
+     "adjusted": 1.0,
+     "rejected": false
+    }
+   },
+   "n": 504,
+   "need": 6,
+   "proved": {
+    "B0": 314,
+    "F": 329,
+    "QF": 329
+   },
+   "tests": {
+    "F_vs_B0": {
+     "a": 329,
+     "b": 315,
+     "difference": 14,
+     "gained": 20,
+     "lost": 6,
+     "p": 0.009355306625366211
+    },
+    "F_vs_QF": {
+     "a": 329,
+     "b": 329,
+     "difference": 0,
+     "gained": 10,
+     "lost": 10,
+     "p": 1.0
+    }
+   },
+   "train_proved": {
+    "B0": [
+     192,
+     193,
+     194
+    ],
+    "F": [
+     489,
+     505,
+     508
+    ],
+    "QF": [
+     518
+    ]
+   }
+  },
+  "found": "90f599109240ec73861d906fd40dcb8d1eaaddbe42e3d0bced64a9aeb5bef68a",
+  "sha256": "90fa96ed9c5a7c7b12fcf532a014e9e082c3a48c260e37dc8b6beacdf436cef8"
+ }
+}
