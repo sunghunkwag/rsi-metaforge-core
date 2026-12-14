@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from rsi6.improver import archive, check, feedback, screen_audit, surface
+from rsi6.improver import archive, check, feedback, proposal_audit, screen_audit, surface
 from rsi6.tests.test_improver import B0, I0
 from rsi6.tests.test_screen_audit import checked
 
@@ -77,6 +77,26 @@ class Feedback(unittest.TestCase):
                 archive.add_version(self.book, "B", h, parent, edit, {})
                 parent = h
         self.assertEqual(feedback.internal_lineage(self.book.records), set())
+
+    def test_replay_separates_tied_costs_from_no_ranker(self):
+        self.wave()
+        with patch.object(check, "check", side_effect=checked):
+            self.read()
+        result = feedback.propose_next(I0, path=self.path, root=self.root, runs_dir=self.folder)
+        batch = dict(result, improver=I0)
+        before = self.path.read_bytes()
+        trace = proposal_audit.replay(batch, path=self.path, root=self.root)
+        actual = trace["observed"]
+        self.assertEqual(actual["edit_events"], 1)
+        self.assertTrue(actual["ranked_slots"])
+        self.assertEqual([p["parent"] for p in actual["costs"]], result["parents"])
+        self.assertTrue(all(len(p["values"]) > 1 for p in actual["costs"]))
+        self.assertEqual(actual["pools_with_distinct_costs"], 0)
+        self.assertEqual(trace["without_edit_features"]["costs"], [])
+        self.assertTrue(trace["identical_parents"])
+        with self.assertRaisesRegex(ValueError, "replay differs"):
+            proposal_audit.replay(dict(batch, made=[]), path=self.path, root=self.root)
+        self.assertEqual(before, self.path.read_bytes())
 
     def test_lineage_reporting_does_not_change_screening(self):
         parent, child = "a" * 64, "b" * 64
