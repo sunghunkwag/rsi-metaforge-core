@@ -1,0 +1,134 @@
+{
+ "reproduce": {
+  "identical": {
+   "generation_rows": true,
+   "generation_proofs": true,
+   "events": true,
+   "model_state": true,
+   "test_rows": true,
+   "test_proofs": true
+  },
+  "generation_proved": 192,
+  "test_proved": 318,
+  "generation_cpu_seconds": 360.89,
+  "test_cpu_seconds": 437.68
+ },
+ "salts": [
+  {
+   "builder": "14800b2871168d6cd3f3caa9b1dfedbb0f515addb358a05131f7dd47f98eae53",
+   "proved": 160,
+   "of": 252,
+   "train": [
+    192,
+    193
+   ],
+   "cpu_seconds": 928.77
+  },
+  {
+   "builder": "4068fceb3293920fe8bdfa7e57aa917ede9f6f078999e0a55ea67d04d9e3aed9",
+   "proved": 163,
+   "of": 252,
+   "train": [
+    192,
+    205
+   ],
+   "cpu_seconds": 901.24
+  },
+  {
+   "builder": "4cfef2b6745356f7c3bd5d9e575ba2ceb8096905b03cac76ce4dd3a5791dc3ce",
+   "proved": 163,
+   "of": 252,
+   "train": [
+    192,
+    205
+   ],
+   "cpu_seconds": 902.28
+  },
+  {
+   "builder": "542c267f7d4973da303f78720313afde09d6949b81514593f397712d13776ad8",
+   "proved": 157,
+   "of": 252,
+   "train": [
+    192,
+    193
+   ],
+   "cpu_seconds": 980.01
+  },
+  {
+   "builder": "9bc2793bd57728871863ba4d7c28c775fe454bfe1f3284dea6661d2de9f10b7f",
+   "proved": 165,
+   "of": 252,
+   "train": [
+    192,
+    193
+   ],
+   "cpu_seconds": 731.93
+  },
+  {
+   "builder": "c6334bdc3a256da913757274251a95dc4073a913562bd9c251b5051c3eb6838a",
+   "proved": 156,
+   "of": 252,
+   "train": [
+    192,
+    193
+   ],
+   "cpu_seconds": 761.3
+  },
+  {
+   "builder": "c6879bd94811f9248442a10949063f5e96f0c6ccc5134bead7029c01e8afc6c9",
+   "proved": 159,
+   "of": 252,
+   "train": [
+    192,
+    193
+   ],
+   "cpu_seconds": 774.94
+  },
+  {
+   "builder": "eaaaf2e11c54418952f0315745e4e5d644d03b5e79229f98b07495631cd6028c",
+   "proved": 162,
+   "of": 252,
+   "train": [
+    192,
+    193
+   ],
+   "cpu_seconds": 757.42
+  }
+ ],
+ "margin": {
+  "pairs": 28,
+  "differences": [
+   0,
+   1,
+   1,
+   1,
+   1,
+   2,
+   2,
+   2,
+   2,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   4,
+   4,
+   4,
+   5,
+   5,
+   6,
+   6,
+   6,
+   6,
+   7,
+   7,
+   8,
+   9
+  ],
+  "rank": 27,
+  "m": 8
+ },
+ "nulls": {}
+}

@@ -1,0 +1,8 @@
+{
+ "registration": "Track R: when a candidate builder qualifies for an R1 confirmation on the sealed panels (instruction 35: 'when a candidate qualifies, register and launch its confirmation')",
+ "before": "any candidate version of B or I is generated",
+ "complements": "rsi6/registry/track_r.json (ledger record 9920), which it does not change",
+ "rule": "A builder version qualifies when (a) it beats its parent at screening (its screened count exceeds its parent's by more than m), (b) its screened count exceeds B0's by more than m, and (c) R1's procedure (rsi6/improver/gates.py, r1) run on the development panel's 504 theorems, as in the null calibration (3 generations from M6 at the registered allowance; the arms F, B0 and QF; CPU-matched controls; McNemar with Holm), holds. Step (c) is exploration on development data and makes no claim; it keeps the sealed panels, each used once, from being spent on a candidate whose screening gain is noise. Only then is the candidate's R1 confirmation recorded in the ledger (the candidate's hash, the panels S1 and S2 by their digests, the code by its digests) and launched.",
+ "selection": "Among several qualified candidates, the one with the largest development-panel difference against B0 goes first; each later confirmation takes the next two unused sealed panels (rsi6/registry/track_r.json, panels.later_levels).",
+ "reporting": "the number of candidates screened before the first qualifier, over all candidates and over internal edits only"
+}

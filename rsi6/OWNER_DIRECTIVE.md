@@ -1442,3 +1442,97 @@ adding: the decision, `AGENTS.md` and the note in `sakana-experiments` were in p
   deepest problems earlier; not passed: seed 8 passes, seed 6 is behind and seed 7 level against the CPU-matched backbone
   at three steps, whose own horizon moves from 25 to 32 with its training budget. The exit stays behind its off flag; the
   next run of the technique makes fix 3, the last.
+
+## Instruction 35 (2026-12-13, 16:53 UTC; 2026-12-14, 01:53 KST): the Owner's decision, verbatim
+
+After a review of the whole repository on 2026-12-14 (KST), the Owner asked:
+
+> 실제 RSI 성공하게끔 하는 지시문을 제대로 작성 할 수 있겠냐
+
+(In English: "Can you properly write a directive that makes actual RSI succeed?") The directive that was written
+in answer replaces the directive of 2026-12-11 (Tracks A and B) for the scheduled runs. The Owner approved it with
+the word:
+
+> PROCEED
+
+**The review's five findings.**
+
+1. The only compounding the repository has measured is the proof form's chain (amendments 7 and 8: 186, 596, 679 and
+   716 of 1,178 unseen theorems at 20,000 units, then 724, 725 and 735: saturating). The procedure that builds each
+   next model was fixed by its designer; only the data it learned from grew. That is expert iteration, not an improver
+   that improves itself.
+2. Lines that turned knobs inside a fixed frame either saturated (that chain, after three generations) or never rose
+   (version records, one field, lemma libraries, a five-parameter optimizer, a learned exit).
+3. Lines that let the system rewrite its own learner (the open design: 912 candidates, none accepted; process L) found
+   no change that passed, in environments whose signal is weak, with a single incumbent that every change had to beat
+   alone.
+4. From 2026-12-11 to 12-13 the scheduled runs made ten experiments; the only two passes checked the latent backbone
+   itself. Track B studies latent reasoning, not self-improvement; Track A turned a richer knob (the library) of the
+   same fixed builder.
+5. Conclusion: aim directly at the second half of the repository's hypothesis (a modified improvement mechanism that
+   is also better at producing the next modification) in the one place where a base loop already compounds and every
+   result is checked exactly: the proof form.
+
+**The changes.**
+
+* **A.** One line, **Track R (the recursive improver)**, takes the whole of every scheduled run.
+* **B.** Tracks A and B are on hold. Their records stay. Their code (invented lemmas, the countermodel filter,
+  `latent/`) is not run by the scheduled runs except as optional components inside the builder's modification space.
+* **C.** Process L is superseded: language-model proposals continue only as one proposer inside the improver.
+* **D.** The rule of instruction 34 (change C), "a line is abandoned only after its original attempt and three fixes
+  have failed", is replaced by the discipline rules below.
+
+**Definitions.** The *base system S* is the proof search and its *builder B*: the whole procedure that turns the
+system's own record (its kernel-accepted proofs of train-part theorems, and its failures) into the next generation's
+model and search: which records become training data and how they are weighted; which observers (relations between
+goal and candidate) the model has and how new ones are composed; the training objective and its fitting; how the
+search spends its units; and which train theorems the next generation attempts, with what budget (curriculum). The
+*improver I* proposes changes to B and to I itself, screens them, keeps the archive and chooses parents. The
+*modifiable surface* is the code and data of B and I, versioned under one directory, each version identified by a
+content hash; everything else (the kernel, both Metamath checkers, `set.mm` and its pins, every panel and its files,
+scoring, the gates, the ledger and CI) is read-only to S and I. No version of B or I may read a panel's files, use
+the network, or write outside its run directory; the runner enforces this and an audit checks it. The *starting
+point* is design x's chain as amendment 8 left it (generation 6 and its builder).
+
+**Proposers inside I.** (1) Internal edits: structured edits to B's components and to I's own operators and
+parent-selection rule; by *self-application*, the same builder B that turns accepted proofs into the next
+premise-ranking model also turns I's archive of (edit, measured outcome) records into the model that ranks I's next
+candidate edits. (2) Language-model edits: sub-agents of the working session (instruction 27: no API keys) may
+propose code edits to B or I from a brief; the brief and the tools handed to them are part of I. Every candidate
+records its origin, its parent and its diff; every claim is reported over all candidates and over internal edits
+only, and only an internal-only claim may be described as the system improving itself without outside help.
+
+**Exploration and claims are separate.** Exploration keeps every screened version in an archive and chooses parents
+by screened score and novelty, on development panels at reduced scale, and never makes a claim. Claims are made only
+through pre-registered gates, on sealed panels, at full scale:
+
+* **R1, self-improvement at one level**: a builder found by I beats the starting point's builder on sealed panel S1 at
+  matched acquisition compute (same units per theorem and generations; CPU within +-10% or a CPU-matched control), by
+  the paired exact McNemar test with Holm's correction, and also beats one generation given the chain's whole budget;
+  then replicates on sealed panel S2. The meta-compute spent to find it is reported.
+* **R2, one recursive step**: an improver I' made by I's own edit to itself yields better modifications than I (from
+  the same builder and archive snapshot, equal meta-compute and numbers of candidates, the fraction of candidates
+  that beat their parent at screening, Fisher's exact test with Holm, at least two meta-seeds each), and I''s best
+  candidate then passes R1. Control: I given I''s meta-compute.
+* **R3, recursive self-improvement**: three successive R1 confirmations along one chain, each level's builder found by
+  an improver that passed R2 at the level before, each beating the previous level's builder on fresh sealed panels by
+  at least 1% of the panel and by the paired test. Only R3 may be called recursive self-improvement.
+* **Null calibration**: before a gate is used for the first time, it is run on a candidate against itself under
+  another seed and on a random edit of matched size, and both readings are reported; a gate that cannot fail is void.
+
+**Discipline of the orchestrating session.** The session builds the machinery (the representation of B and I, the
+sandboxed runner, the archive, the gates and the audits) and does not hand-design improvements of B or I. Any change
+to B or I that is not a bug fix is a designer intervention, recorded in the ledger with its reason; a level of R1 to
+R3 reached after an intervention counts only from that point. A bug fix is recorded as such, with a failing test
+first, and every reading it affected is redone. After six consecutive meta-generations in which no candidate beats
+its parent at screening, generation stops, the cause is diagnosed from the committed raw records, and one registered
+designer intervention is aimed at it.
+
+**Compute.** About two hours of the working session per run; long runs on GitHub-hosted runners through
+`.github/workflows/rsi6-runs.yml`, at most one plan in flight per run, at most six jobs per plan, each under five
+hours. The sealed targets and reserves stay sealed.
+
+**How it is read.** The full text of the directive is the stored prompt of the scheduled runs; this record keeps its
+decisions, definitions and gates. Track R is the only active line; the registration of its gates, panels and starting
+point is `rsi6/registry/track_r.json`, recorded in the ledger before the first candidate is generated, and its
+records are in `rsi6/results/track_r/`.

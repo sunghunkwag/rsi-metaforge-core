@@ -210,6 +210,9 @@ jobs:
       - name: Countermodels of Track A, mechanism 2 (interpretations found for a toy calculus and for set.mm's library; the filtered search finds the same proofs; fetches set.mm by hash)
         run: python -m rsi6.tests.test_countermodels
 
+      - name: Track R (the modifiable surface, the sandbox, B0 against design x's builder, the self-application link; fetches set.mm by hash)
+        run: python -m rsi6.tests.test_improver
+
       # These modules have no __main__ block, so they are run through unittest; "python -m" on
       # them alone would run nothing and still succeed.
       - name: Proof-form studies of 2026-12-01 to 12-04 (shape filter, anchored update, portfolio, capsules, templates, context replay)
@@ -304,6 +307,9 @@ jobs:
 
       - name: Countermodels of Track A, mechanism 2 (interpretations found for a toy calculus and for set.mm's library; the filtered search finds the same proofs; fetches set.mm by hash)
         run: python -m rsi6.tests.test_countermodels
+
+      - name: Track R (the modifiable surface, the sandbox, B0 against design x's builder, the self-application link; fetches set.mm by hash)
+        run: python -m rsi6.tests.test_improver
 
       # These modules have no __main__ block, so they are run through unittest; "python -m" on
       # them alone would run nothing and still succeed.

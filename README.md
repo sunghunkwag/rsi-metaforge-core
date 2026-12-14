@@ -10,15 +10,50 @@ environments are published benchmark families from operations research and predi
 as data and scored against their published references; a third form, formal proof, reads the
 Metamath database `set.mm` and accepts a proof only if the checking rule of the language does.
 
-## Status (2026-12-13)
+## Status (2026-12-14)
 
-* **The direction from 2026-12-11 (instruction 34).** After a review of the whole program, the
-  Owner chose two active lines, run twice a day by scheduled runs that commit directly to `main`:
+* **The direction from 2026-12-14 KST (instruction 35): Track R, the recursive improver.** After a
+  second review of the whole repository found that the only compounding ever measured here (the
+  proof form's chain, amendments 7 and 8) came from a builder its designer fixed, and that knobs
+  turned inside a fixed frame saturated, the Owner approved one line for every scheduled run: the
+  system changes **the procedure that builds its next generation** (data selection and weighting,
+  the observers of its premise-ranking model, the objective and its fitting, how the search spends
+  its units, the curriculum) **and the procedure that proposes those changes**. The builder B and
+  the improver I are versioned by content hash in [`rsi6/improver/`](rsi6/improver/); they cannot
+  touch the kernel, the checkers, the panels, scoring, the gates or the ledger. Exploration keeps an
+  archive of screened versions on development panels and claims nothing; claims are made only by
+  three gates registered before the first candidate
+  ([`rsi6/registry/track_r.json`](rsi6/registry/track_r.json)): **R1** (a found builder beats the
+  starting builder on a sealed panel at matched compute, then replicates on a second), **R2** (an
+  improver changed by its own edit produces better changes than its parent) and **R3** (three
+  successive R1 levels, each found by an improver that passed R2). Only R3 may be called recursive
+  self-improvement. Tracks A and B are on hold with their records kept, and process L is superseded
+  (language-model proposals continue only as one proposer inside the improver)
+  ([`rsi6/OWNER_DIRECTIVE.md`](rsi6/OWNER_DIRECTIVE.md), instruction 35; records in
+  [`rsi6/results/track_r/`](rsi6/results/track_r/)).
+* **Track R, phase 0 (machinery; 2026-12-13 UTC, run 1): no candidate generated yet, no gate used,
+  no sealed panel read.** The sealed panels are pinned by hash: S1, the 369 theorems of "Subclasses
+  and subsets" and "Basic operations on classes", and S2, the 300 theorems of "The empty set" through
+  "Power classes", sections no search has read (no theorem of the region already read is unused).
+  The starting builder B0 is design x's builder as a version of the modifiable surface; through the
+  new harness it reproduces the chain's next step exactly, here and on a hosted runner (generation 7
+  from M6: 192 of 354 train theorems, 602 events, the same model; 318 of the 504 development-panel
+  theorems; every row and proof identical, all 510 proofs accepted again by both checkers). The
+  improver I0, the sandbox, the archive and the self-application link (a builder's `build` also
+  fits the model that ranks the improver's edits) are built and tested; the gates (ledger record
+  9920) and the rule for when a candidate qualifies for a sealed panel (record 9922) were
+  registered before any candidate. Two bugs of the harness were fixed with failing tests first
+  (record 9921); one voids a calibration job, which is redone. The screening protocol is calibrated:
+  B0 screens 160 of 252 development-panel theorems and seven other fold assignments of its model
+  selection 156 to 165, so a candidate must prove more than 8 more than its parent to count as
+  beating it (record 9923); with B0 the chain's train pass is saturated (192, then 193 of 354).
+  Running on hosted runners: R1's null calibration
+  ([`rsi6/results/track_r/README.md`](rsi6/results/track_r/README.md)).
+* **The direction from 2026-12-11 to 12-13 (instruction 34; on hold since instruction 35).** The
+  Owner chose two lines, run twice a day by scheduled runs that commit directly to `main`:
   **Track A**, lemma invention in the proof form (the system invents lemmas from its own verified
   proofs and adds them to its library), and **Track B**, latent-space reasoning rebuilt around one
-  TRM-style tiny recursive backbone in `latent/`, one technique per run. A line is abandoned only
-  after its original attempt and three fixes have failed their gates. Process L is not continued;
-  its records stay ([`rsi6/OWNER_DIRECTIVE.md`](rsi6/OWNER_DIRECTIVE.md), instruction 34).
+  TRM-style tiny recursive backbone in `latent/`, one technique per run. Their readings follow.
 * **Track A (lemma invention): abandoned after its original attempt and three fixes (development, 2026-12-11 to
   12-13).** Every attempt invented lemmas from the chain's own accepted proofs of the train part (Tarski's system S2),
   both Metamath checkers accepted every lemma, and the next generation's model learned from proofs that cite them; none
@@ -261,6 +296,7 @@ later instruction are recorded in [`rsi6/OWNER_DIRECTIVE.md`](rsi6/OWNER_DIRECTI
 | Track B, L03: a learned exit (Ouro), 2026-12-12 (development) | when the backbone stops: by a gate trained with Ouro's objectives, or after a fixed number of steps | not passed: horizon 10 to 11 against 16 to 19 at matched compute on a panel to depth 36; the exit does not depend on the problem |
 | Track B, L04: the exit's gate trained on problems that need a second step, 2026-12-13 (development) | how the exit's gate is trained: after the backbone, on problems of varied depth and size, labelled by the next step | not passed: seed 8 passes (horizon 34 against 26), seeds 6 and 7 fail (36 against 36, 31 against 36 at four steps); the exit now depends on depth (Spearman 0.79 to 0.91) |
 | Track B, L05: the exit's Stage II label sharpened, 2026-12-13 (development) | how sharply the gate's label marks a step the next one does not improve (k = 300 instead of 50) | not passed: mean below 3 on every seed; seed 8 passes (27 against 26), seeds 6 and 7 fail (29 against 32; 30 against 29 but fewer right) at three steps |
+| Track R, phase 0, 2026-12-13 (machinery) | the builder B (curriculum, spending, data selection and weighting, observers, objective) and the improver I, as content-hashed versions | B0 reproduces the chain's generation 7 and its test exactly; gates R1 to R3 registered before any candidate; no candidate yet |
 
 ## How the claims are checked
 
@@ -325,6 +361,9 @@ python -m rsi6.tests.test_invention_select       # Track A, attempt 2: candidate
 python -m rsi6.tests.test_invention_general      # Track A, attempt 3: the most general statement of a fragment's steps; both checkers
 python -m rsi6.tests.test_invention_aware        # Track A, attempt 4: the primitive inv in design x's grammar; the search with and without it
 python -m rsi6.tests.test_countermodels          # Track A, mechanism 2: interpretations invented for a library; the filtered search
+python -m rsi6.tests.test_improver               # Track R: the surface, the sandbox, B0 against design x's builder, the self-application link
+python -m rsi6.improver.panels                   # Track R: the read region's inventory and the sealed panels, checked against their pins
+python -m rsi6.improver.run reproduce --builder 14800b2871168d6cd3f3caa9b1dfedbb0f515addb358a05131f7dd47f98eae53 --out run_out/reproduce
 
 python -m rsi6.experiments.independent_check     # every committed proof of the registered tests, checked again
 python -m rsi6.experiments.reread_proof_paired   # the paired second reading of amendments 7 and 8
@@ -347,6 +386,8 @@ rsi6/
   RESULTS.md           what was measured, misses first
   kernel/              problem forms, environment contract, measured runs, ledger, role locks, the Metamath checker
   learner/             every design of the learner; the proof search and its models; proposed/ (process L)
+  improver/            Track R: versions of the builder B and the improver I (versions/), the panels, the sandbox,
+                       the harness, the gates' procedures, the archive, the runner
   meta/                spaces of versions and the rounds of self-modification
   experiments/         drivers and readers of every process and test; paired.py; independent_check.py
   open/                the open design's discovery of mechanisms; the relay

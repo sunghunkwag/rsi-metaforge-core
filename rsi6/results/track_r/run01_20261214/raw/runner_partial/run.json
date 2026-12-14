@@ -1,0 +1,62 @@
+{
+ "id": 49178056959,
+ "name": "RSI-6 runs",
+ "head_branch": "rsi6/run-track-r-p0-calibration",
+ "head_sha": "69c9ef0d2a37c408d165e40255561a4ce609473a",
+ "status": "in_progress",
+ "conclusion": null,
+ "created_at": "2026-12-13T23:20:07Z",
+ "updated_at": "2026-12-13T23:20:32Z",
+ "html_url": "https://github.com/sunghunkwag/rsi-metaforge-core/actions/runs/49178056959",
+ "jobs": [
+  {
+   "name": "Read the plan",
+   "status": "completed",
+   "conclusion": "success",
+   "started_at": "2026-12-13T23:20:10Z",
+   "completed_at": "2026-12-13T23:20:16Z"
+  },
+  {
+   "name": "Fetch the published benchmark data",
+   "status": "completed",
+   "conclusion": "success",
+   "started_at": "2026-12-13T23:20:18Z",
+   "completed_at": "2026-12-13T23:20:29Z"
+  },
+  {
+   "name": "track-r-p0-calibration / salts-b",
+   "status": "in_progress",
+   "conclusion": null,
+   "started_at": "2026-12-13T23:20:32Z",
+   "completed_at": null
+  },
+  {
+   "name": "track-r-p0-calibration / null-edit",
+   "status": "in_progress",
+   "conclusion": null,
+   "started_at": "2026-12-13T23:20:31Z",
+   "completed_at": null
+  },
+  {
+   "name": "track-r-p0-calibration / reproduce",
+   "status": "completed",
+   "conclusion": "success",
+   "started_at": "2026-12-13T23:20:32Z",
+   "completed_at": "2026-12-13T23:34:31Z"
+  },
+  {
+   "name": "track-r-p0-calibration / salts-a",
+   "status": "in_progress",
+   "conclusion": null,
+   "started_at": "2026-12-13T23:20:31Z",
+   "completed_at": null
+  },
+  {
+   "name": "track-r-p0-calibration / null-salt",
+   "status": "in_progress",
+   "conclusion": null,
+   "started_at": "2026-12-13T23:20:31Z",
+   "completed_at": null
+  }
+ ]
+}
