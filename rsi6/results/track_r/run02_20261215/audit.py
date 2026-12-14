@@ -3,7 +3,9 @@
 * ``nulls DIR``: R1's two null calibrations launched by run 1 (plan ``track-r-p0-calibration``, workflow run
   49178056959), read as recorded and held against the compute rule of the registration (``rsi6/registry/track_r.json``,
   ``gates.R1.compute``): where an opponent's CPU differs from F's by more than 10%, the cheaper arm's units are raised
-  until its CPU lies inside the band, and the first run inside it is the one compared.
+  until its CPU lies inside the band, and the first run inside it is the one compared. Also used on the two null
+  calibrations that draft pull request 82 redid with its repaired procedure (commit 06ad486,
+  ``rsi6/results/track_r/mg01_20261214/raw/track-r-mg1-null-*/``), giving ``null_audit_pr82.json``.
 * ``development FILE``: the first development comparison of the parallel Track R line (draft pull request 82, commit
   06ad486, ``rsi6/results/track_r/mg03_20261214/raw/track-r-mg3-development-0/development_90f599109240ec73.json.gz``),
   recomputed from its rows with ``rsi6/experiments/paired.py`` and held against R1's decision rule.

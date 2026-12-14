@@ -19,7 +19,8 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
   CPU-matched B0's 315, but 329 also for one generation given the whole budget). This run confirmed against the
   registration the three defects of `main`'s R1 procedure that #82 repairs, collected run 1's two null calibrations
   (both fail R1, as a null should, but neither ran as registered, so R1's null calibration on `main` is still
-  outstanding), and recomputed #82's development reading exactly (all 4,465 of its proofs pass both checkers). No
+  outstanding), and recomputed #82's development reading and its two repaired nulls exactly (every proof passes both
+checkers). No
   meta-generation was launched, so that the append-only archive and ledger do not fork; the Owner decides how the two
   lines join ([`rsi6/results/track_r/run02_20261215/README.md`](rsi6/results/track_r/run02_20261215/README.md)).
 * **The direction from 2026-12-14 KST (instruction 35): Track R, the recursive improver.** After a

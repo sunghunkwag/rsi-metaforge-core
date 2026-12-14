@@ -81,6 +81,14 @@ F against the matched B0: 20 gained, 6 lost, p 0.0094, Holm 0.0187; F against QF
 does not hold**; every number matches the recorded reading. Both checkers accept all 4,465 proofs. This checks the
 reading's arithmetic, its compute matching and its proofs, not the code that produced them.
 
+Its two repaired null calibrations were recomputed the same way (`null_audit_pr82.json`; from
+`rsi6/results/track_r/mg01_20261214/raw/track-r-mg1-null-edit/null_0bfd117f069a763c.json.gz`, sha256 `4dbddd32...`,
+and `.../track-r-mg1-null-salt/null_50218011910df255.json.gz`, sha256 `8d54333c...`, at `06ad486`): both fail R1 with
+every Holm-adjusted p at 1.0, every comparison inside the CPU band as registered (against QF, where F was the cheaper
+arm, F's units were raised: QF's CPU against F's +12.7% before and -1.5% after in `null-salt`, +10.2% and -2.9% in
+`null-edit`), and all 3,197 (`null-salt`) and 4,087 (`null-edit`) proofs pass both checkers. So on
+#82's line R1 has passed its null calibration (it can fail); on `main` it has not been run as registered.
+
 Of #82's code, only its repaired `rsi6/improver/gates.py` (at `06ad486`) was read: it interleaves the arms generation
 by generation, raises whichever of the two compared arms is cheaper, and checks the run after the twentieth step, as
 the registration asks. One difference from `main`'s procedure that does not touch the decision: after a step that
