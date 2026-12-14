@@ -209,6 +209,9 @@ jobs:
       - name: Track R paired proposal replay on an isolated archive
         run: python -m unittest rsi6.tests.test_paired_proposals
 
+      - name: Track R interleaving and CPU matching
+        run: python -m unittest rsi6.tests.test_gate_matching
+
       # These modules have no __main__ block, so they are run through unittest; "python -m" on
       # them alone would run nothing and still succeed.
       - name: Proof-form studies of 2026-12-01 to 12-04 (shape filter, anchored update, portfolio, capsules, templates, context replay)
@@ -309,6 +312,9 @@ jobs:
 
       - name: Track R paired proposal replay on an isolated archive
         run: python -m unittest rsi6.tests.test_paired_proposals
+
+      - name: Track R interleaving and CPU matching
+        run: python -m unittest rsi6.tests.test_gate_matching
 
       # These modules have no __main__ block, so they are run through unittest; "python -m" on
       # them alone would run nothing and still succeed.
