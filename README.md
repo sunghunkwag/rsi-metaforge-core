@@ -55,10 +55,13 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
   23 and 22 distinct builder proposals across two seeds, with 12 in common.
   The rehearsal measured no screening outcomes and made no R2 claim.
 * **[Track R meta-generation 1](rsi6/results/track_r/mg01_20261214/).**
-  The first screening plan includes 12 internal edits and two separate
+  The [first screening run](https://github.com/sunghunkwag/rsi-metaforge-core/actions/runs/49209219690)
+  includes 12 internal edits and two separate
   language-model proposals. It also repeats both development nulls
   after fixing R1 interleaving and CPU matching. Screening starts
   from 160 of 252, with at least 169 required to beat the parent.
+  The [feedback reader](rsi6/improver/feedback.py) verifies complete
+  batches before carrying their outcomes into the next proposal round.
 * **The direction from 2026-12-11 to 12-13 (instruction 34; on hold since instruction 35).** The
   Owner chose two lines, run twice a day by scheduled runs that commit directly to `main`:
   **Track A**, lemma invention in the proof form (the system invents lemmas from its own verified

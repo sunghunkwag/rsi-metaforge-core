@@ -6,6 +6,10 @@ This is the first screening batch after the calibration in
 [qualification rule](../../../registry/track_r_qualification.json).
 No confirmation or sealed panel is part of the [plan](../../../runs/track-r-mg1.json).
 
+[Hosted run 49209219690](https://github.com/sunghunkwag/rsi-metaforge-core/actions/runs/49209219690)
+uses the frozen commit `bdc17fb5671e78d5f985c1ce260ae677c5a7b459`.
+The feedback reader runs locally after the screening artifacts arrive.
+
 ## Before launching
 
 The previous two development nulls completed in
@@ -64,3 +68,24 @@ and separately for internal proposals. A screening win requires a
 full development comparison before any confirmation can be registered.
 Six consecutive meta-generations with no candidate beating its parent
 stop generation for diagnosis under instruction 35.
+
+### Feeding the next proposal round
+
+From the repository root, with all four screening artifacts extracted
+under `raw`, run the following commands. The first checks the complete
+batch and the B0 calibration with both checkers. Append `--record` to
+enter every result in the archive. Repeating the same import is safe.
+The second command writes local proposals and a plan for the next
+generation. It refuses an incomplete generation or six consecutive
+misses. It does not launch a run. Wait for the current plan to end
+and reconcile any concurrent proposals before publishing another.
+
+```sh
+python -m rsi6.improver.feedback check --generation 1 --plan rsi6/runs/track-r-mg1.json --folder rsi6/results/track_r/mg01_20261214/raw --run-id 49209219690
+python -m rsi6.improver.feedback propose --improver ca054502e2e6c79d8a85ec1e8085aeb4560cc6cce965c4dd91ed4b5b45810fae
+```
+
+I0 considers screened versions when choosing parents. Only groups
+with an eligible winning edit supply examples to the edit ranker.
+The feedback code preserves losses as well as wins. A generation
+with no such group does not manufacture a positive training label.

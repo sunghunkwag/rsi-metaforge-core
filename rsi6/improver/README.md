@@ -45,6 +45,8 @@ themselves) would be a change of the fixed machinery, which only a registered de
 | `check.py` | every proof in a run's records checked again, in a process that loads no version, by both Metamath checkers |
 | `meta.py` | one meta-generation (the improver run in a sandboxed child; children stored and archived; the screening plan); `add_lm` for a language-model proposer's version |
 | [`paired_proposals.py`](paired_proposals.py) | run an internal self-edit and compare the two improvers on the same archive and seeds, with [replay instructions](../results/track_r/paired_proposals/README.md) |
+| [`screen_audit.py`](screen_audit.py) | compare raw development screens with the B0 calibration and check all certificates |
+| [`feedback.py`](feedback.py) | verify a complete screening batch, enter every result and propose the next generation from that archive |
 
 ## The self-application link
 

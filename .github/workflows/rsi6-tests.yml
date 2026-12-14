@@ -209,8 +209,8 @@ jobs:
       - name: Track R paired proposal replay on an isolated archive
         run: python -m unittest rsi6.tests.test_paired_proposals
 
-      - name: Track R interleaving and CPU matching
-        run: python -m unittest rsi6.tests.test_gate_matching rsi6.tests.test_screen_audit
+      - name: Track R interleaving, CPU matching and feedback
+        run: python -m unittest rsi6.tests.test_gate_matching rsi6.tests.test_screen_audit rsi6.tests.test_track_r_feedback
 
       # These modules have no __main__ block, so they are run through unittest; "python -m" on
       # them alone would run nothing and still succeed.
@@ -313,8 +313,8 @@ jobs:
       - name: Track R paired proposal replay on an isolated archive
         run: python -m unittest rsi6.tests.test_paired_proposals
 
-      - name: Track R interleaving and CPU matching
-        run: python -m unittest rsi6.tests.test_gate_matching rsi6.tests.test_screen_audit
+      - name: Track R interleaving, CPU matching and feedback
+        run: python -m unittest rsi6.tests.test_gate_matching rsi6.tests.test_screen_audit rsi6.tests.test_track_r_feedback
 
       # These modules have no __main__ block, so they are run through unittest; "python -m" on
       # them alone would run nothing and still succeed.
