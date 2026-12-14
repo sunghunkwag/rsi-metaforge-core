@@ -5,6 +5,11 @@ The active line from 2026-12-14 (KST). The decision, its definitions and its gat
 
 ## Where it stands
 
+**[Meta-generation 5](mg05_20261215/README.md)** tests twelve internal
+edits and two language-model proposals. All internal edits have
+internal builder ancestry. Their three parents share a parent and
+two have identical solve sets. The edit model still assigns tied costs.
+
 **[Meta-generation 4](mg04_20261215/README.md) completed.** The best
 of 14 edits scored 172 of 252. It gained three over its parent and
 lost none. Neither it nor any other edit cleared the parent margin.

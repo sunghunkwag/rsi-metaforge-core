@@ -78,6 +78,12 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
   Its parent came from a language-model proposal. The best exclusively
   internal builder lineage scored 171. None of the 14 edits cleared the
   parent margin. All 48 proposed edit costs tied at four bits each.
+* **[Track R meta-generation 5](rsi6/results/track_r/mg05_20261215/).**
+  Twelve internal proposals come from three related parents. Two
+  separate proposals test per-observer regularization mixtures and
+  learned corrections for the frequency of competing choices.
+  The [retention reader](rsi6/improver/retention.py) distinguishes
+  recovered cases from first solves across the preceding waves.
 * **The direction from 2026-12-11 to 12-13 (instruction 34; on hold since instruction 35).** The
   Owner chose two lines, run twice a day by scheduled runs that commit directly to `main`:
   **Track A**, lemma invention in the proof form (the system invents lemmas from its own verified

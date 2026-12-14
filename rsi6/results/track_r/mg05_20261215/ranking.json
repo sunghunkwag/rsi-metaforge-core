@@ -1,0 +1,135 @@
+{
+ "archive_head": "79bab3d38da21521f592f259f1144932e7dbeb33c04974ca1b310eb6789fae5f",
+ "incumbent": "195a7c06920f1290dc00ab32dc7c0948e00cd8fb111a8e30243afb858c7d3c4d",
+ "improver": "ca054502e2e6c79d8a85ec1e8085aeb4560cc6cce965c4dd91ed4b5b45810fae",
+ "seed": 5,
+ "observed": {
+  "parents": [
+   "1252b07f13ef9ecc2d8a496fc38fb8e1e88489ae7e4c0d156975939f0485e675",
+   "4762c12752a37af2992196fcd6226b335d3639486e492c678d865484ec2f7ccb",
+   "a6490288a7eef60365e994fbcf0b70c64918730d909432005c61e353d15f5990"
+  ],
+  "edit_events": 1,
+  "model": {
+   "specs": [],
+   "l2": 1.0,
+   "eps": 0.05,
+   "floor": 0.5,
+   "events": 1,
+   "chosen": [],
+   "weights": {}
+  },
+  "costs": [
+   {
+    "parent": "1252b07f13ef9ecc2d8a496fc38fb8e1e88489ae7e4c0d156975939f0485e675",
+    "values": [
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0
+    ]
+   },
+   {
+    "parent": "4762c12752a37af2992196fcd6226b335d3639486e492c678d865484ec2f7ccb",
+    "values": [
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0
+    ]
+   },
+   {
+    "parent": "a6490288a7eef60365e994fbcf0b70c64918730d909432005c61e353d15f5990",
+    "values": [
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0
+    ]
+   }
+  ],
+  "preview_cpu_ns": 93750000,
+  "pools_with_distinct_costs": 0,
+  "ranked_slots": 9,
+  "novel_hashes": [
+   "9b0acf273163b45d0675c8717ae0ac863e98332f729002cb91e4c4facdf2688b",
+   "ad7d2b8768e1b05e692677c928d4f8ab619789589fc960770365a19212633277",
+   "feb6ee380a846d886129da69ca9cd943c90adad7922f9f30ad09c3814deb2e3a",
+   "a24a75de1283c7bf49594d275c30c8fa979c63162852ac0942698ba4f00aeb85",
+   "64ba8743b64d9129e97676f138dd9a2152a9cbf8a1e1d6cfa41e12e0322304c3",
+   "33032bcbc987ab82701c1a89e684d20a13bf6bf9d518dc0a2c904198b6c32cab",
+   "95c2814dc5e7cb85b99c64391a6b1a75cc76cdbb1c3f54016f691b24236994ac",
+   "745ce08b73e505d65e6291daeb99e8c744762da6beb84b5919a02c252466920e",
+   "c389721d37c515e29448a5c6f7ff886b6a0fc533ea22e0177cc038b7f2ae8dff",
+   "476b0212090aa51c689d7b9423f3b53b58ed8385a74d98e9af877873513f4a5f",
+   "ee19f27366ff98f052600a7b1f0e12d9dfe8a3d0584d52b53c075eedbcd0c71c",
+   "8d0c821f490d19d860c11fd39a3659d3736cc4df16fce76c99926531c69c4685"
+  ]
+ },
+ "without_edit_features": {
+  "parents": [
+   "1252b07f13ef9ecc2d8a496fc38fb8e1e88489ae7e4c0d156975939f0485e675",
+   "4762c12752a37af2992196fcd6226b335d3639486e492c678d865484ec2f7ccb",
+   "a6490288a7eef60365e994fbcf0b70c64918730d909432005c61e353d15f5990"
+  ],
+  "edit_events": 0,
+  "model": null,
+  "costs": [],
+  "preview_cpu_ns": 78125000,
+  "pools_with_distinct_costs": 0,
+  "ranked_slots": 0,
+  "novel_hashes": [
+   "7871cf1d79fccaf34cf22e418f425dbb91924307cc654fddb3f99572ad26d555",
+   "9a8f7958ebc5c1d8a5cb5060e3c2c6118c61b0dd6510028ff9390bc3960725b9",
+   "ca7dfde672c58b048ba7e88f399576f1cc8c89ef4f7bc2522cd57a84a39c418f",
+   "93b9ab7b9dc49b8ff40ad0edf0fe0b3c9e136cc3cf7816bec06101b6c489e81f",
+   "3346cf46c2fbd6bf17e68e1ec124e0e7d7bde2082924cf12b5c7c2b79832ebed",
+   "1ac4124881bcefa1fa086cdaab676df617e1372831f3de2c3d69d6e27235c952",
+   "d49c2e76d603a92d614514becb69f73c702b27bf2e41db1992b87ed4c8c1c6e0",
+   "03af16c04bafcfa1feb93a3641faba7184025db0e4a0a58f4fd88eed6973ede0",
+   "c389721d37c515e29448a5c6f7ff886b6a0fc533ea22e0177cc038b7f2ae8dff",
+   "772c5fdef42508f483f9e2672ab7a3bddc850be94a6f2ef87149f7fc49ceace3",
+   "821b1edddc3834c4890af17a2e1b7430be3c7cf6e627fcd2bfffebfca8c0dd5d"
+  ]
+ },
+ "identical_parents": true,
+ "shared_hashes": [
+  "c389721d37c515e29448a5c6f7ff886b6a0fc533ea22e0177cc038b7f2ae8dff"
+ ]
+}
