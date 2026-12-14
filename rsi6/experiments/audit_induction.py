@@ -56,25 +56,50 @@ def chain(first, second):
     return events
 
 
+def runs(scores, panel, domain):
+    """Include the extra-budget observations, using the recorded matching limit."""
+    base = early.BUDGET if domain == "proof" else core.CUTS
+    for arm, item in scores["raw"][panel][domain].items():
+        check(arm == item["arm"], "wrong arm")
+        yield item, base
+    for pair, match in scores["matched"][panel][domain].items():
+        if match["status"] == "extra":
+            item = match["result"]
+            limit, cost = match["attempts"][-1]
+            check(item["arm"] == match["arm"] and item["arm"] in pair.split("/")
+                  and base < limit <= 2*base and cost == item["cpu"], "wrong matched run")
+            yield item, limit
+
+
 def replay_witnesses(scores, split):
     db, checker, library = proofs._world()[:3]
     seen = set()
     for p in stats.PANELS:
-        runs = list(scores["raw"][p]["proof"].values())
-        runs.extend(item["result"] for item in scores["matched"][p]["proof"].values()
-                    if item["status"] == "extra")
-        for entry in runs:
+        for entry, budget in runs(scores, p, "proof"):
             labels = split["probes"][p]
             check(list(entry["results"]) == labels and len(labels) == len(entry["scores"]), "wrong panel")
             for name, value in zip(labels, entry["scores"]):
-                proof = entry["results"][name]["proof"]
+                outcome = entry["results"][name]
+                proof = outcome["proof"]
                 check(value == int(proof is not None), "invalid proof count")
-                if proof:
+                check(0 <= outcome["units"] <= budget + int(proof is None), "proof budget exceeded")
+                if proof is not None:
                     key = (name, tuple(proof))
                     if key not in seen:
                         proofs._verify(db, checker, library, name, proof)
                         seen.add(key)
     return seen
+
+
+def replay_classifier(item, task, policy, limit):
+    x, y, q, truth = task
+    tree, _ = core.induce(policy, x, np.eye(3)[y], limit=limit)
+    check(tree == item["tree"], "wrong classifier")
+    forecasts = core.predict(tree, q)
+    np.testing.assert_allclose(forecasts, item["probabilities"], rtol=0, atol=1e-12)
+    check(np.count_nonzero(forecasts.argmax(axis=1) == truth) == item["correct"], "wrong accuracy")
+    losses = np.square(forecasts).sum(axis=1) + 1 - 2*forecasts[np.arange(len(q)), truth]
+    np.testing.assert_allclose(-losses, item["scores"], rtol=0, atol=1e-12)
 
 
 def measured(scores, start, end):
@@ -98,15 +123,23 @@ def audit():
     proof_ids = set()
     targets, inputs = early.transfer.load()
     check(inputs == a["inputs"], "changed classification inputs")
-    for scores, record in ((a, first), (b, second)):
+    _, examples, source, split = late.data()
+    check(source == second["source"] and split == second["split"], "changed guide inputs")
+    for scores, record, start in ((a, first, 0), (b, second, 4)):
         proof_ids.update(replay_witnesses(scores, record["split"]))
+        states = record["states"]
+        rules = {f"G{i}": s["policy"] for i, s in enumerate(states["full"], start)}
+        rules.update({k: v[-1]["policy"] for k, v in states.items() if k != "full"})
+        rules.update(frozen=None, skills=None)
         for p, domains in targets.items():
-            for d, (_, _, q, truth) in domains.items():
-                for item in scores["raw"][p][d].values():
-                    forecasts = core.predict(item["tree"], q)
-                    np.testing.assert_allclose(forecasts, item["probabilities"], rtol=0, atol=1e-12)
-                    losses = np.square(forecasts).sum(axis=1) + 1 - 2*forecasts[np.arange(len(q)), truth]
-                    np.testing.assert_allclose(-losses, item["scores"], rtol=0, atol=1e-12)
+            for d, task in domains.items():
+                for item, limit in runs(scores, p, d):
+                    replay_classifier(item, task, rules[item["arm"]], limit)
+            if record is second:
+                for item, limit in runs(scores, p, "guide"):
+                    expected = late.guide(rules[item["arm"]], examples, split["guide"][p], limit)
+                    check(expected["tree"] == item["tree"], "wrong guide")
+                    np.testing.assert_allclose(expected["scores"], item["scores"], rtol=0, atol=1e-12)
     initial = stats.reading(measured(a, 0, 4))
     final = late.stats.reading(measured(b, 4, 12), initial["holm"])
     check(initial == a["reading"] and final == b["reading"], "statistical mismatch")

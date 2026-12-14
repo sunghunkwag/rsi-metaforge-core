@@ -1,11 +1,40 @@
 import json
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 
 from rsi6.experiments import audit_induction, continue_induction as late, dev_recursive_induction as first
 from rsi6.learner import induction_session as session
 from rsi6.kernel.ledger import digest
+from rsi6.tests.test_induction_proofs import toy
+
+
+class TestAudit(unittest.TestCase):
+    def witnesses(self, proof, units):
+        split = {"probes": {"A": ["target-p"], "B": ["target-q"]}}
+        results = {"target-p": dict(proof=proof, units=units)}
+        scores = dict(raw={p: {"proof": {}} for p in split["probes"]},
+                      matched={p: {"proof": {}} for p in split["probes"]})
+        scores["raw"]["A"]["proof"]["G0"] = dict(arm="G0", results=results, scores=[1])
+        with patch.object(audit_induction.proofs, "_world", return_value=toy()):
+            return audit_induction.replay_witnesses(scores, split)
+
+    def test_empty_witness_cannot_score(self):
+        self.assertRaises(ValueError, self.witnesses, [], 1)
+
+    def test_solved_theorem_cannot_use_the_failed_charge(self):
+        proof = ["wp", "base-id"]
+        self.assertEqual(len(self.witnesses(proof, first.BUDGET)), 1)
+        self.assertRaises(ValueError, self.witnesses, proof, first.BUDGET + 1)
+
+    def test_accuracy_must_match_the_predictions(self):
+        x, y = np.arange(6.)[:, None], np.repeat(np.arange(3), 2)
+        task = x, y, x, y
+        item = first.classification(None, task, 16)
+        item["correct"] -= 1
+        with self.assertRaisesRegex(ValueError, "accuracy"):
+            audit_induction.replay_classifier(item, task, None, 16)
 
 
 class TestSession(unittest.TestCase):
