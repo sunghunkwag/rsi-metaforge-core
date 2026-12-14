@@ -53,6 +53,7 @@ class Feedback(unittest.TestCase):
             self.assertEqual(before, self.path.read_bytes())
             result = self.read()
             self.assertEqual(result["all_candidates"], result["internal_only"])
+            self.assertEqual(result["internal_only"], result["internal_lineage"])
             self.assertEqual(result["internal_only"]["best"], 169)
             self.assertEqual(result["progress"][0]["internal_wins"], 1)
             self.assertEqual(result["progress"][0]["proposals"], 12)
@@ -67,6 +68,39 @@ class Feedback(unittest.TestCase):
         self.assertEqual(n["generation"], 2)
         with self.assertRaisesRegex(ValueError, "incomplete generation"):
             feedback.propose_next(I0, path=self.path, root=self.root, runs_dir=self.folder)
+
+    def test_internal_edit_with_external_ancestor(self):
+        for origin in ("lm", "calibration"):
+            parent = B0
+            for i, edit in enumerate((origin, "internal", "internal")):
+                h = f"{origin}{i}"
+                archive.add_version(self.book, "B", h, parent, edit, {})
+                parent = h
+        self.assertEqual(feedback.internal_lineage(self.book.records), set())
+
+    def test_lineage_reporting_does_not_change_screening(self):
+        parent, child = "a" * 64, "b" * 64
+        archive.add_version(self.book, "B", parent, B0, "lm", {}, meta_generation=0)
+        archive.add_screen(self.book, parent, "prior", 1, 150, 252, 1., 8, parent_proved=160)
+        archive.add_version(self.book, "B", child, parent, "internal", {}, meta_generation=1)
+        self.plan.write_text(json.dumps(dict(jobs=[dict(module="rsi6.improver.run",
+                                                       args=["screen", "--builder", child])])))
+        run = check.load(str(screen_audit.BASELINE))
+        run["builder"] = child
+        (self.folder / "screen_0.json").write_text(json.dumps(run))
+        with patch.object(check, "check", side_effect=checked):
+            result = self.read()
+        self.assertEqual(result["internal_only"]["wins"], 1)
+        self.assertEqual(result["progress"][-1]["internal_wins"], 1)
+        self.assertEqual(result["internal_lineage"], dict(proposals=0, wins=0, best=None, cpu_seconds=0))
+
+    def test_reject_broken_or_cyclic_ancestry_before_archive_walk(self):
+        archive.add_version(self.book, "B", "a", "b", "internal", {})
+        with self.assertRaisesRegex(ValueError, "invalid archive ancestry"):
+            self.read()
+        archive.add_version(self.book, "B", "b", "a", "internal", {})
+        with self.assertRaisesRegex(ValueError, "invalid archive ancestry"):
+            self.read()
 
     def test_refuse_partial_duplicate_or_invalid_batch_before_append(self):
         self.wave()

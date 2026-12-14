@@ -210,7 +210,9 @@ jobs:
         run: python -m unittest rsi6.tests.test_paired_proposals
 
       - name: Track R interleaving, CPU matching and feedback
-        run: python -m unittest rsi6.tests.test_gate_matching rsi6.tests.test_screen_audit rsi6.tests.test_track_r_feedback
+        run: >-
+          python -m unittest rsi6.tests.test_gate_matching rsi6.tests.test_screen_audit
+          rsi6.tests.test_track_r_feedback rsi6.tests.test_development_run rsi6.tests.test_development_audit
 
       # These modules have no __main__ block, so they are run through unittest; "python -m" on
       # them alone would run nothing and still succeed.
@@ -314,7 +316,9 @@ jobs:
         run: python -m unittest rsi6.tests.test_paired_proposals
 
       - name: Track R interleaving, CPU matching and feedback
-        run: python -m unittest rsi6.tests.test_gate_matching rsi6.tests.test_screen_audit rsi6.tests.test_track_r_feedback
+        run: >-
+          python -m unittest rsi6.tests.test_gate_matching rsi6.tests.test_screen_audit
+          rsi6.tests.test_track_r_feedback rsi6.tests.test_development_run rsi6.tests.test_development_audit
 
       # These modules have no __main__ block, so they are run through unittest; "python -m" on
       # them alone would run nothing and still succeed.

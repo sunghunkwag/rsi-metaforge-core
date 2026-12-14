@@ -48,11 +48,31 @@ def batches(plan, number, view):
     return requested
 
 
+def internal_lineage(records):
+    """Return internal edits whose entire builder ancestry consists of internal edits back to B0."""
+    kinds, internal = {}, set()
+    for v in records:
+        if v["type"] != "version":
+            continue
+        h, parent, kind = v["hash"], v["parent"], v["kind"]
+        # Check order before archive.view walks the parent links. Every edge must point backwards.
+        if h in kinds or (parent is not None and kinds.get(parent) != kind):
+            raise ValueError("invalid archive ancestry")
+        kinds[h] = kind
+        if kind == "B" and v["origin"] == "internal" and parent in internal:
+            internal.add(h)
+        if h == screens.B0 and kind == "B" and v["origin"] == "seed" and parent is None:
+            internal.add(h)
+    internal.discard(screens.B0)
+    return internal
+
+
 def accept(folder, plan_file, number, run_id, *, record=False, path=archive.PATH):
     """Validate the entire batch before an append. Replaying an identical run adds nothing."""
     folder, plan_file = Path(folder), Path(plan_file)
     book = archive.open_archive(path)
     initial = book.head()
+    lineage = internal_lineage(book.records)
     view = archive.view(book)
     by_hash = {v["hash"]: v for v in view}
     plan = json.loads(plan_file.read_bytes())
@@ -79,13 +99,16 @@ def accept(folder, plan_file, number, run_id, *, record=False, path=archive.PATH
                 raise ValueError("a different result is already recorded")
         else:
             pending.append((h, data))
-    def summarize(internal):
-        rows = [r for r in report["versions"].values() if not internal or r["origin"] == "internal"]
+
+    def summarize(rows):
         return dict(proposals=len(rows), wins=sum(r["beats_parent"] for r in rows),
                     best=max((r["proved"] for r in rows), default=None),
                     cpu_seconds=round(sum(r["cpu_seconds"] for r in rows), 2))
 
-    report.update(all_candidates=summarize(False), internal_only=summarize(True))
+    versions = report["versions"]
+    report.update(all_candidates=summarize(versions.values()),
+                  internal_only=summarize([r for r in versions.values() if r["origin"] == "internal"]),
+                  internal_lineage=summarize([r for h, r in versions.items() if h in lineage]))
     if record:
         if archive.open_archive(path).head() != initial:
             raise ValueError("archive advanced during verification")

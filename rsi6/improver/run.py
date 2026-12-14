@@ -14,6 +14,8 @@ are the ones the harness started with.
   theorem of the development panel at V units; one JSON per builder.
 * ``null --found H --base H0 --gens K --out DIR``: the R1 procedure (``gates.r1``) on the development panel, the null
   calibration the registration asks for before R1 is first used.
+* ``development --found H --base H0 --gens 3 --out DIR``: check both archived screening margins, then run the
+  same development procedure for a real candidate. This command cannot request a sealed panel.
 """
 from __future__ import annotations
 
@@ -141,19 +143,47 @@ def cmd_screen(args) -> None:
         sys.exit(1)
 
 
-def cmd_null(args) -> None:
+def _require_screen(args, view) -> None:
+    """Apply both strict margins in registry/track_r_qualification.json before starting the job."""
+    from rsi6.improver.screen_audit import B0, MARGIN, PANEL
+    if args.base != B0 or args.gens != 3:
+        raise ValueError("development requires B0 and three generations")
+    builders = {v["hash"]: v for v in view if v["kind"] == "B" and v["origin"] != "calibration"}
+    candidate = builders.get(args.found)
+    if not candidate or candidate["origin"] not in ("internal", "lm"):
+        raise ValueError("expected an archived candidate")
+
+    def count(h):
+        screen = builders.get(h, {}).get("screen")
+        if not screen or screen["of"] != PANEL or not 0 <= screen["proved"] <= PANEL:
+            raise ValueError("missing or invalid development screen")
+        return screen["proved"]
+
+    proved = count(args.found)
+    parent = count(candidate["parent"])
+    if (proved <= max(parent, count(B0)) + MARGIN or candidate.get("beats_parent") is not True
+            or candidate.get("gain") != proved - parent):
+        raise ValueError("candidate did not clear both registered screening margins")
+
+
+def cmd_compare(args) -> None:
     from rsi6.improver import gates
+    if args.cmd == "development":
+        from rsi6.improver import archive
+        _require_screen(args, archive.view(archive.open_archive()))
     world = C.World()
     sandbox.enter(args.out)
     g = guard()
     found, base = load_builder(args.found), load_builder(args.base)
     g.check()
-    print(f"R1 null calibration on the development panel: F = B/{args.found[:16]}, B0 = B/{args.base[:16]}", flush=True)
+    print(f"{args.cmd} on the development panel: F = B/{args.found[:16]}, B0 = B/{args.base[:16]}", flush=True)
     rec = gates.r1(world, found, base, generations=args.gens, guard=g, log=lambda m: print(m, flush=True))
     rec |= {"what": "Track R: the R1 procedure on the development panel (null calibration)", "found": args.found,
             "base": args.base, "generations": args.gens}
-    write(os.path.join(args.out, f"null_{args.found[:16]}.json"), rec)
-    print(f"R1 null: holds {rec['holds']}; tests {json.dumps(rec['tests'])}; holm "
+    if args.cmd == "development":
+        rec.update(stage="development", what="Track R development qualification on 504 theorems")
+    write(os.path.join(args.out, f"{args.cmd}_{args.found[:16]}.json"), rec)
+    print(f"{args.cmd}: holds {rec['holds']}; tests {json.dumps(rec['tests'])}; holm "
           f"{json.dumps({k: round(v['adjusted'], 4) for k, v in rec['holm'].items()})}", flush=True)
 
 
@@ -171,14 +201,15 @@ def main() -> None:
     s.add_argument("--every", type=int, default=2)
     s.add_argument("--procs", type=int, default=1)
     s.add_argument("--out", required=True)
-    n = sub.add_parser("null")
-    n.add_argument("--found", required=True)
-    n.add_argument("--base", required=True)
-    n.add_argument("--gens", type=int, default=3)
-    n.add_argument("--out", required=True)
+    for mode in ("null", "development"):
+        n = sub.add_parser(mode)
+        n.add_argument("--found", required=True)
+        n.add_argument("--base", required=True)
+        n.add_argument("--gens", type=int, default=3)
+        n.add_argument("--out", required=True)
     args = ap.parse_args()
     sys.setrecursionlimit(20000)
-    {"reproduce": cmd_reproduce, "screen": cmd_screen, "null": cmd_null}[args.cmd](args)
+    {"reproduce": cmd_reproduce, "screen": cmd_screen, "null": cmd_compare, "development": cmd_compare}[args.cmd](args)
 
 
 if __name__ == "__main__":
