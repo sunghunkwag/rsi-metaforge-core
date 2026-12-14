@@ -66,12 +66,13 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
   One of 14 edits cleared both screening margins. The internal edit
   added pool examples to a bit-weighted builder and scored 169 of 252,
   up nine over both its parent and B0. It used 42% more training units
-  than its parent. The gain still needs a CPU-matched development check.
+  than its parent. The full development comparison follows below.
 * **[Track R meta-generation 3](rsi6/results/track_r/mg03_20261214/).**
-  The plan pairs the 504-theorem development comparison with 14 new
-  screens. The first winning edit supplied one training example, but
-  the resulting model assigned tied costs. A replay checks the proposal
-  hashes with and without access to edit features.
+  The previous winner solved 329 of 504 against the CPU-matched
+  baseline's 315. A single training generation with the whole budget
+  also solved 329. The candidate failed development qualification.
+  None of 14 new screens cleared the parent margin. The highest count
+  was 171, with 170 for internal edits and for internal builder lineages.
 * **The direction from 2026-12-11 to 12-13 (instruction 34; on hold since instruction 35).** The
   Owner chose two lines, run twice a day by scheduled runs that commit directly to `main`:
   **Track A**, lemma invention in the proof form (the system invents lemmas from its own verified

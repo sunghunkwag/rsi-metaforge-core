@@ -5,17 +5,17 @@ The active line from 2026-12-14 (KST). The decision, its definitions and its gat
 
 ## Where it stands
 
-**[Meta-generation 3](mg03_20261214/README.md)** includes the first
-full development comparison of a screening winner. I0 also proposed
-12 internal edits, eight of which have exclusively internal builder
-ancestry. Two language-model edits test feature removal and discounting
-repeated choices. With just one training event the edit model assigned
-equal costs. No gate has been passed.
+**[Meta-generation 3](mg03_20261214/README.md) completed.** The
+second-generation screening winner beat the CPU-matched baseline
+329 to 315 on 504 development cases but tied the single-generation
+control 329 to 329. It did not qualify for confirmation. None of the
+14 new proposals gained nine over its parent. The highest score was
+171 of 252 overall and 170 among internal edits.
 
 **[Meta-generation 2](mg02_20261214/README.md) completed.** One of
 twelve internal edits and neither language-model edit cleared both
 margins. The internal builder scored 169 against 160 for its parent and
-B0. It is eligible for the full development procedure. The second
+B0. This triggered the full development procedure. The second
 builder at 169 improved on its parent by only two. The archive now
 contains one eligible training event for the edit ranker.
 
