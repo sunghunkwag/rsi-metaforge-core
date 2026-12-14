@@ -5,6 +5,11 @@ The active line from 2026-12-14 (KST). The decision, its definitions and its gat
 
 ## Where it stands
 
+**[Meta-generation 1](mg01_20261214/README.md) is prepared.** The first
+plan screens twelve internal and two language-model proposals and repeats
+both development nulls after the harness repairs in ledger entry 9924.
+No confirmation panel has been used.
+
 **Phase 0 (machinery), after run 1.** Built: the sealed panels, the modifiable surface (B0 and I0), the sandboxed
 runner, the archive, the self-application link, the gates' registration (ledger record 9920), the rule for when a
 candidate qualifies for a sealed panel (record 9922), the two-checker re-verification and the path for launching and

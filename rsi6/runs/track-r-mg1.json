@@ -1,0 +1,139 @@
+{
+ "what": "Track R meta-generation 1. Screen twelve internal edits and two separate language-model proposals from I0's brief. Repeat both R1 development nulls after the interleaving and compute control repairs. No confirmation panel is used.",
+ "tests": [
+  "rsi6.tests.test_improver",
+  "rsi6.tests.test_gate_matching",
+  "rsi6.tests.test_screen_audit"
+ ],
+ "fetch": [
+  "setmm"
+ ],
+ "jobs": [
+  {
+   "id": "screen-0",
+   "module": "rsi6.improver.run",
+   "args": [
+    "screen",
+    "--builder",
+    "88ef9a798b78eb1e0db49d559bb32d1a90387903ff344988038e80564b943150",
+    "--builder",
+    "fe1e8d8d3436b8647e7093328498d8fd6508d2d663dea75496bced745ef9897c",
+    "--builder",
+    "230a64a3325e47c9c4edabf7ac377b14273b6f25ee7ddc4f684c9c34bb49bbd7",
+    "--builder",
+    "96a41eba5ca578b4e73a1dc352958afbaa7bcc56fb2c5029161fc6f260a8c442",
+    "--gens",
+    "2",
+    "--gen-units",
+    "20000",
+    "--test-units",
+    "20000",
+    "--every",
+    "2",
+    "--out",
+    "run_out/screen-0"
+   ]
+  },
+  {
+   "id": "screen-1",
+   "module": "rsi6.improver.run",
+   "args": [
+    "screen",
+    "--builder",
+    "884b2b7acd198aa32061b24a6db75cf67c793832458b992a30f049556623e23a",
+    "--builder",
+    "6471d40f626cc7512ceafeb60aa5867827fb8522d3a4bb7ef2f3683d6996ff74",
+    "--builder",
+    "5c6c2be7914dc2277c8147a475978f9e9d1832f9dc54f5a6e07ac720dbadbba2",
+    "--builder",
+    "538c86d25caaad300821a39eb5a8ebd4ee3506a75f0c4453e2053aeb6b3345c1",
+    "--gens",
+    "2",
+    "--gen-units",
+    "20000",
+    "--test-units",
+    "20000",
+    "--every",
+    "2",
+    "--out",
+    "run_out/screen-1"
+   ]
+  },
+  {
+   "id": "screen-2",
+   "module": "rsi6.improver.run",
+   "args": [
+    "screen",
+    "--builder",
+    "a0d3f517c96611e98c7d26a8532b6a2433ba7c4f51f6e1b301d3cc65f0f4c363",
+    "--builder",
+    "4d7c0eb43c9eda10c87469940d5d41643b88ac1f856ba6f5e85b8aad83e360a5",
+    "--builder",
+    "7ae34f4ed347e742455e559b0f09dbf463ac12e0640b2fb2e2c9faae679d2e2a",
+    "--gens",
+    "2",
+    "--gen-units",
+    "20000",
+    "--test-units",
+    "20000",
+    "--every",
+    "2",
+    "--out",
+    "run_out/screen-2"
+   ]
+  },
+  {
+   "id": "screen-3",
+   "module": "rsi6.improver.run",
+   "args": [
+    "screen",
+    "--builder",
+    "0496166e756db0baf20db62388f60cd923371509271c620d8b16104e0c8b8f42",
+    "--builder",
+    "a2fb5e6f5c7f7fd993c59cbde1157822d2a3ce941aed6691dce2bbf4ccf0cb0b",
+    "--builder",
+    "4ac05d70695a38a543dd307bc83ea4dbc8cc29231e0a5b5b5c9cff2976beea0b",
+    "--gens",
+    "2",
+    "--gen-units",
+    "20000",
+    "--test-units",
+    "20000",
+    "--every",
+    "2",
+    "--out",
+    "run_out/screen-3"
+   ]
+  },
+  {
+   "id": "null-salt",
+   "module": "rsi6.improver.run",
+   "args": [
+    "null",
+    "--found",
+    "50218011910df255cd3d6dda99c4473e96c64660ae00b1ef6affa7e73a59b878",
+    "--base",
+    "14800b2871168d6cd3f3caa9b1dfedbb0f515addb358a05131f7dd47f98eae53",
+    "--gens",
+    "3",
+    "--out",
+    "run_out/null-salt"
+   ]
+  },
+  {
+   "id": "null-edit",
+   "module": "rsi6.improver.run",
+   "args": [
+    "null",
+    "--found",
+    "0bfd117f069a763ca3a2594f0a096ea136aaf160222b8253f91877ffa9f50901",
+    "--base",
+    "14800b2871168d6cd3f3caa9b1dfedbb0f515addb358a05131f7dd47f98eae53",
+    "--gens",
+    "3",
+    "--out",
+    "run_out/null-edit"
+   ]
+  }
+ ]
+}

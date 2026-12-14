@@ -47,13 +47,18 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
   B0 screens 160 of 252 development-panel theorems and seven other fold assignments of its model
   selection 156 to 165, so a candidate must prove more than 8 more than its parent to count as
   beating it (record 9923); with B0 the chain's train pass is saturated (192, then 193 of 354).
-  Running on hosted runners: R1's null calibration
+  The original R1 development nulls were subsequently voided
   ([`rsi6/results/track_r/README.md`](rsi6/results/track_r/README.md)).
 * **Track R paired proposal replay (machinery).** In a separate
   [rehearsal on a frozen archive](rsi6/results/track_r/paired_proposals/),
   I0 edited its own proposal weights. I0 and the edited improver generated
   23 and 22 distinct builder proposals across two seeds, with 12 in common.
   The rehearsal measured no screening outcomes and made no R2 claim.
+* **[Track R meta-generation 1](rsi6/results/track_r/mg01_20261214/).**
+  The first screening plan includes 12 internal edits and two separate
+  language-model proposals. It also repeats both development nulls
+  after fixing R1 interleaving and CPU matching. Screening starts
+  from 160 of 252, with at least 169 required to beat the parent.
 * **The direction from 2026-12-11 to 12-13 (instruction 34; on hold since instruction 35).** The
   Owner chose two lines, run twice a day by scheduled runs that commit directly to `main`:
   **Track A**, lemma invention in the proof form (the system invents lemmas from its own verified
