@@ -1,0 +1,143 @@
+{
+ "what": "Track R meta-generation 2. Screen twelve internal descendants of three screened builders, plus two independent language-model edits of the pool curriculum builder. Parent choices use the measured archive. No ranking model was trained. No confirmation panel is used.",
+ "tests": [
+  "rsi6.tests.test_improver",
+  "rsi6.tests.test_screen_audit",
+  "rsi6.tests.test_track_r_feedback"
+ ],
+ "fetch": [
+  "setmm"
+ ],
+ "jobs": [
+  {
+   "id": "screen-0",
+   "module": "rsi6.improver.run",
+   "args": [
+    "screen",
+    "--builder",
+    "90f599109240ec73861d906fd40dcb8d1eaaddbe42e3d0bced64a9aeb5bef68a",
+    "--builder",
+    "ffceadf76c410398857ceede610d768114396fa9dcf98135cbb3101a6c431a9b",
+    "--builder",
+    "878f5bb10f9198c7d10c3de18ce28af2e64c8d77c61303764f36dc1e8b9b0595",
+    "--gens",
+    "2",
+    "--gen-units",
+    "20000",
+    "--test-units",
+    "20000",
+    "--every",
+    "2",
+    "--out",
+    "run_out/screen-0"
+   ]
+  },
+  {
+   "id": "screen-1",
+   "module": "rsi6.improver.run",
+   "args": [
+    "screen",
+    "--builder",
+    "1caeea59bbc667a91f781d1694d6a5b578c58221551b912cdf17fc76a004ec42",
+    "--builder",
+    "ef73b8fda4ba756d685a9259fb06f9f5e222af7461eb65358cecd85bfa47292d",
+    "--builder",
+    "d2eaa070a8d509962493983348375c1b8ff88fdfcb8636d895d7a3d8683e238b",
+    "--gens",
+    "2",
+    "--gen-units",
+    "20000",
+    "--test-units",
+    "20000",
+    "--every",
+    "2",
+    "--out",
+    "run_out/screen-1"
+   ]
+  },
+  {
+   "id": "screen-2",
+   "module": "rsi6.improver.run",
+   "args": [
+    "screen",
+    "--builder",
+    "b04d709b48dba37ff6902cadb6756235fd14a4268ec991488876218c6e6b1088",
+    "--builder",
+    "acf41d856049f98da9aea437bc3dd4413f76490da4fe010ac6572057d07689ec",
+    "--gens",
+    "2",
+    "--gen-units",
+    "20000",
+    "--test-units",
+    "20000",
+    "--every",
+    "2",
+    "--out",
+    "run_out/screen-2"
+   ]
+  },
+  {
+   "id": "screen-3",
+   "module": "rsi6.improver.run",
+   "args": [
+    "screen",
+    "--builder",
+    "a39bffbdccd7f03ca63dbfb101a7316e798e7ad3d1192151db4741ab2671aee1",
+    "--builder",
+    "d2f2e14080ea7cda2c3923e80dae219963392bfa3e76a0fd8b162077f0565c51",
+    "--gens",
+    "2",
+    "--gen-units",
+    "20000",
+    "--test-units",
+    "20000",
+    "--every",
+    "2",
+    "--out",
+    "run_out/screen-3"
+   ]
+  },
+  {
+   "id": "screen-4",
+   "module": "rsi6.improver.run",
+   "args": [
+    "screen",
+    "--builder",
+    "f6ffd03ea26de3bd77351ed2801c7e72e953ea832390e7c2256a80ee0a942404",
+    "--builder",
+    "73ad9a4844a1245961cb36ee811d38a02e884a94e0e113ba224bccf717b765e7",
+    "--gens",
+    "2",
+    "--gen-units",
+    "20000",
+    "--test-units",
+    "20000",
+    "--every",
+    "2",
+    "--out",
+    "run_out/screen-4"
+   ]
+  },
+  {
+   "id": "screen-5",
+   "module": "rsi6.improver.run",
+   "args": [
+    "screen",
+    "--builder",
+    "adf3d1f861f62908d37f3b8f2cdbd8100b4925823de7b0c6117e3280d2dda432",
+    "--builder",
+    "297ac537f4f682c4c7218e063ef565afc9ed56ecc9fa4b3b8d49aa2a628dd05d",
+    "--gens",
+    "2",
+    "--gen-units",
+    "20000",
+    "--test-units",
+    "20000",
+    "--every",
+    "2",
+    "--out",
+    "run_out/screen-5"
+   ]
+  }
+ ]
+}

@@ -5,6 +5,11 @@ The active line from 2026-12-14 (KST). The decision, its definitions and its gat
 
 ## Where it stands
 
+**[Meta-generation 2](mg02_20261214/README.md)** takes the first batch's
+measured archive into parent selection. I0 proposed twelve internal changes
+from three parents. Two language-model proposals use the best screened
+builder. There are still no eligible wins to train the edit ranker.
+
 **[Meta-generation 1](mg01_20261214/README.md) completed.** No proposal
 cleared the margin. The best of twelve internal edits scored 167 of 252
 against B0's 160. The two language-model proposals scored 160 and 158.
