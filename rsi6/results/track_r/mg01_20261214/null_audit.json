@@ -1,0 +1,130 @@
+{
+  "null-edit": {
+    "comparisons": {
+      "F_vs_B0": {
+        "a": 314,
+        "b": 315,
+        "difference": -1,
+        "gained": 0,
+        "lost": 1,
+        "p": 1.0
+      },
+      "F_vs_QF": {
+        "a": 315,
+        "b": 316,
+        "difference": -1,
+        "gained": 6,
+        "lost": 7,
+        "p": 1.0
+      }
+    },
+    "cpu": {
+      "B0": {
+        "increased": "B0",
+        "matched_seconds": {
+          "B0": 2312.29,
+          "F": 2344.74
+        },
+        "original": {
+          "B0": 2027.31,
+          "F": 2344.74
+        }
+      },
+      "QF": {
+        "increased": "F",
+        "matched_seconds": {
+          "F": 2660.36,
+          "QF": 2583.85
+        },
+        "original": {
+          "F": 2344.74,
+          "QF": 2583.85
+        }
+      }
+    },
+    "found": "0bfd117f069a763ca3a2594f0a096ea136aaf160222b8253f91877ffa9f50901",
+    "holds": false,
+    "holm": {
+      "F_vs_B0": {
+        "adjusted": 1.0,
+        "p": 1.0,
+        "rejected": false
+      },
+      "F_vs_QF": {
+        "adjusted": 1.0,
+        "p": 1.0,
+        "rejected": false
+      }
+    },
+    "need": 6,
+    "verification": {
+      "proofs": 4087,
+      "refused_independent": [],
+      "refused_kernel": []
+    }
+  },
+  "null-salt": {
+    "comparisons": {
+      "F_vs_B0": {
+        "a": 316,
+        "b": 314,
+        "difference": 2,
+        "gained": 6,
+        "lost": 4,
+        "p": 0.75390625
+      },
+      "F_vs_QF": {
+        "a": 317,
+        "b": 314,
+        "difference": 3,
+        "gained": 7,
+        "lost": 4,
+        "p": 0.548828125
+      }
+    },
+    "cpu": {
+      "B0": {
+        "increased": null,
+        "matched_seconds": {
+          "B0": 2046.21,
+          "F": 2074.17
+        },
+        "original": {
+          "B0": 2046.21,
+          "F": 2074.17
+        }
+      },
+      "QF": {
+        "increased": "F",
+        "matched_seconds": {
+          "F": 2372.9,
+          "QF": 2337.9
+        },
+        "original": {
+          "F": 2074.17,
+          "QF": 2337.9
+        }
+      }
+    },
+    "found": "50218011910df255cd3d6dda99c4473e96c64660ae00b1ef6affa7e73a59b878",
+    "holds": false,
+    "holm": {
+      "F_vs_B0": {
+        "adjusted": 1.0,
+        "p": 0.75390625,
+        "rejected": false
+      },
+      "F_vs_QF": {
+        "adjusted": 1.0,
+        "p": 0.548828125,
+        "rejected": false
+      }
+    },
+    "need": 6,
+    "verification": {
+      "proofs": 3197,
+      "refused_independent": [],
+      "refused_kernel": []
+    }
+  }
+}

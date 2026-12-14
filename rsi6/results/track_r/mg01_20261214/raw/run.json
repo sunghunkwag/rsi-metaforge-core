@@ -1,0 +1,88 @@
+{
+ "run_id": 49209219690,
+ "head": "bdc17fb5671e78d5f985c1ce260ae677c5a7b459",
+ "branch": "rsi6/run-track-r-mg1",
+ "run_url": "https://github.com/sunghunkwag/rsi-metaforge-core/actions/runs/49209219690",
+ "jobs": [
+  {
+   "id": 151384722050,
+   "name": "Read the plan",
+   "conclusion": "success"
+  },
+  {
+   "id": 151384784382,
+   "name": "Fetch the published benchmark data",
+   "conclusion": "success"
+  },
+  {
+   "id": 151384852973,
+   "name": "track-r-mg1 / null-edit",
+   "conclusion": "success"
+  },
+  {
+   "id": 151384853005,
+   "name": "track-r-mg1 / screen-1",
+   "conclusion": "success"
+  },
+  {
+   "id": 151384853009,
+   "name": "track-r-mg1 / null-salt",
+   "conclusion": "success"
+  },
+  {
+   "id": 151384853017,
+   "name": "track-r-mg1 / screen-2",
+   "conclusion": "success"
+  },
+  {
+   "id": 151384853052,
+   "name": "track-r-mg1 / screen-3",
+   "conclusion": "success"
+  },
+  {
+   "id": 151384853069,
+   "name": "track-r-mg1 / screen-0",
+   "conclusion": "success"
+  }
+ ],
+ "artifacts": [
+  {
+   "id": 16726372648,
+   "name": "track-r-mg1-null-edit",
+   "size_in_bytes": 204173,
+   "digest": "sha256:993650a44123eb902fea3412251c37820214655e6f50017719292014cdbcaab5"
+  },
+  {
+   "id": 16723538293,
+   "name": "track-r-mg1-null-salt",
+   "size_in_bytes": 159421,
+   "digest": "sha256:bbf889fd4079920cc2718b66657caf9036e1222908e96dcfad89d3abe20a5573"
+  },
+  {
+   "id": 16720617534,
+   "name": "track-r-mg1-screen-1",
+   "size_in_bytes": 143220,
+   "digest": "sha256:bfe471670c5ea1c28226ad8c5162ddf32b34dbfac93b832515cecf0d71ddbcb3"
+  },
+  {
+   "id": 16719986369,
+   "name": "track-r-mg1-screen-0",
+   "size_in_bytes": 116502,
+   "digest": "sha256:e0ea4306c0a7d3b0a626ffd7d5049c007f005cb2e7707e401ca9b4509638761b"
+  },
+  {
+   "id": 16719557710,
+   "name": "track-r-mg1-screen-2",
+   "size_in_bytes": 91471,
+   "digest": "sha256:18ee8194ea4d4a59fbba96b9fcc9e8e8a38e5060e7cd6e9a5cae6938dd89d613"
+  },
+  {
+   "id": 16718911006,
+   "name": "track-r-mg1-screen-3",
+   "size_in_bytes": 90936,
+   "digest": "sha256:bbc3f0c6cd6ac70f3e28b91f79cb731f109ce9597660daf363419deecc7895d2"
+  }
+ ],
+ "zip_hashes_verified": true,
+ "extracted_bytes_verified": true
+}

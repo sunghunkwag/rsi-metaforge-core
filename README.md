@@ -56,10 +56,10 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
   The rehearsal measured no screening outcomes and made no R2 claim.
 * **[Track R meta-generation 1](rsi6/results/track_r/mg01_20261214/).**
   The [first screening run](https://github.com/sunghunkwag/rsi-metaforge-core/actions/runs/49209219690)
-  includes 12 internal edits and two separate
-  language-model proposals. It also repeats both development nulls
-  after fixing R1 interleaving and CPU matching. Screening starts
-  from 160 of 252, with at least 169 required to beat the parent.
+  found no qualifying candidate. The best of 12 internal edits included
+  earlier pool examples and solved 167 of 252, up from 160 with 169
+  required. The two language-model proposals solved 160 and 158.
+  Neither development null passed after repairing CPU matching.
   The [feedback reader](rsi6/improver/feedback.py) verifies complete
   batches before carrying their outcomes into the next proposal round.
 * **The direction from 2026-12-11 to 12-13 (instruction 34; on hold since instruction 35).** The

@@ -8,7 +8,64 @@ No confirmation or sealed panel is part of the [plan](../../../runs/track-r-mg1.
 
 [Hosted run 49209219690](https://github.com/sunghunkwag/rsi-metaforge-core/actions/runs/49209219690)
 uses the frozen commit `bdc17fb5671e78d5f985c1ce260ae677c5a7b459`.
-The feedback reader runs locally after the screening artifacts arrive.
+The feedback reader checked all fourteen screens before recording the batch.
+
+## Outcome
+
+**Zero of 14 proposals beat their parent by the registered margin.**
+The best internal proposal solved 167 of 252, two short of the required
+169. It added nine solutions and lost two relative to B0. This was the
+first consecutive miss. No development comparison or sealed confirmation
+was triggered. There were no qualifying wins for training I0's edit ranker.
+
+| Builder | Change | Training proofs, G1 / G2 | Test | Gained | Lost | CPU seconds |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 88ef9a79 | Penalty grid | 192 / 194 | 154 | 0 | 6 | 1,225.47 |
+| 884b2b7a | History decay | 192 / 193 | 160 | 0 | 0 | 1,226.62 |
+| a0d3f517 | Maximum bits | 192 / 193 | 160 | 0 | 0 | 1,277.33 |
+| 0496166e | 40,000 training units | 194 / 195 | 160 | 4 | 4 | 1,489.47 |
+| fe1e8d8d | Exploration mass | 192 / 179 | 165 | 7 | 2 | 1,228.82 |
+| 6471d40f | Include pool examples | 489 / 503 | 167 | 9 | 2 | 1,387.85 |
+| 4d7c0eb4 | Retry at 10,000 | 192 / 193 | 160 | 0 | 0 | 1,686.88 |
+| a2fb5e6f | Keep multiple passes | 192 / 193 | 165 | 6 | 1 | 761.50 |
+| 230a64a3 | 10,000 training units | 175 / 176 | 165 | 7 | 2 | 730.32 |
+| 5c6c2be7 | Retry at 20,000 | 192 / 193 | 160 | 0 | 0 | 2,127.78 |
+| 7ae34f4e | Observer gain | 192 / 205 | 161 | 5 | 4 | 1,240.82 |
+| 4ac05d70 | Bit weighting | 192 / 194 | 160 | 5 | 5 | 787.98 |
+| 96a41eba | LM, calibration | 192 / 193 | 160 | 0 | 0 | 1,233.18 |
+| 538c86d2 | LM, shrinkage | 192 / 193 | 158 | 0 | 2 | 1,232.47 |
+
+The pool proposal trained on 708 theorems per pass, including 354
+additional earlier theorems, within the original 7,080,000-unit cap.
+Training counts therefore have a different denominator. Its 167 is
+an exploratory maximum across candidates. It supplies one possible
+parent for further search. The two LM edits scored 160 and 158.
+The 12 internal candidates used 15,170.84 CPU seconds in total. All
+14 used 17,636.49. These sums describe cost across different machines.
+
+The [artifact manifest](raw/run.json) stores the six verified ZIP
+digests. Both checkers accepted 8,222 proof occurrences for the
+proposals and 545 for the reference, including training and test
+proofs. [Screen details](screens.json) include every gained and lost
+label, origin and parent. The verified archive ends this generation
+at `1365ff1da495f62391c96123efea4156a3b0d917b0948c31f599323a5c51a2d6`.
+
+## Repaired R1 calibration
+
+Neither development null passed. Each comparison below uses its own
+CPU match. The first adjustment sufficed in all three pairs that
+required one. The other pair started inside the band. Both checkers
+accepted all 7,284 proof occurrences. All four Holm-adjusted p-values
+were 1.0. These observations establish that the procedure can fail.
+
+| Null | F vs B0 | F vs one generation with the chain budget |
+| --- | ---: | ---: |
+| Different fold salt | 316 vs 314 | 317 vs 314 |
+| Random edit | 314 vs 315 | 315 vs 316 |
+
+Run `python -m rsi6.results.track_r.mg01_20261214.verify_nulls` to
+rebuild the [independent reading](null_audit.json) from the raw rows,
+certificates, unit budgets and CPU measurements.
 
 ## Before launching
 
