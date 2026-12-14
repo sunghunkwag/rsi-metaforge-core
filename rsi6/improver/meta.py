@@ -23,6 +23,9 @@ import random
 import subprocess
 import sys
 import tempfile
+import time
+
+import numpy as np  # Load the numerical runtime before installing the version hooks.
 
 from rsi6.improver import archive as A
 from rsi6.improver import sandbox, surface
@@ -41,17 +44,31 @@ def child(args) -> None:
     """Runs inside the sandbox: reads ``in.json`` from the run directory, writes ``out.json`` there."""
     with open(os.path.join(args.run, "in.json")) as f:
         job = json.load(f)
+    start = time.process_time_ns()
     sandbox.enter(args.run)
-    sources = {}
-    for kind, h in (("I", job["improver"]), ("B", job["incumbent"])):
+
+    def load(kind, h):
         src = surface.read(kind, h, job.get("root", surface.VERSIONS))
         problems = sandbox.audit_source(src)
         if problems:
             raise sandbox.Refused(f"{kind}/{h[:16]} fails the audit: {problems[:5]}")
-        sources[kind] = surface.load_source(src, f"{kind}_{h[:16]}")
-    imp, bld = sources["I"], sources["B"]
+        return surface.load_source(src, f"{kind}_{h[:16]}")
+
+    imp = load("I", job["improver"])
     rng = random.Random(job["seed"])
-    history = imp.edit_events(job["view"])
+    if job.get("self_edit"):
+        genome, edit = imp.self_edit(rng)
+        result = {"genome": genome, "edit": edit}
+    else:
+        result = _proposals(imp, load("B", job["incumbent"]), rng, job["view"])
+    result["cpu_ns"] = time.process_time_ns() - start
+    with open(os.path.join(args.run, "out.json"), "w") as f:
+        json.dump(result, f, allow_nan=False)
+
+
+def _proposals(imp, bld, rng, view):
+    """Shared path for a regular meta-generation and a paired comparison."""
+    history = imp.edit_events(view)
     n_events = len(history[0]["events"]) if history else 0
     rank, model_state = None, None
     if n_events:
@@ -59,21 +76,30 @@ def child(args) -> None:
         model = bld.model(model_state, imp.EDIT_SCHEMA)
 
         def rank(feats):
-            import numpy as np
             codes = {p: np.array([f[p] for f in feats]) for p in imp.EDIT_SCHEMA["cand"]}
             for p in imp.EDIT_SCHEMA["goal"]:
                 codes[p] = feats[0][p]
             return [float(c) for c in model.costs(codes, None, len(feats))]
-    parents = imp.choose_parents(job["view"], rng)
+    parents = imp.choose_parents(view, rng)
     per = max(1, imp.GENOME["children"] // max(1, len(parents)))
     out = []
     for p in parents:
         for kid in imp.propose(p, rng, rank=rank, n=per):
             out.append({"parent": p["hash"], "genome": kid["genome"], "edits": kid["edits"],
                         "features": kid["features"], "ranked": kid["ranked"]})
-    with open(os.path.join(args.run, "out.json"), "w") as f:
-        json.dump({"children": out, "edit_events": n_events, "edit_model": model_state,
-                   "parents": [p["hash"] for p in parents]}, f)
+    return {"children": out, "edit_events": n_events, "edit_model": model_state,
+            "parents": [p["hash"] for p in parents]}
+
+
+def preview(job: dict) -> dict:
+    """Execute one audited version call without entering anything in the archive."""
+    with tempfile.TemporaryDirectory() as run:
+        with open(os.path.join(run, "in.json"), "w") as f:
+            json.dump(job, f, allow_nan=False)
+        subprocess.run([sys.executable, "-B", "-m", "rsi6.improver.meta", "child", "--run", run],
+                       env=dict(os.environ, PYTHONPATH=ROOT), cwd=ROOT, check=True)
+        with open(os.path.join(run, "out.json")) as f:
+            return json.load(f)
 
 
 def propose(improver: str, meta_generation: int, seed: int, plan: str, jobs: int = 6, archive_path: str = A.PATH,
@@ -84,16 +110,8 @@ def propose(improver: str, meta_generation: int, seed: int, plan: str, jobs: int
     book = A.open_archive(archive_path)
     view = A.view(book)
     inc = incumbent(view)
-    with tempfile.TemporaryDirectory() as run:
-        with open(os.path.join(run, "in.json"), "w") as f:
-            json.dump({"improver": improver, "incumbent": inc["hash"], "seed": seed, "view": view,
-                       "root": versions_root}, f)
-        done = subprocess.run([sys.executable, "-m", "rsi6.improver.meta", "child", "--run", run],
-                              env=dict(os.environ, PYTHONPATH=ROOT), cwd=ROOT)
-        if done.returncode != 0:
-            raise SystemExit("the improver's child process failed")
-        with open(os.path.join(run, "out.json")) as f:
-            res = json.load(f)
+    res = preview({"improver": improver, "incumbent": inc["hash"], "seed": seed, "view": view,
+                   "root": os.path.abspath(versions_root)})
     made = []
     for kid in res["children"]:
         parent_src = surface.read("B", kid["parent"], versions_root)
