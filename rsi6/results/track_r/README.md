@@ -9,13 +9,13 @@ The active line from 2026-12-14 (KST). The decision, its definitions and its gat
 runner, the archive, the self-application link, the gates' registration (ledger record 9920), the rule for when a
 candidate qualifies for a sealed panel (record 9922), the two-checker re-verification and the path for launching and
 collecting runs; the starting point is reproduced exactly through the new harness, here and on a hosted runner. Two
-bugs of the harness were fixed with failing tests first (record 9921). Launched: the plan `track-r-p0-calibration`
-(the screening noise of eight fold salts of B0, R1's null calibration, the reproduction on a hosted runner). No
-candidate has been generated, no gate used, no sealed panel read.
+bugs of the harness were fixed with failing tests first (record 9921). The screening protocol is calibrated: B0 screens
+160 of 252 and seven other fold salts of it 156 to 165, so **m = 8** (record 9923). Still running from the plan
+`track-r-p0-calibration`: R1's null calibration. No candidate has been generated, no gate used, no sealed panel read.
 
 | Run | Folder | What |
 | --- | --- | --- |
-| 1 (2026-12-13, 22:53 UTC) | [`run01_20261214/`](run01_20261214/README.md) | phase 0: decision, panels, surface, sandbox, archive, registration, reproduction; calibration plan launched |
+| 1 (2026-12-13, 22:53 UTC) | [`run01_20261214/`](run01_20261214/README.md) | phase 0: decision, panels, surface, sandbox, archive, registration, reproduction; screening calibrated (m = 8); R1's null calibration running |
 
 ## Phase 0, run 1 (2026-12-13, 22:53 UTC): machinery
 

@@ -43,8 +43,11 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
   fits the model that ranks the improver's edits) are built and tested; the gates (ledger record
   9920) and the rule for when a candidate qualifies for a sealed panel (record 9922) were
   registered before any candidate. Two bugs of the harness were fixed with failing tests first
-  (record 9921); one voids a calibration job, which is redone. Running on hosted runners: the
-  screening protocol's noise (eight fold salts of B0) and R1's null calibration
+  (record 9921); one voids a calibration job, which is redone. The screening protocol is calibrated:
+  B0 screens 160 of 252 development-panel theorems and seven other fold assignments of its model
+  selection 156 to 165, so a candidate must prove more than 8 more than its parent to count as
+  beating it (record 9923); with B0 the chain's train pass is saturated (192, then 193 of 354).
+  Running on hosted runners: R1's null calibration
   ([`rsi6/results/track_r/README.md`](rsi6/results/track_r/README.md)).
 * **The direction from 2026-12-11 to 12-13 (instruction 34; on hold since instruction 35).** The
   Owner chose two lines, run twice a day by scheduled runs that commit directly to `main`:

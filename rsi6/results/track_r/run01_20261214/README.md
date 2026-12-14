@@ -59,6 +59,30 @@ confirmation on the sealed panels only if it beats its parent and B0 at screenin
 procedure holds for it on the development panel's 504 theorems (exploration, no claim). Each sealed panel is used
 once, so a screening gain that is noise must not spend one.
 
+* **`salts-a` and `salts-b`: the starting point at screening scale and the screening noise** (`raw/track-r-p0-calibration/`,
+  read by `rsi6/improver/read.py` into `calibration_reading.json`). B0 and seven fold salts of it, each 2 generations
+  from M6 and then every second theorem of the development panel at 20,000 units:
+
+  | Builder | Fold salt | Generations 7, 8 (of 354) | Screened (of 252) |
+  | --- | --- | --- | --- |
+  | B0 `14800b2871168d6c` | none | 192, 193 | **160** |
+  | `4cfef2b6745356f7` | salt-1 | 192, 205 | 163 |
+  | `542c267f7d4973da` | salt-2 | 192, 193 | 157 |
+  | `4068fceb3293920f` | salt-3 | 192, 205 | 163 |
+  | `9bc2793bd5772887` | salt-4 | 192, 193 | 165 |
+  | `c6334bdc3a256da9` | salt-5 | 192, 193 | 156 |
+  | `c6879bd94811f924` | salt-6 | 192, 193 | 159 |
+  | `eaaaf2e11c544189` | salt-7 | 192, 193 | 162 |
+
+  The 28 pairwise differences run from 0 to 9; their 95th percentile by nearest rank, **m = 8**, is recorded in the
+  ledger (record 9923) before any candidate. A candidate beats its parent at screening only if it proves more than 8
+  more; to beat B0 it needs at least 169 of 252. All 4,389 proofs of the eight screens pass both checkers again.
+  What the numbers show beside the margin: with B0 the chain's train pass is saturated (192, then 193 in generation 8
+  under six of the eight salts), and the fold assignment of the model's selection alone moves the screened count by up
+  to 9 theorems and, under two salts, generation 8's train count from 193 to 205.
+* **`null-salt` and `null-edit`** were still running when this run ended; the next run collects them (`null-edit` is
+  void by bug 1 below and is redone).
+
 ## Bug fixes (ledger record 9921)
 
 Two bugs of the fixed harness, each shown by a test that failed on the code before the fix (commit `02d1685`) and
@@ -84,12 +108,13 @@ Plan `track-r-p0-calibration` on branch `rsi6/run-track-r-p0-calibration`, five 
 | `null-salt` | R1's procedure on the development panel's 504 theorems: F = B0 under another fold salt, against B0 and QF |
 | `null-edit` | the same with F = B0 plus one random internal edit drawn by I0's operators without ranking (seed 20261214: `curriculum.retry_failed` 0 to 5,000); **void by bug 1**, to be redone |
 
-## Next (phase 0, run 2)
+## Next (run 2)
 
-Collect the plan; record the screened counts of the eight salts and m in the ledger; read the two null calibrations
-(R1 is void if the salt null passes); write the confirmation's test on a sealed panel (every earlier statement of
-set.mm in the library, as amendment 7's arm C) as a parameter of `gates.r1` that leaves its development path
-unchanged; then, with phase 0 complete, the first meta-generation (`meta.py propose` with I0) and its screening plan.
+Collect `null-salt` and read R1's null calibration on it (R1 is void if it passes). Phase 0's screening is calibrated
+(m = 8), so run 2 launches one plan with the first meta-generation (`meta.py propose` with I0, twelve candidates, five
+jobs) and the redo of `null-edit` with the fixed harness (one job). Before R1 is first used: the confirmation's test on
+a sealed panel as a parameter of `gates.r1` that leaves its development path unchanged. Before R2 is first used: R2's
+null calibration (I0 against itself under another meta-seed, and against a random edit of its own genome).
 
 ## Literature
 

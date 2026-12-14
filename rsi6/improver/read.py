@@ -30,13 +30,13 @@ def margin(counts: list) -> dict:
 
 def calibration(folder: str) -> dict:
     out = {}
-    rep = glob.glob(os.path.join(folder, "*reproduce*", "reproduce.json*"))
+    rep = glob.glob(os.path.join(folder, "**", "reproduce.json*"), recursive=True)
     if rep:
         r = check.load(rep[0])
         out["reproduce"] = {"identical": r["same_as_countermodels_arm_I"], "generation_proved": r["generation"]["proved"],
                             "test_proved": r["test"]["proved"], "generation_cpu_seconds": r["generation"]["cpu_seconds"],
                             "test_cpu_seconds": r["test"]["cpu_seconds"]}
-    screens = sorted(glob.glob(os.path.join(folder, "*salts*", "screen_*.json*")))
+    screens = sorted(glob.glob(os.path.join(folder, "**", "screen_*.json*"), recursive=True))
     rows = []
     for p in screens:
         r = check.load(p)
@@ -46,7 +46,7 @@ def calibration(folder: str) -> dict:
     if len(rows) >= 2:
         out["margin"] = margin([x["proved"] for x in rows])
     nulls = {}
-    for p in sorted(glob.glob(os.path.join(folder, "*null*", "null_*.json*"))):
+    for p in sorted(glob.glob(os.path.join(folder, "**", "null_*.json*"), recursive=True)):
         r = check.load(p)
         nulls[os.path.basename(os.path.dirname(p))] = {
             "found": r["found"], "holds": r["holds"], "tests": r["tests"],
