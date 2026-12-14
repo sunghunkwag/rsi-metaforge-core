@@ -12,6 +12,18 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
 
 ## Status (2026-12-15)
 
+* **Track R, run 3 (2026-12-15, 07:53 KST): still no decision on how the two Track R lines join, so again nothing
+  written to Track R's records on `main`; the other line's meta-generation 4 read, and what screening can resolve.**
+  This run collected the fourth meta-generation of draft pull request #82 (finished on a hosted runner, not collected
+  by that line) and read it from committed copies: 0 of its 14 candidates beat their parent by more than the margin of
+  8 theorems (0 of 12 internal edits; best 172 of 252), and both Metamath checkers accept all 13,683 proofs. Read over
+  all 64 builders screened so far, without a claim: the gains of candidates over their parents are distributed like the
+  differences between fold salts of the same builder (1 of 56 cleared the margin; 1.0 expected if no edit had any
+  effect); the one that cleared it led the matched B0 by 10 theorems on the half of the development panel it was
+  screened on and by 4 on the other half; its best lineages would need 178 to 180 of 252 when the union of everything
+  any builder proved is 181; and one screen resolves gains of about 8, against edit effects of a few theorems. #82 still
+  merges cleanly into `main`; the Owner's decision is still asked for
+  ([`rsi6/results/track_r/run03_20261215/README.md`](rsi6/results/track_r/run03_20261215/README.md)).
 * **Track R, run 2 (2026-12-15 KST): a second, parallel Track R line found; nothing written to Track R's records on
   `main`.** Draft pull requests #81 and #82, started from `main` after run 1 and not merged, repair R1's procedure and
   have run meta-generations 1 to 3 on hosted runners (the fourth is running): by their records one of 42 screened

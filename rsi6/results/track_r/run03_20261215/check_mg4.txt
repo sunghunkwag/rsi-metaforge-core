@@ -1,0 +1,14 @@
+rsi6/results/track_r/run03_20261215/raw/track-r-mg4/track-r-mg4-screen-0/screen-0/screen_1812cbb116699200.json.gz: 561 proofs; refused by the kernel 0, by the independent checker 0
+rsi6/results/track_r/run03_20261215/raw/track-r-mg4/track-r-mg4-screen-0/screen-0/screen_73ad36018dc98a62.json.gz: 992 proofs; refused by the kernel 0, by the independent checker 0
+rsi6/results/track_r/run03_20261215/raw/track-r-mg4/track-r-mg4-screen-0/screen-0/screen_e40eb22640adbd31.json.gz: 1163 proofs; refused by the kernel 0, by the independent checker 0
+rsi6/results/track_r/run03_20261215/raw/track-r-mg4/track-r-mg4-screen-1/screen-1/screen_195a7c06920f1290.json.gz: 1164 proofs; refused by the kernel 0, by the independent checker 0
+rsi6/results/track_r/run03_20261215/raw/track-r-mg4/track-r-mg4-screen-1/screen-1/screen_73c7109444c80085.json.gz: 563 proofs; refused by the kernel 0, by the independent checker 0
+rsi6/results/track_r/run03_20261215/raw/track-r-mg4/track-r-mg4-screen-1/screen-1/screen_eaaa1060581a62f9.json.gz: 1163 proofs; refused by the kernel 0, by the independent checker 0
+rsi6/results/track_r/run03_20261215/raw/track-r-mg4/track-r-mg4-screen-2/screen-2/screen_1252b07f13ef9ecc.json.gz: 1175 proofs; refused by the kernel 0, by the independent checker 0
+rsi6/results/track_r/run03_20261215/raw/track-r-mg4/track-r-mg4-screen-2/screen-2/screen_92909431ed28eea3.json.gz: 1161 proofs; refused by the kernel 0, by the independent checker 0
+rsi6/results/track_r/run03_20261215/raw/track-r-mg4/track-r-mg4-screen-3/screen-3/screen_7e478549b4672f8a.json.gz: 1160 proofs; refused by the kernel 0, by the independent checker 0
+rsi6/results/track_r/run03_20261215/raw/track-r-mg4/track-r-mg4-screen-3/screen-3/screen_a6490288a7eef603.json.gz: 1161 proofs; refused by the kernel 0, by the independent checker 0
+rsi6/results/track_r/run03_20261215/raw/track-r-mg4/track-r-mg4-screen-4/screen-4/screen_4762c12752a37af2.json.gz: 1175 proofs; refused by the kernel 0, by the independent checker 0
+rsi6/results/track_r/run03_20261215/raw/track-r-mg4/track-r-mg4-screen-4/screen-4/screen_82ada0585ab9d43a.json.gz: 548 proofs; refused by the kernel 0, by the independent checker 0
+rsi6/results/track_r/run03_20261215/raw/track-r-mg4/track-r-mg4-screen-5/screen-5/screen_0c9a76c2548b1e2b.json.gz: 1151 proofs; refused by the kernel 0, by the independent checker 0
+rsi6/results/track_r/run03_20261215/raw/track-r-mg4/track-r-mg4-screen-5/screen-5/screen_90fa731724fde753.json.gz: 546 proofs; refused by the kernel 0, by the independent checker 0

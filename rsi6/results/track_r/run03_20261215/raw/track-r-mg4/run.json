@@ -1,0 +1,69 @@
+{
+ "id": 49326544373,
+ "name": "RSI-6 runs",
+ "head_branch": "rsi6/run-track-r-mg4",
+ "head_sha": "06ad4869f56b072917d6f8c95f1970f56655f0f3",
+ "status": "completed",
+ "conclusion": "success",
+ "created_at": "2026-12-14T15:48:48Z",
+ "updated_at": "2026-12-14T17:03:11Z",
+ "html_url": "https://github.com/sunghunkwag/rsi-metaforge-core/actions/runs/49326544373",
+ "jobs": [
+  {
+   "name": "Read the plan",
+   "status": "completed",
+   "conclusion": "success",
+   "started_at": "2026-12-14T15:48:51Z",
+   "completed_at": "2026-12-14T15:49:00Z"
+  },
+  {
+   "name": "Fetch the published benchmark data",
+   "status": "completed",
+   "conclusion": "success",
+   "started_at": "2026-12-14T15:49:02Z",
+   "completed_at": "2026-12-14T15:49:16Z"
+  },
+  {
+   "name": "track-r-mg4 / screen-0",
+   "status": "completed",
+   "conclusion": "success",
+   "started_at": "2026-12-14T15:49:19Z",
+   "completed_at": "2026-12-14T16:37:02Z"
+  },
+  {
+   "name": "track-r-mg4 / screen-2",
+   "status": "completed",
+   "conclusion": "success",
+   "started_at": "2026-12-14T15:49:18Z",
+   "completed_at": "2026-12-14T16:17:31Z"
+  },
+  {
+   "name": "track-r-mg4 / screen-4",
+   "status": "completed",
+   "conclusion": "success",
+   "started_at": "2026-12-14T15:49:18Z",
+   "completed_at": "2026-12-14T16:29:44Z"
+  },
+  {
+   "name": "track-r-mg4 / screen-5",
+   "status": "completed",
+   "conclusion": "success",
+   "started_at": "2026-12-14T15:49:18Z",
+   "completed_at": "2026-12-14T16:34:25Z"
+  },
+  {
+   "name": "track-r-mg4 / screen-3",
+   "status": "completed",
+   "conclusion": "success",
+   "started_at": "2026-12-14T15:49:18Z",
+   "completed_at": "2026-12-14T16:36:35Z"
+  },
+  {
+   "name": "track-r-mg4 / screen-1",
+   "status": "completed",
+   "conclusion": "success",
+   "started_at": "2026-12-14T15:49:18Z",
+   "completed_at": "2026-12-14T17:03:11Z"
+  }
+ ]
+}

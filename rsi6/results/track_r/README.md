@@ -17,6 +17,7 @@ bugs of the harness were fixed with failing tests first (record 9921). The scree
 | --- | --- | --- |
 | 1 (2026-12-13, 22:53 UTC) | [`run01_20261214/`](run01_20261214/README.md) | phase 0: decision, panels, surface, sandbox, archive, registration, reproduction; screening calibrated (m = 8); R1's null calibration running |
 | 2 (2026-12-14, 16:02 UTC) | [`run02_20261215/`](run02_20261215/README.md) | a second Track R line found in draft pull requests #81 and #82; nothing written to the archive, ledger, surface or harness; run 1's nulls collected (void as calibrations: `main`'s R1 procedure departs from its registration in three ways); #82's development reading recomputed |
+| 3 (2026-12-14, 22:53 UTC) | [`run03_20261215/`](run03_20261215/README.md) | no Owner decision recorded, so again nothing written to Track R's records; #82's meta-generation 4 collected and read independently (0 of 14 beat their parent by more than m; every proof passes both checkers); what the screening signal can resolve, from all 64 screened outputs; #82 still merges cleanly |
 
 **After run 2 (2026-12-14, 16:02 UTC).** Run 1's plan is collected: both of R1's null calibrations fail R1, but
 neither ran by the registered procedure (`main`'s `gates.r1` runs its arms in sequence, compares a cheaper F unmatched,
@@ -24,6 +25,18 @@ and never checks a twentieth matching step), so R1's null calibration on `main` 
 on `main` until those defects are fixed. A parallel line in draft pull requests #81 and #82, not merged, has repaired
 them and run three meta-generations from the same snapshot; to keep the append-only records from forking, run 2
 launched no meta-generation and asks the Owner how the two lines join ([`run02_20261215/README.md`](run02_20261215/README.md)).
+
+**After run 3 (2026-12-14, 22:53 UTC).** No decision is recorded yet, so run 3 also wrote nothing to the archive,
+ledger, surface or harness and launched nothing. It collected #82's meta-generation 4 (left uncollected by that line)
+and read it from committed copies: **0 of 14 candidates beat their parent by more than m = 8** (0 of 12 internal edits;
+best 172 of 252, +3), and both checkers accept all 13,683 proofs. Over all 64 outputs screened so far (eight salts of
+B0, 56 candidates of both proposers) it describes, without a claim, why screening has found so little: gains over
+parents are distributed as fold-salt noise (1 of 56 beat its parent by more than 8, where 1.0 is expected if no edit
+had any effect); the one builder that did led the matched B0 by 10 on the theorems it was screened on and by 4 on the
+other half of the development panel; the best lineages need 178 to 180 of 252 when everything any builder has proved is
+181; and a single screen resolves gains of about 8 or more, against effects of a few theorems. On #82's line,
+meta-generations 3 and 4 are two consecutive misses of the six that stop generation
+([`run03_20261215/README.md`](run03_20261215/README.md)).
 
 ## Phase 0, run 1 (2026-12-13, 22:53 UTC): machinery
 
