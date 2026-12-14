@@ -22,7 +22,8 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
   effect); the one that cleared it led the matched B0 by 10 theorems on the half of the development panel it was
   screened on and by 4 on the other half; its best lineages would need 178 to 180 of 252 when the union of everything
   any builder proved is 181; and one screen resolves gains of about 8, against edit effects of a few theorems. #82 still
-  merges cleanly into `main`; the Owner's decision is still asked for
+  merges cleanly into `main`. During this run #82's line resumed (it collected meta-generation 4, with records equal to
+  this reading, and launched meta-generation 5); the Owner's decision is still asked for
   ([`rsi6/results/track_r/run03_20261215/README.md`](rsi6/results/track_r/run03_20261215/README.md)).
 * **Track R, run 2 (2026-12-15 KST): a second, parallel Track R line found; nothing written to Track R's records on
   `main`.** Draft pull requests #81 and #82, started from `main` after run 1 and not merged, repair R1's procedure and

@@ -36,7 +36,8 @@ had any effect); the one builder that did led the matched B0 by 10 on the theore
 other half of the development panel; the best lineages need 178 to 180 of 252 when everything any builder has proved is
 181; and a single screen resolves gains of about 8 or more, against effects of a few theorems. On #82's line,
 meta-generations 3 and 4 are two consecutive misses of the six that stop generation
-([`run03_20261215/README.md`](run03_20261215/README.md)).
+([`run03_20261215/README.md`](run03_20261215/README.md)). During run 3 that line resumed: it collected meta-generation 4
+(its records equal run 3's reading) and launched meta-generation 5 on a hosted runner.
 
 ## Phase 0, run 1 (2026-12-13, 22:53 UTC): machinery
 

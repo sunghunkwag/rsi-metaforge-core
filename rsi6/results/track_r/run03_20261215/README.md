@@ -127,6 +127,14 @@ it now.
 
 Until a decision is recorded, the scheduled runs do only what does not fork the records.
 
+## Postscript: the other line resumed during this run
+
+At 2026-12-14, 22:59 to 23:02 UTC, while this run was working, the other line pushed two commits to #82's branch:
+`bea2a28` collects meta-generation 4 into its archive (its fourteen screen records are identical to this run's reading:
+the same screened counts, parents' counts, gains and verdicts) and `04e8d86` freezes meta-generation 5 and launches it on
+a hosted runner (branch `rsi6/run-track-r-mg5`, in progress when this run ended). So Track R is being driven actively on
+#82's line, which makes the Owner's decision above (in particular which agent continues) more pressing, not less.
+
 ## Reproduce
 
 ```sh
