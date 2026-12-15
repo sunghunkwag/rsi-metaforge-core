@@ -72,6 +72,12 @@ count rests on must be accepted by both Metamath checkers (`rsi6/kernel/metamath
   gates R1 to R3 registered in `rsi6/registry/track_r.json` (recorded in the ledger before the
   first candidate), on sealed panels at full scale; only R3 may be called recursive
   self-improvement.
+* **No merge until success (instruction 36, 2026-12-15).** Draft pull requests #81 and #82, a second Track R line, are
+  not merged unless that line succeeds by the gates of instruction 35. The scheduled runs continue Track R on `main`
+  alone and do not write to those pull requests. `main`'s line keeps its new Track R records in files of its own (an
+  archive that begins with the 19 records both lines share, and a ledger chain anchored at shared ledger record 9923)
+  and never appends to `rsi6/results/track_r/archive.jsonl` or `rsi6/ledger/main.jsonl`, so that the other line stays
+  mergeable.
 * **Discipline (instruction 35, change D; it replaces instruction 34's change C).** The working
   session builds the machinery and does not hand-design improvements of B or I. A change to B or I
   that is not a bug fix is a designer intervention, recorded in the ledger with its reason; a level

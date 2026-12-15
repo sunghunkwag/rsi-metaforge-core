@@ -187,6 +187,11 @@ finding 1 as a designer intervention and committing the language-model briefs fr
 meta-generation 5, three more misses on that line reach the stop rule; the cause run 3 described (gains of a few
 theorems against a screen that resolves about 8; lineages near the most any builder has proved) is unchanged.
 
+**Postscript (2026-12-15, about 12:30 UTC): the Owner's answer.** "성공할떄까지 병합 없다" ("No merge until it
+succeeds"), recorded as instruction 36 in `rsi6/OWNER_DIRECTIVE.md` with how it is read: #81 and #82 are not merged
+unless their line succeeds by the gates; the scheduled runs continue on `main` alone, with records of their own so that
+the other line stays mergeable.
+
 ## Literature
 
 [`LITERATURE.md`](LITERATURE.md): no item newer than run 3; two not recorded before bear on this run (reward hacking

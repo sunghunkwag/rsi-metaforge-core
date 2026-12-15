@@ -1536,3 +1536,29 @@ hours. The sealed targets and reserves stay sealed.
 decisions, definitions and gates. Track R is the only active line; the registration of its gates, panels and starting
 point is `rsi6/registry/track_r.json`, recorded in the ledger before the first candidate is generated, and its
 records are in `rsi6/results/track_r/`.
+
+## Instruction 36 (2026-12-15, between 12:15 and 12:35 UTC; 21:15 to 21:35 KST): the Owner's decision, verbatim
+
+Runs 2 to 4 of Track R asked the Owner how the scheduled runs and the second Track R line, in draft pull requests #81
+and #82, join. Run 4's report gave three choices: (1) review and merge #81 and #82 and name one agent to write Track R's
+records (which run 4 suggested as the cheapest); (2) keep the scheduled runs on `main` alone; (3) pause the scheduled
+runs. The Owner answered, in reply to that report:
+
+> 성공할떄까지 병합 없다
+
+(In English: "No merge until it succeeds.")
+
+**How it is read.** This is the working session's reading, recorded so that the Owner can correct it; until corrected,
+the scheduled runs follow it.
+
+* #81 and #82 are not merged now. A merge comes only with success, judged by the gates of instruction 35; which passed
+  gate counts as success for a merge is the Owner's call when one passes. The scheduled runs do not merge, close or
+  write to those pull requests, and no longer read that line's outputs.
+* The scheduled runs stop waiting and continue Track R on `main` alone, in order: R1's three defects on `main` (run 2's
+  reading) fixed with failing tests first; R1's null calibration redone by the registered procedure; then one
+  meta-generation per run from `main`'s archive.
+* So that the line of #81 and #82 stays mergeable if it succeeds, `main`'s line never appends to the two hash-chained
+  files that #82 extends (`rsi6/results/track_r/archive.jsonl` and `rsi6/ledger/main.jsonl`). Its new records go to
+  files of its own: an archive that begins with the 19 records both lines share, byte for byte, and a ledger chain whose
+  first record names the hash of shared ledger record 9923 (`bd21a5e3...`). Its first record after that anchor is the
+  bug-fix record of run 4's fix of the sandbox, which run 4 deferred for this reason.

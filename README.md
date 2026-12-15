@@ -12,6 +12,12 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
 
 ## Status (2026-12-15)
 
+* **Instruction 36 (2026-12-15, about 21:30 KST): "No merge until it succeeds."** The Owner's answer to the question of
+  Track R's runs 2 to 4. Draft pull requests #81 and #82 (the second Track R line) are not merged unless that line
+  succeeds by the gates of instruction 35; the scheduled runs stop waiting and continue Track R on `main` alone (R1's
+  three defects fixed with failing tests first, R1's null calibration redone, then one meta-generation per run), with
+  their new records in an archive and a ledger chain of their own, so that the other line stays mergeable
+  ([`rsi6/OWNER_DIRECTIVE.md`](rsi6/OWNER_DIRECTIVE.md), instruction 36).
 * **Track R, run 4 (2026-12-15, 19:53 KST): still no decision on how the two Track R lines join, so nothing written to
   the archive or the ledger on `main`; the other line's meta-generation 5 read, that line reviewed, and the sandbox's
   read boundary fixed.** Meta-generation 5 of draft pull request #82 (finished on a hosted runner, not collected by

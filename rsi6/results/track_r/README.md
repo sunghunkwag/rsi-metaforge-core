@@ -55,6 +55,14 @@ repository's git store and the earlier outputs of its own screening job, write o
 no reading changes. Its ledger record waits for the lines to join, so that the ledger does not fork
 ([`run04_20261215/README.md`](run04_20261215/README.md)).
 
+**After instruction 36 (2026-12-15, about 12:30 UTC): "No merge until it succeeds."** #81 and #82 are not merged unless
+their line succeeds by the gates; the scheduled runs stop waiting and continue on `main` alone: R1's three defects fixed
+with failing tests first, R1's null calibration redone, then one meta-generation per run. `main`'s line writes its new
+records to an archive and a ledger chain of its own (beginning with the 19 archive records both lines share, and
+anchored at shared ledger record 9923), never to `archive.jsonl` or `rsi6/ledger/main.jsonl`, so that the other line
+stays mergeable; the first record of that chain is the deferred bug-fix record of run 4's sandbox fix
+([`rsi6/OWNER_DIRECTIVE.md`](../../OWNER_DIRECTIVE.md), instruction 36).
+
 ## Phase 0, run 1 (2026-12-13, 22:53 UTC): machinery
 
 * **Sealed panels pinned** (`rsi6/improver/panels.py`, `rsi6/registry/track_r_panels.json`). No theorem of the
