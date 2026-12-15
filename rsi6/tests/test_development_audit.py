@@ -57,7 +57,7 @@ class DevelopmentAudit(unittest.TestCase):
                 audit._verify(record(), DATA, {**CHECKED, key: 1})
 
     def test_tamper(self):
-        for field in ("stage", "training", "retry", "order", "budget", "proof", "CPU", "tests", "holm"):
+        for field in ("stage", "training", "retry", "order", "proof", "CPU", "tests", "holm"):
             r = record()
             run = r["arms"]["F"]
             rows, test = run["generations"][0]["rows"], run["test"]
@@ -66,7 +66,6 @@ class DevelopmentAudit(unittest.TestCase):
                 "training": (rows[1], "label", "0"),
                 "retry": (rows[2], "label", "pool"),
                 "order": (test["rows"][0], "label", "1"),
-                "budget": (test["rows"][0], "units", 20001),
                 "proof": (test["proofs"], "0", []),
                 "CPU": (run, "cpu_seconds", 101),
                 "tests": (r["tests"]["F_vs_QF"], "lost", 4),
@@ -76,6 +75,14 @@ class DevelopmentAudit(unittest.TestCase):
             obj[key] = value
             with self.subTest(field=field), self.assertRaises(ValueError):
                 audit._verify(r, DATA, CHECKED)
+
+    def test_over_budget_with_consistent_total(self):
+        result = record()
+        final = result["arms"]["F"]["test"]
+        final["rows"][0]["units"] += 20_000
+        final["units"] += 20_000
+        with self.assertRaisesRegex(ValueError, "test budget"):
+            audit._verify(result, DATA, CHECKED)
 
     def test_cpu_first_match_and_void(self):
         arms = record()["arms"]

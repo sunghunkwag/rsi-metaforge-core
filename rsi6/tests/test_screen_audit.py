@@ -14,6 +14,15 @@ def checked(paths):
 
 
 class ScreenAudit(unittest.TestCase):
+    def test_registration_is_pinned(self):
+        self.assertEqual(screen._registered_margin(screen.LEDGER), 8)
+        row = json.loads(screen.LEDGER.read_bytes().splitlines()[9923])
+        row["m"] -= 1
+        fake = self.root / "tampered.jsonl"
+        fake.write_text("{}\n" * 9923 + json.dumps(row))
+        with self.assertRaisesRegex(ValueError, "registration"):
+            screen._registered_margin(fake)
+
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)

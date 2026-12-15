@@ -18,6 +18,42 @@ def rows(proved=169, parent=160):
 
 
 class DevelopmentRun(unittest.TestCase):
+    def test_worker_cannot_read_or_overwrite_siblings(self):
+        with tempfile.TemporaryDirectory() as folder, patch.dict(run.sandbox._STATE), \
+                patch.object(run.sys, "addaudithook"), patch.object(run.sys, "dont_write_bytecode"):
+            own = Path(folder) / "first"
+            other = Path(folder) / "second" / "screen.json"
+            run.sandbox.enter(str(own), read_root=folder)
+            run.sandbox._hook("open", (own / "screen.json", "w", 0))
+            for mode in ("r", "w"):
+                with self.assertRaises(run.sandbox.Refused):
+                    run.sandbox._hook("open", (other, mode, 0))
+            with self.assertRaises(run.sandbox.Refused):
+                run.sandbox._hook("os.rename", (own / "file", other, -1, -1))
+
+    def test_sequential_builders_use_separate_children(self):
+        with tempfile.TemporaryDirectory() as folder, patch.object(run.C, "World"), \
+                patch.object(run.sandbox, "enter"), patch.object(run, "_screen_one") as direct, \
+                patch("multiprocessing.get_context") as context:
+            process = context.return_value.Process
+            process.return_value.is_alive.return_value = False
+            process.return_value.exitcode = 0
+            args = Namespace(out=folder, builder=["a" * 64, "b" * 64], procs=1)
+            run.cmd_screen(args)
+            direct.assert_not_called()
+            self.assertEqual([c.kwargs["args"][1] for c in process.call_args_list], args.builder)
+
+    def test_worker_write_paths_are_distinct_but_both_outputs_are_private(self):
+        with tempfile.TemporaryDirectory() as folder, patch.object(run.sandbox, "enter") as enter, \
+                patch.object(run, "_screen_one") as screen:
+            args = Namespace(out=folder)
+            for name in ("a" * 64, "b" * 64):
+                run._screen_child("world", name, args)
+                out = screen.call_args.args[2].out
+                self.assertEqual(Path(out).parent, Path(folder))
+                enter.assert_called_with(out, read_root=folder)
+            self.assertNotEqual(*(c.args[2].out for c in screen.call_args_list))
+
     def setUp(self):
         self.args = Namespace(cmd="development", found="c", base=B0, gens=3)
 
