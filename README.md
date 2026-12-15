@@ -10,8 +10,21 @@ environments are published benchmark families from operations research and predi
 as data and scored against their published references; a third form, formal proof, reads the
 Metamath database `set.mm` and accepts a proof only if the checking rule of the language does.
 
-## Status (2026-12-15)
+## Status (2026-12-16)
 
+* **Track R, run 5 (2026-12-16, 07:53 KST): main's line starts; R1's procedure fixed with failing tests first; R1's
+  null calibration and meta-generation 1 launched.** The first run under instruction 36. Main's line keeps its own
+  records: an archive that begins with the 19 records both Track R lines share, byte for byte
+  ([`rsi6/results/track_r/archive_main.jsonl`](rsi6/results/track_r/archive_main.jsonl)), and a ledger chain anchored at
+  shared ledger record 9923 ([`rsi6/ledger/track_r_main.jsonl`](rsi6/ledger/track_r_main.jsonl)), whose next records
+  are run 4's deferred bug-fix record of the sandbox and this run's bug fix of R1's procedure: its arms now run
+  interleaved generation by generation, the cheaper arm of a comparison is raised whichever it is (F included), and a
+  match at the twentieth step is compared (three tests fail on the old procedure and pass on the new). On a hosted
+  runner, plan `track-r-main-mg1` redoes R1's two null calibrations by the registered procedure and screens
+  meta-generation 1: 12 one-field edits of B0 that I0 proposed from main's archive (none ranked: the edit model has no
+  events yet) and one language-model candidate (a cumulative training record and a curriculum that tries first the
+  theorems the record says least about), admitted after an audit and a smoke run beside B0. No gate used, no sealed
+  panel read, no designer intervention ([`rsi6/results/track_r/run05_20261216/README.md`](rsi6/results/track_r/run05_20261216/README.md)).
 * **Instruction 36 (2026-12-15, about 21:30 KST): "No merge until it succeeds."** The Owner's answer to the question of
   Track R's runs 2 to 4. Draft pull requests #81 and #82 (the second Track R line) are not merged unless that line
   succeeds by the gates of instruction 35; the scheduled runs stop waiting and continue Track R on `main` alone (R1's

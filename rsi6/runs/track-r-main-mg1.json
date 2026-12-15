@@ -1,0 +1,135 @@
+{
+ "what": "Track R, main's line (instruction 36), run 5: R1's null calibration redone with the fixed procedure (rsi6/improver/gates.py; ledger rsi6/ledger/track_r_main.jsonl, record 2), on the development panel's 504 theorems as registered: F = B0 under another fold salt (50218011910df255) and F = B0 with one random internal edit drawn by I0's operators without ranking, seed 20261214 (0bfd117f069a763c), each against B0 and QF, 3 generations from M6; and meta-generation 1 of main's line: the 12 internal candidates I0 proposed from main's archive (meta-seed 20261216) and one language-model candidate, each screened by the registered protocol (2 generations from M6 at 20,000 units a train theorem, then every second theorem of the development panel at 20,000 units). The language-model candidate runs in a job of its own. CPU is compared only within a job. No sealed panel is read.",
+ "tests": [
+  "rsi6.tests.test_improver"
+ ],
+ "fetch": [
+  "setmm"
+ ],
+ "jobs": [
+  {
+   "id": "null-salt",
+   "module": "rsi6.improver.run",
+   "args": [
+    "null",
+    "--found",
+    "50218011910df255cd3d6dda99c4473e96c64660ae00b1ef6affa7e73a59b878",
+    "--base",
+    "14800b2871168d6cd3f3caa9b1dfedbb0f515addb358a05131f7dd47f98eae53",
+    "--gens",
+    "3",
+    "--out",
+    "run_out/null-salt"
+   ]
+  },
+  {
+   "id": "null-edit",
+   "module": "rsi6.improver.run",
+   "args": [
+    "null",
+    "--found",
+    "0bfd117f069a763ca3a2594f0a096ea136aaf160222b8253f91877ffa9f50901",
+    "--base",
+    "14800b2871168d6cd3f3caa9b1dfedbb0f515addb358a05131f7dd47f98eae53",
+    "--gens",
+    "3",
+    "--out",
+    "run_out/null-edit"
+   ]
+  },
+  {
+   "id": "screen-0",
+   "module": "rsi6.improver.run",
+   "args": [
+    "screen",
+    "--builder",
+    "20034098b463c78ff525fda94f23eda86fd25c6ec2d87306fd0d94ddc4744eaf",
+    "--builder",
+    "230a64a3325e47c9c4edabf7ac377b14273b6f25ee7ddc4f684c9c34bb49bbd7",
+    "--builder",
+    "0b428d3da3f49a06a668e2e358a50794776953f15619bac948b09f441206464d",
+    "--builder",
+    "f11608a1ec54f16a38e15bb03d4552eb36a9e44ff03859186b2849d7f3c79a09",
+    "--gens",
+    "2",
+    "--gen-units",
+    "20000",
+    "--test-units",
+    "20000",
+    "--every",
+    "2",
+    "--out",
+    "run_out/screen-0"
+   ]
+  },
+  {
+   "id": "screen-1",
+   "module": "rsi6.improver.run",
+   "args": [
+    "screen",
+    "--builder",
+    "3e544c599f8f541f8362a89b92588b3da87017422ff770a75bb50825f925e79b",
+    "--builder",
+    "a4f3f58efc25c712b99cb0f7d66a287c8165acb242f158b3ad637db533f21d82",
+    "--builder",
+    "480a8919c0d53e7932a416c749bfdd8d8e40673c596d108be756044b7fcdebec",
+    "--builder",
+    "250c3a8e38e1fec55569c19df1d10f67bf580040246aaa7e667c233baed503b3",
+    "--gens",
+    "2",
+    "--gen-units",
+    "20000",
+    "--test-units",
+    "20000",
+    "--every",
+    "2",
+    "--out",
+    "run_out/screen-1"
+   ]
+  },
+  {
+   "id": "screen-2",
+   "module": "rsi6.improver.run",
+   "args": [
+    "screen",
+    "--builder",
+    "0496166e756db0baf20db62388f60cd923371509271c620d8b16104e0c8b8f42",
+    "--builder",
+    "9b40dc555ea1db8ebc20f4b0c324242267b7dde969c8c7f98b4827bdc4a3583d",
+    "--builder",
+    "b5c0cf78b2deb808de8bfb83b3b9ca1ceac130c66790342a3a67233bd085392b",
+    "--builder",
+    "4db41ae536210fb6d077e685a83aabca889c5f6ef6f81fe6f54cdf44990f12cf",
+    "--gens",
+    "2",
+    "--gen-units",
+    "20000",
+    "--test-units",
+    "20000",
+    "--every",
+    "2",
+    "--out",
+    "run_out/screen-2"
+   ]
+  },
+  {
+   "id": "screen-lm",
+   "module": "rsi6.improver.run",
+   "args": [
+    "screen",
+    "--builder",
+    "74fa6535758110e6d2895b74fe184a42ab291d4fba6f19a99ceebe800cf63ac9",
+    "--gens",
+    "2",
+    "--gen-units",
+    "20000",
+    "--test-units",
+    "20000",
+    "--every",
+    "2",
+    "--out",
+    "run_out/screen-lm"
+   ]
+  }
+ ]
+}

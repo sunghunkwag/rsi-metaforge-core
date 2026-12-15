@@ -38,8 +38,8 @@ themselves) would be a change of the fixed machinery, which only a registered de
 | `surface.py` | storing, hashing, reading and loading versions; the genome block; diffs |
 | `sandbox.py` | the static audit of a version's source (also the names a `from ... import` brings in, NumPy's file functions and the getters that reach attributes by a string); the runtime hooks (no writes outside the run directory, no reads of the registry, ledger, records, data, plans or git store, nor of anything in the run directory, where earlier builders of a job leave their outputs; no network, processes or native libraries); the integrity guard on the functions that count units and decide proofs |
 | `chain.py` | the harness: a generation on the train part under a builder's curriculum and spending; the builder's `build`; a test on a panel |
-| `gates.py` | the procedure of R1 (arms interleaved in one job, CPU measured, CPU-matched controls, McNemar with Holm) |
-| `archive.py` | the archive, `rsi6/results/track_r/archive.jsonl`: append-only and hash-chained, a `version` record per version and a `screen` record per screening |
+| `gates.py` | the procedure of R1: the arms F, B0 and QF interleaved generation by generation in one job, CPU measured for every pass, build and test; where the cheaper arm of a comparison (whichever it is, F included) is more than 10% below the other's CPU, its units raised by 1.1 a step until it lands within 10% (the first run inside is compared; an overshoot or twenty steps without landing make the comparison void), the controls of one reading interleaved with each other; McNemar with Holm (fixed on 2026-12-16, run 5, failing tests first) |
+| `archive.py` | the archive: append-only and hash-chained, a `version` record per version and a `screen` record per screening. Main's line (instruction 36) writes `rsi6/results/track_r/archive_main.jsonl` (begun with the 19 records it shares with the second line, byte for byte) and its ledger chain `rsi6/ledger/track_r_main.jsonl` (anchored at shared ledger record 9923), never `rsi6/results/track_r/archive.jsonl` or `rsi6/ledger/main.jsonl` |
 | `run.py` | the runner a plan's jobs run: `reproduce`, `screen`, `null` |
 | `collect.py` | collecting a plan's artifacts from GitHub's API into the records |
 | `check.py` | every proof in a run's records checked again, in a process that loads no version, by both Metamath checkers |
@@ -62,10 +62,13 @@ then also a better ranker of edits; R2 tests whether that, or any other change o
    cpu_seconds, margin=m, parent_proved=<the parent's screened count>)`. m is in the ledger (type
    `track_r_screening_margin`).
 3. **One meta-generation** (after phase 0): `python -m rsi6.improver.meta propose --improver <I> --meta-generation
-   <n> --seed <n> --plan track-r-mg<n>`; optionally language-model candidates, each written by a sub-agent from the
-   improver's `BRIEF` and entered by `meta.add_lm`; then commit the versions, the archive and the plan, and push the
-   plan to `rsi6/run-track-r-mg<n>` (one plan in flight; at most six jobs; one CPU per hosted job, so about 16
-   minutes per screened candidate).
+   <n> --seed <n> --plan track-r-main-mg<n>` (main's line names its plans `track-r-main-...`, so that they never
+   collide with the second line's `track-r-mg<n>`); optionally language-model candidates, each written by a sub-agent
+   prompted once (never re-prompted after its output is seen) from the improver's `BRIEF` and the harness's context,
+   the prompt committed, admitted by an audit, an API check and a smoke run beside B0, and entered by `meta.add_lm`,
+   in a screening job of its own; then record the launch in main's ledger chain, commit the versions, the archive and
+   the plan, and push the plan to `rsi6/run-track-r-main-mg<n>` (one plan in flight; at most six jobs; about 22
+   minutes per screened candidate on a hosted runner).
 4. **Stop rule**: six consecutive meta-generations with no candidate beating its parent by more than m stop
    generation; the cause is diagnosed from the raw records and one registered designer intervention is made.
 5. **A candidate that qualifies** (`rsi6/registry/track_r_qualification.json`, ledger record 9922: it beats its

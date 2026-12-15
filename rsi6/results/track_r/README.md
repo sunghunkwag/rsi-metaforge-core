@@ -5,6 +5,8 @@ The active line from 2026-12-14 (KST). The decision, its definitions and its gat
 
 ## Where it stands
 
+**Now (after run 5):** main's line has finished phase 0 except R1's null calibration, which runs beside its meta-generation 1 in plan `track-r-main-mg1` ("After run 5" below).
+
 **Phase 0 (machinery), after run 1.** Built: the sealed panels, the modifiable surface (B0 and I0), the sandboxed
 runner, the archive, the self-application link, the gates' registration (ledger record 9920), the rule for when a
 candidate qualifies for a sealed panel (record 9922), the two-checker re-verification and the path for launching and
@@ -19,6 +21,7 @@ bugs of the harness were fixed with failing tests first (record 9921). The scree
 | 2 (2026-12-14, 16:02 UTC) | [`run02_20261215/`](run02_20261215/README.md) | a second Track R line found in draft pull requests #81 and #82; nothing written to the archive, ledger, surface or harness; run 1's nulls collected (void as calibrations: `main`'s R1 procedure departs from its registration in three ways); #82's development reading recomputed |
 | 3 (2026-12-14, 22:53 UTC) | [`run03_20261215/`](run03_20261215/README.md) | no Owner decision recorded, so again nothing written to Track R's records; #82's meta-generation 4 collected and read independently (0 of 14 beat their parent by more than m; every proof passes both checkers); what the screening signal can resolve, from all 64 screened outputs; #82 still merges cleanly |
 | 4 (2026-12-15, 10:53 UTC) | [`run04_20261215/`](run04_20261215/README.md) | still no decision, so nothing written to the archive or the ledger; #82's meta-generation 5 read independently (0 of 14 beat their parent by more than m: a third consecutive miss on that line; 16,387 proofs pass both checkers); a review of #81 and #82; bug fix of the sandbox's read boundary, failing tests first |
+| 5 (2026-12-15, 22:53 UTC) | [`run05_20261216/`](run05_20261216/README.md) | first run under instruction 36: main's line begins its own archive (`archive_main.jsonl`) and ledger chain (`rsi6/ledger/track_r_main.jsonl`); run 4's sandbox fix recorded; bug fix of R1's procedure (its three defects), failing tests first; plan `track-r-main-mg1` launched: R1's null calibration redone and meta-generation 1 (12 internal candidates of I0, 1 language-model candidate) screened |
 
 **After run 2 (2026-12-14, 16:02 UTC).** Run 1's plan is collected: both of R1's null calibrations fail R1, but
 neither ran by the registered procedure (`main`'s `gates.r1` runs its arms in sequence, compares a cheaper F unmatched,
@@ -62,6 +65,19 @@ records to an archive and a ledger chain of its own (beginning with the 19 archi
 anchored at shared ledger record 9923), never to `archive.jsonl` or `rsi6/ledger/main.jsonl`, so that the other line
 stays mergeable; the first record of that chain is the deferred bug-fix record of run 4's sandbox fix
 ([`rsi6/OWNER_DIRECTIVE.md`](../../OWNER_DIRECTIVE.md), instruction 36).
+
+**After run 5 (2026-12-15, 22:53 UTC): main's line starts.** Main's records now go to
+[`archive_main.jsonl`](archive_main.jsonl) (the 19 shared records, byte for byte, then main's own) and to the ledger
+chain [`rsi6/ledger/track_r_main.jsonl`](../../ledger/track_r_main.jsonl), whose record 0 names shared ledger record
+9923 (`bd21a5e3...`); record 1 is run 4's deferred bug-fix record of the sandbox; record 2 the bug fix of R1's
+procedure made in this run with failing tests first (its arms now run interleaved generation by generation; the
+cheaper arm of a comparison is raised whichever it is, F included; a match at the twentieth step is compared); record
+3 the launch of plan `track-r-main-mg1`. That plan redoes R1's null calibration with the fixed procedure (F = B0 under
+another fold salt; F = the registered random edit of B0) and screens meta-generation 1 of main's line: 12 internal
+candidates I0 proposed from main's archive (meta-seed 20261216; its edit model had no events yet, so all are
+unranked) and one language-model candidate (a cumulative training record and a curriculum that tries theorems the
+record says least about first), admitted after an audit, an API check and a smoke run beside B0. No gate used; no
+sealed panel read ([`run05_20261216/README.md`](run05_20261216/README.md)).
 
 ## Phase 0, run 1 (2026-12-13, 22:53 UTC): machinery
 

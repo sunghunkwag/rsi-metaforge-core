@@ -1,0 +1,41 @@
+FFFE
+======================================================================
+ERROR: test_d_a_comparison_that_never_lands_in_the_band_is_void (rsi6.tests.test_improver.R1Procedure.test_d_a_comparison_that_never_lands_in_the_band_is_void)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/claude/rsi-metaforge-core/rsi6/tests/test_improver.py", line 449, in test_d_a_comparison_that_never_lands_in_the_band_is_void
+    self.assertEqual(len(rec["compared"]["F_vs_B0"]["tried"]), 20)
+                         ~~~^^^^^^^^^^^^
+KeyError: 'compared'
+
+======================================================================
+FAIL: test_a_the_arms_run_interleaved_generation_by_generation (rsi6.tests.test_improver.R1Procedure.test_a_the_arms_run_interleaved_generation_by_generation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/claude/rsi-metaforge-core/rsi6/tests/test_improver.py", line 408, in test_a_the_arms_run_interleaved_generation_by_generation
+    self.assertTrue(all(x[0] == "test" for x in log[first_tests:]))
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_b_when_f_is_the_cheaper_arm_f_s_units_are_raised (rsi6.tests.test_improver.R1Procedure.test_b_when_f_is_the_cheaper_arm_f_s_units_are_raised)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/claude/rsi-metaforge-core/rsi6/tests/test_improver.py", line 420, in test_b_when_f_is_the_cheaper_arm_f_s_units_are_raised
+    self.assertIn(("gen", "F", 2, 1.1), log)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('gen', 'F', 2, 1.1) not found in [('gen', 'F', 0, 1.0), ('gen', 'F', 1, 1.0), ('gen', 'F', 2, 1.0), ('test', 'F', 1.0), ('gen', 'B0', 0, 1.0), ('gen', 'B0', 1, 1.0), ('gen', 'B0', 2, 1.0), ('test', 'B0', 1.0), ('gen', 'F', 0, 3.0), ('test', 'F', 1.0)]
+
+======================================================================
+FAIL: test_c_a_match_at_the_twentieth_step_is_compared_not_void (rsi6.tests.test_improver.R1Procedure.test_c_a_match_at_the_twentieth_step_is_compared_not_void)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/claude/rsi-metaforge-core/rsi6/tests/test_improver.py", line 435, in test_c_a_match_at_the_twentieth_step_is_compared_not_void
+    self.assertFalse(rec["void"]["B0"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not false
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.042s
+
+FAILED (failures=3, errors=1)

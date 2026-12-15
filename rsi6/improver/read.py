@@ -54,7 +54,9 @@ def calibration(folder: str) -> dict:
             "cpu_seconds": {k: v["cpu_seconds"] for k, v in r["arms"].items()},
             "proved": {k: v["test"]["proved"] for k, v in r["arms"].items()},
             "controls": {k: {"tried": v.get("tried"), "void": v.get("void"), "proved": v["run"]["test"]["proved"],
-                             "cpu_seconds": v["run"]["cpu_seconds"]} for k, v in r["controls"].items()}}
+                             "cpu_seconds": v["run"]["cpu_seconds"]} for k, v in r["controls"].items()},
+            # the fixed procedure (2026-12-16) records, per comparison, the arm raised and both compared runs
+            "compared": r.get("compared")}
     out["nulls"] = nulls
     return out
 

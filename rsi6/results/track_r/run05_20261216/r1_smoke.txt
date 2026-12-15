@@ -1,0 +1,81 @@
+  F (found builder), B0, and QF (F given one generation with the chain's whole budget), interleaved:
+    F: 2 generation(s) at scale 1.0000: train [110, 108], test 12 of 24, 36.6 CPU s
+    B0: 2 generation(s) at scale 1.0000: train [101, 101], test 15 of 24, 30.0 CPU s
+    QF: 1 generation(s) at scale 2.0000: train [129], test 14 of 24, 29.4 CPU s
+  F_vs_B0: B0 (30.0 CPU s) is outside the band of F's 36.6: B0's units are raised
+  F_vs_QF: QF (29.4 CPU s) is outside the band of F's 36.6: QF's units are raised
+  CPU-matched controls, step 1: B0 raised for F_vs_B0, QF raised for F_vs_QF
+    B0 raised for F_vs_B0: 2 generation(s) at scale 1.1000: train [107, 69], test 15 of 24, 32.2 CPU s
+    QF raised for F_vs_QF: 1 generation(s) at scale 2.2000: train [129], test 14 of 24, 32.5 CPU s
+  CPU-matched controls, step 2: B0 raised for F_vs_B0, QF raised for F_vs_QF
+    B0 raised for F_vs_B0: 2 generation(s) at scale 1.2100: train [107, 69], test 16 of 24, 34.0 CPU s
+    QF raised for F_vs_QF: 1 generation(s) at scale 2.4200: train [130], test 14 of 24, 31.3 CPU s
+  CPU-matched controls, step 3: QF raised for F_vs_QF
+    QF raised for F_vs_QF: 1 generation(s) at scale 2.6620: train [130], test 14 of 24, 34.2 CPU s
+seconds 265.1 holds False void {'B0': False, 'QF': False}
+{
+ "F_vs_B0": {
+  "raised": "B0",
+  "target_cpu_seconds": 36.62,
+  "ended": "in the band",
+  "tried": [
+   {
+    "step": 1,
+    "scale": 1.1,
+    "cpu_seconds": 32.24,
+    "proved": 15
+   },
+   {
+    "step": 2,
+    "scale": 1.21,
+    "cpu_seconds": 34.04,
+    "proved": 16
+   }
+  ],
+  "F": {
+   "scale": 1.0,
+   "cpu_seconds": 36.62,
+   "proved": 12
+  },
+  "B0": {
+   "scale": 1.21,
+   "cpu_seconds": 34.04,
+   "proved": 16
+  }
+ },
+ "F_vs_QF": {
+  "raised": "QF",
+  "target_cpu_seconds": 36.62,
+  "ended": "in the band",
+  "tried": [
+   {
+    "step": 1,
+    "scale": 2.2,
+    "cpu_seconds": 32.52,
+    "proved": 14
+   },
+   {
+    "step": 2,
+    "scale": 2.42,
+    "cpu_seconds": 31.27,
+    "proved": 14
+   },
+   {
+    "step": 3,
+    "scale": 2.662,
+    "cpu_seconds": 34.23,
+    "proved": 14
+   }
+  ],
+  "F": {
+   "scale": 1.0,
+   "cpu_seconds": 36.62,
+   "proved": 12
+  },
+  "QF": {
+   "scale": 2.662,
+   "cpu_seconds": 34.23,
+   "proved": 14
+  }
+ }
+}

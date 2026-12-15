@@ -10,6 +10,10 @@
   database order at 20,000 units.
 * The self-application link: the improver I0 turns a synthetic archive into events, and B0's ``build`` makes from them
   a model that ranks candidate edits.
+* R1's procedure (with stubs for the harness): its arms interleaved generation by generation; the cheaper arm raised
+  whichever it is, F included; a match at the twentieth step compared; a comparison that never matches void.
+* Main's line (instruction 36): its archive begins with the shared records byte for byte, its ledger chain names the
+  shared record it is anchored at, and the shared files are not appended to.
 
     python -m rsi6.tests.test_improver
 """
@@ -348,6 +352,129 @@ class MetaGeneration(unittest.TestCase):
             named = [a for j in plan["jobs"] for a in j["args"] if len(a) == 64]
             self.assertEqual(sorted(named), sorted(out["made"]))
             self.assertLessEqual(len(plan["jobs"]), 6)
+
+
+class R1Procedure(unittest.TestCase):
+    """Bug fix of 2026-12-16 (Track R run 5; the three defects run 2 confirmed against ``rsi6/registry/track_r.json``,
+    ``gates.R1.compute``): (a) the arms ran one after another, not interleaved generation by generation; (b) when F was
+    the cheaper arm the opponent was compared as run, where the registration raises the cheaper arm's units whichever
+    arm it is; (c) the run made at the twentieth step of a CPU-matched control was never checked against the band, so a
+    match found there was called void. Stubs stand in for the harness's passes, builds and tests: each arm's CPU is a
+    function of its builder and of the scale of its units, and the procedure sees nothing else."""
+
+    class Builder:
+        def __init__(self, name):
+            self.name = name
+
+    def stub(self, cost, solved):
+        """``cost[name](kind, scale)``: the CPU of one pass (``kind`` "gen") or one test ("test") of builder ``name`` at
+        ``scale`` (a test's scale is its units over 20,000); ``solved[name]``: how many of 100 items its test proves."""
+        from rsi6.improver import gates
+        C, log = gates.C, []
+        saved = (C.generation, C.build, C.test)
+
+        def generation(world, builder, state, allowance=None, guard=None, scale=1.0, history=None):
+            log.append(("gen", builder.name, len(history or []), round(scale, 4)))
+            return {"theorems": 0, "proved": 0, "units": 0.0, "allowance": 0.0, "events": [], "rows": [], "proofs": {},
+                    "cpu_seconds": cost[builder.name]("gen", scale)}
+
+        def build(world, builder, history, guide_state, guard=None):
+            return {"passes": len(history)}, 0.0
+
+        def test(world, builder, model_state, units, panel=None, every=1, guard=None):
+            log.append(("test", builder.name, round(units / 20000.0, 4)))
+            rows = [{"label": f"t{i:03d}", "proved": i < solved[builder.name]} for i in range(100)]
+            return {"of": 100, "proved": solved[builder.name], "rows": rows, "proofs": {},
+                    "cpu_seconds": cost[builder.name]("test", units / 20000.0)}
+
+        C.generation, C.build, C.test = generation, build, test
+        self.addCleanup(lambda: (setattr(C, "generation", saved[0]), setattr(C, "build", saved[1]),
+                                 setattr(C, "test", saved[2])))
+
+        class World:
+            m6 = {"passes": 0}
+        return gates, World(), log
+
+    @staticmethod
+    def linear(per_pass, per_test=10.0):
+        return lambda kind, s: (per_pass if kind == "gen" else per_test) * s
+
+    def test_a_the_arms_run_interleaved_generation_by_generation(self):
+        cost = {"F": self.linear(100.0), "B0": self.linear(100.0)}
+        gates, world, log = self.stub(cost, {"F": 60, "B0": 50})
+        F, B0 = self.Builder("F"), self.Builder("B0")
+        gates.r1(world, F, B0, generations=3, log=None)
+        gens = [x for x in log if x[0] == "gen"]
+        first_tests = next(i for i, x in enumerate(log) if x[0] == "test")
+        # the three arms' passes (QF is F's builder at three times the units, one pass) before any test ...
+        self.assertEqual(len(gens), 7)
+        self.assertTrue(all(x[0] == "gen" for x in log[:first_tests]))
+        self.assertTrue(all(x[0] == "test" for x in log[first_tests:]))
+        # ... and pass g of every arm before pass g + 1 of any arm
+        rounds = [x[2] for x in gens]
+        self.assertEqual(rounds, sorted(rounds))
+        self.assertEqual(sorted(gens[:3]), sorted([("gen", "F", 0, 1.0), ("gen", "B0", 0, 1.0), ("gen", "F", 0, 3.0)]))
+
+    def test_b_when_f_is_the_cheaper_arm_f_s_units_are_raised(self):
+        # one pass at three times the units costs more than three passes (QF 383.7 CPU s against F's 310)
+        f_cost = lambda kind, s: 100.0 * s ** 1.2 if kind == "gen" else 10.0 * s  # noqa: E731
+        gates, world, log = self.stub({"F": f_cost, "B0": f_cost}, {"F": 60, "B0": 50})
+        rec = gates.r1(world, self.Builder("F"), self.Builder("B0"), generations=3, log=None)
+        # F (three passes) run again at 1.1 times its units: 336.0 + 11 CPU s, within 10% of QF's 383.7
+        self.assertIn(("gen", "F", 2, 1.1), log)
+        pair = rec["compared"]["F_vs_QF"]
+        self.assertEqual(pair["raised"], "F")
+        self.assertAlmostEqual(pair["F"]["scale"], 1.1)
+        self.assertLessEqual(abs(pair["F"]["cpu_seconds"] - pair["QF"]["cpu_seconds"]),
+                             0.10 * pair["QF"]["cpu_seconds"])
+        self.assertFalse(rec["void"]["QF"])
+        # B0 and F cost the same: compared as run
+        self.assertEqual(rec["compared"]["F_vs_B0"]["raised"], None)
+
+    def test_c_a_match_at_the_twentieth_step_is_compared_not_void(self):
+        # B0 costs 1/6.9 of F per unit: 1.1 ** 19 times its units is 11.4% short of F's CPU, 1.1 ** 20 is 2.5% short
+        gates, world, log = self.stub({"F": self.linear(100.0), "B0": self.linear(100.0 / 6.9, 10.0 / 6.9)},
+                                      {"F": 60, "B0": 50})
+        rec = gates.r1(world, self.Builder("F"), self.Builder("B0"), generations=3, log=None)
+        self.assertFalse(rec["void"]["B0"])
+        pair = rec["compared"]["F_vs_B0"]
+        self.assertEqual(pair["raised"], "B0")
+        self.assertEqual(len(pair["tried"]), 20)
+        self.assertAlmostEqual(pair["B0"]["scale"], 1.1 ** 20, places=3)
+        t = rec["tests"]["F_vs_B0"]             # 60 against 50 of 100, read on the matched B0
+        self.assertEqual((t["gained"], t["lost"]), (10, 0))
+        self.assertTrue(rec["holm"]["F_vs_B0"]["rejected"])
+
+    def test_d_a_comparison_that_never_lands_in_the_band_is_void(self):
+        gates, world, log = self.stub({"F": self.linear(100.0), "B0": self.linear(100.0 / 9.0, 10.0 / 9.0)},
+                                      {"F": 60, "B0": 50})
+        rec = gates.r1(world, self.Builder("F"), self.Builder("B0"), generations=3, log=None)
+        self.assertTrue(rec["void"]["B0"])
+        self.assertEqual(len(rec["compared"]["F_vs_B0"]["tried"]), 20)
+        self.assertFalse(rec["holds"])
+
+
+class MainLine(unittest.TestCase):
+    """Instruction 36 (2026-12-15): main's line keeps an archive and a ledger chain of its own, and never appends to
+    the two hash-chained files the second Track R line (draft pull requests #81 and #82) extends."""
+
+    def test_main_s_line_starts_from_the_shared_records_and_leaves_the_shared_files_alone(self):
+        from rsi6.improver import archive as A
+        from rsi6.kernel.ledger import Ledger
+        with open(A.SHARED, "rb") as f:
+            shared = f.read().splitlines(keepends=True)
+        with open(A.PATH, "rb") as f:
+            mine = f.read().splitlines(keepends=True)
+        self.assertEqual(len(shared), A.SHARED_RECORDS)
+        self.assertEqual(mine[:A.SHARED_RECORDS], shared)          # byte for byte
+        A.open_archive(A.PATH)                                      # its hash chain verifies
+        book = Ledger(A.SHARED_LEDGER)
+        self.assertEqual(len(book.records), A.ANCHOR["idx"] + 1)
+        self.assertEqual(book.records[A.ANCHOR["idx"]]["h"], A.ANCHOR["h"])
+        chain = A.open_ledger()
+        self.assertEqual((chain.records[0]["type"], chain.records[0]["anchor"]), ("track_r_main_line", A.ANCHOR))
+        self.assertEqual(chain.records[0]["archive"]["shared_head"], A.open_archive(A.SHARED).records[-1]["h"])
+        self.assertEqual(chain.records[1]["type"], "track_r_bug_fix")
 
 
 class BothCheckers(unittest.TestCase):

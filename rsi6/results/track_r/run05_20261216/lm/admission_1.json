@@ -1,0 +1,101 @@
+{
+ "source_sha256": "74fa6535758110e6d2895b74fe184a42ab291d4fba6f19a99ceebe800cf63ac9",
+ "parent": "14800b2871168d6cd3f3caa9b1dfedbb0f515addb358a05131f7dd47f98eae53",
+ "audit": [],
+ "missing_functions": [],
+ "genome": {
+  "curriculum": {
+   "order": "new_first",
+   "units": 20000.0,
+   "retry_failed": 0.0,
+   "pool_share": 0.0
+  },
+  "spending": {
+   "step": 1.0,
+   "max_bits": 400.0,
+   "eps": 0.05,
+   "floor": 0.5
+  },
+  "data": {
+   "passes": 0,
+   "decay": 1.0,
+   "weight": "none",
+   "dedupe": "latest"
+  },
+  "observers": {
+   "start": "guide",
+   "max_order": 2,
+   "gain": 2.0,
+   "max_specs": 40,
+   "abstractions": []
+  },
+  "objective": {
+   "select_l2": 1.0,
+   "l2_grid": [
+    0.25,
+    1.0,
+    4.0
+   ],
+   "fold_salt": ""
+  }
+ },
+ "smoke_returncode": 0,
+ "smoke": {
+  "B0": {
+   "generations": [
+    {
+     "proved": 61,
+     "theorems": 72,
+     "events": 169,
+     "cpu_seconds": 16.74,
+     "builder_cpu_seconds": 1.0,
+     "rejected": []
+    },
+    {
+     "proved": 60,
+     "theorems": 72,
+     "events": 163,
+     "cpu_seconds": 15.77,
+     "builder_cpu_seconds": 0.64,
+     "rejected": []
+    }
+   ],
+   "test": {
+    "proved": 5,
+    "of": 12,
+    "cpu_seconds": 2.03,
+    "rejected": []
+   },
+   "cpu_seconds": 36.88
+  },
+  "candidate": {
+   "generations": [
+    {
+     "proved": 61,
+     "theorems": 72,
+     "events": 169,
+     "cpu_seconds": 16.59,
+     "builder_cpu_seconds": 0.8,
+     "rejected": []
+    },
+    {
+     "proved": 0,
+     "theorems": 12,
+     "events": 0,
+     "cpu_seconds": 13.01,
+     "builder_cpu_seconds": 0.5,
+     "rejected": []
+    }
+   ],
+   "test": {
+    "proved": 5,
+    "of": 12,
+    "cpu_seconds": 1.92,
+    "rejected": []
+   },
+   "cpu_seconds": 33.53
+  }
+ },
+ "cpu_ratio_to_B0": 0.909,
+ "admitted": true
+}
