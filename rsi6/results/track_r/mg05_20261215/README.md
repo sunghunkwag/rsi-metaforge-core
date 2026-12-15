@@ -73,3 +73,48 @@ CPU times depend on the machine.
 ```sh
 python -m rsi6.improver.proposal_audit rsi6/results/track_r/mg05_20261215/internal.json
 ```
+
+## Checked results
+
+[Run 49415081935](https://github.com/sunghunkwag/rsi-metaforge-core/actions/runs/49415081935)
+at `04e8d86` finished all six jobs. The six ZIP hashes match
+[GitHub's digests](raw/run.json). The 14 raw files match those
+archives byte for byte. Both checkers accepted all 16,387 candidate
+proof occurrences and the 545 baseline occurrences. Replaying the
+[screen audit](screens.json) and [retention audit](retention.json)
+gave the same results. Ledger entry 9925 records the subsequent
+sandbox repair and the limits of the retrospective check.
+
+No candidate cleared both strict margins. Internal edits used
+15,775.40 CPU seconds and all candidates together used 18,647.91.
+All twelve internal edits have exclusively internal builder ancestry.
+The comparison below uses each candidate's own parent. The last
+column counts solves absent from B0 and every earlier batch.
+
+| Builder | Origin | Parent | Parent count | Gained | Lost | Proved | New |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 085dde60 | lm | 195a7c06 | 172 | 0 | 3 | 169 | 0 |
+| 95c2814d | internal | 4762c127 | 170 | 2 | 0 | 172 | 0 |
+| 9b0acf27 | internal | 1252b07f | 170 | 1 | 3 | 168 | 0 |
+| 745ce08b | internal | 4762c127 | 170 | 0 | 0 | 170 | 0 |
+| ad7d2b87 | internal | 1252b07f | 170 | 0 | 0 | 170 | 0 |
+| b48d5e82 | lm | 195a7c06 | 172 | 0 | 0 | 172 | 0 |
+| c389721d | internal | a6490288 | 168 | 1 | 3 | 166 | 0 |
+| feb6ee38 | internal | 1252b07f | 170 | 0 | 0 | 170 | 0 |
+| 476b0212 | internal | a6490288 | 168 | 5 | 1 | 172 | 1 |
+| a24a75de | internal | 1252b07f | 170 | 2 | 0 | 172 | 1 |
+| 64ba8743 | internal | 4762c127 | 170 | 1 | 5 | 166 | 0 |
+| ee19f273 | internal | a6490288 | 168 | 4 | 0 | 172 | 1 |
+| 33032bcb | internal | 4762c127 | 170 | 2 | 3 | 169 | 0 |
+| 8d0c821f | internal | a6490288 | 168 | 0 | 0 | 168 | 0 |
+
+Five candidates matched 172. The largest net gain was four.
+Three candidates solved the same previously unseen case. The union
+grew from 181 to 182 of 252, a diagnostic across different models.
+No one model reached that count. Neither the diagnostic nor theorem
+identities enter the improver's training data.
+
+After five batches, one of 70 proposals cleared both margins. It was
+one of 60 internal edits and one of 52 with exclusively internal
+builder ancestry. It failed the 504-case comparison in batch 3.
+The current miss streak is three. No sealed panel was opened.

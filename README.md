@@ -10,7 +10,7 @@ environments are published benchmark families from operations research and predi
 as data and scored against their published references; a third form, formal proof, reads the
 Metamath database `set.mm` and accepts a proof only if the checking rule of the language does.
 
-## Status (2026-12-14)
+## Status (2026-12-16 KST)
 
 * **The direction from 2026-12-14 KST (instruction 35): Track R, the recursive improver.** After a
   second review of the whole repository found that the only compounding ever measured here (the
@@ -79,11 +79,11 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
   internal builder lineage scored 171. None of the 14 edits cleared the
   parent margin. All 48 proposed edit costs tied at four bits each.
 * **[Track R meta-generation 5](rsi6/results/track_r/mg05_20261215/).**
-  Twelve internal proposals come from three related parents. Two
-  separate proposals test per-observer regularization mixtures and
-  learned corrections for the frequency of competing choices.
-  The [retention reader](rsi6/improver/retention.py) distinguishes
-  recovered cases from first solves across the preceding waves.
+  Four internal builders matched the existing best of 172/252.
+  None of the 14 proposals gained nine over its parent. The third
+  consecutive miss leaves one qualifying screen in 70 attempts.
+  That earlier candidate failed the full development comparison.
+  No sealed confirmation has run.
 * **The direction from 2026-12-11 to 12-13 (instruction 34; on hold since instruction 35).** The
   Owner chose two lines, run twice a day by scheduled runs that commit directly to `main`:
   **Track A**, lemma invention in the proof form (the system invents lemmas from its own verified
