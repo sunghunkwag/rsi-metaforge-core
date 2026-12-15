@@ -84,6 +84,11 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
   consecutive miss leaves one qualifying screen in 70 attempts.
   That earlier candidate failed the full development comparison.
   No sealed confirmation has run.
+* **[Track R meta-generation 6](rsi6/results/track_r/mg06_20261216/).**
+  The plan tests twelve internal edits and three external proposals
+  in separate processes. The edit ranker still assigns identical
+  costs to every offer. The proposal log includes interrupted attempts
+  and a retrospective disclosure about batch 3.
 * **The direction from 2026-12-11 to 12-13 (instruction 34; on hold since instruction 35).** The
   Owner chose two lines, run twice a day by scheduled runs that commit directly to `main`:
   **Track A**, lemma invention in the proof form (the system invents lemmas from its own verified

@@ -5,6 +5,12 @@ The active line from 2026-12-14 (KST). The decision, its definitions and its gat
 
 ## Where it stands
 
+**[Meta-generation 6](mg06_20261216/README.md)** screens twelve
+internal edits and three external changes to the fitting procedure.
+Eight have exclusively internal builder ancestry. The calibrated
+margin remains eight and a win requires strictly more. Ledger
+entries 9925 and 9926 record worker isolation and proposer guidance.
+
 **[Meta-generation 5](mg05_20261215/README.md) completed.** Four
 internal lineages and one language-model proposal scored 172/252.
 The largest gain over a parent was four. All 14 missed the required
