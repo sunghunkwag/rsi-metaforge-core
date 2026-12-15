@@ -23,6 +23,7 @@ import argparse
 import gzip
 import json
 import os
+import re
 import sys
 import time
 
@@ -109,22 +110,25 @@ def _screen_one(world, h: str, args) -> None:
 
 
 def _screen_child(world, h: str, args) -> None:
-    sandbox.enter(args.out)
-    _screen_one(world, h, args)
+    if not re.fullmatch("[0-9a-f]{64}", h):
+        raise ValueError("invalid builder hash")
+    if world is None:  # A spawned worker constructs its own immutable inputs.
+        sys.setrecursionlimit(20000)
+        world = C.World()
+    worker = argparse.Namespace(**(vars(args) | {"out": os.path.join(args.out, h[:16])}))
+    sandbox.enter(worker.out, read_root=args.out)
+    _screen_one(world, h, worker)
 
 
 def cmd_screen(args) -> None:
-    """Each builder in turn, or ``--procs`` of them at a time in forked processes (each enters the sandbox itself;
-    the parent runs no version's code). CPU is measured per process."""
-    world = C.World()
-    if args.procs <= 1:
-        sandbox.enter(args.out)
-        for h in args.builder:
-            _screen_one(world, h, args)
-        return
+    """One sandbox per builder, including sequential jobs. CPU is measured per process."""
     import multiprocessing as mp
+    if args.procs < 1 or len(set(h[:16] for h in args.builder)) != len(args.builder):
+        raise ValueError("need a positive process count and unique builder prefixes")
     os.makedirs(args.out, exist_ok=True)
-    ctx = mp.get_context("fork")
+    fork = "fork" in mp.get_all_start_methods()
+    ctx = mp.get_context("fork" if fork else "spawn")
+    world = C.World() if fork else None
     queue, running, codes = list(args.builder), [], {}
     while queue or running:
         while queue and len(running) < args.procs:

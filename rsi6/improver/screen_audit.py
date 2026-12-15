@@ -1,5 +1,7 @@
 """Recheck Track R development screens without loading a version or changing the archive."""
 import argparse
+import hashlib
+from itertools import islice
 import json
 import math
 from pathlib import Path
@@ -7,12 +9,14 @@ import re
 import sys
 
 from rsi6.improver import archive, check
+from rsi6.kernel.ledger import canon
 
 
 B0 = "14800b2871168d6cd3f3caa9b1dfedbb0f515addb358a05131f7dd47f98eae53"
 BASELINE = (Path(archive.PATH).parent / "run01_20261214/raw/track-r-p0-calibration"
             / "track-r-p0-calibration-salts-a/salts-a" / f"screen_{B0[:16]}.json")
-MARGIN = 8  # Registered in ledger record 9923.
+LEDGER = Path(__file__).resolve().parents[1] / "ledger" / "main.jsonl"
+REGISTRATION = "bd21a5e3b1b7aad9b4f8a01c4250f5b452fb42037bdd558d81c148eaede1b675"
 UNITS = 20_000
 PANEL = 252
 
@@ -20,6 +24,19 @@ PANEL = 252
 def _require(condition, message):
     if not condition:
         raise ValueError(message)
+
+
+def _registered_margin(path):
+    with path.open(encoding="utf-8") as handle:
+        row = json.loads(next(islice(handle, 9923, 9924), "{}"))
+    _require(row.pop("h", None) == REGISTRATION
+             and hashlib.sha256((row["prev"] + canon(row)).encode()).hexdigest() == REGISTRATION
+             and row["type"] == "track_r_screening_margin" and row["of"] == PANEL,
+             "invalid screening margin registration")
+    return row["m"]
+
+
+MARGIN = _registered_margin(LEDGER)
 
 
 def _rows(block, test):
