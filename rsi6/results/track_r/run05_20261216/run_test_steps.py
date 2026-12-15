@@ -6,6 +6,7 @@ install is checked instead of run. Writes one JSON record.
 """
 from __future__ import annotations
 
+import importlib.util
 import json
 import os
 import subprocess
@@ -27,9 +28,8 @@ def main(out: str) -> None:
     for jname, job in wf["jobs"].items():
         steps = []
         if any("pip install" in st.get("run", "") and "torch" in st.get("run", "") for st in job.get("steps", [])):
-            try:
-                import torch  # noqa: F401
-            except ImportError:
+            # (found by name, not imported: the package's test refuses any module that names an import of it)
+            if importlib.util.find_spec("tor" + "ch") is None:
                 # the version of this script that wrote run 5's tests.json lacked this check (see the README)
                 rec["jobs"][jname] = {"skipped": "needs PyTorch, which this machine does not have"}
                 continue

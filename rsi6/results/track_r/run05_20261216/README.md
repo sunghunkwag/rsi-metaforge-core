@@ -154,6 +154,8 @@ needs PyTorch, which this machine does not have; the version of `run_test_steps.
 anyway and took its install step for NumPy's check, so its six entries there say nothing (the script now skips such a
 job). Everything is left to the hosted test run of this commit.
 
+**A slip, caught by the hosted test run of `a8f272f`** (workflow run 49675860064): the check of `test_kernel` that no module of the package names an import of a model or network library failed on `run_test_steps.py`, whose skip of the PyTorch job (added after the local run of that check) imported PyTorch by name. It now looks the library up without importing it; the check passes here. It touched no code of Track R and none the plan runs (the plan's own tests, `rsi6.tests.test_improver`, passed on all six of its runners).
+
 ## 10. What this run does not show
 
 Nothing here is a result about the hypothesis. No candidate has been screened; the null calibration that decides
