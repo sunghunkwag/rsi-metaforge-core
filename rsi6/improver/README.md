@@ -36,7 +36,7 @@ themselves) would be a change of the fixed machinery, which only a registered de
 | --- | --- |
 | `panels.py` | the sealed panels S1 and S2 (pinned in `rsi6/registry/track_r_panels.json`) and the development panels |
 | `surface.py` | storing, hashing, reading and loading versions; the genome block; diffs |
-| `sandbox.py` | the static audit of a version's source; the runtime hooks (no writes outside the run directory, no reads of the registry, ledger, records, data or plans, no network, processes or native libraries); the integrity guard on the functions that count units and decide proofs |
+| `sandbox.py` | the static audit of a version's source (also the names a `from ... import` brings in, NumPy's file functions and the getters that reach attributes by a string); the runtime hooks (no writes outside the run directory, no reads of the registry, ledger, records, data, plans or git store, nor of anything in the run directory, where earlier builders of a job leave their outputs; no network, processes or native libraries); the integrity guard on the functions that count units and decide proofs |
 | `chain.py` | the harness: a generation on the train part under a builder's curriculum and spending; the builder's `build`; a test on a panel |
 | `gates.py` | the procedure of R1 (arms interleaved in one job, CPU measured, CPU-matched controls, McNemar with Holm) |
 | `archive.py` | the archive, `rsi6/results/track_r/archive.jsonl`: append-only and hash-chained, a `version` record per version and a `screen` record per screening |

@@ -12,6 +12,20 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
 
 ## Status (2026-12-15)
 
+* **Track R, run 4 (2026-12-15, 19:53 KST): still no decision on how the two Track R lines join, so nothing written to
+  the archive or the ledger on `main`; the other line's meta-generation 5 read, that line reviewed, and the sandbox's
+  read boundary fixed.** Meta-generation 5 of draft pull request #82 (finished on a hosted runner, not collected by
+  that line) was read from committed copies: 0 of its 14 candidates beat their parent by more than 8 theorems (0 of 12
+  internal edits; best 172 of 252, best gain +4), every output agrees with what its job logged when writing it, and
+  both Metamath checkers accept all 16,387 proofs. On that line meta-generations 3 to 5 are three consecutive misses of
+  the six after which generation stops for one registered designer intervention; over its 70 candidates one beat its
+  parent by more than 8, where 1.25 would be expected if no edit had any effect. A read-only review of #81 and #82 found
+  their internal stream to be the starting improver's own (it replays exactly) and their records to extend `main`'s
+  without rewriting them, and four gaps in how their language-model stream is recorded. **Bug fix, with failing tests
+  first:** a version could read the repository's git store and the outputs of builders screened before it in the same
+  job, write outside its run directory through `os.open`, and pass the audit with NumPy's file functions; all are now
+  refused, no stored version used any of them, and no reading changes
+  ([`rsi6/results/track_r/run04_20261215/README.md`](rsi6/results/track_r/run04_20261215/README.md)).
 * **Track R, run 3 (2026-12-15, 07:53 KST): still no decision on how the two Track R lines join, so again nothing
   written to Track R's records on `main`; the other line's meta-generation 4 read, and what screening can resolve.**
   This run collected the fourth meta-generation of draft pull request #82 (finished on a hosted runner, not collected

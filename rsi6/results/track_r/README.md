@@ -18,6 +18,7 @@ bugs of the harness were fixed with failing tests first (record 9921). The scree
 | 1 (2026-12-13, 22:53 UTC) | [`run01_20261214/`](run01_20261214/README.md) | phase 0: decision, panels, surface, sandbox, archive, registration, reproduction; screening calibrated (m = 8); R1's null calibration running |
 | 2 (2026-12-14, 16:02 UTC) | [`run02_20261215/`](run02_20261215/README.md) | a second Track R line found in draft pull requests #81 and #82; nothing written to the archive, ledger, surface or harness; run 1's nulls collected (void as calibrations: `main`'s R1 procedure departs from its registration in three ways); #82's development reading recomputed |
 | 3 (2026-12-14, 22:53 UTC) | [`run03_20261215/`](run03_20261215/README.md) | no Owner decision recorded, so again nothing written to Track R's records; #82's meta-generation 4 collected and read independently (0 of 14 beat their parent by more than m; every proof passes both checkers); what the screening signal can resolve, from all 64 screened outputs; #82 still merges cleanly |
+| 4 (2026-12-15, 10:53 UTC) | [`run04_20261215/`](run04_20261215/README.md) | still no decision, so nothing written to the archive or the ledger; #82's meta-generation 5 read independently (0 of 14 beat their parent by more than m: a third consecutive miss on that line; 16,387 proofs pass both checkers); a review of #81 and #82; bug fix of the sandbox's read boundary, failing tests first |
 
 **After run 2 (2026-12-14, 16:02 UTC).** Run 1's plan is collected: both of R1's null calibrations fail R1, but
 neither ran by the registered procedure (`main`'s `gates.r1` runs its arms in sequence, compares a cheaper F unmatched,
@@ -38,6 +39,21 @@ other half of the development panel; the best lineages need 178 to 180 of 252 wh
 meta-generations 3 and 4 are two consecutive misses of the six that stop generation
 ([`run03_20261215/README.md`](run03_20261215/README.md)). During run 3 that line resumed: it collected meta-generation 4
 (its records equal run 3's reading) and launched meta-generation 5 on a hosted runner.
+
+**After run 4 (2026-12-15, 10:53 UTC).** Still no decision, so nothing was written to the archive or the ledger and
+nothing launched. #82's meta-generation 5 (finished on its hosted runner, not collected by that line) was read from
+committed copies: **0 of 14 candidates beat their parent by more than m = 8** (0 of 12 internal edits; best 172 of 252,
+best gain +4), every output agrees with what its job logged when writing it, and both checkers accept all 16,387 proofs.
+On #82's line meta-generations 3 to 5 are three consecutive misses of the six that stop generation. Over 70 candidates
+one has beaten its parent by more than 8, where 1.25 would be expected if no edit had any effect; the mean gain over
+parents is about zero in every meta-generation. A read-only review of #81 and #82 found their internal stream to be
+I0's own (it replays exactly) and their records to extend `main`'s without rewriting them, and four gaps in how the
+language-model stream is recorded (one proposer re-prompted after its output was seen; briefs, parents and admission
+checks not recorded by I). **Bug fix (fixed machinery; failing tests first):** the sandbox let a version read the
+repository's git store and the earlier outputs of its own screening job, write outside its run directory through
+`os.open`, and use NumPy's file functions past the audit; all are refused now, no stored version used any of them, and
+no reading changes. Its ledger record waits for the lines to join, so that the ledger does not fork
+([`run04_20261215/README.md`](run04_20261215/README.md)).
 
 ## Phase 0, run 1 (2026-12-13, 22:53 UTC): machinery
 

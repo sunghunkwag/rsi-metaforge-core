@@ -1,0 +1,359 @@
+{
+ "what": "every run step of the jobs proof and tests of .github/workflows/rsi6-tests.yml, run in order on this machine (2 CPUs, Python 3.13.18, NumPy 2.5.3) with this run's tree, continuing past failures",
+ "jobs": {
+  "proof": {
+   "steps": [
+    {
+     "name": "Install NumPy",
+     "passed": true,
+     "seconds": 0.0,
+     "note": "NumPy 2.5.3 already installed"
+    },
+    {
+     "name": "The proof form (set.mm reader and checker, the search; fetches set.mm by hash)",
+     "passed": true,
+     "seconds": 0.4
+    },
+    {
+     "name": "Design w (observers of the search's own proofs; the search they bound)",
+     "passed": true,
+     "seconds": 2.5
+    },
+    {
+     "name": "Design x (observers the search chooses; generations that reach further)",
+     "passed": true,
+     "seconds": 4.5
+    },
+    {
+     "name": "Design y (an improver that judges observers across the kinds of its record)",
+     "passed": true,
+     "seconds": 1.6
+    },
+    {
+     "name": "Design z (design y's improver only where the record represents its kinds)",
+     "passed": true,
+     "seconds": 1.5
+    },
+    {
+     "name": "Design k (design z with every kind of the record weighed alike)",
+     "passed": true,
+     "seconds": 0.8
+    },
+    {
+     "name": "The typed search (predicate calculus of set.mm; fetches set.mm by hash)",
+     "passed": true,
+     "seconds": 33.2
+    },
+    {
+     "name": "Further generations (a stored model, the log of attempts, a resumed run)",
+     "passed": true,
+     "seconds": 134.2
+    },
+    {
+     "name": "Design m (a train part that moves on; first sight, workers, a walk that was cut)",
+     "passed": true,
+     "seconds": 94.8
+    },
+    {
+     "name": "Amendment 8's driver (its search is amendment 7's; its reading is the plan's)",
+     "passed": true,
+     "seconds": 9.8
+    },
+    {
+     "name": "Design u (design x with a memory of what its own proofs used; the walk with it)",
+     "passed": true,
+     "seconds": 191.0
+    },
+    {
+     "name": "Process L's harness (a proposed learner in the kernel's dispatch, the audit, the gate's reading, the bundle)",
+     "passed": true,
+     "seconds": 31.9
+    },
+    {
+     "name": "Paired tests of the decision rules of 2026-12-07 (no data)",
+     "passed": true,
+     "seconds": 0.1
+    },
+    {
+     "name": "The second Metamath checker; every committed proof of the registered tests through it",
+     "passed": true,
+     "seconds": 21.7
+    },
+    {
+     "name": "Self-simulation of 2026-12-07 (the budget replay, the self-model, the learner that simulates itself, the loop's arms; no data)",
+     "passed": true,
+     "seconds": 0.2
+    },
+    {
+     "name": "Ideas 1, 2 and 4 of 2026-12-07 (the view-growing learner, the goal-free learner, the chains' channels; no data)",
+     "passed": true,
+     "seconds": 2.6
+    },
+    {
+     "name": "Self-expectation of 2026-12-08 (the learner that expects itself, the model made from verified runs, the loop; no data)",
+     "passed": true,
+     "seconds": 5.4
+    },
+    {
+     "name": "Lemma invention of Track A (the step on a toy domain; the proof form's adapter and both checkers; fetches set.mm by hash)",
+     "passed": true,
+     "seconds": 0.9
+    },
+    {
+     "name": "Lemma invention of Track A, attempt 2 (candidates kept by their measured use; toy domain; the proof form's candidates through both checkers; fetches set.mm by hash)",
+     "passed": true,
+     "seconds": 1.1
+    },
+    {
+     "name": "Lemma invention of Track A, attempt 3 (the most general statement of a fragment's steps; toy domains; the proof form's candidates through both checkers; fetches set.mm by hash)",
+     "passed": true,
+     "seconds": 1.0
+    },
+    {
+     "name": "Lemma invention of Track A, attempt 4 (the primitive inv in design x's grammar; synthetic records; the proof form's search with and without it; fetches set.mm by hash)",
+     "passed": true,
+     "seconds": 3.0
+    },
+    {
+     "name": "Countermodels of Track A, mechanism 2 (interpretations found for a toy calculus and for set.mm's library; the filtered search finds the same proofs; fetches set.mm by hash)",
+     "passed": true,
+     "seconds": 2.2
+    },
+    {
+     "name": "Track R (the modifiable surface, the sandbox, B0 against design x's builder, the self-application link; fetches set.mm by hash)",
+     "passed": true,
+     "seconds": 56.0
+    },
+    {
+     "name": "Proof-form studies of 2026-12-01 to 12-04 (shape filter, anchored update, portfolio, capsules, templates, context replay)",
+     "passed": true,
+     "seconds": 0.2
+    }
+   ],
+   "passed": 25,
+   "of": 25
+  },
+  "tests": {
+   "steps": [
+    {
+     "name": "Install NumPy",
+     "passed": true,
+     "seconds": 0.0,
+     "note": "NumPy 2.5.3 already installed"
+    },
+    {
+     "name": "Fetch the published benchmark data",
+     "passed": false,
+     "seconds": 130.9,
+     "reason": "partitioning/arxiv-2205.06788v2.tar.gz could not be fetched (this machine's network refuses the arXiv e-print); the step fetches the data"
+    },
+    {
+     "name": "Kernel and learner contract",
+     "passed": false,
+     "seconds": 3.9,
+     "reason": "partitioning/arxiv-2205.06788v2.tar.gz could not be fetched (this machine's network refuses the arXiv e-print); the step loads every environment at import"
+    },
+    {
+     "name": "Adapter checks on the fresh categories",
+     "passed": false,
+     "seconds": 4.3,
+     "reason": "partitioning/arxiv-2205.06788v2.tar.gz could not be fetched (this machine's network refuses the arXiv e-print); the step loads every environment at import"
+    },
+    {
+     "name": "Design q",
+     "passed": false,
+     "seconds": 4.1,
+     "reason": "partitioning/arxiv-2205.06788v2.tar.gz could not be fetched (this machine's network refuses the arXiv e-print); the step loads every environment at import"
+    },
+    {
+     "name": "Design r",
+     "passed": false,
+     "seconds": 4.1,
+     "reason": "partitioning/arxiv-2205.06788v2.tar.gz could not be fetched (this machine's network refuses the arXiv e-print); the step loads every environment at import"
+    },
+    {
+     "name": "Relay driver and report",
+     "passed": true,
+     "seconds": 27.0
+    },
+    {
+     "name": "The gate of process d, before it runs (amendment 6)",
+     "passed": true,
+     "seconds": 1.0
+    },
+    {
+     "name": "Design s and its chains on tables",
+     "passed": true,
+     "seconds": 31.9
+    },
+    {
+     "name": "Design t (the learner of the prediction form) and the parts of its improver",
+     "passed": true,
+     "seconds": 1.8
+    },
+    {
+     "name": "Design v (the learner that searches)",
+     "passed": true,
+     "seconds": 0.7
+    },
+    {
+     "name": "The proof form (set.mm reader and checker, the search; fetches set.mm by hash)",
+     "passed": true,
+     "seconds": 0.2
+    },
+    {
+     "name": "Design w (observers of the search's own proofs; the search they bound)",
+     "passed": true,
+     "seconds": 1.9
+    },
+    {
+     "name": "Design x (observers the search chooses; generations that reach further)",
+     "passed": true,
+     "seconds": 3.6
+    },
+    {
+     "name": "Design y (an improver that judges observers across the kinds of its record)",
+     "passed": true,
+     "seconds": 1.0
+    },
+    {
+     "name": "Design z (design y's improver only where the record represents its kinds)",
+     "passed": true,
+     "seconds": 1.4
+    },
+    {
+     "name": "Design k (design z with every kind of the record weighed alike)",
+     "passed": true,
+     "seconds": 0.9
+    },
+    {
+     "name": "The typed search (predicate calculus of set.mm; fetches set.mm by hash)",
+     "passed": true,
+     "seconds": 36.0
+    },
+    {
+     "name": "Further generations (a stored model, the log of attempts, a resumed run)",
+     "passed": true,
+     "seconds": 108.8
+    },
+    {
+     "name": "Design m (a train part that moves on; first sight, workers, a walk that was cut)",
+     "passed": true,
+     "seconds": 96.2
+    },
+    {
+     "name": "Amendment 8's driver (its search is amendment 7's; its reading is the plan's)",
+     "passed": true,
+     "seconds": 11.1
+    },
+    {
+     "name": "Design u (design x with a memory of what its own proofs used; the walk with it)",
+     "passed": true,
+     "seconds": 172.4
+    },
+    {
+     "name": "Process L's harness (a proposed learner in the kernel's dispatch, the audit, the gate's reading, the bundle)",
+     "passed": true,
+     "seconds": 27.6
+    },
+    {
+     "name": "Paired tests of the decision rules of 2026-12-07 (no data)",
+     "passed": true,
+     "seconds": 0.1
+    },
+    {
+     "name": "The second Metamath checker; every committed proof of the registered tests through it",
+     "passed": true,
+     "seconds": 21.6
+    },
+    {
+     "name": "Verify the archived two-domain certificates with both checkers",
+     "passed": true,
+     "seconds": 5.6
+    },
+    {
+     "name": "Two-domain learners and joint scoring",
+     "passed": true,
+     "seconds": 0.2
+    },
+    {
+     "name": "Continual weight-space learning, checkpoint continuation and generation probes",
+     "passed": true,
+     "seconds": 0.4
+    },
+    {
+     "name": "Shared predictor policy, fixed input panels and paired readings",
+     "passed": true,
+     "seconds": 5.6
+    },
+    {
+     "name": "Learning the policy update on released prediction data",
+     "passed": true,
+     "seconds": 11.5
+    },
+    {
+     "name": "Self-applied optimizer and cold transfer controls",
+     "passed": true,
+     "seconds": 1.6
+    },
+    {
+     "name": "Momentum geometry and disjoint allocation probes",
+     "passed": true,
+     "seconds": 1.2
+    },
+    {
+     "name": "Self-simulation of 2026-12-07 (the budget replay, the self-model, the learner that simulates itself, the loop's arms; no data)",
+     "passed": true,
+     "seconds": 0.2
+    },
+    {
+     "name": "Ideas 1, 2 and 4 of 2026-12-07 (the view-growing learner, the goal-free learner, the chains' channels; no data)",
+     "passed": true,
+     "seconds": 2.4
+    },
+    {
+     "name": "Self-expectation of 2026-12-08 (the learner that expects itself, the model made from verified runs, the loop; no data)",
+     "passed": true,
+     "seconds": 6.0
+    },
+    {
+     "name": "Lemma invention of Track A (the step on a toy domain; the proof form's adapter and both checkers; fetches set.mm by hash)",
+     "passed": true,
+     "seconds": 1.0
+    },
+    {
+     "name": "Lemma invention of Track A, attempt 2 (candidates kept by their measured use; toy domain; the proof form's candidates through both checkers; fetches set.mm by hash)",
+     "passed": true,
+     "seconds": 1.2
+    },
+    {
+     "name": "Lemma invention of Track A, attempt 3 (the most general statement of a fragment's steps; toy domains; the proof form's candidates through both checkers; fetches set.mm by hash)",
+     "passed": true,
+     "seconds": 1.1
+    },
+    {
+     "name": "Lemma invention of Track A, attempt 4 (the primitive inv in design x's grammar; synthetic records; the proof form's search with and without it; fetches set.mm by hash)",
+     "passed": true,
+     "seconds": 3.9
+    },
+    {
+     "name": "Countermodels of Track A, mechanism 2 (interpretations found for a toy calculus and for set.mm's library; the filtered search finds the same proofs; fetches set.mm by hash)",
+     "passed": true,
+     "seconds": 2.6
+    },
+    {
+     "name": "Track R (the modifiable surface, the sandbox, B0 against design x's builder, the self-application link; fetches set.mm by hash)",
+     "passed": true,
+     "seconds": 52.7
+    },
+    {
+     "name": "Proof-form studies of 2026-12-01 to 12-04 (shape filter, anchored update, portfolio, capsules, templates, context replay)",
+     "passed": true,
+     "seconds": 0.1
+    }
+   ],
+   "passed": 37,
+   "of": 42
+  }
+ }
+}

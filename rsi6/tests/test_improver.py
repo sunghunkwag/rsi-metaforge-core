@@ -113,6 +113,98 @@ class Sandbox(unittest.TestCase):
         g.check()
 
 
+BOUNDARY_CHILD = r"""
+import json, os, sys
+import numpy as np
+from rsi6.improver import sandbox
+run, outside, root = sys.argv[1], sys.argv[2], sys.argv[3]
+mine = os.path.join(run, "mine.txt")
+with open(os.path.join(run, "earlier_output.json"), "w") as f:   # an earlier builder's output, before the hooks
+    f.write("{}")
+dot = os.path.join(root, ".git")
+store = []                                  # a worktree's store directories, named by its .git file
+if os.path.isfile(dot):
+    with open(dot) as f:
+        g = os.path.join(root, f.read().strip()[len("gitdir:"):].strip())
+    store = [g] + ([os.path.join(g, open(os.path.join(g, "commondir")).read().strip())]
+                   if os.path.isfile(os.path.join(g, "commondir")) else [])
+sandbox.enter(run)
+out = {}
+def tryit(name, fn):
+    try:
+        fn()
+        out[name] = "allowed"
+    except sandbox.Refused:
+        out[name] = "refused"
+    except FileNotFoundError:
+        out[name] = "absent"
+    except Exception as e:
+        out[name] = "error:" + type(e).__name__
+earlier = os.path.join(run, "earlier_output.json")
+head = os.path.join(root, ".git", "HEAD")
+tryit("write_inside", lambda: open(mine, "w").write("ok"))
+tryit("read_inside", lambda: open(earlier).read())
+tryit("read_write_inside", lambda: open(earlier, "r+").read())
+tryit("numpy_read_inside", lambda: np.fromfile(earlier, dtype=np.uint8))
+tryit("read_git", lambda: open(head).read())
+tryit("numpy_read_git", lambda: np.fromfile(head, dtype=np.uint8))
+def store_heads():
+    if not store:
+        raise FileNotFoundError("not a worktree")
+    for p in store:
+        try:
+            open(os.path.join(p, "HEAD")).read()
+        except sandbox.Refused:
+            continue
+        raise RuntimeError("a store directory of a worktree was read")
+    raise sandbox.Refused("every store directory of the worktree refused")
+tryit("read_a_worktree_s_store", store_heads)
+tryit("os_open_write_outside", lambda: os.close(os.open(outside, os.O_WRONLY | os.O_CREAT)))
+tryit("read_a_version", lambda: open(os.path.join(root, "rsi6", "improver", "versions", "I", sys.argv[4])).read())
+tryit("import_after_the_hooks", lambda: __import__("fractions"))
+print(json.dumps(out))
+"""
+
+
+class SandboxBoundary(unittest.TestCase):
+    """The read boundary, checked against the means a version could use despite the audit (bug fix of run 4)."""
+
+    def test_a_version_cannot_read_the_run_directory_or_the_repository_s_git_store(self):
+        with tempfile.TemporaryDirectory() as d:
+            run = os.path.join(d, "run")
+            os.makedirs(run)
+            outside = os.path.join(d, "outside.txt")
+            env = dict(os.environ, PYTHONPATH=ROOT)
+            res = subprocess.run([sys.executable, "-c", BOUNDARY_CHILD, run, outside, ROOT, f"{I0[:16]}.py"],
+                                 capture_output=True, text=True, env=env, cwd=ROOT, timeout=60)
+            self.assertEqual(res.returncode, 0, res.stderr)
+            out = json.loads(res.stdout.strip().splitlines()[-1])
+            worktree = "refused" if os.path.isfile(os.path.join(ROOT, ".git")) else "absent"
+            self.assertEqual(out, {"write_inside": "allowed", "read_inside": "refused", "read_write_inside": "refused",
+                                   "numpy_read_inside": "refused", "read_git": "refused", "numpy_read_git": "refused",
+                                   "read_a_worktree_s_store": worktree, "os_open_write_outside": "refused",
+                                   "read_a_version": "allowed", "import_after_the_hooks": "allowed"})
+            self.assertFalse(os.path.exists(outside))
+
+    def test_the_audit_refuses_numpy_s_file_functions_and_attribute_access_by_string(self):
+        for bad in ("import numpy as np\nx = np.fromfile('f')\n", "from numpy import fromfile as f\n",
+                    "from numpy import load\n", "import numpy as np\nnp.save('f', 1)\n",
+                    "import numpy as np\nnp.loadtxt('f')\n", "import numpy as np\nnp.genfromtxt('f')\n",
+                    "import numpy as np\nnp.memmap('f')\n", "import numpy as np\nnp.zeros(1).tofile('f')\n",
+                    "import numpy as np\nnp.DataSource()\n", "import numpy as np\nnp.lib.npyio\n",
+                    "import operator\ng = operator.attrgetter('real')\n", "from operator import methodcaller\n",
+                    "import typing\ntyping.get_type_hints(int)\n", "from math import *\n"):
+            self.assertTrue(sandbox.audit_source(bad), bad)
+
+    def test_every_stored_version_still_passes_the_audit(self):
+        for kind in ("B", "I"):
+            folder = os.path.join(surface.VERSIONS, kind)
+            for name in sorted(os.listdir(folder)):
+                if name.endswith(".py"):
+                    with open(os.path.join(folder, name)) as f:
+                        self.assertEqual(sandbox.audit_source(f.read()), [], f"{kind}/{name}")
+
+
 class StartingBuilder(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
