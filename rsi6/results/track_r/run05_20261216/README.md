@@ -75,7 +75,7 @@ it the first record of main's chain after the anchor: record 1, with the digest 
 ## 4. Launched: plan `track-r-main-mg1` (R1's null calibration and meta-generation 1)
 
 [`rsi6/runs/track-r-main-mg1.json`](../../../runs/track-r-main-mg1.json), pushed to `rsi6/run-track-r-main-mg1`
-(workflow run RUN_ID, head HEAD_SHA). Six jobs; CPU is compared only within a job:
+(workflow run [49675739338](https://github.com/sunghunkwag/rsi-metaforge-core/actions/runs/49675739338), head `a79e764`; queued at 23:38 UTC; recorded in record 3 of main's ledger chain with the plan's digest, every candidate, the meta-seed and the digests of `rsi6/improver/*.py`). Six jobs; CPU is compared only within a job:
 
 | Job | What |
 | --- | --- |
