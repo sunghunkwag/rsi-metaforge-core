@@ -93,6 +93,11 @@ checkers). No
   beating it (record 9923); with B0 the chain's train pass is saturated (192, then 193 of 354).
   Running on hosted runners: R1's null calibration
   ([`rsi6/results/track_r/README.md`](rsi6/results/track_r/README.md)).
+* **Track R paired proposal replay (machinery).** In a separate
+  [rehearsal on a frozen archive](rsi6/results/track_r/paired_proposals/),
+  I0 edited its own proposal weights. I0 and the edited improver generated
+  23 and 22 distinct builder proposals across two seeds, with 12 in common.
+  The rehearsal measured no screening outcomes and made no R2 claim.
 * **The direction from 2026-12-11 to 12-13 (instruction 34; on hold since instruction 35).** The
   Owner chose two lines, run twice a day by scheduled runs that commit directly to `main`:
   **Track A**, lemma invention in the proof form (the system invents lemmas from its own verified

@@ -206,6 +206,9 @@ jobs:
       - name: Track R (the modifiable surface, the sandbox, B0 against design x's builder, the self-application link; fetches set.mm by hash)
         run: python -m rsi6.tests.test_improver
 
+      - name: Track R paired proposal replay on an isolated archive
+        run: python -m unittest rsi6.tests.test_paired_proposals
+
       # These modules have no __main__ block, so they are run through unittest; "python -m" on
       # them alone would run nothing and still succeed.
       - name: Proof-form studies of 2026-12-01 to 12-04 (shape filter, anchored update, portfolio, capsules, templates, context replay)
@@ -303,6 +306,9 @@ jobs:
 
       - name: Track R (the modifiable surface, the sandbox, B0 against design x's builder, the self-application link; fetches set.mm by hash)
         run: python -m rsi6.tests.test_improver
+
+      - name: Track R paired proposal replay on an isolated archive
+        run: python -m unittest rsi6.tests.test_paired_proposals
 
       # These modules have no __main__ block, so they are run through unittest; "python -m" on
       # them alone would run nothing and still succeed.
