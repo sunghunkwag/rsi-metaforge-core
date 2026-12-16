@@ -81,3 +81,77 @@ The calibrated threshold is checked against the original ledger record.
 This branch continues the PR experiment independently of the default
 branch under instruction 36. No merge or success claim follows from a
 development screen.
+
+## Checked results
+
+[Run 49668807089](https://github.com/sunghunkwag/rsi-metaforge-core/actions/runs/49668807089)
+finished all six screening jobs at `d1e72e8`. Each ZIP matched its
+[GitHub digest](raw/run.json). The job, hash directory, file name
+and full builder hash in each payload matched the plan. The raw
+files preserve the original bytes under the artifact name with the
+two inner directories removed. Both checkers accepted all 17,449
+candidate proof occurrences and all 545 from B0.
+
+| Group | Proposals | Beat parent by at least nine | Best of 252 | CPU seconds |
+| --- | ---: | ---: | ---: | ---: |
+| All | 15 | 0 | 173 | 19,121.80 |
+| Internal edit | 12 | 0 | 173 | 15,824.92 |
+| Internal edits back to B0 | 8 | 0 | 173 | 10,263.73 |
+
+The [audit](screens.json) compares the candidates with B0 and
+their parents. The table below uses each candidate's own parent.
+The last column counts regained cases solved by an earlier ancestor.
+
+| Builder | Origin | Parent | Parent count | Gained | Lost | Proved | Recovered |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 4e08032d | internal | 476b0212 | 172 | 2 | 1 | 173 | 0 |
+| 6c2ed1b6 | internal | 745ce08b | 170 | 2 | 0 | 172 | 1 |
+| d6be1562 | lm | 195a7c06 | 172 | 2 | 1 | 173 | 0 |
+| 1ac58520 | lm | 195a7c06 | 172 | 1 | 1 | 172 | 1 |
+| 44018234 | internal | 476b0212 | 172 | 1 | 3 | 170 | 1 |
+| 91534db8 | internal | 745ce08b | 170 | 2 | 3 | 169 | 1 |
+| 267e4a26 | lm | a24a75de | 172 | 0 | 0 | 172 | 0 |
+| 6c2a36c4 | internal | eaaa1060 | 171 | 1 | 2 | 170 | 1 |
+| 9398169f | internal | 476b0212 | 172 | 1 | 2 | 171 | 0 |
+| 4caf7788 | internal | eaaa1060 | 171 | 2 | 10 | 163 | 1 |
+| 7c1853c6 | internal | 476b0212 | 172 | 0 | 0 | 172 | 0 |
+| 5c643a40 | internal | 745ce08b | 170 | 4 | 4 | 170 | 1 |
+| a8d56758 | internal | eaaa1060 | 171 | 1 | 8 | 164 | 1 |
+| 26785443 | internal | 745ce08b | 170 | 3 | 2 | 171 | 1 |
+| dc3639d7 | internal | eaaa1060 | 171 | 2 | 3 | 170 | 1 |
+
+Two builders gained two and lost one to reach 173. They shared
+171 solves and each had two solves the other missed. The [retention
+audit](retention.json) shows that all four gains over their
+respective parents were new to those lineages but already solved
+elsewhere. The union stayed at 182 of 252.
+
+The internal leader `4e08032d` lowered the exploration mixture from
+0.05 to 0.02. Its path from B0 scored 160, 161, 166, 170, 168, 172
+and 173. This path includes a regression. The other leader
+`d6be1562` came from a language model. It tied rare feature values
+during fitting. The largest net gain in this batch was two, from
+`6c2ed1b6`. No candidate qualifies for the full comparison.
+
+One of 85 proposals has cleared both screening margins so far. It
+was one of 72 internal edits and one of 60 with exclusively internal
+builder ancestry. It failed the development comparison in batch 3.
+The current miss streak is four. No sealed evaluation has run.
+
+## Separate exploratory self-edit replay
+
+After the sixth plan was frozen and before its scores were available,
+the [paired proposal reader](../paired_proposals/README.md) ran on
+the prefix ending after batch 5. This is an exploratory follow-up
+to the preregistered 19-record rehearsal. Two calls to I0's self-edit
+operator produced a [data mutation weight of 2](replay_20261214.json)
+and an [observer mutation weight of 0.5](replay_20261216.json).
+The original value was 1 in both cases.
+
+Using seeds 1 and 2, each program proposed 24 distinct parent and
+genome pairs. Each modified program shared seven with I0 and
+proposed 17 different pairs. The parent lists were identical across
+arms. A fresh replay reproduced every ordered candidate excluding
+CPU times. The archive, stored versions and screening plan were
+unchanged. No scores were collected for this comparison. It cannot
+establish better proposals or an R2 result.
