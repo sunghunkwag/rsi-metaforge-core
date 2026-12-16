@@ -167,6 +167,11 @@ that no module of the package names an import of a model or network library was 
 it: it passes. **Job `torch`** (outside Track R) needs PyTorch, which this machine does not have, and was skipped. The
 five steps this machine cannot run are left to the hosted test run of this commit.
 
+**The hosted test run** of `4260ef2` (this run's last code commit; workflow run 49789693304; the runs of `2752fa8` and
+`78404f7` were superseded by it under the workflow's concurrency rule) **passed all three of its jobs**: the kernel,
+adapter and design tests (the five steps this machine cannot run among them), the proof-form tests (Track R's 26 tests
+among them) and the PyTorch job. CI passed on every commit of this run.
+
 ## 11. What this run does not show
 
 Nothing here is a result about the hypothesis. R1 failing on two nulls shows that the gate can fail, not that any
