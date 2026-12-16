@@ -117,7 +117,7 @@ language-model ancestor.
 building the path R2 needs.
 
 **Plan [`track-r-main-mg2`](../../../runs/track-r-main-mg2.json)**, pushed to `rsi6/run-track-r-main-mg2` (workflow
-run RUN_ID_PENDING): the 67 builders, six jobs of 11 or 12 balanced by predicted cost (about 3.7 hours each on the
+run [49788606691](https://github.com/sunghunkwag/rsi-metaforge-core/actions/runs/49788606691), head `2752fa8`; queued at 11:43 UTC; recorded in record 7 of main's ledger chain with the plan's digest and the digests of `rsi6/improver/*.py`): the 67 builders, six jobs of 11 or 12 balanced by predicted cost (about 3.7 hours each on the
 slowest hosted machine of the last plan, under the five-hour limit; a cut job still uploads the screens it finished).
 Proposals and their parents: [`r2_null_proposals.json`](r2_null_proposals.json).
 

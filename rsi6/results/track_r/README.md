@@ -91,8 +91,9 @@ harness called an improver's `self_edit`, so R2 could not be used; `meta.self_ed
 launched** (main's ledger records 5 and 6): R2's null calibration from the archive's first 45 records: arm I = I0 under
 meta-seeds 20261217-18, null (i) = I0 under 20261219-20, null (ii) = I0' (I0's own random self-edit, `ops.data` 1.0 ->
 2.0) under 20261221-22, 24 proposals each; the same 72 proposals are meta-generation 2 of main's line (67 builders to
-screen, all one-field edits, unranked: the edit model still has no events). No gate decided anything; no sealed panel
-read; no designer intervention ([`run06_20261216/README.md`](run06_20261216/README.md)).
+screen, all one-field edits, unranked: the edit model still has no events), running as plan `track-r-main-mg2`
+(workflow run 49788606691; record 7). No gate decided anything; no sealed panel read; no designer intervention
+([`run06_20261216/README.md`](run06_20261216/README.md)).
 
 ## Phase 0, run 1 (2026-12-13, 22:53 UTC): machinery
 
