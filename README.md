@@ -10,7 +10,7 @@ environments are published benchmark families from operations research and predi
 as data and scored against their published references; a third form, formal proof, reads the
 Metamath database `set.mm` and accepts a proof only if the checking rule of the language does.
 
-## Status (2026-12-14)
+## Status (2026-12-16 KST)
 
 * **The direction from 2026-12-14 KST (instruction 35): Track R, the recursive improver.** After a
   second review of the whole repository found that the only compounding ever measured here (the
@@ -47,13 +47,53 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
   B0 screens 160 of 252 development-panel theorems and seven other fold assignments of its model
   selection 156 to 165, so a candidate must prove more than 8 more than its parent to count as
   beating it (record 9923); with B0 the chain's train pass is saturated (192, then 193 of 354).
-  Running on hosted runners: R1's null calibration
+  The original R1 development nulls were subsequently voided
   ([`rsi6/results/track_r/README.md`](rsi6/results/track_r/README.md)).
 * **Track R paired proposal replay (machinery).** In a separate
   [rehearsal on a frozen archive](rsi6/results/track_r/paired_proposals/),
   I0 edited its own proposal weights. I0 and the edited improver generated
   23 and 22 distinct builder proposals across two seeds, with 12 in common.
   The rehearsal measured no screening outcomes and made no R2 claim.
+* **[Track R meta-generation 1](rsi6/results/track_r/mg01_20261214/).**
+  The [first screening run](https://github.com/sunghunkwag/rsi-metaforge-core/actions/runs/49209219690)
+  found no qualifying candidate. The best of 12 internal edits included
+  earlier pool examples and solved 167 of 252, up from 160 with 169
+  required. The two language-model proposals solved 160 and 158.
+  Neither development null passed after repairing CPU matching.
+  The [feedback reader](rsi6/improver/feedback.py) verifies complete
+  batches before carrying their outcomes into the next proposal round.
+* **[Track R meta-generation 2](rsi6/results/track_r/mg02_20261214/).**
+  One of 14 edits cleared both screening margins. The internal edit
+  added pool examples to a bit-weighted builder and scored 169 of 252,
+  up nine over both its parent and B0. It used 42% more training units
+  than its parent. The full development comparison follows below.
+* **[Track R meta-generation 3](rsi6/results/track_r/mg03_20261214/).**
+  The previous winner solved 329 of 504 against the CPU-matched
+  baseline's 315. A single training generation with the whole budget
+  also solved 329. The candidate failed development qualification.
+  None of 14 new screens cleared the parent margin. The highest count
+  was 171, with 170 for internal edits and for internal builder lineages.
+* **[Track R meta-generation 4](rsi6/results/track_r/mg04_20261215/).**
+  The best internal change kept all 169 parent solves and added three.
+  Its parent came from a language-model proposal. The best exclusively
+  internal builder lineage scored 171. None of the 14 edits cleared the
+  parent margin. All 48 proposed edit costs tied at four bits each.
+* **[Track R meta-generation 5](rsi6/results/track_r/mg05_20261215/).**
+  Four internal builders matched the existing best of 172/252.
+  None of the 14 proposals gained nine over its parent. The third
+  consecutive miss leaves one qualifying screen in 70 attempts.
+  That earlier candidate failed the full development comparison.
+  No sealed confirmation has run.
+* **[Track R meta-generation 6](rsi6/results/track_r/mg06_20261216/).**
+  The best internal lineage and the best external proposal both
+  reached 173/252. No edit gained more than two over its parent.
+  This is the fourth consecutive miss. The union of previous solves
+  stayed at 182. No sealed panel was opened.
+* **[Track R meta-generation 7](rsi6/results/track_r/mg07_20261216/).**
+  The plan screens eleven novel internal edits and three changes to
+  model fitting proposed by language models. Of sixteen earlier
+  groups of internal edits, only one qualified to train the ranker.
+  All 48 costs tied again.
 * **The direction from 2026-12-11 to 12-13 (instruction 34; on hold since instruction 35).** The
   Owner chose two lines, run twice a day by scheduled runs that commit directly to `main`:
   **Track A**, lemma invention in the proof form (the system invents lemmas from its own verified

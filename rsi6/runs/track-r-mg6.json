@@ -1,0 +1,148 @@
+{
+ "what": "Track R meta-generation 6. Screen twelve internal edits and three language-model proposals on 252 development cases. Each builder runs in a separate process under its own output directory.",
+ "tests": [
+  "rsi6.tests.test_improver",
+  "rsi6.tests.test_gate_matching",
+  "rsi6.tests.test_screen_audit",
+  "rsi6.tests.test_track_r_feedback",
+  "rsi6.tests.test_development_run",
+  "rsi6.tests.test_development_audit"
+ ],
+ "fetch": [
+  "setmm"
+ ],
+ "jobs": [
+  {
+   "id": "screen-0",
+   "module": "rsi6.improver.run",
+   "args": [
+    "screen",
+    "--builder",
+    "4e08032d29ca94413e717571b5a6c083ce4c13afc977f71b3ca079bc304afb8e",
+    "--builder",
+    "6c2ed1b648bb04822a7aa6ea2360e8ec948f5152189c7df3268da7ad8ef6b6ed",
+    "--builder",
+    "d6be156222ebb3e87e27f0df3c56a2a69e54039df3fd506e8d4654bc6e1c361d",
+    "--gens",
+    "2",
+    "--gen-units",
+    "20000",
+    "--test-units",
+    "20000",
+    "--every",
+    "2",
+    "--out",
+    "run_out/screen-0"
+   ]
+  },
+  {
+   "id": "screen-1",
+   "module": "rsi6.improver.run",
+   "args": [
+    "screen",
+    "--builder",
+    "44018234093d40acf38d47d1bc5a860914da49fb99d34af65c376512be50b408",
+    "--builder",
+    "91534db808381f4bacb4e10d930f045a16433a7d9072d9977438010f7ca4aae8",
+    "--builder",
+    "1ac58520fec34fbb3a3f5237ec2f78c4c80f0aec8981c0efb9e590fe389e580a",
+    "--gens",
+    "2",
+    "--gen-units",
+    "20000",
+    "--test-units",
+    "20000",
+    "--every",
+    "2",
+    "--out",
+    "run_out/screen-1"
+   ]
+  },
+  {
+   "id": "screen-2",
+   "module": "rsi6.improver.run",
+   "args": [
+    "screen",
+    "--builder",
+    "9398169fed2b48e1c2f1adb0cecdb2cba93e7ae743cfd824c5ebf8f3cc89b754",
+    "--builder",
+    "6c2a36c427fe09b619d5bf5eb6183cede8c391cc6790c1b3780b66fca8800e5a",
+    "--builder",
+    "267e4a264a1d69fb4d5f92604a8724b3f3c55a6216a2c22e889c7fb8e9a4ce9d",
+    "--gens",
+    "2",
+    "--gen-units",
+    "20000",
+    "--test-units",
+    "20000",
+    "--every",
+    "2",
+    "--out",
+    "run_out/screen-2"
+   ]
+  },
+  {
+   "id": "screen-3",
+   "module": "rsi6.improver.run",
+   "args": [
+    "screen",
+    "--builder",
+    "7c1853c629b2fcd2c765419bd2825947b5360e9777d6a8f4f58e0f36e81318c1",
+    "--builder",
+    "4caf7788c5c2212c9ad0365d7ff5472f95695f8b96f7574b011d2a0703b1ab54",
+    "--gens",
+    "2",
+    "--gen-units",
+    "20000",
+    "--test-units",
+    "20000",
+    "--every",
+    "2",
+    "--out",
+    "run_out/screen-3"
+   ]
+  },
+  {
+   "id": "screen-4",
+   "module": "rsi6.improver.run",
+   "args": [
+    "screen",
+    "--builder",
+    "5c643a4031018f6a9e5425873f1baee3de4c928dd3432ced3ef98fa49c7542a8",
+    "--builder",
+    "a8d56758b2ecd00c4df44d93dad39df6a27a805ad8d44db44306c039f709892f",
+    "--gens",
+    "2",
+    "--gen-units",
+    "20000",
+    "--test-units",
+    "20000",
+    "--every",
+    "2",
+    "--out",
+    "run_out/screen-4"
+   ]
+  },
+  {
+   "id": "screen-5",
+   "module": "rsi6.improver.run",
+   "args": [
+    "screen",
+    "--builder",
+    "267854434b9f79653f8b76210e21da5ae92ec986935e0e114c25b688007bdd6e",
+    "--builder",
+    "dc3639d7b6894b371cae06b97131b399dcd3956706f16beadaa7a18386297722",
+    "--gens",
+    "2",
+    "--gen-units",
+    "20000",
+    "--test-units",
+    "20000",
+    "--every",
+    "2",
+    "--out",
+    "run_out/screen-5"
+   ]
+  }
+ ]
+}

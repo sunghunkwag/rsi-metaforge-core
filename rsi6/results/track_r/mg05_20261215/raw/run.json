@@ -1,0 +1,87 @@
+{
+ "run_id": 49415081935,
+ "head": "04e8d86a036a8ace258502aef18a4e2dc64cc7a3",
+ "branch": "rsi6/run-track-r-mg5",
+ "run_url": "https://github.com/sunghunkwag/rsi-metaforge-core/actions/runs/49415081935",
+ "jobs": [
+  {
+   "id": 152100384863,
+   "name": "Read the plan",
+   "conclusion": "success"
+  },
+  {
+   "id": 152100518289,
+   "name": "Fetch the published benchmark data",
+   "conclusion": "success"
+  },
+  {
+   "id": 152100649970,
+   "name": "track-r-mg5 / screen-1",
+   "conclusion": "success"
+  },
+  {
+   "id": 152100650097,
+   "name": "track-r-mg5 / screen-2",
+   "conclusion": "success"
+  },
+  {
+   "id": 152100650107,
+   "name": "track-r-mg5 / screen-3",
+   "conclusion": "success"
+  },
+  {
+   "id": 152100650139,
+   "name": "track-r-mg5 / screen-4",
+   "conclusion": "success"
+  },
+  {
+   "id": 152100650343,
+   "name": "track-r-mg5 / screen-0",
+   "conclusion": "success"
+  },
+  {
+   "id": 152100650632,
+   "name": "track-r-mg5 / screen-5",
+   "conclusion": "success"
+  }
+ ],
+ "artifacts": [
+  {
+   "id": 16827951714,
+   "name": "track-r-mg5-screen-0",
+   "size_in_bytes": 162532,
+   "digest": "sha256:2cf025d57db437bc60d1d97d1d2d9296c95258d15bafb213bb287014054f46b2"
+  },
+  {
+   "id": 16827084214,
+   "name": "track-r-mg5-screen-1",
+   "size_in_bytes": 161369,
+   "digest": "sha256:adafb8b9a915e23d4123066565f6e21de2939b44f8f3a7fc619928e3ac0e96f1"
+  },
+  {
+   "id": 16824260495,
+   "name": "track-r-mg5-screen-2",
+   "size_in_bytes": 106515,
+   "digest": "sha256:3363840ae515b116763f1e590a7fd78322f212393f2b4644d2019ca32079a875"
+  },
+  {
+   "id": 16823509904,
+   "name": "track-r-mg5-screen-3",
+   "size_in_bytes": 108453,
+   "digest": "sha256:984d8ae494c9f117b424698ece5229ca770c28283d8ed37c899889f7da692a65"
+  },
+  {
+   "id": 16823307449,
+   "name": "track-r-mg5-screen-5",
+   "size_in_bytes": 108375,
+   "digest": "sha256:f64b42faf798a21731eeee834d96fdc8d9dea7193f82ed3aa15c7c8c3f4911f0"
+  },
+  {
+   "id": 16822854103,
+   "name": "track-r-mg5-screen-4",
+   "size_in_bytes": 108057,
+   "digest": "sha256:ad05f4172ab0fc22f56b75a92f2745d571b315651861c7b98bc2c82befbb9aef"
+  }
+ ],
+ "zip_hashes_verified": true
+}

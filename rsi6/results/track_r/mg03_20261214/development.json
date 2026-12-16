@@ -1,0 +1,57 @@
+{
+ "rsi6/results/track_r/mg03_20261214/raw/track-r-mg3-development-0/development_90f599109240ec73.json.gz": {
+  "comparisons": {
+   "F_vs_B0": {
+    "a": 329,
+    "b": 315,
+    "difference": 14,
+    "gained": 20,
+    "lost": 6,
+    "p": 0.009355306625366211
+   },
+   "F_vs_QF": {
+    "a": 329,
+    "b": 329,
+    "difference": 0,
+    "gained": 10,
+    "lost": 10,
+    "p": 1
+   }
+  },
+  "cpu": {
+   "B0": {
+    "B0": 2208.46,
+    "F": 2174.63
+   },
+   "QF": {
+    "F": 2174.63,
+    "QF": 2376.29
+   }
+  },
+  "found": "90f599109240ec73861d906fd40dcb8d1eaaddbe42e3d0bced64a9aeb5bef68a",
+  "holds": false,
+  "holm": {
+   "F_vs_B0": {
+    "adjusted": 0.018710613250732422,
+    "p": 0.009355306625366211,
+    "rejected": true
+   },
+   "F_vs_QF": {
+    "adjusted": 1,
+    "p": 1,
+    "rejected": false
+   }
+  },
+  "need": 6,
+  "stage": "development",
+  "verification": {
+   "proofs": 4465,
+   "refused_independent": [],
+   "refused_kernel": []
+  },
+  "void": {
+   "B0": false,
+   "QF": false
+  }
+ }
+}

@@ -53,7 +53,8 @@ def calibration(folder: str) -> dict:
             "holm": {k: round(v["adjusted"], 6) for k, v in r["holm"].items()}, "void": r["void"],
             "cpu_seconds": {k: v["cpu_seconds"] for k, v in r["arms"].items()},
             "proved": {k: v["test"]["proved"] for k, v in r["arms"].items()},
-            "controls": {k: {"tried": v.get("tried"), "void": v.get("void"), "proved": v["run"]["test"]["proved"],
+            "controls": {k: {"arm": v.get("arm", k), "tried": v.get("tried"), "void": v.get("void"),
+                             "proved": v["run"]["test"]["proved"],
                              "cpu_seconds": v["run"]["cpu_seconds"]} for k, v in r["controls"].items()}}
     out["nulls"] = nulls
     return out

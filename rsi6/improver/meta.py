@@ -60,13 +60,16 @@ def child(args) -> None:
         genome, edit = imp.self_edit(rng)
         result = {"genome": genome, "edit": edit}
     else:
-        result = _proposals(imp, load("B", job["incumbent"]), rng, job["view"])
+        costs = [] if job.get("trace_costs") else None
+        result = _proposals(imp, load("B", job["incumbent"]), rng, job["view"], costs)
+        if costs is not None:
+            result["costs"] = costs
     result["cpu_ns"] = time.process_time_ns() - start
     with open(os.path.join(args.run, "out.json"), "w") as f:
         json.dump(result, f, allow_nan=False)
 
 
-def _proposals(imp, bld, rng, view):
+def _proposals(imp, bld, rng, view, trace=None):
     """Shared path for a regular meta-generation and a paired comparison."""
     history = imp.edit_events(view)
     n_events = len(history[0]["events"]) if history else 0
@@ -79,13 +82,17 @@ def _proposals(imp, bld, rng, view):
             codes = {p: np.array([f[p] for f in feats]) for p in imp.EDIT_SCHEMA["cand"]}
             for p in imp.EDIT_SCHEMA["goal"]:
                 codes[p] = feats[0][p]
-            return [float(c) for c in model.costs(codes, None, len(feats))]
+            costs = [float(c) for c in model.costs(codes, None, len(feats))]
+            if trace is not None:
+                trace.append({"parent": p_hash, "values": costs.copy()})
+            return costs
     parents = imp.choose_parents(view, rng)
     per = max(1, imp.GENOME["children"] // max(1, len(parents)))
     out = []
     for p in parents:
+        p_hash = p["hash"]
         for kid in imp.propose(p, rng, rank=rank, n=per):
-            out.append({"parent": p["hash"], "genome": kid["genome"], "edits": kid["edits"],
+            out.append({"parent": p_hash, "genome": kid["genome"], "edits": kid["edits"],
                         "features": kid["features"], "ranked": kid["ranked"]})
     return {"children": out, "edit_events": n_events, "edit_model": model_state,
             "parents": [p["hash"] for p in parents]}
@@ -133,7 +140,8 @@ def propose(improver: str, meta_generation: int, seed: int, plan: str, jobs: int
                     for k, g in enumerate(groups)]}
     with open(os.path.join(runs_dir, f"{plan}.json"), "w") as f:
         json.dump(out, f, indent=1)
-    return {"made": made, "edit_events": res["edit_events"], "parents": res["parents"], "incumbent": inc["hash"]}
+    return {"made": made, "edit_events": res["edit_events"], "parents": res["parents"], "incumbent": inc["hash"],
+            "proposal_cpu_ns": res["cpu_ns"]}
 
 
 API_FUNCTIONS = {"B": ("curriculum", "search", "build", "model"),

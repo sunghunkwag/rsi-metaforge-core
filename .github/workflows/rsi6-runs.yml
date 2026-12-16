@@ -134,7 +134,8 @@ jobs:
     name: ${{ needs.plan.outputs.name }} / ${{ matrix.id }}
     needs: [plan, data]
     runs-on: ubuntu-latest
-    timeout-minutes: 350
+    # Track R jobs must finish in under five hours, including setup.
+    timeout-minutes: ${{ startsWith(needs.plan.outputs.name, 'track-r-') && 295 || 350 }}
     strategy:
       fail-fast: false
       matrix: ${{ fromJson(needs.plan.outputs.matrix) }}

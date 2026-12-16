@@ -1,0 +1,87 @@
+{
+ "run_id": 49668807089,
+ "head": "d1e72e815030638b9e80eb3e304bf36f31b43d5a",
+ "branch": "rsi6/run-track-r-mg6",
+ "run_url": "https://github.com/sunghunkwag/rsi-metaforge-core/actions/runs/49668807089",
+ "jobs": [
+  {
+   "id": 152987076803,
+   "name": "Read the plan",
+   "conclusion": "success"
+  },
+  {
+   "id": 152987178755,
+   "name": "Fetch the published benchmark data",
+   "conclusion": "success"
+  },
+  {
+   "id": 152987363802,
+   "name": "track-r-mg6 / screen-4",
+   "conclusion": "success"
+  },
+  {
+   "id": 152987363807,
+   "name": "track-r-mg6 / screen-1",
+   "conclusion": "success"
+  },
+  {
+   "id": 152987363825,
+   "name": "track-r-mg6 / screen-3",
+   "conclusion": "success"
+  },
+  {
+   "id": 152987363860,
+   "name": "track-r-mg6 / screen-5",
+   "conclusion": "success"
+  },
+  {
+   "id": 152987363917,
+   "name": "track-r-mg6 / screen-2",
+   "conclusion": "success"
+  },
+  {
+   "id": 152987364155,
+   "name": "track-r-mg6 / screen-0",
+   "conclusion": "success"
+  }
+ ],
+ "artifacts": [
+  {
+   "id": 16945740051,
+   "name": "track-r-mg6-screen-3",
+   "size_in_bytes": 103673,
+   "digest": "sha256:f9dda2f01d22fa15164dc32a04f7b1bb7496b0d9e3cfedabd0b04b0f05b5937b"
+  },
+  {
+   "id": 16945352878,
+   "name": "track-r-mg6-screen-2",
+   "size_in_bytes": 161431,
+   "digest": "sha256:1559e816c3a980330a6b295c4e61d1a99ce0fd8008c2112da52191b4b49fac22"
+  },
+  {
+   "id": 16943544382,
+   "name": "track-r-mg6-screen-0",
+   "size_in_bytes": 163699,
+   "digest": "sha256:f8a10d3514c83fa130cd3c18c775fab2c78d74f883136beb4cbf3c8d68029fb4"
+  },
+  {
+   "id": 16943119126,
+   "name": "track-r-mg6-screen-1",
+   "size_in_bytes": 164438,
+   "digest": "sha256:78f63da5f1ed4fc180630a9e36b033a65934a3265064373d462a7a91471f886f"
+  },
+  {
+   "id": 16942768158,
+   "name": "track-r-mg6-screen-4",
+   "size_in_bytes": 106712,
+   "digest": "sha256:e11f8b63e4fe4885ffafe9c36e1fbb9675b7e1e5fb1c00ae454c9be6a8f94ab0"
+  },
+  {
+   "id": 16941708608,
+   "name": "track-r-mg6-screen-5",
+   "size_in_bytes": 109648,
+   "digest": "sha256:6eae074c5aa4a894978496825b721b7dc1ceb66bdff42607da7c80afedaf5e19"
+  }
+ ],
+ "zip_hashes_verified": true
+}

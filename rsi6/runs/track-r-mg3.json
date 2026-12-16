@@ -1,0 +1,144 @@
+{
+ "what": "Run the 504-theorem development comparison for the sole second-generation builder above both margins. Separately screen the twelve internal and two language-model proposals of meta-generation 3. Four internal edits inherit code from a language-model proposal. No sealed panel is used.",
+ "tests": [
+  "rsi6.tests.test_improver",
+  "rsi6.tests.test_gate_matching",
+  "rsi6.tests.test_screen_audit",
+  "rsi6.tests.test_track_r_feedback",
+  "rsi6.tests.test_development_run",
+  "rsi6.tests.test_development_audit"
+ ],
+ "fetch": [
+  "setmm"
+ ],
+ "jobs": [
+  {
+   "id": "development-0",
+   "module": "rsi6.improver.run",
+   "args": [
+    "development",
+    "--found",
+    "90f599109240ec73861d906fd40dcb8d1eaaddbe42e3d0bced64a9aeb5bef68a",
+    "--base",
+    "14800b2871168d6cd3f3caa9b1dfedbb0f515addb358a05131f7dd47f98eae53",
+    "--gens",
+    "3",
+    "--out",
+    "run_out/development-0"
+   ]
+  },
+  {
+   "id": "screen-0",
+   "module": "rsi6.improver.run",
+   "args": [
+    "screen",
+    "--builder",
+    "4b6cf398d70f4ecc44aafb33b7a21adc65b1cd538be3ad9e33b000818d4d3b72",
+    "--builder",
+    "3c66f8f49c2ed5c4d37e92e519ed30d1e3898eebecfbbf30aed0d1def45b6f1b",
+    "--builder",
+    "89dde810ed5ee901a28c4d27b720e0a659d7f9e1ed52f89353c0b5f0781b4035",
+    "--gens",
+    "2",
+    "--gen-units",
+    "20000",
+    "--test-units",
+    "20000",
+    "--every",
+    "2",
+    "--out",
+    "run_out/screen-0"
+   ]
+  },
+  {
+   "id": "screen-1",
+   "module": "rsi6.improver.run",
+   "args": [
+    "screen",
+    "--builder",
+    "df02ebe65d419d392fa1759f815ce9c8ed6a253bad3e4ea023995f4aa06bed8b",
+    "--builder",
+    "b1bf3b803086006fbf4345aa9e01dbfacff7de37e66845e5e30b9042114e94ee",
+    "--builder",
+    "474039e5e6845758716281821a36b690f23a16447d6a6a414706216cb42d320a",
+    "--gens",
+    "2",
+    "--gen-units",
+    "20000",
+    "--test-units",
+    "20000",
+    "--every",
+    "2",
+    "--out",
+    "run_out/screen-1"
+   ]
+  },
+  {
+   "id": "screen-2",
+   "module": "rsi6.improver.run",
+   "args": [
+    "screen",
+    "--builder",
+    "c27bc5df0d23721b6c7dfb633222e4313ef17c15a471ca98f3426a0648b2325d",
+    "--builder",
+    "8e479913f6cab4fac62dd0c66fbcc796eded648dcee83396090aa40032505e0c",
+    "--builder",
+    "b5834eecf5affe14c29be21cc07d0cd0129f79cd6bbd828cf6b04c06d7a66f4c",
+    "--gens",
+    "2",
+    "--gen-units",
+    "20000",
+    "--test-units",
+    "20000",
+    "--every",
+    "2",
+    "--out",
+    "run_out/screen-2"
+   ]
+  },
+  {
+   "id": "screen-3",
+   "module": "rsi6.improver.run",
+   "args": [
+    "screen",
+    "--builder",
+    "8045db89988b844623abf6b64bc70310288c099de3c2a26343e63bcd79679cf7",
+    "--builder",
+    "a8ec01473c8bd2186f7f99d30688da0d2576d30f0485c1a68b10c49344ddccd0",
+    "--builder",
+    "a6010c8eaadb1f15ed975cdd376a3bae47b5fcfe2bc71c25b0aaabe1d8d8eb2b",
+    "--gens",
+    "2",
+    "--gen-units",
+    "20000",
+    "--test-units",
+    "20000",
+    "--every",
+    "2",
+    "--out",
+    "run_out/screen-3"
+   ]
+  },
+  {
+   "id": "screen-4",
+   "module": "rsi6.improver.run",
+   "args": [
+    "screen",
+    "--builder",
+    "1b617066d52615a3138f13ba15554e30a72ffa1264594696b65e923b10d22019",
+    "--builder",
+    "a97ca3e073815889eafa3ec49496d764d0dab759657189611b08e9a3e14cc3a1",
+    "--gens",
+    "2",
+    "--gen-units",
+    "20000",
+    "--test-units",
+    "20000",
+    "--every",
+    "2",
+    "--out",
+    "run_out/screen-4"
+   ]
+  }
+ ]
+}

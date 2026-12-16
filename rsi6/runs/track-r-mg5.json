@@ -1,0 +1,146 @@
+{
+ "what": "Track R meta-generation 5. Screen twelve internal edits with internal builder ancestry and two language-model edits of the full-history builder. All screenings use the existing 252-case development protocol.",
+ "tests": [
+  "rsi6.tests.test_improver",
+  "rsi6.tests.test_gate_matching",
+  "rsi6.tests.test_screen_audit",
+  "rsi6.tests.test_track_r_feedback",
+  "rsi6.tests.test_development_run",
+  "rsi6.tests.test_development_audit"
+ ],
+ "fetch": [
+  "setmm"
+ ],
+ "jobs": [
+  {
+   "id": "screen-0",
+   "module": "rsi6.improver.run",
+   "args": [
+    "screen",
+    "--builder",
+    "9b0acf273163b45d0675c8717ae0ac863e98332f729002cb91e4c4facdf2688b",
+    "--builder",
+    "95c2814dc5e7cb85b99c64391a6b1a75cc76cdbb1c3f54016f691b24236994ac",
+    "--builder",
+    "085dde601060cc34de11f6a771c6d88ec8520124adb4acb87af80f9422a6cb5b",
+    "--gens",
+    "2",
+    "--gen-units",
+    "20000",
+    "--test-units",
+    "20000",
+    "--every",
+    "2",
+    "--out",
+    "run_out/screen-0"
+   ]
+  },
+  {
+   "id": "screen-1",
+   "module": "rsi6.improver.run",
+   "args": [
+    "screen",
+    "--builder",
+    "ad7d2b8768e1b05e692677c928d4f8ab619789589fc960770365a19212633277",
+    "--builder",
+    "745ce08b73e505d65e6291daeb99e8c744762da6beb84b5919a02c252466920e",
+    "--builder",
+    "b48d5e8250e165d3bf39b78fd52e1d62eed48abc48989b3f1fa5408a2aa086e7",
+    "--gens",
+    "2",
+    "--gen-units",
+    "20000",
+    "--test-units",
+    "20000",
+    "--every",
+    "2",
+    "--out",
+    "run_out/screen-1"
+   ]
+  },
+  {
+   "id": "screen-2",
+   "module": "rsi6.improver.run",
+   "args": [
+    "screen",
+    "--builder",
+    "feb6ee380a846d886129da69ca9cd943c90adad7922f9f30ad09c3814deb2e3a",
+    "--builder",
+    "c389721d37c515e29448a5c6f7ff886b6a0fc533ea22e0177cc038b7f2ae8dff",
+    "--gens",
+    "2",
+    "--gen-units",
+    "20000",
+    "--test-units",
+    "20000",
+    "--every",
+    "2",
+    "--out",
+    "run_out/screen-2"
+   ]
+  },
+  {
+   "id": "screen-3",
+   "module": "rsi6.improver.run",
+   "args": [
+    "screen",
+    "--builder",
+    "a24a75de1283c7bf49594d275c30c8fa979c63162852ac0942698ba4f00aeb85",
+    "--builder",
+    "476b0212090aa51c689d7b9423f3b53b58ed8385a74d98e9af877873513f4a5f",
+    "--gens",
+    "2",
+    "--gen-units",
+    "20000",
+    "--test-units",
+    "20000",
+    "--every",
+    "2",
+    "--out",
+    "run_out/screen-3"
+   ]
+  },
+  {
+   "id": "screen-4",
+   "module": "rsi6.improver.run",
+   "args": [
+    "screen",
+    "--builder",
+    "64ba8743b64d9129e97676f138dd9a2152a9cbf8a1e1d6cfa41e12e0322304c3",
+    "--builder",
+    "ee19f27366ff98f052600a7b1f0e12d9dfe8a3d0584d52b53c075eedbcd0c71c",
+    "--gens",
+    "2",
+    "--gen-units",
+    "20000",
+    "--test-units",
+    "20000",
+    "--every",
+    "2",
+    "--out",
+    "run_out/screen-4"
+   ]
+  },
+  {
+   "id": "screen-5",
+   "module": "rsi6.improver.run",
+   "args": [
+    "screen",
+    "--builder",
+    "33032bcbc987ab82701c1a89e684d20a13bf6bf9d518dc0a2c904198b6c32cab",
+    "--builder",
+    "8d0c821f490d19d860c11fd39a3659d3736cc4df16fce76c99926531c69c4685",
+    "--gens",
+    "2",
+    "--gen-units",
+    "20000",
+    "--test-units",
+    "20000",
+    "--every",
+    "2",
+    "--out",
+    "run_out/screen-5"
+   ]
+  }
+ ]
+}
