@@ -1,0 +1,189 @@
+{
+ "archive_head": "6616a4a35cf78101fc94d0b4715b72d4cd9a9b521db7800d8c5ac4391991d56a",
+ "edit_events": 1,
+ "groups_with_different_scores": 16,
+ "totals": {
+  "children": 72,
+  "pairs": 156,
+  "unequal_pairs": 131,
+  "unequal_with_identical_features": 0
+ },
+ "groups": [
+  {
+   "generation": 1,
+   "parent": "14800b2871168d6cd3f3caa9b1dfedbb0f515addb358a05131f7dd47f98eae53",
+   "children": 12,
+   "smallest_gain": -6,
+   "largest_gain": 7,
+   "pairs": 66,
+   "unequal_pairs": 48,
+   "unequal_with_identical_features": 0,
+   "eligible": false
+  },
+  {
+   "generation": 2,
+   "parent": "4ac05d70695a38a543dd307bc83ea4dbc8cc29231e0a5b5b5c9cff2976beea0b",
+   "children": 4,
+   "smallest_gain": -3,
+   "largest_gain": 9,
+   "pairs": 6,
+   "unequal_pairs": 6,
+   "unequal_with_identical_features": 0,
+   "eligible": true
+  },
+  {
+   "generation": 2,
+   "parent": "7ae34f4ed347e742455e559b0f09dbf463ac12e0640b2fb2e2c9faae679d2e2a",
+   "children": 4,
+   "smallest_gain": -14,
+   "largest_gain": 5,
+   "pairs": 6,
+   "unequal_pairs": 6,
+   "unequal_with_identical_features": 0,
+   "eligible": false
+  },
+  {
+   "generation": 2,
+   "parent": "fe1e8d8d3436b8647e7093328498d8fd6508d2d663dea75496bced745ef9897c",
+   "children": 4,
+   "smallest_gain": -9,
+   "largest_gain": -1,
+   "pairs": 6,
+   "unequal_pairs": 6,
+   "unequal_with_identical_features": 0,
+   "eligible": false
+  },
+  {
+   "generation": 3,
+   "parent": "90f599109240ec73861d906fd40dcb8d1eaaddbe42e3d0bced64a9aeb5bef68a",
+   "children": 4,
+   "smallest_gain": -3,
+   "largest_gain": 0,
+   "pairs": 6,
+   "unequal_pairs": 6,
+   "unequal_with_identical_features": 0,
+   "eligible": false
+  },
+  {
+   "generation": 3,
+   "parent": "96a41eba5ca578b4e73a1dc352958afbaa7bcc56fb2c5029161fc6f260a8c442",
+   "children": 4,
+   "smallest_gain": 0,
+   "largest_gain": 6,
+   "pairs": 6,
+   "unequal_pairs": 5,
+   "unequal_with_identical_features": 0,
+   "eligible": false
+  },
+  {
+   "generation": 3,
+   "parent": "f6ffd03ea26de3bd77351ed2801c7e72e953ea832390e7c2256a80ee0a942404",
+   "children": 4,
+   "smallest_gain": 2,
+   "largest_gain": 4,
+   "pairs": 6,
+   "unequal_pairs": 5,
+   "unequal_with_identical_features": 0,
+   "eligible": false
+  },
+  {
+   "generation": 4,
+   "parent": "3c66f8f49c2ed5c4d37e92e519ed30d1e3898eebecfbbf30aed0d1def45b6f1b",
+   "children": 4,
+   "smallest_gain": -2,
+   "largest_gain": 1,
+   "pairs": 6,
+   "unequal_pairs": 5,
+   "unequal_with_identical_features": 0,
+   "eligible": false
+  },
+  {
+   "generation": 4,
+   "parent": "878f5bb10f9198c7d10c3de18ce28af2e64c8d77c61303764f36dc1e8b9b0595",
+   "children": 4,
+   "smallest_gain": 0,
+   "largest_gain": 3,
+   "pairs": 6,
+   "unequal_pairs": 5,
+   "unequal_with_identical_features": 0,
+   "eligible": false
+  },
+  {
+   "generation": 4,
+   "parent": "a39bffbdccd7f03ca63dbfb101a7316e798e7ad3d1192151db4741ab2671aee1",
+   "children": 4,
+   "smallest_gain": -14,
+   "largest_gain": 2,
+   "pairs": 6,
+   "unequal_pairs": 6,
+   "unequal_with_identical_features": 0,
+   "eligible": false
+  },
+  {
+   "generation": 5,
+   "parent": "1252b07f13ef9ecc2d8a496fc38fb8e1e88489ae7e4c0d156975939f0485e675",
+   "children": 4,
+   "smallest_gain": -2,
+   "largest_gain": 2,
+   "pairs": 6,
+   "unequal_pairs": 5,
+   "unequal_with_identical_features": 0,
+   "eligible": false
+  },
+  {
+   "generation": 5,
+   "parent": "4762c12752a37af2992196fcd6226b335d3639486e492c678d865484ec2f7ccb",
+   "children": 4,
+   "smallest_gain": -4,
+   "largest_gain": 2,
+   "pairs": 6,
+   "unequal_pairs": 6,
+   "unequal_with_identical_features": 0,
+   "eligible": false
+  },
+  {
+   "generation": 5,
+   "parent": "a6490288a7eef60365e994fbcf0b70c64918730d909432005c61e353d15f5990",
+   "children": 4,
+   "smallest_gain": -2,
+   "largest_gain": 4,
+   "pairs": 6,
+   "unequal_pairs": 5,
+   "unequal_with_identical_features": 0,
+   "eligible": false
+  },
+  {
+   "generation": 6,
+   "parent": "476b0212090aa51c689d7b9423f3b53b58ed8385a74d98e9af877873513f4a5f",
+   "children": 4,
+   "smallest_gain": -2,
+   "largest_gain": 1,
+   "pairs": 6,
+   "unequal_pairs": 6,
+   "unequal_with_identical_features": 0,
+   "eligible": false
+  },
+  {
+   "generation": 6,
+   "parent": "745ce08b73e505d65e6291daeb99e8c744762da6beb84b5919a02c252466920e",
+   "children": 4,
+   "smallest_gain": -1,
+   "largest_gain": 2,
+   "pairs": 6,
+   "unequal_pairs": 6,
+   "unequal_with_identical_features": 0,
+   "eligible": false
+  },
+  {
+   "generation": 6,
+   "parent": "eaaa1060581a62f91856f37433cb7e89fdd76172b46bef51b80f13f742800202",
+   "children": 4,
+   "smallest_gain": -8,
+   "largest_gain": -1,
+   "pairs": 6,
+   "unequal_pairs": 5,
+   "unequal_with_identical_features": 0,
+   "eligible": false
+  }
+ ]
+}

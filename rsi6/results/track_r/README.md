@@ -5,6 +5,12 @@ The active line from 2026-12-14 (KST). The decision, its definitions and its gat
 
 ## Where it stands
 
+**[Meta-generation 7](mg07_20261216/README.md)** tests eleven
+novel internal edits and three external learning changes. One
+internal draw reproduced an existing version. The proposal audit
+now reports how many groups can train the edit ranker on the
+original archive prefix.
+
 **[Meta-generation 6](mg06_20261216/README.md) completed.** Two
 builders tied at 173 of 252, one with internal builder ancestry and
 one external proposal. They shared 171 solves. No new case was solved
