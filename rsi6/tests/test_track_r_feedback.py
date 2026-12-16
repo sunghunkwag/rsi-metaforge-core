@@ -99,6 +99,31 @@ class Feedback(unittest.TestCase):
                 parent = h
         self.assertEqual(feedback.internal_lineage(self.book.records), set())
 
+    def test_evidence_counts_only_siblings_in_the_pinned_prefix(self):
+        def add(h, gen, gain, feature):
+            archive.add_version(self.book, "B", h, B0, "internal", {}, meta_generation=gen,
+                                features={"field": feature})
+            archive.add_screen(self.book, h, "example", 1, 160 + gain, 252, 1., 8, parent_proved=160)
+
+        add("a", 1, 8, 1)
+        add("b", 1, -1, 1)
+        add("c", 2, 9, 2)
+        add("d", 2, 9, 3)
+        add("e", 3, 10, 4)
+        batch = dict(improver=I0, incumbent="e", previous_head=self.book.head(), edit_events=1)
+        add("f", 3, 12, 5)
+        before = self.path.read_bytes()
+        report = proposal_audit.evidence(batch, path=self.path)
+        self.assertEqual(self.path.read_bytes(), before)
+        self.assertEqual([g["eligible"] for g in report["groups"]], [False, True, False])
+        self.assertEqual(report["groups_with_different_scores"], 1)
+        self.assertEqual(report["totals"], dict(children=5, pairs=2, unequal_pairs=1,
+                                                unequal_with_identical_features=1))
+        with self.assertRaisesRegex(ValueError, "proposal worker"):
+            proposal_audit.evidence(dict(batch, edit_events=2), path=self.path)
+        with self.assertRaisesRegex(ValueError, "specific to I0"):
+            proposal_audit.evidence(dict(batch, improver="another"), path=self.path)
+
     def test_replay_separates_tied_costs_from_no_ranker(self):
         self.wave()
         with patch.object(check, "check", side_effect=checked):
