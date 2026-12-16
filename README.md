@@ -313,6 +313,12 @@ checkers). No
   Ten proposals improved the new task but harmed quarterly retention.
   Both streams reproduced exactly after a disk restart at G28.
 
+A separate [development experiment](rsi6/results/recursive_induction/)
+used a learned branching rule to build its successor at G8 and G12.
+The G12 learner solved the same 5 of 114 theorems as the founder.
+Wine and Iris improved in aggregate, with no joint streak and no
+significant primary comparison. This experiment used no Track R gate.
+
 **Replaying historical prediction studies.** Use commit
 [`6c3b017`](https://github.com/sunghunkwag/rsi-metaforge-core/commit/6c3b0172b7cbc1d562160e0ee9864c005231a421)
 in a separate checkout when reproducing the archived `skill_transfer` and
