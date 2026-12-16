@@ -578,6 +578,41 @@ class R2Machinery(unittest.TestCase):
             with self.assertRaises(ValueError):
                 meta.screening_plan(one["proposed"][:2] * 2, [1.0] * 4, "test")
 
+    def test_r2_null_reads_each_proposal_against_its_own_parent_in_the_snapshot(self):
+        from rsi6.improver import archive as A
+        from rsi6.improver.read import r2_null
+        with tempfile.TemporaryDirectory() as d:
+            book = A.open_archive(os.path.join(d, "archive.jsonl"))
+            A.add_version(book, "B", "p" * 64, None, "seed", {})
+            A.add_version(book, "B", "q" * 64, "p" * 64, "internal", {})
+            A.add_screen(book, "p" * 64, "s", None, 100, 252, 1.0, margin=8)
+            A.add_screen(book, "q" * 64, "s", None, 110, 252, 1.0, margin=8, parent_proved=100)
+            kids = {}
+            for i in range(72):
+                h = f"{i:064x}"
+                A.add_version(book, "B", h, "p" * 64, "internal", {})
+                kids[h] = 120 if i < 6 else 100          # the first six beat p by 20
+            for h, n in kids.items():
+                A.add_screen(book, h, "plan", None, n, 252, 2.0, margin=8)
+
+            def arm(first, parent="p" * 64):
+                return [{"seed": k, "child_cpu_seconds": 0.1,
+                         "children": [{"hash": f"{first + 12 * k + j:064x}", "parent": parent} for j in range(12)]}
+                        for k in range(2)]
+            props = {"snapshot": 4, "arms": {"I": arm(48), "null (i)": arm(24), "null (ii)": arm(0)}}
+            out = r2_null(props, book, 8, "plan")
+            self.assertEqual(out["null (ii)"]["counts"]["Iprime"], [6, 24])
+            self.assertEqual(out["null (ii)"]["counts"]["I"], [0, 24])
+            self.assertFalse(out["null (ii)"]["holds"])            # six in the first seed, none in the second
+            self.assertFalse(out["null (i)"]["holds"])
+            self.assertFalse(out["gate_void"])
+            props["arms"]["null (i)"] = [{"seed": 0, "child_cpu_seconds": 0.1, "children":
+                                          [{"hash": f"{j:064x}", "parent": "q" * 64} for j in range(12)]}] * 2
+            out = r2_null(props, book, 8, "plan")                  # against q (110), +10 beats; 100 does not
+            self.assertEqual(out["null (i)"]["counts"]["Iprime"], [12, 24])
+            self.assertTrue(out["null (i)"]["holds"])
+            self.assertTrue(out["gate_void"])
+
     def test_a_self_edit_stores_an_improver_that_differs_only_in_its_genome(self):
         from rsi6.improver import meta
         with tempfile.TemporaryDirectory() as d:

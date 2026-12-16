@@ -7,6 +7,10 @@
   counts and m, and the two null calibrations of R1.
 
     python -m rsi6.improver.read calibration DIR
+
+* ``r2_arms`` and ``r2_null`` (Track R run 6, written before any of the arms' candidates was screened): R2's null
+  calibration read from the arms' proposal records, every proposal against its own parent's screened count in the
+  snapshot, with ``gates.r2``.
 """
 from __future__ import annotations
 
@@ -94,6 +98,59 @@ def score(folder: str, plan: str, run_id, m: int, archive_path: str = None) -> l
         latest[h] = r["test"]["proved"]
         added.append(rec)
     return added
+
+
+def r2_arms(proposals: dict, book, m: int, plan: str) -> dict:
+    """The arms of an R2 reading (``meta.propose_arm``'s records, as ``run06_20261216/r2_null_proposals.json`` keeps
+    them): every proposal read against its own parent's screened count in the snapshot the arms proposed from; the child's
+    count is its screen in ``plan`` or, for a builder screened before, its screen in the snapshot. An arm's meta-compute
+    is the CPU-seconds of its proposals plus those of screening each distinct builder it proposed once (what that
+    improver alone would have spent; screens of different jobs ran on different machines)."""
+    snap = proposals["snapshot"]
+    before = {r["hash"]: r for r in book.records[:snap] if r["type"] == "screen"}
+    after = {r["hash"]: r for r in book.records[snap:] if r["type"] == "screen" and r["plan"] == plan}
+    arms = {}
+    for arm, rs in proposals["arms"].items():
+        seeds, distinct = [], {}
+        for r in rs:
+            rows = []
+            for c in r["children"]:
+                child = after.get(c["hash"]) or before.get(c["hash"])
+                if child is None:
+                    raise ValueError(f"{c['hash'][:16]} has no screen")
+                par = before[c["parent"]]
+                gain = child["proved"] - par["proved"]
+                rows.append({"hash": c["hash"], "parent": c["parent"], "proved": child["proved"],
+                             "parent_proved": par["proved"], "gain": gain, "beats": gain > m,
+                             "cpu_seconds": child["cpu_seconds"]})
+                distinct[c["hash"]] = child["cpu_seconds"]
+            seeds.append({"seed": r["seed"], "rows": rows, "propose_cpu_seconds": r["child_cpu_seconds"]})
+        arms[arm] = {"seeds": seeds, "meta_cpu_seconds": round(sum(distinct.values()) +
+                                                               sum(s["propose_cpu_seconds"] for s in seeds), 2)}
+    return arms
+
+
+def r2_null(proposals: dict, book, m: int, plan: str, base: str = "I", nulls=("null (i)", "null (ii)")) -> dict:
+    """R2's null calibration (``rsi6/registry/track_r.json``, ``gates.null_calibration.R2``; main's ledger records 5
+    and 6): R2's first part (``gates.r2``) for each null arm against arm I. The control is I itself when the null arm
+    spent no more meta-compute than I; when it spent more, the first part cannot hold if I''s test against I alone has
+    p > 0.05, and otherwise waits for the control's further candidates (``holds`` None). R2 is void if (i) holds."""
+    from rsi6.improver.gates import r2
+    arms = r2_arms(proposals, book, m, plan)
+    outcomes = lambda a: [[x["beats"] for x in s["rows"]] for s in arms[a]["seeds"]]  # noqa: E731
+    out = {"m": m, "plan": plan, "arms": arms}
+    for name in nulls:
+        res = r2(outcomes(name), outcomes(base))
+        res["meta_cpu_seconds"] = {"Iprime": arms[name]["meta_cpu_seconds"], "I": arms[base]["meta_cpu_seconds"]}
+        res["control"] = "I itself (I' spent no more meta-compute than I)"
+        if arms[name]["meta_cpu_seconds"] > arms[base]["meta_cpu_seconds"]:
+            if res["tests"]["Iprime_vs_I"] <= 0.05 and not res["void"]:
+                res["holds"], res["control"] = None, "pending: I' spent more meta-compute than I, and I' against I has p <= 0.05"
+            else:
+                res["holds"], res["control"] = False, "not needed: I' against I has p > 0.05 (or the reading is void)"
+        out[name] = res
+    out["gate_void"] = bool(out[nulls[0]]["holds"])
+    return out
 
 
 if __name__ == "__main__":

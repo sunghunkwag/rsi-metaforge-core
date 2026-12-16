@@ -74,12 +74,18 @@ code. Built this run, in the fixed machinery:
 * `rsi6/improver/gates.py`: `fisher_greater` (one-sided Fisher's exact test) and `r2` (R2's first part: Fisher tests
   of I' against I and against the control, Holm at a family-wise 0.05, I' above I under every meta-seed, equal numbers
   of candidates (at least 24) and meta-seeds (at least two), or void).
-* Tests: `rsi6.tests.test_improver.R2Machinery` (three tests, under a second): the Fisher tail equals the
+* `rsi6/improver/read.py`: `r2_arms` and `r2_null`, the code that will read R2's null calibration (every proposal
+  against its own parent's screened count in the snapshot; an arm's meta-compute is its proposals' CPU plus one screen
+  of each distinct builder it proposed; `gates.r2` for each null arm against arm I; the control as registered). It was
+  written and committed while the plan ran, before any of its outputs existed, and its digest is in ledger record 8.
+* Tests: `rsi6.tests.test_improver.R2Machinery` (four tests, under a second): the Fisher tail equals the
   hypergeometric one and `r2` holds only when both tests, every seed and equal arms hold; a repeated proposal from the
-  same snapshot returns the same children and enters nothing new; a self-edit changes only the improver's genome and
-  passes the audit.
+  same snapshot returns the same children and enters nothing new; the null reading reads each proposal against its
+  own parent and calls the gate void when (i) holds; a self-edit changes only the improver's genome and passes the
+  audit. Track R's 26 tests pass here (50 seconds).
 
-This is new machinery, not a bug fix, and no earlier reading is affected. It changes no version of B or I.
+This is new machinery, not a bug fix, and no earlier reading is affected. It changes no version of B or I. (The
+reading code and its test were added after the local run of the test workflow in section 10; that run covers the rest.)
 
 ## 5. Registered and launched: R2's null calibration with meta-generation 2
 
