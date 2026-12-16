@@ -1,0 +1,363 @@
+{
+ "what": "every run step of the jobs of .github/workflows/rsi6-tests.yml, in order, on this machine, continuing past failures",
+ "python": "3.13.18",
+ "jobs": {
+  "tests": {
+   "steps": [
+    {
+     "name": "Install NumPy",
+     "passed": true,
+     "seconds": 0.0,
+     "note": "NumPy 2.5.3 already installed"
+    },
+    {
+     "name": "Fetch the published benchmark data",
+     "passed": false,
+     "seconds": 1.5,
+     "tail": "binpacking: 3 files\njobshop: 163 files\nforecasting: 9 files\nquadassign: 251 files\npmedian: 21 files\nknapsack: 7 files\nregression: 240 files\ncurl: (22) The requested URL returned error: 403\nTraceback (most recent call last):\n  File \"<frozen runpy>\", line 203, in _run_module_as_main\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"/home/claude/rsi-metaforge-core/rsi6/fetch.py\", line 68, in <module>\n    fetch(arg)\n    ~~~~~^^^^^\n  File \"/home/claude/rsi-metaforge-core/rsi6/fetch.py\", line 42, in fetch\n    raise RuntimeError(f\"{name}/{entry['path']}: could not be fetched\")\nRuntimeError: partitioning/arxiv-2205.06788v2.tar.gz: could not be fetched\n"
+    },
+    {
+     "name": "Kernel and learner contract",
+     "passed": false,
+     "seconds": 4.1,
+     "tail": "curl: (22) The requested URL returned error: 403\nTraceback (most recent call last):\n  File \"<frozen runpy>\", line 203, in _run_module_as_main\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"/home/claude/rsi-metaforge-core/rsi6/tests/test_kernel.py\", line 26, in <module>\n    ASSIGN_ENVIRONMENTS = [name for name in environments.REGISTRY if environments.load(name).form == \"assign\"\n                                                                     ~~~~~~~~~~~~~~~~~^^^^^^\n  File \"/home/claude/rsi-metaforge-core/rsi6/environments/__init__.py\", line 29, in load\n    _CACHE[name] = getattr(importlib.import_module(module), cls)()\n                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^\n  File \"/home/claude/rsi-metaforge-core/rsi6/environments/partitioning.py\", line 173, in __init__\n    fetch.fetch(\"partitioning\", quiet=True)\n    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/claude/rsi-metaforge-core/rsi6/fetch.py\", line 42, in fetch\n    raise RuntimeError(f\"{name}/{entry['path']}: could not be fetched\")\nRuntimeError: partitioning/arxiv-2205.06788v2.tar.gz: could not be fetched\n"
+    },
+    {
+     "name": "Adapter checks on the fresh categories",
+     "passed": false,
+     "seconds": 4.5,
+     "tail": "curl: (22) The requested URL returned error: 403\nTraceback (most recent call last):\n  File \"<frozen runpy>\", line 203, in _run_module_as_main\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"/home/claude/rsi-metaforge-core/rsi6/tests/test_fresh.py\", line 19, in <module>\n    from rsi6.tests import test_kernel as K             # noqa: E402\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/claude/rsi-metaforge-core/rsi6/tests/test_kernel.py\", line 26, in <module>\n    ASSIGN_ENVIRONMENTS = [name for name in environments.REGISTRY if environments.load(name).form == \"assign\"\n                                                                     ~~~~~~~~~~~~~~~~~^^^^^^\n  File \"/home/claude/rsi-metaforge-core/rsi6/environments/__init__.py\", line 29, in load\n    _CACHE[name] = getattr(importlib.import_module(module), cls)()\n                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^\n  File \"/home/claude/rsi-metaforge-core/rsi6/environments/partitioning.py\", line 173, in __init__\n    fetch.fetch(\"partitioning\", quiet=True)\n    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/claude/rsi-metaforge-core/rsi6/fetch.py\", line 42, in fetch\n    raise RuntimeError(f\"{name}/{entry['path']}: could not be fetched\")\nRuntimeError: partitioning/arxiv-2205.06788v2.tar.gz: could not be fetched\n"
+    },
+    {
+     "name": "Design q",
+     "passed": false,
+     "seconds": 4.1,
+     "tail": "curl: (22) The requested URL returned error: 403\nTraceback (most recent call last):\n  File \"<frozen runpy>\", line 203, in _run_module_as_main\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"/home/claude/rsi-metaforge-core/rsi6/tests/test_design_q.py\", line 15, in <module>\n    from rsi6.tests.test_kernel import _Fixture, _Parts\n  File \"/home/claude/rsi-metaforge-core/rsi6/tests/test_kernel.py\", line 26, in <module>\n    ASSIGN_ENVIRONMENTS = [name for name in environments.REGISTRY if environments.load(name).form == \"assign\"\n                                                                     ~~~~~~~~~~~~~~~~~^^^^^^\n  File \"/home/claude/rsi-metaforge-core/rsi6/environments/__init__.py\", line 29, in load\n    _CACHE[name] = getattr(importlib.import_module(module), cls)()\n                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^\n  File \"/home/claude/rsi-metaforge-core/rsi6/environments/partitioning.py\", line 173, in __init__\n    fetch.fetch(\"partitioning\", quiet=True)\n    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/claude/rsi-metaforge-core/rsi6/fetch.py\", line 42, in fetch\n    raise RuntimeError(f\"{name}/{entry['path']}: could not be fetched\")\nRuntimeError: partitioning/arxiv-2205.06788v2.tar.gz: could not be fetched\n"
+    },
+    {
+     "name": "Design r",
+     "passed": false,
+     "seconds": 5.1,
+     "tail": "curl: (22) The requested URL returned error: 403\nTraceback (most recent call last):\n  File \"<frozen runpy>\", line 203, in _run_module_as_main\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"/home/claude/rsi-metaforge-core/rsi6/tests/test_design_r.py\", line 20, in <module>\n    from rsi6.tests.test_kernel import _Fixture, _Parts\n  File \"/home/claude/rsi-metaforge-core/rsi6/tests/test_kernel.py\", line 26, in <module>\n    ASSIGN_ENVIRONMENTS = [name for name in environments.REGISTRY if environments.load(name).form == \"assign\"\n                                                                     ~~~~~~~~~~~~~~~~~^^^^^^\n  File \"/home/claude/rsi-metaforge-core/rsi6/environments/__init__.py\", line 29, in load\n    _CACHE[name] = getattr(importlib.import_module(module), cls)()\n                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^\n  File \"/home/claude/rsi-metaforge-core/rsi6/environments/partitioning.py\", line 173, in __init__\n    fetch.fetch(\"partitioning\", quiet=True)\n    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/claude/rsi-metaforge-core/rsi6/fetch.py\", line 42, in fetch\n    raise RuntimeError(f\"{name}/{entry['path']}: could not be fetched\")\nRuntimeError: partitioning/arxiv-2205.06788v2.tar.gz: could not be fetched\n"
+    },
+    {
+     "name": "Relay driver and report",
+     "passed": true,
+     "seconds": 34.0
+    },
+    {
+     "name": "The gate of process d, before it runs (amendment 6)",
+     "passed": true,
+     "seconds": 1.7
+    },
+    {
+     "name": "Design s and its chains on tables",
+     "passed": true,
+     "seconds": 34.1
+    },
+    {
+     "name": "Design t (the learner of the prediction form) and the parts of its improver",
+     "passed": true,
+     "seconds": 1.8
+    },
+    {
+     "name": "Design v (the learner that searches)",
+     "passed": true,
+     "seconds": 1.0
+    },
+    {
+     "name": "The proof form (set.mm reader and checker, the search; fetches set.mm by hash)",
+     "passed": true,
+     "seconds": 0.3
+    },
+    {
+     "name": "Design w (observers of the search's own proofs; the search they bound)",
+     "passed": true,
+     "seconds": 2.4
+    },
+    {
+     "name": "Design x (observers the search chooses; generations that reach further)",
+     "passed": true,
+     "seconds": 3.8
+    },
+    {
+     "name": "Design y (an improver that judges observers across the kinds of its record)",
+     "passed": true,
+     "seconds": 1.2
+    },
+    {
+     "name": "Design z (design y's improver only where the record represents its kinds)",
+     "passed": true,
+     "seconds": 1.2
+    },
+    {
+     "name": "Design k (design z with every kind of the record weighed alike)",
+     "passed": true,
+     "seconds": 0.7
+    },
+    {
+     "name": "The typed search (predicate calculus of set.mm; fetches set.mm by hash)",
+     "passed": true,
+     "seconds": 29.2
+    },
+    {
+     "name": "Further generations (a stored model, the log of attempts, a resumed run)",
+     "passed": true,
+     "seconds": 115.1
+    },
+    {
+     "name": "Design m (a train part that moves on; first sight, workers, a walk that was cut)",
+     "passed": true,
+     "seconds": 99.9
+    },
+    {
+     "name": "Amendment 8's driver (its search is amendment 7's; its reading is the plan's)",
+     "passed": true,
+     "seconds": 10.9
+    },
+    {
+     "name": "Design u (design x with a memory of what its own proofs used; the walk with it)",
+     "passed": true,
+     "seconds": 173.6
+    },
+    {
+     "name": "Process L's harness (a proposed learner in the kernel's dispatch, the audit, the gate's reading, the bundle)",
+     "passed": true,
+     "seconds": 26.7
+    },
+    {
+     "name": "Paired tests of the decision rules of 2026-12-07 (no data)",
+     "passed": true,
+     "seconds": 0.1
+    },
+    {
+     "name": "The second Metamath checker; every committed proof of the registered tests through it",
+     "passed": true,
+     "seconds": 19.3
+    },
+    {
+     "name": "Verify the archived two-domain certificates with both checkers",
+     "passed": true,
+     "seconds": 6.0
+    },
+    {
+     "name": "Two-domain learners and joint scoring",
+     "passed": true,
+     "seconds": 0.3
+    },
+    {
+     "name": "Continual weight-space learning, checkpoint continuation and generation probes",
+     "passed": true,
+     "seconds": 0.5
+    },
+    {
+     "name": "Shared predictor policy, fixed input panels and paired readings",
+     "passed": true,
+     "seconds": 5.9
+    },
+    {
+     "name": "Learning the policy update on released prediction data",
+     "passed": true,
+     "seconds": 13.8
+    },
+    {
+     "name": "Self-applied optimizer and cold transfer controls",
+     "passed": true,
+     "seconds": 2.5
+    },
+    {
+     "name": "Momentum geometry and disjoint allocation probes",
+     "passed": true,
+     "seconds": 1.9
+    },
+    {
+     "name": "Self-simulation of 2026-12-07 (the budget replay, the self-model, the learner that simulates itself, the loop's arms; no data)",
+     "passed": true,
+     "seconds": 0.3
+    },
+    {
+     "name": "Ideas 1, 2 and 4 of 2026-12-07 (the view-growing learner, the goal-free learner, the chains' channels; no data)",
+     "passed": true,
+     "seconds": 2.6
+    },
+    {
+     "name": "Self-expectation of 2026-12-08 (the learner that expects itself, the model made from verified runs, the loop; no data)",
+     "passed": true,
+     "seconds": 6.2
+    },
+    {
+     "name": "Lemma invention of Track A (the step on a toy domain; the proof form's adapter and both checkers; fetches set.mm by hash)",
+     "passed": true,
+     "seconds": 0.9
+    },
+    {
+     "name": "Lemma invention of Track A, attempt 2 (candidates kept by their measured use; toy domain; the proof form's candidates through both checkers; fetches set.mm by hash)",
+     "passed": true,
+     "seconds": 1.2
+    },
+    {
+     "name": "Lemma invention of Track A, attempt 3 (the most general statement of a fragment's steps; toy domains; the proof form's candidates through both checkers; fetches set.mm by hash)",
+     "passed": true,
+     "seconds": 1.1
+    },
+    {
+     "name": "Lemma invention of Track A, attempt 4 (the primitive inv in design x's grammar; synthetic records; the proof form's search with and without it; fetches set.mm by hash)",
+     "passed": true,
+     "seconds": 3.0
+    },
+    {
+     "name": "Countermodels of Track A, mechanism 2 (interpretations found for a toy calculus and for set.mm's library; the filtered search finds the same proofs; fetches set.mm by hash)",
+     "passed": true,
+     "seconds": 2.1
+    },
+    {
+     "name": "Track R (the modifiable surface, the sandbox, B0 against design x's builder, the self-application link; fetches set.mm by hash)",
+     "passed": true,
+     "seconds": 53.9
+    },
+    {
+     "name": "Proof-form studies of 2026-12-01 to 12-04 (shape filter, anchored update, portfolio, capsules, templates, context replay)",
+     "passed": true,
+     "seconds": 0.1
+    }
+   ],
+   "passed": 37,
+   "of": 42
+  },
+  "proof": {
+   "steps": [
+    {
+     "name": "Install NumPy",
+     "passed": true,
+     "seconds": 0.0,
+     "note": "NumPy 2.5.3 already installed"
+    },
+    {
+     "name": "The proof form (set.mm reader and checker, the search; fetches set.mm by hash)",
+     "passed": true,
+     "seconds": 0.2
+    },
+    {
+     "name": "Design w (observers of the search's own proofs; the search they bound)",
+     "passed": true,
+     "seconds": 2.2
+    },
+    {
+     "name": "Design x (observers the search chooses; generations that reach further)",
+     "passed": true,
+     "seconds": 3.4
+    },
+    {
+     "name": "Design y (an improver that judges observers across the kinds of its record)",
+     "passed": true,
+     "seconds": 1.1
+    },
+    {
+     "name": "Design z (design y's improver only where the record represents its kinds)",
+     "passed": true,
+     "seconds": 1.0
+    },
+    {
+     "name": "Design k (design z with every kind of the record weighed alike)",
+     "passed": true,
+     "seconds": 0.6
+    },
+    {
+     "name": "The typed search (predicate calculus of set.mm; fetches set.mm by hash)",
+     "passed": true,
+     "seconds": 26.4
+    },
+    {
+     "name": "Further generations (a stored model, the log of attempts, a resumed run)",
+     "passed": true,
+     "seconds": 110.7
+    },
+    {
+     "name": "Design m (a train part that moves on; first sight, workers, a walk that was cut)",
+     "passed": true,
+     "seconds": 100.3
+    },
+    {
+     "name": "Amendment 8's driver (its search is amendment 7's; its reading is the plan's)",
+     "passed": true,
+     "seconds": 12.5
+    },
+    {
+     "name": "Design u (design x with a memory of what its own proofs used; the walk with it)",
+     "passed": true,
+     "seconds": 177.7
+    },
+    {
+     "name": "Process L's harness (a proposed learner in the kernel's dispatch, the audit, the gate's reading, the bundle)",
+     "passed": true,
+     "seconds": 29.7
+    },
+    {
+     "name": "Paired tests of the decision rules of 2026-12-07 (no data)",
+     "passed": true,
+     "seconds": 0.1
+    },
+    {
+     "name": "The second Metamath checker; every committed proof of the registered tests through it",
+     "passed": true,
+     "seconds": 20.8
+    },
+    {
+     "name": "Self-simulation of 2026-12-07 (the budget replay, the self-model, the learner that simulates itself, the loop's arms; no data)",
+     "passed": true,
+     "seconds": 0.2
+    },
+    {
+     "name": "Ideas 1, 2 and 4 of 2026-12-07 (the view-growing learner, the goal-free learner, the chains' channels; no data)",
+     "passed": true,
+     "seconds": 2.3
+    },
+    {
+     "name": "Self-expectation of 2026-12-08 (the learner that expects itself, the model made from verified runs, the loop; no data)",
+     "passed": true,
+     "seconds": 4.8
+    },
+    {
+     "name": "Lemma invention of Track A (the step on a toy domain; the proof form's adapter and both checkers; fetches set.mm by hash)",
+     "passed": true,
+     "seconds": 0.9
+    },
+    {
+     "name": "Lemma invention of Track A, attempt 2 (candidates kept by their measured use; toy domain; the proof form's candidates through both checkers; fetches set.mm by hash)",
+     "passed": true,
+     "seconds": 1.1
+    },
+    {
+     "name": "Lemma invention of Track A, attempt 3 (the most general statement of a fragment's steps; toy domains; the proof form's candidates through both checkers; fetches set.mm by hash)",
+     "passed": true,
+     "seconds": 1.0
+    },
+    {
+     "name": "Lemma invention of Track A, attempt 4 (the primitive inv in design x's grammar; synthetic records; the proof form's search with and without it; fetches set.mm by hash)",
+     "passed": true,
+     "seconds": 3.1
+    },
+    {
+     "name": "Countermodels of Track A, mechanism 2 (interpretations found for a toy calculus and for set.mm's library; the filtered search finds the same proofs; fetches set.mm by hash)",
+     "passed": true,
+     "seconds": 2.2
+    },
+    {
+     "name": "Track R (the modifiable surface, the sandbox, B0 against design x's builder, the self-application link; fetches set.mm by hash)",
+     "passed": true,
+     "seconds": 60.4
+    },
+    {
+     "name": "Proof-form studies of 2026-12-01 to 12-04 (shape filter, anchored update, portfolio, capsules, templates, context replay)",
+     "passed": true,
+     "seconds": 0.2
+    }
+   ],
+   "passed": 25,
+   "of": 25
+  },
+  "torch": {
+   "skipped": "needs PyTorch, which this machine does not have"
+  }
+ }
+}

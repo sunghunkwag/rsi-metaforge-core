@@ -1,0 +1,16 @@
+rsi6/results/track_r/run06_20261216/raw/track-r-main-mg1/track-r-main-mg1-null-edit/null-edit/null_0bfd117f069a763c.json.gz: 3193 proofs; refused by the kernel 0, by the independent checker 0
+rsi6/results/track_r/run06_20261216/raw/track-r-main-mg1/track-r-main-mg1-null-salt/null-salt/null_50218011910df255.json: 2300 proofs; refused by the kernel 0, by the independent checker 0
+rsi6/results/track_r/run06_20261216/raw/track-r-main-mg1/track-r-main-mg1-screen-0/screen-0/screen_0b428d3da3f49a06.json: 545 proofs; refused by the kernel 0, by the independent checker 0
+rsi6/results/track_r/run06_20261216/raw/track-r-main-mg1/track-r-main-mg1-screen-0/screen-0/screen_20034098b463c78f.json: 550 proofs; refused by the kernel 0, by the independent checker 0
+rsi6/results/track_r/run06_20261216/raw/track-r-main-mg1/track-r-main-mg1-screen-0/screen-0/screen_230a64a3325e47c9.json: 516 proofs; refused by the kernel 0, by the independent checker 0
+rsi6/results/track_r/run06_20261216/raw/track-r-main-mg1/track-r-main-mg1-screen-0/screen-0/screen_f11608a1ec54f16a.json: 545 proofs; refused by the kernel 0, by the independent checker 0
+rsi6/results/track_r/run06_20261216/raw/track-r-main-mg1/track-r-main-mg1-screen-1/screen-1/screen_250c3a8e38e1fec5.json: 545 proofs; refused by the kernel 0, by the independent checker 0
+rsi6/results/track_r/run06_20261216/raw/track-r-main-mg1/track-r-main-mg1-screen-1/screen-1/screen_3e544c599f8f541f.json: 545 proofs; refused by the kernel 0, by the independent checker 0
+rsi6/results/track_r/run06_20261216/raw/track-r-main-mg1/track-r-main-mg1-screen-1/screen-1/screen_480a8919c0d53e79.json: 534 proofs; refused by the kernel 0, by the independent checker 0
+rsi6/results/track_r/run06_20261216/raw/track-r-main-mg1/track-r-main-mg1-screen-1/screen-1/screen_a4f3f58efc25c712.json: 547 proofs; refused by the kernel 0, by the independent checker 0
+rsi6/results/track_r/run06_20261216/raw/track-r-main-mg1/track-r-main-mg1-screen-2/screen-2/screen_0496166e756db0ba.json: 549 proofs; refused by the kernel 0, by the independent checker 0
+rsi6/results/track_r/run06_20261216/raw/track-r-main-mg1/track-r-main-mg1-screen-2/screen-2/screen_4db41ae536210fb6.json: 549 proofs; refused by the kernel 0, by the independent checker 0
+rsi6/results/track_r/run06_20261216/raw/track-r-main-mg1/track-r-main-mg1-screen-2/screen-2/screen_9b40dc555ea1db8e.json: 508 proofs; refused by the kernel 0, by the independent checker 0
+rsi6/results/track_r/run06_20261216/raw/track-r-main-mg1/track-r-main-mg1-screen-2/screen-2/screen_b5c0cf78b2deb808.json: 545 proofs; refused by the kernel 0, by the independent checker 0
+rsi6/results/track_r/run06_20261216/raw/track-r-main-mg1/track-r-main-mg1-screen-lm/screen-lm/screen_74fa6535758110e6.json: 545 proofs; refused by the kernel 0, by the independent checker 0
+exit 0

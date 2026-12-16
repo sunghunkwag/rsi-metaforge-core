@@ -5,7 +5,7 @@ The active line from 2026-12-14 (KST). The decision, its definitions and its gat
 
 ## Where it stands
 
-**Now (after run 5):** main's line has finished phase 0 except R1's null calibration, which runs beside its meta-generation 1 in plan `track-r-main-mg1` ("After run 5" below).
+**Now (after run 6):** on main's line R1's null calibration is read (R1 fails on both nulls, none void: the gate can fail and is not void); meta-generation 1 is screened (0 of 13 beat their parent by more than m = 8); the path R2 needs is built, and R2's null calibration runs together with meta-generation 2 in plan `track-r-main-mg2` ("After run 6" below).
 
 **Phase 0 (machinery), after run 1.** Built: the sealed panels, the modifiable surface (B0 and I0), the sandboxed
 runner, the archive, the self-application link, the gates' registration (ledger record 9920), the rule for when a
@@ -22,6 +22,7 @@ bugs of the harness were fixed with failing tests first (record 9921). The scree
 | 3 (2026-12-14, 22:53 UTC) | [`run03_20261215/`](run03_20261215/README.md) | no Owner decision recorded, so again nothing written to Track R's records; #82's meta-generation 4 collected and read independently (0 of 14 beat their parent by more than m; every proof passes both checkers); what the screening signal can resolve, from all 64 screened outputs; #82 still merges cleanly |
 | 4 (2026-12-15, 10:53 UTC) | [`run04_20261215/`](run04_20261215/README.md) | still no decision, so nothing written to the archive or the ledger; #82's meta-generation 5 read independently (0 of 14 beat their parent by more than m: a third consecutive miss on that line; 16,387 proofs pass both checkers); a review of #81 and #82; bug fix of the sandbox's read boundary, failing tests first |
 | 5 (2026-12-15, 22:53 UTC) | [`run05_20261216/`](run05_20261216/README.md) | first run under instruction 36: main's line begins its own archive (`archive_main.jsonl`) and ledger chain (`rsi6/ledger/track_r_main.jsonl`); run 4's sandbox fix recorded; bug fix of R1's procedure (its three defects), failing tests first; plan `track-r-main-mg1` launched: R1's null calibration redone and meta-generation 1 (12 internal candidates of I0, 1 language-model candidate) screened |
+| 6 (2026-12-16, 10:53 UTC) | [`run06_20261216/`](run06_20261216/README.md) | plan `track-r-main-mg1` collected (12,575 proofs pass both checkers); R1's null calibration read: R1 fails on both nulls, none void, so R1 may be used; meta-generation 1: 0 of 13 beat their parent by more than m (best +5); the path R2 needs built (an improver's self-edit stored as a version of I, proposals from a pinned snapshot, Fisher's test and R2's first part), R2's null calibration registered and launched with meta-generation 2 (72 proposals, 67 builders) in plan `track-r-main-mg2` |
 
 **After run 2 (2026-12-14, 16:02 UTC).** Run 1's plan is collected: both of R1's null calibrations fail R1, but
 neither ran by the registered procedure (`main`'s `gates.r1` runs its arms in sequence, compares a cheaper F unmatched,
@@ -78,6 +79,20 @@ candidates I0 proposed from main's archive (meta-seed 20261216; its edit model h
 unranked) and one language-model candidate (a cumulative training record and a curriculum that tries theorems the
 record says least about first), admitted after an audit, an API check and a smoke run beside B0. No gate used; no
 sealed panel read ([`run05_20261216/README.md`](run05_20261216/README.md)).
+
+**After run 6 (2026-12-16, 10:53 UTC).** Plan `track-r-main-mg1` is collected; both checkers accept all 12,575 proofs.
+**R1's null calibration:** (i) F = B0 under another fold salt: 316 against B0's 314 and QF's 314, McNemar p = 0.754 and
+0.774 (Holm 1.0); (ii) F = the registered random edit: 314 against 315 (B0 raised once to match CPU) and 316, p = 1.0 and
+0.774; R1 fails on both and no comparison is void, so the gate can fail and is not void, and R1 may be used.
+**Meta-generation 1:** 0 of 13 candidates beat B0 (160) by more than 8 (0 of 12 internal; best 165, +5; mean gain +1.5,
+about +0.9 from the mean of B0's salts): the first consecutive miss on main's line. **New machinery:** nothing in the
+harness called an improver's `self_edit`, so R2 could not be used; `meta.self_edit`, `meta.propose_arm`,
+`meta.screening_plan`, `gates.fisher_greater` and `gates.r2` are built with tests (`R2Machinery`). **Registered and
+launched** (main's ledger records 5 and 6): R2's null calibration from the archive's first 45 records: arm I = I0 under
+meta-seeds 20261217-18, null (i) = I0 under 20261219-20, null (ii) = I0' (I0's own random self-edit, `ops.data` 1.0 ->
+2.0) under 20261221-22, 24 proposals each; the same 72 proposals are meta-generation 2 of main's line (67 builders to
+screen, all one-field edits, unranked: the edit model still has no events). No gate decided anything; no sealed panel
+read; no designer intervention ([`run06_20261216/README.md`](run06_20261216/README.md)).
 
 ## Phase 0, run 1 (2026-12-13, 22:53 UTC): machinery
 

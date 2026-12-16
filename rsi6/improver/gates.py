@@ -168,3 +168,43 @@ def r1(world, found, base, generations: int = 3, test_units: float = 20000.0, gu
     return {"arms": arms, "controls": controls, "compared": slim, "tests": tests, "holm": adj, "need": need,
             "void": void, "holds": holds, "band": BAND, "max_steps": MAX_STEPS, "step": STEP,
             "seconds": round(time.time() - t0, 1)}
+
+
+def fisher_greater(k1: int, n1: int, k2: int, n2: int) -> float:
+    """One-sided Fisher's exact test that group 1's fraction of successes exceeds group 2's: P(K >= k1), K being the
+    successes among group 1's ``n1`` items when the ``k1 + k2`` successes of all ``n1 + n2`` items fall at random."""
+    if not (0 <= k1 <= n1 and 0 <= k2 <= n2) or n1 + n2 == 0:
+        raise ValueError("counts out of range")
+    total, succ = n1 + n2, k1 + k2
+    tail = sum(math.comb(succ, x) * math.comb(total - succ, n1 - x) for x in range(k1, min(succ, n1) + 1))
+    return tail / math.comb(total, n1)
+
+
+def r2(prime: list, base: list, control: list = None, alpha: float = 0.05) -> dict:
+    """R2's first part (``rsi6/registry/track_r.json``, ``gates.R2.decision``). ``prime``, ``base`` and ``control``
+    are lists, one per meta-seed in the order registered, of the beats-parent outcomes (True or False) of the
+    candidates the improver proposed under that seed (a builder proposed twice is counted each time, with its one
+    screen). ``control`` is I given I''s measured meta-compute; ``None`` when I' spent no more than I, so that the
+    control is I itself. It holds iff the one-sided Fisher tests of I' against I and of I' against the control are both
+    rejected by Holm's correction at the family-wise ``alpha``, I''s fraction exceeds I's under every meta-seed (the
+    k-th seed of I' paired with the k-th of I), and I' and I generated the same number of candidates (at least 24)
+    under the same number of meta-seeds (at least two); if not, the reading is void."""
+    control = base if control is None else control
+    pooled = lambda arm: (sum(map(bool, sum(arm, []))), len(sum(arm, [])))  # noqa: E731
+    kp, np_ = pooled(prime)
+    kb, nb = pooled(base)
+    kc, nc = pooled(control)
+    void = []
+    if len(prime) != len(base) or len(prime) < 2:
+        void.append("I' and I need the same number of meta-seeds, at least two")
+    if np_ != nb or np_ < 24:
+        void.append("I' and I need the same number of candidates, at least 24")
+    tests = {"Iprime_vs_I": fisher_greater(kp, np_, kb, nb), "Iprime_vs_C": fisher_greater(kp, np_, kc, nc)}
+    adj = holm(tests, alpha)
+    by_seed = [{"Iprime": [sum(map(bool, a)), len(a)], "I": [sum(map(bool, b)), len(b)],
+                "above": (sum(map(bool, a)) / len(a) if a else 0.0) > (sum(map(bool, b)) / len(b) if b else 0.0)}
+               for a, b in zip(prime, base)]
+    every_seed = bool(by_seed) and all(s["above"] for s in by_seed)
+    holds = not void and all(v["rejected"] for v in adj.values()) and every_seed
+    return {"counts": {"Iprime": [kp, np_], "I": [kb, nb], "C": [kc, nc]}, "tests": tests, "holm": adj,
+            "by_seed": by_seed, "every_seed": every_seed, "void": void, "holds": holds}

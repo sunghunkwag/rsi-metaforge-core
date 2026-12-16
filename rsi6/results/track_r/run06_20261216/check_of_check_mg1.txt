@@ -1,0 +1,3 @@
+ax13lem1 (80 steps), as found: kernel accepted, independent accepted
+ax13lem1 (79 steps), last step dropped: kernel refused, independent refused
+ax13lem1 (80 steps), steps reversed: kernel refused, independent refused

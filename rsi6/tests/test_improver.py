@@ -14,6 +14,9 @@
   whichever it is, F included; a match at the twentieth step compared; a comparison that never matches void.
 * Main's line (instruction 36): its archive begins with the shared records byte for byte, its ledger chain names the
   shared record it is anchored at, and the shared files are not appended to.
+* R2's machinery (run 6): an improver's ``self_edit`` stored as a version of I that differs only in its genome; a
+  proposal from a pinned snapshot, a repeated child counted again; R2's first part (Fisher's exact test, Holm, every
+  meta-seed, equal arms).
 
     python -m rsi6.tests.test_improver
 """
@@ -521,6 +524,75 @@ class Readings(unittest.TestCase):
             self.assertEqual([(r["hash"][0], r["gain"], r["beats_parent"]) for r in added],
                              [("a", None, None), ("b", 6, True), ("c", 3, False)])
             self.assertEqual(score(d, "plan", 1, 4, archive_path=path), [])
+
+
+class R2Machinery(unittest.TestCase):
+    """Track R run 6: the path R2 needs (``rsi6/registry/track_r.json``, ``gates.R2``), which the harness lacked: an
+    improver's ``self_edit`` run in the sandbox and stored as a version of I; an improver's proposal from a pinned
+    snapshot of the archive, a repeated child counted in every arm that proposed it; and R2's first part (one-sided
+    Fisher tests, Holm across I' against I and I' against the control, I' above I under every meta-seed)."""
+
+    def test_fisher_is_the_hypergeometric_tail_and_r2_needs_both_tests_every_seed_and_equal_arms(self):
+        import math
+        from rsi6.improver.gates import fisher_greater, r2
+        self.assertAlmostEqual(fisher_greater(7, 24, 0, 24), math.comb(24, 7) / math.comb(48, 7))
+        self.assertEqual(fisher_greater(0, 24, 3, 24), 1.0)
+        none = [[False] * 12, [False] * 12]
+        six = [[True] * 3 + [False] * 9, [True] * 3 + [False] * 9]
+        self.assertFalse(r2(none, none)["holds"])
+        self.assertTrue(r2(six, none)["holds"])                                     # 6 of 24 against 0 of 24
+        self.assertFalse(r2(six, none, control=six)["holds"])                       # the control matches I'
+        lopsided = [[True] * 6 + [False] * 6, [False] * 12]
+        self.assertFalse(r2(lopsided, none)["holds"])                               # not above I under every seed
+        self.assertTrue(r2(six[:1], none[:1])["void"])                              # one meta-seed
+        self.assertTrue(r2(six, [[False] * 12, [False] * 11])["void"])              # unequal numbers
+
+    def _archive(self, d):
+        from rsi6.improver import archive as A
+        root = os.path.join(d, "versions")
+        for kind, h in (("B", B0), ("I", I0)):
+            surface.store(kind, surface.read(kind, h), root)
+        path = os.path.join(d, "archive.jsonl")
+        book = A.open_archive(path)
+        A.add_version(book, "B", B0, None, "seed", surface.genome(surface.read("B", B0)))
+        A.add_version(book, "I", I0, None, "seed", surface.genome(surface.read("I", I0)))
+        A.add_screen(book, B0, "test", None, 100, 252, 1.0, margin=3)
+        return A, root, path
+
+    def test_an_arm_proposes_from_a_pinned_snapshot_and_counts_a_repeated_child(self):
+        from rsi6.improver import meta
+        with tempfile.TemporaryDirectory() as d:
+            A, root, path = self._archive(d)
+            one = meta.propose_arm(I0, 2, 7, 3, archive_path=path, versions_root=root)
+            self.assertEqual((len(one["proposed"]), len(one["new"])), (12, 12))
+            book = A.open_archive(path)
+            A.add_screen(book, one["proposed"][0], "test", None, 140, 252, 1.0, margin=3, parent_proved=100)
+            again = meta.propose_arm(I0, 2, 7, 3, archive_path=path, versions_root=root)   # same seed, same snapshot
+            self.assertEqual(again["proposed"], one["proposed"])
+            self.assertEqual(again["new"], [])
+            self.assertEqual(len(A.open_archive(path).records), 3 + 12 + 1)
+            plan = meta.screening_plan(one["proposed"], [1.0] * 12, "test", jobs=5)
+            named = [a for j in plan["jobs"] for a in j["args"] if len(a) == 64]
+            self.assertEqual(sorted(named), sorted(one["proposed"]))
+            self.assertEqual(len(plan["jobs"]), 5)
+            with self.assertRaises(ValueError):
+                meta.screening_plan(one["proposed"][:2] * 2, [1.0] * 4, "test")
+
+    def test_a_self_edit_stores_an_improver_that_differs_only_in_its_genome(self):
+        from rsi6.improver import meta
+        with tempfile.TemporaryDirectory() as d:
+            A, root, path = self._archive(d)
+            out = meta.self_edit(I0, 20261214, "calibration", 2, "test", archive_path=path, versions_root=root)
+            src, old = surface.read("I", out["hash"], root), surface.read("I", I0, root)
+            self.assertNotEqual(out["hash"], I0)
+            self.assertEqual(surface.genome(src), out["genome"])
+            self.assertNotEqual(out["genome"], surface.genome(old))
+            strip = lambda s: s[:s.index(surface.BEGIN)] + s[s.index(surface.END):]  # noqa: E731
+            self.assertEqual(strip(src), strip(old))
+            self.assertEqual(sandbox.audit_source(src), [])
+            rec = A.open_archive(path).records[-1]
+            self.assertEqual((rec["kind"], rec["parent"], rec["origin"], rec["edits"]), ("I", I0, "calibration",
+                                                                                      [out["edit"]]))
 
 
 if __name__ == "__main__":

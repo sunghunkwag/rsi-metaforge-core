@@ -1,0 +1,522 @@
+{
+ "plan": "track-r-main-mg1",
+ "run": 49675739338,
+ "m": 8,
+ "r1_null_calibration": {
+  "nulls": {
+   "null-edit": {
+    "found": "0bfd117f069a763ca3a2594f0a096ea136aaf160222b8253f91877ffa9f50901",
+    "holds": false,
+    "tests": {
+     "F_vs_B0": {
+      "a": 314,
+      "b": 315,
+      "difference": -1,
+      "gained": 0,
+      "lost": 1,
+      "p": 1.0
+     },
+     "F_vs_QF": {
+      "a": 314,
+      "b": 316,
+      "difference": -2,
+      "gained": 5,
+      "lost": 7,
+      "p": 0.7744140625
+     }
+    },
+    "holm": {
+     "F_vs_QF": 1.0,
+     "F_vs_B0": 1.0
+    },
+    "void": {
+     "B0": false,
+     "QF": false
+    },
+    "cpu_seconds": {
+     "F": 1766.76,
+     "B0": 1540.53,
+     "QF": 1955.24
+    },
+    "proved": {
+     "F": 314,
+     "B0": 314,
+     "QF": 316
+    },
+    "controls": {
+     "F_vs_B0": {
+      "tried": [
+       {
+        "step": 1,
+        "scale": 1.1,
+        "cpu_seconds": 1753.99,
+        "proved": 315
+       }
+      ],
+      "void": false,
+      "proved": 315,
+      "cpu_seconds": 1753.99
+     }
+    },
+    "compared": {
+     "F_vs_B0": {
+      "raised": "B0",
+      "target_cpu_seconds": 1766.76,
+      "ended": "in the band",
+      "tried": [
+       {
+        "step": 1,
+        "scale": 1.1,
+        "cpu_seconds": 1753.99,
+        "proved": 315
+       }
+      ],
+      "F": {
+       "scale": 1.0,
+       "cpu_seconds": 1766.76,
+       "proved": 314
+      },
+      "B0": {
+       "scale": 1.1,
+       "cpu_seconds": 1753.99,
+       "proved": 315
+      }
+     },
+     "F_vs_QF": {
+      "raised": null,
+      "target_cpu_seconds": 1955.24,
+      "ended": "compared as run: the cheaper arm within the band",
+      "tried": [],
+      "F": {
+       "scale": 1.0,
+       "cpu_seconds": 1766.76,
+       "proved": 314
+      },
+      "QF": {
+       "scale": 3.0,
+       "cpu_seconds": 1955.24,
+       "proved": 316
+      }
+     }
+    }
+   },
+   "null-salt": {
+    "found": "50218011910df255cd3d6dda99c4473e96c64660ae00b1ef6affa7e73a59b878",
+    "holds": false,
+    "tests": {
+     "F_vs_B0": {
+      "a": 316,
+      "b": 314,
+      "difference": 2,
+      "gained": 6,
+      "lost": 4,
+      "p": 0.75390625
+     },
+     "F_vs_QF": {
+      "a": 316,
+      "b": 314,
+      "difference": 2,
+      "gained": 7,
+      "lost": 5,
+      "p": 0.7744140625
+     }
+    },
+    "holm": {
+     "F_vs_B0": 1.0,
+     "F_vs_QF": 1.0
+    },
+    "void": {
+     "B0": false,
+     "QF": false
+    },
+    "cpu_seconds": {
+     "F": 1677.28,
+     "B0": 1649.26,
+     "QF": 1859.04
+    },
+    "proved": {
+     "F": 316,
+     "B0": 314,
+     "QF": 314
+    },
+    "controls": {},
+    "compared": {
+     "F_vs_B0": {
+      "raised": null,
+      "target_cpu_seconds": 1677.28,
+      "ended": "compared as run: the cheaper arm within the band",
+      "tried": [],
+      "F": {
+       "scale": 1.0,
+       "cpu_seconds": 1677.28,
+       "proved": 316
+      },
+      "B0": {
+       "scale": 1.0,
+       "cpu_seconds": 1649.26,
+       "proved": 314
+      }
+     },
+     "F_vs_QF": {
+      "raised": null,
+      "target_cpu_seconds": 1859.04,
+      "ended": "compared as run: the cheaper arm within the band",
+      "tried": [],
+      "F": {
+       "scale": 1.0,
+       "cpu_seconds": 1677.28,
+       "proved": 316
+      },
+      "QF": {
+       "scale": 3.0,
+       "cpu_seconds": 1859.04,
+       "proved": 314
+      }
+     }
+    }
+   }
+  },
+  "verdict": {
+   "null-edit": "R1 fails (the gate can fail); no comparison is void",
+   "null-salt": "R1 fails (the gate can fail); no comparison is void"
+  },
+  "gate_void": false,
+  "rule": "rsi6/registry/track_r.json, gates.null_calibration.R1: the gate is void if (i) (F = B0 under another fold salt) passes"
+ },
+ "meta_generation_1": {
+  "all": {
+   "candidates": 13,
+   "beat_parent": 0,
+   "best_gain": 5,
+   "mean_gain": 1.538,
+   "gains": [
+    5,
+    5,
+    5,
+    4,
+    1,
+    1,
+    1,
+    1,
+    0,
+    0,
+    0,
+    0,
+    -3
+   ]
+  },
+  "internal": {
+   "candidates": 12,
+   "beat_parent": 0,
+   "best_gain": 5,
+   "mean_gain": 1.583,
+   "gains": [
+    5,
+    5,
+    5,
+    4,
+    1,
+    1,
+    1,
+    0,
+    0,
+    0,
+    0,
+    -3
+   ]
+  },
+  "lm": {
+   "candidates": 1,
+   "beat_parent": 0,
+   "best_gain": 1,
+   "mean_gain": 1,
+   "gains": [
+    1
+   ]
+  },
+  "rows": [
+   {
+    "hash": "0b428d3da3f49a06a668e2e358a50794776953f15619bac948b09f441206464d",
+    "origin": "internal",
+    "parent": "14800b2871168d6cd3f3caa9b1dfedbb0f515addb358a05131f7dd47f98eae53",
+    "edits": [
+     {
+      "component": "observers",
+      "field": "gain",
+      "old": 2.0,
+      "new": 1.0
+     }
+    ],
+    "proved": 161,
+    "of": 252,
+    "parent_proved": 160,
+    "gain": 1,
+    "beats_parent": false,
+    "cpu_seconds": 732.09
+   },
+   {
+    "hash": "20034098b463c78ff525fda94f23eda86fd25c6ec2d87306fd0d94ddc4744eaf",
+    "origin": "internal",
+    "parent": "14800b2871168d6cd3f3caa9b1dfedbb0f515addb358a05131f7dd47f98eae53",
+    "edits": [
+     {
+      "component": "data",
+      "field": "passes",
+      "old": 1,
+      "new": 2
+     }
+    ],
+    "proved": 165,
+    "of": 252,
+    "parent_proved": 160,
+    "gain": 5,
+    "beats_parent": false,
+    "cpu_seconds": 743.43
+   },
+   {
+    "hash": "230a64a3325e47c9c4edabf7ac377b14273b6f25ee7ddc4f684c9c34bb49bbd7",
+    "origin": "internal",
+    "parent": "14800b2871168d6cd3f3caa9b1dfedbb0f515addb358a05131f7dd47f98eae53",
+    "edits": [
+     {
+      "component": "curriculum",
+      "field": "units",
+      "old": 20000.0,
+      "new": 10000.0
+     }
+    ],
+    "proved": 165,
+    "of": 252,
+    "parent_proved": 160,
+    "gain": 5,
+    "beats_parent": false,
+    "cpu_seconds": 440.93
+   },
+   {
+    "hash": "f11608a1ec54f16a38e15bb03d4552eb36a9e44ff03859186b2849d7f3c79a09",
+    "origin": "internal",
+    "parent": "14800b2871168d6cd3f3caa9b1dfedbb0f515addb358a05131f7dd47f98eae53",
+    "edits": [
+     {
+      "component": "observers",
+      "field": "abstractions",
+      "old": [],
+      "new": [
+       [
+        "fit2",
+        [
+         0,
+         1,
+         2,
+         3,
+         3,
+         4
+        ]
+       ]
+      ]
+     }
+    ],
+    "proved": 160,
+    "of": 252,
+    "parent_proved": 160,
+    "gain": 0,
+    "beats_parent": false,
+    "cpu_seconds": 745.43
+   },
+   {
+    "hash": "250c3a8e38e1fec55569c19df1d10f67bf580040246aaa7e667c233baed503b3",
+    "origin": "internal",
+    "parent": "14800b2871168d6cd3f3caa9b1dfedbb0f515addb358a05131f7dd47f98eae53",
+    "edits": [
+     {
+      "component": "curriculum",
+      "field": "order",
+      "old": "database",
+      "new": "unproved_first"
+     }
+    ],
+    "proved": 161,
+    "of": 252,
+    "parent_proved": 160,
+    "gain": 1,
+    "beats_parent": false,
+    "cpu_seconds": 994.6
+   },
+   {
+    "hash": "3e544c599f8f541f8362a89b92588b3da87017422ff770a75bb50825f925e79b",
+    "origin": "internal",
+    "parent": "14800b2871168d6cd3f3caa9b1dfedbb0f515addb358a05131f7dd47f98eae53",
+    "edits": [
+     {
+      "component": "observers",
+      "field": "abstractions",
+      "old": [],
+      "new": [
+       [
+        "hsize",
+        [
+         0,
+         1,
+         1,
+         2
+        ]
+       ]
+      ]
+     }
+    ],
+    "proved": 160,
+    "of": 252,
+    "parent_proved": 160,
+    "gain": 0,
+    "beats_parent": false,
+    "cpu_seconds": 1029.87
+   },
+   {
+    "hash": "480a8919c0d53e7932a416c749bfdd8d8e40673c596d108be756044b7fcdebec",
+    "origin": "internal",
+    "parent": "14800b2871168d6cd3f3caa9b1dfedbb0f515addb358a05131f7dd47f98eae53",
+    "edits": [
+     {
+      "component": "spending",
+      "field": "floor",
+      "old": 0.5,
+      "new": 1.0
+     }
+    ],
+    "proved": 165,
+    "of": 252,
+    "parent_proved": 160,
+    "gain": 5,
+    "beats_parent": false,
+    "cpu_seconds": 1053.8
+   },
+   {
+    "hash": "a4f3f58efc25c712b99cb0f7d66a287c8165acb242f158b3ad637db533f21d82",
+    "origin": "internal",
+    "parent": "14800b2871168d6cd3f3caa9b1dfedbb0f515addb358a05131f7dd47f98eae53",
+    "edits": [
+     {
+      "component": "spending",
+      "field": "floor",
+      "old": 0.5,
+      "new": 0.25
+     }
+    ],
+    "proved": 161,
+    "of": 252,
+    "parent_proved": 160,
+    "gain": 1,
+    "beats_parent": false,
+    "cpu_seconds": 1028.09
+   },
+   {
+    "hash": "0496166e756db0baf20db62388f60cd923371509271c620d8b16104e0c8b8f42",
+    "origin": "internal",
+    "parent": "14800b2871168d6cd3f3caa9b1dfedbb0f515addb358a05131f7dd47f98eae53",
+    "edits": [
+     {
+      "component": "curriculum",
+      "field": "units",
+      "old": 20000.0,
+      "new": 40000.0
+     }
+    ],
+    "proved": 160,
+    "of": 252,
+    "parent_proved": 160,
+    "gain": 0,
+    "beats_parent": false,
+    "cpu_seconds": 2329.55
+   },
+   {
+    "hash": "4db41ae536210fb6d077e685a83aabca889c5f6ef6f81fe6f54cdf44990f12cf",
+    "origin": "internal",
+    "parent": "14800b2871168d6cd3f3caa9b1dfedbb0f515addb358a05131f7dd47f98eae53",
+    "edits": [
+     {
+      "component": "observers",
+      "field": "abstractions",
+      "old": [],
+      "new": [
+       [
+        "new",
+        [
+         0,
+         1,
+         1
+        ]
+       ]
+      ]
+     }
+    ],
+    "proved": 164,
+    "of": 252,
+    "parent_proved": 160,
+    "gain": 4,
+    "beats_parent": false,
+    "cpu_seconds": 1162.16
+   },
+   {
+    "hash": "9b40dc555ea1db8ebc20f4b0c324242267b7dde969c8c7f98b4827bdc4a3583d",
+    "origin": "internal",
+    "parent": "14800b2871168d6cd3f3caa9b1dfedbb0f515addb358a05131f7dd47f98eae53",
+    "edits": [
+     {
+      "component": "spending",
+      "field": "step",
+      "old": 1.0,
+      "new": 0.5
+     }
+    ],
+    "proved": 157,
+    "of": 252,
+    "parent_proved": 160,
+    "gain": -3,
+    "beats_parent": false,
+    "cpu_seconds": 791.65
+   },
+   {
+    "hash": "b5c0cf78b2deb808de8bfb83b3b9ca1ceac130c66790342a3a67233bd085392b",
+    "origin": "internal",
+    "parent": "14800b2871168d6cd3f3caa9b1dfedbb0f515addb358a05131f7dd47f98eae53",
+    "edits": [
+     {
+      "component": "observers",
+      "field": "gain",
+      "old": 2.0,
+      "new": 8.0
+     }
+    ],
+    "proved": 160,
+    "of": 252,
+    "parent_proved": 160,
+    "gain": 0,
+    "beats_parent": false,
+    "cpu_seconds": 1155.83
+   },
+   {
+    "hash": "74fa6535758110e6d2895b74fe184a42ab291d4fba6f19a99ceebe800cf63ac9",
+    "origin": "lm",
+    "parent": "14800b2871168d6cd3f3caa9b1dfedbb0f515addb358a05131f7dd47f98eae53",
+    "edits": [
+     {
+      "component": "code",
+      "field": "source",
+      "old": "14800b2871168d6c",
+      "new": "74fa6535758110e6"
+     }
+    ],
+    "proved": 161,
+    "of": 252,
+    "parent_proved": 160,
+    "gain": 1,
+    "beats_parent": false,
+    "cpu_seconds": 719.53
+   }
+  ]
+ },
+ "archive": {
+  "records": 57,
+  "head": "c2cd002277b6e7d4ec404e68db87a9f317a722569717368e3b765c03ea986b01"
+ }
+}

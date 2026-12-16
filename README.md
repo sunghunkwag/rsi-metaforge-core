@@ -12,6 +12,19 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
 
 ## Status (2026-12-16)
 
+* **Track R, run 6 (2026-12-16, 19:53 KST): R1's null calibration read; meta-generation 1 screened; the path R2 needs
+  built; R2's null calibration and meta-generation 2 launched.** R1 fails on both of its nulls on the development
+  panel's 504 theorems with no comparison void (B0 under another fold salt: 316 against 314 and 314, McNemar p = 0.75
+  and 0.77; a random edit of B0: 314 against 315 and 316), so the gate can fail and is not void, and R1 may be used.
+  Meta-generation 1 of main's line: **0 of 13 candidates beat their parent by more than the noise margin m = 8** (0 of
+  12 internal edits; best +5, mean +1.5), and both Metamath checkers accept all 12,575 proofs of the plan. The harness
+  never called an improver's own `self_edit`, so no improver I' could exist and R2 could not be used; this run built
+  that path (fixed machinery, with tests): a self-edit stored as a version of I, proposals from a pinned archive
+  snapshot, and R2's first part (Fisher's exact test, Holm). Registered in main's ledger chain and launched as plan
+  `track-r-main-mg2`: R2's null calibration (I0 against I0 under other meta-seeds, and against I0 with one random edit
+  of its own genome, 24 proposals each), whose 72 proposals are also meta-generation 2 (67 builders to screen). No gate
+  decided anything, no sealed panel read, no designer intervention
+  ([`rsi6/results/track_r/run06_20261216/README.md`](rsi6/results/track_r/run06_20261216/README.md)).
 * **Track R, run 5 (2026-12-16, 07:53 KST): main's line starts; R1's procedure fixed with failing tests first; R1's
   null calibration and meta-generation 1 launched.** The first run under instruction 36. Main's line keeps its own
   records: an archive that begins with the 19 records both Track R lines share, byte for byte
@@ -414,7 +427,7 @@ python -m rsi6.tests.test_invention_select       # Track A, attempt 2: candidate
 python -m rsi6.tests.test_invention_general      # Track A, attempt 3: the most general statement of a fragment's steps; both checkers
 python -m rsi6.tests.test_invention_aware        # Track A, attempt 4: the primitive inv in design x's grammar; the search with and without it
 python -m rsi6.tests.test_countermodels          # Track A, mechanism 2: interpretations invented for a library; the filtered search
-python -m rsi6.tests.test_improver               # Track R: the surface, the sandbox, B0 against design x's builder, the self-application link
+python -m rsi6.tests.test_improver               # Track R: the surface, the sandbox, B0 against design x's builder, the self-application link, R1's procedure, R2's machinery
 python -m rsi6.improver.panels                   # Track R: the read region's inventory and the sealed panels, checked against their pins
 python -m rsi6.improver.run reproduce --builder 14800b2871168d6cd3f3caa9b1dfedbb0f515addb358a05131f7dd47f98eae53 --out run_out/reproduce
 
