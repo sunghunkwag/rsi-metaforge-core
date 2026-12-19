@@ -1,0 +1,5 @@
+diabetes           done, 23 s
+cartpole           done, 290 s
+maxcut             done, 293 s
+epidemic           done, 344 s
+wrote rsi7_registered/panel_3.json

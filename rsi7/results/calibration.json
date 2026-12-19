@@ -1,0 +1,68 @@
+{
+ "sphere": {
+  "family": 0,
+  "scale": 0.65,
+  "sepcma": -4.2296450648287385,
+  "snes": -2.8451733387120357
+ },
+ "ellipsoid": {
+  "family": 1,
+  "scale": 0.47,
+  "sepcma": -3.971683601285763,
+  "snes": -2.9761897516711056
+ },
+ "rotated_ellipsoid": {
+  "family": 2,
+  "scale": 0.27,
+  "sepcma": -2.6402294527997894,
+  "snes": -2.218512478523241
+ },
+ "rosenbrock": {
+  "family": 3,
+  "scale": 0.2,
+  "sepcma": -2.123998543101946,
+  "snes": -2.0349540854625157
+ },
+ "rastrigin": {
+  "family": 4,
+  "scale": 0.12,
+  "sepcma": -0.6761843516521062,
+  "snes": -0.31500460694992993
+ },
+ "ackley": {
+  "family": 5,
+  "scale": 0.33,
+  "sepcma": -2.2717998741182925,
+  "snes": -1.2708643326627698
+ },
+ "step_ellipsoid": {
+  "family": 7,
+  "scale": 0.46,
+  "sepcma": -4.497502436970641,
+  "snes": -3.2512602475389
+ },
+ "noisy_ellipsoid": {
+  "family": 8,
+  "scale": 0.28,
+  "sepcma": -2.7510710201118433,
+  "snes": -1.9457483338283146
+ },
+ "different_powers": {
+  "family": 9,
+  "scale": 0.7,
+  "sepcma": -4.053297623036543,
+  "snes": -3.32213700072683
+ },
+ "griewank": {
+  "family": 6,
+  "scale": 0.12,
+  "sepcma": -0.8637658803862821,
+  "snes": -0.3377083421945313
+ },
+ "sharp_ridge": {
+  "family": 10,
+  "scale": 0.24,
+  "sepcma": -1.4140395507720052,
+  "snes": -1.1377424671992602
+ }
+}

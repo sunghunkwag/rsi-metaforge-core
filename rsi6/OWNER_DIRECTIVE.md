@@ -1562,3 +1562,110 @@ the scheduled runs follow it.
   files of its own: an archive that begins with the 19 records both lines share, byte for byte, and a ledger chain whose
   first record names the hash of shared ledger record 9923 (`bd21a5e3...`). Its first record after that anchor is the
   bug-fix record of run 4's fix of the sandbox, which run 4 deferred for this reason.
+
+## Instruction 37 (2026-12-19, 00:47 UTC; 09:47 KST), verbatim
+
+Given in a chat session with the working model, not in a scheduled run:
+
+> 그 rsi metaforge 레포  그거 특이점 도달 가능한 레포로 업그레이드 가능하겠냐? 단지 정수 연산 꺠작되는 장난에서 벗어나서 모든 범용 도메인에서 도약 가능한 엔진 언리얼하게  만들수 있겠냐?  레포 전체 샅샅이 조사해서! 질적 도약 가능한 엔진을 인간 이해 범위 뛰어넘는 창발적 아이디어로 언리얼하게 시도 해봐라! 성공하게끔
+
+(In English: "That rsi-metaforge repository: can it be upgraded into a repository that can reach the singularity?
+Can an engine be made, beyond fiddling with integer arithmetic, that can make a leap in every general domain? Go
+through the whole repository thoroughly! Attempt an engine capable of a qualitative leap, with an emergent idea beyond
+the range of human understanding. Make it succeed.")
+
+Context the session had from the Owner and not from the repository: the Owner stopped the scheduled runs of Track R
+on 2026-12-17, judging them not worth continuing. That decision was not recorded here at the time; it is recorded now
+so that a reader of `AGENTS.md`, section 7, does not take Track R to be running.
+
+**How it is read.** As instructions 22 and 27 were. A session cannot make this repository reach a singularity, and no
+reading of the instruction is carried out as if it could; the README's "What is not claimed" stays as it is. What
+counts as success does not change: the hypothesis of the README with both halves, by a test registered before its
+runs, on kinds of problem no learner has run on. An idea beyond human understanding cannot be handed over in words
+(instruction 32 was answered the same way); what can be built is a system whose products are not designed by a person
+and are judged by outcomes only. "Go through the whole repository" was done first; the review's finding is below.
+"Every general domain" is read as: one interface that any problem with a score can be posed through, tested on kinds
+that differ in substance (learning from data, control, scheduling and assignment, fitting scientific models), not on
+integer or list tasks.
+
+**What the review found (2026-12-19).** The tree has held no integer or list work since instruction 15. What every
+line since has in common is that the improver was starved of signal: in Track R one candidate costs 400 to 2,300
+CPU-seconds and its screen resolves about 8 theorems where an edit moves about 5, so that after 13 candidates on
+`main` (and 70 on the other line) the model that should rank the improver's edits still had no event to learn from
+(`rsi6/results/track_r/run06_20261216/README.md`). The second half of the hypothesis asks whether a changed improver
+proposes better changes. At a few dozen noisy outcomes a day, that question could not be asked, whatever its answer.
+
+**How it is carried out.** A new package, `rsi7/` (RSI-7), built for that question:
+
+* **One interface.** A problem is a black box over a vector of numbers, with an initial guess and a typical scale. A
+  *search rule* proposes points, is told their values and recommends one. Training a model, tuning a controller,
+  ordering jobs (through sort keys) and fitting the parameters of a differential equation are all posed this way.
+* **The mechanism is its own improver.** A learned rule is 171 numbers. "Find a better rule" is a black box over 171
+  numbers, so the rule is run on itself; nothing else in the loop proposes changes. This is the self-referential
+  meta-black-box optimization of Lange et al. (arXiv 2211.11260, section 7), taken as the object of the repository's
+  hypothesis and tested with its controls.
+* **Speed.** The core is C (`rsi7/core/srs.c`): about 7,000 complete runs of a rule on a problem a second on two cores,
+  so a candidate rule is scored on 72 problems in about ten milliseconds and one generation of self-modification takes
+  about ten seconds. Adoption is decided on 1,800 fresh problems.
+* **The test** is fixed in `rsi7/PLAN.md` before its runs: six loops from a hand-designed starting rule and six from
+  blank-slate rules (every number random), three arms that differ only in who searches for the successor (the
+  current rule; the starting rule, never replaced; separable CMA-ES), a panel of kinds no rule was improved on, and a
+  process test that compares earlier and later rules as improvers from identical artifacts at a matched budget.
+* No integer, list or puzzle domain is added; the learner calls no language model; the sealed targets and reserves of
+  RSI-6 are not touched (the panel's categories are generated in `rsi7/kinds.py` or read from the data sets that
+  ship with scikit-learn, and none of them is a sealed category of RSI-6).
+
+**Where it stands (2026-12-19).** Three protocols ran, each committed before its runs; the tables are in
+`rsi7/README.md` and `rsi7/results/`.
+
+* *The registered test: by its rule the hypothesis holds for neither start.* From the designed rule the first half
+  holds on the sealed panel (after eight generations the rule beats its start, +0.188, and separable CMA-ES itself,
+  +0.118; 6 of 6 loops each) and the second half does not (as an improver the later rule is slightly worse than its
+  start, -0.0082; 6 of 6 loops). Who searched made no difference, and every arm levelled off at about -3.3 on the
+  monitor, where separable CMA-ES itself scores -3.07. From blank rules both halves are large in five loops of six
+  and one blank rule never took a step, so neither half holds (exact p 0.0625).
+* *S2, a second protocol for the blank start* with one fix aimed at that cause (a meta-step may hand on one of its
+  four best candidates instead of its mean), on six new seeds: both halves hold with the first protocol counted in
+  the family (+1.043 and +0.149; 6 of 6 loops), and the rules that pulled themselves up from blank beat separable
+  CMA-ES itself on the sealed panel (+0.113; 6 of 6 loops).
+* *S1, one change of the rule's frame*, proposed by the working session (a language model; a designer intervention,
+  not a step of the system): the extended frame went on improving on the train families (-3.522 against -3.347 on
+  the monitor) and is no better on the sealed panel (-0.006, p 0.33). It does not hold.
+
+No loop improves without bound. The recursion pays only while the improver is the bottleneck (a blank rule's first
+steps), and the level every arm reaches is set by the frame; the one attempt to move the frame from outside did not
+carry to unseen kinds. The instruction's singularity is not reached and no reading here says it is near. What the
+repository has now that it did not have: a setting in which both halves of the hypothesis are measured in minutes on
+thousands of paired problems, one registered miss, one pass by a second protocol, and one structural miss, each with
+its records. The work is on the branch `rsi7/self-referential-search`; whether it is merged is the Owner's decision
+(taken the same day: instruction 38).
+
+## Instruction 38 (2026-12-19, 12:11 UTC; 21:11 KST), verbatim
+
+Given in the same chat session, about pull request #83 (RSI-7, the work of instruction 37):
+
+> 병합 하라
+
+(In English: "Merge it.")
+
+What led to it. The session had reported the three protocols, pushed the branch at the Owner's word ("proceed", 11:09
+UTC) and said that it would open a draft pull request and not merge. The Owner wrote (11:10 UTC):
+
+> 병합 하는게 낫지 않겠냐
+
+(In English: "Wouldn't it be better to merge?") The session answered that it thought so, on two conditions: the hosted
+tests pass first, and what is merged is a record as it is, not a success. It pointed to instructions 16 and 36, which
+tie a merge to success, said that the registered test of RSI-7 had not passed by its own rule, and asked for the
+Owner's decision. Every hosted test of the pull request passed (the workflows CI and RSI-6 tests; 12 check runs, all
+successful). The instruction above is the Owner's answer.
+
+**How it is read.** As the Owner's decision to merge pull request #83 into `main` for what it is: a package and its
+records, with one registered miss, one pass by a second protocol and one structural miss. It is not a statement that
+the hypothesis has been shown, and not a statement that instruction 37 succeeded; `README.md` and `rsi7/README.md` say
+what was measured. Instructions 16 and 36 stand for everything else: #81 and #82 stay unmerged under instruction 36.
+
+**How it is carried out.** This record is committed to the pull request. When its hosted tests have passed again, the
+pull request is marked ready and merged with a merge commit, not a squash, so that the commits `rsi7/` cites (the plans
+fixed before their runs, the loop records committed before the panel was read) stay in `main`'s history. The merge
+commit is made with the project's identity, as those of #76 to #79 were. The branch is left in place; deleting it
+loses nothing.

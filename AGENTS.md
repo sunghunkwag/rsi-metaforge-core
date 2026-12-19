@@ -58,6 +58,23 @@ count rests on must be accepted by both Metamath checkers (`rsi6/kernel/metamath
 
 * The goal is a domain-independent mechanism that improves its own capability-acquisition
   mechanism (`rsi6/OWNER_DIRECTIVE.md`). Integer and list tasks are out of scope.
+* **RSI-7 (`rsi7/`), opened by instruction 37 (2026-12-19).** A search rule that searches for its
+  own successor, through one interface for every problem (a black box over a vector of numbers).
+  Its registered test (`rsi7/PLAN.md`), a second protocol for the blank start (`rsi7/PLAN_S2.md`)
+  and one structural proposal (`rsi7/PLAN_S1.md`) are read in `rsi7/README.md`: the registered
+  test did not pass by its rule, S2 passed, S1 did not. The sealed panel has been read three times
+  (by those three protocols); a further reading of it is a further protocol of the same family
+  (`rsi6/RESEARCH_PLAN.md`, section 14, rule 2). It was merged into `main` on 2026-12-19 by
+  instruction 38, as a record and not as a success; instructions 16 and 36 stand for everything
+  else. Its rules: a plan is committed before its runs and the runs are made from a
+  checkout of that commit; the sealed analytic families (20 and up in `rsi7/engine.py`) and the
+  sealed categories of `rsi7/kinds.py` are read by registered tests only, never in development; a
+  change of the rule's frame that the system did not make itself (a new input, a new mechanism in
+  `rsi7/core/srs.c`) is recorded with who proposed it, as Track R records a designer intervention;
+  and a change to `rsi7/core/srs.c` must leave the behaviour of the frames already used in a
+  registered reading bit-identical on the machine that made the reading.
+* **The scheduled runs of Track R were stopped by the Owner on 2026-12-17** (recorded under
+  instruction 37). Track R's records, gates and rules below stay as they are; nothing runs it now.
 * The proof form (`set.mm`) was closed as a line of work on 2026-12-01 (instructions 28 and 29)
   and is reopened by instruction 34 (2026-12-11); its registered records stay.
 * **The active line, by instruction 35 (2026-12-14 KST): Track R, the recursive improver**
@@ -120,6 +137,11 @@ The `rsi6` package imports no model or network library (`torch`, `transformers`,
 `openai`, `requests`, `urllib`, `socket`, `http.client`; `rsi6/tests/test_kernel.py`). A study
 that needs one lives under `studies/` or `latent/`, outside the package.
 
-Every test module that is added is registered in `.github/workflows/rsi6-tests.yml`. A
+`rsi7/` is a package of its own: it compiles `rsi7/core/srs.c` with the system's C compiler on
+first use and reads the data sets that ship inside scikit-learn; it imports no model or network
+library either.
+
+Every test module that is added is registered in `.github/workflows/rsi6-tests.yml` (RSI-7's
+tests are the job `rsi7` there). A
 `unittest` module without a `__main__` block is run with `python -m unittest <module>`; running it
 with `python -m <module>` would run nothing and still succeed.
