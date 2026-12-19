@@ -1,6 +1,6 @@
 """The reading of S1 (``rsi7/PLAN_S1.md``) from its records.
 
-    python -m rsi7.experiments.reading_s1 --panel DIR/panel_*.json --seeds 1 2 3 4 5 6 --out reading_s1.json
+    python -m rsi7.experiments.reading_s1 --panel DIR/panel_*.json --loops DIR --seeds 1 2 3 4 5 6 --out reading_s1.json
 
 On the panel the rules are named ``base<seed>`` and ``ext<seed>`` (after their six generations),
 ``carry<seed>`` (the rule carried into the extended frame, before any search) and ``src<seed>`` (the
@@ -21,9 +21,17 @@ from .reading import _panel_reading
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--panel", nargs="+", required=True)
+    ap.add_argument("--loops", required=True, help="folder of the records of continue_loops")
     ap.add_argument("--seeds", type=int, nargs="+", required=True)
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
+    course = {}
+    for arm in ("base", "ext"):
+        recs = [json.loads((Path(a.loops) / f"loop_{arm}_seed{100 + s}.json").read_text()) for s in a.seeds]
+        course[arm] = {"train": [[r["monitor"]["train"] for r in rec["records"]] for rec in recs],
+                       "dev": [[r["monitor"]["dev"] for r in rec["records"]] for rec in recs],
+                       "adopted": [int(sum(r["adopted"] for r in rec["records"])) for rec in recs],
+                       "cpu": [float(rec["cpu"]) for rec in recs]}
     paths = sorted(p for pat in a.panel for p in glob.glob(pat))
     panel = RD.load(*paths)
     R = {
@@ -46,7 +54,11 @@ def main(argv=None) -> None:
               + "  | " + " ".join(f"{kind} {v:+.3f}" for kind, v in r["by_kind"].items()))
     for k in ("S1a",):
         print("S1a by group: " + " ".join(f"{g} {v:+.3f}" for g, v in R[k]["by_group"].items()))
-    Path(a.out).write_text(json.dumps({"seeds": a.seeds, "readings": R, "panel_table": RD.table(panel)}, indent=1))
+    for arm, c in course.items():
+        print(f"{arm:5s} monitor after the last generation, loop by loop: " + " ".join(f"{row[-1]:+.3f}" for row in c["train"])
+              + f"  adopted {c['adopted']}  cpu {sum(c['cpu']) / len(c['cpu']):.0f} s a loop")
+    Path(a.out).write_text(json.dumps({"seeds": a.seeds, "readings": R, "course": course, "panel_table": RD.table(panel),
+                                       "panel_cpu": panel["cpu"]}, indent=1))
     print("wrote", a.out)
 
 
