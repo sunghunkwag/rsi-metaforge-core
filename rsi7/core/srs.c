@@ -15,6 +15,11 @@
  *   2 SNES     separable natural evolution strategy (Schaul et al. 2011)
  *   3 OPENAI   OpenAI-ES (Salimans et al. 2017): antithetic pairs, centred ranks, Adam, fixed sigma
  *   4 HILL     (1+lambda) hill climber with the one-fifth rule
+ *   5 LEARNED2 the learned rule in an extended frame (SRS_P + SRS_PX numbers): beside every
+ *              coordinate's own step size it samples along one more direction, the direction its
+ *              mean has been moving in (the slow path), with a gain exp(u0 + u1 log s), where s is
+ *              the squared length of that path over what it would be if the moves were unrelated.
+ *              A structural proposal (rsi7/PLAN_S1.md); the idea is the rank-one update of CMA-ES.
  *
  * Analytic problem families live here too, so that a rule can be scored on thousands of problems a
  * second. Every family has its optimum value 0 at a location drawn from the problem's seed; a run
@@ -37,8 +42,10 @@
 #define SRS_PW (SRS_NFW * SRS_NH + SRS_NH + SRS_NH + 1)
 #define SRS_PL (SRS_NFL * SRS_NH + SRS_NH + SRS_NH * 2 + 2)
 #define SRS_P (SRS_PW + SRS_PL)
+#define SRS_PX 2                 /* numbers the extended frame adds (the gain of the path direction) */
 
-enum { K_LEARNED = 0, K_SEPCMA = 1, K_SNES = 2, K_OPENAI = 3, K_HILL = 4 };
+enum { K_LEARNED = 0, K_SEPCMA = 1, K_SNES = 2, K_OPENAI = 3, K_HILL = 4, K_LEARNED2 = 5 };
+#define IS_LEARNED(k) ((k) == K_LEARNED || (k) == K_LEARNED2)
 
 /* ------------------------------------------------------------------ random numbers */
 
@@ -69,6 +76,7 @@ void srs_init_noise(void) {
 }
 
 int srs_num_params(void) { return SRS_P; }
+int srs_num_params_ext(void) { return SRS_P + SRS_PX; }
 
 static inline double softsign(double x) { return x / (1.0 + fabs(x)); }
 static inline double sigm(double x) {
@@ -284,6 +292,8 @@ typedef struct {
     double *m, *sig, *Z, *pc, *ps;      /* learned and shared */
     double *C, *pcc, *pss, *w;          /* sep-CMA */
     double *am, *av;                    /* OpenAI-ES (Adam) */
+    double *v, *r;                      /* extended frame: the path direction, one draw per member */
+    double a, sw2;                      /* its gain this generation; the last sum of squared weights */
     double *fz, *wt, *tmp;
     int *idx;
     const double *theta;
@@ -297,6 +307,7 @@ void srs_free(State *S) {
     free(S->m); free(S->sig); free(S->Z); free(S->pc); free(S->ps);
     free(S->C); free(S->pcc); free(S->pss); free(S->w);
     free(S->am); free(S->av); free(S->fz); free(S->wt); free(S->tmp); free(S->idx);
+    free(S->v); free(S->r);
     free(S);
 }
 
@@ -321,9 +332,14 @@ State *srs_new(int kind, const double *theta, const double *hp, int d, int N, in
     S->tmp = (double *)malloc(sizeof(double) * 2 * d);
     S->idx = (int *)malloc(sizeof(int) * N);
     for (int j = 0; j < d; j++) { S->m[j] = x0 ? x0[j] : 0.0; S->sig[j] = sigma0; }
-    if (kind == K_LEARNED) {
+    if (IS_LEARNED(kind)) {
         S->pc = (double *)calloc((size_t)3 * d, sizeof(double));
         S->ps = (double *)calloc((size_t)3 * d, sizeof(double));
+        if (kind == K_LEARNED2) {
+            S->v = (double *)calloc(d, sizeof(double));
+            S->r = (double *)malloc(sizeof(double) * N);
+            S->sw2 = 1.0 / N;
+        }
     } else if (kind == K_SEPCMA) {
         int mu = N / 2; if (mu < 1) mu = 1;
         S->mu = mu;
@@ -364,7 +380,7 @@ State *srs_new(int kind, const double *theta, const double *hp, int d, int N, in
 void srs_ask(State *S, double *X) {
     int N = S->N, d = S->d;
     uint64_t s = S->seed + 0x632BE59BD9B4E019ULL * (uint64_t)(S->t + 1);
-    size_t need = (size_t)N * d;
+    size_t need = (size_t)N * d + (S->kind == K_LEARNED2 ? (size_t)N : 0);
     size_t off = (size_t)(splitmix64(&s) % (uint64_t)(NOISE_SIZE - need));
     const double *src = NOISE + off;
     double *Z = S->Z;
@@ -379,7 +395,29 @@ void srs_ask(State *S, double *X) {
         for (int i = 2 * h; i < N; i++)
             for (int j = 0; j < d; j++) Z[(size_t)i * d + j] = src[(size_t)i * d + j];
     } else {
-        memcpy(Z, src, sizeof(double) * need);
+        memcpy(Z, src, sizeof(double) * (size_t)N * d);
+    }
+    if (S->kind == K_LEARNED2) {
+        /* one more direction: where the mean has been going (the path at the slowest time scale) */
+        const double *pc0 = S->pc;
+        double n2 = 0.0;
+        for (int j = 0; j < d; j++) n2 += pc0[j] * pc0[j];
+        S->a = 0.0;
+        if (S->t > 0 && n2 > 1e-300) {
+            double inv = 1.0 / sqrt(n2);
+            for (int j = 0; j < d; j++) S->v[j] = pc0[j] * inv;
+            double expect = (double)d * (0.1 / 1.9) * S->sw2;   /* its squared length if moves were unrelated */
+            double e = S->theta[SRS_P] + S->theta[SRS_P + 1] * log(n2 / expect);
+            if (e < -10.0) e = -10.0;
+            if (e > 3.0) e = 3.0;
+            S->a = exp(e);
+            const double *r = src + (size_t)N * d;
+            for (int i = 0; i < N; i++) {
+                double ar = S->a * r[i];
+                double *z = Z + (size_t)i * d;
+                for (int j = 0; j < d; j++) z[j] += ar * S->v[j];
+            }
+        }
     }
     for (int i = 0; i < N; i++) {
         double *x = X + (size_t)i * d;
@@ -453,9 +491,11 @@ static void tell_learned(State *S, const double *f) {
         w[i] = o;
         if (o > lmax) lmax = o;
     }
-    double sw = 0.0;
+    double sw = 0.0, sw2 = 0.0;
     for (int i = 0; i < N; i++) { w[i] = exp(w[i] - lmax); sw += w[i]; }
-    for (int i = 0; i < N; i++) w[i] /= sw;
+    for (int i = 0; i < N; i++) { w[i] /= sw; sw2 += w[i] * w[i]; }
+    S->sw2 = sw2;
+    const int ext = S->kind == K_LEARNED2 && S->a > 0.0;
     double *mw = S->tmp, *vw = S->tmp + d;
     for (int j = 0; j < d; j++) { mw[j] = 0.0; vw[j] = 0.0; }
     for (int i = 0; i < N; i++) {
@@ -480,7 +520,8 @@ static void tell_learned(State *S, const double *f) {
     static const double beta[3] = {0.1, 0.5, 0.9};
     double smin = 1e-14 * S->s0, smax = 1e8 * S->s0;
     for (int j = 0; j < d; j++) {
-        double sv = sqrt(vw[j]) - 1.0;
+        /* the spread of the weighted samples against the spread they were drawn with */
+        double sv = ext ? sqrt(vw[j] / (1.0 + S->a * S->a * S->v[j] * S->v[j])) - 1.0 : sqrt(vw[j]) - 1.0;
         double in[6];
         for (int q = 0; q < 3; q++) {
             double *pc = S->pc + (size_t)q * d + j, *ps = S->ps + (size_t)q * d + j;
@@ -619,7 +660,7 @@ static void tell_hill(State *S, const double *f) {
 
 void srs_tell(State *S, const double *f) {
     switch (S->kind) {
-    case K_LEARNED: tell_learned(S, f); break;
+    case K_LEARNED: case K_LEARNED2: tell_learned(S, f); break;
     case K_SEPCMA: tell_sepcma(S, f); break;
     case K_SNES: tell_snes(S, f); break;
     case K_OPENAI: tell_openai(S, f); break;
@@ -733,7 +774,7 @@ void srs_eval_batch(int kind, const double *params, int K, int P, const int *fam
     for (long q = 0; q < total; q++) {
         int k = (int)(q / B), b = (int)(q % B);
         const double *p = params + (size_t)k * P;
-        out[q] = srs_run(kind, kind == K_LEARNED ? p : NULL, kind == K_LEARNED ? NULL : p,
+        out[q] = srs_run(kind, IS_LEARNED(kind) ? p : NULL, IS_LEARNED(kind) ? NULL : p,
                          fam[b], dim[b], tseed[b], Ns[b], Ts[b], s0[b], rseed[b], NULL);
     }
 }

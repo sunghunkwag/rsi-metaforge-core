@@ -125,3 +125,12 @@ the registered test.
 The same records were used to dry-run the pipeline of the registered test (the panel reader, the
 improver test and the reading) on the development panel and the train families; the dry run's
 numbers decide nothing and are not kept.
+
+## The extended frame (development check for S1)
+
+One structural proposal by a language model (`rsi7/PLAN_S1.md`): one more direction to sample
+along, two more numbers. Checked once on development material before its plan was committed
+([`s1_check/`](s1_check/), loop seed 9511): carried into the extended frame, the rule of pilot 4
+(designed start, seed 9411, generation 6) scores -3.402 on the monitor's train families and -1.290
+on its development families where it scored -3.298 and -1.169; after four more generations
+-3.415 and -1.243, against -3.359 and -1.193 for four more generations in the first frame.

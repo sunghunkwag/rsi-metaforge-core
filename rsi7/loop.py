@@ -42,7 +42,7 @@ def compare(theta_new, theta_old, tasks: E.Tasks, resamples: int = 4000, scale: 
     """The new rule against the old on the same problems and seeds. Negative is better for the
     new rule. ``utility`` is the mean over families of the family's mean squashed difference (the
     quantity a meta-step optimizes); ``score`` the same with the raw difference of log10 scores."""
-    S = E.eval_batch(E.LEARNED, np.stack([theta_new, theta_old]), tasks)
+    S = [E.scores(E.Rule.learned(theta_new), tasks), E.scores(E.Rule.learned(theta_old), tasks)]
     diff = S[0] - S[1]
     util = np.tanh(diff / E.task_scale(tasks, scale))
     by_u, by_s, per_family = {}, {}, {}

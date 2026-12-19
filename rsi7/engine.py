@@ -23,8 +23,9 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 SOURCE = HERE / "core" / "srs.c"
 
-LEARNED, SEPCMA, SNES, OPENAI, HILL = 0, 1, 2, 3, 4
-KIND_NAMES = {LEARNED: "learned", SEPCMA: "sep-CMA-ES", SNES: "SNES", OPENAI: "OpenAI-ES", HILL: "hill"}
+LEARNED, SEPCMA, SNES, OPENAI, HILL, LEARNED2 = 0, 1, 2, 3, 4, 5
+KIND_NAMES = {LEARNED: "learned", SEPCMA: "sep-CMA-ES", SNES: "SNES", OPENAI: "OpenAI-ES", HILL: "hill",
+              LEARNED2: "learned, extended frame"}
 
 FAMILY_NAMES = {
     0: "sphere", 1: "ellipsoid", 2: "rotated_ellipsoid", 3: "rosenbrock", 4: "rastrigin", 5: "ackley",
@@ -63,6 +64,7 @@ def lib():
     up = ctypes.POINTER(ctypes.c_uint64)
     L.srs_init_noise.restype = None
     L.srs_num_params.restype = ctypes.c_int
+    L.srs_num_params_ext.restype = ctypes.c_int
     L.srs_new.restype = ctypes.c_void_p
     L.srs_new.argtypes = [ctypes.c_int, dp, dp, ctypes.c_int, ctypes.c_int, ctypes.c_int, dp,
                           ctypes.c_double, ctypes.c_uint64]
@@ -99,6 +101,28 @@ def num_params() -> int:
     return int(lib().srs_num_params())
 
 
+def num_params_ext() -> int:
+    return int(lib().srs_num_params_ext())
+
+
+def kind_of(theta) -> int:
+    """The frame a learned rule's numbers belong to, by their count."""
+    n = int(np.asarray(theta).shape[-1])
+    if n == num_params():
+        return LEARNED
+    if n == num_params_ext():
+        return LEARNED2
+    raise ValueError(f"a learned rule has {num_params()} or {num_params_ext()} numbers, not {n}")
+
+
+def extend(theta) -> np.ndarray:
+    """A rule of the first frame written in the extended frame: the two new numbers start at 0,
+    which gives the path direction a gain of 1 whatever the path's length (rsi7/PLAN_S1.md)."""
+    theta = np.asarray(theta, dtype=np.float64)
+    assert theta.shape == (num_params(),)
+    return np.concatenate([theta, np.zeros(num_params_ext() - num_params())])
+
+
 NH, NFW, NFL = 8, 3, 13
 
 
@@ -111,8 +135,7 @@ class Rule:
     @staticmethod
     def learned(theta) -> "Rule":
         theta = np.ascontiguousarray(theta, dtype=np.float64)
-        assert theta.shape == (num_params(),)
-        return Rule(LEARNED, theta)
+        return Rule(kind_of(theta), theta)
 
     @staticmethod
     def hand(kind: int, *hp: float) -> "Rule":
@@ -121,7 +144,7 @@ class Rule:
         return Rule(kind, v)
 
     def name(self) -> str:
-        if self.kind == LEARNED:
+        if self.kind in (LEARNED, LEARNED2):
             return "learned:" + digest(self.params)
         hp = ",".join(f"{x:g}" for x in self.params[:3])
         return f"{KIND_NAMES[self.kind]}({hp})"
@@ -239,8 +262,9 @@ class Search:
         self._params = np.ascontiguousarray(rule.params, dtype=np.float64)   # kept alive for C
         x0a = None if x0 is None else np.ascontiguousarray(x0, dtype=np.float64)
         null = ctypes.POINTER(ctypes.c_double)()
-        theta = _dp(self._params) if rule.kind == LEARNED else null
-        hp = null if rule.kind == LEARNED else _dp(self._params)
+        learned = rule.kind in (LEARNED, LEARNED2)
+        theta = _dp(self._params) if learned else null
+        hp = null if learned else _dp(self._params)
         self._s = lib().srs_new(rule.kind, theta, hp, self.d, self.N, self.T,
                                 null if x0a is None else _dp(x0a), float(sigma0),
                                 ctypes.c_uint64(int(seed) & (2**64 - 1)))
@@ -279,7 +303,7 @@ class Search:
     def replace_rule(self, theta) -> None:
         """Hand the running search to another learned rule: the mean, the step sizes and the
         paths stay, the rule that reads them changes."""
-        assert self.rule.kind == LEARNED
+        assert self.rule.kind in (LEARNED, LEARNED2)
         self._params[:] = np.asarray(theta, dtype=np.float64)
 
     def __del__(self):
@@ -303,7 +327,8 @@ def run_curve(rule: Rule, fam: int, d: int, tseed: int, N: int, T: int, sigma0: 
     curve = np.empty(int(T), dtype=np.float64)
     null = ctypes.POINTER(ctypes.c_double)()
     p = np.ascontiguousarray(rule.params, dtype=np.float64)
-    lib().srs_run(rule.kind, _dp(p) if rule.kind == LEARNED else null, null if rule.kind == LEARNED else _dp(p),
+    learned = rule.kind in (LEARNED, LEARNED2)
+    lib().srs_run(rule.kind, _dp(p) if learned else null, null if learned else _dp(p),
                   int(fam), int(d), ctypes.c_uint64(int(tseed)), int(N), int(T), float(sigma0),
                   ctypes.c_uint64(int(rseed)), _dp(curve))
     return curve
@@ -361,8 +386,9 @@ def meta_step(improver: Rule, theta_start, tasks, n_meta: int, t_meta: int, sigm
     ``(n_meta + 1) * t_meta`` evaluations of a rule on a batch, whatever the improver. With
     ``every`` > 0 the mean after every ``every`` generations is appended to ``checkpoints``."""
     theta_start = np.ascontiguousarray(theta_start, dtype=np.float64)
+    kind = kind_of(theta_start)
     fixed = None if callable(tasks) else tasks
-    inc = None if fixed is None else eval_batch(LEARNED, theta_start[None, :], fixed)[0]
+    inc = None if fixed is None else eval_batch(kind, theta_start[None, :], fixed)[0]
     s = Search(improver, d=theta_start.shape[0], N=n_meta, T=t_meta, x0=theta_start, sigma0=sigma0,
                seed=seed)
     trace = []
@@ -370,10 +396,10 @@ def meta_step(improver: Rule, theta_start, tasks, n_meta: int, t_meta: int, sigm
         X = s.ask()
         if fixed is None:
             batch = tasks(g)
-            S = eval_batch(LEARNED, np.vstack([theta_start[None, :], X]), batch)
+            S = eval_batch(kind, np.vstack([theta_start[None, :], X]), batch)
             f = utility(S[1:], S[0], batch)
         else:
-            f = utility(eval_batch(LEARNED, X, fixed), inc, fixed)
+            f = utility(eval_batch(kind, X, fixed), inc, fixed)
         s.tell(f)
         trace.append([float(f.min()), float(np.median(f)), s.step_size()])
         if every and checkpoints is not None and (g + 1) % every == 0:

@@ -83,6 +83,52 @@ class Rules(unittest.TestCase):
             self.assertTrue(np.all(np.isfinite(s.mean())), rule.name())
 
 
+class ExtendedFrame(unittest.TestCase):
+    """The frame of the structural proposal (rsi7/PLAN_S1.md): two more numbers, one more
+    direction to sample along."""
+
+    def setUp(self):
+        self.base = E.theta_init(0)
+        self.ext = E.extend(self.base)
+
+    def test_frames_are_told_apart_by_their_size(self):
+        self.assertEqual(E.num_params_ext(), E.num_params() + 2)
+        self.assertEqual(E.kind_of(self.base), E.LEARNED)
+        self.assertEqual(E.kind_of(self.ext), E.LEARNED2)
+        with self.assertRaises(ValueError):
+            E.kind_of(np.zeros(5))
+
+    def test_runs_repeat_and_python_equals_c(self):
+        rule = E.Rule.learned(self.ext)
+        tk = E.draw_tasks(6, E.TRAIN_FAMILIES, 4)
+        a = E.eval_batch(rule.kind, self.ext[None, :], tk, threads=1)
+        b = E.eval_batch(rule.kind, self.ext[None, :], tk, threads=2)
+        self.assertTrue(np.array_equal(a, b) and np.all(np.isfinite(a)))
+        fam, d, ts, N, T, s0, rs = 2, 6, 77, 16, 25, 0.8, 4242
+        curve = E.run_curve(rule, fam, d, ts, N, T, s0, rs)
+        s = E.Search(rule, d=d, N=N, T=T, sigma0=s0, seed=rs)
+        for _ in range(T):
+            s.tell(E.task_values(fam, d, ts, s.ask()))
+        fm = E.task_values(fam, d, ts, s.mean()[None, :])[0]
+        want = float(np.clip(np.log10(max(fm / E.task_f0(fam, d, ts), 1e-12)), -12.0, 2.0))
+        self.assertAlmostEqual(curve[-1], want, places=9)
+
+    def test_the_direction_is_used_and_can_be_switched_off(self):
+        tk = E.draw_tasks(7, (2,), 30)
+        on = E.scores(E.Rule.learned(self.ext), tk)
+        off = self.ext.copy()
+        off[-2] = -50.0                                  # a gain of exp(-10): no direction to speak of
+        self.assertFalse(np.array_equal(on, E.scores(E.Rule.learned(off), tk)))
+        self.assertLess(E.scores(E.Rule.learned(off), tk).mean(), 0.0)
+
+    def test_a_meta_step_stays_in_its_frame(self):
+        tk = E.draw_tasks(8, E.TRAIN_FAMILIES, 2)
+        cand, _ = E.meta_step(E.Rule.learned(self.ext), self.ext, tk, 8, 2, 0.1, seed=5)
+        self.assertEqual(cand.shape, (E.num_params_ext(),))
+        c = LP.compare(cand, self.base, tk)              # rules of two frames on the same problems
+        self.assertTrue(np.isfinite(c["utility"]))
+
+
 class Loop(unittest.TestCase):
     def test_a_rule_against_itself_is_a_tie(self):
         th = E.theta_init(0)
