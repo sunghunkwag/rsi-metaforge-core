@@ -1614,3 +1614,27 @@ proposes better changes. At a few dozen noisy outcomes a day, that question coul
 * No integer, list or puzzle domain is added; the learner calls no language model; the sealed targets and reserves of
   RSI-6 are not touched (the panel's categories are generated in `rsi7/kinds.py` or read from the data sets that
   ship with scikit-learn, and none of them is a sealed category of RSI-6).
+
+**Where it stands (2026-12-19).** Three protocols ran, each committed before its runs; the tables are in
+`rsi7/README.md` and `rsi7/results/`.
+
+* *The registered test: by its rule the hypothesis holds for neither start.* From the designed rule the first half
+  holds on the sealed panel (after eight generations the rule beats its start, +0.188, and separable CMA-ES itself,
+  +0.118; 6 of 6 loops each) and the second half does not (as an improver the later rule is slightly worse than its
+  start, -0.0082; 6 of 6 loops). Who searched made no difference, and every arm levelled off at about -3.3 on the
+  monitor, where separable CMA-ES itself scores -3.07. From blank rules both halves are large in five loops of six
+  and one blank rule never took a step, so neither half holds (exact p 0.0625).
+* *S2, a second protocol for the blank start* with one fix aimed at that cause (a meta-step may hand on one of its
+  four best candidates instead of its mean), on six new seeds: both halves hold with the first protocol counted in
+  the family (+1.043 and +0.149; 6 of 6 loops), and the rules that pulled themselves up from blank beat separable
+  CMA-ES itself on the sealed panel (+0.113; 6 of 6 loops).
+* *S1, one change of the rule's frame*, proposed by the working session (a language model; a designer intervention,
+  not a step of the system): the extended frame went on improving on the train families (-3.522 against -3.347 on
+  the monitor) and is no better on the sealed panel (-0.006, p 0.33). It does not hold.
+
+No loop improves without bound. The recursion pays only while the improver is the bottleneck (a blank rule's first
+steps), and the level every arm reaches is set by the frame; the one attempt to move the frame from outside did not
+carry to unseen kinds. The instruction's singularity is not reached and no reading here says it is near. What the
+repository has now that it did not have: a setting in which both halves of the hypothesis are measured in minutes on
+thousands of paired problems, one registered miss, one pass by a second protocol, and one structural miss, each with
+its records. The work is on the branch `rsi7/self-referential-search`; whether it is merged is the Owner's decision.

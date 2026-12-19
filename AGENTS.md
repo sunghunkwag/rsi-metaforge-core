@@ -60,8 +60,11 @@ count rests on must be accepted by both Metamath checkers (`rsi6/kernel/metamath
   mechanism (`rsi6/OWNER_DIRECTIVE.md`). Integer and list tasks are out of scope.
 * **RSI-7 (`rsi7/`), opened by instruction 37 (2026-12-19).** A search rule that searches for its
   own successor, through one interface for every problem (a black box over a vector of numbers).
-  Its registered test (`rsi7/PLAN.md`) and one structural proposal (`rsi7/PLAN_S1.md`) are read in
-  `rsi7/README.md`. Its rules: a plan is committed before its runs and the runs are made from a
+  Its registered test (`rsi7/PLAN.md`), a second protocol for the blank start (`rsi7/PLAN_S2.md`)
+  and one structural proposal (`rsi7/PLAN_S1.md`) are read in `rsi7/README.md`: the registered
+  test did not pass by its rule, S2 passed, S1 did not. The sealed panel has been read three times
+  (by those three protocols); a further reading of it is a further protocol of the same family
+  (`rsi6/RESEARCH_PLAN.md`, section 14, rule 2). Its rules: a plan is committed before its runs and the runs are made from a
   checkout of that commit; the sealed analytic families (20 and up in `rsi7/engine.py`) and the
   sealed categories of `rsi7/kinds.py` are read by registered tests only, never in development; a
   change of the rule's frame that the system did not make itself (a new input, a new mechanism in

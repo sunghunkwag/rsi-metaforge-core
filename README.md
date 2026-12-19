@@ -10,8 +10,23 @@ environments are published benchmark families from operations research and predi
 as data and scored against their published references; a third form, formal proof, reads the
 Metamath database `set.mm` and accepts a proof only if the checking rule of the language does.
 
-## Status (2026-12-16)
+## Status (2026-12-19)
 
+* **RSI-7 (2026-12-19, instruction 37): a search rule that searches for its own successor. One registered miss, one
+  pass by a second protocol, one structural miss.** A new package, [`rsi7/`](rsi7/README.md), built so that both
+  halves of the hypothesis can be measured in minutes: one interface for every problem (a black box over a vector of
+  numbers), a learned search rule of 171 numbers that is run on the problem of finding its own successor, and a C
+  core that makes about 7,000 runs a second on two cores. **The registered test (`rsi7/PLAN.md`) did not pass by its
+  rule for either start.** From a designed rule the first half holds on a sealed panel of kinds no rule was improved
+  on (learning from data, control, scheduling and assignment, fitting differential equations, analytic families):
+  after eight generations the rule beats its start (+0.188) and separable CMA-ES itself (+0.118), 6 of 6 loops each;
+  the second half does not (as an improver the later rule is slightly worse, -0.0082, 6 of 6 loops), and who searched
+  made no difference. From blank rules both halves are large in five loops of six and one blank rule never took a
+  step (exact p 0.0625). **S2**, a second protocol with one fix aimed at that cause, on six new seeds: both halves
+  hold with the first protocol counted in the family (+1.043 and +0.149; 6 of 6 loops). **S1**, a change of the
+  rule's frame proposed by the working session (a designer intervention): it improves the train families and not the
+  sealed panel (-0.006, p 0.33). Every loop levels off within eight generations at a level set by the frame; nothing
+  here improves without bound.
 * **Track R, run 6 (2026-12-16, 19:53 KST): R1's null calibration read; meta-generation 1 screened; the path R2 needs
   built; R2's null calibration and meta-generation 2 launched.** R1 fails on both of its nulls on the development
   panel's 504 theorems with no comparison void (B0 under another fold salt: 316 against 314 and 314, McNemar p = 0.75
@@ -363,6 +378,9 @@ later instruction are recorded in [`rsi6/OWNER_DIRECTIVE.md`](rsi6/OWNER_DIRECTI
 | Track B, L04: the exit's gate trained on problems that need a second step, 2026-12-13 (development) | how the exit's gate is trained: after the backbone, on problems of varied depth and size, labelled by the next step | not passed: seed 8 passes (horizon 34 against 26), seeds 6 and 7 fail (36 against 36, 31 against 36 at four steps); the exit now depends on depth (Spearman 0.79 to 0.91) |
 | Track B, L05: the exit's Stage II label sharpened, 2026-12-13 (development) | how sharply the gate's label marks a step the next one does not improve (k = 300 instead of 50) | not passed: mean below 3 on every seed; seed 8 passes (27 against 26), seeds 6 and 7 fail (29 against 32; 30 against 29 but fewer right) at three steps |
 | Track R, phase 0, 2026-12-13 (machinery) | the builder B (curriculum, spending, data selection and weighting, observers, objective) and the improver I, as content-hashed versions | B0 reproduces the chain's generation 7 and its test exactly; gates R1 to R3 registered before any candidate; no candidate yet |
+| **RSI-7, registered test, 2026-12-19** | a search rule of 171 numbers, by itself as the improver (controls: a frozen rule, separable CMA-ES) | **not passed by its rule**: designed start, first half holds (+0.188 against its start and +0.118 against separable CMA-ES on unseen kinds, 6 of 6 loops), second half does not (-0.0082); blank start, both halves in 5 loops of 6, one blank rule stuck (exact p 0.0625) |
+| RSI-7, S2 (a second protocol for the blank start), 2026-12-19 | the same, from blank rules of six new seeds; a meta-step may hand on one of its four best candidates | both halves hold (+1.043 and +0.149; 6 of 6 loops; Holm over four tests with the first protocol's) |
+| RSI-7, S1, 2026-12-19 | the rule's frame, extended by a proposal from outside the loop (one more direction to sample along) | not passed: -3.522 against -3.347 on the train families, -0.006 on the sealed panel (p 0.33) |
 
 ## How the claims are checked
 
@@ -411,7 +429,8 @@ downloads each file from its publisher and pins it by SHA-256 in
 
 ## Reproduce
 
-Python 3.13 and NumPy 2.5.3; PyTorch (CPU) only for the controller study in `studies/memory_plasticity/`.
+Python 3.13 and NumPy 2.5.3; PyTorch (CPU) only for the controller study in `studies/memory_plasticity/`;
+scikit-learn 1.9.1 and a C compiler for `rsi7/`.
 
 ```bash
 pip install numpy==2.5.3
@@ -431,6 +450,7 @@ python -m rsi6.tests.test_improver               # Track R: the surface, the san
 python -m rsi6.improver.panels                   # Track R: the read region's inventory and the sealed panels, checked against their pins
 python -m rsi6.improver.run reproduce --builder 14800b2871168d6cd3f3caa9b1dfedbb0f515addb358a05131f7dd47f98eae53 --out run_out/reproduce
 
+python -m unittest rsi7.tests.test_core           # RSI-7: the rules in C, the loop and its gate, the statistics, the held-out kinds
 python -m rsi6.experiments.independent_check     # every committed proof of the registered tests, checked again
 python -m rsi6.experiments.reread_proof_paired   # the paired second reading of amendments 7 and 8
 python -m rsi6.experiments.report                # every number of the registered rounds, from the ledger
@@ -464,6 +484,8 @@ rsi6/
   results/             readings and development records
   audit/               records of independent reviews and audits
   tests/
+rsi7/                  RSI-7: a search rule that searches for its own successor (README.md; PLAN.md, PLAN_S1.md,
+                       PLAN_S2.md; core/srs.c; results/)
 studies/               development studies outside the rsi6 package (memory_plasticity/: a PyTorch controller)
 latent/                Track B: latent-space reasoning around one TRM-style backbone (PyTorch, CPU; ARCHITECTURE.md)
 docs/                  governance records: work orders, a draft amendment, the outer-loop ledger
@@ -480,6 +502,10 @@ OUTER_LOOP_CONSTITUTION.md
 * Thresholds chosen before a run are operating points, not facts; from 2026-12-07 readings also
   carry paired tests.
 * Development readings are one run of each arm on one pool.
+* RSI-7's registered test did not pass by its rule. The pass of S2 is a second protocol's, in the
+  regime where the starting improver is a random rule; from a competent rule the recursion added
+  nothing, and every loop levels off within eight generations. Its kinds of problem are those
+  that can be scored as a function of a vector of numbers, at small sizes and short budgets.
 * Nothing here is evidence about artificial general intelligence.
 
 ## Governance
