@@ -9,12 +9,14 @@ on:
   push:
     paths:
       - "rsi6/**"
+      - "rsi7/**"
       - "studies/**"
       - "latent/**"
       - ".github/workflows/rsi6-tests.yml"
   pull_request:
     paths:
       - "rsi6/**"
+      - "rsi7/**"
       - "studies/**"
       - "latent/**"
       - ".github/workflows/rsi6-tests.yml"
@@ -356,3 +358,28 @@ jobs:
       # optimum at k = 50 and k = 300, the hard limit of the pilots, the gate's phase at k.
       - name: Track B, L05 (the learned exit's sharper label; no data)
         run: python -m unittest latent.tests.test_exit_sharp
+
+  # RSI-7 (rsi7/): the C core is compiled by the runner's gcc on first use. The tests check every
+  # analytic family's optimum, that a run does not depend on the number of threads, that a rule driven
+  # from Python equals the run in C, the loop's arms, the paired tests, and that every held-out
+  # category builds. No sealed family or category is run with a learned rule. The data sets come
+  # with scikit-learn; nothing is downloaded.
+  rsi7:
+    name: RSI-7 (the search rule, its loop and its readings)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install NumPy and scikit-learn
+        run: python -m pip install numpy==2.5.3 scikit-learn==1.9.1
+
+      - name: RSI-7 core, engine, loop, statistics and kinds
+        run: python -m unittest rsi7.tests.test_core

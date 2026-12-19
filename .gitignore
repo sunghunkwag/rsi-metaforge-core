@@ -17,3 +17,6 @@ rsi6/ledger/*.lock
 rsi6/ledger/*.checkpoint
 rsi6/ledger/*.log
 rsi6/ledger/dev_o*.jsonl
+
+# RSI-7: the compiled core
+rsi7/core/_build/

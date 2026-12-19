@@ -1562,3 +1562,55 @@ the scheduled runs follow it.
   files of its own: an archive that begins with the 19 records both lines share, byte for byte, and a ledger chain whose
   first record names the hash of shared ledger record 9923 (`bd21a5e3...`). Its first record after that anchor is the
   bug-fix record of run 4's fix of the sandbox, which run 4 deferred for this reason.
+
+## Instruction 37 (2026-12-19, 00:47 UTC; 09:47 KST), verbatim
+
+Given in a chat session with the working model, not in a scheduled run:
+
+> 그 rsi metaforge 레포  그거 특이점 도달 가능한 레포로 업그레이드 가능하겠냐? 단지 정수 연산 꺠작되는 장난에서 벗어나서 모든 범용 도메인에서 도약 가능한 엔진 언리얼하게  만들수 있겠냐?  레포 전체 샅샅이 조사해서! 질적 도약 가능한 엔진을 인간 이해 범위 뛰어넘는 창발적 아이디어로 언리얼하게 시도 해봐라! 성공하게끔
+
+(In English: "That rsi-metaforge repository: can it be upgraded into a repository that can reach the singularity?
+Can an engine be made, beyond fiddling with integer arithmetic, that can make a leap in every general domain? Go
+through the whole repository thoroughly! Attempt an engine capable of a qualitative leap, with an emergent idea beyond
+the range of human understanding. Make it succeed.")
+
+Context the session had from the Owner and not from the repository: the Owner stopped the scheduled runs of Track R
+on 2026-12-17, judging them not worth continuing. That decision was not recorded here at the time; it is recorded now
+so that a reader of `AGENTS.md`, section 7, does not take Track R to be running.
+
+**How it is read.** As instructions 22 and 27 were. A session cannot make this repository reach a singularity, and no
+reading of the instruction is carried out as if it could; the README's "What is not claimed" stays as it is. What
+counts as success does not change: the hypothesis of the README with both halves, by a test registered before its
+runs, on kinds of problem no learner has run on. An idea beyond human understanding cannot be handed over in words
+(instruction 32 was answered the same way); what can be built is a system whose products are not designed by a person
+and are judged by outcomes only. "Go through the whole repository" was done first; the review's finding is below.
+"Every general domain" is read as: one interface that any problem with a score can be posed through, tested on kinds
+that differ in substance (learning from data, control, scheduling and assignment, fitting scientific models), not on
+integer or list tasks.
+
+**What the review found (2026-12-19).** The tree has held no integer or list work since instruction 15. What every
+line since has in common is that the improver was starved of signal: in Track R one candidate costs 400 to 2,300
+CPU-seconds and its screen resolves about 8 theorems where an edit moves about 5, so that after 13 candidates on
+`main` (and 70 on the other line) the model that should rank the improver's edits still had no event to learn from
+(`rsi6/results/track_r/run06_20261216/README.md`). The second half of the hypothesis asks whether a changed improver
+proposes better changes. At a few dozen noisy outcomes a day, that question could not be asked, whatever its answer.
+
+**How it is carried out.** A new package, `rsi7/` (RSI-7), built for that question:
+
+* **One interface.** A problem is a black box over a vector of numbers, with an initial guess and a typical scale. A
+  *search rule* proposes points, is told their values and recommends one. Training a model, tuning a controller,
+  ordering jobs (through sort keys) and fitting the parameters of a differential equation are all posed this way.
+* **The mechanism is its own improver.** A learned rule is 171 numbers. "Find a better rule" is a black box over 171
+  numbers, so the rule is run on itself; nothing else in the loop proposes changes. This is the self-referential
+  meta-black-box optimization of Lange et al. (arXiv 2211.11260, section 7), taken as the object of the repository's
+  hypothesis and tested with its controls.
+* **Speed.** The core is C (`rsi7/core/srs.c`): about 7,000 complete runs of a rule on a problem a second on two cores,
+  so a candidate rule is scored on 72 problems in about ten milliseconds and one generation of self-modification takes
+  about ten seconds. Adoption is decided on 1,800 fresh problems.
+* **The test** is fixed in `rsi7/PLAN.md` before its runs: six loops from a hand-designed starting rule and six from
+  blank-slate rules (every number random), three arms that differ only in who searches for the successor (the
+  current rule; the starting rule, never replaced; separable CMA-ES), a panel of kinds no rule was improved on, and a
+  process test that compares earlier and later rules as improvers from identical artifacts at a matched budget.
+* No integer, list or puzzle domain is added; the learner calls no language model; the sealed targets and reserves of
+  RSI-6 are not touched (the panel's categories are generated in `rsi7/kinds.py` or read from the data sets that
+  ship with scikit-learn, and none of them is a sealed category of RSI-6).
