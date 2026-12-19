@@ -1637,4 +1637,35 @@ steps), and the level every arm reaches is set by the frame; the one attempt to 
 carry to unseen kinds. The instruction's singularity is not reached and no reading here says it is near. What the
 repository has now that it did not have: a setting in which both halves of the hypothesis are measured in minutes on
 thousands of paired problems, one registered miss, one pass by a second protocol, and one structural miss, each with
-its records. The work is on the branch `rsi7/self-referential-search`; whether it is merged is the Owner's decision.
+its records. The work is on the branch `rsi7/self-referential-search`; whether it is merged is the Owner's decision
+(taken the same day: instruction 38).
+
+## Instruction 38 (2026-12-19, 12:11 UTC; 21:11 KST), verbatim
+
+Given in the same chat session, about pull request #83 (RSI-7, the work of instruction 37):
+
+> 병합 하라
+
+(In English: "Merge it.")
+
+What led to it. The session had reported the three protocols, pushed the branch at the Owner's word ("proceed", 11:09
+UTC) and said that it would open a draft pull request and not merge. The Owner wrote (11:10 UTC):
+
+> 병합 하는게 낫지 않겠냐
+
+(In English: "Wouldn't it be better to merge?") The session answered that it thought so, on two conditions: the hosted
+tests pass first, and what is merged is a record as it is, not a success. It pointed to instructions 16 and 36, which
+tie a merge to success, said that the registered test of RSI-7 had not passed by its own rule, and asked for the
+Owner's decision. Every hosted test of the pull request passed (the workflows CI and RSI-6 tests; 12 check runs, all
+successful). The instruction above is the Owner's answer.
+
+**How it is read.** As the Owner's decision to merge pull request #83 into `main` for what it is: a package and its
+records, with one registered miss, one pass by a second protocol and one structural miss. It is not a statement that
+the hypothesis has been shown, and not a statement that instruction 37 succeeded; `README.md` and `rsi7/README.md` say
+what was measured. Instructions 16 and 36 stand for everything else: #81 and #82 stay unmerged under instruction 36.
+
+**How it is carried out.** This record is committed to the pull request. When its hosted tests have passed again, the
+pull request is marked ready and merged with a merge commit, not a squash, so that the commits `rsi7/` cites (the plans
+fixed before their runs, the loop records committed before the panel was read) stay in `main`'s history. The merge
+commit is made with the project's identity, as those of #76 to #79 were. The branch is left in place; deleting it
+loses nothing.

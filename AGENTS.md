@@ -64,7 +64,9 @@ count rests on must be accepted by both Metamath checkers (`rsi6/kernel/metamath
   and one structural proposal (`rsi7/PLAN_S1.md`) are read in `rsi7/README.md`: the registered
   test did not pass by its rule, S2 passed, S1 did not. The sealed panel has been read three times
   (by those three protocols); a further reading of it is a further protocol of the same family
-  (`rsi6/RESEARCH_PLAN.md`, section 14, rule 2). Its rules: a plan is committed before its runs and the runs are made from a
+  (`rsi6/RESEARCH_PLAN.md`, section 14, rule 2). It was merged into `main` on 2026-12-19 by
+  instruction 38, as a record and not as a success; instructions 16 and 36 stand for everything
+  else. Its rules: a plan is committed before its runs and the runs are made from a
   checkout of that commit; the sealed analytic families (20 and up in `rsi7/engine.py`) and the
   sealed categories of `rsi7/kinds.py` are read by registered tests only, never in development; a
   change of the rule's frame that the system did not make itself (a new input, a new mechanism in

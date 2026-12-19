@@ -26,7 +26,8 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
   hold with the first protocol counted in the family (+1.043 and +0.149; 6 of 6 loops). **S1**, a change of the
   rule's frame proposed by the working session (a designer intervention): it improves the train families and not the
   sealed panel (-0.006, p 0.33). Every loop levels off within eight generations at a level set by the frame; nothing
-  here improves without bound.
+  here improves without bound. Merged into `main` on 2026-12-19 by the Owner's instruction 38, as a record of what
+  was measured and not as a success.
 * **Track R, run 6 (2026-12-16, 19:53 KST): R1's null calibration read; meta-generation 1 screened; the path R2 needs
   built; R2's null calibration and meta-generation 2 launched.** R1 fails on both of its nulls on the development
   panel's 504 theorems with no comparison void (B0 under another fold salt: 316 against 314 and 314, McNemar p = 0.75
