@@ -20,14 +20,14 @@ in the tables of the folder named, written by code from the records.
      6 of 6 loops). Who did the searching made no difference: the recursive arm, the frozen starting
      rule and separable CMA-ES took the rule to the same level (-3.340, -3.308 and -3.331 on the
      monitor, where separable CMA-ES itself scores -3.070), and after the third generation no arm
-     gained more than 0.06 a generation (the first generation gained 1.25).
+     gained more than 0.06 a generation on average over its loops (the first generation gained 1.25).
    * *From blank rules* both halves are large in five loops of six (first half +0.733, second half
      +0.409) and the sixth blank rule never produced a successor that passed the gate (0 of 8
      generations), so the exact test over six loops gives 0.0625 and neither half holds. A
      hand-written improver takes a blank rule to the level of separable CMA-ES itself in two
-     generations and to the level of the other loops in about four. The recursive arm reached
-     that level in three loops of six within eight generations, was still climbing in two and
-     never started in one; it is ahead of the frozen blank rule.
+     generations and to the level of the other loops in about four. The recursive arm came to
+     within 0.1 of that level in three loops of six within eight generations, was still climbing
+     in two and never started in one; it is ahead of the frozen blank rule.
 2. **S2** ([`PLAN_S2.md`](PLAN_S2.md), [`results/s2/`](results/s2/README.md)), a second protocol
    for the blank start with one fix aimed at the diagnosed cause (a meta-step may hand on one of
    the four best candidates it saw instead of its mean), on six new loop seeds: **both halves
@@ -56,8 +56,8 @@ of S2: every loop leaves its start and the recursive arm reaches the level of (a
 gets from a random rule, or from a simple designed one, to a rule that beats a standard
 hand-written method on kinds of problem it never met. The loop feeds on itself only while the
 improver is the bottleneck: a blank rule's first steps make it a better improver, and in two
-loops of panel b its gains grew from generation to generation. Once the rule is a competent search rule the
-recursion adds nothing that a fixed competent improver would not add, and every arm stops at the
+loops of panel b its gains grew from generation to generation. Once the rule is a competent search
+rule the recursion adds nothing that a fixed competent improver would not add, and every arm stops at the
 same level, set by the frame (what the 171 numbers can express), within eight generations. The
 one attempt to move that level from outside raised the score on the train families and not on
 unseen kinds. Nothing here improves without bound.
