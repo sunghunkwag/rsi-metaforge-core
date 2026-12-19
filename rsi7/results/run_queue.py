@@ -14,7 +14,8 @@ one checkout of the repository per protocol, each at the commit that fixed its c
 
 Every job is one process with one thread; two run at a time; a job whose outputs exist is skipped,
 so the script can be started again after an interruption. Each job's output goes to
-``WORKDIR/logs/<job>.log`` and one line per job to ``WORKDIR/logs/queue.log``.
+``WORKDIR/logs/<job>.log`` and one line per job to ``WORKDIR/logs/queue.log`` (the copies committed
+here are ``queue_log.txt`` and ``<protocol>/logs/<job>.txt``; their times are UTC).
 """
 from __future__ import annotations
 

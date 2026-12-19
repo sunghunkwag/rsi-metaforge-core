@@ -1,0 +1,48 @@
+seed 101: from rsi7_registered/loops_designed/loop_rec_seed1.json:8, same frame, start train -3.375 dev -1.217
+rec       seed 101 g01 gate +0.0229 (p 0.0607) keep  score -0.003  train -3.375 dev -1.217
+rec       seed 101 g02 gate +0.0134 (p 0.2904) keep  score +0.029  train -3.375 dev -1.217
+rec       seed 101 g03 gate +0.0498 (p 0.0002) keep  score -0.004  train -3.375 dev -1.217
+rec       seed 101 g04 gate -0.0046 (p 0.6938) keep  score -0.029  train -3.375 dev -1.217
+rec       seed 101 g05 gate -0.0394 (p 0.0015) ADOPT score -0.042  train -3.360 dev -1.215
+rec       seed 101 g06 gate +0.0028 (p 0.8093) keep  score -0.006  train -3.360 dev -1.215
+wrote loop_base_seed101.json: adopted 1 of 6
+seed 102: from rsi7_registered/loops_designed/loop_rec_seed2.json:8, same frame, start train -3.284 dev -1.151
+rec       seed 102 g01 gate -0.0365 (p 0.0025) ADOPT score -0.036  train -3.299 dev -1.208
+rec       seed 102 g02 gate +0.0017 (p 0.8723) keep  score +0.004  train -3.299 dev -1.208
+rec       seed 102 g03 gate -0.0023 (p 0.8425) keep  score +0.006  train -3.299 dev -1.208
+rec       seed 102 g04 gate -0.0023 (p 0.8533) keep  score -0.012  train -3.299 dev -1.208
+rec       seed 102 g05 gate -0.0038 (p 0.7391) keep  score +0.011  train -3.299 dev -1.208
+rec       seed 102 g06 gate +0.0252 (p 0.0412) keep  score +0.029  train -3.299 dev -1.208
+wrote loop_base_seed102.json: adopted 1 of 6
+seed 103: from rsi7_registered/loops_designed/loop_rec_seed3.json:8, same frame, start train -3.376 dev -1.162
+rec       seed 103 g01 gate -0.0033 (p 0.7743) keep  score +0.009  train -3.376 dev -1.162
+rec       seed 103 g02 gate -0.0133 (p 0.2584) keep  score -0.013  train -3.376 dev -1.162
+rec       seed 103 g03 gate -0.0217 (p 0.0630) keep  score -0.046  train -3.376 dev -1.162
+rec       seed 103 g04 gate -0.0042 (p 0.7098) keep  score +0.017  train -3.376 dev -1.162
+rec       seed 103 g05 gate -0.0368 (p 0.0022) ADOPT score -0.050  train -3.388 dev -1.170
+rec       seed 103 g06 gate -0.0008 (p 0.9435) keep  score +0.040  train -3.388 dev -1.170
+wrote loop_base_seed103.json: adopted 1 of 6
+seed 104: from rsi7_registered/loops_designed/loop_rec_seed4.json:8, same frame, start train -3.355 dev -1.178
+rec       seed 104 g01 gate -0.0033 (p 0.7963) keep  score -0.014  train -3.355 dev -1.178
+rec       seed 104 g02 gate -0.0136 (p 0.2439) keep  score -0.067  train -3.355 dev -1.178
+rec       seed 104 g03 gate -0.0036 (p 0.7731) keep  score -0.005  train -3.355 dev -1.178
+rec       seed 104 g04 gate -0.0143 (p 0.2429) keep  score -0.039  train -3.355 dev -1.178
+rec       seed 104 g05 gate -0.0318 (p 0.0087) ADOPT score -0.024  train -3.365 dev -1.127
+rec       seed 104 g06 gate +0.0414 (p 0.0012) keep  score +0.049  train -3.365 dev -1.127
+wrote loop_base_seed104.json: adopted 1 of 6
+seed 105: from rsi7_registered/loops_designed/loop_rec_seed5.json:8, same frame, start train -3.347 dev -1.204
+rec       seed 105 g01 gate -0.0126 (p 0.2694) keep  score -0.012  train -3.347 dev -1.204
+rec       seed 105 g02 gate -0.0191 (p 0.1115) keep  score -0.016  train -3.347 dev -1.204
+rec       seed 105 g03 gate +0.0109 (p 0.3529) keep  score -0.010  train -3.347 dev -1.204
+rec       seed 105 g04 gate -0.0502 (p 0.0002) ADOPT score -0.054  train -3.406 dev -1.177
+rec       seed 105 g05 gate +0.0146 (p 0.2249) keep  score +0.017  train -3.406 dev -1.177
+rec       seed 105 g06 gate -0.0248 (p 0.0425) ADOPT score -0.036  train -3.369 dev -1.252
+wrote loop_base_seed105.json: adopted 2 of 6
+seed 106: from rsi7_registered/loops_designed/loop_rec_seed6.json:8, same frame, start train -3.301 dev -1.229
+rec       seed 106 g01 gate -0.0347 (p 0.0017) ADOPT score +0.002  train -3.302 dev -1.162
+rec       seed 106 g02 gate -0.0025 (p 0.8273) keep  score -0.034  train -3.302 dev -1.162
+rec       seed 106 g03 gate -0.0009 (p 0.9358) keep  score +0.001  train -3.302 dev -1.162
+rec       seed 106 g04 gate -0.0086 (p 0.4759) keep  score -0.020  train -3.302 dev -1.162
+rec       seed 106 g05 gate +0.0039 (p 0.7548) keep  score +0.001  train -3.302 dev -1.162
+rec       seed 106 g06 gate -0.0123 (p 0.2929) keep  score -0.056  train -3.302 dev -1.162
+wrote loop_base_seed106.json: adopted 1 of 6

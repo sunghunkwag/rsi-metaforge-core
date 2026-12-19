@@ -1,0 +1,5 @@
+breast_cancer      done, 75 s
+pendulum           done, 247 s
+quadassign         done, 248 s
+lotka_volterra     done, 300 s
+wrote rsi7_registered/panel_2.json

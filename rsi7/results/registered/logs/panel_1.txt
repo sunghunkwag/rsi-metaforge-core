@@ -1,0 +1,5 @@
+wine               done, 26 s
+lorenz             done, 48 s
+flowshop           done, 52 s
+oscillator         done, 125 s
+wrote rsi7_registered/panel_1.json

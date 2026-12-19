@@ -1,0 +1,58 @@
+monitor scores of the hand-written rules: {"sepcma": {"train": -3.069821789172538, "dev": -1.0498153912709782}, "snes": {"train": -2.2104128210109897, "dev": -0.698420442622706}, "hill": {"train": -0.902131643249821, "dev": -0.369397288280253}, "openai": {"train": -1.0259578144521095, "dev": -0.4723072035370675}}
+seed 7: start 'blank' train +1.183 dev +0.849
+rec       seed 7 g01 gate -0.7365 (p 0.0002) ADOPT score -0.698  train +0.480 dev +0.208
+rec       seed 7 g02 gate -0.7363 (p 0.0002) ADOPT score -0.946  train -0.468 dev -0.231
+rec       seed 7 g03 gate -0.7574 (p 0.0002) ADOPT score -1.086  train -1.636 dev -0.627
+rec       seed 7 g04 gate -0.6968 (p 0.0002) ADOPT score -1.188  train -2.834 dev -1.059
+rec       seed 7 g05 gate -0.3172 (p 0.0002) ADOPT score -0.403  train -3.184 dev -1.131
+rec       seed 7 g06 gate -0.0559 (p 0.0002) ADOPT score -0.056  train -3.257 dev -1.180
+rec       seed 7 g07 gate -0.0750 (p 0.0002) ADOPT score -0.051  train -3.333 dev -1.176
+rec       seed 7 g08 gate -0.0456 (p 0.0002) ADOPT score -0.049  train -3.326 dev -1.116
+wrote loop_rec_seed7.json: adopted 8 of 8, 169 s wall, 168 s cpu
+fix_init  seed 7 g01 gate -0.7365 (p 0.0002) ADOPT score -0.698  train +0.480 dev +0.208
+fix_init  seed 7 g02 gate -0.7038 (p 0.0002) ADOPT score -0.834  train -0.352 dev -0.169
+fix_init  seed 7 g03 gate -0.6096 (p 0.0002) ADOPT score -0.508  train -0.874 dev -0.396
+fix_init  seed 7 g04 gate -0.6595 (p 0.0002) ADOPT score -0.737  train -1.652 dev -0.635
+fix_init  seed 7 g05 gate -0.4670 (p 0.0002) ADOPT score -0.467  train -2.118 dev -0.764
+fix_init  seed 7 g06 gate -0.4484 (p 0.0002) ADOPT score -0.438  train -2.542 dev -0.894
+fix_init  seed 7 g07 gate -0.2120 (p 0.0002) ADOPT score -0.223  train -2.728 dev -0.961
+fix_init  seed 7 g08 gate -0.1647 (p 0.0002) ADOPT score -0.115  train -2.807 dev -1.071
+wrote loop_fix_init_seed7.json: adopted 8 of 8, 177 s wall, 176 s cpu
+seed 8: start 'blank' train -0.362 dev -0.174
+rec       seed 8 g01 gate -0.6879 (p 0.0002) ADOPT score -0.919  train -1.283 dev -0.488
+rec       seed 8 g02 gate -0.7189 (p 0.0002) ADOPT score -1.159  train -2.467 dev -0.902
+rec       seed 8 g03 gate -0.3709 (p 0.0002) ADOPT score -0.439  train -2.962 dev -1.049
+rec       seed 8 g04 gate -0.1843 (p 0.0002) ADOPT score -0.176  train -3.090 dev -1.059
+rec       seed 8 g05 gate -0.1712 (p 0.0002) ADOPT score -0.126  train -3.264 dev -1.128
+rec       seed 8 g06 gate -0.0666 (p 0.0002) ADOPT score -0.038  train -3.270 dev -1.125
+rec       seed 8 g07 gate -0.0527 (p 0.0002) ADOPT score -0.027  train -3.303 dev -1.223
+rec       seed 8 g08 gate -0.0361 (p 0.0062) ADOPT score -0.037  train -3.329 dev -1.170
+wrote loop_rec_seed8.json: adopted 8 of 8, 177 s wall, 175 s cpu
+fix_init  seed 8 g01 gate -0.6879 (p 0.0002) ADOPT score -0.919  train -1.283 dev -0.488
+fix_init  seed 8 g02 gate -0.6489 (p 0.0002) ADOPT score -0.801  train -2.111 dev -0.746
+fix_init  seed 8 g03 gate -0.4283 (p 0.0002) ADOPT score -0.387  train -2.512 dev -0.909
+fix_init  seed 8 g04 gate -0.3361 (p 0.0002) ADOPT score -0.400  train -2.901 dev -1.041
+fix_init  seed 8 g05 gate -0.1924 (p 0.0002) ADOPT score -0.171  train -3.016 dev -1.058
+fix_init  seed 8 g06 gate -0.0516 (p 0.0002) ADOPT score -0.004  train -3.038 dev -1.043
+fix_init  seed 8 g07 gate -0.0454 (p 0.0002) ADOPT score -0.022  train -3.053 dev -1.033
+fix_init  seed 8 g08 gate -0.0565 (p 0.0002) ADOPT score -0.071  train -3.053 dev -1.059
+wrote loop_fix_init_seed8.json: adopted 8 of 8, 173 s wall, 172 s cpu
+seed 9: start 'blank' train +1.229 dev +0.866
+rec       seed 9 g01 gate -0.8789 (p 0.0002) ADOPT score -1.448  train -0.265 dev -0.129
+rec       seed 9 g02 gate -0.7770 (p 0.0002) ADOPT score -1.231  train -1.520 dev -0.539
+rec       seed 9 g03 gate -0.7306 (p 0.0002) ADOPT score -1.015  train -2.552 dev -0.962
+rec       seed 9 g04 gate -0.3996 (p 0.0002) ADOPT score -0.372  train -2.905 dev -1.053
+rec       seed 9 g05 gate -0.2156 (p 0.0002) ADOPT score -0.277  train -3.116 dev -1.128
+rec       seed 9 g06 gate -0.1338 (p 0.0002) ADOPT score -0.114  train -3.214 dev -1.170
+rec       seed 9 g07 gate -0.0574 (p 0.0002) ADOPT score -0.080  train -3.252 dev -1.133
+rec       seed 9 g08 gate -0.0641 (p 0.0002) ADOPT score -0.019  train -3.329 dev -1.156
+wrote loop_rec_seed9.json: adopted 8 of 8, 168 s wall, 167 s cpu
+fix_init  seed 9 g01 gate -0.8789 (p 0.0002) ADOPT score -1.448  train -0.265 dev -0.129
+fix_init  seed 9 g02 gate -0.7301 (p 0.0002) ADOPT score -0.878  train -1.160 dev -0.451
+fix_init  seed 9 g03 gate -0.5428 (p 0.0002) ADOPT score -0.494  train -1.636 dev -0.608
+fix_init  seed 9 g04 gate -0.4969 (p 0.0002) ADOPT score -0.499  train -2.141 dev -0.766
+fix_init  seed 9 g05 gate -0.4378 (p 0.0002) ADOPT score -0.329  train -2.487 dev -0.895
+fix_init  seed 9 g06 gate -0.2052 (p 0.0002) ADOPT score -0.226  train -2.668 dev -0.991
+fix_init  seed 9 g07 gate -0.2180 (p 0.0002) ADOPT score -0.160  train -2.838 dev -1.028
+fix_init  seed 9 g08 gate -0.1413 (p 0.0002) ADOPT score -0.176  train -2.996 dev -1.009
+wrote loop_fix_init_seed9.json: adopted 8 of 8, 181 s wall, 172 s cpu

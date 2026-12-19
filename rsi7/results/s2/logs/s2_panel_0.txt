@@ -1,0 +1,11 @@
+analytic families ['bent_cigar', 'discus', 'schaffer_f7', 'weierstrass', 'levy', 'attractive_sector', 'gallagher', 'zakharov']: done, 9 s
+digits             done, 35 s
+breast_cancer      done, 71 s
+mackey_glass       done, 81 s
+pendulum           done, 166 s
+acrobot            done, 344 s
+quadassign         done, 345 s
+knapsack           done, 345 s
+lotka_volterra     done, 368 s
+pharmacokinetics   done, 392 s
+wrote rsi7_s2/panel_0.json
