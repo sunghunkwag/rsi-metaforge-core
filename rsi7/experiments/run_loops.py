@@ -40,13 +40,14 @@ def main(argv=None) -> None:
     ap.add_argument("--batch", type=int, default=LP.Config.batch_per_family)
     ap.add_argument("--val", type=int, default=LP.Config.val_per_family)
     ap.add_argument("--fixed-batch", action="store_true", help="one batch per meta-step instead of a fresh one every generation")
+    ap.add_argument("--elite", type=int, default=0, help="the second chance of PLAN_S2.md: how many best candidates may be recommended instead of the mean")
     ap.add_argument("--start", default="designed", choices=("designed", "blank"),
                     help="designed: the hand-designed starting rule; blank: a random rule drawn from the loop seed")
     a = ap.parse_args(argv)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     cfg = LP.Config(n_meta=a.n_meta, t_meta=a.t_meta, sigma0=a.sigma0, batch_per_family=a.batch, val_per_family=a.val,
-                    fresh=not a.fixed_batch)
+                    fresh=not a.fixed_batch, elite=a.elite)
     mon = monitors()
     hand_ref = {k: {n: float(E.scores(f(), tk).mean()) for n, tk in mon.items()} for k, f in HAND.items()}
     print("monitor scores of the hand-written rules:", json.dumps(hand_ref), flush=True)

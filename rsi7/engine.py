@@ -377,21 +377,28 @@ def utility(S: np.ndarray, incumbent: np.ndarray, tasks: Tasks, scale: dict | No
 
 
 def meta_step(improver: Rule, theta_start, tasks, n_meta: int, t_meta: int, sigma0: float,
-              seed: int, checkpoints: list | None = None, every: int = 0):
+              seed: int, checkpoints: list | None = None, every: int = 0, elite: int = 0,
+              select: Tasks | None = None):
     """One search for a successor of ``theta_start``: ``improver`` (any rule) proposes ``n_meta``
     parameter vectors a generation for ``t_meta`` generations; each is scored against
     ``theta_start`` on the same problems and seeds. ``tasks`` is one batch for the whole search, or
     a function ``generation -> batch`` that draws fresh problems every generation (the search then
     cannot fit one batch). Returns the improver's recommended mean and a trace. The cost is
     ``(n_meta + 1) * t_meta`` evaluations of a rule on a batch, whatever the improver. With
-    ``every`` > 0 the mean after every ``every`` generations is appended to ``checkpoints``."""
+    ``every`` > 0 the mean after every ``every`` generations is appended to ``checkpoints``.
+
+    With ``elite`` > 0 (the second chance of ``rsi7/PLAN_S2.md``) the step does not have to
+    recommend the improver's mean: the ``elite`` candidates that scored best during the search and
+    the mean are scored once more against ``theta_start`` on the batch ``select``, and the best of
+    them is recommended. A search that drifts the wrong way then still hands on the best thing it
+    saw. The extra cost is ``elite + 2`` evaluations on ``select``, whatever the improver."""
     theta_start = np.ascontiguousarray(theta_start, dtype=np.float64)
     kind = kind_of(theta_start)
     fixed = None if callable(tasks) else tasks
     inc = None if fixed is None else eval_batch(kind, theta_start[None, :], fixed)[0]
     s = Search(improver, d=theta_start.shape[0], N=n_meta, T=t_meta, x0=theta_start, sigma0=sigma0,
                seed=seed)
-    trace = []
+    trace, best = [], []                     # best: the elite candidates seen, as (value, point)
     for g in range(t_meta):
         X = s.ask()
         if fixed is None:
@@ -402,6 +409,16 @@ def meta_step(improver: Rule, theta_start, tasks, n_meta: int, t_meta: int, sigm
             f = utility(eval_batch(kind, X, fixed), inc, fixed)
         s.tell(f)
         trace.append([float(f.min()), float(np.median(f)), s.step_size()])
+        if elite:
+            best.extend((float(f[i]), X[i].copy()) for i in np.argsort(f)[:elite])
+            best = sorted(best, key=lambda p: p[0])[:elite]
         if every and checkpoints is not None and (g + 1) % every == 0:
             checkpoints.append((g + 1, s.mean()))
-    return s.mean(), trace
+    if not elite:
+        return s.mean(), trace
+    cands = np.vstack([s.mean()[None, :]] + [x[None, :] for _, x in best])
+    S = eval_batch(kind, np.vstack([theta_start[None, :], cands]), select)
+    u = utility(S[1:], S[0], select)
+    pick = int(np.argmin(u))
+    trace.append([float(u[pick]), float(u[0]), float(pick)])     # the chosen one, the mean, which
+    return cands[pick], trace

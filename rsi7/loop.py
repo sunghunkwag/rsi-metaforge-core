@@ -30,6 +30,8 @@ class Config:
     fresh: bool = True           # a new batch every generation of a meta-step (else one per step)
     val_per_family: int = 200    # fresh problems of every train family that decide adoption
     alpha: float = 0.05          # level of the adoption gate (two-sided sign-flip test)
+    elite: int = 0               # the second chance (rsi7/PLAN_S2.md): 0 recommends the mean only
+    select_per_family: int = 16  # problems of every train family that pick among the elite
     families: tuple = E.TRAIN_FAMILIES
 
 
@@ -81,8 +83,9 @@ def run_loop(arm: str, theta0, generations: int, cfg: Config, loop_seed: int, ha
         else:
             raise ValueError(arm)
         c0 = time.process_time()
+        select = E.draw_tasks(stream(loop_seed, g, 4), cfg.families, cfg.select_per_family) if cfg.elite else None
         cand, trace = E.meta_step(improver, theta, batch, cfg.n_meta, cfg.t_meta, cfg.sigma0,
-                                  seed=stream(loop_seed, g, 3))
+                                  seed=stream(loop_seed, g, 3), elite=cfg.elite, select=select)
         cpu_step = time.process_time() - c0
         gate = compare(cand, theta, val)
         adopted = bool(gate["utility"] < 0.0 and gate["p"] < cfg.alpha)
@@ -90,6 +93,8 @@ def run_loop(arm: str, theta0, generations: int, cfg: Config, loop_seed: int, ha
                "candidate": E.digest(cand), "gate_utility": gate["utility"], "gate_p": gate["p"],
                "gate_score": gate["score"], "adopted": adopted, "cpu_step": cpu_step,
                "search_best": trace[-1][0], "search_median": trace[-1][1], "search_step": trace[-1][2]}
+        if cfg.elite:                # the last trace row is the choice: which of mean (0) and elite (1..)
+            rec["recommended"] = int(trace[-1][2])
         if adopted:
             theta = cand
         rec["rule"] = E.digest(theta)

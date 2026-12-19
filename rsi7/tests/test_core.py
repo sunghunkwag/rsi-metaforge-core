@@ -146,6 +146,23 @@ class Loop(unittest.TestCase):
         self.assertEqual(len(tr_a), len(tr_c))
         self.assertFalse(np.array_equal(a, c))
 
+    def test_second_chance_recommends_the_best_it_saw(self):
+        # an improver that selects the wrong way: its mean drifts to worse rules
+        th = E.theta_init(0)
+        bad = th.copy()
+        bad[E.NH * E.NFW + E.NH] = 12.0            # hidden unit 0's outgoing weight, sign reversed
+        tk = E.draw_tasks(8, E.TRAIN_FAMILIES, 3)
+        sel = E.draw_tasks(9, E.TRAIN_FAMILIES, 6)
+        mean_only, _ = E.meta_step(E.Rule.learned(bad), th, tk, 16, 6, 0.2, seed=5)
+        chosen, trace = E.meta_step(E.Rule.learned(bad), th, tk, 16, 6, 0.2, seed=5, elite=4, select=sel)
+        self.assertIn(int(trace[-1][2]), range(5))
+        u_mean = LP.compare(mean_only, th, sel)["utility"]
+        u_chosen = LP.compare(chosen, th, sel)["utility"]
+        self.assertLessEqual(u_chosen, u_mean + 1e-12)
+        # without the second chance the step is what it was
+        again, _ = E.meta_step(E.Rule.learned(bad), th, tk, 16, 6, 0.2, seed=5, elite=0)
+        self.assertTrue(np.array_equal(mean_only, again))
+
     def test_arms_see_the_same_problems(self):
         cfg = LP.Config(n_meta=8, t_meta=2, batch_per_family=1, val_per_family=4)
         th = E.theta_init(0)

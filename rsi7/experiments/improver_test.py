@@ -46,6 +46,7 @@ def main(argv=None) -> None:
     ap.add_argument("--t-meta", type=int, default=LP.Config.t_meta)
     ap.add_argument("--batch", type=int, default=LP.Config.batch_per_family)
     ap.add_argument("--val", type=int, default=400)
+    ap.add_argument("--elite", type=int, default=0)
     a = ap.parse_args(argv)
 
     # the sealed objective leaves Weierstrass (23) out: twelve cosines a coordinate make it cost as
@@ -73,7 +74,9 @@ def main(argv=None) -> None:
             val = E.draw_tasks(LP.stream(key, seed, 2), families, a.val)
             for imp_name, imp in improvers.items():
                 c0 = time.process_time()
-                cand, trace = E.meta_step(imp, art, batch, a.n_meta, a.t_meta, a.sigma0, seed=LP.stream(key, seed, 3))
+                select = E.draw_tasks(LP.stream(key, seed, 4), families, 16) if a.elite else None
+                cand, trace = E.meta_step(imp, art, batch, a.n_meta, a.t_meta, a.sigma0, seed=LP.stream(key, seed, 3),
+                                          elite=a.elite, select=select)
                 cpu = time.process_time() - c0
                 c = LP.compare(cand, art, val)
                 rows.append({"artifact": art_name, "seed": seed, "improver": imp_name, "utility": c["utility"],
@@ -84,7 +87,7 @@ def main(argv=None) -> None:
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out).write_text(json.dumps({"objective": a.objective, "families": list(families), "scale": scale,
                                        "config": {"sigma0": a.sigma0, "n_meta": a.n_meta, "t_meta": a.t_meta,
-                                                  "batch": a.batch, "val": a.val},
+                                                  "batch": a.batch, "val": a.val, "elite": a.elite},
                                        "rows": rows, "wall": time.time() - t0}))
     print("wrote", a.out, flush=True)
 
