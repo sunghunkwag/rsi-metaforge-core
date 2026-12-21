@@ -1,0 +1,19 @@
+l1 sealed tern1          cpu 51
+l1 sealed tern2          cpu 52
+l1 sealed tern3          cpu 52
+l1 sealed tern4          cpu 51
+l1 sealed tern5          cpu 53
+l1 sealed tern6          cpu 61
+l1 sealed fix1           cpu 53
+l1 sealed fix2           cpu 56
+l1 sealed fix3           cpu 63
+l1 sealed fix4           cpu 53
+l1 sealed fix5           cpu 53
+l1 sealed fix6           cpu 60
+l1 sealed hnd1           cpu 64
+l1 sealed hnd2           cpu 66
+l1 sealed hnd3           cpu 65
+l1 sealed hnd4           cpu 66
+l1 sealed hnd5           cpu 71
+l1 sealed hnd6           cpu 61
+wrote rsi8_registered/swap_l1_b.json and its scores (.npz)

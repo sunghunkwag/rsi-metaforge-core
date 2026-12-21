@@ -1,0 +1,25 @@
+l2 designed  seed 5 m0             cpu 31
+l2 designed  seed 5 rec1           cpu 32
+l2 designed  seed 5 rec2           cpu 32
+l2 designed  seed 5 rec3           cpu 32
+l2 designed  seed 5 rec4           cpu 36
+l2 designed  seed 5 rec5           cpu 31
+l2 designed  seed 5 rec6           cpu 32
+l2 designed  seed 5 hand:sepcma    cpu 31
+l2 noisy     seed 5 m0             cpu 30
+l2 noisy     seed 5 rec1           cpu 29
+l2 noisy     seed 5 rec2           cpu 28
+l2 noisy     seed 5 rec3           cpu 29
+l2 noisy     seed 5 rec4           cpu 29
+l2 noisy     seed 5 rec5           cpu 29
+l2 noisy     seed 5 rec6           cpu 30
+l2 noisy     seed 5 hand:sepcma    cpu 30
+l2 rsi7      seed 5 m0             cpu 30
+l2 rsi7      seed 5 rec1           cpu 30
+l2 rsi7      seed 5 rec2           cpu 32
+l2 rsi7      seed 5 rec3           cpu 33
+l2 rsi7      seed 5 rec4           cpu 30
+l2 rsi7      seed 5 rec5           cpu 34
+l2 rsi7      seed 5 rec6           cpu 30
+l2 rsi7      seed 5 hand:sepcma    cpu 38
+wrote rsi8_registered/swap_l2_5.json and its scores (.npz)

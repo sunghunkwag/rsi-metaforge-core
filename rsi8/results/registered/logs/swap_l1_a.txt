@@ -1,0 +1,21 @@
+l1 sealed m0             cpu 51
+l1 sealed rec1           cpu 51
+l1 sealed rec2           cpu 52
+l1 sealed rec3           cpu 52
+l1 sealed rec4           cpu 52
+l1 sealed rec5           cpu 59
+l1 sealed rec6           cpu 53
+l1 sealed rec1g2         cpu 56
+l1 sealed rec1g4         cpu 66
+l1 sealed rec2g2         cpu 52
+l1 sealed rec2g4         cpu 55
+l1 sealed rec3g2         cpu 68
+l1 sealed rec3g4         cpu 57
+l1 sealed rec4g2         cpu 65
+l1 sealed rec4g4         cpu 66
+l1 sealed rec5g2         cpu 62
+l1 sealed rec5g4         cpu 62
+l1 sealed rec6g2         cpu 64
+l1 sealed rec6g4         cpu 65
+l1 sealed hand:sepcma    cpu 58
+wrote rsi8_registered/swap_l1_a.json and its scores (.npz)

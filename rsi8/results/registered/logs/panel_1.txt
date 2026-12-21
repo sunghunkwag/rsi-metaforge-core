@@ -1,0 +1,9 @@
+wine               done, 11 s
+diabetes           done, 19 s
+lorenz             done, 26 s
+cartpole           done, 130 s
+flowshop           done, 132 s
+maxcut             done, 134 s
+oscillator         done, 159 s
+epidemic           done, 177 s
+wrote rsi8_registered/panel_1.json
