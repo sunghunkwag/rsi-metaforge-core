@@ -10,6 +10,7 @@ on:
     paths:
       - "rsi6/**"
       - "rsi7/**"
+      - "rsi8/**"
       - "studies/**"
       - "latent/**"
       - ".github/workflows/rsi6-tests.yml"
@@ -17,6 +18,7 @@ on:
     paths:
       - "rsi6/**"
       - "rsi7/**"
+      - "rsi8/**"
       - "studies/**"
       - "latent/**"
       - ".github/workflows/rsi6-tests.yml"
@@ -383,3 +385,27 @@ jobs:
 
       - name: RSI-7 core, engine, loop, statistics and kinds
         run: python -m unittest rsi7.tests.test_core
+
+  # RSI-8 (rsi8/): the improver is what gets improved. It runs on RSI-7's engine and C core. The tests
+  # check that an episode follows from its seed, that the pools of families do not overlap, that a
+  # competent improver beats a blank one, the ternary frame, a level-2 step and its gate, that the arms
+  # of a seed start alike, and the reading's signs, items and family. No sealed family is run.
+  rsi8:
+    name: RSI-8 (the improver, its loop and its readings)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install NumPy and scikit-learn
+        run: python -m pip install numpy==2.5.3 scikit-learn==1.9.1
+
+      - name: RSI-8 episodes, ternary frame, level-2 loop and reading
+        run: python -m unittest rsi8.tests.test_core

@@ -73,6 +73,16 @@ count rests on must be accepted by both Metamath checkers (`rsi6/kernel/metamath
   `rsi7/core/srs.c`) is recorded with who proposed it, as Track R records a designer intervention;
   and a change to `rsi7/core/srs.c` must leave the behaviour of the frames already used in a
   registered reading bit-identical on the machine that made the reading.
+* **RSI-8 (`rsi8/`), opened by instructions 39 and 40 (2026-12-21 UTC).** The object that is
+  improved is the improver: a rule of RSI-7's frame, scored on small jobs of improving solver
+  rules, that searches for its own successor on that criterion; a second arm gives the rule
+  ternary connections. It runs on RSI-7's engine and core and adds no mechanism to
+  `rsi7/core/srs.c`. Its registered test is `rsi8/PLAN.md` (two swap tests, A1 and B1, decide the
+  claim); it is the fourth protocol of RSI-7's family and its reading counts the earlier ones.
+  RSI-7's rules hold for it: the plan is committed before the runs, the runs are made from a
+  checkout of that commit, and the sealed families and categories are read by registered tests
+  only. It is on a branch and a draft pull request; instructions 16 and 36 hold for it (no merge
+  without the Owner's word).
 * **The scheduled runs of Track R were stopped by the Owner on 2026-12-17** (recorded under
   instruction 37). Track R's records, gates and rules below stay as they are; nothing runs it now.
 * The proof form (`set.mm`) was closed as a line of work on 2026-12-01 (instructions 28 and 29)
@@ -139,9 +149,9 @@ that needs one lives under `studies/` or `latent/`, outside the package.
 
 `rsi7/` is a package of its own: it compiles `rsi7/core/srs.c` with the system's C compiler on
 first use and reads the data sets that ship inside scikit-learn; it imports no model or network
-library either.
+library either. `rsi8/` is built on `rsi7/` and imports nothing else beside NumPy.
 
 Every test module that is added is registered in `.github/workflows/rsi6-tests.yml` (RSI-7's
-tests are the job `rsi7` there). A
+tests are the job `rsi7` there, RSI-8's the job `rsi8`). A
 `unittest` module without a `__main__` block is run with `python -m unittest <module>`; running it
 with `python -m <module>` would run nothing and still succeed.
