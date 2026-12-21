@@ -81,8 +81,12 @@ count rests on must be accepted by both Metamath checkers (`rsi6/kernel/metamath
   claim); it is the fourth protocol of RSI-7's family and its reading counts the earlier ones.
   RSI-7's rules hold for it: the plan is committed before the runs, the runs are made from a
   checkout of that commit, and the sealed families and categories are read by registered tests
-  only. It is on a branch and a draft pull request; instructions 16 and 36 hold for it (no merge
-  without the Owner's word).
+  only. Read on 2026-12-21 (`rsi8/README.md`): by the plan's rule the claim does not hold; A1
+  holds and B1 does not. The sealed analytic families have now been read four times; a further
+  reading is a fifth protocol of the family. A CPU figure that a reading uses is measured with
+  the arms interleaved (rule 3); RSI-8's first reading did not do so for its level-1 comparisons
+  and carries a supplement for that (`rsi8/PLAN_CPU.md`). It is on a branch and a draft pull
+  request; instructions 16 and 36 hold for it (no merge without the Owner's word).
 * **The scheduled runs of Track R were stopped by the Owner on 2026-12-17** (recorded under
   instruction 37). Track R's records, gates and rules below stay as they are; nothing runs it now.
 * The proof form (`set.mm`) was closed as a line of work on 2026-12-01 (instructions 28 and 29)

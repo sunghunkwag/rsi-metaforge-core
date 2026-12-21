@@ -1720,3 +1720,25 @@ assumed: connections restricted to -1, 0 and +1 with a gain (the arm `tern` of R
 additions are what is cheap. The other element, recurrence in place of attention, the engine already has: its rule
 has no attention, and its memory is one leaky sum a coordinate. Making that memory learned is not part of RSI-8.
 
+
+**Where instructions 39 and 40 stand (2026-12-21, 23:45 UTC).** RSI-8's registered test ran from the plan's commit
+`f8ea0fe` and was read by the plan's code (`rsi8/results/registered/`, `rsi8/README.md`). **By the plan's rule the claim
+does not hold.** A1 holds: after six generations of searching for its own successor the improver hands on better
+solvers than the improver it started from (+0.116 on 400 improving jobs on sealed families, six loops of six). B1 does
+not: as the maker of the next improver it is ahead of its start by +0.016 in each of six loops, and over the test's 18
+cells the exact p is 0.069 (0.138 in the family that counts RSI-7's comparisons). Who searched made no difference (the
+frozen starting improver +0.124, separable CMA-ES +0.121), the ternary arm of instruction 40 did what the continuous arm
+did (+0.124), and the gain does not carry to RSI-7's full-size improving job (+0.0002). The aim of instruction 39,
+substantive recursive self-improvement, is therefore not reached: the mechanism was improved at its job, by a loop it
+runs itself, and it is not shown to be a better maker of its successor. The session reported it to the Owner in those
+terms. The work is on the branch `rsi8/improver-selected-for-improving` and a draft pull request, and is not merged
+(instructions 16 and 36).
+
+**A later check of the article of instruction 40 (2026-12-21).** The journal version was found: *Scalable MatMul-free
+language modeling on neuromorphic hardware*, Nature Computational Science, published 2026-12-16 (s43588-026-01089-4). The
+session read its abstract; the figure of about 100 tokens a second at 2.5 W on Loihi 2 it has from secondary accounts
+(TechXplore and others), not from the paper's text. It also retrieved S. Byrnes's LessWrong post of 2026-12-04 (*My AGI
+safety research: 2026 review, '27 plans*) through a tool's summary, not by reading the page: there brain-like AGI is
+placed in the class of model-based reinforcement-learning agents, training of the kind LLMs have is said not to be on
+that path, and neither neuromorphic hardware nor ternary weights is mentioned. The reading of instruction 40 above
+stands.
