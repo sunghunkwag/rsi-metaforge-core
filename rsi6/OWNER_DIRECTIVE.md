@@ -1721,7 +1721,7 @@ additions are what is cheap. The other element, recurrence in place of attention
 has no attention, and its memory is one leaky sum a coordinate. Making that memory learned is not part of RSI-8.
 
 
-**Where instructions 39 and 40 stand (2026-12-21, 23:45 UTC).** RSI-8's registered test ran from the plan's commit
+**Where instructions 39 and 40 stand (2026-12-21, 23:32 UTC).** RSI-8's registered test ran from the plan's commit
 `f8ea0fe` and was read by the plan's code (`rsi8/results/registered/`, `rsi8/README.md`). **By the plan's rule the claim
 does not hold.** A1 holds: after six generations of searching for its own successor the improver hands on better
 solvers than the improver it started from (+0.116 on 400 improving jobs on sealed families, six loops of six). B1 does

@@ -25,7 +25,9 @@ budget, only the improver exchanged): the first holds, the second does not.**
    share the starting improver's 18 searches, so their agreement is not six independent
    confirmations; the test over cells is the one that accounts for that. The advantage lies in
    one artifact: +0.046 when the improver to improve is RSI-7's final rule (a poor improver),
-   +0.008 from the designed rule and -0.007 from its degraded copy. Against separable CMA-ES as
+   +0.008 from the designed rule and -0.007 from its degraded copy. The plan said beforehand
+   that eighteen cells cannot show an advantage below about 0.02; +0.016 is such a case, so the
+   test leaves open whether the advantage is real. It is not shown. Against separable CMA-ES as
    the searcher the same improvers do hold (B1b: +0.026, exact p 0.0024, 0.020 after Holm, six
    loops of six).
 2. **A1, the improver at its job, holds.** After six generations of searching for its own
@@ -187,7 +189,19 @@ python -m rsi8.experiments.reading --root out/rsi8_registered --seeds 1 2 3 4 5 
     --out out/rsi8_registered/reading.json
 python -m rsi8.experiments.tables out/rsi8_registered/reading.json      # the tables of results/registered/README.md
 python -m rsi8.experiments.plot_swap out/rsi8_registered/reading.json --out swap.png
-# the supplement (rsi8/PLAN_CPU.md): its commands are in results/registered/logs and PLAN_CPU.md
+
+# the supplement (rsi8/PLAN_CPU.md): the 38 improvers of the level-1 swap, interleaved, on its first 100 episodes
+L=out/rsi8_registered/loops
+IMP="m0=$L/loop_rec_seed1.json:0"
+for s in 1 2 3 4 5 6; do IMP="$IMP rec$s=$L/loop_rec_seed$s.json:6"; done
+for s in 1 2 3 4 5 6; do for g in 2 4; do IMP="$IMP rec${s}g$g=$L/loop_rec_seed$s.json:$g"; done; done
+for s in 1 2 3 4 5 6; do IMP="$IMP tern$s=$L/loop_tern_seed$s.json:6"; done
+for s in 1 2 3 4 5 6; do IMP="$IMP fix$s=$L/loop_fix_init_seed$s.json:6"; done
+for s in 1 2 3 4 5 6; do IMP="$IMP hnd$s=$L/loop_hand-sepcma_seed$s.json:6"; done
+for k in 0 1; do
+  python -m rsi8.experiments.cpu_interleaved run --out out/rsi8_registered/cpu_interleaved_$k.json --pool sealed \
+      --episodes 100 --key 1 --part $k --parts 2 --improvers $IMP --hand sepcma &
+done; wait
 python -m rsi8.experiments.cpu_interleaved read --parts "out/rsi8_registered/cpu_interleaved_?.json" \
     --registered out/rsi8_registered --seeds 1 2 3 4 5 6 --out out/rsi8_registered/cpu_interleaved.json
 ```
