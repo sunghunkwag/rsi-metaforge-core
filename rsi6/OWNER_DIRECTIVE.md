@@ -1669,3 +1669,76 @@ pull request is marked ready and merged with a merge commit, not a squash, so th
 fixed before their runs, the loop records committed before the panel was read) stay in `main`'s history. The merge
 commit is made with the project's identity, as those of #76 to #79 were. The branch is left in place; deleting it
 loses nothing.
+
+## Instruction 39 (2026-12-21, 18:40 UTC; 2026-12-22, 03:40 KST), verbatim
+
+Given in the same chat session, three days after RSI-7 was merged:
+
+> 그보다 발전 도약 해서 실질적 재귀적 자가 개선이 되게끔 하라
+
+(In English: "Go beyond that, make a leap, and make it so that substantive recursive self-improvement actually takes
+place.")
+
+**How it is read.** "That" is RSI-7. Its registered result is the measure of what is missing: a rule that improved
+itself got better at solving problems it never met and did *not* get better at improving rules, and it made no
+difference who did the improving. "Substantive" is therefore read as the second half of the hypothesis at competence:
+the mechanism that does the improving must itself get better at improving, by its own work, and later mechanisms must
+beat earlier ones when both are given the same job and the same budget. As under instruction 37, nothing is reported
+as reached that a test fixed beforehand does not show, and the instruction's reach (a system that keeps improving
+without bound) is not promised.
+
+**What the session did first.** It looked up what has been shown elsewhere by December 2026 (a literature search,
+its report is in the chat, not in the repository). Two findings shape the work: no published system, with or without
+a language model, has shown under a swap test that later improvers improve better than earlier ones at a matched
+budget over generations; and a loop that replaces one incumbent by a better solver has no path by which being a good
+*improver* is selected. RSI-7 was such a loop.
+
+**How it is carried out.** RSI-8 (`rsi8/`): the improver is scored on its job (improving solver rules in small,
+fixed episodes) and searches for its own successor on that criterion; the readings are swap tests on families no
+search or gate saw. The plan is `rsi8/PLAN.md`, committed before its runs.
+
+## Instruction 40 (2026-12-21, 18:57 UTC; 2026-12-22, 03:57 KST), verbatim
+
+Two messages. The first (18:55 UTC), after the session's previous reply had only started the literature search:
+
+> 그래서 뭐야? 왜 작업 시작 안해?
+
+(In English: "So what is it? Why aren't you starting the work?") The second pasted a news article (AI Times, on the
+matrix-multiplication-free language model of Eshraghian's group at UC Santa Cruz, run on Intel's Loihi 2 chip:
+weights restricted to -1, 0 and +1, attention replaced by a recurrent structure) and ended:
+
+> 이게 바로 lesswrong에서 말한 뇌 유사 아키텍처다! 참조하라
+
+(In English: "This is exactly the brain-like architecture LessWrong talked about! Refer to it.")
+
+**How it is read.** As an order to start, and to take the article's design into account. The session checked the
+article against the papers it reports on (arXiv 2406.02528 and 2503.18002; the December 2026 journal version was not
+read) and told the Owner where it does not follow the article's framing: the model is a language model trained by
+back-propagation and made cheap to run, whereas the "brain-like AGI" discussed on LessWrong (S. Byrnes) is a claim
+about the learning algorithm of a whole agent. What transfers to this repository's engine is taken and tested, not
+assumed: connections restricted to -1, 0 and +1 with a gain (the arm `tern` of RSI-8), on two CPU cores where
+additions are what is cheap. The other element, recurrence in place of attention, the engine already has: its rule
+has no attention, and its memory is one leaky sum a coordinate. Making that memory learned is not part of RSI-8.
+
+
+**Where instructions 39 and 40 stand (2026-12-21, 23:32 UTC).** RSI-8's registered test ran from the plan's commit
+`f8ea0fe` and was read by the plan's code (`rsi8/results/registered/`, `rsi8/README.md`). **By the plan's rule the claim
+does not hold.** A1 holds: after six generations of searching for its own successor the improver hands on better
+solvers than the improver it started from (+0.116 on 400 improving jobs on sealed families, six loops of six). B1 does
+not: as the maker of the next improver it is ahead of its start by +0.016 in each of six loops, and over the test's 18
+cells the exact p is 0.069 (0.138 in the family that counts RSI-7's comparisons). Who searched made no difference (the
+frozen starting improver +0.124, separable CMA-ES +0.121), the ternary arm of instruction 40 did what the continuous arm
+did (+0.124), and the gain does not carry to RSI-7's full-size improving job (+0.0002). The aim of instruction 39,
+substantive recursive self-improvement, is therefore not reached: the mechanism was improved at its job, by a loop it
+runs itself, and it is not shown to be a better maker of its successor. The session reported it to the Owner in those
+terms. The work is on the branch `rsi8/improver-selected-for-improving` and a draft pull request, and is not merged
+(instructions 16 and 36).
+
+**A later check of the article of instruction 40 (2026-12-21).** The journal version was found: *Scalable MatMul-free
+language modeling on neuromorphic hardware*, Nature Computational Science, published 2026-12-16 (s43588-026-01089-4). The
+session read its abstract; the figure of about 100 tokens a second at 2.5 W on Loihi 2 it has from secondary accounts
+(TechXplore and others), not from the paper's text. It also retrieved S. Byrnes's LessWrong post of 2026-12-04 (*My AGI
+safety research: 2026 review, '27 plans*) through a tool's summary, not by reading the page: there brain-like AGI is
+placed in the class of model-based reinforcement-learning agents, training of the kind LLMs have is said not to be on
+that path, and neither neuromorphic hardware nor ternary weights is mentioned. The reading of instruction 40 above
+stands.

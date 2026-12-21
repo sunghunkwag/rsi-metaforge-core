@@ -1,0 +1,32 @@
+seed 1 rec: start, against separable CMA-ES as an improver: train -0.0093 dev -0.0384
+rec         seed 1 g01 gate -0.0519 (p 0.0012; train -0.0760 dev -0.0278) ADOPT pick 0  monitor -0.0646 -0.0768  77 s
+rec         seed 1 g02 gate -0.0551 (p 0.0022; train -0.0764 dev -0.0338) ADOPT pick 0  monitor -0.0716 -0.0985  82 s
+rec         seed 1 g03 gate -0.0348 (p 0.0545; train -0.0651 dev -0.0046) keep  pick 0  monitor -0.0716 -0.0985  78 s
+rec         seed 1 g04 gate -0.0380 (p 0.0187; train -0.0244 dev -0.0516) ADOPT pick 0  monitor -0.1094 -0.1384  79 s
+rec         seed 1 g05 gate +0.0121 (p 0.4961; train +0.0046 dev +0.0196) keep  pick 0  monitor -0.1094 -0.1384  75 s
+rec         seed 1 g06 gate -0.0061 (p 0.7183; train -0.0035 dev -0.0086) keep  pick 0  monitor -0.1094 -0.1384  75 s
+wrote loop_rec_seed1.json: adopted 3 of 6, 466 s cpu
+seed 1 tern: start, against separable CMA-ES as an improver: train -0.0093 dev -0.0384
+tern        seed 1 g01 gate -0.1256 (p 0.0002; train -0.1444 dev -0.1068) ADOPT pick 0  monitor -0.1172 -0.1599  89 s
+tern        seed 1 g02 gate +0.0389 (p 0.0267; train +0.0436 dev +0.0342) keep  pick 0  monitor -0.1172 -0.1599  85 s
+tern        seed 1 g03 gate +0.0094 (p 0.5639; train +0.0115 dev +0.0074) keep  pick 0  monitor -0.1172 -0.1599  81 s
+tern        seed 1 g04 gate -0.0161 (p 0.3234; train -0.0277 dev -0.0045) keep  pick 0  monitor -0.1172 -0.1599  76 s
+tern        seed 1 g05 gate +0.0491 (p 0.0040; train +0.0366 dev +0.0616) keep  pick 0  monitor -0.1172 -0.1599  76 s
+tern        seed 1 g06 gate +0.0031 (p 0.8525; train +0.0032 dev +0.0031) keep  pick 0  monitor -0.1172 -0.1599  77 s
+wrote loop_tern_seed1.json: adopted 1 of 6, 484 s cpu
+seed 1 fix_init: start, against separable CMA-ES as an improver: train -0.0093 dev -0.0384
+fix_init    seed 1 g01 gate -0.0519 (p 0.0012; train -0.0760 dev -0.0278) ADOPT pick 0  monitor -0.0646 -0.0768  82 s
+fix_init    seed 1 g02 gate -0.0822 (p 0.0002; train -0.1133 dev -0.0510) ADOPT pick 0  monitor -0.1259 -0.1838  89 s
+fix_init    seed 1 g03 gate +0.0160 (p 0.3299; train +0.0136 dev +0.0184) keep  pick 0  monitor -0.1259 -0.1838  85 s
+fix_init    seed 1 g04 gate -0.0200 (p 0.2357; train -0.0077 dev -0.0324) keep  pick 0  monitor -0.1259 -0.1838  80 s
+fix_init    seed 1 g05 gate -0.0278 (p 0.1065; train -0.0122 dev -0.0433) keep  pick 0  monitor -0.1259 -0.1838  76 s
+fix_init    seed 1 g06 gate -0.0192 (p 0.2839; train -0.0497 dev +0.0113) keep  pick 0  monitor -0.1259 -0.1838  76 s
+wrote loop_fix_init_seed1.json: adopted 2 of 6, 487 s cpu
+seed 1 hand:sepcma: start, against separable CMA-ES as an improver: train -0.0093 dev -0.0384
+hand:sepcma seed 1 g01 gate -0.0877 (p 0.0002; train -0.1118 dev -0.0636) ADOPT pick 0  monitor -0.0842 -0.1074  89 s
+hand:sepcma seed 1 g02 gate -0.0628 (p 0.0005; train -0.0795 dev -0.0462) ADOPT pick 0  monitor -0.1032 -0.1889  97 s
+hand:sepcma seed 1 g03 gate +0.0126 (p 0.4749; train +0.0158 dev +0.0093) keep  pick 0  monitor -0.1032 -0.1889  90 s
+hand:sepcma seed 1 g04 gate -0.0242 (p 0.1310; train -0.0159 dev -0.0325) keep  pick 0  monitor -0.1032 -0.1889  78 s
+hand:sepcma seed 1 g05 gate +0.0160 (p 0.3987; train +0.0521 dev -0.0202) keep  pick 0  monitor -0.1032 -0.1889  73 s
+hand:sepcma seed 1 g06 gate -0.0097 (p 0.5421; train -0.0052 dev -0.0142) keep  pick 0  monitor -0.1032 -0.1889  72 s
+wrote loop_hand-sepcma_seed1.json: adopted 2 of 6, 499 s cpu

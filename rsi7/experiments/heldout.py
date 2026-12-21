@@ -32,6 +32,7 @@ def main(argv=None) -> None:
     ap.add_argument("--panel", choices=("sealed", "dev"), required=True)
     ap.add_argument("--instances", type=int, default=12)
     ap.add_argument("--analytic", type=int, default=150)
+    ap.add_argument("--instances-key", type=int, default=81, help="81: the instances RSI-7 read; another key draws new instances of the same categories and families")
     ap.add_argument("--part", type=int, default=0)
     ap.add_argument("--parts", type=int, default=1)
     a = ap.parse_args(argv)
@@ -43,7 +44,7 @@ def main(argv=None) -> None:
         rules[name] = E.Rule.learned(rule_at(path, int(gen)))
     for h in a.hand:
         rules["hand:" + h] = HAND[h]()
-    key = 81 if a.panel == "sealed" else 83
+    key = a.instances_key if a.panel == "sealed" else 83
     out = {"panel": a.panel, "rules": list(rules), "analytic": {}, "categories": {}, "cpu": {n: 0.0 for n in rules}}
     t0 = time.time()
 

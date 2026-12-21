@@ -47,6 +47,7 @@ def main(argv=None) -> None:
     ap.add_argument("--batch", type=int, default=LP.Config.batch_per_family)
     ap.add_argument("--val", type=int, default=400)
     ap.add_argument("--elite", type=int, default=0)
+    ap.add_argument("--products", default=None, help="also write the rules handed on, as loop-like records (RSI-8's audit)")
     a = ap.parse_args(argv)
 
     # the sealed objective leaves Weierstrass (23) out: twelve cosines a coordinate make it cost as
@@ -66,7 +67,7 @@ def main(argv=None) -> None:
     for h in a.hand:
         improvers["hand:" + h] = HAND[h]()
 
-    rows, t0 = [], time.time()
+    rows, products, t0 = [], {}, time.time()
     for art_name, art in artifacts.items():
         for seed in a.seeds:
             def batch(t, seed=seed):
@@ -79,6 +80,7 @@ def main(argv=None) -> None:
                                           elite=a.elite, select=select)
                 cpu = time.process_time() - c0
                 c = LP.compare(cand, art, val)
+                products[f"{art_name}.{seed}.{imp_name}"] = {"theta0": art.tolist(), "records": [{"theta": cand.tolist()}]}
                 rows.append({"artifact": art_name, "seed": seed, "improver": imp_name, "utility": c["utility"],
                              "p": c["p"], "score": c["score"], "cpu": cpu, "search_best": trace[-1][0],
                              "per_family": {k: v["utility"] for k, v in c["per_family"].items()}})
@@ -89,6 +91,10 @@ def main(argv=None) -> None:
                                        "config": {"sigma0": a.sigma0, "n_meta": a.n_meta, "t_meta": a.t_meta,
                                                   "batch": a.batch, "val": a.val, "elite": a.elite},
                                        "rows": rows, "wall": time.time() - t0}))
+    if a.products:
+        Path(a.products).mkdir(parents=True, exist_ok=True)
+        for name, rec in products.items():
+            (Path(a.products) / (name.replace(":", "-") + ".json")).write_text(json.dumps(rec))
     print("wrote", a.out, flush=True)
 
 
