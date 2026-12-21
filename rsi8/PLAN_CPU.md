@@ -6,10 +6,10 @@ describes. It changes nothing in that reading.
 
 **Why.** Rule 3 of section 14 asks for CPU measured with the arms interleaved. The level-1 swap
 test of `PLAN.md` ran one improver after another, each over all 400 episodes, and the machine's
-speed drifted while it ran: in the order of running, the CPU of an improver rose from 51 seconds
-(the first seven, among them `m0` and the six `rec<s>`) to between 52 and 68 seconds (the twelve
-`rec<s>` of generations 2 and 4), and in the second job from 51 to between 61 and 71 (`hnd<s>`,
-run last). Every improver executes the same 171 numbers on the same episodes, so differences of
+speed drifted while it ran: in the order of running, the CPU of an improver rose from between 51
+and 60 seconds (the first seven, `m0` and the six `rec<s>`; six of them below 53) to between 52
+and 69 seconds (the twelve `rec<s>` of generations 2 and 4), and in the second job from 51 to
+between 61 and 71 (`hnd<s>`, run last). Every improver executes the same 171 numbers on the same episodes, so differences of
 that size are not expected from the improvers themselves. Two readings were labelled "matched in
 units only" on those figures: A_late (0.86; its two sides were measured early and late in one job)
 and A4 (0.81; its sides were measured in different jobs). A4 does not hold on its tests either.
