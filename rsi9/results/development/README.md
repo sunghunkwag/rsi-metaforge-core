@@ -155,7 +155,12 @@ part of the registered system). A learner of day 128 that five more sleeps did n
 lines a night, gained 1.4% in two sleeps when the lines of nineteen other learners sat in its council. Four lives that met every
 eight days gained 1.3% over the same lives living apart at the first meeting, a little at the second and nothing at the third:
 by then they had become alike. Their lead was 1.1% on day 24. The first meeting, on day 8, brought at once about what the
-next 120 days bring a life on its own (1.35%, same measure). It looks like a higher plateau, not a slope.
+next 120 days bring a life on its own (1.35%, same measure). It looks like a higher plateau, not a slope. And it is not
+reliable late in life: for two other learners of day 128 the lines of three lives brought 0.6% and nothing (`children.py`).
+
+**14. Raising children: no** (`children.py`). A stuck learner grew six new learners from birth, in eight sleeps each, with itself
+as their author, and then took their lines into its council: 0.1% and nothing, in two learners of day 128. What it can write it
+has already; the variety that helped came from other lives.
 
 ## The meter
 
