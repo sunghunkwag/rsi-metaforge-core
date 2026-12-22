@@ -219,7 +219,27 @@ needs 42 bits for a label, the learner written by hand 9.8, the learners of day 
 already 8.8. What a life acquires on data carries over to a kind of text no life met, by about a tenth, and it is acquired in four
 days whoever writes.
 
-## The meter
+## Why there was no take-off: diagnostics after the reading
+
+**18.** (`why/`, made on 2026-12-22 after the repaired test had been read, on the 28 development streams, with the learners and records of
+day 128 of the repaired lives 17 to 20 or 17 and 18, at equal modelled computing.) Can the author be made better, and does knowledge
+kept from earlier streams help on a kind not met?
+
+| The author of day 128 with its own record, rewriting the learner written by hand (as `improver self 128`) | against itself | kinds | lives |
+| --- | --- | --- | --- |
+| its record with every line once (its last occurrence) | +0.17 +- 0.20% | 15 of 28 | 3 of 4 |
+| before writing it reads its own lines ordered by what each carries on this stream (the ordering given for free) | +0.19 +- 0.14% | 18 of 28 | 3 of 4 |
+| both | -0.14 +- 0.12% | 12 of 28 | 1 of 4 |
+| the record of the hand life of the same seed | +0.49 +- 0.28% | 17 of 28 | 4 of 4 |
+| (hand-written variation with its own record, as `improver hand 128`) | -0.74 +- 0.57% | 8 of 28 | 0 of 4 |
+
+On these streams the author is ahead of hand-written variation; on the sealed kinds the two were level. A record that is varied by
+deleting repeats does not do what a hand life's record does, so what helps there is what was tried, not that nothing repeats.
+
+*Knowledge kept* (`why/memory.c`, `why/memory.py`). The slots of the learner run twice: a fresh bank as always and a memory bank of the
+same programs that has first read 128 KB of the train kinds (or 24 KB of the one train kind that reads the first half best), mixed by one
+mixer. On the twelve gate kinds, against the learner alone, without rewriting: -1.25 +- 0.39% (better on 6 of 24 streams), -1.98% with the
+memory frozen, -0.74 to -0.93% with the kind chosen; the best stream gains 2%, the worst loses 7%.
 
 The constants of `engine.Meter` were fitted to the machine of the development (Intel Xeon at 2.1 GHz);
 `experiments/meter.py` prints what every operation costs beside what is counted for it, and the lives on

@@ -1822,3 +1822,23 @@ every doubling of the age adds about half a per cent, so in days the system slow
 session knows to add brings 3 to 4%, so the world's floor is near. The council of instruction 43 passed its reading again (F1, +3.2%).
 The session reported this to the Owner. The work stays on the branch `rsi9/learner-that-writes-itself` and a draft pull request and is
 not merged (instructions 16 and 36).
+
+## Instruction 44 (2026-12-22, 10:21 UTC; 19:21 KST), verbatim
+
+> rsi9이 왜 실패했는지 분석하고 나서 rsi10시도
+
+(In English: "After analysing why RSI-9 failed, attempt RSI-10.")
+
+**How it is read.** RSI-9 passed its registered test, and the Owner calls it a failure because the leap of instruction 41 did not come.
+So the analysis asks why the system stopped growing, from the records and with diagnostics where the records do not settle it, and
+RSI-10 is built on its answer. Nothing is reported as a cause that was not measured; what was only inferred is said to be so.
+
+**The analysis** (`rsi9/README.md`, "Why there was no take-off"; development points 16 to 18). The loop ran, but in four days the learner
+filled its fixed size (31 slots, eight a sleep) and its author had learnt what it learns; afterwards a full learner was hardly improved by
+either author asleep, ways to make the author better gained 0.2% at most, knowledge kept from earlier streams did not help on kinds not met,
+and what the working session knew to add (computing, size, mixing) lay in the frame, which the system could not change. The session
+reported this to the Owner at 19:50 KST.
+
+**How it is carried out.** RSI-10 (`rsi10/`): the frame becomes the system's to write. A learner may hold up to 63 slots and 8
+selectors, and a third sort of line, a refiner, corrects the final prediction under a context the line computes, in the same language.
+The registered test keeps the world and the exams of RSI-9 and adds an arm in which the same system has RSI-9's frame.

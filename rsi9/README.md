@@ -125,6 +125,31 @@ the registered tests read, twice ([`data/SOURCES.md`](data/SOURCES.md) lists sou
 | `results/development/` | what was tried before it, what was left out, and why |
 | `tests/` | the tests (`python -m unittest rsi9.tests.test_core`) |
 
+## Why there was no take-off
+
+Asked by the Owner (instruction 44), from the records of the repaired test and the diagnostics in
+[`results/development/README.md`](results/development/README.md) (points 16 to 18). In one sentence: **the loop ran, but in four days it
+reached the walls of a frame it cannot move, and every improvement left less room for the next.**
+
+1. *Most of a life's gain comes in four days.* 7.55 of the 9.36% over birth are there on day 4; the gain per day falls from 1.9% (days 0
+   to 4) to 0.0075% (days 64 to 128). [`results/repaired/reading.json`, the course]
+2. *The size is full on day 4.* Every sleep may take in eight lines, so the learners grow 1, 9, 17, 25, 31 and stop at the cap, in all
+   sixteen lives. Afterwards lines can only be exchanged, and a full learner is hardly improved asleep by either author (+0.12% by the
+   author of day 128, 0.00% by the author of birth, against +5.5% and +3.8% for a learner of the second day). [`lives.json.gz`, `asleep_*`]
+3. *The author is complete on day 4 too, and making it better does not help.* A useful line of another life costs it 25.2 bits at birth,
+   16.5 on day 4 and 16.5 on day 128; awake, a rewriting brings 3.6 to 4.1% a stream from day 5 to the end. A varied record, an author that
+   reads its own lines ordered by what they carry on the stream at hand (given for free), or one rewritten for its own record (point 5 of
+   the tried and left out) gained 0.2% at most. [`foresight.json`, `lives.json.gz`, development point 18]
+4. *What is left lies in the frame.* On these excerpts all that the working session knows to add brings 3 to 4%: sixteen times the
+   computing 1.6%, twice the size 1.5% more, the mixing of strong compressors 0.7%. The system can change none of these. Knowledge kept
+   from earlier streams instead of lines does not help on kinds not met (-0.7 to -2.0%). [development points 16 and 18]
+5. *Level with hand-written variation.* Writing only for itself narrows its record (38% of its last 3,000 useful lines differ, against 56%
+   in a life with hand-written variation), and the same author does better with a hand life's record (+0.5% on development streams,
+   +1.2% on the sealed kinds after the reading). Deleting repeats does not do the same, so it is the variety of what was tried.
+
+A take-off needs improvements that open room for the next ones. Here each one closed some, and the two things that could have kept
+the loop going, the size of a learner and the way it mixes, were not the system's to change. RSI-10 makes them its own.
+
 ## What follows for the hypothesis
 
 The repository's hypothesis has two halves: a system that modifies its own mechanism of acquisition, adopting only what it has
