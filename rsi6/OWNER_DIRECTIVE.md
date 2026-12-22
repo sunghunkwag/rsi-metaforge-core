@@ -1842,3 +1842,21 @@ reported this to the Owner at 19:50 KST.
 **How it is carried out.** RSI-10 (`rsi10/`): the frame becomes the system's to write. A learner may hold up to 63 slots and 8
 selectors, and a third sort of line, a refiner, corrects the final prediction under a context the line computes, in the same language.
 The registered test keeps the world and the exams of RSI-9 and adds an arm in which the same system has RSI-9's frame.
+
+## Instruction 45 (2026-12-22, 11:30 UTC; 20:30 KST), verbatim
+
+> rsi metaforge 레포 현재 작업이 별 의미 없다면 작업 중단하라 그리고 니 아이디어 제시 해봐라
+
+(In English: "If the current work on the rsi metaforge repository is not really meaningful, stop it, and put forward your own ideas.")
+
+**How it is read.** The Owner leaves the judgment to the session. The current work was RSI-10 as instruction 44 described it: a larger
+frame (63 slots, 8 selectors) and refiners, tested in RSI-9's world. By RSI-9's own measurement (`rsi9/results/development/README.md`,
+point 16) everything known to add on these excerpts of 16 KB, twice the size, sixteen times the computing and the mixing of strong
+compressors together, brings 3.6 +- 0.4%. RSI-10 could at most recover part of that, so it could not show the take-off it was meant to
+look for. The session judged it not meaningful and stopped it.
+
+**What was stopped.** RSI-10's code existed only in the working session's clone; it was never pushed, and no plan or run of it was
+made. Nothing of the repository is running: no workflow is in progress, and the scheduled Track R run has been disabled since
+2026-12-17. RSI-9 stays as it is, on its branch and the draft pull request #85, not merged (instructions 16 and 36).
+
+**What follows.** The session put its ideas to the Owner in chat. Nothing new is opened in the repository until the Owner chooses.

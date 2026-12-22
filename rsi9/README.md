@@ -148,7 +148,8 @@ reached the walls of a frame it cannot move, and every improvement left less roo
    +1.2% on the sealed kinds after the reading). Deleting repeats does not do the same, so it is the variety of what was tried.
 
 A take-off needs improvements that open room for the next ones. Here each one closed some, and the two things that could have kept
-the loop going, the size of a learner and the way it mixes, were not the system's to change. RSI-10 makes them its own.
+the loop going, the size of a learner and the way it mixes, were not the system's to change. RSI-10 was to make them its own; it was stopped before any run (instruction 45), because
+by point 4 a larger frame could recover at most the 3 to 4% that is left on these streams, which is no room for a take-off.
 
 ## What follows for the hypothesis
 
