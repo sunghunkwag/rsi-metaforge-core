@@ -48,12 +48,15 @@ assert tongue_t.itemsize == int(lib().seek_sizeof(0)) and NPRIM == len(SYMBOLS)
 _ptr = lambda a: a.ctypes.data_as(ctypes.c_void_p)
 
 
+ROOM = 1_500_000                             # lists that a search may keep at each end
+
+
 def seek(tongue: np.ndarray, X: np.ndarray, y: np.ndarray, budget: int, about=(), group=None, fine: float = 1e-7, share: float = 0.15) -> dict:
     """An expression that is the law of the table, found in the order of ``tongue``; ``units``: what it took. The last ``len(about)``
     columns of X are words; ``about[j]``: the set of variables (as bits) that word j speaks of. With ``group`` (one number a row) the two
     free numbers of the line may differ from group to group."""
     X, y = np.ascontiguousarray(X, dtype=np.float64), np.ascontiguousarray(y, dtype=np.float64)
-    room, about = int(min(1_500_000, max(1_000, budget * share))), np.array([*about, 0], dtype=np.int32)
+    room, about = int(min(ROOM, max(1_000, budget * share))), np.array([*about, 0], dtype=np.int32)
     if group is not None:
         group = np.ascontiguousarray(group, dtype=np.int32)
         assert (group[:P] == np.arange(P) % 4).all()

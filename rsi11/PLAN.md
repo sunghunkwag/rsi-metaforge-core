@@ -141,3 +141,10 @@ recursive self-improvement; B1 without the third hypothesis is a recursion that 
   and 19, of birth and of the outside tool had ended, and the end of `self`, `once` and `tongue` of seed 14 had been read in the log of its job, as had the course of seed 11. The repair: a
   process keeps what it worked out about the last three tongues (`life._worked_out`, with a test). It changes no number of any life. Nothing else was changed: the plan, the seeds and the
   criteria are the same, and the whole run is made again from the commit that adds this record.
+* **Second run** (2026-12-23, 01:52 to 02:26 KST, commit `b5d4896`, workflow run 51115118466): every job ended well. This is the registered run. Its outputs and its reading are in
+  [`results/registered/`](results/registered/).
+* **A fault in a control, seen at the reading.** The mind of birth has one way, which is one search of at most 2^24 units. So in its exam "with a purse of 100,000,000" it could never spend more than
+  16.8 million on a law; the last one was found at 16.2 million. The decisions do not use that purse: the comparison with "a hundred times as many units" is that of 100,000 with 10,000,000. But nothing may be said
+  from it about 100,000,000. An additional exam ([`runs/newborn.json`](runs/newborn.json), branch `rsi11/run-newborn`) lets that one search take the whole purse and keep four times as many
+  lists. It is made after the reading, by the commit that adds this record, and it decides nothing. Expected: 33 to 45% of the rate laws (29% with 10,000,000), still less than any of the ten
+  minds of the last day finds with 100,000 (56 to 68%).

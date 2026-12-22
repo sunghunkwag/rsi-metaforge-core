@@ -29,6 +29,7 @@ jobs:
       name: ${{ steps.plan.outputs.name }}
       seeds: ${{ steps.plan.outputs.seeds }}
       registered: ${{ steps.plan.outputs.registered }}
+      outside: ${{ steps.plan.outputs.outside }}
     steps:
       - uses: actions/checkout@v4
       - id: plan
@@ -43,13 +44,14 @@ jobs:
           if p["pool"] not in ("sealed", "open"):
               raise SystemExit("a plan names a pool")
           with open(os.environ["GITHUB_OUTPUT"], "a") as out:
-              out.write(f"name={name}\nseeds={json.dumps([int(s) for s in p['seeds']])}\nregistered={int(p['pool'] == 'sealed')}\n")
+              out.write(f"name={name}\nseeds={json.dumps([int(s) for s in p['seeds']])}\nregistered={int(p['pool'] == 'sealed')}\noutside={int(bool(p.get('outside')))}\n")
           print(json.dumps(p, indent=1))
           PY
 
   lives:
     name: Lives of seed ${{ matrix.seed }}
     needs: plan
+    if: needs.plan.outputs.seeds != '[]'
     runs-on: ubuntu-latest
     timeout-minutes: 300
     strategy:
@@ -95,6 +97,7 @@ jobs:
   outside:
     name: An outside tool on the same laws
     needs: plan
+    if: needs.plan.outputs.outside == '1'
     runs-on: ubuntu-latest
     timeout-minutes: 300
     env:

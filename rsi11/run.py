@@ -40,7 +40,7 @@ def exams(plan: dict, world: list | None) -> dict:
 def record(mind: V.Mind) -> dict:
     t = mind.tongue
     return {"way": mind.way, "operations": [E.write(b) for b in t.bodies], "bodies": t.bodies, "cost": [[p, s, c, round(b, 4)] for (p, s), row in t.cost.items() for c, b in row.items()],
-            "repeat": t.repeat, "word": [[*k, round(v, 4)] for k, v in t.word.items()]}
+            "repeat": t.repeat, "word": sorted(([*k, round(v, 4)] for k, v in t.word.items()), key=str)}
 
 
 def exam(mind: V.Mind, laws: dict, units: int, says: bool = False) -> dict:
@@ -86,10 +86,12 @@ def lives(plan: dict, seed: int, out: Path):
 
 
 def birth(plan: dict, out: Path):
-    """The mind of birth, with purses up to ``plan["birth"]``."""
+    """The mind of birth, with purses up to ``plan["birth"]``. Its way is one search of at most 2 ** 24 units; ``first_search`` and ``room`` let it take more."""
     out.mkdir(parents=True, exist_ok=True)
     laws = exams(plan, None)
-    (out / "birth.json").write_text(json.dumps({"arm": "birth", "plan": plan, "machine": machine(), "laws": laws, "exam": exam(V.Mind(), laws, int(plan["birth"]))}))
+    first = Q.BIRTH[0]
+    mind, E.ROOM = V.Mind(T.birth(), ((*first[:4], int(plan.get("first_search", first[4])), *first[5:]),)), int(plan.get("room", E.ROOM))
+    (out / "birth.json").write_text(json.dumps({"arm": "birth", "plan": plan, "machine": machine(), "laws": laws, "exam": exam(mind, laws, int(plan["birth"]))}))
 
 
 def main():
