@@ -4,7 +4,7 @@ exams; ``python -m rsi11.run birth ...`` gives the mind of birth its exam with m
 The arms, all with the same laws around them and the same purse for every inquiry:
 
 * ``self``    the tongue and the way improve, day after day, and what was learnt is used to learn;
-* ``once``    as many units as ``self`` spent and as many steps tried, but everything is found and tried with the mind of birth, and learnt once;
+* ``once``    at least as many units as ``self`` spent, but everything is found and tried with the mind of birth, and learnt once;
 * ``tongue``  only the tongue improves; ``way``  only the way does;
 * ``hand``    the way is one that the session wrote by hand from the same steps, and only the tongue improves;
 * ``ready``   the way is written by hand around a step that the system does not have (``open``): the rule by which the parts of a law are put together again is
@@ -72,7 +72,7 @@ def lives(plan: dict, seed: int, out: Path):
         minds = V.live(seed, days, "tongue" if start else arm, s, say=lambda line: print(line[:400], flush=True), budget=budget, start=start)
         cpu = V.spent_cpu() - c0
         if arm == "self":
-            budget = (sum(m["laws"] for m in minds), days)
+            budget = (sum(m["laws"] for m in minds), sum(m["ways"] for m in minds))
         rows = []
         for m in minds:
             last = m is minds[-1]

@@ -7,7 +7,7 @@ from unittest import mock
 
 import numpy as np
 
-from rsi11 import engine as E, inquiry as Q, laws as L, life as V, run, tongue as T
+from rsi11 import engine as E, inquiry as Q, laws as L, life as V, passive, read, run, tongue as T
 
 RNG = np.random.default_rng(0)
 F = E._F
@@ -181,6 +181,33 @@ class Lives(unittest.TestCase):
             k, kind, inner, outer, b, share, n = V.changed(V.a_step(rng), rng)
             self.assertIn(kind, (Q.HOLD, *Q.MOVES))              # never the ready-made step
             self.assertTrue(0 <= k <= 4 and 6 <= b <= 24 and 0 <= share <= 3 and n >= 1 and set(inner) | set(outer) <= set(Q.PLACES))
+
+
+class Readings(unittest.TestCase):
+    inf = float("inf")
+
+    def test_an_advantage_and_its_two_tests(self):
+        laws = [f"l{i}" for i in range(40)]
+        good = [{k: 1e4 if i < 30 else self.inf for i, k in enumerate(laws)} for _ in range(8)]
+        poor = [{k: 1e4 if i < 10 else self.inf for i, k in enumerate(laws)} for _ in range(8)]
+        r = read.compare(good, poor)
+        self.assertEqual((r["advantage"], r["first"], r["second"]), (50.0, 75.0, 25.0))
+        self.assertLess(r["p_laws"], 1e-4)
+        self.assertEqual(r["p_lives"], 2 / 256)
+        self.assertEqual(read.compare(good, poor, ratio=200.0)["first"], 0.0)       # dearer exams: a smaller purse
+
+    def test_how_many_times_the_units(self):
+        grown, born = {k: 5e4 for k in "abcd"} | {"e": self.inf}, {"a": 1e4, "b": 1e6, "c": 3e6, "d": 2e7, "e": self.inf}
+        self.assertEqual(read.multiplier(grown, born), {"finds": 80.0, "times": 200.0})
+        self.assertIsNone(read.multiplier({k: 1e4 for k in "abcde"}, born)["times"])
+
+    def test_a_tongue_is_the_same_after_writing_it_down(self):
+        import json
+        t = T.learn([((E.MUL, ("w", 0), (E.ADD, ("x", 0), ("x", 1))), 2, 1)] * 20 + [((E.DIV, ("x", 0), ("x", 1)), 2, 0)] * 20)
+        back = passive.load(json.loads(json.dumps(run.record(V.Mind(t)))))
+        for words in (0, 2):
+            a, b = t.compiled(3, words), back.compiled(3, words)
+            self.assertEqual(a.tobytes(), b.tobytes())
 
 
 if __name__ == "__main__":

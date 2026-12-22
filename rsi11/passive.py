@@ -13,7 +13,7 @@ from pathlib import Path
 
 import numpy as np
 
-from rsi11 import engine as E, tongue as T
+from rsi11 import engine as E, read, tongue as T
 
 ENV = None
 
@@ -63,8 +63,7 @@ def score(tongue: T.Tongue, units: int) -> dict:
 def main():
     out, units = {}, 10_000_000
     out["birth"] = score(T.birth(), units)
-    for f in sorted(Path(sys.argv[1]).rglob("seed_*/self.json")):
-        d = json.loads(f.read_text())
+    for d in map(read.text, read.files(Path(sys.argv[1]), "self")):
         out[f"self seed {d['seed']}"] = score(load(d["days"][-1]["mind"]), units)
     for k, v in out.items():
         print(k, v["mean"], v["recovered"], "of", v["of"], flush=True)

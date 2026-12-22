@@ -50,16 +50,17 @@ among them; nothing was designed on them. A law that cannot be sampled is left o
 commit as the branch `rsi11/run-registered`. A job that fails for a reason outside the code is run again with the same arguments. If the code fails, the run is void
 and the repair is recorded here before the next one.
 
-**Lives.** @SEEDS@ seeds, eight days. The world of a life is a random 80% of the open rate laws (725). A day (`life.py`): it inquires into the laws around it with 100,000 units a
-law in all, small purses first, and what it saves on the laws that have become easy goes into the others; it learns a new tongue; it tries about 70 single steps on
-150 of its laws and up to seven ways made of them on others, and takes the best if it beats the present way on 200 more. The arms of a seed have the same laws:
+**Lives.** Ten seeds, ten days. The world of a life is a random 80% of the open rate laws (725). A day (`life.py`): it inquires into the laws around it with 100,000 units a
+law in all, small purses first, and what it saves on the laws that have become easy goes into the others; it learns a new tongue; it looks for a better way: 240 single steps on
+16 laws that it did not find, the best quarter on 60 more, and up to ten ways made of the best, each of which is judged by what it makes of the system after
+learning with it from 150 laws, on 200 others. The arms of a seed have the same laws:
 
 | Arm | What improves |
 | --- | --- |
 | `self` | the tongue and the way, day after day, each with the help of what was learnt |
-| `once` | both, but once: the units that `self` spent on its laws in eight days, and as many trials of steps, all with the mind of birth |
+| `once` | both, but once: at least the units that `self` spent on its laws and on its way in ten days, all of them with the mind of birth: it looks for a way as `self` does on its first day, again and again, takes the best, and learns one tongue from everything it found |
 | `tongue`, `way` | one of the two, day after day |
-| `hand` | the tongue; the way is one that the session wrote by hand, from the same kinds of steps, after a day of trying on the open laws |
+| `hand` | the tongue; the way is one that the session wrote by hand from the same kinds of steps, after trying several on the open laws |
 | `ready` | the tongue; the way is written by hand around a step that the system does not have: the rule by which the parts of a law are put together is ready-made in it |
 
 **Exams.** All sealed laws, a purse of 1,000,000 units a law, for the mind of the last day of every arm and for every day of `self`; and the mind of birth with a purse of
@@ -88,16 +89,17 @@ What is compared is the share of sealed laws found with 1,000,000 units a law.
 
 **Decision rule.** Every reading has two tests. Over laws: a law's advantage is averaged over the lives, and the laws are the items of a two-sided sign-flip test (200,000
 resamples). Over lives: a life's advantage is averaged over the laws, and the lives are the items of the exact sign-flip test. A reading holds when its advantage is
-positive, its test over laws, corrected by Holm's procedure within its family, is at most 0.05, its test over lives is at most 0.05, and the CPU of the first
-side is at most 1.15 times that of the second; for A1 and A2 the mind of birth has a purse a hundred times as large as a control, and for B1 `once` has more units than `self`.
+positive, its test over laws, corrected by Holm's procedure within its family, is at most 0.05, and its test over lives is at most 0.05. CPU is measured for every exam and
+every life. If the exams of the first side took more than 1.15 times the CPU of the second's, its purse is made smaller by that ratio before the two are compared. For A1 and A2 the
+mind of birth has its larger purses as a control. B1 does not hold if `once` spent fewer units on its life than `self`, or `self` more than 1.15 times the CPU of `once`.
 
 **Families.** The deciding family holds A1, A2 and B1 and the 22 deciding tests of the protocols RSI-7 to RSI-10 (`rsi10/PLAN.md` on its branch counts them), each of which is
 taken to stand before these. B2 to C2 form the second family.
 
 * **The leap** (hypothesis 1) holds when A1 and A2 hold, `self` finds at least twice as many rate laws as birth, and in at least three quarters of the lives the mind of the
-  last day finds more rate laws with 100,000 units a law than the mind of birth with 10,000,000.
+  last day finds more rate laws with 100,000 units a law than the mind of birth with 10,000,000, a hundred times as many.
 * **The recursion pays** (hypothesis 2) when B1 holds.
-* **Take-off** (hypothesis 3) holds when the days 5 to 8 of `self` bring at least as much as the days 1 to 4, tested over lives.
+* **Take-off** (hypothesis 3) holds when the days 6 to 10 of `self` bring at least as much as the days 1 to 5, tested over lives.
 
 **Reported without a decision:** every arm at every purse in every field; the course of the lives; the units that birth needs for as many laws; the operations and the ways
 that the lives made; the outside tool; the earlier task; the CPU.
@@ -111,7 +113,20 @@ it found, including the rules by which it puts a law together from its parts.
 
 ## Predictions
 
-@PREDICTIONS@
+From the rehearsal: six lives of ten days on the open half, read by the same program ([`results/development/rehearsal/`](results/development/rehearsal/),
+[`reading.json`](results/development/rehearsal/reading.json); the code was that of commit `cf25b8f`). Its exam for the rate laws were the 181 that a life had not had around it. There
+`self` found 77% of them, birth 18%, `once` 60%, `tongue` 58%, `way` 41%, `hand` 77%, `ready` 86%; of the physics and dynamics it had never met 79%, birth 51%, `once` 74%. The arm
+`once` had only half the units there; one life with all of them brought it from 59% to 61%.
+
+* **The leap holds.** A1 between +52 and +66 points of 100 (four times as many rate laws as birth), A2 between +18 and +36 points. All ten lives find more with 100,000 units a law
+  than birth with 10,000,000, and in most of them more than birth with 100,000,000.
+* **The recursion pays.** B1 between +8 and +22 points. B2 and B3 hold, +12 to +25 and +25 to +45. B4 is open: +1 to +9.
+* **There is no take-off.** The first five days bring at least five times what the last five bring. The last five still bring something, 2 to 9 points.
+* C1 is open, between -7 and +8 points: a way that the system finds by itself is about as good as the one the session wrote. C2 does not hold: the ready-made rule for the parts stays ahead
+  by 5 to 14 points with the full purse, and falls behind with 10,000 units.
+* A life ends with 3 to 15 operations of its own.
+* The outside tool finds a third to a half of the physics laws to one part in 100,000 and fewer of the rate laws than `self`, with about a hundred times the CPU.
+* On the repository's earlier task the tongues of the last day score between 0.65 and 0.80 on average, that of birth between 0.55 and 0.62; the record is 0.41.
 
 ## What will not be claimed
 

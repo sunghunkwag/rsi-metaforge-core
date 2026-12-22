@@ -13,7 +13,8 @@ A *mind* is a tongue (what it says readily: ``tongue.py``) and a way (how it goe
    things about which the tongue has no habits yet can only be found like this. The steps are noted for the next day.
 
 What is done on a day is done with the mind of the day before: what was learnt is used to learn. The arms differ in what may change: ``self`` both,
-``tongue`` or ``way`` one of the two; and ``once`` is not allowed to use what it learnt: it gets the units of the whole life of ``self`` in a single day.
+``tongue`` or ``way`` one of the two; and ``once`` is not allowed to use what it learnt: it gets the units of the whole life of ``self`` in a single day, finds with the
+mind of birth, looks for a way as ``self`` does on its first day, again and again from the start, and learns once from all of it.
 """
 from __future__ import annotations
 
@@ -167,14 +168,21 @@ def explore(mind: Mind, world: list, total: int, seed: int):
 
 def live(seed: int, days: int, arm: str = "self", s: Setting = Setting(), say=print, budget=None, start: Mind | None = None) -> list:
     """The minds of a life, day 0 (birth) to the last, with what each day cost and brought. ``budget``: for ``once``, the units that a life
-    of ``self`` spent on its laws, and how many days it had for its way."""
+    of ``self`` spent on its laws and on its way."""
     world, rng = world_of(seed, s.share), np.random.default_rng([11, 2, seed])
     mind, kept = start or Mind(), {}
     out = [{"day": 0, "mind": mind, "laws": 0, "ways": 0, "found": 0, "known": 0}]
     if arm == "once":
         found, laws = explore(mind, world, budget[0], 1_000_000 * seed)
-        way, _, ways = better_way(mind, {}, set(world) - set(found), world, s, rng, 1_000_000 * seed + 500, budget[1])
-        out.append({"day": days, "mind": Mind(T.learn([p for v in found.values() for p in v]), way), "laws": laws, "ways": ways, "found": len(found), "known": len(found)})
+        tongue, unknown = T.learn([p for v in found.values() for p in v]), set(world) - set(found)
+        ways, candidates, r = 0, [Q.BIRTH], 0
+        while ways < budget[1]:                                  # every round is a first day; what one finds is of no use to the next
+            w, _, c = better_way(mind, {}, unknown, world, s, rng, 1_000_000 * seed + 1000 * r + 500)
+            candidates.append(w); ways += c; r += 1
+        candidates = list(dict.fromkeys(candidates))
+        value, c = tried([Mind(tongue, w) for w in candidates], [world[i] for i in rng.permutation(len(world))[:s.follow[1]]], s, 1_000_000 * seed + 999_500)
+        way, ways = candidates[int(np.argmax(value))], ways + c
+        out.append({"day": days, "mind": Mind(tongue, way), "laws": laws, "ways": ways, "found": len(found), "known": len(found)})
         say(f"  once seed {seed}: found {len(found)}/{len(world)}, way {way}, spent {laws:.2e} + {ways:.2e}")
         return out
     for day in range(1, days + 1):
@@ -191,13 +199,22 @@ def live(seed: int, days: int, arm: str = "self", s: Setting = Setting(), say=pr
     return out
 
 
+def tried(minds: list, keys: list, s: Setting, seed: int):
+    """What each mind finds is worth, on the same laws with the same chances, and the units it took."""
+    for m in minds:
+        serial(m.tongue)
+    R = _many([(k, m.tongue, m.way, s.units, [seed, i]) for m in minds for i, k in enumerate(keys)])
+    v = [worth(r[2] if r[1] is not None else float("inf"), s.units) for r in R]
+    return [sum(v[i * len(keys):(i + 1) * len(keys)]) for i in range(len(minds))], sum(r[2] for r in R)
+
+
 def _learnt(sentences: list):
     return T.learn(sentences)
 
 
-def better_way(mind: Mind, kept: dict, unknown: set, world: list, s: Setting, rng, seed: int, times: int = 1):
+def better_way(mind: Mind, kept: dict, unknown: set, world: list, s: Setting, rng, seed: int):
     """The way after trying steps, the notes, and the units it took. ``kept``: the sentences that it knows, by law; ``unknown``: the laws that it did
-    not find when it last tried; ``times``: as many trials as in so many days."""
+    not find when it last tried."""
     order, spent = [world[i] for i in rng.permutation(len(world))], 0
     hard = [k for k in order if k in unknown]
     few = hard[:s.sample[0]]
@@ -214,9 +231,9 @@ def better_way(mind: Mind, kept: dict, unknown: set, world: list, s: Setting, rn
         spent += int(u.sum())
         return np.where(np.array([r[1] is not None for r in R]).reshape(u.shape), u, np.inf), u
     known = list(dict.fromkeys(mind.way + mind.notes))
-    steps = list(dict.fromkeys(known + [changed(known[int(rng.integers(len(known)))], rng) for _ in range(times * s.steps // 2)] + [a_step(rng) for _ in range(times * s.steps // 2)]))
+    steps = list(dict.fromkeys(known + [changed(known[int(rng.integers(len(known)))], rng) for _ in range(s.steps // 2)] + [a_step(rng) for _ in range(s.steps // 2)]))
     f1, _ = trial(steps, few, 0)
-    good = [int(i) for i in np.argsort(-np.isfinite(f1).sum(1), kind="stable")[:times * s.steps // 4] if np.isfinite(f1[i]).any()]
+    good = [int(i) for i in np.argsort(-np.isfinite(f1).sum(1), kind="stable")[:s.steps // 4] if np.isfinite(f1[i]).any()]
     good = sorted(set(good) | {i for i in range(len(steps)) if steps[i] in known})
     found, used = trial([steps[i] for i in good], more, 1)
     way, left = [], np.ones(found.shape[1], dtype=bool)
@@ -230,9 +247,9 @@ def better_way(mind: Mind, kept: dict, unknown: set, world: list, s: Setting, rn
     way = tuple(way) + (Q.BIRTH[0],)
     plain = np.isfinite(found[[j for j, i in enumerate(good) if steps[i][0] == 0]]).any(0)
     beyond = (np.isfinite(found) & ~plain).sum(1) + np.isfinite(f1[good]).sum(1)
-    notes = tuple(steps[good[j]] for j in np.argsort(-beyond, kind="stable")[:times * NOTES] if beyond[j] > 0 and steps[good[j]][0])
+    notes = tuple(steps[good[j]] for j in np.argsort(-beyond, kind="stable")[:NOTES] if beyond[j] > 0 and steps[good[j]][0])
     quick = () if any(st[0] == 0 for st in mind.way[:-1]) else ((0, Q.HOLD, (), (), 14, 0, 1),)
-    ways = list(dict.fromkeys([mind.way, way] + [(*quick, *mind.way[:-1], st, mind.way[-1])[-MOST:] for st in notes[:times * FUTURES - 2]]))
+    ways = list(dict.fromkeys([mind.way, way] + [(*quick, *mind.way[:-1], st, mind.way[-1])[-MOST:] for st in notes[:FUTURES - 2]]))
     # what does each way make of the system?
     def go(minds: list, keys: list, part: int) -> list:
         nonlocal spent
