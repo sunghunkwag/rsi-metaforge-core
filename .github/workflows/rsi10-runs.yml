@@ -132,10 +132,15 @@ jobs:
           POOL: ${{ needs.plan.outputs.pool }}
         run: |
           mkdir -p exams
-          for part in 0 1 2; do
+          # An awake exam holds about 5 GB (every author of the exam reads its record once and keeps it), so at most two
+          # run at once beside the asleep one: three at once were more than a runner's memory (rsi10/PLAN.md, repairs).
+          awake() {
             python -u -m rsi10.experiments.exams awake --lives lives --seed "$SEED" --neutral "$NEUTRAL" --pool "$POOL" \
-              --part "$part" --parts 3 --out "exams/awake_${SEED}_${part}.json" > "exams/log_awake_${SEED}_${part}.txt" 2>&1 &
-          done
+              --part "$1" --parts 3 --out "exams/awake_${SEED}_$1.json" > "exams/log_awake_${SEED}_$1.txt" 2>&1
+          }
+          free -m
+          (awake 0 && awake 2) &
+          awake 1 &
           python -u -m rsi10.experiments.exams asleep --lives lives --seed "$SEED" --neutral "$NEUTRAL" --pool "$POOL" \
             --out "exams/asleep_${SEED}.json" > "exams/log_asleep_${SEED}.txt" 2>&1 &
           fail=0

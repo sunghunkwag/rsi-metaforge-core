@@ -63,6 +63,14 @@ the swaps of the author write in the open frame.
 **Exams, asleep** and **Others** are RSI-9's (`rsi9/PLAN.md`), on the long streams; a successor is scored on the whole of
 each of the 22 streams.
 
+**Repairs.** *The first run (GitHub run 51061961706, from commit `ddd0ddf`) is void.* Its sixty-four lives ended; all sixteen
+exam jobs were stopped three to nine minutes in by the runners' shutdown, before any record was written. An awake exam
+process holds about 5 GB (measured on the development streams with the lives of seeds 33 and 34), and each job ran three of
+them beside the asleep exam, more than a runner's memory; the rehearsal's had come through. The repair is in the workflow
+alone: at most two awake exam processes run at once. Nothing in the code of a life or an exam changes, so the next run's
+lives are the same lives again. No record of an exam was made, and nobody saw a number of the sealed kinds. The next run is
+made from the commit that adds this paragraph (branch `rsi10/run-registered2`).
+
 ## The readings (fixed; `experiments/reading.py`)
 
 An advantage is 100 times the mean logarithm of the second side's code length over the first side's, in per cent.
