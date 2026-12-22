@@ -24,7 +24,7 @@ SAYS = {
     "D3": "its lead over the frozen system widens with age",
     "E1": "its improver beats hand-written variation",
     "E2": "its improver beats the frozen improver",
-    "F1": "the broadcast of the error pays",
+    "F1": "the council, parts that exchange vectors, beats trying lines one by one",
 }
 CLAIM = ("A1", "B1", "B2", "C1")
 
@@ -151,7 +151,7 @@ def main() -> None:
         figure(d, d["course"] | {"title a": "Growth slows with age", "title b": "What the tests compare",
                                  "rows": [("B1", "last-day author against\nbirth author, awake"), ("B2", "last-day author against\nbirth author, asleep"),
                                           ("C1", "own author against\nfrozen author, whole life"), ("C2", "own author against\nhand-written, whole life"),
-                                          ("F1", "with the broadcast\nagainst without")]}, out / "growth.png")
+                                          ("F1", "council against trying\nlines one by one")]}, out / "growth.png")
 
 
 if __name__ == "__main__":

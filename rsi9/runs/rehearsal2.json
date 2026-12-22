@@ -1,0 +1,11 @@
+{
+ "what": "the rehearsal with the council, on development streams",
+ "pool": "dev",
+ "days": 64,
+ "seeds": [
+  201,
+  202,
+  203,
+  204
+ ]
+}

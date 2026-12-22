@@ -172,7 +172,7 @@ def main(argv=None) -> None:
         "D3": W.growth("system self", "system frozen"),
         "E1": W.compare(f"improver self {end}", f"improver hand {end}"),
         "E2": W.compare(f"improver self {end}", f"improver frozen {end}"),
-        "F1": W.compare(f"improver self {end}", f"deaf improver self {end}"),
+        "F1": W.compare(f"improver self {end}", f"one by one, improver self {end}"),
     }
     family = {**{n: R[n]["p_kinds"] for n in FIRST}, **earlier_comparisons()}
     verdicts(R, FIRST, family)

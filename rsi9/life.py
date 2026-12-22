@@ -168,80 +168,160 @@ def fresh(streams, learner):
 @dataclass(frozen=True)
 class Wake:
     work: float = 0.8e9      # computing for one stream (modelled nanoseconds, engine.Meter)
-    heard: int = 60          # new slots a round whose answer to the error is heard
-    waiting: int = 24        # slots heard and not tried that are heard again in the next round
-    slots: int = 10          # of the slots heard, how many are tried in full
-    selectors: int = 4       # new selectors a round (they have no opinions to hear and are tried at once)
-    best: int = 2            # of a round, how many may be kept
+    heard: int = 60          # new slots a round whose opinions are heard
+    waiting: int = 60        # slots heard before that are still in the council
+    brief: int = 40          # how many newcomers, the most promising, hear each other as well
+    moves: int = 6           # of a round, how many may join
+    selectors: int = 2       # new selectors a round (they have no opinions to give and are tried one by one)
     told: int = 5            # of a round, how many promising lines the improver is told about
-    listen: int = 4096       # bytes of the stream on which answers are heard
-    keep: float = 16.0       # bits a kept line must save: about what it costs to name one try and its place,
+    listen: int = 4096       # bytes of the stream on which opinions are given
+    know: int = 1024         # bytes on which a new line is compared in meaning with all before it
+    keep: float = 16.0       # bits a new line must save: about what it costs to name one try and its place,
     price: float = 2.0       # and this for every instruction
-    deaf: bool = False       # a control: no broadcast; the lines the improver prefers are tried in full at once
+    council: bool = True     # False, a control: the lines the improver prefers are tried in full, one by one,
+    slots: int = 10          # so many slots and so many selectors a round, and the best of them put
+    single: int = 4          # in every place in turn
+    best: int = 2
+
+
+class _Waking:
+    """A copy that is being rewritten, the stream it is in, and what was found out so far."""
+
+    def __init__(self, improver, learner, stream, rng, cfg, end):
+        self.improver, self.learner, self.rng, self.cfg, self.end = improver, tuple(learner), rng, cfg, end
+        self.S, self.H = E.Streams([stream]), E.Streams([stream[:cfg.listen]])
+        self.base = float(self.S.set(learner)[0])
+        self.new = fresh(E.Streams([stream[:cfg.know]]), learner)
+        self.share = len(stream) / min(len(stream), cfg.listen)
+        self.newcomers: dict = {}                                 # line -> its opinions on what is listened to
+        self.tries = 0
+
+    def cost(self, line) -> float:
+        return self.cfg.price * len(line)
+
+    def over(self) -> bool:
+        return E.METER.ns >= self.end
+
+    def take(self, learner, trial=None) -> None:
+        self.learner = learner
+        self.S.adopt(trial) if trial else self.S.set(learner)
+        self.base = float(self.S.base[0])
+
+    def by_council(self):
+        """One round: newly written lines give their opinions; they and the learner's own agree on a team."""
+        cfg, S = self.cfg, self.S
+        written = []
+        for x in self.improver.propose(self.rng, cfg.heard, self.new, selector=False):
+            if self.over():
+                break
+            self.newcomers[x] = self.H.slot(x)
+            written.append(x)
+        own, names = E.split(self.learner)[0], list(self.newcomers)
+        moves, alone = S.council([S.opinions(p, cfg.listen) for p in own] + [self.newcomers[x] for x in names],
+                                 [self.cost(p) for p in own] + [cfg.keep + self.cost(x) for x in names],
+                                 len(own), cfg.listen, [self.share], cfg.moves, cfg.brief)
+        saves = dict(zip(names, alone))
+        # the team they agree on, and the one of half the way, are tried
+        best = (0.0, None, None)
+        for m in sorted({len(moves), (len(moves) + 1) // 2} - {0}, reverse=True):
+            team, came, gone = moved(self.learner, names, moves[:m])
+            trial = S.trial(team)
+            self.tries += 1
+            net = self.base - float(trial["base"][0]) + sum(self.cost(x) for x in gone) - sum(cfg.keep + self.cost(x) for x in came)
+            if net > best[0]:
+                best = (net, team, trial)
+        if best[1]:
+            self.take(best[1], best[2])
+        tried = self._selectors(cfg.selectors, 1)
+        S.forget()
+        for x in self.learner:
+            self.newcomers.pop(x, None)
+        order = sorted(self.newcomers, key=lambda x: -saves[x])
+        self.newcomers = {x: self.newcomers[x] for x in order[:cfg.waiting]}
+        promising = [x for x in order[:cfg.told] if saves[x] > cfg.keep + self.cost(x)][::-1]
+        return promising, [x for x in written if saves[x] <= self.cost(x) and x not in self.learner] + tried
+
+    def _selectors(self, n: int, best: int) -> list:
+        """New selectors are tried one by one; the best are put in. Returns those that did not help."""
+        gain = {}
+        for x in self.improver.propose(self.rng, n, self.new, selector=True):
+            if self.over():
+                break
+            gain[x] = self.base - float(self.S.added(x)[0]) - self.cost(x)
+            self.tries += 1
+        for x in sorted(gain, key=lambda x: -gain[x])[:best]:
+            self._place(x, gain[x])
+        return [x for x, g in gain.items() if g <= 0 and x not in self.learner]
+
+    def _place(self, line, gain) -> bool:
+        """Put a line that helps in, in every place in turn; keep it where it helps most."""
+        if gain < -50:
+            return False
+        own = E.split(self.learner)[line.startswith("!")]
+        freed = lambda at: 0.0 if at is None else self.cost(own[at])
+        at, b = min(self.S.places(line), key=lambda o: float(o[1][0]) - freed(o[0]))
+        if self.base - float(b[0]) + freed(at) - self.cost(line) <= self.cfg.keep:
+            return False
+        self.take(E.placed(self.learner, line, at))
+        self.S.forget()
+        return True
+
+    def one_by_one(self):
+        """The control's round: no opinions pass; what the improver prefers is tried in full."""
+        cfg, gain = self.cfg, {}
+        for x in self.improver.propose(self.rng, cfg.slots, self.new, selector=False) + self.improver.propose(self.rng, cfg.single, self.new, selector=True):
+            if self.over():
+                break
+            gain[x] = self.base - float(self.S.added(x)[0]) - self.cost(x)
+            self.tries += 1
+        order = sorted(gain, key=lambda x: -gain[x])
+        for x in order[:cfg.best]:
+            self._place(x, gain[x])
+        return [x for x in order[:cfg.told] if gain[x] > 0 and x not in self.learner][::-1], [x for x in order if gain[x] <= 0 and x not in self.learner]
+
+
+def moved(learner, names, moves):
+    """The learner after the council's ``moves`` (parts are numbered: its own slots, then ``names``), the
+    lines that came and those that went. Who joins takes the place of who leaves."""
+    slots, sels = E.split(learner)
+    parts, team = slots + names, list(slots)
+    for joins, leaves, _ in moves:
+        if leaves < 0:
+            team.append(parts[joins])
+        else:
+            team[team.index(parts[leaves])] = parts[joins]
+    return tuple(team) + tuple("!" + x for x in sels), [x for x in team if x not in slots], [x for x in slots if x not in team]
 
 
 def wake(improver: Improver, record: Record, learner, stream, rng, cfg: Wake = Wake()):
     """Rewrite a copy of ``learner`` for ``stream`` (what has been seen of it). Returns the copy, the
-    lines kept, the lines that did not help and the course: (computing, tries, code length) after
-    every round."""
-    start, end = E.METER.ns, E.METER.ns + cfg.work
-    S, H = E.Streams([stream]), E.Streams([stream[:cfg.listen]])
-    base = float(S.set(learner)[0])
-    new = fresh(H, learner)
+    lines that came into it (each in its shortest form), the lines that did not help and the course:
+    (computing, tries, code length) after every round."""
+    start = E.METER.ns
+    w = _Waking(improver, learner, stream, rng, cfg, start + cfg.work)
     improver.begin(record, learner)
-    waiting: list = []
-    kept_all, dropped_all, tries, course = [], [], 0, [(0, 0, round(base, 2))]
-    while E.METER.ns < end:
-        # the error is broadcast; the lines answer it
-        answer = {}
-        for x in waiting + improver.propose(rng, cfg.slots if cfg.deaf else cfg.heard, new, selector=False):
-            if E.METER.ns >= end:
-                break
-            answer[x] = 1.0 if cfg.deaf else float(S.resonance(x, cfg.listen)[0])
-        order = sorted(answer, key=lambda x: -answer[x])
-        # the strongest are tried in full
-        lines, gain = order[:cfg.slots] + improver.propose(rng, cfg.selectors, new, selector=True), []
-        for x in lines:
-            if E.METER.ns >= end:
-                break
-            gain.append(base - float(S.added(x)[0]))
-        lines = lines[:len(gain)]
-        gain = np.array(gain) - np.array([cfg.price * len(x) for x in lines])
-        tries += len(lines)
-        # the best are kept
-        kept = []
-        for i in np.argsort(-gain, kind="stable")[:cfg.best]:
-            if gain[i] < -50:
-                continue
-            sort = E.split(learner)[lines[i].startswith("!")]
-            freed = lambda at: 0.0 if at is None else cfg.price * len(sort[at])
-            at, b = min(S.places(lines[i]), key=lambda o: float(o[1][0]) - freed(o[0]))
-            if base - float(b[0]) + freed(at) - cfg.price * len(lines[i]) > cfg.keep:
-                line = S.shorten(E.clean(lines[i]))
-                learner = E.placed(learner, line, at)
-                base = float(S.set(learner)[0])
-                S.forget()
-                kept.append(line)
-        tried = set(lines)
-        waiting = [x for x in order if x not in tried][:cfg.waiting]
-        dropped = [x for x, g in zip(lines, gain) if g <= 0] + [x for x in order if x not in tried and answer[x] < 1.0]
-        promising = [E.clean(lines[i]) for i in np.argsort(-gain, kind="stable")[:cfg.told] if gain[i] > 0][::-1]
-        improver.note(kept, promising, dropped)
-        kept_all += kept
+    dropped_all, course = [], [(0, 0, round(w.base, 2))]
+    while not w.over():
+        before = set(w.learner)
+        promising, dropped = w.by_council() if cfg.council else w.one_by_one()
+        improver.note([x for x in w.learner if x not in before], promising, dropped)
         dropped_all += dropped
-        course.append((round(E.METER.ns - start), tries, round(base, 2)))
-    return learner, kept_all, dropped_all, course
+        course.append((round(E.METER.ns - start), w.tries, round(w.base, 2)))
+    kept = [w.H.shorten(x) for x in w.learner if x not in learner]
+    return w.learner, kept, dropped_all, course
 
 
 # ------------------------------------------------------------------ asleep
 
 @dataclass(frozen=True)
 class Sleep:
-    day: int = 60            # lines of the day that hear the error
-    heard: int = 60          # newly written lines that hear it
-    slots: int = 12          # of all these, how many are tried in full
-    selectors: int = 6       # selectors tried in full (half of them of the day)
-    best: int = 4            # how many of the tried lines are placed and put to the gate
+    day: int = 60            # lines of the day that give their opinions
+    heard: int = 60          # newly written lines that do
+    brief: int = 40          # how many of these, the most promising, hear each other as well
+    moves: int = 8           # how many may join
+    selectors: int = 6       # selectors tried one by one (half of them of the day)
+    listen: int = 4096       # bytes of every stream on which opinions are given
+    least: float = 2e-4      # what a newcomer must add to the mean logarithm of the code length
     t: float = 1.0           # the gate's least t over kinds
 
 
@@ -253,43 +333,61 @@ def score(bits_, lengths, groups) -> np.ndarray:
 
 def sleep(improver: Improver, record: Record, learner, day, batches, outer, rng, cfg: Sleep = Sleep()):
     """Rewrite ``learner`` itself. ``day``: the lines kept since the last sleep. ``batches(what, rng)``
-    gives fresh streams: ``search`` (one of every train kind), ``place`` (shorter ones), ``meaning``
-    (short ones), ``gate`` (several of every train kind and of every gate kind). ``outer`` draws the
-    streams and nothing else, ``rng`` everything the improver draws, so that improvers that draw
-    differently meet the same streams. Returns the learner, the lines taken in, the useless ones and
-    a log of the gate."""
-    A, new = batches("search", outer), fresh(batches("meaning", outer), learner)
-    B, V = batches("place", outer), batches("gate", outer)
-    base = score(A.set(learner), A.len, A.groups)
+    gives fresh streams: ``search`` (one of every train kind), ``meaning`` (short ones), ``gate`` (several
+    of every train kind and of every gate kind). ``outer`` draws the streams and nothing else, ``rng``
+    everything the improver draws, so that improvers that draw differently meet the same streams.
+    Returns the learner, the lines taken in, the useless ones and a log of the gate."""
+    learner = tuple(learner)
+    A, new, V = batches("search", outer), fresh(batches("meaning", outer), learner), batches("gate", outer)
+    A.set(learner)
+    v0, train, log = score(V.set(learner), V.len, V.groups), V.train_kinds, []
     improver.begin(record, learner)
+
+    def gate(team):
+        """Does it help on fresh streams, of the train kinds and of the gate kinds? (gain or None, trial)"""
+        trial = V.trial(team)
+        d = v0 - score(trial["base"], V.len, V.groups)
+        t = d.mean() / (d.std(ddof=1) / np.sqrt(len(d)) + 1e-12)
+        ok = bool(d[:train].mean() > 0 and d[train:].mean() > 0 and t > cfg.t)
+        log.append(([x for x in team if x not in learner], round(float(d[:train].mean()), 6), round(float(d[train:].mean()), 6), round(float(t), 3), ok))
+        return float(d.mean()) if ok else None, trial
+
+    # slots: the lines of the day and newly written ones give their opinions on one stream of every train kind
     today = [x for x in dict.fromkeys(day) if new(x)]
     today = [today[i] for i in rng.permutation(len(today))]
-    slots = [x for x in today if not x.startswith("!")][:cfg.day] + improver.propose(rng, cfg.heard, new, selector=False)
+    names = [x for x in today if not x.startswith("!")][:cfg.day] + improver.propose(rng, cfg.heard, new, selector=False)
+    part = E.Streams([A.data[a:a + min(n, cfg.listen)] for a, n in zip(np.cumsum(A.len) - A.len, A.len)])
+    own = E.split(learner)[0]
+    weight = A.len / np.minimum(A.len, cfg.listen) / (A.base + 0.02 * A.len) / A.n
+    moves, alone = A.council([A.opinions(p, cfg.listen) for p in own] + [part.slot(x) for x in names], [0.0] * len(own) + [cfg.least] * len(names),
+                             len(own), cfg.listen, weight, cfg.moves, cfg.brief)
+    best = (0.0, None, None)
+    for m in sorted({len(moves), (len(moves) + 1) // 2, (len(moves) + 3) // 4} - {0}, reverse=True):
+        team, _, _ = moved(learner, names, moves[:m])
+        d, trial = gate(team)
+        if d is not None and d > best[0]:
+            best = (d, team, trial)
+    now = learner
+    if best[1]:
+        now = best[1]
+        V.adopt(best[2])
+        v0 = score(V.base, V.len, V.groups)
+        A.adopt(A.trial(now))
+    # selectors: tried one by one on the same streams, the best put to the gate in every place
     half = cfg.selectors // 2
     sels = [x for x in today if x.startswith("!")][:half]
     sels += improver.propose(rng, cfg.selectors - len(sels), new, selector=True)
-    answer = np.array([float((A.resonance(x, 4096) / A.base).mean()) for x in slots])
-    lines = [slots[i] for i in np.argsort(-answer, kind="stable")[:cfg.slots]] + sels
-    gain = np.array([(base - score(A.added(x), A.len, A.groups)).mean() for x in lines])
-    B.set(learner)
-    v0 = score(V.set(learner), V.len, V.groups)
-    taken, log, train = [], [], V.train_kinds
-    for i in np.argsort(-gain, kind="stable")[:cfg.best]:
-        line, b0 = E.clean(lines[i]), score(B.base, B.len, B.groups)
-        at, b = max(((p, float((b0 - score(x, B.len, B.groups)).mean())) for p, x in B.places(line)), key=lambda o: o[1])
-        if b <= 0:
-            continue
-        trial = E.placed(learner, line, at)
-        v1 = score(V.set(trial), V.len, V.groups)
-        d = v0 - v1
-        t = d.mean() / (d.std(ddof=1) / np.sqrt(len(d)) + 1e-12)
-        ok = bool(d[:train].mean() > 0 and d[train:].mean() > 0 and t > cfg.t)
-        log.append((line, at, round(float(d[:train].mean()), 6), round(float(d[train:].mean()), 6), round(float(t), 3), ok))
-        if ok:
-            learner, v0 = trial, v1
-            B.set(learner)
-            taken.append(line)
-    return learner, taken, [x for x, g in zip(lines, gain) if g <= 0], log
+    base = score(A.base, A.len, A.groups)
+    gain = {x: float((base - score(A.added(x), A.len, A.groups)).mean()) for x in sels}
+    x = max(gain, key=gain.get) if gain else None
+    if x and gain[x] > 0:
+        at, b = max(((p, float((base - score(b, A.len, A.groups)).mean())) for p, b in A.places(x)), key=lambda o: o[1])
+        if b > cfg.least:
+            team = E.placed(now, x, at)
+            if gate(team)[0] is not None:
+                now = team
+    useless = [x for x, g in zip(names, alone) if g <= 0 and x not in now] + [x for x, g in gain.items() if g <= 0 and x not in now]
+    return now, [x for x in now if x not in learner], useless, log
 
 
 # ------------------------------------------------------------------ a life

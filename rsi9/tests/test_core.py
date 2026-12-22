@@ -117,9 +117,78 @@ class Engine(unittest.TestCase):
         self.assertIn(int(np.argmax(g)), np.argsort(-r)[:2])
 
 
+    def test_a_trial_is_what_setting_would_be(self):
+        S, T = E.Streams(X[:3]), E.Streams(X[:3])
+        S.set(SOME)
+        before = S.base.copy()
+        other = E.placed(E.placed(SOME, "3b2b", 2), "7b", None)
+        t = S.trial(other)
+        np.testing.assert_array_equal(S.base, before)
+        np.testing.assert_array_equal(t["base"], T.set(other))
+        S.adopt(t)
+        np.testing.assert_array_equal(S.added("9b"), T.added("9b"))
+        np.testing.assert_array_equal(S.opinions("7b", 100)[800:1600], E.Streams([X[1][:100]]).slot("7b"))
+
+    def test_the_council_does_its_arithmetic(self):
+        """The moves and their values against a plain computation of the best weights of every team."""
+        rng = np.random.default_rng(5)
+        xs = [world.stream("gate/chess_games", 0)[:3000], world.stream("train/ecg_mit_bih", 0)[:1500]]
+        own = [f"{i}b" for i in range(9)] + [f"{i}b0b" for i in range(1, 7)]                      # a full learner
+        come = [L.random_line(rng, False) for _ in range(25)] + ["2b1b0b", "l", "p2%", "0b1bl"]
+        use, share, moves = 2000, [1.5, 0.5], 4
+        S = E.Streams(xs)
+        S.set(tuple(own) + ("!", "!0b"))
+        T = E.Streams([x[:use] for x in xs])
+        cols = [T.slot(p) for p in own + come]
+        prices = [2.0 * len(p) for p in own] + [16 + 2.0 * len(p) for p in come]
+        got, alone = S.council(cols, prices, len(own), use, share, moves, brief=100)
+        C, stiff, w0, n0 = np.array(cols, dtype=float) / 256, 1 / E.RATE, E.start_weight(E.MAX_SLOTS), len(own)
+        jobs, at, frm = [], 0, 0
+        for k, x in enumerate(xs):
+            m = min(len(x), use)
+            e, r, y = (v[8 * at:8 * at + 8 * m].astype(float) for v in (S.error, S.room, S.said))
+            for b in range(8):
+                o = C[:, 8 * frm:8 * frm + 8 * m][:, b::8]
+                jobs.append((share[k], (o * r[b::8]) @ o.T + stiff * np.eye(len(C)), o @ (e + r * y)[b::8] + stiff * w0))
+            at, frm = at + len(x), frm + m
+
+        def value(team):
+            return sum(w * (0.5 * h[team] @ np.linalg.solve(A[np.ix_(team, team)], h[team]) - 0.5 * stiff * w0 ** 2 * len(team)) for w, A, h in jobs) / np.log(2)
+        base, team, total, seen = value(list(range(n0))), list(range(n0)), 0.0, set()
+        np.testing.assert_allclose(alone, [value(list(range(n0)) + [i]) - base for i in range(n0, len(C))], atol=0.05)
+        for joins, leaves, said in got:
+            others = [i for i in range(n0, len(C)) if i not in seen and i not in team]
+            now = value(team)
+            adds = [value(team + [i]) - now - prices[i] for i in others]
+            self.assertEqual(joins, others[int(np.argmax(adds))])
+            more = team + [joins]
+            misses = [value(more) - value([a for a in more if a != j]) - prices[j] for j in team]
+            self.assertEqual(leaves, team[int(np.argmin(misses))])
+            team, total = [a for a in more if a != leaves], total + max(adds) - min(misses)
+            self.assertAlmostEqual(said, total, delta=0.2)
+            seen.add(joins)
+        self.assertGreaterEqual(len(got), 2)
+
+    def test_the_council_sees_what_a_try_finds(self):
+        """The team it agrees on helps nearly as much as it says, and more than any single line."""
+        x = world.stream("gate/chess_games", 0)[:8192]
+        S = E.Streams([x])
+        own = ("", "0b", "1b", "2b", "3b", "4b", "5b", "6b", "7b", "8b", "p2%", "p3%", "p4%", "9b", "p5%", "!")
+        base = float(S.set(own)[0])
+        come = ["0b1b", "0b1b2b", "1b2b", "0b2b", "l", "0b1bl", "0b1b2bl", "5b0b", "3b2b1b0b"]
+        parts = [S.opinions(p, 8192) for p in E.split(own)[0]] + [S.slot(c) for c in come]
+        moves, _ = S.council(parts, [0.0] * 15 + [16.0] * len(come), 15, 8192, [1.0], 5)
+        team, came, gone = L.moved(own, come, moves)
+        saved = base - float(S.trial(team)["base"][0])
+        best = max(base - float(b[0]) for c in come for _, b in S.places(c))
+        self.assertEqual((len(E.split(team)[0]), len(came)), (15, len(gone)))
+        self.assertGreater(saved, best)
+        self.assertGreater(saved, 0.4 * moves[-1][2])
+
+
 class Life(unittest.TestCase):
-    CFG = L.Life(days=2, streams=2, wake=L.Wake(work=0.12e9, heard=12, slots=4, selectors=2),
-                 sleep=L.Sleep(day=6, heard=6, slots=3, selectors=2, best=2))
+    CFG = L.Life(days=2, streams=2, wake=L.Wake(work=0.12e9, heard=12, selectors=1),
+                 sleep=L.Sleep(day=6, heard=6, moves=3, selectors=2))
 
     def test_wake_keeps_its_budget_and_only_gains(self):
         x = world.stream("train/table_weather", 1, 0, 4096)
@@ -139,18 +208,18 @@ class Life(unittest.TestCase):
             self.assertAlmostEqual(c[-1], E.bits(g, x), delta=0.02)
             self.assertEqual(len(rec.kept), 15)                                   # a job does not touch the record it was given
 
-    def test_without_the_broadcast_nothing_is_heard(self):
-        x, calls, real = world.stream("train/code_c", 1, 0, 4096), [], E.Streams.resonance
+    def test_in_the_control_nobody_gives_opinions(self):
+        x, calls, real = world.stream("train/code_c", 1, 0, 4096), [], E.Streams.council
         try:
-            E.Streams.resonance = lambda self, *a: calls.append(a) or real(self, *a)
-            for deaf in (True, False):
+            E.Streams.council = lambda self, *a: calls.append(1) or real(self, *a)
+            for council in (True, False):
                 calls.clear()
                 g, kept, _, course = L.wake(L.Improver("self", SOME), L.Record(["0b1b", "1b2b"] * 9), E.BLANK, x, np.random.default_rng(4),
-                                            L.Wake(work=0.15e9, deaf=deaf))
-                self.assertEqual(bool(calls), not deaf)
+                                            L.Wake(work=0.15e9, council=council))
+                self.assertEqual(bool(calls), council)
                 self.assertTrue(kept and course[-1][2] < course[0][2])
         finally:
-            E.Streams.resonance = real
+            E.Streams.council = real
 
     def test_lives_of_a_seed_share_their_world_and_never_read_sealed_kinds(self):
         seen = {}

@@ -60,6 +60,12 @@ class Meter:
     def ask(self, size, slots, selectors):
         self.ns += size * (350.0 + 90.0 * slots + 200.0 * (selectors - 1))
 
+    def copy_columns(self, size):
+        self.ns += size * 60.0
+
+    def council(self, size, parts, inside, brief):
+        self.ns += size * (6.0 * parts + 0.3 * inside * parts + 0.15 * brief * brief)
+
 
 METER = Meter()
 
@@ -86,7 +92,8 @@ def lib():
             "ulm_init": (None, []), "ulm_scratch_new": (P, []), "ulm_scratch_free": (None, [P]),
             "ulm_mixers_new": (P, [I]), "ulm_mixers_free": (None, [P]),
             "ulm_slot": (None, [P, S, P, P, I, P]), "ulm_selector": (None, [P, S, P, P, I, P, P]),
-            "ulm_mix": (None, [P, P, ctypes.c_uint32, P, I, P, P, I, P, P, I, F, F, P, P, P]),
+            "ulm_mix": (None, [P, P, ctypes.c_uint32, P, I, P, P, I, P, P, I, F, F, P, P, P, P]),
+            "ulm_council": (I, [P, I, I, I, I, P, I, I, P, P, P, P, P, D, D, I, P, P, P, P]),
             "ulm_resonance": (None, [P, S, P, P, I, I, P, P, P]),
             "ulm_meaning": (U, [P, S, P, P, I]), "ulm_shorten": (None, [P, S, P, P, I, S]),
             "ulm_learner_new": (P, [P, I, P, I, F, F, I]), "ulm_learner_free": (None, [P]), "ulm_learner_copy": (P, [P]),
@@ -216,24 +223,45 @@ class Streams:
         return "!" + out if line.startswith("!") else out
 
     # -- a learner on this batch
+    def _column(self, prog: str) -> np.ndarray:
+        if prog not in self._slot:
+            self._slot[prog] = self.slot(prog)
+        return self._slot[prog]
+
     def set(self, lines) -> np.ndarray:
         """Take a learner; the code length of every stream in bits."""
+        self.slots, self.sels, self.X = [], [], np.zeros((self.data.size * 8, 16), dtype=np.int16)
+        self.adopt(self.trial(lines))
+        return self.base
+
+    def trial(self, lines) -> dict:
+        """What another learner would be on this batch: its code lengths are ``["base"]``. The learner at
+        hand stays, until the trial is adopted. A slot that is at the same place in both costs nothing."""
         slots, sels = split(lines)
         assert 1 <= len(slots) <= MAX_SLOTS and 1 <= len(sels) <= MAX_SELECTORS
-        for p in slots:
-            if p not in self._slot:
-                self._slot[p] = self.slot(p)
+        X = self.X.copy()
+        METER.copy_columns(self.data.size)
+        for i, p in enumerate(slots):
+            if i >= len(self.slots) or self.slots[i] != p:
+                X[:, i] = self._column(p)
         for p in sels:
             if p not in self._sel:
                 self._sel[p] = self.selector(p)
-        self.slots, self.sels = slots, sels
-        self.X = np.zeros((self.data.size * 8, 16), dtype=np.int16)
-        for i, p in enumerate(slots):
-            self.X[:, i] = self._slot[p]
-        self.R = [self._sel[p] for p in sels]
-        self.error, self.room = np.empty(self.data.size * 8, dtype=np.float32), np.empty(self.data.size * 8, dtype=np.float32)
-        self.base = self._mix(listen=True)
-        return self.base
+        t = {"slots": slots, "sels": sels, "X": X, "R": [self._sel[p] for p in sels],
+             **{k: np.empty(self.data.size * 8, dtype=np.float32) for k in ("error", "room", "said")}}
+        t["base"] = self._mix(of=t)
+        return t
+
+    def adopt(self, trial: dict) -> None:
+        for k, v in trial.items():
+            setattr(self, k, v)
+
+    def opinions(self, prog: str, use: int) -> np.ndarray:
+        """A slot's opinions on the first ``use`` bytes of every stream, 8 a byte, stream after stream."""
+        c, at = self._column(prog), np.concatenate([[0], np.cumsum(self.len)]) * 8
+        if self.n == 1:
+            return c[:8 * use]
+        return np.concatenate([c[a:min(b, a + 8 * use)] for a, b in zip(at[:-1], at[1:])])
 
     def resonance(self, line: str, use: int = 1 << 30) -> np.ndarray:
         """How strongly a slot answers the learner's error, stream by stream (their first ``use`` bytes):
@@ -245,22 +273,41 @@ class Streams:
                             self.error.ctypes.data, self.room.ctypes.data, out.ctypes.data)
         return out
 
+    def council(self, columns, prices, inside: int, use: int, weight, moves: int, brief: int = 40):
+        """The learner's own slots (the first ``inside`` of ``columns``) and slots that would join it, each
+        given by its opinions on the first ``use`` bytes of every stream, agree on a team: see
+        ``ulm_council``. Nothing passes between them but inner products of their opinions, weighed by what
+        the learner said, how it erred and how much is still open. Returns the moves, (who joins, who
+        leaves or -1, bits saved by all moves so far), and what every newcomer would save alone."""
+        n = len(columns)
+        METER.council(int(np.minimum(self.len, use).sum()), n, inside, min(brief, n - inside))
+        cols = (ctypes.c_void_p * n)(*[c.ctypes.data for c in columns])
+        weight, prices = np.asarray(weight, dtype=np.float64), np.asarray(prices, dtype=np.float64)
+        joined, left, value = np.empty(moves, dtype=np.int32), np.empty(moves, dtype=np.int32), np.empty(moves, dtype=np.float64)
+        alone = np.empty(n, dtype=np.float64)
+        m = lib().ulm_council(cols, n, inside, MAX_SLOTS, brief, self.len.ctypes.data, self.n, use, self.error.ctypes.data, self.room.ctypes.data,
+                              self.said.ctypes.data, weight.ctypes.data, prices.ctypes.data, 1.0 / RATE, start_weight(MAX_SLOTS), moves,
+                              joined.ctypes.data, left.ctypes.data, value.ctypes.data, alone.ctypes.data)
+        return [(int(a), int(b), float(v)) for a, b, v in zip(joined[:m], left[:m], value[:m])], alone[inside:]
+
     def forget(self) -> None:
         """Drop the columns of programs that are not the learner's own."""
         self._slot = {p: self._slot[p] for p in self.slots}
         self._sel = {p: self._sel[p] for p in self.sels}
 
-    def _mix(self, column=None, at: int = 15, R=None, listen: bool = False) -> np.ndarray:
-        R = self.R if R is None else R
+    def _mix(self, column=None, at: int = 15, R=None, of: dict | None = None) -> np.ndarray:
+        """The code lengths of the learner at hand, with a further column at place ``at`` or with other
+        selectors; or those of a trial, whose error, room and said are written."""
+        X, slots, R = (of["X"], of["slots"], of["R"]) if of else (self.X, self.slots, self.R if R is None else R)
         METER.mix(self.data.size, len(R))
-        mask = (1 << len(self.slots)) - 1
-        n = len(self.slots) + (1 if column is not None and at >= len(self.slots) else 0)
+        mask = (1 << len(slots)) - 1
+        n = len(slots) + (1 if column is not None and at >= len(slots) else 0)
         ps = (ctypes.c_void_p * len(R))(*[r[0].ctypes.data for r in R])
         pr = (ctypes.c_void_p * len(R))(*[r[1].ctypes.data for r in R])
         bits = np.empty(self.n, dtype=np.float64)
-        lib().ulm_mix(_scratch()[1], self.X.ctypes.data, mask, None if column is None else column.ctypes.data, at, ps, pr, len(R),
+        lib().ulm_mix(_scratch()[1], X.ctypes.data, mask, None if column is None else column.ctypes.data, at, ps, pr, len(R),
                       self.data.ctypes.data, self.len.ctypes.data, self.n, start_weight(n), RATE, bits.ctypes.data,
-                      self.error.ctypes.data if listen else None, self.room.ctypes.data if listen else None)
+                      *(of[k].ctypes.data if of else None for k in ("error", "room", "said")))
         return bits
 
     def added(self, line: str) -> np.ndarray:

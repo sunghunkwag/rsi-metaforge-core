@@ -366,11 +366,12 @@ void ulm_mixers_free(void *p) { Mixers *m = p; free(m->W); free(m); }
 
 /* X: 16 numbers a bit, the outputs of up to 16 slots (columns not in `mask` are ignored); `extra`, if
  * given, is a further column put at place `at`. set[r], rate[r]: a selector's outputs, one a byte.
- * bits: the code length of each stream, in bits. error, room (or NULL): for every bit, the bit minus
- * the prediction q, and q (1 - q): what ulm_resonance listens to. */
+ * bits: the code length of each stream, in bits. error, room, said (or NULL): for every bit, the bit
+ * minus the prediction q, q (1 - q), and the prediction before squashing: what ulm_resonance and
+ * ulm_overlaps listen to. */
 void ulm_mix(void *mix, const int16_t *X, uint32_t mask, const int16_t *extra, int at, const uint8_t *const *set,
              const int8_t *const *rate, int R, const uint8_t *data, const int *len, int streams, float w0, float lr,
-             double *bits, float *error, float *room) {
+             double *bits, float *error, float *room, float *said) {
     Mixers *M = mix;
     v16 use, init;
     int inputs = 0;
@@ -410,7 +411,7 @@ void ulm_mix(void *mix, const int16_t *X, uint32_t mask, const int16_t *extra, i
                 }
                 y *= each;
                 total += COST[bit > 0 ? sqi(y) : SQN - sqi(y)];
-                if (error) { float q = SQUASH[sqi(y)]; error[t] = bit - q; room[t] = q * (1.0f - q); }
+                if (error) { float q = SQUASH[sqi(y)]; error[t] = bit - q; room[t] = q * (1.0f - q); said[t] = y; }
             }
         }
         bits[k] = total;
@@ -749,4 +750,231 @@ void ulm_resonance(Scratch *c, const char *src, const uint8_t *data, const int *
         if (c->base > 0xF0000000u) { memset(c->last, 0, sizeof(Last) << LAST_BITS); c->base = 1; }
         data += len[k]; t0 += 8 * (size_t)len[k];
     }
+}
+
+/* ------------------------------------------------------------------ the council */
+
+/* Many parts, those of the learner and those that would join it, each with the vector x of its
+ * opinions on the same bits. The learner broadcasts what it said (y), how it erred (e = bit - q) and
+ * how much of a bit is still open (r = q (1 - q)). Near the present prediction the code length of a team
+ * with weights u is, to second order, const - h u + u H u / 2 with
+ *     h_i = sum x_i (e + r y),    H_ij = sum r x_i x_j,
+ * so all that has to pass between the parts is these inner products of their vectors. They are taken
+ * for each stream and each of the eight bit positions, for which the mixers have weights of their own. */
+
+typedef double d8 __attribute__((vector_size(64), aligned(64)));       /* one number for each bit position */
+enum { SPAN = 256, WIDE = SPAN / 2 };                                  /* bytes a block; a v16 holds two bytes */
+
+/* The opinions of a part on a block of c bytes (even), each weighed by the root of what is open. */
+static inline void weighed(const int16_t *x, const v16 *root, int c, v16 *z) {
+    typedef int16_t s16 __attribute__((vector_size(32), aligned(2)));
+    typedef int32_t s32 __attribute__((vector_size(64)));
+    for (int q = 0; q < c / 2; q++)
+        z[q] = __builtin_convertvector(__builtin_convertvector(*(const s16 *)(x + 16 * q), s32), v16) * root[q];
+}
+/* What the learner broadcasts on a block: the root of what is open, and what it would have to hear. */
+static inline void broadcast(const float *error, const float *room, const float *said, int c, v16 *root, v16 *goal) {
+    float *r = (float *)root, *g = (float *)goal;
+    for (int t = 0; t < 8 * c; t++) {
+        float s = sqrtf(room[t]);
+        r[t] = s * (1.0f / 256);
+        g[t] = error[t] / (s + 1e-6f) + s * said[t];
+    }
+}
+static inline void give(d8 *to, v16 a) { for (int b = 0; b < 8; b++) (*to)[b] += (double)a[b] + (double)a[b + 8]; }
+
+/* The inner products of u with the m vectors z[0], z[1], ..., each WIDE long, over `c` bytes. */
+static void products(const v16 *u, const v16 *z, int m, int c, d8 *to) {
+    int j = 0;
+    for (; j + 7 < m; j += 8) {
+        const v16 *v = z + (size_t)j * WIDE;
+        v16 a0 = {0}, a1 = {0}, a2 = {0}, a3 = {0}, a4 = {0}, a5 = {0}, a6 = {0}, a7 = {0};
+        for (int q = 0; q < c / 2; q++) {
+            v16 w = u[q];
+            a0 += w * v[q];            a1 += w * v[q + WIDE];     a2 += w * v[q + 2 * WIDE]; a3 += w * v[q + 3 * WIDE];
+            a4 += w * v[q + 4 * WIDE]; a5 += w * v[q + 5 * WIDE]; a6 += w * v[q + 6 * WIDE]; a7 += w * v[q + 7 * WIDE];
+        }
+        give(&to[j], a0); give(&to[j + 1], a1); give(&to[j + 2], a2); give(&to[j + 3], a3);
+        give(&to[j + 4], a4); give(&to[j + 5], a5); give(&to[j + 6], a6); give(&to[j + 7], a7);
+    }
+    for (; j < m; j++) {
+        const v16 *v = z + (size_t)j * WIDE;
+        v16 a = {0};
+        for (int q = 0; q < c / 2; q++) a += u[q] * v[q];
+        give(&to[j], a);
+    }
+}
+
+/* One step of Gauss-Jordan elimination (the sweep operator) on symmetric matrices A of m rows, one for
+ * each bit position, whose last row holds h: takes part p into the team or, done again, out of it. */
+static void sweep(d8 *A, int m, int p, d8 *row, int out) {
+    d8 *P = A + (size_t)p * (size_t)m, d = P[p], one = {1, 1, 1, 1, 1, 1, 1, 1}, back = out ? -one : one;
+    for (int j = 0; j < m; j++) row[j] = P[j];
+    for (int i = 0; i < m; i++) {
+        if (i == p) continue;
+        d8 *R = A + (size_t)i * (size_t)m, f = R[p] / d;
+        for (int j = 0; j < m; j++) R[j] -= f * row[j];
+        R[p] = back * f;
+    }
+    for (int j = 0; j < m; j++) P[j] = back * row[j] / d;
+    P[p] = -one / d;
+}
+static inline double all8(d8 a) { return ((a[0] + a[4]) + (a[2] + a[6])) + ((a[1] + a[5]) + (a[3] + a[7])); }
+
+/* ulm_council: the parts agree on a team. Parts 0 .. inside-1 are the learner's own, the others would
+ * join. cols[i]: the opinions of part i on the first `use` bytes of every stream, 8 a byte, stream after
+ * stream; error, room, said: of the whole streams, as ulm_mix wrote them. The value of a team is what its
+ * best weights save, in bits, counting that the mixers learn them on line (which costs about
+ * |u - w0|^2 / (2 rate): `stiff` is 1 / rate), over all streams, each with its weight. price[i]: what it costs,
+ * in bits, to have part i in the team (for a part of the learner: what is refunded when it leaves). A team
+ * has at most `most` parts.
+ *
+ * First every newcomer hears the learner's own parts: alone[i] is what it would save if it alone joined
+ * and nobody left (price not counted). The `brief` newcomers that would save most then hear each other. Move
+ * after move the one that adds most joins and, when the team is over full, the part that is missed least
+ * leaves, until nobody adds more than its price or `moves` are done.
+ * joined[m], left[m]: who joined and who left (-1: nobody) in move m; value[m]: what the moves up to m save
+ * together, net of prices. Returns the number of moves. */
+int ulm_council(const int16_t *const *cols, int n, int inside, int most, int brief, const int *len, int streams, int use,
+                const float *error, const float *room, const float *said, const double *weight, const double *price,
+                double stiff, double w0, int moves, int *joined, int *left, double *value, double *alone) {
+    const double bit = 1.4426950408889634;
+    double constant = 0;
+    for (int k = 0; k < streams; k++) constant += weight[k];
+    constant *= 8 * 0.5 * stiff * w0 * w0;
+    int come = n - inside, few = come < brief ? come : brief;
+    size_t row = (size_t)n + 1;
+    d8 *B = aligned_alloc(64, sizeof(d8) * (size_t)streams * (size_t)inside * row);      /* own parts with all, last: h */
+    d8 *D = aligned_alloc(64, sizeof(d8) * (size_t)streams * (size_t)n * 2);             /* all: with themselves, h */
+    v16 *Z = aligned_alloc(64, sizeof(v16) * (size_t)(n + 1) * WIDE), root[WIDE];
+    memset(B, 0, sizeof(d8) * (size_t)streams * (size_t)inside * row);
+    memset(D, 0, sizeof(d8) * (size_t)streams * (size_t)n * 2);
+    double *worth = malloc(sizeof(double) * (size_t)n);
+    int *who = malloc(sizeof(int) * (size_t)(inside + few + 1));
+    for (int i = 0; i < n; i++) alone[i] = 0;
+
+    size_t from = 0, at = 0;
+    for (int k = 0; k < streams; k++) {
+        int whole = len[k] < use ? len[k] : use, m = whole & ~1;
+        for (int lo = 0; lo < m; lo += SPAN) {
+            int c = m - lo < SPAN ? m - lo : SPAN;
+            size_t x0 = from + 8 * (size_t)lo, t0 = at + 8 * (size_t)lo;
+            v16 *goal = Z + (size_t)n * WIDE;
+            broadcast(error + t0, room + t0, said + t0, c, root, goal);
+            for (int i = 0; i < n; i++) weighed(cols[i] + x0, root, c, Z + (size_t)i * WIDE);
+            for (int i = 0; i < inside; i++)
+                products(Z + (size_t)i * WIDE, Z + (size_t)i * WIDE, n + 1 - i, c, B + ((size_t)k * (size_t)inside + (size_t)i) * row + i);
+            for (int i = inside; i < n; i++) {
+                d8 *d = D + ((size_t)k * (size_t)n + (size_t)i) * 2;
+                products(Z + (size_t)i * WIDE, Z + (size_t)i * WIDE, 1, c, &d[0]);
+                products(Z + (size_t)i * WIDE, goal, 1, c, &d[1]);
+            }
+        }
+        from += 8 * (size_t)whole; at += 8 * (size_t)len[k];
+    }
+
+    /* every newcomer hears the learner's own parts */
+    int own = inside + 1;
+    d8 *K = aligned_alloc(64, sizeof(d8) * (size_t)own * (size_t)own), *line = aligned_alloc(64, sizeof(d8) * (size_t)(inside + few + 2));
+    const d8 zero = {0}, half = zero + 0.5, soft = zero + stiff, pull = zero + stiff * w0;
+    for (int k = 0; k < streams; k++) {
+        const d8 *Bk = B + (size_t)k * (size_t)inside * row;
+        for (int i = 0; i < inside; i++) {
+            for (int j = i; j < inside; j++) K[i * own + j] = K[j * own + i] = Bk[(size_t)i * row + (size_t)j] + (i == j ? soft : zero);
+            K[i * own + inside] = K[inside * own + i] = Bk[(size_t)i * row + (size_t)n] + pull;
+        }
+        K[inside * own + inside] = zero;
+        for (int i = 0; i < inside; i++) sweep(K, own, i, line, 0);
+        for (int i = inside; i < n; i++) {
+            const d8 *d = D + ((size_t)k * (size_t)n + (size_t)i) * 2;
+            d8 open = d[0] + soft, says = d[1] + pull;
+            for (int p = 0; p < inside; p++) {
+                d8 a = zero;
+                for (int q = 0; q < inside; q++) a += K[p * own + q] * Bk[(size_t)q * row + (size_t)i];   /* minus the inverse, times */
+                open += a * Bk[(size_t)p * row + (size_t)i];
+                says -= K[p * own + inside] * Bk[(size_t)p * row + (size_t)i];
+            }
+            alone[i] += weight[k] * all8(half * says * says / open);
+        }
+    }
+    for (int i = inside; i < n; i++) { alone[i] = (alone[i] - constant) * bit; worth[i] = alone[i] - price[i]; }
+
+    /* the most promising hear each other */
+    for (int i = 0; i < inside; i++) who[i] = i;
+    for (int f = 0; f < few; f++) {
+        int best = -1;
+        for (int i = inside; i < n; i++) if (worth[i] > -1e300 && (best < 0 || worth[i] > worth[best])) best = i;
+        who[inside + f] = best; worth[best] = -1e301;
+    }
+    int N = inside + few, M = N + 1, done = 0, size = inside;
+    d8 *A = aligned_alloc(64, sizeof(d8) * (size_t)streams * (size_t)M * (size_t)M), *G = aligned_alloc(64, sizeof(d8) * (size_t)streams * (size_t)(few + 1) * (size_t)(few + 1));
+    memset(G, 0, sizeof(d8) * (size_t)streams * (size_t)(few + 1) * (size_t)(few + 1));
+    from = at = 0;
+    for (int k = 0; k < streams; k++) {
+        int whole = len[k] < use ? len[k] : use, m = whole & ~1;
+        for (int lo = 0; lo < m; lo += SPAN) {
+            int c = m - lo < SPAN ? m - lo : SPAN;
+            size_t x0 = from + 8 * (size_t)lo, t0 = at + 8 * (size_t)lo;
+            broadcast(error + t0, room + t0, said + t0, c, root, Z + (size_t)n * WIDE);
+            for (int i = 0; i < few; i++) weighed(cols[who[inside + i]] + x0, root, c, Z + (size_t)i * WIDE);
+            for (int i = 0; i < few; i++)
+                products(Z + (size_t)i * WIDE, Z + (size_t)i * WIDE, few - i, c, G + ((size_t)k * (size_t)(few + 1) + (size_t)i) * (size_t)(few + 1) + i);
+        }
+        from += 8 * (size_t)whole; at += 8 * (size_t)len[k];
+    }
+    for (int k = 0; k < streams; k++) {
+        d8 *a = A + (size_t)k * (size_t)M * (size_t)M;
+        const d8 *Bk = B + (size_t)k * (size_t)inside * row, *g = G + (size_t)k * (size_t)(few + 1) * (size_t)(few + 1);
+        for (int i = 0; i < N; i++) {
+            for (int j = i; j < N; j++) {
+                d8 v = i < inside ? Bk[(size_t)i * row + (size_t)who[j]] : g[(i - inside) * (few + 1) + (j - inside)];
+                a[i * M + j] = a[j * M + i] = v + (i == j ? soft : zero);
+            }
+            a[i * M + N] = a[N * M + i] = (i < inside ? Bk[(size_t)i * row + (size_t)n] : D[((size_t)k * (size_t)n + (size_t)who[i]) * 2 + 1]) + pull;
+        }
+        a[N * M + N] = zero;
+        for (int i = 0; i < inside; i++) sweep(a, M, i, line, 0);
+    }
+
+    /* who joins, who leaves */
+    char in[N], was[N];
+    for (int i = 0; i < N; i++) in[i] = was[i] = i < inside;
+    double total = 0;
+    while (done < moves) {
+        int best = -1, worst = -1;
+        double added = 0, missed = 0;
+        for (int i = 0; i < N; i++) {
+            if (in[i] || was[i]) continue;
+            double g = 0;
+            for (int k = 0; k < streams; k++) {
+                const d8 *a = A + (size_t)k * (size_t)M * (size_t)M;
+                g += weight[k] * all8(half * a[i * M + N] * a[i * M + N] / a[i * M + i]);
+            }
+            g = (g - constant) * bit - price[who[i]];
+            if (g > added) { added = g; best = i; }
+        }
+        if (best < 0) break;
+        for (int k = 0; k < streams; k++) sweep(A + (size_t)k * (size_t)M * (size_t)M, M, best, line, 0);
+        in[best] = was[best] = 1; size++;
+        if (size > most) {
+            for (int j = 0; j < N; j++) {
+                if (!in[j] || j == best) continue;
+                double g = 0;
+                for (int k = 0; k < streams; k++) {
+                    const d8 *a = A + (size_t)k * (size_t)M * (size_t)M;
+                    g += weight[k] * all8(-half * a[j * M + N] * a[j * M + N] / a[j * M + j]);
+                }
+                g = (g - constant) * bit - price[who[j]];
+                if (worst < 0 || g < missed) { missed = g; worst = j; }
+            }
+            if (added - missed <= 0) break;                           /* the newcomer is worth less than whoever would go */
+            for (int k = 0; k < streams; k++) sweep(A + (size_t)k * (size_t)M * (size_t)M, M, worst, line, 1);
+            in[worst] = 0; size--;
+        }
+        total += added - (worst < 0 ? 0 : missed);
+        joined[done] = who[best]; left[done] = worst < 0 ? -1 : who[worst]; value[done] = total;
+        done++;
+    }
+    free(A); free(G); free(B); free(D); free(Z); free(K); free(line); free(worth); free(who);
+    return done;
 }

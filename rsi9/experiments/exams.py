@@ -51,8 +51,8 @@ def save(path, d) -> None:
 
 
 def awake_jobs(L: dict, neutral: Record) -> dict:
-    """name -> (improver, record, learner to rewrite, share of the computing). A job whose name begins
-    with ``deaf`` is done without the broadcast of the error."""
+    """name -> (improver, record, learner to rewrite, share of the computing). In a job whose name begins
+    with ``one by one`` there is no council: lines are tried in full, one after another."""
     end = len(L["self"]["days"]) - 1
     jobs = {"birth": (improver_of("self", E.BLANK), Record(), E.BLANK, 1.0), "birth+": (improver_of("self", E.BLANK), Record(), E.BLANK, MORE)}
     # systems: their own learner, rewritten by their own improver with their own record, on the last day
@@ -73,7 +73,7 @@ def awake_jobs(L: dict, neutral: Record) -> dict:
     for day in sorted({d for d in AGES if d < end} | {end}):
         author, rec = state(L["self"], day)
         jobs[f"improver self {day}"] = (Improver("self", author), rec, BY_HAND, 1.0)
-    jobs[f"deaf improver self {end}"] = (jobs[f"improver self {end}"][0], state(L["self"], end)[1], BY_HAND, 1.0)
+    jobs[f"one by one, improver self {end}"] = (jobs[f"improver self {end}"][0], state(L["self"], end)[1], BY_HAND, 1.0)
     for arm in ("frozen", "hand", "soup"):
         jobs[f"improver {arm} {end}"] = (improver_of(arm, None), state(L[arm], end)[1], BY_HAND, 1.0)
     return jobs
@@ -97,7 +97,7 @@ def awake(a) -> None:
         for j in range(len(names)):                                                     # interleaved, the order rotating
             name = names[(j + n // a.parts) % len(names)]
             imp, rec, learner, share = jobs[name]
-            done[name] = exam.acquire(imp, rec, learner, x, 1000 * a.seed + n, dataclasses.replace(cfg, work=cfg.work * share, deaf=name.startswith("deaf")))
+            done[name] = exam.acquire(imp, rec, learner, x, 1000 * a.seed + n, dataclasses.replace(cfg, work=cfg.work * share, council=not name.startswith("one by one")))
         for name in names:
             r = done[name]
             out["rows"].append({"kind": k, "instance": i, "job": name, "kept": len(r["kept"]), **{q: r[q] for q in ("tries", "learner")},
