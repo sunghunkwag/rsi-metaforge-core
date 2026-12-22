@@ -13,19 +13,20 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
 ## Status (2026-12-22)
 
 * **RSI-9 (2026-12-22, instructions 41 to 43): a learner of any stream of bytes that writes its own next parts. By the plan's rule
-  the claim holds, both halves of the hypothesis in one registered test; the system does not beat a rule a person wrote, and there is
-  no take-off. A defect of the core, found after the reading, makes this run void by the plan's own words; the test is being repeated
-  with the repair ([`rsi9/PLAN_2.md`](rsi9/PLAN_2.md)).** A new package, [`rsi9/`](rsi9/README.md). The learner is a list of short programs that are strings of bytes, so the
-  one thing it does, predicting what comes next, is also how it writes its next parts (after reading which parts helped before) and
-  how it judges them; at birth it knows no structure at all. The parts settle who joins and who leaves by exchanging inner products
-  of their opinion vectors (the council, instruction 43). The test (`rsi9/PLAN.md`, pushed before the runs) has 22 kinds of real data no
-  part of the system had met, sixteen lives of 128 days an arm, and equal computing. **What does not hold:** hand-written variation of
-  the record is ahead of the learner's own writing (by 0.8%, in 15 of 16 lives; over kinds p 0.45), the lead over a system whose author
-  never changes does not widen with age, and every doubling of the age adds the same 0.3%, which is no take-off. **What holds:** after
-  its life the system needs 8.8% fewer bits on never-met kinds than at birth (A1); with everything else equal its author of the last
-  day makes better modifications than its author of birth, awake by 4.6% (B1) and asleep by 0.8% (B2); and a life in which the
-  author improves too ends 3.1% ahead of one in which it does not (C1), each on 21 or 22 of 22 kinds and in 16 of 16 lives. The council
-  brings 3.1% over trying parts one by one, with 0.6 of the CPU. On a draft pull request, not merged.
+  the claim holds: both halves of the hypothesis in one registered test, and the recursion pays more with age. The system is level
+  with a rule a person wrote, and there is no take-off.** A new package, [`rsi9/`](rsi9/README.md). The learner is a list of short
+  programs that are strings of bytes, so the one thing it does, predicting what comes next, is also how it writes its next parts
+  (after reading which parts helped before) and how it judges them; at birth it knows no structure at all. The parts settle who joins
+  and who leaves by exchanging inner products of their opinion vectors (the council, instruction 43). The first registered run was
+  void: after its reading a defect of the core was found (a grown author lost its place in its record whenever it was asked), and the
+  test was made again with the repair and sixteen new lives ([`rsi9/PLAN_2.md`](rsi9/PLAN_2.md), pushed before the runs). On 22 kinds of
+  real data no part of the system had met, at equal computing, in 16 of 16 lives: after its life the system needs 9.4% fewer bits than
+  at birth (A1); its author of the last day makes better modifications than its author of birth, by 5.3% awake (B1) and 0.9% asleep
+  (B2); a life whose author improves too ends 4.0% ahead of one whose author never changes (C1), and the lead widens by 0.17% with
+  every doubling of the age (D3, 13 of 16 lives). **What does not hold:** the learner's own writing is level with hand-written variation
+  of the record (-0.3%, p 0.96), and growth slows in days: a doubling of the age adds about half a per cent, so most of what a life
+  brings is there after four days. On these excerpts of 16 KB everything else known adds 3 to 4%: the floor is near. The council brings
+  3.2% over trying parts one by one, with 0.6 of the CPU. On a draft pull request, not merged.
 * **RSI-8 (2026-12-21, instructions 39 and 40): the improver is what gets improved. The first half holds at the level
   of the mechanism, the second does not; by the plan's rule the claim does not hold.** A new package,
   [`rsi8/`](rsi8/README.md), on RSI-7's engine. RSI-7 selected a search rule as a solver and found that it did not
@@ -412,7 +413,7 @@ later instruction are recorded in [`rsi6/OWNER_DIRECTIVE.md`](rsi6/OWNER_DIRECTI
 | **RSI-7, registered test, 2026-12-19** | a search rule of 171 numbers, by itself as the improver (controls: a frozen rule, separable CMA-ES) | **not passed by its rule**: designed start, first half holds (+0.188 against its start and +0.118 against separable CMA-ES on unseen kinds, 6 of 6 loops), second half does not (-0.0082); blank start, both halves in 5 loops of 6, one blank rule stuck (exact p 0.0625) |
 | RSI-7, S2 (a second protocol for the blank start), 2026-12-19 | the same, from blank rules of six new seeds; a meta-step may hand on one of its four best candidates | both halves hold (+1.043 and +0.149; 6 of 6 loops; Holm over four tests with the first protocol's) |
 | RSI-7, S1, 2026-12-19 | the rule's frame, extended by a proposal from outside the loop (one more direction to sample along) | not passed: -3.522 against -3.347 on the train families, -0.006 on the sealed panel (p 0.33) |
-| **RSI-9, registered test, 2026-12-22** | the programs a learner of byte streams is made of, written and judged by the learner itself (controls: an author that never changes, hand-written variation, random programs) | **passed by its rule** on 22 never-met kinds of real data, 16 of 16 lives each: +8.8% against birth, the last author against the first +4.6% awake and +0.8% asleep, +3.1% against a life whose author never changes. Not: -0.8% against hand-written variation; the lead does not widen; +0.3% a doubling of age, no take-off |
+| **RSI-9, registered test, 2026-12-22** (repeated with the core repaired; the first run is void) | the programs a learner of byte streams is made of, written and judged by the learner itself (controls: an author that never changes, hand-written variation, random programs) | **passed by its rule** on 22 never-met kinds of real data, 16 of 16 lives each: +9.4% against birth, the last author against the first +5.3% awake and +0.9% asleep, +4.0% against a life whose author never changes, a lead that widens by 0.17% a doubling of age. Not: level with hand-written variation (-0.3%); about +0.5% a doubling of age, no take-off |
 | **RSI-8, registered test, 2026-12-21** | the improver (a search rule of 171 numbers, scored on small jobs of improving solver rules), by itself as the searcher (controls: the frozen starting improver, separable CMA-ES; a ternary arm) | **not passed by its rule**: A1 holds (+0.116 against the starting improver on sealed families, 6 of 6 loops; +0.124 against separable CMA-ES), B1 does not (+0.016 as the maker of the next improver, 6 of 6 loops, exact p 0.069 over 18 cells); every arm ends at +0.116 to +0.124; no gain at RSI-7's full size (+0.0002) |
 
 ## How the claims are checked
@@ -486,7 +487,7 @@ python -m rsi6.improver.run reproduce --builder 14800b2871168d6cd3f3caa9b1dfedbb
 python -m unittest rsi7.tests.test_core           # RSI-7: the rules in C, the loop and its gate, the statistics, the held-out kinds
 python -m unittest rsi8.tests.test_core           # RSI-8: episodes, the ternary frame, the level-2 loop and its gate, the reading
 python -m unittest rsi9.tests.test_core           # RSI-9: the learner in C, the council against NumPy, lives, exams, the reading
-python rsi9/experiments/recheck.py rsi9/results/registered $(seq -s, 1 16)   # every registered reading of RSI-9, from its raw records
+python rsi9/experiments/recheck.py rsi9/results/repaired $(seq -s, 17 32)    # every registered reading of RSI-9, from its raw records
 python -m rsi6.experiments.independent_check     # every committed proof of the registered tests, checked again
 python -m rsi6.experiments.reread_proof_paired   # the paired second reading of amendments 7 and 8
 python -m rsi6.experiments.report                # every number of the registered rounds, from the ledger
@@ -524,7 +525,7 @@ rsi7/                  RSI-7: a search rule that searches for its own successor 
                        PLAN_S2.md; core/srs.c; results/)
 rsi8/                  RSI-8: the improver is what gets improved, on RSI-7's engine (README.md; PLAN.md, PLAN_CPU.md;
                        results/)
-rsi9/                  RSI-9: a learner of byte streams that writes its own next parts (README.md; PLAN.md; core/ulm.c;
+rsi9/                  RSI-9: a learner of byte streams that writes its own next parts (README.md; PLAN.md, PLAN_2.md; core/ulm.c;
                        data/: 50 kinds of real data; results/)
 studies/               development studies outside the rsi6 package (memory_plasticity/: a PyTorch controller)
 latent/                Track B: latent-space reasoning around one TRM-style backbone (PyTorch, CPU; ARCHITECTURE.md)
@@ -551,10 +552,11 @@ OUTER_LOOP_CONSTITUTION.md
   that every arm reaches. The improved improver is not shown to be a better maker of improvers,
   the recursion added nothing its tests can see, and the gain does not carry to a job twelve
   times as large.
-* RSI-9's registered test passed by its rule, once, at one scale: excerpts of 16 KB, learners of 31 small programs, the task of
-  predicting the next bit. One level was tested (day 128 against birth), so it is not gate R3 and is not called recursive
-  self-improvement. A person's rule of variation does as well or better, the two largest steps (the council, the larger learner) were
-  the working session's and not the system's, and growth goes on at an even, small pace: there is no take-off.
+* RSI-9's registered test passed by its rule at one scale: excerpts of 16 KB, learners of 31 small programs, the task of predicting
+  the next bit; its first run was void through a defect of the core and the pass is the second protocol's. One level was tested (day
+  128 against birth), so it is not gate R3 and is not called recursive self-improvement. A person's rule of variation does as well,
+  the two largest steps (the council, the larger learner) were the working session's and not the system's, and growth slows in days:
+  there is no take-off.
 * Nothing here is evidence about artificial general intelligence.
 
 ## Governance

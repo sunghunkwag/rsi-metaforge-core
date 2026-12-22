@@ -97,10 +97,13 @@ count rests on must be accepted by both Metamath checkers (`rsi6/kernel/metamath
   make itself (an instruction of the language, a step of a waking or a sleep, an amount in `Wake`, `Sleep` or `Life`) is
   recorded with who proposed it. A life follows from its arguments bit for bit, on different machines as well: a
   change to `rsi9/core/ulm.c`, `engine.py`, `life.py` or `world.py` that alters a life of the registered test goes into a new
-  package or behind an option that is off. Read on 2026-12-22 (`rsi9/README.md`): by the plan's rule the claim holds (A1,
-  B1, B2), and C1 holds; hand-written variation is slightly ahead of the learner's own writing (C2, E1), the lead over the
-  frozen system does not widen (D3), and there is no take-off. The sealed kinds have been read once; a further reading of
-  them is a further protocol of the family. It is on a branch and a draft pull request; instructions 16 and 36 hold for it.
+  package or behind an option that is off (`RSI9_CORE=registered` compiles the core of the first run, with its defect). Its
+  first registered run is void: a defect of the core, found after its reading, damaged every author of more than 24 slots. The
+  second protocol, `rsi9/PLAN_2.md`, repeated the test with the repair and new lives and was read on 2026-12-22
+  (`rsi9/README.md`): by the plan's rule the claim holds (A1, B1, B2), C1 and D3 hold, the learner's own writing is level with
+  hand-written variation (C2, E1 do not hold), and there is no take-off. The sealed kinds have been read twice; a further
+  reading of them is a further protocol of the family. It is on a branch and a draft pull request; instructions 16 and 36
+  hold for it.
 * **The scheduled runs of Track R were stopped by the Owner on 2026-12-17** (recorded under
   instruction 37). Track R's records, gates and rules below stay as they are; nothing runs it now.
 * The proof form (`set.mm`) was closed as a line of work on 2026-12-01 (instructions 28 and 29)

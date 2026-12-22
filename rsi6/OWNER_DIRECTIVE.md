@@ -1807,3 +1807,18 @@ trying parts one by one, with 0.6 of the CPU); the first way that was built, a b
 taken out. What would have to change next is what the system cannot change by itself: the language of its parts, their mixing, its
 size, the council and the gate. The session reported it to the Owner in these terms. The work is on the branch
 `rsi9/learner-that-writes-itself` and a draft pull request, and is not merged (instructions 16 and 36).
+
+**Where instructions 41 to 43 stand, later the same day (2026-12-22, 09:25 UTC).** The paragraph above no longer stands as the result.
+Twenty minutes after that reading the session found a defect in RSI-9's core: an author of more than 24 slots, which every learner of the
+arm `self` was from its fourth day on, lost its place in its record whenever it was asked or wrote. By `rsi9/PLAN.md` a run whose code
+fails is void, so the first run is void, and the session told the Owner so. The test was made again by `rsi9/PLAN_2.md` (commit
+`e7399c3`, pushed before its runs), with the repair, sixteen new lives and the first run's four deciding p-values in the family, and read
+once (`rsi9/results/repaired/`). **By the plan's rule the claim holds**: on 22 kinds of real data no part of the system had met, in
+sixteen lives of sixteen, the system after its life needs 9.4% fewer bits than at birth (A1); its author of the last day makes better
+modifications than its author of birth, by 5.3% awake (B1) and 0.9% asleep (B2); a life whose author improves too ends 4.0% ahead of
+one whose author never changes (C1), and that lead widens by 0.17% with every doubling of the age (D3). **The leap that instruction 41
+asks for did not come.** The learner's own writing is level with a rule of variation written by a person (C2 -0.3%, not significant);
+every doubling of the age adds about half a per cent, so in days the system slows; and on these excerpts of 16 KB everything else the
+session knows to add brings 3 to 4%, so the world's floor is near. The council of instruction 43 passed its reading again (F1, +3.2%).
+The session reported this to the Owner. The work stays on the branch `rsi9/learner-that-writes-itself` and a draft pull request and is
+not merged (instructions 16 and 36).
