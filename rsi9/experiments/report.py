@@ -83,58 +83,60 @@ def tables(d: dict, foresight: dict | None, title: str) -> str:
     return "\n".join(out) + "\n"
 
 
-def figure(d: dict, course: dict, path: Path) -> None:
-    """Left: the advantage over birth at every age. Right: what decides, kind by kind."""
+def figure(d: dict, path: Path) -> None:
+    """Above: the advantage over birth at every age. Below: what the readings compare, kind by kind."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    plt.rcParams.update({"font.size": 8, "axes.titlesize": 9, "axes.labelsize": 9, "xtick.labelsize": 7, "ytick.labelsize": 7, "axes.spines.top": False,
-                         "axes.spines.right": False, "axes.titlelocation": "left", "savefig.dpi": 400, "legend.frameon": False})
-    ink = {"self": "#0B5FA5", "frozen": "#8A8A8A", "hand": "#C46A00", "soup": "#7A5195"}
-    names = {"self": "learner of the day\nwrites (self)", "frozen": "learner of birth\nwrites (frozen)", "hand": "hand-written\nvariation", "soup": "random\nprograms"}
-    fig, (a, b) = plt.subplots(1, 2, figsize=(7.2, 3.3), gridspec_kw={"width_ratios": [1.12, 1], "wspace": 0.62})
-    ages = course["ages"]
+    plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 8, "axes.titlesize": 9, "axes.labelsize": 9, "xtick.labelsize": 7, "ytick.labelsize": 7,
+                         "axes.spines.top": False, "axes.spines.right": False, "axes.titlelocation": "left", "savefig.dpi": 300, "legend.frameon": False})
+    ink = {"self": "#0B5FA5", "frozen": "#6B6B6B", "hand": "#B35C00", "soup": "#7A5195"}
+    names = {"self": "writes its own parts", "frozen": "its author never changes", "hand": "hand-written variation", "soup": "random programs"}
+    c, R = d["course"], d["readings"]
+    fig = plt.figure(figsize=(7.2, 6.6))
+    a, b = fig.add_axes([0.10, 0.575, 0.60, 0.37]), fig.add_axes([0.36, 0.08, 0.62, 0.37])
+    ages = c["ages"]
     for arm in ("frozen", "self"):
-        y = np.array(course[arm])                                                    # [life, age]
-        a.plot(ages, y.T, color=ink[arm], lw=0.5, alpha=0.28)
-        a.plot(ages, y.mean(0), color=ink[arm], lw=2, marker="o" if arm == "self" else "s", ms=4)
-    last = {arm: float(np.mean(course[arm], axis=0)[-1]) for arm in ("self", "frozen")} | {arm: float(np.mean(course[arm])) for arm in ("hand", "soup")}
+        y = np.array(c[arm])                                                         # [life, age]
+        a.plot(ages, y.T, color=ink[arm], lw=0.5, alpha=0.3)
+        a.plot(ages, y.mean(0), color=ink[arm], lw=2, marker="o" if arm == "self" else "s", ms=4.5)
+    last = {arm: float(np.mean(c[arm], axis=0)[-1]) for arm in ("self", "frozen")} | {arm: float(np.mean(c[arm])) for arm in ("hand", "soup")}
     for arm, m in (("hand", "D"), ("soup", "^")):
-        a.plot([ages[-1]], [last[arm]], color=ink[arm], marker=m, ms=5, ls="none")
-    # the names at the right end, pushed apart where they would touch
-    order = sorted(last, key=lambda k: last[k])
-    lo, hi = a.get_ylim()
-    gap, at = 0.135 * (hi - lo), {}
-    for k in order:
-        at[k] = max(last[k], max(at.values()) + gap) if at else last[k]
-    shift = np.mean([at[k] - last[k] for k in order])
-    for k in order:
-        a.annotate(names[k], (ages[-1], last[k]), xytext=(ages[-1] * 1.42, at[k] - shift), fontsize=8, color=ink[k] if k != "frozen" else "#5A5A5A", va="center",
-                   arrowprops={"arrowstyle": "-", "lw": 0.6, "color": ink[k]}, annotation_clip=False)
+        a.plot([ages[-1]], [last[arm]], color=ink[arm], marker=m, ms=6, ls="none", clip_on=False)
     a.set_xscale("log", base=2)
+    a.set_xlim(ages[0] / 1.15, ages[-1] * 1.12)
+    a.margins(y=0.06)
     a.set_xticks(ages, [str(x) for x in ages])
     a.minorticks_off()
-    a.set_xlabel("age of the system (days, each step a doubling)")
+    lo, hi = a.get_ylim()                                                            # names at the right end, kept apart
+    gap, at = 0.085 * (hi - lo), {}
+    for k in sorted(last, key=lambda k: last[k]):
+        at[k] = max(last[k], max(at.values()) + gap) if at else last[k]
+    shift = np.mean([at[k] - last[k] for k in last])
+    for k in last:
+        a.annotate(names[k], (ages[-1] * 1.06, last[k]), xytext=(ages[-1] * 1.32, at[k] - shift), fontsize=8, color=ink[k], va="center",
+                   arrowprops={"arrowstyle": "-", "lw": 0.6, "color": ink[k], "shrinkA": 1, "shrinkB": 1}, annotation_clip=False)
+    a.set_xlabel("age (days, doubling)")
     a.set_ylabel("fewer bits than at birth (%)")
-    a.set_title(course["title a"])
-    R = d["readings"]
-    rows = course["rows"]
+    a.set_title("On kinds of data it never met, the system that writes its own parts leads")
+    rows = [("B1", "author of the last day\nagainst author of birth, awake"), ("B2", "the same, asleep"), ("C1", "a whole life: own author\nagainst one that never changes"),
+            ("C2", "a whole life: own author\nagainst hand-written variation"), ("F1", "council against trying\nparts one by one")]
     rng = np.random.default_rng(0)
     for i, (n, label) in enumerate(rows):
-        v = np.array(list(R[n]["kinds"].values()))
-        y = len(rows) - 1 - i
-        b.plot(v, y + rng.uniform(-0.17, 0.17, len(v)), ".", color="#9AA5B1", ms=5, mew=0)
-        b.plot([v.mean()], [y], marker="o" if R[n]["holds"] else "D", mfc=ink["self"] if R[n]["holds"] else "white", mec=ink["self"], ms=7, ls="none", mew=1.3)
-    b.axvline(0, color="#444444", lw=0.8)
+        v, y = np.array(list(R[n]["kinds"].values())), len(rows) - 1 - i
+        b.plot(v, y + rng.uniform(-0.2, 0.2, len(v)), ".", color="#8C99A6", ms=5, mew=0)
+        ok = R[n]["holds"]
+        b.plot([v.mean()], [y], marker="o" if ok else "D", mfc=ink["self"] if ok else "white", mec=ink["self"], ms=8, ls="none", mew=1.5, zorder=3)
+    b.axvline(0, color="#444444", lw=0.8, zorder=0)
     b.set_yticks(range(len(rows) - 1, -1, -1), [label for _, label in rows])
+    b.tick_params(axis="y", length=0, labelsize=8)
     b.set_ylim(-0.6, len(rows) - 0.4)
     b.margins(x=0.05)
-    b.set_xlabel("advantage of the first side (%)")
-    b.set_title(course["title b"])
-    for ax, s in ((a, "a"), (b, "b")):
-        ax.text(-0.17 if s == "a" else -0.62, 1.03, s, transform=ax.transAxes, fontsize=10, fontweight="bold", va="bottom")
-    fig.savefig(path, bbox_inches="tight")
-    return fig
+    b.set_xlabel("advantage of the first (%)")
+    b.set_title("What the tests compare (a dot is a kind; filled: the reading holds)", x=-0.52)
+    fig.text(0.012, 0.952, "a", fontsize=10, fontweight="bold")
+    fig.text(0.012, 0.457, "b", fontsize=10, fontweight="bold")
+    fig.savefig(path)
 
 
 def main() -> None:
@@ -148,10 +150,7 @@ def main() -> None:
     out = Path(a.out)
     (out / "README.md").write_text(tables(d, json.loads(Path(a.foresight).read_text()) if a.foresight else None, a.title))
     if "course" in d:
-        figure(d, d["course"] | {"title a": "Growth slows with age", "title b": "What the tests compare",
-                                 "rows": [("B1", "last-day author against\nbirth author, awake"), ("B2", "last-day author against\nbirth author, asleep"),
-                                          ("C1", "own author against\nfrozen author, whole life"), ("C2", "own author against\nhand-written, whole life"),
-                                          ("F1", "council against trying\nlines one by one")]}, out / "growth.png")
+        figure(d, out / "growth.png")
 
 
 if __name__ == "__main__":

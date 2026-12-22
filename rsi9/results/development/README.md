@@ -141,6 +141,13 @@ more than the author of birth, with the council 1.8% more (all four repeats posi
 eighth day it still found improvements and the author of birth found none in any repeat. The registered test
 therefore starts from half-grown and grown learners.
 
+## What a grown author is worth
+
+**12.** (`worth.py`, made while the registered lives were running; an author of day 128 from the third rehearsal against the
+author of birth, both reading one record and rewriting the learner written by hand; 28 streams.) With one share of
+computing the grown author gains 16.2%. The author of birth gains 12.9, 14.4, 15.7, 16.5 and 17.4% with 1, 2, 4, 8 and 16
+shares: it needs between four and eight times the computing to do as well.
+
 ## The meter
 
 The constants of `engine.Meter` were fitted to the machine of the development (Intel Xeon at 2.1 GHz);
