@@ -306,9 +306,9 @@ class Reading(unittest.TestCase):
                     r = [{"kind": k, "instance": i, "job": j, "after": v, "before": v, "cpu": c, "work": 1, "tries": 1} for k, i, j, v, c in rows(seed, slow)]
                     for part in (0, 1):
                         (Path(d) / f"awake_{seed}_{part}.json").write_text(json.dumps({"seed": seed, "days": 16, "rows": r[part::2]}))
-                    adv = {"birth": [2.0] * 4, "last": [2.0 * np.exp(-0.03)] * 4}
+                    adv = {"birth": ([2.0] * 4, 1.0), "birth+": ([2.0 * np.exp(-0.01)] * 4, 1.3), "last": ([2.0 * np.exp(-0.03)] * 4, slow)}
                     (Path(d) / f"asleep_{seed}.json").write_text(json.dumps({"kinds": ["a", "a", "b", "b"], "rows": [
-                        {"start": "birth", "repeat": 0, "author": a, "bits": b, "cpu": 1.0} for a, b in adv.items()]}))
+                        {"start": "grown", "repeat": 0, "author": a, "bits": b, "cpu": c} for a, (b, c) in adv.items()]}))
                 W = R.Awake(Path(d), (1, 2, 3))
                 a1 = W.compare("system self", "birth", "birth+")
                 self.assertEqual(a1["second"], second)
@@ -320,7 +320,9 @@ class Reading(unittest.TestCase):
                 self.assertEqual([round(t["advantage"], 6) for t in g["steps"]], [2.0, 2.0])
                 gap = W.growth("improver self", "improver other")
                 self.assertAlmostEqual(gap["advantage"], 1.5)
-                self.assertAlmostEqual(R.asleep(Path(d), (1, 2, 3))["advantage"], 3.0)
+                b2 = R.asleep(Path(d), (1, 2, 3))
+                self.assertAlmostEqual(b2["advantage"], 3.0 if slow < 1.15 else 2.0)
+                self.assertAlmostEqual(b2["as planned"]["advantage"], 3.0)
 
     def test_family_counts_the_earlier_protocols(self):
         self.assertEqual(len(R.earlier_comparisons()), 9)

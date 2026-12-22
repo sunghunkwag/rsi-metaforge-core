@@ -53,29 +53,34 @@ def save(path, d) -> None:
 def awake_jobs(L: dict, neutral: Record) -> dict:
     """name -> (improver, record, learner to rewrite, share of the computing). In a job whose name begins
     with ``one by one`` there is no council: lines are tried in full, one after another."""
-    end = len(L["self"]["days"]) - 1
-    jobs = {"birth": (improver_of("self", E.BLANK), Record(), E.BLANK, 1.0), "birth+": (improver_of("self", E.BLANK), Record(), E.BLANK, MORE)}
+    end, blank = len(L["self"]["days"]) - 1, Improver("self", E.BLANK)
+    known = {}
+
+    def of(arm, day):
+        """The improver, the record and the learner of an arm at the end of a day."""
+        if (arm, day) not in known:
+            learner, rec = state(L[arm], day)
+            known[arm, day] = (improver_of(arm, learner), rec, learner)
+        return known[arm, day]
+    jobs = {"birth": (blank, Record(), E.BLANK, 1.0), "birth+": (blank, Record(), E.BLANK, MORE)}
     # systems: their own learner, rewritten by their own improver with their own record, on the last day
     # and, for the first two arms, at every earlier age
     for arm in ARMS:
-        for day in [d for d in AGES if 0 < d < end and arm in ("self", "frozen")]:
-            learner, rec = state(L[arm], day)
-            jobs[f"system {arm} {day}"] = (improver_of(arm, learner), rec, learner, 1.0)
-        learner, rec = state(L[arm], end)
-        jobs[f"system {arm} {end}"] = (improver_of(arm, learner), rec, learner, 1.0)
+        for day in [d for d in AGES if 0 < d < end and arm in ("self", "frozen")] + [end]:
+            jobs[f"system {arm} {day}"] = (*of(arm, day), 1.0)
         if arm == "frozen":
-            jobs[f"system frozen {end}+"] = (improver_of(arm, learner), rec, learner, MORE)
+            jobs[f"system frozen {end}+"] = (*of(arm, end), MORE)
     # swap of the author: one learner to rewrite, one record (of another life, in which no learner wrote)
     jobs["author last"] = (Improver("self", state(L["self"], end)[0]), neutral, BY_HAND, 1.0)
-    jobs["author birth"] = (Improver("self", E.BLANK), neutral, BY_HAND, 1.0)
-    jobs["author birth+"] = (Improver("self", E.BLANK), neutral, BY_HAND, MORE)
+    birth = Improver("self", E.BLANK)
+    jobs["author birth"] = (birth, neutral, BY_HAND, 1.0)
+    jobs["author birth+"] = (birth, neutral, BY_HAND, MORE)
     # swap of the improver as it was at an age: author and record of that day; one learner to rewrite
     for day in sorted({d for d in AGES if d < end} | {end}):
-        author, rec = state(L["self"], day)
-        jobs[f"improver self {day}"] = (Improver("self", author), rec, BY_HAND, 1.0)
-    jobs[f"one by one, improver self {end}"] = (jobs[f"improver self {end}"][0], state(L["self"], end)[1], BY_HAND, 1.0)
+        jobs[f"improver self {day}"] = (*of("self", day)[:2], BY_HAND, 1.0)
+    jobs[f"one by one, improver self {end}"] = (*of("self", end)[:2], BY_HAND, 1.0)
     for arm in ("frozen", "hand", "soup"):
-        jobs[f"improver {arm} {end}"] = (improver_of(arm, None), state(L[arm], end)[1], BY_HAND, 1.0)
+        jobs[f"improver {arm} {end}"] = (*of(arm, end)[:2], BY_HAND, 1.0)
     return jobs
 
 
@@ -84,10 +89,10 @@ def awake(a) -> None:
     other = load(a.lives, "hand", a.neutral)
     jobs = awake_jobs(L, state(other, len(other["days"]) - 1)[1])
     out = {"seed": a.seed, "neutral": a.neutral, "days": len(L["self"]["days"]) - 1, "pool": a.pool, "part": a.part, "study": {}, "rows": []}
-    for name, (imp, rec, _, _) in jobs.items():                                         # reading a record: once, before the exam
+    for name, (imp, rec, _, _) in jobs.items():                    # an author reads its record once, before the exam
         c, w = time.process_time(), E.METER.ns
         if imp.mode == "self":
-            imp.study(rec)
+            imp.study(rec)                                         # (an author that has two jobs has read it at the first)
         out["study"][name] = {"cpu": time.process_time() - c, "work": E.METER.ns - w}
     names, cfg = list(jobs), Wake(work=a.work)
     for n, (k, i, x) in enumerate(panel(a.pool)):
@@ -107,7 +112,9 @@ def awake(a) -> None:
 
 
 def asleep(a) -> None:
-    """The same learner to rewrite, the same record, the same fresh streams and numbers of lines; the author differs."""
+    """The same learner to rewrite, the same record, the same fresh streams and numbers of lines; the author
+    differs. Longer lines cost more to try, so the author of birth is run a second time, ``birth+``, with
+    three times the newly written lines: more computing than the author of the last day uses."""
     L = load(a.lives, "self", a.seed)
     last = state(L, len(L["days"]) - 1)[0]
     other = load(a.lives, "hand", a.neutral)
@@ -119,19 +126,20 @@ def asleep(a) -> None:
         b0 = whole.set(start) / whole.len
         out["start"][start_name] = {"learner": list(start), "bits": [round(float(v), 6) for v in b0]}
         for rep in range(a.repeats):
-            for name, author in (("last", last), ("birth", E.BLANK)) if rep % 2 == 0 else (("birth", E.BLANK), ("last", last)):
+            authors = [("last", last, Sleep()), ("birth", E.BLANK, Sleep()), ("birth+", E.BLANK, Sleep(heard=3 * Sleep().heard))]
+            for name, author, cfg in authors[rep % 3:] + authors[:rep % 3]:
                 imp = Improver("self", author)
                 imp.study(neutral)
                 learner, c, w = start, time.process_time(), E.METER.ns
                 for g in range(a.steps):
                     outer, inner = (np.random.default_rng([20261222, q, a.seed, rep, g]) for q in (12, 13))
-                    learner, _, _, _ = sleep(imp, neutral, learner, [], world.batches, outer, inner, Sleep())
+                    learner, _, _, _ = sleep(imp, neutral, learner, [], world.batches, outer, inner, cfg)
                 c, w = time.process_time() - c, E.METER.ns - w
                 b = whole.set(learner) / whole.len
                 whole.forget()
                 out["rows"].append({"start": start_name, "repeat": rep, "author": name, "learner": list(learner), "cpu": round(c, 3), "work": round(w),
                                     "bits": [round(float(v), 6) for v in b]})
-                print(f"{start_name} {rep} {name:5s} {np.exp(np.log(b0).mean()):.4f} > {np.exp(np.log(b).mean()):.4f}  cpu {c:.0f} s", flush=True)
+                print(f"{start_name} {rep} {name:6s} {np.exp(np.log(b0).mean()):.4f} > {np.exp(np.log(b).mean()):.4f}  cpu {c:.0f} s", flush=True)
                 save(a.out, out)
 
 

@@ -77,7 +77,7 @@ class Awake:
         """``a`` against ``b``. Where the measured CPU of ``a`` is above the limit and ``more`` names the
         control in which ``b`` has more computing, that control takes the place of ``b``."""
         ratio = float(self.table(a, "cpu").sum() / self.table(b, "cpu").sum())
-        first = {"cpu": ratio, "second": b}
+        first = {"cpu": ratio, "second": b, "advantage": float(tested(100 * np.log(self.table(b) / self.table(a)), self.kinds)["advantage"])}
         if ratio > CPU_LIMIT and more:
             b, ratio = more, float(self.table(a, "cpu").sum() / self.table(more, "cpu").sum())
         out = tested(100 * np.log(self.table(b) / self.table(a)), self.kinds)
@@ -116,24 +116,27 @@ class Awake:
 
 
 def asleep(root: Path, seeds) -> dict:
-    """The successors of the author of the last day against those of the author of birth."""
-    tables, cpu, by_start, kinds = [], np.zeros(2), {}, None
-    for s in seeds:
-        d, = records(root, f"asleep_{s}")
-        kinds, cells = d["kinds"], {}
-        for r in d["rows"]:
-            cells.setdefault((r["start"], r["repeat"]), {})[r["author"]] = r
-        rows = []
-        for (start, _), c in sorted(cells.items()):
-            adv = 100 * np.log(np.array(c["birth"]["bits"]) / np.array(c["last"]["bits"]))
-            rows.append(adv)
-            by_start.setdefault(start, []).append(float(adv.mean()))
-            cpu += (c["last"]["cpu"], c["birth"]["cpu"])
-        tables.append(np.mean(rows, axis=0))
-    out = tested(np.array(tables), kinds)
-    out |= {"cpu": float(cpu[0] / cpu[1]), "by_start": {k: float(np.mean(v)) for k, v in by_start.items()},
-            "first": "successors made by the author of the last day", "second": "successors made by the author of birth"}
-    return out
+    """The successors of the author of the last day against those of the author of birth or, where the
+    first used more than the limit's share of CPU, of ``birth+``, which writes three times as many lines."""
+    def against(other) -> dict:
+        tables, cpu, by_start = [], np.zeros(2), {}
+        for s in seeds:
+            d, = records(root, f"asleep_{s}")
+            cells, rows = {}, []
+            for r in d["rows"]:
+                cells.setdefault((r["start"], r["repeat"]), {})[r["author"]] = r
+            for (start, _), c in sorted(cells.items()):
+                adv = 100 * np.log(np.array(c[other]["bits"]) / np.array(c["last"]["bits"]))
+                rows.append(adv)
+                by_start.setdefault(start, []).append(float(adv.mean()))
+                cpu += (c["last"]["cpu"], c[other]["cpu"])
+            tables.append(np.mean(rows, axis=0))
+        return tested(np.array(tables), d["kinds"]) | {
+            "cpu": float(cpu[0] / cpu[1]), "by_start": {k: float(np.mean(v)) for k, v in by_start.items()},
+            "first": "successors made by the author of the last day", "second": f"successors made by the author of {other}"}
+    out = against("birth")
+    first = {k: out[k] for k in ("cpu", "second", "advantage", "p_kinds", "p_lives")}
+    return (against("birth+") if out["cpu"] > CPU_LIMIT else out) | {"as planned": first}
 
 
 def verdicts(R: dict, names, family: dict) -> None:

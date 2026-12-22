@@ -8,18 +8,18 @@ it a better learner makes it a better author of the next change; that is the loo
 
 ## The result in brief
 
-The registered test ([`PLAN.md`](PLAN.md)) has been started and has not been read yet. What the development showed is in
+The registered test ([`PLAN.md`](PLAN.md)) was started on 2026-12-22 and has not been read yet. What the development showed is in
 [`results/development/README.md`](results/development/README.md).
 
 ## What it is
 
 **A learner** (`engine.py`, `core/ulm.c`) reads a stream bit by bit and learns from it, from nothing. It is a list
-of *lines*. A line is a program in a language of 36 one-character instructions for a stack machine: digits, "the byte k
+of *lines*. A line is a program in a language of 35 one-character instructions for a stack machine: digits, "the byte k
 places back", arithmetic, comparison, its own last result, "what followed the last time". Every string is a program,
 so nothing the learner writes can be malformed. A plain line is a *slot*: before every byte it computes a context, and
 under that context it keeps statistics of what came next (`0b1b`: the last two bytes; `p4%`: the place in a record of
 four bytes; `0bl`: what followed this byte last time). A line that begins with `!` is a *selector*: it chooses which
-set of weights the slots' opinions are mixed with. A learner has at most 15 slots and 4 selectors. **At birth it is one
+set of weights the slots' opinions are mixed with. A learner has at most 31 slots and 4 selectors. **At birth it is one
 empty slot and one empty selector**: it knows no structure at all.
 
 **Awake** (`life.wake`). In a stream it has not seen, the learner rewrites a copy of itself, with a fixed amount of
@@ -63,6 +63,7 @@ the registered test read ([`data/SOURCES.md`](data/SOURCES.md) lists sources and
 | `data/` | the streams, their sources, and the script that built them |
 | `experiments/run_lives.py`, `experiments/exams.py`, `experiments/reading.py` | the lives, the exams, the reading |
 | `experiments/foresight.py`, `experiments/report.py`, `experiments/pack.py` | how well an author foresees useful lines; tables and figure; packing of records |
+| `experiments/meter.py` | what every operation costs beside what the meter counts for it |
 | `runs/` | which seeds, days and pool a run on GitHub's runners takes (`.github/workflows/rsi9-runs.yml`) |
 | `results/registered/` | the records, tables and figure of the registered test |
 | `results/development/` | what was tried before it, what was left out, and why |
@@ -74,13 +75,13 @@ Python 3.13, `numpy==2.5.3` and gcc. The core is compiled on first use.
 
 ```sh
 python -m unittest rsi9.tests.test_core
-python -m rsi9.experiments.run_lives --out lives --arms self frozen hand soup --seeds 1 2 --days 256
+python -m rsi9.experiments.run_lives --out lives --arms self frozen hand soup --seeds 1 2 --days 128
 python -m rsi9.experiments.exams awake  --lives lives --seed 1 --neutral 2 --pool sealed --out exams/awake_1_0.json
 python -m rsi9.experiments.exams asleep --lives lives --seed 1 --neutral 2 --pool sealed --out exams/asleep_1.json
 python -m rsi9.experiments.exams others --pool sealed --out exams/others.json          # needs brotli and pyppmd
 python -m rsi9.experiments.reading --root exams --seeds 1 2 --out reading.json
 ```
 
-A life of 64 days takes 10 to 17 minutes on one core, one of 256 days about four times that. A life follows from its
+A life of 128 days takes about half an hour on one core and the exams of one seed about an hour. A life follows from its
 seed bit for bit, also on another machine. Pushing a branch named `rsi9/run-<name>` with a file
 `rsi9/runs/<name>.json` makes GitHub's runners do all of it.

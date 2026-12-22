@@ -109,11 +109,24 @@ point 6), and it widened the distance between the author that grew and the autho
 +- 0.8). Ten variations of its settings (`council2.py` with the outputs `c3_*`, `v2.py` with `v2b_*`: how many are heard, how
 much of the stream, how many may join, prices) all lay within half a per cent of the first guess, which was kept.
 
+## How large may a learner be?
+
+**9. From 15 to 31 slots: adopted** (`v2wide.py` with the outputs `wide16_*`, `wide23_*`, `wide32_*`; `b2w.py`). In the first lives with the
+council the learner was full after eight days and hardly changed afterwards; no author, grown or not, could improve
+a learner of 64 days in three sleeps (`b2b.py`). Allowed 31 slots instead of 15, the same learner gained 3.1 and 3.3% in
+five sleeps with the author of day 32 (1.6 and 2.1% with the author of birth, 3.2 and 3.0% with hand-written variation).
+Awake, at equal computing, the gain was 15.0 with at most 15 slots, 15.8 with 23 and 16.0 with 31. The ceiling of
+those lives was their size. It is higher now, and still a ceiling.
+
+**10. A richer world: no difference seen** (`worldsize.py`). Lives of 24 days that were awake in 4 kinds learnt the
+twelve gate kinds as well as lives in 16 (2.217 and 2.206 bits a byte against 2.237 and 2.203). The gate kinds decide what is
+taken in, so this says little about kinds that no part of a life has met.
+
 ## Tried and left out
 
 | Idea | What came of it | Where |
 | --- | --- | --- |
-| The author first rewrites a copy of itself for its own record, by the same waking | +0.4 +- 0.4 in two versions: too little to tell from nothing | `tune4.py` ("own1", "own2" against "core") |
+| The author first rewrites a copy of itself for its own record, by the same waking | before the council +0.4 +- 0.4 in two versions; with it -0.1 +- 0.3 and, with more computing, -0.9 +- 0.5. The copy foresees useful lines a little better (22.9 to 22.3 bits a line) and does not find better ones | `tune4.py`, `ownrec.py` |
 | Writing the ends of promising lines instead of whole lines | worse the more it was done: -0.4, -1.0, -1.1 | `tune6.py` |
 | Removing lines that do not pay, while awake | -0.4 +- 0.2 | `tune7.py` |
 | A higher price for every instruction (5 bits) | -0.2 +- 0.2; a price of 2 bits cost nothing and made lines shorter, and was adopted | `tune7.py` |
@@ -122,18 +135,41 @@ much of the stream, how many may join, prices) all lay within half a per cent of
 
 ## The asleep swap test
 
-**9. From where should two authors rewrite?** (`b2.py`: the author of day 26 of a `self` life against the
-learner of birth, both reading another life's record; four repeats of three sleeps, before the council; gain of the
-successor on the development panel without rewriting for its streams.) From a blank learner almost any line helps and
-the authors do not differ (+0.5, with repeats from -1.2 to +3.9). From the learner of a second day the grown
-author gained 1.4 more (all four repeats positive). From the learner of an eighth day it still found
-improvements (0.5 to 0.9) and the learner of birth found none in any repeat. The registered test therefore
-starts from half-grown and grown learners.
+**11. From where should two authors rewrite?** (`b2.py`, before the council; `b2b.py`, with it.) From a blank learner
+almost any line helps and the authors did not differ. From the learner of a second day the grown author gained 1.4%
+more than the author of birth, with the council 1.8% more (all four repeats positive in both). From the learner of an
+eighth day it still found improvements and the author of birth found none in any repeat. The registered test
+therefore starts from half-grown and grown learners.
 
 ## The meter
 
-The constants of `engine.Meter` were fitted to the machine of the development (Intel Xeon at 2.1 GHz). METER
+The constants of `engine.Meter` were fitted to the machine of the development (Intel Xeon at 2.1 GHz);
+`experiments/meter.py` prints what every operation costs beside what is counted for it, and the lives on
+GitHub's runners begin with it. In the rehearsals the two sides of a reading used the same CPU to within 5%, with
+one exception: asleep, the grown author used 1.18 times as much as the author of birth, because it writes longer
+lines and these cost more to try. The registered test has a control for that (`birth+`).
 
-## The rehearsals on hosted runners
+## The rehearsals on GitHub's runners
 
-REHEARSALS
+All on development streams (28 of them), four seeds each. A reading over four lives cannot hold by the plan's rule,
+whatever it shows (the exact test over lives needs six). In brackets: kinds in favour. The records are in
+[`rehearsals/`](rehearsals); the code is that of the commits `2cd3254` and `c30689c`.
+
+| Reading (%) | first: no council, 15 slots, 64 days | second: council, 15 slots, 128 days |
+| --- | --- | --- |
+| A1, the system against itself at birth | +10.0 (27; against the control with more computing) | +9.9 (28) |
+| B1, grown author against author of birth, awake | +3.4 (28) | +5.2 (28) |
+| B2, the same asleep | +1.4 (22; from a blank and a half-grown learner) | +0.7 (27) |
+| C1, against the life with a frozen author | +4.5 (26) | +5.0 (27) |
+| C2, against the life with hand-written variation | +0.2 (18) | +0.9 (17) |
+| C3, against the life with random programs | +7.0 (26) | +7.2 (28) |
+| D1, D2, D3, a doubling of age: improver, system, lead over the frozen one | +0.3 (25), not measured, not measured | +0.5 (27), +0.5 (26), +0.3 (17) |
+| E1, E2, improver against hand-written variation, against the frozen one | +0.4 (16), +3.4 (26) | +1.0 (19), +5.3 (28) |
+| F1, council against one by one | | +3.2 (25) |
+
+A third rehearsal, with learners of up to 31 slots as in the registered test, was still running when the plan
+was committed; its outcome is added here afterwards and changed nothing in the plan.
+
+The very first attempt at the second rehearsal broke off after about thirty days: every line that was heard and did
+not help went into the record, a hundred thousand in 25 days, more than an author has room to read. Since then the
+record keeps about as many useless lines as useful ones, and a new author reads the last 3,000 of each.
