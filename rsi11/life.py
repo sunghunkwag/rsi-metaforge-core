@@ -1,0 +1,249 @@
+"""A life: the system inquires into the laws around it, and becomes better at it in two respects by its own work.
+
+A *mind* is a tongue (what it says readily: ``tongue.py``) and a way (how it goes about a law: ``inquiry.py``). A day has three parts:
+
+1. it inquires into the laws of its world, all of them with a small purse, then again those that it did not find with a purse four times as large, and
+   so on until the day's units are spent. So what it saves on the laws that have become easy goes into those that are still hard;
+2. it learns a new tongue from the sentences that held (never from a published formula, and never told whether a law is right by anything but asking);
+3. it tries steps, each by itself, on a sample of its laws: those of its way and of its notes, blind changes of them, and chance ones. From what each step did on each
+   law it puts together a new way: first the step that finds most for its units, then the one that finds most for its units among the laws that are
+   left, and so on. The new way is tried against the present one on other laws, and replaces it if it does better there. Steps that
+   found laws which a plain search did not find are noted for the next day, when it says things differently.
+
+What is done on a day is done with the mind of the day before: what was learnt is used to learn. The arms differ in what may change: ``self`` both,
+``tongue`` or ``way`` one of the two; and ``once`` is not allowed to use what it learnt: it gets the units of the whole life of ``self`` in a single day.
+"""
+from __future__ import annotations
+
+import os
+import time
+from dataclasses import dataclass, field
+from multiprocessing import get_context
+
+import numpy as np
+
+from rsi11 import engine as E, inquiry as Q, laws as L, tongue as T
+
+
+@dataclass
+class Mind:
+    tongue: T.Tongue = field(default_factory=T.birth)
+    way: tuple = Q.BIRTH
+    notes: tuple = ()                        # steps that found something, for the next day's trials
+
+
+# ---------------------------------------------------------------- inquiries, many at a time
+
+_CACHE = {}
+
+
+def _one(job):
+    key, tongue, way, units, seed, *step = job
+    law = L._all()[key]
+    f, ranges = L.ask(law)
+    q = Q.Inquiry(tongue, way, seed, _CACHE.setdefault((tongue.serial, "compiled"), {}))
+    with np.errstate(all="ignore"):
+        tree = q.law(f, ranges, units, *step)
+        if tree is not None:                                     # it looks once more itself before it says that it knows
+            X, y = q._table(q.all[("law",)], 64)
+            v = np.full(1, np.nan) if X is None else E.value(tree, X)
+            if X is None or not np.all(np.abs(v - y) <= 1e-6 * np.abs(y) + 1e-9 * np.abs(y).mean()):
+                tree = None
+    return key, tree, q.spent, q.asked, q.sentences
+
+
+_POOL = None
+
+
+def pool():
+    global _POOL
+    if _POOL is None:
+        _POOL = get_context("fork").Pool(int(os.environ.get("RSI11_PROCESSES", os.cpu_count() or 1)))
+    return _POOL
+
+
+_SERIAL, _CPU = [0], [0.0]
+
+
+def spent_cpu() -> float:
+    """CPU seconds of this process and of the inquiries that were made in others."""
+    return time.process_time() + _CPU[0]
+
+
+def _many(jobs: list) -> list:
+    R = pool().map(_timed, jobs, chunksize=max(1, min(16, len(jobs) // 64)))
+    _CPU[0] += sum(r[1] for r in R)
+    return [r[0] for r in R]
+
+
+def _timed(job):
+    c0 = time.process_time()
+    return _one(job), time.process_time() - c0
+
+
+def serial(tongue):
+    """A number for the workers, under which they keep what they worked out about it."""
+    if not hasattr(tongue, "serial"):
+        _SERIAL[0] += 1
+        tongue.serial = (os.getpid(), _SERIAL[0])
+
+
+def inquire(mind: Mind, keys: list, units: int, seed: int) -> list:
+    """One inquiry a law. The outcome follows from the arguments, not from the number of processes."""
+    serial(mind.tongue)
+    jobs = [(k, mind.tongue, mind.way, units, [seed, i]) for i, k in enumerate(keys)]
+    return _many(jobs)
+
+
+# ---------------------------------------------------------------- changing the way
+
+MOST, NOTES = 8, 16                          # steps of a way, and of the notes
+SIZES = (0, 1, 1, 1, 2, 2, 3, 4)
+TRIES = (1, 2, 3, 5, 8, 12, 20)
+
+
+def places(rng) -> tuple:
+    return tuple(sorted(rng.choice(Q.PLACES, size=int(rng.integers(0, 3)), replace=False).tolist()))
+
+
+def tidy(step: tuple) -> tuple:
+    k, kind, inner, outer, b, s, n = step
+    if k == 0:
+        return (0, Q.HOLD, (), (), b, 0, 1)
+    return (k, kind, inner if kind != Q.OPEN else (), outer if kind == Q.HOLD else (), b, s, n)
+
+
+KINDS = (Q.HOLD, Q.HOLD, *Q.MOVES)
+
+
+def a_step(rng) -> tuple:
+    return tidy((int(rng.choice(SIZES)), str(rng.choice(KINDS)), places(rng), places(rng), int(rng.integers(6, 21)), int(rng.integers(0, 4)), int(rng.choice(TRIES))))
+
+
+def changed(step: tuple, rng) -> tuple:
+    """One or two blind changes of a step."""
+    old = list(step)
+    for _ in range(int(rng.integers(1, 3))):
+        new, which = a_step(rng), int(rng.integers(7))
+        old[which] = int(np.clip(old[4] + rng.integers(-4, 5), 6, 24)) if which == 4 else new[which]
+    return tidy(tuple(old))
+
+
+def worth(units: float, purse: int) -> float:
+    """What it is worth to have found a law with so many units: half for having found it, and up to half for having been quick."""
+    return 0.5 + 0.5 * float(np.clip(np.log(purse / max(units, 1)) / np.log(purse / 2000), 0, 1)) if units <= purse else 0.0
+
+
+@dataclass
+class Setting:
+    units: int = 100_000                     # purse of an inquiry when ways are compared; and of a day, for every law of the world
+    steps: int = 60                          # steps tried a day
+    sample: tuple = (40, 110)                # laws on which all of them are tried; more laws for those that found something there
+    share: float = 0.8                       # part of the open laws that make up one life's world
+
+
+def world_of(seed: int, share: float) -> list:
+    keys = sorted(x.key for x in L.pool("open", "biology"))
+    rng = np.random.default_rng([11, 1, seed])
+    return [keys[i] for i in sorted(rng.permutation(len(keys))[:round(share * len(keys))])]
+
+
+def explore(mind: Mind, world: list, total: int, seed: int):
+    """What it finds with ``total`` units: {law: the sentences}, the units spent."""
+    found, spent, todo, purse, r = {}, 0, list(world), 1024, 0
+    while todo and total - spent > 256 * len(todo):
+        each = (total - spent) // len(todo)
+        each = each if each < 4 * purse else purse               # what is left would not do for another round: all of it now
+        for key, tree, units, _, sentences in inquire(mind, todo, each, seed + r):
+            spent += units
+            if tree is not None:
+                found[key] = sentences
+        todo, purse, r = [k for k in todo if k not in found], 4 * purse, r + 1
+    return found, spent
+
+
+def live(seed: int, days: int, arm: str = "self", s: Setting = Setting(), say=print, budget=None, start: Mind | None = None) -> list:
+    """The minds of a life, day 0 (birth) to the last, with what each day cost and brought. ``budget``: for ``once``, the units that a life
+    of ``self`` spent on its laws, and how many days it had for its way."""
+    world, rng = world_of(seed, s.share), np.random.default_rng([11, 2, seed])
+    mind, kept = start or Mind(), {}
+    out = [{"day": 0, "mind": mind, "laws": 0, "ways": 0, "found": 0, "known": 0}]
+    if arm == "once":
+        found, laws = explore(mind, world, budget[0], 1_000_000 * seed)
+        way, _, ways = better_way(mind, world, s, rng, 1_000_000 * seed + 500, budget[1])
+        out.append({"day": days, "mind": Mind(T.learn([p for v in found.values() for p in v]), way), "laws": laws, "ways": ways, "found": len(found), "known": len(found)})
+        say(f"  once seed {seed}: found {len(found)}/{len(world)}, way {way}, spent {laws:.2e} + {ways:.2e}")
+        return out
+    for day in range(1, days + 1):
+        found, laws = explore(mind, world, s.units * len(world), 1_000_000 * seed + 1000 * day)
+        kept.update(found)
+        new, ways = Mind(mind.tongue, mind.way, mind.notes), 0
+        if arm in ("self", "tongue"):
+            new.tongue = T.learn([p for v in kept.values() for p in v])
+        if arm in ("self", "way"):
+            new.way, new.notes, ways = better_way(new, world, s, rng, 1_000_000 * seed + 1000 * day + 500)
+        mind = new
+        out.append({"day": day, "mind": mind, "laws": laws, "ways": ways, "found": len(found), "known": len(kept)})
+        say(f"  {arm} seed {seed} day {day}: found {len(found)}/{len(world)}, knows {len(kept)}, concepts {len(mind.tongue.bodies)}, way {mind.way}, spent {laws:.2e} + {ways:.2e}")
+    return out
+
+
+def better_way(mind: Mind, world: list, s: Setting, rng, seed: int, times: int = 1):
+    """The way after trying steps, the notes, and the units it took. ``times``: as many steps as in so many days."""
+    order, spent = [world[i] for i in rng.permutation(len(world))], 0
+    few, more = order[:s.sample[0]], order[s.sample[0]:sum(s.sample)]
+    others = order[sum(s.sample):][:300]
+    serial(mind.tongue)
+    def trial(steps: list, keys: list, part: int):
+        """For every step and law: the units at which the law was found with this step alone (infinity: not), and those that were spent."""
+        nonlocal spent
+        R = _many([(k, mind.tongue, mind.way, s.units, [seed, part, i], st) for st in steps for i, k in enumerate(keys)])
+        u = np.array([r[2] for r in R], dtype=float).reshape(len(steps), len(keys))
+        spent += int(u.sum())
+        return np.where(np.array([r[1] is not None for r in R]).reshape(u.shape), u, np.inf), u
+    known = list(dict.fromkeys(mind.way + mind.notes))
+    steps = list(dict.fromkeys(known + [changed(known[int(rng.integers(len(known)))], rng) for _ in range(times * s.steps // 2)] + [a_step(rng) for _ in range(times * s.steps // 2)]))
+    f1, u1 = trial(steps, few, 0)
+    good = [i for i in range(len(steps)) if np.isfinite(f1[i]).any() or steps[i] in mind.way]
+    f2, u2 = trial([steps[i] for i in good], more, 1)
+    found, used = np.concatenate([f1[good], f2], 1), np.concatenate([u1[good], u2], 1)
+    way, left = [], np.ones(found.shape[1], dtype=bool)
+    while len(way) < MOST - 1 and left.any():
+        new = np.isfinite(found[:, left]).sum(1)
+        gain = np.where(new > 0, new / used[:, left].sum(1), 0)
+        i = int(np.argmax(gain))
+        if new[i] < (1 if way else 0) + 1:                       # one law more can be luck
+            break
+        way.append(steps[good[i]]); left &= ~np.isfinite(found[i])
+    way = tuple(way) + (Q.BIRTH[0],)
+    plain = np.isfinite(found[[j for j, i in enumerate(good) if steps[i][0] == 0]]).any(0)
+    beyond = (np.isfinite(found) & ~plain).sum(1)
+    notes = tuple(steps[good[j]] for j in np.argsort(-beyond, kind="stable")[:NOTES] if beyond[j] > 0)
+    def whole(w):
+        nonlocal spent
+        R = inquire(Mind(mind.tongue, w), others, s.units, seed + 7)
+        spent += sum(r[2] for r in R)
+        return sum(worth(r[2] if r[1] is not None else float("inf"), s.units) for r in R)
+    return (way if whole(way) > whole(mind.way) else mind.way), notes, spent
+
+
+# ---------------------------------------------------------------- the examiner
+
+def right(v: np.ndarray, y: np.ndarray) -> bool:
+    """Is what is said the law? On every one of the rows kept back it has to give the value to one part in 100,000 (of the median value, where the
+    value is smaller than that)."""
+    size = np.abs(y)
+    return bool(np.all(np.abs(v - y) <= 1e-5 * np.maximum(size, np.median(size))))
+
+
+def examine(mind: Mind, keys: list, units: int, seed: int) -> list:
+    """For every law: the units it took to find it (infinity if it was not found); an answer is checked on rows kept back."""
+    out = []
+    for key, tree, spent, asked, _ in inquire(mind, keys, units, seed):
+        ok = False
+        if tree is not None:
+            X, y = L._all()[key].table()
+            ok = right(E.value(tree, X[L.OBSERVED:]), y[L.OBSERVED:])
+        out.append({"law": key, "units": float(spent) if ok else float("inf"), "asked": asked, "wrong": tree is not None and not ok,
+                    "says": E.write(tree) if ok else None})
+    return out

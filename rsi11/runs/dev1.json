@@ -1,0 +1,3 @@
+{"pool": "open", "seeds": [1, 2, 3, 4, 5, 6, 7, 8], "days": 8, "units": 100000, "steps": 50, "sample": [40, 110], "share": 0.8,
+ "arms": ["self", "once", "tongue", "way", "hand", "ready"], "purse": 1000000, "birth": 10000000,
+ "exams": ["biology", "physics", "dynamics", "formulas"], "outside": {"physics": 56, "dynamics": 5, "biology": 40}}
