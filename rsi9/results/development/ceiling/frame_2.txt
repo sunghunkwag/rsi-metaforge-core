@@ -1,0 +1,20 @@
+28 streams; as measured by the engine 1.9865 by this copy 1.9865 largest difference 0.00029
+second layer                       +0.20 +- 0.05  better on 21/28
+second layer by partial byte       +0.33 +- 0.06  better on 26/28
+second layer, faster               -0.15 +- 0.07  better on 11/28
+apm order 0+1                      +0.57 +- 0.07  better on 27/28
+apm order 0                        +0.50 +- 0.07  better on 24/28
+partial byte as a selector         +0.18 +- 0.06  better on 23/28
+weights inherited                  -0.10 +- 0.05  better on 5/28
+raw as second input                -1.83 +- 0.21  better on 1/28
+fast counter as second input       -5.03 +- 0.71  better on 0/28
+run/confidence input               +0.07 +- 0.10  better on 14/28
+history of 2 bits in the trust     +0.05 +- 0.07  better on 14/28
+history of 3 bits                  +0.08 +- 0.08  better on 16/28
+rate x0.5                          -0.20 +- 0.12  better on 11/28
+rate x2                            -1.88 +- 0.27  better on 1/28
+rate x3                            -5.28 +- 0.67  better on 0/28
+rate decays from x3                -0.02 +- 0.01  better on 9/28
+rate decays from x6                -0.14 +- 0.04  better on 7/28
+trust forgets faster               -0.51 +- 0.06  better on 1/28
+trust slower                       +0.09 +- 0.03  better on 20/28

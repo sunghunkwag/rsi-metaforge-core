@@ -87,6 +87,23 @@ count rests on must be accepted by both Metamath checkers (`rsi6/kernel/metamath
   the arms interleaved (rule 3); RSI-8's first reading did not do so for its level-1 comparisons
   and carries a supplement for that (`rsi8/PLAN_CPU.md`). It is on a branch and a draft pull
   request; instructions 16 and 36 hold for it (no merge without the Owner's word).
+* **RSI-9 (`rsi9/`), opened by instructions 41 to 43 (2026-12-22).** A general learner of byte streams that is made
+  of short programs, which are strings of bytes too: it reads the record of what helped it, writes its own next
+  lines and judges them, all by the one thing it does, prediction. Its registered test is `rsi9/PLAN.md` (A1, B1
+  and B2 decide the claim, C1 whether the recursion pays); it is the fifth protocol that tests the hypothesis since
+  RSI-7 and its family counts the earlier ones. RSI-7's rules hold for it: the plan is committed before the runs and
+  the runs are made from that commit; the 22 sealed kinds of `rsi9/data/streams.npz` are read by registered tests
+  only, never in development, by no learner, compressor or person; and a change of the frame that the system did not
+  make itself (an instruction of the language, a step of a waking or a sleep, an amount in `Wake`, `Sleep` or `Life`) is
+  recorded with who proposed it. A life follows from its arguments bit for bit, on different machines as well: a
+  change to `rsi9/core/ulm.c`, `engine.py`, `life.py` or `world.py` that alters a life of the registered test goes into a new
+  package or behind an option that is off (`RSI9_CORE=registered` compiles the core of the first run, with its defect). Its
+  first registered run is void: a defect of the core, found after its reading, damaged every author of more than 24 slots. The
+  second protocol, `rsi9/PLAN_2.md`, repeated the test with the repair and new lives and was read on 2026-12-22
+  (`rsi9/README.md`): by the plan's rule the claim holds (A1, B1, B2), C1 and D3 hold, the learner's own writing is level with
+  hand-written variation (C2, E1 do not hold), and there is no take-off. The sealed kinds have been read twice; a further
+  reading of them is a further protocol of the family. It is on a branch and a draft pull request; instructions 16 and 36
+  hold for it.
 * **The scheduled runs of Track R were stopped by the Owner on 2026-12-17** (recorded under
   instruction 37). Track R's records, gates and rules below stay as they are; nothing runs it now.
 * The proof form (`set.mm`) was closed as a line of work on 2026-12-01 (instructions 28 and 29)
@@ -153,9 +170,14 @@ that needs one lives under `studies/` or `latent/`, outside the package.
 
 `rsi7/` is a package of its own: it compiles `rsi7/core/srs.c` with the system's C compiler on
 first use and reads the data sets that ship inside scikit-learn; it imports no model or network
-library either. `rsi8/` is built on `rsi7/` and imports nothing else beside NumPy.
+library either. `rsi8/` is built on `rsi7/` and imports nothing else beside NumPy. `rsi9/` compiles
+`rsi9/core/ulm.c` in the same way and imports nothing beside NumPy and `rsi7/stats.py`; only
+`rsi9/data/build.py` uses the network, `experiments/exams.py others` needs two packaged compressors
+(brotli, pyppmd) and `experiments/report.py` needs matplotlib. Long runs of RSI-9 are made on GitHub's
+runners by `.github/workflows/rsi9-runs.yml` (push a branch `rsi9/run-<name>` that holds
+`rsi9/runs/<name>.json`).
 
 Every test module that is added is registered in `.github/workflows/rsi6-tests.yml` (RSI-7's
-tests are the job `rsi7` there, RSI-8's the job `rsi8`). A
+tests are the job `rsi7` there, RSI-8's the job `rsi8`, RSI-9's the job `rsi9`). A
 `unittest` module without a `__main__` block is run with `python -m unittest <module>`; running it
 with `python -m <module>` would run nothing and still succeed.

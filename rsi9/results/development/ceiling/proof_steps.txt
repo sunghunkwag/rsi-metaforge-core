@@ -1,0 +1,11 @@
+1776 theorems of propositional calculus in set.mm, in the order of the database; bits for the label of the last step of the human proof,
+read after its hypotheses and goal, every theorem one after another (the learner learns as it goes). Grown learners: mean of lives 1 to 4.
+birth (one empty slot)           all 42.35 bits a step   first half 40.80   second half 43.90   steps of at most 5 bits, second half: 0.00
+15 slots written by hand         all 9.83 bits a step   first half 11.22   second half 8.43   steps of at most 5 bits, second half: 0.46
+grown learner, day 1             all 9.85 bits a step   first half 11.08   second half 8.61   steps of at most 5 bits, second half: 0.39
+grown learner, day 4             all 8.83 bits a step   first half 10.20   second half 7.47   steps of at most 5 bits, second half: 0.50
+grown learner, day 32            all 8.78 bits a step   first half 10.14   second half 7.41   steps of at most 5 bits, second half: 0.51
+grown learner, day 128           all 8.76 bits a step   first half 10.14   second half 7.38   steps of at most 5 bits, second half: 0.51
+life "frozen", day 128           all 8.81 bits a step   first half 10.17   second half 7.45   steps of at most 5 bits, second half: 0.49
+life "hand", day 128             all 8.77 bits a step   first half 10.14   second half 7.40   steps of at most 5 bits, second half: 0.51
+life "soup", day 128             all 8.96 bits a step   first half 10.33   second half 7.59   steps of at most 5 bits, second half: 0.50

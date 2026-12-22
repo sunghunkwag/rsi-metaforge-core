@@ -1742,3 +1742,121 @@ safety research: 2026 review, '27 plans*) through a tool's summary, not by readi
 placed in the class of model-based reinforcement-learning agents, training of the kind LLMs have is said not to be on
 that path, and neither neuromorphic hardware nor ternary weights is mentioned. The reading of instruction 40 above
 stands.
+
+## Instruction 41 (2026-12-22, 01:20 UTC; 10:20 KST), verbatim
+
+Given in a new session:
+
+> rsi metaforge 레포 체크해봐라 특이점 도약 가능케 시도 하라!  범용 도메인에서
+
+(In English: "Check the rsi metaforge repo. Attempt to make a singularity leap possible! In a general-purpose
+domain.")
+
+**How it is read.** As an order to attempt, and as a correction of the domain. RSI-7 and RSI-8 improved a vector of 171
+numbers through one interface, but the mechanism could not look at what it is made of: its loops levelled off at
+the frame's level whoever ran the search, and the improved mechanism was not shown to be a better maker of its
+successor. A leap in the sense meant would need a loop in which being better at the task in general *is* being better
+at making the next version. "General-purpose domain" is read as: any data whatever. As under instructions 37 and 39,
+nothing is reported as reached that a test fixed beforehand does not show, and a singularity is not promised.
+
+**How it is carried out.** RSI-9 (`rsi9/`). The system learns any stream of bytes and is itself a list of short strings
+of bytes, so the one thing it does, predicting what comes next, is also how it writes its next parts (after reading
+which parts helped before) and how it judges them. The registered test is `rsi9/PLAN.md`: 22 kinds of real data no part
+of the system has met, swap tests of the author awake and asleep, and a control life whose author never changes.
+
+## Instruction 42 (2026-12-22, 03:32 UTC; 12:32 KST), verbatim
+
+> 지금 클라우드에서 작업하는게 맞냐? 사용자 컴퓨터 꺼져도 연구 개발 작업 계속 이어서 하게끔
+
+(In English: "Is this being worked on in the cloud? So that the research and development goes on even when the user's
+computer is turned off.")
+
+**How it is read.** As a requirement on where the work runs. The session runs in the cloud, and the registered lives
+and exams run on GitHub-hosted runners (`.github/workflows/rsi9-runs.yml`), so they depend neither on the Owner's
+computer nor on the session.
+
+## Instruction 43 (2026-12-22, 03:34 UTC; 12:34 KST), verbatim
+
+> 인간 이해 범위를 뛰어넘는 방식 도입하라!  여러 에이전트들의  잠재공간 벡터 통신 방식 이던지 아니면 전혀 상상도 못한 그런 방법!
+
+(In English: "Introduce a way that goes beyond the range of human understanding! Whether it is a way for several
+agents to communicate by vectors in a latent space, or some way nobody has imagined at all!")
+
+**How it is read.** As an order to try communication by vectors instead of by readable messages, and to keep it if it
+helps. What is kept is decided by measurement at equal computing, not by how strange it is.
+
+**How it is carried out.** The parts of a learner are treated as agents that hold an opinion on every bit, and four
+ways to communicate by vectors were built and measured at equal computing (`rsi9/results/development/README.md`).
+Adopted: **the council.** Up to 120 newly written parts and the learner's own exchange nothing but inner products of
+their opinion vectors, weighed by where the learner erred, and settle among themselves who joins and who leaves; the
+team is not found by trying anybody, and no person can read the exchange. On development streams it brought more than
+four times the computing did before. It has its own registered reading, F1, against the same system trying parts
+one by one. Not adopted, because they did not pay: a broadcast of the error to which each part answers alone, several
+copies of the whole learner that pass each other only opinions, and several authors that write for one learner.
+
+**Where instructions 41 to 43 stand (2026-12-22, 07:40 UTC).** RSI-9's registered test ran from the plan's commit `84e46bf` on
+GitHub-hosted runners and was read once, by the plan's code (`rsi9/results/registered/`, `rsi9/README.md`). **By the plan's rule the
+claim holds.** On 22 kinds of real data no part of the system had met, in sixteen lives of sixteen: after its life the system needs 8.8%
+fewer bits than at birth (A1); its author of the last day makes better modifications than its author of birth, by 4.6% awake (B1) and
+0.8% asleep (B2); and a life whose author improves too ends 3.1% ahead of one whose author never changes (C1). The second half of the
+hypothesis, on which RSI-8 had failed, holds here. **The leap instruction 41 asks for did not come.** Every doubling of the system's age
+adds the same 0.3%, its lead over the frozen system does not widen, its author has learnt what it can about useful lines by day 4, and
+a rule of variation written by a person is 0.8% ahead of the learner's own writing. Instruction 42: lives, exams and records were made
+on hosted runners, and nothing of it needs the Owner's computer. Instruction 43: the council passed its own reading (F1, +3.1% over
+trying parts one by one, with 0.6 of the CPU); the first way that was built, a broadcast of the error, had brought nothing and was
+taken out. What would have to change next is what the system cannot change by itself: the language of its parts, their mixing, its
+size, the council and the gate. The session reported it to the Owner in these terms. The work is on the branch
+`rsi9/learner-that-writes-itself` and a draft pull request, and is not merged (instructions 16 and 36).
+
+**Where instructions 41 to 43 stand, later the same day (2026-12-22, 09:25 UTC).** The paragraph above no longer stands as the result.
+Twenty minutes after that reading the session found a defect in RSI-9's core: an author of more than 24 slots, which every learner of the
+arm `self` was from its fourth day on, lost its place in its record whenever it was asked or wrote. By `rsi9/PLAN.md` a run whose code
+fails is void, so the first run is void, and the session told the Owner so. The test was made again by `rsi9/PLAN_2.md` (commit
+`e7399c3`, pushed before its runs), with the repair, sixteen new lives and the first run's four deciding p-values in the family, and read
+once (`rsi9/results/repaired/`). **By the plan's rule the claim holds**: on 22 kinds of real data no part of the system had met, in
+sixteen lives of sixteen, the system after its life needs 9.4% fewer bits than at birth (A1); its author of the last day makes better
+modifications than its author of birth, by 5.3% awake (B1) and 0.9% asleep (B2); a life whose author improves too ends 4.0% ahead of
+one whose author never changes (C1), and that lead widens by 0.17% with every doubling of the age (D3). **The leap that instruction 41
+asks for did not come.** The learner's own writing is level with a rule of variation written by a person (C2 -0.3%, not significant);
+every doubling of the age adds about half a per cent, so in days the system slows; and on these excerpts of 16 KB everything else the
+session knows to add brings 3 to 4%, so the world's floor is near. The council of instruction 43 passed its reading again (F1, +3.2%).
+The session reported this to the Owner. The work stays on the branch `rsi9/learner-that-writes-itself` and a draft pull request and is
+not merged (instructions 16 and 36).
+
+## Instruction 44 (2026-12-22, 10:21 UTC; 19:21 KST), verbatim
+
+> rsi9이 왜 실패했는지 분석하고 나서 rsi10시도
+
+(In English: "After analysing why RSI-9 failed, attempt RSI-10.")
+
+**How it is read.** RSI-9 passed its registered test, and the Owner calls it a failure because the leap of instruction 41 did not come.
+So the analysis asks why the system stopped growing, from the records and with diagnostics where the records do not settle it, and
+RSI-10 is built on its answer. Nothing is reported as a cause that was not measured; what was only inferred is said to be so.
+
+**The analysis** (`rsi9/README.md`, "Why there was no take-off"; development points 16 to 18). The loop ran, but in four days the learner
+filled its fixed size (31 slots, eight a sleep) and its author had learnt what it learns; afterwards a full learner was hardly improved by
+either author asleep, ways to make the author better gained 0.2% at most, knowledge kept from earlier streams did not help on kinds not met,
+and what the working session knew to add (computing, size, mixing) lay in the frame, which the system could not change. The session
+reported this to the Owner at 19:50 KST.
+
+**How it is carried out.** RSI-10 (`rsi10/`): the frame becomes the system's to write. A learner may hold up to 63 slots and 8
+selectors, and a third sort of line, a refiner, corrects the final prediction under a context the line computes, in the same language.
+The registered test keeps the world and the exams of RSI-9 and adds an arm in which the same system has RSI-9's frame.
+
+## Instruction 45 (2026-12-22, 11:30 UTC; 20:30 KST), verbatim
+
+> rsi metaforge 레포 현재 작업이 별 의미 없다면 작업 중단하라 그리고 니 아이디어 제시 해봐라
+
+(In English: "If the current work on the rsi metaforge repository is not really meaningful, stop it, and put forward your own ideas.")
+
+**How it is read.** The Owner leaves the judgment to the session. The current work was RSI-10 as instruction 44 described it: a larger
+frame (63 slots, 8 selectors) and refiners, tested in RSI-9's world. By RSI-9's own measurement (`rsi9/results/development/README.md`,
+point 16) everything known to add on these excerpts of 16 KB, twice the size, sixteen times the computing and the mixing of strong
+compressors together, brings 3.6 +- 0.4%. RSI-10 could at most recover part of that, so it could not show the take-off it was meant to
+look for. The session judged it not meaningful and stopped it.
+
+**What was stopped.** RSI-10's code existed only in the working session's clone; it was never pushed, and no plan or run of it was
+made. Nothing of the repository is running: no workflow is in progress, and the scheduled Track R run has been disabled since
+2026-12-17. RSI-9 stays as it is, on its branch and the draft pull request #85, not merged (instructions 16 and 36).
+
+**What follows.** The session put its ideas to the Owner in chat. Nothing new is opened in the repository until the Owner chooses.
