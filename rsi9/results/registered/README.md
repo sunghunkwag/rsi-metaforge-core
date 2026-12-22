@@ -1,4 +1,6 @@
-# RSI-9: the registered test
+# RSI-9: the first registered test
+
+**These runs were made with a core that has a defect**: an author of more than 24 slots lost its place in its record when it was asked or wrote. It touched the arm `self` from its fourth day on and `author last`, always the first side of a comparison. By the plan's own words the run is void as a test of the system the plan describes; it is repeated with the repair ([`PLAN_2.md`](../../PLAN_2.md)). The numbers below stand as measurements of the system with the defect.
 
 Written by `rsi9/experiments/report.py` from the records of the exams: 16 lives an arm, 128 days, 88 streams.
 An advantage is 100 times the mean logarithm of the ratio of the code lengths of the unseen halves; positive favours the first side.

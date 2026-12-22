@@ -14,7 +14,12 @@ on the unseen half of a stream. Every number is in [`results/registered/README.m
 from the records; a second program that shares no code with the first gives the same readings
 ([`recheck.txt`](results/registered/recheck.txt)).
 
-**By the plan's rule the claim holds (A1, B1 and B2), and the recursion pays (C1). It does not beat a rule a person wrote, and there is
+> **A defect was found after this reading.** An author of more than 24 slots, which every learner of the arm `self` is from its fourth
+> day on, lost its place in its record when it was asked or wrote. By the plan's own words the run is void as a test of the system it
+> describes. The test is repeated with the repair and sixteen new lives ([`PLAN_2.md`](PLAN_2.md)). What follows is what the system with
+> the defect did; the defect was on the first side of every comparison, so points 1 to 3 in particular may be its work.
+
+**By the plan's rule the claim held (A1, B1 and B2), and the recursion paid (C1). It did not beat a rule a person wrote, and there was
 no take-off.** What did not hold comes first.
 
 1. **The learner's own writing does not beat hand-written variation; it is behind it** (C2 -0.8%, E1 -0.9%: behind in 15 and 14 of 16
@@ -100,7 +105,7 @@ the registered test read ([`data/SOURCES.md`](data/SOURCES.md) lists sources and
 
 | Path | What it is |
 | --- | --- |
-| `PLAN.md` | the registered test, fixed before its runs |
+| `PLAN.md`, `PLAN_2.md` | the registered test, fixed before its runs; the same test with a defect of the core repaired |
 | `core/ulm.c`, `engine.py` | the learner, the measuring of learners line by line, the council, the meter |
 | `life.py`, `exam.py`, `world.py` | waking, sleeping, the record, the arms; the exam; the pools of data |
 | `data/` | the streams, their sources, and the script that built them |

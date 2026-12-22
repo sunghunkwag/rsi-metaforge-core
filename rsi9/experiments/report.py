@@ -61,7 +61,7 @@ def tables(d: dict, foresight: dict | None, title: str) -> str:
            "An advantage is 100 times the mean logarithm of the ratio of the code lengths of the unseen halves; positive favours the first side.", "",
            "## The readings that decide", ""] + readings_table(R, CLAIM)
     out += ["", f"By the plan's rule the claim (A1, B1 and B2) **{'holds' if d['claim']['holds'] else 'does not hold'}**, and C1, that the recursion pays, "
-            f"**{'holds' if d['claim']['recursion_pays'] else 'does not hold'}**. Holm's correction runs over {len(d['claim']['family'])} comparisons, nine of them of earlier protocols."]
+            f"**{'holds' if d['claim']['recursion_pays'] else 'does not hold'}**. Holm's correction runs over {len(d['claim']['family'])} comparisons, {({9: 'nine', 13: 'thirteen'})[len(d['claim']['family']) - 4]} of them of earlier protocols."]
     out += ["", "## The second family", ""] + readings_table(R, [n for n in R if n not in CLAIM])
     out += ["", "## From age to age", "", "What each doubling of the age added (%, mean over kinds and lives; p over kinds, not corrected).", ""]
     steps = R["D2"]["steps"]
@@ -156,6 +156,7 @@ def main() -> None:
     ap.add_argument("--foresight")
     ap.add_argument("--out", required=True)
     ap.add_argument("--title", default="RSI-9: the registered test")
+    ap.add_argument("--note", default="", help="a paragraph under the title")
     a = ap.parse_args()
     d = json.loads(Path(a.reading).read_text())
     out = Path(a.out)
@@ -163,6 +164,8 @@ def main() -> None:
     beside = [f"| {name} | {what} |" for name, what in BESIDE if list(out.glob(name.strip("`")))]
     if beside:
         text = text.rstrip("\n") + "\n\n## Files beside this one\n\n| File | What it holds |\n| --- | --- |\n" + "\n".join(beside) + "\n"
+    if a.note:
+        text = text.replace("\n\n", f"\n\n{a.note}\n\n", 1)
     (out / "README.md").write_text(text)
     if "course" in d:
         figure(d, out / "growth.png")

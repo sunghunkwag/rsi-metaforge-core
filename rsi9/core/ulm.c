@@ -542,7 +542,20 @@ double ulm_read(void *p, const uint8_t *text, int n) {
 }
 
 typedef struct { Last *at; Last old; } Undo;
+/* What is put back after the learner was asked or has written. Compiled with -DAS_REGISTERED this is the core of
+ * the first registered test (rsi9/PLAN.md), which has a defect: `Hold` had room for 24 states, from the time
+ * when a learner had at most 15 slots. In a learner of more than 16 slots the selectors' states came back in
+ * the place of slots', and in one of more than 24 its place in the text was lost at the first question, so
+ * that it judged and wrote from somewhere else. Found on 2026-12-22 after the reading; see rsi9/PLAN_2.md. */
+#ifdef AS_REGISTERED
 typedef struct { PState s[24]; uint32_t pos; Undo log[4096]; int n; } Hold;
+#define SELECTORS_AT 16
+#define LOGGED 4096
+#else
+#define SELECTORS_AT PARTS
+#define LOGGED 65536
+typedef struct { PState s[PARTS + 8]; uint32_t pos; int n; Undo log[LOGGED]; } Hold;
+#endif
 
 /* the associative memories write inside run(); their old contents are noted before every run */
 static void note(Hold *H, const Prog *P, const PState *S, const uint8_t *buf, uint32_t pos, Last *last, uint32_t base) {
@@ -558,7 +571,7 @@ static void note(Hold *H, const Prog *P, const PState *S, const uint8_t *buf, ui
             for (int j = 0; j < n; j++) h = mix32(h, st[j]);
             h = mix32(h, (uint32_t)i);
             Last *e = &last[h >> (32 - LAST_BITS)];
-            if (H->n < 4096) { H->log[H->n].at = e; H->log[H->n++].old = *e; }
+            if (H->n < LOGGED) { H->log[H->n].at = e; H->log[H->n++].old = *e; }
         }
         /* replay the instruction with the real interpreter on a one-instruction program */
         switch (op) {
@@ -604,13 +617,13 @@ static void note(Hold *H, const Prog *P, const PState *S, const uint8_t *buf, ui
 static void hold(Learner *L, Hold *H) {
     H->n = 0; H->pos = L->pos;
     for (int i = 0; i < L->S; i++) H->s[i] = L->slot[i].S;
-    for (int r = 0; r < L->R; r++) H->s[16 + r] = L->selS[r];
+    for (int r = 0; r < L->R; r++) H->s[SELECTORS_AT + r] = L->selS[r];
 }
 static void back(Learner *L, Hold *H) {
     while (H->n) { H->n--; *H->log[H->n].at = H->log[H->n].old; }
     L->pos = H->pos;
     for (int i = 0; i < L->S; i++) L->slot[i].S = H->s[i];
-    for (int r = 0; r < L->R; r++) L->selS[r] = H->s[16 + r];
+    for (int r = 0; r < L->R; r++) L->selS[r] = H->s[SELECTORS_AT + r];
 }
 
 typedef struct { uint32_t ctx[PARTS]; vin *w[8]; uint32_t *trust[PARTS]; } Ahead;

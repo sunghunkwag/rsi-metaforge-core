@@ -14,7 +14,8 @@ Metamath database `set.mm` and accepts a proof only if the checking rule of the 
 
 * **RSI-9 (2026-12-22, instructions 41 to 43): a learner of any stream of bytes that writes its own next parts. By the plan's rule
   the claim holds, both halves of the hypothesis in one registered test; the system does not beat a rule a person wrote, and there is
-  no take-off.** A new package, [`rsi9/`](rsi9/README.md). The learner is a list of short programs that are strings of bytes, so the
+  no take-off. A defect of the core, found after the reading, makes this run void by the plan's own words; the test is being repeated
+  with the repair ([`rsi9/PLAN_2.md`](rsi9/PLAN_2.md)).** A new package, [`rsi9/`](rsi9/README.md). The learner is a list of short programs that are strings of bytes, so the
   one thing it does, predicting what comes next, is also how it writes its next parts (after reading which parts helped before) and
   how it judges them; at birth it knows no structure at all. The parts settle who joins and who leaves by exchanging inner products
   of their opinion vectors (the council, instruction 43). The test (`rsi9/PLAN.md`, pushed before the runs) has 22 kinds of real data no

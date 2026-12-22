@@ -162,6 +162,25 @@ reliable late in life: for two other learners of day 128 the lines of three live
 as their author, and then took their lines into its council: 0.1% and nothing, in two learners of day 128. What it can write it
 has already; the variety that helped came from other lives.
 
+## What a defect cost
+
+**15.** (`repair/`, made after the first registered test had been read; [`../../PLAN_2.md`](../../PLAN_2.md) describes the defect.) An author
+of more than 24 slots lost its place in its record when it was asked or wrote. Points 1 to 11 and the first two rehearsals had no such
+authors; the third rehearsal, points 12 to 14 and the first registered test had them. The grown learners and records of the
+registered lives 1 to 4, on the 28 development streams, with the old core and with the repaired one:
+
+| | advantage | kinds | lives |
+| --- | --- | --- | --- |
+| author of day 128, record of another life, one learner to rewrite: repaired against damaged | +0.80 +- 0.28% | 25 of 28 | +1.2 +0.2 +0.7 +1.2 |
+| the same with its own record | +0.98 +- 0.34% | 23 of 28 | +1.5 +1.2 +0.7 +0.6 |
+| rewriting itself | +0.42 +- 0.21% | 18 of 28 | +1.0 +0.7 +0.1 -0.1 |
+| improver (own record) against hand-written variation: damaged | -0.39 +- 0.35% | 14 of 28 | +0.3 -0.6 +0.3 -1.5 |
+| the same: repaired | +0.59 +- 0.54% | 17 of 28 | +1.8 +0.5 +0.9 -0.9 |
+| system against the system with hand-written variation: damaged | -0.04 +- 0.40% | 15 of 28 | +0.4 -0.3 +0.4 -0.7 |
+| the same: repaired | +0.39 +- 0.53% | 16 of 28 | +1.3 +0.5 +0.5 -0.8 |
+
+Points 12 to 14 therefore understate what a grown author can do.
+
 ## The meter
 
 The constants of `engine.Meter` were fitted to the machine of the development (Intel Xeon at 2.1 GHz);

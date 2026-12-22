@@ -28,6 +28,10 @@ MAX_SLOTS, MAX_SELECTORS, MAX_LINE = PARTS - 1, 4, 24
 RATE = 0.01                                  # the mixers' learning rate
 BLANK = ("", "!")                            # the learner that knows no structure: one slot and one selector, both empty
 
+# Which core: "" is the repaired one; "registered" is that of the first registered test, with its defect (an
+# author of more than 24 lines lost its place in the text when it was asked; core/ulm.c, PLAN_2.md).
+CORE = os.environ.get("RSI9_CORE", "")
+assert CORE in ("", "registered"), CORE
 _LIB = None
 
 
@@ -75,10 +79,12 @@ def _build() -> Path:
     digest = hashlib.sha256(SOURCE.read_bytes()).hexdigest()[:16]
     out = Path(os.environ.get("RSI9_BUILD_DIR", HERE / "core" / "_build"))
     out.mkdir(parents=True, exist_ok=True)
-    so = out / f"libulm_{digest}.so"
+    so = out / f"libulm_{digest}{CORE and '_' + CORE}.so"
     if not so.exists():
-        tmp = out / f"libulm_{digest}.{os.getpid()}.tmp"
+        tmp = so.with_suffix(f".{os.getpid()}.tmp")
         flags = ["-O3", "-ffp-contract=off", "-fno-fast-math", "-shared", "-fPIC", "-march=" + os.environ.get("RSI9_MARCH", "native")]
+        if CORE == "registered":
+            flags.append("-DAS_REGISTERED")
         subprocess.run(["gcc", *flags, "-o", str(tmp), str(SOURCE), "-lm"], check=True)
         os.replace(tmp, so)
     return so

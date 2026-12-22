@@ -4,7 +4,11 @@
 """
 from __future__ import annotations
 
+import gzip
 import json
+import os
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -63,6 +67,23 @@ class Engine(unittest.TestCase):
             one.write(5, 6, "!")
             self.assertEqual(a, one.ask(b"0b1b2b\n"))
             self.assertEqual(one.read(t), two.read(t))
+
+    def test_a_full_learner_keeps_its_place_too(self):
+        """A learner with as many slots as it may have: what it was asked or has written before makes no difference
+        to an answer, to what it writes or to how it reads on. (The first registered test's core fails here: PLAN_2.md.)"""
+        slots = [f"{i}b" for i in range(10)] + [f"{i}b{i + 1}b" for i in range(9)] + [f"p{i}%" for i in range(2, 8)] + ["0b1b2b", "0b1bl", "s0b+", "0bd", "ps-", "3b5&"]
+        g = tuple(slots) + ("!l", "!s1+", "!0b", "!p3%")
+        self.assertEqual(len(slots), E.MAX_SLOTS)
+        t = "".join("0b1b2b\n1b0bl\np4%2b\n" for _ in range(30)).encode()
+        one, two = E.Learner(g), E.Learner(g)
+        one.read(t), two.read(t)
+        questions = (b"0b1b2b\n", b"p4%2b\n", b"1b0bl\n", b"%&|^^a\n")
+        alone, written = [one.copy().ask(q) for q in questions], one.copy().write(20, 5)
+        self.assertEqual(alone, [one.ask(q) for q in questions])
+        self.assertEqual(written, one.write(20, 5))
+        one.write(5, 6, "!")
+        self.assertEqual(alone, [one.ask(q) for q in questions])
+        self.assertEqual(one.read(t), two.read(t))
 
     def test_a_copy_goes_its_own_way(self):
         t = b"0b1b2b\n1b0bl\n" * 20
@@ -252,6 +273,21 @@ class Life(unittest.TestCase):
             self.assertFalse([c for c in seen[arm] if c[0].startswith("sealed/")])
             self.assertFalse([c for c in seen[arm] if c[1] == world.DEV_INSTANCE])
 
+    def test_the_registered_lives_can_be_lived_again(self):
+        """With RSI9_CORE=registered the first registered test's lives come out as they were, here the first five
+        days of one, by the end of which its learner is full and the defect of that core at work."""
+        lives = json.loads(gzip.decompress((Path(E.HERE) / "results/registered/lives.json.gz").read_bytes()))
+        was = next(d for d in lives if d["arm"] == "self" and d["seed"] == 1)
+        days = 5
+        code = ("import json; from rsi9 import world; from rsi9.life import Life, live; "
+                f"d = live('self', 1, world, Life(days={days}), log=lambda *a: None); print(json.dumps([[x['learner'], x['kept'], x['dropped']] for x in d['days']]))")
+        run = subprocess.run([sys.executable, "-c", code], env={**os.environ, "RSI9_CORE": "registered"}, capture_output=True, text=True, check=True, cwd=E.HERE.parent)
+        now, learner = json.loads(run.stdout.splitlines()[-1]), None
+        for day in range(days + 1):
+            learner = was["learner"].get(str(day), learner)
+            self.assertEqual(now[day], [learner, was["kept"][day], was["dropped"][day]])
+        self.assertEqual(len(E.split(now[days][0])[0]), E.MAX_SLOTS)
+
     def test_pools(self):
         pools = [set(k.split("/")[1] for k in world.kinds(p)) for p in ("train", "gate", "sealed")]
         self.assertEqual([len(p) for p in pools], [16, 12, 22])
@@ -326,6 +362,7 @@ class Reading(unittest.TestCase):
 
     def test_family_counts_the_earlier_protocols(self):
         self.assertEqual(len(R.earlier_comparisons()), 9)
+        self.assertEqual(len(R.earlier_comparisons([E.HERE / "results/registered/reading.json"])), 13)
 
 
 if __name__ == "__main__":

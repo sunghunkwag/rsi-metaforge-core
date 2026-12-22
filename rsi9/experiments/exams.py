@@ -88,7 +88,7 @@ def awake(a) -> None:
     L = {arm: load(a.lives, arm, a.seed) for arm in ARMS}
     other = load(a.lives, "hand", a.neutral)
     jobs = awake_jobs(L, state(other, len(other["days"]) - 1)[1])
-    out = {"seed": a.seed, "neutral": a.neutral, "days": len(L["self"]["days"]) - 1, "pool": a.pool, "part": a.part, "study": {}, "rows": []}
+    out = {"seed": a.seed, "neutral": a.neutral, "core": E.CORE or "repaired", "days": len(L["self"]["days"]) - 1, "pool": a.pool, "part": a.part, "study": {}, "rows": []}
     for name, (imp, rec, _, _) in jobs.items():                    # an author reads its record once, before the exam
         c, w = time.process_time(), E.METER.ns
         if imp.mode == "self":
@@ -121,7 +121,7 @@ def asleep(a) -> None:
     neutral = state(other, len(other["days"]) - 1)[1]
     P = panel(a.pool)
     whole = E.Streams([x for _, _, x in P])
-    out = {"seed": a.seed, "neutral": a.neutral, "pool": a.pool, "kinds": [k for k, _, _ in P], "start": {}, "rows": []}
+    out = {"seed": a.seed, "neutral": a.neutral, "core": E.CORE or "repaired", "pool": a.pool, "kinds": [k for k, _, _ in P], "start": {}, "rows": []}
     for start_name, start in (("half-grown", state(other, 2)[0]), ("grown", state(other, 8)[0])):      # the other life's learner after two and after eight days
         b0 = whole.set(start) / whole.len
         out["start"][start_name] = {"learner": list(start), "bits": [round(float(v), 6) for v in b0]}

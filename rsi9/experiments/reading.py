@@ -1,6 +1,9 @@
-"""The registered reading of RSI-9 (``rsi9/PLAN.md``), from the records of its exams.
+"""The registered reading of RSI-9 (``rsi9/PLAN.md``, ``rsi9/PLAN_2.md``), from the records of its exams.
 
     python -m rsi9.experiments.reading --root DIR --seeds 1 2 ... 16 --out reading.json
+    python -m rsi9.experiments.reading --root DIR --seeds 17 18 ... 32 --earlier rsi9/results/registered/reading.json --out reading.json
+
+``--earlier``: readings of earlier protocols of RSI-9, whose four deciding tests join the family.
 
 ``DIR`` holds ``awake_<seed>_<part>.json``, ``asleep_<seed>.json`` (``exams``) and ``others.json``, as they were
 written or packed (``.json.gz``).
@@ -33,12 +36,16 @@ def records(root: Path, name: str) -> list[dict]:
     return [json.loads(gzip.decompress(p.read_bytes()) if p.suffix == ".gz" else p.read_bytes()) for p in paths]
 
 
-def earlier_comparisons() -> dict:
-    """The item-level tests of the hypothesis in the protocols before this one, with their p-values as registered."""
+def earlier_comparisons(readings=()) -> dict:
+    """The item-level tests of the hypothesis in the protocols before this one, with their p-values as registered.
+    ``readings``: those of RSI-9 itself, oldest first."""
     from rsi8.experiments.reading import earlier_comparisons as before
     out = dict(before())
     r8 = json.loads((REPO / "rsi8/results/registered/reading.json").read_text())["readings"]
     out["RSI-8 A1"], out["RSI-8 B1"] = r8["A1"]["p_items"], r8["B1"]["p_items"]
+    for i, path in enumerate(readings, 1):
+        r9 = json.loads(Path(path).read_text())["readings"]
+        out |= {f"RSI-9, protocol {i}, {n}": r9[n]["p_kinds"] for n in FIRST}
     return out
 
 
@@ -159,6 +166,7 @@ def main(argv=None) -> None:
     ap.add_argument("--root", required=True)
     ap.add_argument("--seeds", type=int, nargs="+", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--earlier", nargs="*", default=[])
     a = ap.parse_args(argv)
     root = Path(a.root)
     W = Awake(root, a.seeds)
@@ -177,7 +185,7 @@ def main(argv=None) -> None:
         "E2": W.compare(f"improver self {end}", f"improver frozen {end}"),
         "F1": W.compare(f"improver self {end}", f"one by one, improver self {end}"),
     }
-    family = {**{n: R[n]["p_kinds"] for n in FIRST}, **earlier_comparisons()}
+    family = {**{n: R[n]["p_kinds"] for n in FIRST}, **earlier_comparisons(a.earlier)}
     verdicts(R, FIRST, family)
     verdicts(R, SECOND, {n: R[n]["p_kinds"] for n in SECOND})
 
