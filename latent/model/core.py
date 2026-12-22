@@ -16,9 +16,9 @@ lists the files and functions read). What follows TRM (arXiv 2510.04871):
 What differs, and why: no positional encoding (the facts are a set, not a sequence; TRM uses
 rotary or learned positions on grids); the token mixer is attention-free, as TRM's MLP variant,
 but mixes along the problem's own fact graph rather than by fixed positions (on a set of facts
-there are no fixed positions; which token must read which is given by the shared symbols;
-self-attention is kept behind a flag and did not learn the task in a development pilot,
-``ARCHITECTURE.md``); the target is the full solution (every token reached or not), as TRM's
+there are no fixed positions; which token must read which is given by the shared symbols; an
+option for self-attention was removed on 2026-12-22, docs/removals/20261222_attention.md); the target
+is the full solution (every token reached or not), as TRM's
 target is a whole grid, and the answer is read at the two candidate tokens; no halting head (Q-learning ACT),
 no EMA of weights and no puzzle embeddings (L01 measures the recursion alone; the halting head is
 the first candidate technique); softmax cross-entropy over the two candidates rather than
@@ -39,22 +39,8 @@ def rms_norm(x: torch.Tensor, eps: float = 1e-5) -> torch.Tensor:
     return x * torch.rsqrt(x.pow(2).mean(-1, keepdim=True) + eps)
 
 
-class Attention(nn.Module):
-    def __init__(self, width: int, heads: int):
-        super().__init__()
-        self.width, self.heads = width, heads
-        self.qkv = nn.Linear(width, 3 * width, bias=False)
-        self.out = nn.Linear(width, width, bias=False)
-
-    def forward(self, h: torch.Tensor, attn_mask: torch.Tensor) -> torch.Tensor:
-        B, L, D = h.shape
-        q, k, v = self.qkv(h).view(B, L, 3, self.heads, D // self.heads).permute(2, 0, 3, 1, 4)
-        a = F.scaled_dot_product_attention(q, k, v, attn_mask=attn_mask)
-        return self.out(a.transpose(1, 2).reshape(B, L, D))
-
-
 class GraphMix(nn.Module):
-    """Attention-free token mixing along the problem's own fact graph: every token adds a linear
+    """Token mixing along the problem's own fact graph: every token adds a linear
     map of the sum of its predecessors' states (tokens whose tail is its head) and another of the
     sum of its successors' states (tokens whose head is its tail). Which tokens are joined is
     read from the symbols (``latent.data.encode.batch``); the weights are the same for every
@@ -82,17 +68,20 @@ class SwiGLU(nn.Module):
 
 
 class Block(nn.Module):
-    """Post-norm, as TRM's block: h = norm(h + mix(h)); h = norm(h + mlp(h)). The token mixer is
-    the graph mixer (default) or self-attention (kept behind ``mixer="attention"``)."""
+    """Post-norm, as TRM's block: h = norm(h + mix(h)); h = norm(h + mlp(h)), with the graph mixer.
+
+    ``heads`` and ``mixer`` are read from the configurations of the registered runs, which name them;
+    ``heads`` has no effect and the graph mixer is the only one (docs/removals/20261222_attention.md)."""
 
     def __init__(self, width: int, heads: int, inner: int, mixer: str = "graph"):
         super().__init__()
-        self.mixer = mixer
-        self.mix = GraphMix(width) if mixer == "graph" else Attention(width, heads)
+        if mixer != "graph":
+            raise ValueError(f"the only token mixer is 'graph', not {mixer!r}")
+        self.mix = GraphMix(width)
         self.mlp = SwiGLU(width, inner)
 
     def forward(self, h, ctx):
-        h = rms_norm(h + self.mix(h, ctx["graph"] if self.mixer == "graph" else ctx["attn_mask"]))
+        h = rms_norm(h + self.mix(h, ctx["graph"]))
         return rms_norm(h + self.mlp(h))
 
 
@@ -130,9 +119,8 @@ class Embed(nn.Module):
 
 
 def context(bt: dict) -> dict:
-    """What the token mixer reads besides the states: the fact graph (as float) and the
-    attention mask of the valid tokens."""
-    return {"graph": bt["graph"].float(), "attn_mask": bt["mask"][:, None, None, :]}
+    """What the token mixer reads besides the states: the fact graph (as float)."""
+    return {"graph": bt["graph"].float()}
 
 
 class _Model(nn.Module):

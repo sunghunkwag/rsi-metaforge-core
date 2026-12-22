@@ -181,3 +181,11 @@ Every test module that is added is registered in `.github/workflows/rsi6-tests.y
 tests are the job `rsi7` there, RSI-8's the job `rsi8`, RSI-9's the job `rsi9`). A
 `unittest` module without a `__main__` block is run with `python -m unittest <module>`; running it
 with `python -m <module>` would run nothing and still succeed.
+
+## 9. No attention, no transformers
+
+By the Owner's instruction of 2026-12-22 no code in this repository computes attention, builds a transformer or a
+part of one, or loads one, and no such library is a dependency. This holds for every line of work, for controls and
+baselines too, and for options that are switched off. What was removed on that day and how to recover it is in
+`docs/removals/20261222_attention.md`; `rsi6/tests/test_no_attention.py` checks the rule on every push. Records may name
+such work of others and what was tried here before.

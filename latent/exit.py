@@ -330,7 +330,7 @@ def run_adaptive(model: DeepBackbone, gate: Gate, encs: list, q: float, k_max: i
                 break
             idx, surv, cand, mask = idx[keep], surv[keep], cand[keep], mask[keep]
             x, y, z = x[keep], y[keep], z[keep]
-            am = {"graph": am["graph"][keep], "attn_mask": am["attn_mask"][keep]}
+            am = {"graph": am["graph"][keep]}
     return {"pred": preds, "steps": used, "cpu_s": time.process_time() - cpu0}
 
 

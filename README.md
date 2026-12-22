@@ -397,7 +397,7 @@ later instruction are recorded in [`rsi6/OWNER_DIRECTIVE.md`](rsi6/OWNER_DIRECTI
 | Amendment 8 (registered) | the same chain, generations 4 to 6 | holds by the registered thresholds at both budgets; by paired tests at 100,000 units only |
 | Process L, generation 1 (development) | the learner's code, written by a language model | adopted by the plan's rule; learned change -0.016 under the corrected reading |
 | Process L, generation 2, arm A (development) | the learner's code, written from the brief the generation 1 author left | nominee +0.071 on the train kinds, +0.004 / +0.003 on the hidden gate kinds: not adopted |
-| Proof-search studies, 2026-12-02 to 12-04 (development) | premise filters, inherited updates, specialist routing, proof banks, a memory and plasticity controller | no improvement beyond the variation of small panels |
+| Proof-search studies, 2026-12-02 to 12-04 (development) | premise filters, inherited updates, specialist routing, proof banks, a memory and plasticity controller (its code used attention and was removed on 2026-12-22, `docs/removals/20261222_attention.md`) | no improvement beyond the variation of small panels |
 | Four ideas, 2026-12-07 (development) | the learner's own version chosen by a self-model of its learning; views; a goal-free acquisition; libraries handed down chains | none passed; a self-corrected self-model beat the frozen one in its loop (+0.020) and carried nothing to unseen kinds |
 | Self-expectation, 2026-12-08 (development) | where the learner starts and whether it keeps what it learned, by a model of itself made from verification runs | not passed: +0.004 and +0.002 on unseen kinds against the learner without the model (0.005 required); the gate alone +0.004 and +0.005 |
 | Track A, attempt 1: lemma invention, 2026-12-11 (development) | the library, by lemmas invented from the chain's own proofs | not passed: 320 against 318 without them (p 0.84); 21 of 320 proofs cite a lemma |
@@ -463,8 +463,8 @@ downloads each file from its publisher and pins it by SHA-256 in
 
 ## Reproduce
 
-Python 3.13 and NumPy 2.5.3; PyTorch (CPU) only for the controller study in `studies/memory_plasticity/`;
-scikit-learn 1.9.1 and a C compiler for `rsi7/` and `rsi8/`; a C compiler for `rsi9/`.
+Python 3.13 and NumPy 2.5.3; PyTorch (CPU) only for `latent/`; scikit-learn 1.9.1 and a C compiler for `rsi7/` and `rsi8/`;
+a C compiler for `rsi9/`.
 
 ```bash
 pip install numpy==2.5.3
@@ -527,9 +527,11 @@ rsi8/                  RSI-8: the improver is what gets improved, on RSI-7's eng
                        results/)
 rsi9/                  RSI-9: a learner of byte streams that writes its own next parts (README.md; PLAN.md, PLAN_2.md; core/ulm.c;
                        data/: 50 kinds of real data; results/)
-studies/               development studies outside the rsi6 package (memory_plasticity/: a PyTorch controller)
-latent/                Track B: latent-space reasoning around one TRM-style backbone (PyTorch, CPU; ARCHITECTURE.md)
-docs/                  governance records: work orders, a draft amendment, the outer-loop ledger
+studies/               development studies outside the rsi6 package (recursive_optimizer/)
+latent/                Track B: latent-space reasoning around one small recursive network without attention
+                       (PyTorch, CPU; ARCHITECTURE.md)
+docs/                  governance records: work orders, a draft amendment, the outer-loop ledger; removals/: what was
+                       taken out of the repository, why, and how to get it back
 OUTER_LOOP_CONSTITUTION.md
 ```
 

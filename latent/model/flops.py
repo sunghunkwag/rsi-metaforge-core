@@ -1,7 +1,7 @@
 """Analytic floating-point operation counts (a multiply-add counts as 2).
 
 One *application* of the core on ``L`` tokens is counted from its matrix products and the
-elementwise work of attention, SwiGLU and the norms; embedding lookups and the readouts (a few
+elementwise work of SwiGLU and the norms; embedding lookups and the readouts (a few
 hundred operations per token) are left out and are the same for every arm. A backward pass is
 counted as twice its forward pass.
 """
@@ -9,18 +9,12 @@ from __future__ import annotations
 
 
 def per_token_layer(L: int, width: int, inner: int, heads: int, mixer: str = "graph") -> int:
+    if mixer != "graph":
+        raise ValueError(f"the only token mixer is 'graph', not {mixer!r}")
     d, i = width, inner
-    if mixer == "graph":
-        # two dense (L x L)(L x d) products (the graph and its transpose; counted dense, as run)
-        # and two d x d maps, plus their sum
-        mix = 2 * (2 * L * d) + 2 * (2 * d * d) + d
-    else:
-        qkv = 2 * d * 3 * d
-        scores = 2 * L * d                  # all heads together
-        softmax = 5 * L * heads
-        av = 2 * L * d
-        out = 2 * d * d
-        mix = qkv + scores + softmax + av + out
+    # two dense (L x L)(L x d) products (the graph and its transpose; counted dense, as run)
+    # and two d x d maps, plus their sum
+    mix = 2 * (2 * L * d) + 2 * (2 * d * d) + d
     mlp = 2 * d * 2 * i + 4 * i + 2 * i * d
     norms_residuals = 2 * (4 * d + d)
     return mix + mlp + norms_residuals
