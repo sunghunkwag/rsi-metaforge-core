@@ -17,6 +17,7 @@ from rsi9 import life as L
 from rsi9.experiments import reading as R
 
 SOME = ("", "0b", "1b0b", "2b1b0b", "l", "s7*0b+", "4b0b4r", "p4%1b", "!", "!0b8/")
+FULL = tuple(f"{i}b" for i in range(10)) + tuple(f"{i}b8/" for i in range(10)) + tuple(f"p{i}%" for i in range(2, 10)) + ("p", "s1+", "")     # 31 poor slots
 X = [world.stream(k, 0, 0, 2048) for k in world.kinds("train")]
 
 
@@ -101,10 +102,10 @@ class Engine(unittest.TestCase):
         S.set(SOME)
         np.testing.assert_allclose(S.added("3b"), E.Streams(X[:4]).set(E.placed(SOME, "3b", None)), rtol=1e-6)
         np.testing.assert_array_equal(S.added("!1b8/"), E.Streams(X[:4]).set(E.placed(SOME, "!1b8/", None)))
-        full = tuple(f"{i}b" for i in range(10)) + tuple(f"{i}b0b" for i in range(1, 6)) + ("!",)
+        full = FULL + ("!",)
         S.set(full)
         places = S.places("l")
-        self.assertEqual([p for p, _ in places], list(range(15)))
+        self.assertEqual([p for p, _ in places], list(range(E.MAX_SLOTS)))
         np.testing.assert_array_equal(places[3][1], E.Streams(X[:4]).set(E.placed(full, "l", 3)))
 
     def test_a_trial_is_what_setting_would_be(self):
@@ -123,7 +124,7 @@ class Engine(unittest.TestCase):
         """The moves and their values against a plain computation of the best weights of every team."""
         rng = np.random.default_rng(5)
         xs = [world.stream("gate/chess_games", 0)[:3000], world.stream("train/ecg_mit_bih", 0)[:1500]]
-        own = [f"{i}b" for i in range(9)] + [f"{i}b0b" for i in range(1, 7)]                      # a full learner
+        own = list(FULL)
         come = [L.random_line(rng, False) for _ in range(25)] + ["2b1b0b", "l", "p2%", "0b1bl"]
         use, share, moves = 2000, [1.5, 0.5], 4
         S = E.Streams(xs)
@@ -163,15 +164,16 @@ class Engine(unittest.TestCase):
         """The team it agrees on helps nearly as much as it says, and more than any single line."""
         x = world.stream("gate/chess_games", 0)[:8192]
         S = E.Streams([x])
-        own = ("", "0b", "1b", "2b", "3b", "4b", "5b", "6b", "7b", "8b", "p2%", "p3%", "p4%", "9b", "p5%", "!")
+        own = FULL + ("!",)
         base = float(S.set(own)[0])
         come = ["0b1b", "0b1b2b", "1b2b", "0b2b", "l", "0b1bl", "0b1b2bl", "5b0b", "3b2b1b0b"]
-        parts = [S.opinions(p, 8192) for p in E.split(own)[0]] + [S.slot(c) for c in come]
-        moves, _ = S.council(parts, [0.0] * 15 + [16.0] * len(come), 15, 8192, [1.0], 5)
+        n = len(FULL)
+        parts = [S.opinions(p, 8192) for p in FULL] + [S.slot(c) for c in come]
+        moves, _ = S.council(parts, [0.0] * n + [16.0] * len(come), n, 8192, [1.0], 5)
         team, came, gone = L.moved(own, come, moves)
         saved = base - float(S.trial(team)["base"][0])
         best = max(base - float(b[0]) for c in come for _, b in S.places(c))
-        self.assertEqual((len(E.split(team)[0]), len(came)), (15, len(gone)))
+        self.assertEqual((len(E.split(team)[0]), len(came)), (n, len(gone)))
         self.assertGreater(saved, best)
         self.assertGreater(saved, 0.4 * moves[-1][2])
 

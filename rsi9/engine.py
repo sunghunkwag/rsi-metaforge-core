@@ -23,7 +23,8 @@ HERE = Path(__file__).resolve().parent
 SOURCE = HERE / "core" / "ulm.c"
 TOKENS = "0123456789bpsAa+-*/%&|^<=>~mx?:hldr"
 ALLOWED = bytes(1 if chr(i) in TOKENS else 0 for i in range(256))
-MAX_SLOTS, MAX_SELECTORS, MAX_LINE = 15, 4, 24
+PARTS = 32                                   # as in ulm.c: room for so many slots, one of them on trial
+MAX_SLOTS, MAX_SELECTORS, MAX_LINE = PARTS - 1, 4, 24
 RATE = 0.01                                  # the mixers' learning rate
 BLANK = ("", "!")                            # the learner that knows no structure: one slot and one selector, both empty
 
@@ -33,7 +34,7 @@ _LIB = None
 class Meter:
     """Computing spent, in modelled nanoseconds. Every job is given an amount of it and not a number
     of tries, so that improvers and learners of different size are compared at equal computing. The
-    constants were measured once, on the machine of the development (``results/development``); the CPU
+    constants were measured once, on the machine of the development (``experiments/meter.py``); the CPU
     time of every job is measured as well, on the machine that does it, and reported beside it."""
 
     def __init__(self):
@@ -46,7 +47,7 @@ class Meter:
         self.ns += size * (3.0 + 4.0 * len(line))
 
     def mix(self, size, selectors):
-        self.ns += size * (60.0 + 85.0 * selectors)
+        self.ns += size * (75.0 + 97.0 * selectors)
 
     def meaning(self, size, line):
         self.ns += size * (6.0 + 5.0 * len(line))
@@ -128,7 +129,7 @@ class Learner:
 
     def __init__(self, lines, capacity: int = 1 << 18):
         slots, sels = split(lines)
-        assert 1 <= len(slots) <= 16 and 1 <= len(sels) <= 8
+        assert 1 <= len(slots) <= PARTS and 1 <= len(sels) <= 8
         a = (ctypes.c_char_p * len(slots))(*[s.encode() for s in slots])
         b = (ctypes.c_char_p * len(sels))(*[s.encode() for s in sels])
         self._h = lib().ulm_learner_new(a, len(slots), b, len(sels), start_weight(len(slots)), RATE, capacity)
@@ -229,7 +230,7 @@ class Streams:
 
     def set(self, lines) -> np.ndarray:
         """Take a learner; the code length of every stream in bits."""
-        self.slots, self.sels, self.X = [], [], np.zeros((self.data.size * 8, 16), dtype=np.int16)
+        self.slots, self.sels, self.X = [], [], np.zeros((self.data.size * 8, PARTS), dtype=np.int16)
         self.adopt(self.trial(lines))
         return self.base
 
@@ -284,7 +285,7 @@ class Streams:
         self._slot = {p: self._slot[p] for p in self.slots}
         self._sel = {p: self._sel[p] for p in self.sels}
 
-    def _mix(self, column=None, at: int = 15, R=None, of: dict | None = None) -> np.ndarray:
+    def _mix(self, column=None, at: int = PARTS - 1, R=None, of: dict | None = None) -> np.ndarray:
         """The code lengths of the learner at hand, with a further column at place ``at`` or with other
         selectors; or those of a trial, whose error, room and said are written."""
         X, slots, R = (of["X"], of["slots"], of["R"]) if of else (self.X, self.slots, self.R if R is None else R)

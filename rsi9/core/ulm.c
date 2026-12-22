@@ -35,7 +35,8 @@
 #include <string.h>
 
 typedef float v16 __attribute__((vector_size(64), aligned(64)));
-typedef float v16u __attribute__((vector_size(64), aligned(4)));
+#define PARTS 32                          /* room for 31 slots and one on trial */
+typedef float vin __attribute__((vector_size(4 * PARTS), aligned(64)));      /* one number a slot */
 
 #define MAXTOK 64
 #define STACK 16
@@ -350,7 +351,12 @@ static inline int sqi(float x) {
     return (int)((x + 12.0f) * (SQN / 24.0f) + 0.5f);
 }
 
-typedef struct { v16 w[SETS * 8]; uint32_t used[SETS]; uint32_t now; } Weights;
+static inline float dot(const vin *a, const vin *b) {
+    vin p = *a * *b;
+    const v16 *h = (const v16 *)&p;
+    return hsum(h[0] + h[1]);
+}
+typedef struct { vin w[SETS * 8]; uint32_t used[SETS]; uint32_t now; } Weights;
 
 typedef struct { Weights *W; int n; } Mixers;
 
@@ -372,11 +378,13 @@ void ulm_mix(void *mix, const int16_t *X, uint32_t mask, const int16_t *extra, i
              const int8_t *const *rate, int R, const uint8_t *data, const int *len, int streams, float w0, float lr,
              double *bits, float *error, float *room, float *said) {
     Mixers *M = mix;
-    v16 use, init;
-    int inputs = 0;
-    for (int i = 0; i < 16; i++) { use[i] = (mask >> i & 1) ? 1.0f / 256 : 0.0f; inputs += mask >> i & 1; }
-    if (extra) { if (use[at] == 0.0f) inputs++; use[at] = 1.0f / 256; }
-    for (int i = 0; i < 16; i++) init[i] = w0;
+    vin use, init, one;                                              /* one: the place of the further column */
+    for (int i = 0; i < PARTS; i++) {
+        int trial = extra && i == at;
+        use[i] = (mask >> i & 1u) && !trial ? 1.0f / 256 : 0.0f;
+        one[i] = trial ? 1.0f / 256 : 0.0f;
+        init[i] = w0;
+    }
     const float each = 1.0f / R;
     size_t t = 0, B = 0;
     static const float RATE_OF[16] = {0.0f, .0625f, .125f, .25f, .5f, 1.f, 1.5f, 2.f, 3.f, 4.f, 6.f, 8.f, 12.f, 16.f, 24.f, 32.f};
@@ -384,7 +392,7 @@ void ulm_mix(void *mix, const int16_t *X, uint32_t mask, const int16_t *extra, i
         double total = 0;
         for (int r = 0; r < R; r++) M->W[r].now++;
         for (int pos = 0; pos < len[k]; pos++, B++) {
-            v16 *w[8];
+            vin *w[8];
             float eta[8];
             for (int r = 0; r < R; r++) {
                 Weights *W = &M->W[r];
@@ -396,14 +404,14 @@ void ulm_mix(void *mix, const int16_t *X, uint32_t mask, const int16_t *extra, i
             }
             int byte = data[B];
             for (int b = 0; b < 8; b++, t++) {
-                typedef int16_t s16 __attribute__((vector_size(32), aligned(2)));
-                typedef int32_t s32 __attribute__((vector_size(64)));
-                v16 x = __builtin_convertvector(__builtin_convertvector(*(const s16 *)(X + 16 * t), s32), v16);
-                if (extra) x[at] = (float)extra[t];
+                typedef int16_t s16 __attribute__((vector_size(2 * PARTS), aligned(2)));
+                typedef int32_t s32 __attribute__((vector_size(4 * PARTS)));
+                vin x = __builtin_convertvector(__builtin_convertvector(*(const s16 *)(X + PARTS * t), s32), vin);
                 x *= use;
+                if (extra) x += one * (float)extra[t];
                 float bit = (float)(byte >> (7 - b) & 1), y = 0;
                 for (int r = 0; r < R; r++) {
-                    float d = hsum(w[r][b] * x);
+                    float d = dot(&w[r][b], &x);
                     float err = (bit - SQUASH[sqi(d)]) * eta[r];
                     y += d;
                     w[r][b] += err * x;
@@ -415,7 +423,6 @@ void ulm_mix(void *mix, const int16_t *X, uint32_t mask, const int16_t *extra, i
         }
         bits[k] = total;
     }
-    (void)inputs;
 }
 
 /* ------------------------------------------------------------------ a whole learner, run symbol by symbol */
@@ -425,10 +432,10 @@ void ulm_mix(void *mix, const int16_t *X, uint32_t mask, const int16_t *extra, i
  * is, or to write one. While it is asked nothing is learned: every write is undone. */
 typedef struct {
     int S, R;
-    Slot slot[16];
+    Slot slot[PARTS];
     Prog sel[8]; PState selS[8]; Last *selLast[8];
     Weights *W;
-    v16 use, init;
+    vin use, init;
     float lr;
     uint8_t *buf; uint32_t pos, cap;
 } Learner;
@@ -438,7 +445,7 @@ void *ulm_learner_new(const char *const *slots, int S, const char *const *sels, 
     Learner *L = aligned_alloc(64, (sizeof(Learner) + 63) / 64 * 64);
     memset(L, 0, sizeof *L);
     L->S = S; L->R = R; L->lr = lr; L->cap = (uint32_t)cap;
-    for (int i = 0; i < 16; i++) { L->use[i] = i < S ? 1.0f / 256 : 0.0f; L->init[i] = w0; }
+    for (int i = 0; i < PARTS; i++) { L->use[i] = i < S ? 1.0f / 256 : 0.0f; L->init[i] = w0; }
     for (int i = 0; i < S; i++) {
         compile(slots[i], &L->slot[i].P);
         L->slot[i].T = aligned_alloc(64, sizeof(Bucket) << BUCKET_BITS);
@@ -498,7 +505,7 @@ double ulm_read(void *p, const uint8_t *text, int n) {
     double total = 0;
     for (int q = 0; q < n && L->pos < L->cap; q++) {
         for (int i = 0; i < L->S; i++) slot_byte(&L->slot[i], L->buf, L->pos);
-        v16 *w[8]; float eta[8];
+        vin *w[8]; float eta[8];
         for (int r = 0; r < L->R; r++) {
             uint32_t h = L->sel[r].n ? run(&L->sel[r], &L->selS[r], L->buf, L->pos, L->selLast[r], 1) : 0;
             int c = L->sel[r].n ? L->selS[r].rate : -1, set = (int)(h >> 24);
@@ -509,14 +516,14 @@ double ulm_read(void *p, const uint8_t *text, int n) {
         }
         int byte = text[q], node = 1;
         for (int b = 0; b < 8; b++) {
-            uint32_t *e[16], *t[16];
-            v16 x = {0};
+            uint32_t *e[PARTS], *t[PARTS];
+            vin x = {0};
             for (int i = 0; i < L->S; i++) x[i] = (float)slot_out(&L->slot[i], node, &e[i], &t[i]);
             x *= L->use;
             int bit = byte >> (7 - b) & 1;
             float y = 0;
             for (int r = 0; r < L->R; r++) {
-                float d = hsum(w[r][b] * x), err = ((float)bit - SQUASH[sqi(d)]) * eta[r];
+                float d = dot(&w[r][b], &x), err = ((float)bit - SQUASH[sqi(d)]) * eta[r];
                 y += d;
                 w[r][b] += err * x;
             }
@@ -606,7 +613,7 @@ static void back(Learner *L, Hold *H) {
     for (int r = 0; r < L->R; r++) L->selS[r] = H->s[16 + r];
 }
 
-typedef struct { uint32_t ctx[16]; v16 *w[8]; uint32_t *trust[16]; } Ahead;
+typedef struct { uint32_t ctx[PARTS]; vin *w[8]; uint32_t *trust[PARTS]; } Ahead;
 
 static void ahead_byte(Learner *L, Hold *H, Ahead *A) {
     for (int i = 0; i < L->S; i++) {
@@ -623,7 +630,7 @@ static void ahead_byte(Learner *L, Hold *H, Ahead *A) {
 }
 
 static inline float ahead_bit(Learner *L, Ahead *A, const Bucket *const *B, int b, int node) {
-    v16 x = {0};
+    vin x = {0};
     for (int i = 0; i < L->S; i++) {
         uint32_t e = B[i]->e[node];
         int s = STRETCH[e >> 20], j = (s + 2048 + 64) >> 7;
@@ -631,7 +638,7 @@ static inline float ahead_bit(Learner *L, Ahead *A, const Bucket *const *B, int 
     }
     x *= L->use;
     float y = 0;
-    for (int r = 0; r < L->R; r++) y += hsum((A->w[r] ? A->w[r][b] : L->init) * x);
+    for (int r = 0; r < L->R; r++) y += dot(A->w[r] ? &A->w[r][b] : &L->init, &x);
     return y * (1.0f / L->R);
 }
 
@@ -649,7 +656,7 @@ double ulm_ask(void *p, const uint8_t *text, int n) {
     hold(L, &H);
     double total = 0;
     for (int q = 0; q < n && L->pos < L->cap; q++) {
-        Ahead A; const Bucket *B[16];
+        Ahead A; const Bucket *B[PARTS];
         ahead_byte(L, &H, &A);
         int node = 1;
         for (int b = 0; b < 8; b++) {
@@ -684,7 +691,7 @@ void ulm_write_from(void *p, const char *start, int given, int lines, int most, 
             L->buf[L->pos++] = (uint8_t)start[q];
         }
         for (int q = 0; q < most && L->pos < L->cap; q++) {
-            Ahead A; const Bucket *B0[16], *B1[16];
+            Ahead A; const Bucket *B0[PARTS], *B1[PARTS];
             ahead_byte(L, &H, &A);
             for (int i = 0; i < L->S; i++) B0[i] = look(&L->slot[i], mix32(A.ctx[i], 1));
             int c = '\n';

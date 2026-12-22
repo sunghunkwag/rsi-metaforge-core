@@ -24,7 +24,7 @@ from rsi9 import engine as E
 from rsi9 import exam, world
 from rsi9.life import ARMS, Improver, Record, Sleep, Wake, improver_of, sleep, state
 
-# A learner of full size written by hand (contexts of the last 0 to 6 bytes, a word, single earlier
+# A learner of fifteen slots written by hand (contexts of the last 0 to 6 bytes, a word, single earlier
 # bytes, what followed last time, places in records of two and four bytes). No life met it. The
 # improvers of the swap tests all start from it.
 BY_HAND = ("", "0b", "0b1b", "0b1b2b", "0b1b2b3b", "0b1b2b3b4b5b", "0b1b2b3b4b5bl", "s7*0b+00b88*<?", "1b", "2b", "3b",

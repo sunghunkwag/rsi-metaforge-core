@@ -77,7 +77,7 @@ jobs:
           nproc
           grep -m1 "model name" /proc/cpuinfo
           gcc --version | head -1
-          python -c "from rsi9 import engine; engine.lib()"
+          python -m rsi9.experiments.meter
       - name: Four lives, one an arm
         env:
           DAYS: ${{ needs.plan.outputs.days }}
