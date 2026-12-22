@@ -1,0 +1,3 @@
+{"pool": "sealed", "seeds": [11, 12, 13, 14, 15, 16, 17, 18, 19, 20], "days": 10, "units": 100000, "steps": 240, "sample": [16, 60], "follow": [150, 200], "share": 0.8,
+ "arms": ["self", "once", "tongue", "way", "hand", "ready"], "purse": 1000000, "birth": 100000000,
+ "exams": ["biology", "physics", "dynamics", "formulas"], "outside": {"physics": 63, "dynamics": 9, "biology": 100}}

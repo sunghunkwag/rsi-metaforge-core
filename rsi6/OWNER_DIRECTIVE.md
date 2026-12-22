@@ -1860,3 +1860,36 @@ made. Nothing of the repository is running: no workflow is in progress, and the 
 2026-12-17. RSI-9 stays as it is, on its branch and the draft pull request #85, not merged (instructions 16 and 36).
 
 **What follows.** The session put its ideas to the Owner in chat. Nothing new is opened in the repository until the Owner chooses.
+
+## Instruction 46 (2026-12-22, 11:39 UTC; 20:39 KST), verbatim
+
+> 어텐션 전부 제거해!! 트랜스포머 관련 코드는 전부 제거 폐기처분하라! 그리고 다시 특이점 도약 시도해라! 인간 이해 범위를 뛰어넘는 형태로! 그 모델 강등 되지 않게 조심해서 작업해
+
+(In English: "Remove all attention! Remove and discard all transformer-related code! Then attempt the singularity leap again, in a form that goes
+beyond the range of human understanding! And work carefully so that the model is not downgraded.")
+
+## Instruction 47 (2026-12-22, 11:44 UTC; 20:44 KST), verbatim
+
+> 기존 지시를 구체화해 진행해줘. 먼저 레포 상태와 다른 세션의 변경을 확인해 충돌을 막고, 어텐션·트랜스포머 관련 코드와 의존성을 식별해 제거해. 복구 가능한 브랜치에서 작업하고 제거 범위를 기록해. 이어서 새로운 도약 실험의 가설과 객관적 성공 기준을 정하고 구현·실험해. 기존 기준과 같은 조건으로 비교해 성과, 실패, 한계와 재현 방법을 보고해. 모델 전환이나 차단이 발생하면 작업 상태를 알려줘.
+
+(In English: "Make the earlier instruction concrete and go ahead. First check the state of the repository and the changes of other sessions so that
+nothing collides; identify the code and dependencies that have to do with attention and transformers and remove them. Work on a branch from which it can be
+recovered and record the extent of the removal. Then set the hypothesis and objective criteria of success for a new leap experiment, build it and run it.
+Compare it with the existing baselines under the same conditions, and report results, failures, limits and how to reproduce them. If the model is switched or
+blocked, tell me the state of the work.")
+
+**How they are carried out.**
+
+* **The removal** is on the branch `purge/attention-and-transformer` (draft pull request #86 into `main`); `docs/removals/20261222_attention.md` records its
+  extent, what stays and why, and how to recover the code. `AGENTS.md`, section 9, makes it a rule, and `rsi6/tests/test_no_attention.py` checks it on every push.
+* **The experiment** is RSI-11 (`rsi11/`), on the branch `rsi11/laws-of-nature`, based on RSI-9's branch with the removal merged in. Its domain is real:
+  published laws of nature, which the system has to find from nothing but tables of numbers. The hypothesis, the criteria and the predictions are in
+  `rsi11/PLAN.md`, committed before the runs.
+* **"In a form beyond the range of human understanding"** is read as: what is improved has no form that a person prescribed. The system makes its own operations and
+  its own rules for how the parts of a law belong together, out of what it found, and it is not asked to find a law in the form in which a person wrote it.
+  Whether that brings anything is decided by counting laws, not by how strange it looks.
+* **Other sessions.** Another session continued RSI-10 on `rsi10/learner-that-writes-its-frame` on the same evening, after instruction 45 had been recorded here. Its files
+  and this experiment's do not overlap; both add to this file, to `AGENTS.md`, the root `README.md` and `.github/workflows/rsi6-tests.yml`.
+* **The outcome** (2026-12-23). The leap and the recursion hold by the plan's rule, take-off does not, and the laws that the system says in forms of its own are the known ones: "beyond the range of
+  human understanding" was not reached. `rsi11/README.md` has the numbers, the failures and the limits.
+* **The model.** What sets off a switch is a classifier of the provider that reads the conversation; no wording in this repository was chosen to avoid it.

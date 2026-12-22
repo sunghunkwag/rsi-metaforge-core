@@ -10,8 +10,21 @@ environments are published benchmark families from operations research and predi
 as data and scored against their published references; a third form, formal proof, reads the
 Metamath database `set.mm` and accepts a proof only if the checking rule of the language does.
 
-## Status (2026-12-22)
+## Status (2026-12-23)
 
+* **RSI-11 (2026-12-23, instructions 46 and 47): a system that finds published laws of nature from numbers alone and gets better at it by its own
+  work. By the plan's rule the leap holds and the recursion pays; there is no take-off.** A new package, [`rsi11/`](rsi11/README.md), without
+  attention or transformers, as now the whole repository ([`docs/removals/`](docs/removals/20261222_attention.md)). The system names values for the
+  variables, is told the quantity, and looks for an expression that gives it. Two things improve by its own work: the tongue in which it says laws
+  (what every symbol costs in every place, and operations of its own) and its way of asking (which variables it holds still, and where). It lives for
+  ten days among 725 rate laws of living cells and is then examined on sealed laws. Ten lives, planned and pushed before the runs: with the same
+  computing it finds 78% of 848 sealed rate laws and found 20% at birth (A1); of 72 laws of physics and dynamics, a field that it never met, 81% and
+  53% (A2); in all ten lives it finds more rate laws than the system as it was born does with a thousand times the computing (in physics a hundred
+  times nearly makes up for a life). A life that learns with what it learnt ends 11.7 points of 100 ahead of the same work learnt from once (B1, 10 of
+  10 lives). **What does not hold:** the first five days bring 54 points and the next five 4; what the later days add does not help in physics (-1.1);
+  a way of asking written by hand is as good (-1.3), and a ready-made rule for putting laws together is better (-10.7). The laws are known ones and
+  their values exact: nothing new about nature was found. The first registered run was void (it ran out of memory). On a draft pull request, not
+  merged.
 * **RSI-9 (2026-12-22, instructions 41 to 43): a learner of any stream of bytes that writes its own next parts. By the plan's rule
   the claim holds: both halves of the hypothesis in one registered test, and the recursion pays more with age. The system is level
   with a rule a person wrote, and there is no take-off.** A new package, [`rsi9/`](rsi9/README.md). The learner is a list of short
@@ -397,7 +410,7 @@ later instruction are recorded in [`rsi6/OWNER_DIRECTIVE.md`](rsi6/OWNER_DIRECTI
 | Amendment 8 (registered) | the same chain, generations 4 to 6 | holds by the registered thresholds at both budgets; by paired tests at 100,000 units only |
 | Process L, generation 1 (development) | the learner's code, written by a language model | adopted by the plan's rule; learned change -0.016 under the corrected reading |
 | Process L, generation 2, arm A (development) | the learner's code, written from the brief the generation 1 author left | nominee +0.071 on the train kinds, +0.004 / +0.003 on the hidden gate kinds: not adopted |
-| Proof-search studies, 2026-12-02 to 12-04 (development) | premise filters, inherited updates, specialist routing, proof banks, a memory and plasticity controller | no improvement beyond the variation of small panels |
+| Proof-search studies, 2026-12-02 to 12-04 (development) | premise filters, inherited updates, specialist routing, proof banks, a memory and plasticity controller (its code used attention and was removed on 2026-12-22, `docs/removals/20261222_attention.md`) | no improvement beyond the variation of small panels |
 | Four ideas, 2026-12-07 (development) | the learner's own version chosen by a self-model of its learning; views; a goal-free acquisition; libraries handed down chains | none passed; a self-corrected self-model beat the frozen one in its loop (+0.020) and carried nothing to unseen kinds |
 | Self-expectation, 2026-12-08 (development) | where the learner starts and whether it keeps what it learned, by a model of itself made from verification runs | not passed: +0.004 and +0.002 on unseen kinds against the learner without the model (0.005 required); the gate alone +0.004 and +0.005 |
 | Track A, attempt 1: lemma invention, 2026-12-11 (development) | the library, by lemmas invented from the chain's own proofs | not passed: 320 against 318 without them (p 0.84); 21 of 320 proofs cite a lemma |
@@ -414,6 +427,7 @@ later instruction are recorded in [`rsi6/OWNER_DIRECTIVE.md`](rsi6/OWNER_DIRECTI
 | RSI-7, S2 (a second protocol for the blank start), 2026-12-19 | the same, from blank rules of six new seeds; a meta-step may hand on one of its four best candidates | both halves hold (+1.043 and +0.149; 6 of 6 loops; Holm over four tests with the first protocol's) |
 | RSI-7, S1, 2026-12-19 | the rule's frame, extended by a proposal from outside the loop (one more direction to sample along) | not passed: -3.522 against -3.347 on the train families, -0.006 on the sealed panel (p 0.33) |
 | **RSI-9, registered test, 2026-12-22** (repeated with the core repaired; the first run is void) | the programs a learner of byte streams is made of, written and judged by the learner itself (controls: an author that never changes, hand-written variation, random programs) | **passed by its rule** on 22 never-met kinds of real data, 16 of 16 lives each: +9.4% against birth, the last author against the first +5.3% awake and +0.9% asleep, +4.0% against a life whose author never changes, a lead that widens by 0.17% a doubling of age. Not: level with hand-written variation (-0.3%); about +0.5% a doubling of age, no take-off |
+| **RSI-11, registered test, 2026-12-23** (the first run is void) | the tongue and the way of asking of a system that finds laws of nature, both changed by itself (controls: the system as it was born, all the work learnt from once, one of the two alone, a way written by hand, a ready-made rule, Operon) | **passed by its rule** for the leap and for the recursion, 10 of 10 lives each: 78% of 848 sealed rate laws against 20% at birth, 81% of 72 laws of a field never met against 53%, +11.7 points against learning once. Not: take-off (+54 points in five days, +4 in the next five); in physics nothing over learning once (-1.1); level with a way written by hand (-1.3), behind a ready-made rule (-10.7) |
 | **RSI-8, registered test, 2026-12-21** | the improver (a search rule of 171 numbers, scored on small jobs of improving solver rules), by itself as the searcher (controls: the frozen starting improver, separable CMA-ES; a ternary arm) | **not passed by its rule**: A1 holds (+0.116 against the starting improver on sealed families, 6 of 6 loops; +0.124 against separable CMA-ES), B1 does not (+0.016 as the maker of the next improver, 6 of 6 loops, exact p 0.069 over 18 cells); every arm ends at +0.116 to +0.124; no gain at RSI-7's full size (+0.0002) |
 
 ## How the claims are checked
@@ -463,8 +477,8 @@ downloads each file from its publisher and pins it by SHA-256 in
 
 ## Reproduce
 
-Python 3.13 and NumPy 2.5.3; PyTorch (CPU) only for the controller study in `studies/memory_plasticity/`;
-scikit-learn 1.9.1 and a C compiler for `rsi7/` and `rsi8/`; a C compiler for `rsi9/`.
+Python 3.13 and NumPy 2.5.3; PyTorch (CPU) only for `latent/`; scikit-learn 1.9.1 and a C compiler for `rsi7/` and `rsi8/`;
+a C compiler for `rsi9/` and `rsi11/` (pyoperon 0.6.2 only for the outside tool of `rsi11/`).
 
 ```bash
 pip install numpy==2.5.3
@@ -488,6 +502,8 @@ python -m unittest rsi7.tests.test_core           # RSI-7: the rules in C, the l
 python -m unittest rsi8.tests.test_core           # RSI-8: episodes, the ternary frame, the level-2 loop and its gate, the reading
 python -m unittest rsi9.tests.test_core           # RSI-9: the learner in C, the council against NumPy, lives, exams, the reading
 python rsi9/experiments/recheck.py rsi9/results/repaired $(seq -s, 17 32)    # every registered reading of RSI-9, from its raw records
+python -m unittest rsi11.tests.test_core          # RSI-11: the search in C, the tongue, inquiries, the laws, lives
+python -m rsi11.read rsi11/results/registered     # every registered reading of RSI-11, from its raw records; how to repeat the runs: rsi11/README.md
 python -m rsi6.experiments.independent_check     # every committed proof of the registered tests, checked again
 python -m rsi6.experiments.reread_proof_paired   # the paired second reading of amendments 7 and 8
 python -m rsi6.experiments.report                # every number of the registered rounds, from the ledger
@@ -527,9 +543,13 @@ rsi8/                  RSI-8: the improver is what gets improved, on RSI-7's eng
                        results/)
 rsi9/                  RSI-9: a learner of byte streams that writes its own next parts (README.md; PLAN.md, PLAN_2.md; core/ulm.c;
                        data/: 50 kinds of real data; results/)
-studies/               development studies outside the rsi6 package (memory_plasticity/: a PyTorch controller)
-latent/                Track B: latent-space reasoning around one TRM-style backbone (PyTorch, CPU; ARCHITECTURE.md)
-docs/                  governance records: work orders, a draft amendment, the outer-loop ledger
+rsi11/                 RSI-11: a system that finds laws of nature and improves how it says them and how it asks (README.md; PLAN.md; core/seek.c;
+                       data/: 2,155 published laws; results/)
+studies/               development studies outside the rsi6 package (recursive_optimizer/)
+latent/                Track B: latent-space reasoning around one small recursive network without attention
+                       (PyTorch, CPU; ARCHITECTURE.md)
+docs/                  governance records: work orders, a draft amendment, the outer-loop ledger; removals/: what was
+                       taken out of the repository, why, and how to get it back
 OUTER_LOOP_CONSTITUTION.md
 ```
 
@@ -557,6 +577,9 @@ OUTER_LOOP_CONSTITUTION.md
   128 against birth), so it is not gate R3 and is not called recursive self-improvement. A person's rule of variation does as well,
   the two largest steps (the council, the larger learner) were the working session's and not the system's, and growth slows in days:
   there is no take-off.
+* RSI-11's registered test passed by its rule for the leap and for the recursion. The laws were known to people and their values are exact; the kinds of experiments, the
+  search and the symbols are the working session's. By the rule above only gate R3 may be called recursive self-improvement, and it was not tested: B1 says
+  that it pays to learn with what was learnt. Growth comes to rest within ten days, so there is no take-off.
 * Nothing here is evidence about artificial general intelligence.
 
 ## Governance

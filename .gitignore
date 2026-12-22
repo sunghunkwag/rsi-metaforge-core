@@ -21,3 +21,4 @@ rsi6/ledger/dev_o*.jsonl
 # RSI-7: the compiled core
 rsi7/core/_build/
 rsi9/core/_build/
+rsi11/core/_build/

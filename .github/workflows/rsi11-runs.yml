@@ -1,0 +1,116 @@
+name: RSI-11 runs
+
+# The runs of rsi11/ on GitHub-hosted runners, so that they depend neither on the machine nor on the time limits of an interactive
+# session. Triggered by a push to a branch named rsi11/run-<name>; the numbers of the run are in rsi11/runs/<name>.json on that branch
+# (rsi11/PLAN.md says what they are for). One job a seed lives the lives of all arms of that seed and gives them their exams.
+# Nothing is written back to the repository: a result enters it only by a commit.
+on:
+  push:
+    branches:
+      - "rsi11/run-*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rsi11-runs-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  OPENBLAS_NUM_THREADS: "1"
+  OMP_NUM_THREADS: "1"
+
+jobs:
+  plan:
+    name: Read the plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      name: ${{ steps.plan.outputs.name }}
+      seeds: ${{ steps.plan.outputs.seeds }}
+      registered: ${{ steps.plan.outputs.registered }}
+      outside: ${{ steps.plan.outputs.outside }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        run: |
+          python3 - "${GITHUB_REF_NAME#rsi11/run-}" <<'PY'
+          import json, os, re, sys
+
+          name = sys.argv[1]
+          if not re.fullmatch(r"[A-Za-z0-9_-]+", name):
+              raise SystemExit("a plan name is letters, digits, '-' and '_'")
+          p = json.load(open(f"rsi11/runs/{name}.json"))
+          if p["pool"] not in ("sealed", "open"):
+              raise SystemExit("a plan names a pool")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write(f"name={name}\nseeds={json.dumps([int(s) for s in p['seeds']])}\nregistered={int(p['pool'] == 'sealed')}\noutside={int(bool(p.get('outside')))}\n")
+          print(json.dumps(p, indent=1))
+          PY
+
+  lives:
+    name: Lives of seed ${{ matrix.seed }}
+    needs: plan
+    if: needs.plan.outputs.seeds != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: ${{ fromJson(needs.plan.outputs.seeds) }}
+    env:
+      RSI11_REGISTERED: ${{ needs.plan.outputs.registered }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install numpy==2.5.3
+      - run: python -u -W ignore -m rsi11.run lives --seed "${{ matrix.seed }}" --plan "rsi11/runs/${{ needs.plan.outputs.name }}.json" --out "out/seed_${{ matrix.seed }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rsi11-${{ needs.plan.outputs.name }}-seed-${{ matrix.seed }}
+          path: out
+          retention-days: 90
+
+  birth:
+    name: The mind of birth with larger purses
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      RSI11_REGISTERED: ${{ needs.plan.outputs.registered }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install numpy==2.5.3
+      - run: python -u -W ignore -m rsi11.run birth --plan "rsi11/runs/${{ needs.plan.outputs.name }}.json" --out out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rsi11-${{ needs.plan.outputs.name }}-birth
+          path: out
+          retention-days: 90
+
+  outside:
+    name: An outside tool on the same laws
+    needs: plan
+    if: needs.plan.outputs.outside == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      RSI11_REGISTERED: ${{ needs.plan.outputs.registered }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install numpy==2.5.3 pyoperon==0.6.2
+      - run: python -u -W ignore -m rsi11.outside --plan "rsi11/runs/${{ needs.plan.outputs.name }}.json" --out out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rsi11-${{ needs.plan.outputs.name }}-outside
+          path: out
+          retention-days: 90
