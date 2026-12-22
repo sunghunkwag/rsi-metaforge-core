@@ -104,6 +104,13 @@ count rests on must be accepted by both Metamath checkers (`rsi6/kernel/metamath
   hand-written variation (C2, E1 do not hold), and there is no take-off. The sealed kinds have been read twice; a further
   reading of them is a further protocol of the family. It is on a branch and a draft pull request; instructions 16 and 36
   hold for it.
+* **RSI-11 (`rsi11/`), opened by instructions 46 and 47 (2026-12-22).** A system that finds published laws of nature from tables of numbers, by asking, and improves the
+  tongue in which it says them and its way of making experiments. Its registered test is `rsi11/PLAN.md` (A1, A2 and B1 decide; the leap, whether the recursion pays, and take-off
+  are three separate claims) and its reading is in `rsi11/README.md`. The rules of RSI-7 to RSI-9 hold for it: the plan is committed before the runs and the runs are made from that commit; the
+  sealed half of `rsi11/data/laws.json` is read by registered tests only (`laws.pool` refuses it unless `RSI11_REGISTERED=1`), and it has now been read once; what the session
+  made and what the system made is kept apart in the plan. The step `open` in `rsi11/inquiry.py` is the session's own rule for putting a law together from its parts; it is for the arm
+  `ready` alone and is never given to the system. Integer and list work stays out of scope here as everywhere. It is on a branch and a draft pull request; instructions 16 and
+  36 hold for it.
 * **The scheduled runs of Track R were stopped by the Owner on 2026-12-17** (recorded under
   instruction 37). Track R's records, gates and rules below stay as they are; nothing runs it now.
 * The proof form (`set.mm`) was closed as a line of work on 2026-12-01 (instructions 28 and 29)
@@ -175,10 +182,12 @@ library either. `rsi8/` is built on `rsi7/` and imports nothing else beside NumP
 `rsi9/data/build.py` uses the network, `experiments/exams.py others` needs two packaged compressors
 (brotli, pyppmd) and `experiments/report.py` needs matplotlib. Long runs of RSI-9 are made on GitHub's
 runners by `.github/workflows/rsi9-runs.yml` (push a branch `rsi9/run-<name>` that holds
-`rsi9/runs/<name>.json`).
+`rsi9/runs/<name>.json`). `rsi11/` compiles `rsi11/core/seek.c` in the same way and imports nothing beside NumPy and `rsi7/stats.py`;
+only `rsi11/outside.py` needs an outside tool (pyoperon) and only `rsi11/passive.py` fetches data (those of `rsi6/environments/regression.py`). Its
+long runs are made by `.github/workflows/rsi11-runs.yml` in the same manner.
 
 Every test module that is added is registered in `.github/workflows/rsi6-tests.yml` (RSI-7's
-tests are the job `rsi7` there, RSI-8's the job `rsi8`, RSI-9's the job `rsi9`). A
+tests are the job `rsi7` there, RSI-8's the job `rsi8`, RSI-9's the job `rsi9`, RSI-11's the job `rsi11`). A
 `unittest` module without a `__main__` block is run with `python -m unittest <module>`; running it
 with `python -m <module>` would run nothing and still succeed.
 

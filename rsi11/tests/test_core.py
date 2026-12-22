@@ -175,6 +175,15 @@ class Lives(unittest.TestCase):
         self.assertEqual([(m["laws"], m["ways"], m["known"], m["mind"].way) for m in a], [(m["laws"], m["ways"], m["known"], m["mind"].way) for m in b])
         self.assertGreater(a[-1]["known"], 0)
 
+    def test_memory_does_not_grow_with_the_number_of_tongues(self):
+        """A life uses a hundred tongues and more; a process that kept what it worked out about each of them used up a machine's memory."""
+        V._CACHE.clear()
+        for i in range(12):
+            V._worked_out(("test", i))["x"] = i
+        self.assertLessEqual(len(V._CACHE), 3)
+        self.assertEqual(V._worked_out(("test", 11))["x"], 11)
+        V._CACHE.clear()
+
     def test_steps_are_well_formed(self):
         rng = np.random.default_rng(0)
         for _ in range(300):

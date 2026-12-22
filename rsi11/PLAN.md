@@ -133,3 +133,11 @@ From the rehearsal: six lives of ten days on the open half, read by the same pro
 A law that people published is found again, from exact values; nothing new about nature is found here, and real measurements have noise, which this system does not
 handle. It may choose what it asks, which a table of measurements does not allow. That sentences look strange is no sign of depth. A leap without B1 would be learning, not
 recursive self-improvement; B1 without the third hypothesis is a recursion that comes to rest. The frame is fixed, so nothing here is open-ended.
+
+## Record of the runs
+
+* **First run** (2026-12-23, 01:17 KST, commit `bb87579`): **void.** Two of the ten jobs with lives (seeds 14 and 11) were lost while they were living the arm `way`: every process kept what it had
+  worked out about every tongue it had used, about 25 MB each and more than 300 tongues a job, until the machine's memory was used up. The run was stopped at 01:53. By then the jobs of the seeds 12
+  and 19, of birth and of the outside tool had ended, and the end of `self`, `once` and `tongue` of seed 14 had been read in the log of its job, as had the course of seed 11. The repair: a
+  process keeps what it worked out about the last three tongues (`life._worked_out`, with a test). It changes no number of any life. Nothing else was changed: the plan, the seeds and the
+  criteria are the same, and the whole run is made again from the commit that adds this record.

@@ -37,14 +37,22 @@ class Mind:
 
 # ---------------------------------------------------------------- inquiries, many at a time
 
-_CACHE = {}
+_CACHE = {}                                  # what a process worked out about the last few tongues it used, some 50 MB each
+
+
+def _worked_out(serial) -> dict:
+    if serial not in _CACHE:
+        while len(_CACHE) >= 3:
+            _CACHE.pop(next(iter(_CACHE)))
+        _CACHE[serial] = {}
+    return _CACHE[serial]
 
 
 def _one(job):
     key, tongue, way, units, seed, *step = job
     law = L._all()[key]
     f, ranges = L.ask(law)
-    q = Q.Inquiry(tongue, way, seed, _CACHE.setdefault((tongue.serial, "compiled"), {}))
+    q = Q.Inquiry(tongue, way, seed, _worked_out(tongue.serial))
     with np.errstate(all="ignore"):
         tree = q.law(f, ranges, units, *step)
         if tree is not None:                                     # it looks once more itself before it says that it knows
