@@ -28,14 +28,15 @@ import numpy as np
 from . import engine as E
 
 WAKE_BYTES = 8192
-DROPPED_SHARE = 5            # of the lines that did not help, one in five is read (they are ten times as many)
+REMEMBERED = 3000            # so many of the last lines of a record, of each sort, a new author reads
 
 
 # ------------------------------------------------------------------ the record
 
 @dataclass
 class Record:
-    """What a life has found out: lines that were kept and lines that did not help, oldest first."""
+    """What a life has found out: lines that were kept and, of the many more that did not help, about as
+    many, oldest first."""
     kept: list = field(default_factory=list)
     dropped: list = field(default_factory=list)
 
@@ -63,18 +64,17 @@ class Improver:
 
     # -- what it knows
     def study(self, record: Record) -> None:
-        """Read what is new in the record. An author reads a record once and remembers it: every job
-        starts from a copy of that state."""
+        """Read what is new in the record (of a long record, its last part). An author reads a record once
+        and remembers it: every job starts from a copy of that state."""
         if self._read is None:
-            self._read = (0, 0)
-            self._a, self._b = E.Learner(self.author), E.Learner(self.author)
+            self._read = tuple(max(0, len(x) - REMEMBERED) for x in (record.kept, record.dropped))
+            self._a, self._b = (E.Learner(self.author, capacity=1 << 20) for _ in range(2))
         k, d = self._read
         assert k <= len(record.kept) and d <= len(record.dropped)
         if len(record.kept) > k:
             self._a.read(text(record.kept[k:]))
-        useless = record.dropped[d:][::DROPPED_SHARE]
-        if useless:
-            self._b.read(text(useless))
+        if len(record.dropped) > d:
+            self._b.read(text(record.dropped[d:]))
         self._read = (len(record.kept), len(record.dropped))
 
     def begin(self, record: Record, learner) -> None:
@@ -144,6 +144,11 @@ class Improver:
                         out.append(x)
                         got += 1
         return out
+
+
+def few(lines: list, n: int) -> list:
+    """At most ``n`` of the lines, evenly spaced."""
+    return lines if len(lines) <= n else [lines[i * len(lines) // n] for i in range(n)]
 
 
 def text(lines) -> bytes:
@@ -295,8 +300,8 @@ def moved(learner, names, moves):
 
 def wake(improver: Improver, record: Record, learner, stream, rng, cfg: Wake = Wake()):
     """Rewrite a copy of ``learner`` for ``stream`` (what has been seen of it). Returns the copy, the
-    lines that came into it (each in its shortest form), the lines that did not help and the course:
-    (computing, tries, code length) after every round."""
+    lines that came into it (each in its shortest form), about as many of those that did not help and
+    the course: (computing, tries, code length) after every round."""
     start = E.METER.ns
     w = _Waking(improver, learner, stream, rng, cfg, start + cfg.work)
     improver.begin(record, learner)
@@ -308,7 +313,7 @@ def wake(improver: Improver, record: Record, learner, stream, rng, cfg: Wake = W
         dropped_all += dropped
         course.append((round(E.METER.ns - start), w.tries, round(w.base, 2)))
     kept = [w.H.shorten(x) for x in w.learner if x not in learner]
-    return w.learner, kept, dropped_all, course
+    return w.learner, kept, few(dropped_all, max(4, len(kept))), course
 
 
 # ------------------------------------------------------------------ asleep
@@ -336,7 +341,7 @@ def sleep(improver: Improver, record: Record, learner, day, batches, outer, rng,
     gives fresh streams: ``search`` (one of every train kind), ``meaning`` (short ones), ``gate`` (several
     of every train kind and of every gate kind). ``outer`` draws the streams and nothing else, ``rng``
     everything the improver draws, so that improvers that draw differently meet the same streams.
-    Returns the learner, the lines taken in, the useless ones and a log of the gate."""
+    Returns the learner, the lines taken in, a few of the useless ones and a log of the gate."""
     learner = tuple(learner)
     A, new, V = batches("search", outer), fresh(batches("meaning", outer), learner), batches("gate", outer)
     A.set(learner)
@@ -387,7 +392,8 @@ def sleep(improver: Improver, record: Record, learner, day, batches, outer, rng,
             if gate(team)[0] is not None:
                 now = team
     useless = [x for x, g in zip(names, alone) if g <= 0 and x not in now] + [x for x, g in gain.items() if g <= 0 and x not in now]
-    return now, [x for x in now if x not in learner], useless, log
+    taken = [x for x in now if x not in learner]
+    return now, taken, few(useless, max(4, len(taken))), log
 
 
 # ------------------------------------------------------------------ a life

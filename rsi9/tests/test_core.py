@@ -208,6 +208,21 @@ class Life(unittest.TestCase):
             self.assertAlmostEqual(c[-1], E.bits(g, x), delta=0.02)
             self.assertEqual(len(rec.kept), 15)                                   # a job does not touch the record it was given
 
+    def test_a_record_of_any_length_can_be_read(self):
+        kept, dropped = [f"{i % 10}b{i % 7}b{i % 3}l" for i in range(40000)], ["99", "p9"] * 20000
+        imp = L.Improver("self", E.BLANK)
+        imp.study(L.Record(kept, dropped))
+        room = imp._a._room
+        imp.study(L.Record(kept + ["0b"] * 5, dropped))
+        self.assertEqual(room - imp._a._room, 15)                                  # what is new, and nothing twice
+        self.assertGreater(room, 1 << 19)
+        grown = L.Improver("self", E.BLANK)
+        for n in range(4000, 40001, 4000):                                          # an author that never changes reads on
+            grown.study(L.Record(kept[:n], dropped[:n]))
+        self.assertGreater(grown._a._room, 1 << 18)
+        self.assertEqual(L.few(list(range(100)), 4), [0, 25, 50, 75])
+        self.assertEqual(L.few([1, 2], 4), [1, 2])
+
     def test_in_the_control_nobody_gives_opinions(self):
         x, calls, real = world.stream("train/code_c", 1, 0, 4096), [], E.Streams.council
         try:
