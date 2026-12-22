@@ -53,11 +53,12 @@ read which is given by the symbols the facts share, so a mixer with weights fixe
 cannot route by them. The core therefore mixes along the problem's own fact graph: every token
 adds one learned linear map of the sum of its predecessors' states (facts whose object is its
 subject) and another of its successors' (`GraphMix`). It is attention-free, as TRM's MLP variant;
-the weights are the same for every problem. Self-attention is kept behind `mixer="attention"`.
+the weights are the same for every problem.
 
-In development (L01's `PROTOCOL.md`, "Development record") the attention core learned nothing
+In development (L01's `PROTOCOL.md`, "Development record") a core with self-attention learned nothing
 within the budget (chance at every depth, with answer-only and with full-solution targets), while
-the graph core learned the task. This choice hands the model which facts are joined; what it must
+the graph core learned the task. The attention option was removed on 2026-12-22 by the Owner's instruction
+(`docs/removals/20261222_attention.md`; the last commit of `main` that holds it is `8d78e3d`). The graph mixer hands the model which facts are joined; what it must
 still learn is what to pass along them, and how to keep doing so for more steps than it was
 trained on.
 
