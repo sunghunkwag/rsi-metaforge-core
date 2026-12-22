@@ -148,6 +148,15 @@ author of birth, both reading one record and rewriting the learner written by ha
 computing the grown author gains 16.2%. The author of birth gains 12.9, 14.4, 15.7, 16.5 and 17.4% with 1, 2, 4, 8 and 16
 shares: it needs between four and eight times the computing to do as well.
 
+## Lives that meet
+
+**13. A jump, once** (`meeting.py`; `society3.py` with `compare_society.py`; made while the registered lives were running, and not
+part of the registered system). A learner of day 128 that five more sleeps did not improve, not even with 349 newly written
+lines a night, gained 1.4% in two sleeps when the lines of nineteen other learners sat in its council. Four lives that met every
+eight days gained 1.3% over the same lives living apart at the first meeting, a little at the second and nothing at the third:
+by then they had become alike. Their lead was 1.1% on day 24. The first meeting, on day 8, brought at once about what the
+next 120 days bring a life on its own (1.35%, same measure). It looks like a higher plateau, not a slope.
+
 ## The meter
 
 The constants of `engine.Meter` were fitted to the machine of the development (Intel Xeon at 2.1 GHz);
@@ -162,20 +171,22 @@ All on development streams (28 of them), four seeds each. A reading over four li
 whatever it shows (the exact test over lives needs six). In brackets: kinds in favour. The records are in
 [`rehearsals/`](rehearsals); the code is that of the commits `2cd3254` and `c30689c`.
 
-| Reading (%) | first: no council, 15 slots, 64 days | second: council, 15 slots, 128 days |
-| --- | --- | --- |
-| A1, the system against itself at birth | +10.0 (27; against the control with more computing) | +9.9 (28) |
-| B1, grown author against author of birth, awake | +3.4 (28) | +5.2 (28) |
-| B2, the same asleep | +1.4 (22; from a blank and a half-grown learner) | +0.7 (27) |
-| C1, against the life with a frozen author | +4.5 (26) | +5.0 (27) |
-| C2, against the life with hand-written variation | +0.2 (18) | +0.9 (17) |
-| C3, against the life with random programs | +7.0 (26) | +7.2 (28) |
-| D1, D2, D3, a doubling of age: improver, system, lead over the frozen one | +0.3 (25), not measured, not measured | +0.5 (27), +0.5 (26), +0.3 (17) |
-| E1, E2, improver against hand-written variation, against the frozen one | +0.4 (16), +3.4 (26) | +1.0 (19), +5.3 (28) |
-| F1, council against one by one | | +3.2 (25) |
+| Reading (%) | first: no council, 15 slots, 64 days | second: council, 15 slots, 128 days | third: council, 31 slots, 128 days |
+| --- | --- | --- | --- |
+| A1, the system against itself at birth | +10.0 (27; against the control with more computing) | +9.9 (28) | +9.6 (28) |
+| B1, grown author against author of birth, awake | +3.4 (28) | +5.2 (28) | +4.4 (28) |
+| B2, the same asleep | +1.4 (22; from a blank and a half-grown learner) | +0.7 (27) | +0.8 (27) |
+| C1, against the life with a frozen author | +4.5 (26) | +5.0 (27) | +3.0 (27) |
+| C2, against the life with hand-written variation | +0.2 (18) | +0.9 (17) | -0.3 (11) |
+| C3, against the life with random programs | +7.0 (26) | +7.2 (28) | +4.6 (25) |
+| D1, D2, D3, a doubling of age: improver, system, lead over the frozen one | +0.3 (25), not measured, not measured | +0.5 (27), +0.5 (26), +0.3 (17) | +0.3 (23), +0.3 (28), +0.0 (12) |
+| E1, E2, improver against hand-written variation, against the frozen one | +0.4 (16), +3.4 (26) | +1.0 (19), +5.3 (28) | +0.0 (13), +4.2 (28) |
+| F1, council against one by one | | +3.2 (25) | +2.3 (23) |
 
-A third rehearsal, with learners of up to 31 slots as in the registered test, was still running when the plan
-was committed; its outcome is added here afterwards and changed nothing in the plan.
+The third rehearsal has the design of the registered test. It was read after the plan had been committed and changed nothing
+in it. More room helped every arm and the weaker ones most (bits a byte after rewriting, second and third rehearsal:
+random programs 2.153 and 2.089, frozen author 2.105 and 2.056, hand-written variation 2.021 and 1.989, the learner's own
+writing 2.003 and 1.995), so the arms lie closer together: with more places to fill, who fills them matters less.
 
 The very first attempt at the second rehearsal broke off after about thirty days: every line that was heard and did
 not help went into the record, a hundred thousand in 25 days, more than an author has room to read. Since then the
