@@ -170,7 +170,7 @@ class Laws(unittest.TestCase):
 
 class Lives(unittest.TestCase):
     def test_a_life_follows_from_its_arguments(self):
-        s = V.Setting(units=20_000, steps=6, sample=(6, 10), share=0.05)
+        s = V.Setting(units=20_000, steps=8, sample=(4, 8), follow=(8, 10), share=0.05)
         a, b = (V.live(3, 2, "self", s, say=lambda *_: None) for _ in range(2))
         self.assertEqual([(m["laws"], m["ways"], m["known"], m["mind"].way) for m in a], [(m["laws"], m["ways"], m["known"], m["mind"].way) for m in b])
         self.assertGreater(a[-1]["known"], 0)

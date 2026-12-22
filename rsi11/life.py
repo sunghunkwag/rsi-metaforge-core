@@ -5,11 +5,12 @@ A *mind* is a tongue (what it says readily: ``tongue.py``) and a way (how it goe
 1. it inquires into the laws of its world, all of them with a small purse, then again those that it did not find with a purse four times as large, and
    so on until the day's units are spent. So what it saves on the laws that have become easy goes into those that are still hard;
 2. it learns a new tongue from the sentences that held (never from a published formula, and never told whether a law is right by anything but asking);
-3. it tries steps, each by itself, on a sample of its laws: those of its way and of its notes, blind changes of them, and chance ones. From what each step did on each
-   law it puts together a new way: first the step that finds most for its units, then the one that finds most for its units among the laws that are
-   left, and so on. It also puts each of the steps that found most of what a plain search did not find into its present way. These ways are tried on
-   other laws, and the best against the present one on others again; it is taken if it does better there. The steps are noted for the next
-   day, when the system says things differently.
+3. it looks for a better way. It tries steps, each by itself, on laws that it did not find: those of its way and of its notes, blind changes of them, and
+   chance ones, many on a few laws and those that found something on more. The steps that found most are put into its present way, one at a time, and one way is
+   made of them all: first the step that finds most for its units, then the one that finds most for its units among the laws that are left, and so on. These
+   ways are not judged by what they find today but by what they make of the system: with each of them it inquires into some laws, learns from the
+   sentences that held, and is then tried on other laws, beside itself with its present way and the same chance to learn. The best is taken. A way that asks for
+   things about which the tongue has no habits yet can only be found like this. The steps are noted for the next day.
 
 What is done on a day is done with the mind of the day before: what was learnt is used to learn. The arms differ in what may change: ``self`` both,
 ``tongue`` or ``way`` one of the two; and ``once`` is not allowed to use what it learnt: it gets the units of the whole life of ``self`` in a single day.
@@ -98,7 +99,7 @@ def inquire(mind: Mind, keys: list, units: int, seed: int) -> list:
 
 # ---------------------------------------------------------------- changing the way
 
-MOST, NOTES = 8, 16                          # steps of a way, and of the notes
+MOST, NOTES, FUTURES = 8, 16, 10             # steps of a way, and of the notes; ways that are followed into the future a day
 SIZES = (0, 1, 1, 1, 2, 2, 3, 4)
 TRIES = (1, 2, 3, 5, 8, 12, 20)
 
@@ -138,8 +139,9 @@ def worth(units: float, purse: int) -> float:
 @dataclass
 class Setting:
     units: int = 100_000                     # purse of an inquiry when ways are compared; and of a day, for every law of the world
-    steps: int = 60                          # steps tried a day
-    sample: tuple = (40, 110)                # laws on which all of them are tried; more laws for those that found something there
+    steps: int = 240                         # steps tried a day
+    sample: tuple = (16, 60)                 # laws that it did not find, on which all of them are tried; laws on which the best quarter is
+    follow: tuple = (150, 200)               # laws from which it learns with each of the ways in question; laws on which it is then tried
     share: float = 0.8                       # part of the open laws that make up one life's world
 
 
@@ -171,7 +173,7 @@ def live(seed: int, days: int, arm: str = "self", s: Setting = Setting(), say=pr
     out = [{"day": 0, "mind": mind, "laws": 0, "ways": 0, "found": 0, "known": 0}]
     if arm == "once":
         found, laws = explore(mind, world, budget[0], 1_000_000 * seed)
-        way, _, ways = better_way(mind, world, s, rng, 1_000_000 * seed + 500, budget[1])
+        way, _, ways = better_way(mind, {}, set(world) - set(found), world, s, rng, 1_000_000 * seed + 500, budget[1])
         out.append({"day": days, "mind": Mind(T.learn([p for v in found.values() for p in v]), way), "laws": laws, "ways": ways, "found": len(found), "known": len(found)})
         say(f"  once seed {seed}: found {len(found)}/{len(world)}, way {way}, spent {laws:.2e} + {ways:.2e}")
         return out
@@ -182,18 +184,27 @@ def live(seed: int, days: int, arm: str = "self", s: Setting = Setting(), say=pr
         if arm in ("self", "tongue"):
             new.tongue = T.learn([p for v in kept.values() for p in v])
         if arm in ("self", "way"):
-            new.way, new.notes, ways = better_way(new, world, s, rng, 1_000_000 * seed + 1000 * day + 500)
+            new.way, new.notes, ways = better_way(new, kept, set(world) - set(found), world, s, rng, 1_000_000 * seed + 1000 * day + 500)
         mind = new
         out.append({"day": day, "mind": mind, "laws": laws, "ways": ways, "found": len(found), "known": len(kept)})
         say(f"  {arm} seed {seed} day {day}: found {len(found)}/{len(world)}, knows {len(kept)}, concepts {len(mind.tongue.bodies)}, way {mind.way}, spent {laws:.2e} + {ways:.2e}")
     return out
 
 
-def better_way(mind: Mind, world: list, s: Setting, rng, seed: int, times: int = 1):
-    """The way after trying steps, the notes, and the units it took. ``times``: as many steps as in so many days."""
+def _learnt(sentences: list):
+    return T.learn(sentences)
+
+
+def better_way(mind: Mind, kept: dict, unknown: set, world: list, s: Setting, rng, seed: int, times: int = 1):
+    """The way after trying steps, the notes, and the units it took. ``kept``: the sentences that it knows, by law; ``unknown``: the laws that it did
+    not find when it last tried; ``times``: as many trials as in so many days."""
     order, spent = [world[i] for i in rng.permutation(len(world))], 0
-    few, more = order[:s.sample[0]], order[s.sample[0]:sum(s.sample)]
-    first, last = order[sum(s.sample):][:150], order[sum(s.sample):][150:350]
+    hard = [k for k in order if k in unknown]
+    few = hard[:s.sample[0]]
+    more = hard[s.sample[0]:s.sample[0] + s.sample[1] // 2]
+    more += [k for k in order if k not in unknown][:s.sample[1] - len(more)]
+    rest = [k for k in order if k not in few and k not in more]
+    first, last = rest[:s.follow[0]], rest[s.follow[0]:sum(s.follow)]
     serial(mind.tongue)
     def trial(steps: list, keys: list, part: int):
         """For every step and law: the units at which the law was found with this step alone (infinity: not), and those that were spent."""
@@ -204,10 +215,10 @@ def better_way(mind: Mind, world: list, s: Setting, rng, seed: int, times: int =
         return np.where(np.array([r[1] is not None for r in R]).reshape(u.shape), u, np.inf), u
     known = list(dict.fromkeys(mind.way + mind.notes))
     steps = list(dict.fromkeys(known + [changed(known[int(rng.integers(len(known)))], rng) for _ in range(times * s.steps // 2)] + [a_step(rng) for _ in range(times * s.steps // 2)]))
-    f1, u1 = trial(steps, few, 0)
-    good = [i for i in range(len(steps)) if np.isfinite(f1[i]).any() or steps[i] in mind.way]
-    f2, u2 = trial([steps[i] for i in good], more, 1)
-    found, used = np.concatenate([f1[good], f2], 1), np.concatenate([u1[good], u2], 1)
+    f1, _ = trial(steps, few, 0)
+    good = [int(i) for i in np.argsort(-np.isfinite(f1).sum(1), kind="stable")[:times * s.steps // 4] if np.isfinite(f1[i]).any()]
+    good = sorted(set(good) | {i for i in range(len(steps)) if steps[i] in known})
+    found, used = trial([steps[i] for i in good], more, 1)
     way, left = [], np.ones(found.shape[1], dtype=bool)
     while len(way) < MOST - 1 and left.any():
         new = np.isfinite(found[:, left]).sum(1)
@@ -218,21 +229,24 @@ def better_way(mind: Mind, world: list, s: Setting, rng, seed: int, times: int =
         way.append(steps[good[i]]); left &= ~np.isfinite(found[i])
     way = tuple(way) + (Q.BIRTH[0],)
     plain = np.isfinite(found[[j for j, i in enumerate(good) if steps[i][0] == 0]]).any(0)
-    beyond = (np.isfinite(found) & ~plain).sum(1)
-    notes = tuple(steps[good[j]] for j in np.argsort(-beyond, kind="stable")[:NOTES] if beyond[j] > 0)
+    beyond = (np.isfinite(found) & ~plain).sum(1) + np.isfinite(f1[good]).sum(1)
+    notes = tuple(steps[good[j]] for j in np.argsort(-beyond, kind="stable")[:times * NOTES] if beyond[j] > 0 and steps[good[j]][0])
     quick = () if any(st[0] == 0 for st in mind.way[:-1]) else ((0, Q.HOLD, (), (), 14, 0, 1),)
-    ways = list(dict.fromkeys([way] + [(*quick, *mind.way[:-1], st, mind.way[-1])[-MOST:] for st in notes[:6]]))
-    def whole(ways, keys, part):
+    ways = list(dict.fromkeys([mind.way, way] + [(*quick, *mind.way[:-1], st, mind.way[-1])[-MOST:] for st in notes[:times * FUTURES - 2]]))
+    # what does each way make of the system?
+    def go(minds: list, keys: list, part: int) -> list:
         nonlocal spent
-        R = _many([(k, mind.tongue, w, s.units, [seed, part, i]) for w in ways for i, k in enumerate(keys)])
+        for m in minds:
+            serial(m.tongue)
+        R = _many([(k, m.tongue, m.way, s.units, [seed, part, i]) for m in minds for i, k in enumerate(keys)])
         spent += sum(r[2] for r in R)
-        v = np.array([worth(r[2] if r[1] is not None else float("inf"), s.units) for r in R]).reshape(len(ways), len(keys))
-        return v.sum(1)
-    best = ways[int(np.argmax(whole(ways, first, 2)))]
-    if best != mind.way:
-        new, old = whole([best, mind.way], last, 3)
-        best = best if new > old else mind.way
-    return best, notes, spent
+        return [R[i * len(keys):(i + 1) * len(keys)] for i in range(len(minds))]
+    old = [p for v in kept.values() for p in v]
+    lived = go([Mind(mind.tongue, w) for w in ways], first, 2)
+    futures = pool().map(_learnt, [old + [p for r in R if r[1] is not None for p in r[4]] for R in lived], chunksize=1)
+    value = [sum(worth(r[2] if r[1] is not None else float("inf"), s.units) for r in R) for R in go([Mind(t, w) for t, w in zip(futures, ways)], last, 3)]
+    best = int(np.argmax(value))
+    return ways[best if value[best] > value[0] + 2 else 0], notes, spent
 
 
 # ---------------------------------------------------------------- the examiner

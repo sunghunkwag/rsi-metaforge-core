@@ -27,7 +27,7 @@ ARMS = ("self", "once", "tongue", "way", "hand", "ready")
 
 
 def setting(plan: dict) -> V.Setting:
-    return V.Setting(units=int(plan["units"]), steps=int(plan["steps"]), sample=tuple(plan["sample"]), share=float(plan["share"]))
+    return V.Setting(units=int(plan["units"]), steps=int(plan["steps"]), sample=tuple(plan["sample"]), follow=tuple(plan["follow"]), share=float(plan["share"]))
 
 
 def exams(plan: dict, world: list | None) -> dict:
