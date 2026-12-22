@@ -139,6 +139,19 @@ class Life(unittest.TestCase):
             self.assertAlmostEqual(c[-1], E.bits(g, x), delta=0.02)
             self.assertEqual(len(rec.kept), 15)                                   # a job does not touch the record it was given
 
+    def test_without_the_broadcast_nothing_is_heard(self):
+        x, calls, real = world.stream("train/code_c", 1, 0, 4096), [], E.Streams.resonance
+        try:
+            E.Streams.resonance = lambda self, *a: calls.append(a) or real(self, *a)
+            for deaf in (True, False):
+                calls.clear()
+                g, kept, _, course = L.wake(L.Improver("self", SOME), L.Record(["0b1b", "1b2b"] * 9), E.BLANK, x, np.random.default_rng(4),
+                                            L.Wake(work=0.15e9, deaf=deaf))
+                self.assertEqual(bool(calls), not deaf)
+                self.assertTrue(kept and course[-1][2] < course[0][2])
+        finally:
+            E.Streams.resonance = real
+
     def test_lives_of_a_seed_share_their_world_and_never_read_sealed_kinds(self):
         seen = {}
         real = world.stream
@@ -200,7 +213,8 @@ class Reading(unittest.TestCase):
 
     def test_exams_are_read_as_planned(self):
         """Made-up exams of three lives in two parts: a system 10% better than birth and 4% better than
-        birth with more computing, an improver that gains 2% with every doubling of its age."""
+        birth with more computing, an improver that gains 2% with every doubling of its age and another
+        that gains half a per cent."""
         def rows(seed, slow):
             for n, (k, i) in enumerate((f"sealed/{c}", i) for c in "abcde" for i in range(2)):
                 b = 2.0 + 0.1 * n + 0.01 * seed
@@ -209,6 +223,7 @@ class Reading(unittest.TestCase):
                 yield k, i, "system self", b * np.exp(-0.10), slow
                 for d in (0, 4, 8, 16):
                     yield k, i, f"improver self {d}", b * np.exp(-0.02 * np.log2(max(d, 1))), 1.0
+                    yield k, i, f"improver other {d}", b * np.exp(-0.005 * np.log2(max(d, 1))), 1.0
         for slow, second, want in ((1.1, "birth", 10.0), (1.3, "birth+", 4.0)):
             with tempfile.TemporaryDirectory() as d:
                 for seed in (1, 2, 3):
@@ -223,9 +238,12 @@ class Reading(unittest.TestCase):
                 self.assertEqual(a1["second"], second)
                 self.assertAlmostEqual(a1["advantage"], want)
                 self.assertAlmostEqual(a1["as planned"]["cpu"], slow)
-                g = W.growth()
+                g = W.growth("improver self")
                 self.assertEqual(g["ages"], [4, 8, 16])
                 self.assertAlmostEqual(g["advantage"], 2.0)
+                self.assertEqual([round(t["advantage"], 6) for t in g["steps"]], [2.0, 2.0])
+                gap = W.growth("improver self", "improver other")
+                self.assertAlmostEqual(gap["advantage"], 1.5)
                 self.assertAlmostEqual(R.asleep(Path(d), (1, 2, 3))["advantage"], 3.0)
 
     def test_family_counts_the_earlier_protocols(self):

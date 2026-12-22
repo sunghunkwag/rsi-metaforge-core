@@ -126,18 +126,21 @@ class Learner:
         a = (ctypes.c_char_p * len(slots))(*[s.encode() for s in slots])
         b = (ctypes.c_char_p * len(sels))(*[s.encode() for s in sels])
         self._h = lib().ulm_learner_new(a, len(slots), b, len(sels), start_weight(len(slots)), RATE, capacity)
-        self._size = (len(slots), len(sels))
+        self._size, self._room = (len(slots), len(sels)), capacity
 
     def copy(self) -> "Learner":
         """A second learner in the same state."""
         other = Learner.__new__(Learner)
-        other._h, other._size = lib().ulm_learner_copy(self._h), self._size
+        other._h, other._size, other._room = lib().ulm_learner_copy(self._h), self._size, self._room
         METER.copy(self._size[0])
         return other
 
     def read(self, data: bytes) -> float:
         """Read and learn; the code length of the data in bits."""
         METER.read(len(data), *self._size)
+        self._room -= len(data)
+        if self._room < 0:
+            raise ValueError("more text than the learner has room for")
         return lib().ulm_read(self._h, data, len(data))
 
     def ask(self, data: bytes) -> float:

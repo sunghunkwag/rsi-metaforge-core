@@ -29,7 +29,7 @@ from rsi9.life import ARMS, Improver, Record, Sleep, Wake, improver_of, sleep, s
 # improvers of the swap tests all start from it.
 BY_HAND = ("", "0b", "0b1b", "0b1b2b", "0b1b2b3b", "0b1b2b3b4b5b", "0b1b2b3b4b5bl", "s7*0b+00b88*<?", "1b", "2b", "3b",
            "0b1bl", "0b1b2bl0b", "p2%1b", "p4%3b", "!")
-AGES = (0, 4, 8, 16, 32, 64)
+AGES = (0, 4, 8, 16, 32, 64, 128, 256)
 MORE = 1.25                  # the computing of the controls "birth+", "frozen+" and "author birth+"
 
 
@@ -51,15 +51,20 @@ def save(path, d) -> None:
 
 
 def awake_jobs(L: dict, neutral: Record) -> dict:
-    """name -> (improver, record, learner to rewrite, share of the computing)."""
+    """name -> (improver, record, learner to rewrite, share of the computing). A job whose name begins
+    with ``deaf`` is done without the broadcast of the error."""
     end = len(L["self"]["days"]) - 1
     jobs = {"birth": (improver_of("self", E.BLANK), Record(), E.BLANK, 1.0), "birth+": (improver_of("self", E.BLANK), Record(), E.BLANK, MORE)}
-    # systems: their own learner, rewritten by their own improver with their own record
+    # systems: their own learner, rewritten by their own improver with their own record, on the last day
+    # and, for the first two arms, at every earlier age
     for arm in ARMS:
+        for day in [d for d in AGES if 0 < d < end and arm in ("self", "frozen")]:
+            learner, rec = state(L[arm], day)
+            jobs[f"system {arm} {day}"] = (improver_of(arm, learner), rec, learner, 1.0)
         learner, rec = state(L[arm], end)
-        jobs[f"system {arm}"] = (improver_of(arm, learner), rec, learner, 1.0)
+        jobs[f"system {arm} {end}"] = (improver_of(arm, learner), rec, learner, 1.0)
         if arm == "frozen":
-            jobs["system frozen+"] = (improver_of(arm, learner), rec, learner, MORE)
+            jobs[f"system frozen {end}+"] = (improver_of(arm, learner), rec, learner, MORE)
     # swap of the author: one learner to rewrite, one record (of another life, in which no learner wrote)
     jobs["author last"] = (Improver("self", state(L["self"], end)[0]), neutral, BY_HAND, 1.0)
     jobs["author birth"] = (Improver("self", E.BLANK), neutral, BY_HAND, 1.0)
@@ -68,6 +73,7 @@ def awake_jobs(L: dict, neutral: Record) -> dict:
     for day in sorted({d for d in AGES if d < end} | {end}):
         author, rec = state(L["self"], day)
         jobs[f"improver self {day}"] = (Improver("self", author), rec, BY_HAND, 1.0)
+    jobs[f"deaf improver self {end}"] = (jobs[f"improver self {end}"][0], state(L["self"], end)[1], BY_HAND, 1.0)
     for arm in ("frozen", "hand", "soup"):
         jobs[f"improver {arm} {end}"] = (improver_of(arm, None), state(L[arm], end)[1], BY_HAND, 1.0)
     return jobs
@@ -91,17 +97,17 @@ def awake(a) -> None:
         for j in range(len(names)):                                                     # interleaved, the order rotating
             name = names[(j + n // a.parts) % len(names)]
             imp, rec, learner, share = jobs[name]
-            done[name] = exam.acquire(imp, rec, learner, x, 1000 * a.seed + n, dataclasses.replace(cfg, work=cfg.work * share))
+            done[name] = exam.acquire(imp, rec, learner, x, 1000 * a.seed + n, dataclasses.replace(cfg, work=cfg.work * share, deaf=name.startswith("deaf")))
         for name in names:
             r = done[name]
             out["rows"].append({"kind": k, "instance": i, "job": name, "kept": len(r["kept"]), **{q: r[q] for q in ("tries", "learner")},
                                 **{q: round(r[q], 6) for q in ("before", "after", "cpu")}, "work": round(r["work"])})
         save(a.out, out)
-        print(f"{k} {i}  " + "  ".join(f"{q}: {done[q]['before']:.3f} > {done[q]['after']:.3f}" for q in ("birth", "system self", "system frozen", "system hand")), flush=True)
+        print(f"{k} {i}  " + "  ".join(f"{q}: {r['before']:.3f} > {r['after']:.3f}" for q, r in done.items() if q == "birth" or q.startswith("system") and q.endswith(f" {out['days']}")), flush=True)
 
 
 def asleep(a) -> None:
-    """The same learner, the same record, the same fresh streams and numbers of lines; the author differs."""
+    """The same learner to rewrite, the same record, the same fresh streams and numbers of lines; the author differs."""
     L = load(a.lives, "self", a.seed)
     last = state(L, len(L["days"]) - 1)[0]
     other = load(a.lives, "hand", a.neutral)
@@ -109,7 +115,7 @@ def asleep(a) -> None:
     P = panel(a.pool)
     whole = E.Streams([x for _, _, x in P])
     out = {"seed": a.seed, "neutral": a.neutral, "pool": a.pool, "kinds": [k for k, _, _ in P], "start": {}, "rows": []}
-    for start_name, start in (("birth", tuple(E.BLANK)), ("half-grown", state(other, 2)[0])):  # the other life's learner after two days
+    for start_name, start in (("half-grown", state(other, 2)[0]), ("grown", state(other, 8)[0])):      # the other life's learner after two and after eight days
         b0 = whole.set(start) / whole.len
         out["start"][start_name] = {"learner": list(start), "bits": [round(float(v), 6) for v in b0]}
         for rep in range(a.repeats):

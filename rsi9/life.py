@@ -177,6 +177,7 @@ class Wake:
     listen: int = 4096       # bytes of the stream on which answers are heard
     keep: float = 16.0       # bits a kept line must save: about what it costs to name one try and its place,
     price: float = 2.0       # and this for every instruction
+    deaf: bool = False       # a control: no broadcast; the lines the improver prefers are tried in full at once
 
 
 def wake(improver: Improver, record: Record, learner, stream, rng, cfg: Wake = Wake()):
@@ -193,10 +194,10 @@ def wake(improver: Improver, record: Record, learner, stream, rng, cfg: Wake = W
     while E.METER.ns < end:
         # the error is broadcast; the lines answer it
         answer = {}
-        for x in waiting + improver.propose(rng, cfg.heard, new, selector=False):
+        for x in waiting + improver.propose(rng, cfg.slots if cfg.deaf else cfg.heard, new, selector=False):
             if E.METER.ns >= end:
                 break
-            answer[x] = float(S.resonance(x, cfg.listen)[0])
+            answer[x] = 1.0 if cfg.deaf else float(S.resonance(x, cfg.listen)[0])
         order = sorted(answer, key=lambda x: -answer[x])
         # the strongest are tried in full
         lines, gain = order[:cfg.slots] + improver.propose(rng, cfg.selectors, new, selector=True), []

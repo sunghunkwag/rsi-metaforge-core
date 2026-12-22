@@ -1,0 +1,122 @@
+# RSI-9: the development
+
+Everything here was made on 2026-12-22 on the *train* and *gate* kinds (instance 3 of both pools is the
+development panel; the earlier experiments also used others), before the registered test. No sealed kind
+was read. The figures are the grounds of design decisions and of the plan's predictions; they are not
+results. Most rest on one life and on 24 to 56 streams, so differences below about one per cent are guesses.
+
+[`early/`](early) holds the scripts and their outputs as they were. They ran in the working session's scratch
+folder (the paths in them are of that machine), the first ones on a prototype and the later ones on
+`rsi9/` as it was at that hour, so they are a record and not all of them run against the final package.
+`gain` is always the cut in the code length of the unseen second half of a stream (100 times the logarithm
+of the ratio) that rewriting for its first half brought; `+-` is one standard error over streams.
+
+## What was tried, in order
+
+**1. A loop that only sleeps** (`loop2.py`, `loop3.py`; logs `l2_*`, `l3_*`; one seed, 40 generations of 200
+lines). Bits a byte on the monitor streams of the train and the gate kinds at the end:
+
+| Who writes | train | gate |
+| --- | --- | --- |
+| the learner itself | 2.436 | 2.845 |
+| hand-written variation | 2.469 | 2.864 |
+| the learner of birth, for ever | 2.496 | 2.929 |
+| random programs | 2.583 | 3.019 |
+
+The order is the one the idea predicts and the differences are small: the loop levels off after about
+seventeen generations, because one learner for all kinds is soon as good as fifteen lines can make it. What
+was missing is a place where being a better author pays every day. That is why the learner now also rewrites
+a copy of itself for every stream it is in (*awake*), which is also what "acquiring a new kind" means.
+
+**2. Awake, with an equal number of tries** (`life2a.py`, 300 tries, 24 gate streams, one record for all).
+The author matters:
+
+| Author | gain |
+| --- | --- |
+| random programs, no author | 8.5 |
+| the learner of birth | 9.4 |
+| the learner after 1, 2, 6 and 18 generations of loop 1 | 11.3, 12.3, 12.6, 13.2 |
+| the last of these without the second copy that has read the useless lines | 12.3 |
+| a learner of full size written by hand | 12.6 |
+| hand-written variation, no author | 11.3 |
+
+A longer record helps the grown author more than the blank one (`life2b.py`, records of 0, 60, 200 and 631
+lines: 10.6, 11.2, 12.0, 12.7 against 8.4, 8.4, 8.9, 9.4).
+
+**3. Lives** (`exam_dev.py`; an earlier protocol, equal tries, one seed). The system after 25 days learnt
+the development streams with 5.2 +- 1.6% (gate kinds) and 6.1 +- 2.5% (train kinds) fewer bits than the
+system whose author stayed as it was at birth. On the gate kinds its advantage over itself at birth was
+9.0, 9.2, 10.4 and 11.1% after 1, 3, 10 and 25 days: it grows, and ever more slowly.
+
+**4. Equal computing instead of equal tries.** A grown learner costs more to try a line in than a blank one,
+so equal tries are not equal means. From here on every job has an amount of modelled computing
+(`engine.Meter`); at 0.8 modelled seconds a stream (`tune1.py`, `tune2.py`, `tune3.py`):
+
+| Setting (56 streams) | gain | against hand-written variation |
+| --- | --- | --- |
+| hand-written variation | 10.70 | |
+| self, ten, five or two times as many lines written as tried | 10.72, 10.57, 10.87 | +0.0, -0.1, +0.2 (+- 0.4) |
+| self, a tenth of the lines random | 11.13 | +0.4 +- 0.3 |
+| self, written at temperature 0.7 or 1.4 | 11.00, 10.04 | +0.3, -0.7 (+- 0.4) |
+| the learner of birth as author | 8.06 | -2.6 +- 0.7 |
+| random programs | 7.43 | -3.3 +- 0.7 |
+
+The learner's own writing came level with the hand-written rule and did not pass it.
+
+## Communication by vectors (instruction 43)
+
+**5. One broadcast, many answers: adopted** (`tune5.py`, `tune6.py`, `tune7.py`, `reso.py`). Trying a line in
+full costs a whole mixing pass. But whether a line can help is in the vector of the learner's errors, one
+number a bit: the line answers it with the vector of its own opinions on the same bits, and to first order
+the bits it would save are (sum of e x)^2 / (2 sum of q (1 - q) x^2), taken for each of the eight bit
+positions and added (`Streams.resonance`). On 18 streams, 250 lines each, the answer on the first half of a stream ranked the
+lines much as full tries on all of it did (mean rank correlation 0.72; the best tenth by answer kept 96% of the
+best line's gain) and cost about a quarter of a try. With the error broadcast to sixty new lines a
+round and the ten strongest tried in full, the gains at the same computing became self 11.5, hand-written
+variation 11.1 to 11.6, blank author 7.9 to 9.4, random programs 6.9. Hearing 40 or 120 lines a round
+(10.9, 10.8) or half as much of the stream (11.1) was worse. The control without the broadcast, on
+the final code (`deaf.py`, 28 streams): 0.8 +- 0.6% worse.
+
+**6. Many copies that share only opinions: not adopted** (`hive1.py`, `hive2.py`). Several copies of the learner
+rewrite themselves separately for the same stream and then predict together; all they pass each other is
+one number a bit, never a line. When the computing of one waking is divided among them, two copies are 1.0 to 1.6 and four
+copies 2.3 to 3.4 worse than one. When there is four times the computing, one copy that uses all of it gains 14.7;
+four copies together gain 14.0, or 14.5 with a second selector, and the best of the four alone 13.3 (one copy with a
+single share: 11.9). So they do gain from hearing each other, and one undivided copy gains at least as much.
+
+**7. Waking remembered lines by the broadcast: not adopted** (`tune5.py`, "self" against "self-norec"). Letting
+all remembered lines hear the error as well changed nothing for a grown author (-0.1 +- 0.3) or for
+hand-written variation (+0.4 +- 0.4); it helped only the author that cannot write (+1.6). What the record
+holds is already in what the author writes.
+
+## Tried and left out
+
+| Idea | What came of it | Where |
+| --- | --- | --- |
+| The author first rewrites a copy of itself for its own record, by the same waking | +0.4 +- 0.4 in two versions: too little to tell from nothing | `tune4.py` ("own1", "own2" against "core") |
+| Writing the ends of promising lines instead of whole lines | worse the more it was done: -0.4, -1.0, -1.1 | `tune6.py` |
+| Removing lines that do not pay, while awake | -0.4 +- 0.2 | `tune7.py` |
+| A higher price for every instruction (5 bits) | -0.2 +- 0.2; a price of 2 bits cost nothing and made lines shorter, and was adopted | `tune7.py` |
+| Telling the author about promising lines three times | +0.3 +- 0.3 against telling once | `tune3.py` |
+| Starting weights and first trust inherited from earlier streams; remembering former rewritten selves | small gains; left out to keep the mechanism one; the outputs were not kept, so no figure is given | |
+
+## The asleep swap test
+
+**8. From where should two authors rewrite?** (`b2.py`: the author of day 26 of a `self` life against the
+learner of birth, both reading another life's record; four repeats of three sleeps; gain of the successor on
+the development panel without rewriting for its streams.) From a blank learner almost any line helps and
+the authors do not differ (+0.5, with repeats from -1.2 to +3.9). From the learner of a second day the grown
+author gained 1.4 more (all four repeats positive). From the learner of an eighth day it still found
+improvements (0.5 to 0.9) and the learner of birth found none in any repeat. The registered test therefore
+starts from half-grown and grown learners.
+
+## The meter
+
+The constants of `engine.Meter` were fitted to the machine of the development (Intel Xeon at 2.1 GHz). There a
+waking of a blank and of a grown learner took 1.00 and 1.03 CPU seconds a modelled second; the last round of a grown
+learner overruns the budget by a few per cent more (0.865 against 0.814 modelled seconds). The rehearsal
+below measures the same on the machines of the registered runs.
+
+## The rehearsal on hosted runners
+
+REHEARSAL

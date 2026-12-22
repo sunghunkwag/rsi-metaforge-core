@@ -1742,3 +1742,53 @@ safety research: 2026 review, '27 plans*) through a tool's summary, not by readi
 placed in the class of model-based reinforcement-learning agents, training of the kind LLMs have is said not to be on
 that path, and neither neuromorphic hardware nor ternary weights is mentioned. The reading of instruction 40 above
 stands.
+
+## Instruction 41 (2026-12-22, 01:20 UTC; 10:20 KST), verbatim
+
+Given in a new session:
+
+> rsi metaforge 레포 체크해봐라 특이점 도약 가능케 시도 하라!  범용 도메인에서
+
+(In English: "Check the rsi metaforge repo. Attempt to make a singularity leap possible! In a general-purpose
+domain.")
+
+**How it is read.** As an order to attempt, and as a correction of the domain. RSI-7 and RSI-8 improved a vector of 171
+numbers through one interface, but the mechanism could not look at what it is made of: its loops levelled off at
+the frame's level whoever ran the search, and the improved mechanism was not shown to be a better maker of its
+successor. A leap in the sense meant would need a loop in which being better at the task in general *is* being better
+at making the next version. "General-purpose domain" is read as: any data whatever. As under instructions 37 and 39,
+nothing is reported as reached that a test fixed beforehand does not show, and a singularity is not promised.
+
+**How it is carried out.** RSI-9 (`rsi9/`). The system learns any stream of bytes and is itself a list of short strings
+of bytes, so the one thing it does, predicting what comes next, is also how it writes its next parts (after reading
+which parts helped before) and how it judges them. The registered test is `rsi9/PLAN.md`: 22 kinds of real data no part
+of the system has met, swap tests of the author awake and asleep, and a control life whose author never changes.
+
+## Instruction 42 (2026-12-22, 03:32 UTC; 12:32 KST), verbatim
+
+> 지금 클라우드에서 작업하는게 맞냐? 사용자 컴퓨터 꺼져도 연구 개발 작업 계속 이어서 하게끔
+
+(In English: "Is this being worked on in the cloud? So that the research and development goes on even when the user's
+computer is turned off.")
+
+**How it is read.** As a requirement on where the work runs. The session runs in the cloud, and the registered lives
+and exams run on GitHub-hosted runners (`.github/workflows/rsi9-runs.yml`), so they depend neither on the Owner's
+computer nor on the session.
+
+## Instruction 43 (2026-12-22, 03:34 UTC; 12:34 KST), verbatim
+
+> 인간 이해 범위를 뛰어넘는 방식 도입하라!  여러 에이전트들의  잠재공간 벡터 통신 방식 이던지 아니면 전혀 상상도 못한 그런 방법!
+
+(In English: "Introduce a way that goes beyond the range of human understanding! Whether it is a way for several
+agents to communicate by vectors in a latent space, or some way nobody has imagined at all!")
+
+**How it is read.** As an order to try communication by vectors instead of by readable messages, and to keep it if it
+helps. What is kept is decided by measurement at equal computing, not by how strange it is.
+
+**How it is carried out.** The parts of a learner are treated as agents that hold opinions on every bit, and three
+ways for them to communicate by vectors were built and measured (`rsi9/results/development/README.md`). Adopted: the
+learner's error on every bit is broadcast as a vector, each newly written part answers with the vector of its own
+opinions, and the ones whose answer fits the error are tried (`Streams.resonance`); it has its own registered
+reading, F1, against the same system without the broadcast. Not adopted: several copies of the whole learner that
+rewrite themselves separately and pass each other only their opinions, and letting everything remembered hear the
+error.

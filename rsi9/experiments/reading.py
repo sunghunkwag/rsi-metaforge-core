@@ -2,7 +2,8 @@
 
     python -m rsi9.experiments.reading --root DIR --seeds 1 2 ... 16 --out reading.json
 
-``DIR`` holds ``awake_<seed>_<part>.json``, ``asleep_<seed>.json`` (``exams``) and ``others.json``.
+``DIR`` holds ``awake_<seed>_<part>.json``, ``asleep_<seed>.json`` (``exams``) and ``others.json``, as they were
+written or packed (``.json.gz``).
 
 An advantage is the mean of the logarithm of the second side's code length over the first side's,
 in per cent (1: the first side needs 1% fewer bits); positive favours the first. Every reading has
@@ -13,7 +14,7 @@ test). CPU: the first side's over the second's, measured with the jobs of a stre
 from __future__ import annotations
 
 import argparse
-import glob
+import gzip
 import json
 from pathlib import Path
 
@@ -23,6 +24,13 @@ from rsi7.stats import holm, sign_flip, sign_flip_exact
 
 REPO = Path(__file__).resolve().parents[2]
 CPU_LIMIT = 1.15
+
+
+def records(root: Path, name: str) -> list[dict]:
+    """The records whose file is called ``name`` (a pattern), packed or not."""
+    paths = sorted(root.glob(name + ".json")) or sorted(root.glob(name + ".json.gz"))
+    assert paths, (root, name)
+    return [json.loads(gzip.decompress(p.read_bytes()) if p.suffix == ".gz" else p.read_bytes()) for p in paths]
 
 
 def earlier_comparisons() -> dict:
@@ -49,8 +57,8 @@ class Awake:
     def __init__(self, root: Path, seeds):
         self.v, self.days, self.streams = [], None, None
         for s in seeds:
-            parts = [json.loads(Path(p).read_text()) for p in sorted(glob.glob(str(root / f"awake_{s}_*.json")))]
-            assert parts and all(p["seed"] == s for p in parts), s
+            parts = records(root, f"awake_{s}_*")
+            assert all(p["seed"] == s for p in parts), s
             rows = [r for p in parts for r in p["rows"]]
             v = {(r["job"], r["kind"], r["instance"]): r for r in rows}
             assert len(v) == len(rows)
@@ -76,24 +84,42 @@ class Awake:
         out |= {"cpu": ratio, "work": float(self.table(a, "work").sum() / self.table(b, "work").sum()), "first": a, "second": b, "as planned": first}
         return out
 
-    def growth(self) -> dict:
-        """How much better the improver gets with every doubling of its age: the slope of the advantage
-        on the binary logarithm of the day, over the ages from the fourth day on."""
-        ages = sorted(int(j.split()[-1]) for j in self.jobs if j.startswith("improver self "))
+    def growth(self, what: str, against: str | None = None) -> dict:
+        """What a doubling of its age adds to the advantage of ``what`` (over ``against`` of the same age):
+        the slope on the binary logarithm of the day, over the ages from the fourth day on."""
+        ages = sorted(int(j[len(what):]) for j in self.jobs if j.startswith(what + " ") and j[len(what):].strip().isdigit())
         ages = [d for d in ages if d >= 4]
         x = np.log2(ages) - np.mean(np.log2(ages))
-        logs = np.array([np.log(self.table(f"improver self {d}")) for d in ages])
-        out = tested(-100 * np.tensordot(x / (x ** 2).sum(), logs, axes=1), self.kinds)
-        out |= {"cpu": float(self.table(f"improver self {ages[-1]}", "cpu").sum() / self.table(f"improver self {ages[0]}", "cpu").sum()),
-                "first": "the improver a day later in the doubling of its age", "second": "itself", "ages": ages}
+        adv = np.array([-100 * np.log(self.table(f"{what} {d}")) for d in ages])
+        if against:
+            adv = adv + np.array([100 * np.log(self.table(f"{against} {d}")) for d in ages])
+        out = tested(np.tensordot(x / (x ** 2).sum(), adv, axes=1), self.kinds)
+        cpu = lambda w, d: float(self.table(f"{w} {d}", "cpu").sum())
+        out |= {"cpu": cpu(what, ages[-1]) / cpu(against or what, ages[-1] if against else ages[0]), "first": f"{what}, a doubling of its age",
+                "second": f"{against} of the same age" if against else "itself", "ages": ages}
+        # the steps from age to age, each averaged over the kinds: do they shrink?
+        steps = [tested(b - a, self.kinds) for a, b in zip(adv[:-1], adv[1:])]
+        out["steps"] = [{"from": a, "to": b, "advantage": t["advantage"], "p_kinds": t["p_kinds"], "p_lives": t["p_lives"]} for a, b, t in zip(ages[:-1], ages[1:], steps)]
         return out
+
+
+    def course(self) -> dict:
+        """The advantage over birth, life by life: of two arms at every age, of the other two on the last day."""
+        k = np.array(self.kinds)
+
+        def over_birth(job):
+            t = 100 * np.log(self.table("birth") / self.table(job))
+            return [float(np.mean([row[k == n].mean() for n in sorted(set(self.kinds))])) for row in t]
+        ages = sorted(int(j.split()[-1]) for j in self.jobs if j.startswith("system self "))
+        return {"ages": ages, **{arm: np.array([over_birth(f"system {arm} {d}") for d in ages]).T.tolist() for arm in ("self", "frozen")},
+                **{arm: over_birth(f"system {arm} {self.days}") for arm in ("hand", "soup")}}
 
 
 def asleep(root: Path, seeds) -> dict:
     """The successors of the author of the last day against those of the author of birth."""
     tables, cpu, by_start, kinds = [], np.zeros(2), {}, None
     for s in seeds:
-        d = json.loads((root / f"asleep_{s}.json").read_text())
+        d, = records(root, f"asleep_{s}")
         kinds, cells = d["kinds"], {}
         for r in d["rows"]:
             cells.setdefault((r["start"], r["repeat"]), {})[r["author"]] = r
@@ -122,7 +148,7 @@ def verdicts(R: dict, names, family: dict) -> None:
 
 
 FIRST = ("A1", "B1", "B2", "C1")
-SECOND = ("C2", "C3", "D1", "E1", "E2")
+SECOND = ("C2", "C3", "D1", "D2", "D3", "E1", "E2", "F1")
 
 
 def main(argv=None) -> None:
@@ -135,35 +161,38 @@ def main(argv=None) -> None:
     W = Awake(root, a.seeds)
     end = W.days
     R = {
-        "A1": W.compare("system self", "birth", "birth+"),
+        "A1": W.compare(f"system self {end}", "birth", "birth+"),
         "B1": W.compare("author last", "author birth", "author birth+"),
         "B2": asleep(root, a.seeds),
-        "C1": W.compare("system self", "system frozen", "system frozen+"),
-        "C2": W.compare("system self", "system hand"),
-        "C3": W.compare("system self", "system soup"),
-        "D1": W.growth(),
+        "C1": W.compare(f"system self {end}", f"system frozen {end}", f"system frozen {end}+"),
+        "C2": W.compare(f"system self {end}", f"system hand {end}"),
+        "C3": W.compare(f"system self {end}", f"system soup {end}"),
+        "D1": W.growth("improver self"),
+        "D2": W.growth("system self"),
+        "D3": W.growth("system self", "system frozen"),
         "E1": W.compare(f"improver self {end}", f"improver hand {end}"),
         "E2": W.compare(f"improver self {end}", f"improver frozen {end}"),
+        "F1": W.compare(f"improver self {end}", f"deaf improver self {end}"),
     }
     family = {**{n: R[n]["p_kinds"] for n in FIRST}, **earlier_comparisons()}
     verdicts(R, FIRST, family)
     verdicts(R, SECOND, {n: R[n]["p_kinds"] for n in SECOND})
 
-    others = json.loads((root / "others.json").read_text())["rows"]
+    others = records(root, "others")[0]["rows"]
     by = {(r["kind"], r["instance"]): r for r in others}
     names = list(others[0]["second half"])
     O = {n: np.array([by[s]["second half"][n] for s in W.streams]) for n in names}
     O["the best of them on every stream"] = np.min([O[n] for n in names], axis=0)
     O["the learner written by hand"] = np.array([by[s]["by hand"]["second half"] for s in W.streams])
-    against = {n: {"rewritten": tested(100 * np.log(v / W.table("system self")), W.kinds),
-                   "not rewritten": tested(100 * np.log(v / W.table("system self", "before")), W.kinds)} for n, v in O.items()}
+    against = {n: {"rewritten": tested(100 * np.log(v / W.table(f"system self {end}")), W.kinds),
+                   "not rewritten": tested(100 * np.log(v / W.table(f"system self {end}", "before")), W.kinds)} for n, v in O.items()}
     k = np.array(W.kinds)
     level = lambda t: float(np.exp(np.mean([np.log(np.atleast_2d(t)[:, k == n]).mean() for n in sorted(set(W.kinds))])))
     out = {"seeds": a.seeds, "days": end, "streams": len(W.streams), "readings": R,
            "claim": {"family": family, "holds": all(R[n]["holds"] for n in ("A1", "B1", "B2")), "recursion_pays": R["C1"]["holds"]},
            "levels": {j: {"before": level(W.table(j, "before")), "after": level(W.table(j)), "tries": float(W.table(j, "tries").mean()),
                           "cpu": float(W.table(j, "cpu").mean()), "work": float(W.table(j, "work").mean())} for j in W.jobs},
-           "others": against, "others_levels": {n: level(v) for n, v in O.items()}}
+           "others": against, "others_levels": {n: level(v) for n, v in O.items()}, "course": W.course()}
     Path(a.out).write_text(json.dumps(out, indent=1))
     show(out)
 
@@ -173,6 +202,8 @@ def show(out: dict) -> None:
         print(f"{n}: {r['first']} against {r['second']}: {r['advantage']:+.2f}%  kinds {r['kinds_positive']}/{r['n_kinds']} p {r['p_kinds']:.6f} "
               f"(Holm {r['p_kinds_holm']:.6f})  lives {r['lives_positive']}/{r['n_lives']} p {r['p_lives']:.5f}  cpu {r['cpu']:.3f}  "
               f"{'HOLDS' if r['holds'] else 'does not hold'}")
+    for n in ("D1", "D2", "D3"):
+        print(f"  {n}, from age to age:", "  ".join(f"{t['from']}-{t['to']}: {t['advantage']:+.2f}" for t in out["readings"][n]["steps"]))
     print("claim (A1, B1 and B2):", out["claim"]["holds"], "  the recursion pays (C1):", out["claim"]["recursion_pays"])
     for j, v in out["levels"].items():
         print(f"  {j:22s} {v['before']:.4f} -> {v['after']:.4f}  tries {v['tries']:.0f}  cpu {v['cpu']:.2f}  work {v['work'] / 1e9:.2f}")
