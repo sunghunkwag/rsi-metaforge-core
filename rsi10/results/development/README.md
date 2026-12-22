@@ -74,3 +74,7 @@ stream the systems ended close together (bits a byte: self 2.026, RSI-9's frame 
 waking of a learner of 63 slots affords 16 full tries at the computing in which one of 31 slots affords 40, and the waking
 makes up most of what size gave. `improver fixed 32` (the author of the life in RSI-9's frame, rewriting the learner written
 by hand in the open frame) did a little better than `improver self 32` (2.007 against 2.013).
+
+*The author's foresight* (`rehearsal/foresight.json`; bits a line for the last 300 useful lines of another life, after
+reading the rest): 27.3 at birth, 18.7 on day 4, 18.5 on days 8, 16 and 32; the learner written by hand 19.4. As in RSI-9,
+the author has learnt what it learns about useful lines by its fourth day, whether or not its frame grows.
