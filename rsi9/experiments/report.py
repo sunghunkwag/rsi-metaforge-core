@@ -17,8 +17,8 @@ SAYS = {
     "B1": "awake, the author of the last day beats the author of birth",
     "B2": "asleep, the author of the last day beats the author of birth",
     "C1": "a life with the learner of the day as author beats one with the learner of birth",
-    "C2": "the same against hand-written variation",
-    "C3": "the same against random programs",
+    "C2": "a life with the learner of the day as author beats one with hand-written variation",
+    "C3": "a life with the learner of the day as author beats one with random programs",
     "D1": "the improver goes on getting better with age",
     "D2": "the system goes on getting better with age",
     "D3": "its lead over the frozen system widens with age",
@@ -42,6 +42,17 @@ def readings_table(R: dict, names) -> list[str]:
         out.append(f"| **{n}** | {SAYS[n]} | {r['advantage']:+.2f}{unit} | {r['kinds_positive']} of {r['n_kinds']} | {p_(r['p_kinds'])} | {p_(r['p_kinds_holm'])} | "
                    f"{r['lives_positive']} of {r['n_lives']} | {p_(r['p_lives'])} | {r['cpu']:.2f} | {'**yes**' if r['holds'] else 'no'} |")
     return out
+
+
+BESIDE = (("`awake_*.json.gz`", "the exams awake, one row a job and a stream: seed and part in the name"),
+          ("`asleep_*.json.gz`", "the exams asleep: every successor's bits on every stream"),
+          ("`others.json.gz`", "the other programs and the learner written by hand on the same halves"),
+          ("`lives.json.gz`", "of every life: the SHA-256 of its file, the learner after every sleep that changed it, what every day brought"),
+          ("`reading.json`", "the registered reading (`experiments/reading.py`), by reading, kind and life"),
+          ("`recheck.txt`", "the same readings by a program that shares no code with it (`experiments/recheck.py`)"),
+          ("`foresight.json`", "how well the authors foresee another life's useful lines (`experiments/foresight.py`)"),
+          ("`after_reading.json`", "comparisons that were not registered, made after the reading (`experiments/after_reading.py`)"),
+          ("`growth.png`", "the figure"))
 
 
 def tables(d: dict, foresight: dict | None, title: str) -> str:
@@ -118,7 +129,7 @@ def figure(d: dict, path: Path) -> None:
                    arrowprops={"arrowstyle": "-", "lw": 0.6, "color": ink[k], "shrinkA": 1, "shrinkB": 1}, annotation_clip=False)
     a.set_xlabel("age (days, doubling)")
     a.set_ylabel("fewer bits than at birth (%)")
-    a.set_title("On kinds of data it never met, the system that writes its own parts leads")
+    a.set_title("Never-met kinds: ahead of a frozen author, not of a hand-written rule")
     rows = [("B1", "author of the last day\nagainst author of birth, awake"), ("B2", "the same, asleep"), ("C1", "a whole life: own author\nagainst one that never changes"),
             ("C2", "a whole life: own author\nagainst hand-written variation"), ("F1", "council against trying\nparts one by one")]
     rng = np.random.default_rng(0)
@@ -148,7 +159,11 @@ def main() -> None:
     a = ap.parse_args()
     d = json.loads(Path(a.reading).read_text())
     out = Path(a.out)
-    (out / "README.md").write_text(tables(d, json.loads(Path(a.foresight).read_text()) if a.foresight else None, a.title))
+    text = tables(d, json.loads(Path(a.foresight).read_text()) if a.foresight else None, a.title)
+    beside = [f"| {name} | {what} |" for name, what in BESIDE if list(out.glob(name.strip("`")))]
+    if beside:
+        text = text.rstrip("\n") + "\n\n## Files beside this one\n\n| File | What it holds |\n| --- | --- |\n" + "\n".join(beside) + "\n"
+    (out / "README.md").write_text(text)
     if "course" in d:
         figure(d, out / "growth.png")
 

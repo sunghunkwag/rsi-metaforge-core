@@ -1793,3 +1793,17 @@ team is not found by trying anybody, and no person can read the exchange. On dev
 four times the computing did before. It has its own registered reading, F1, against the same system trying parts
 one by one. Not adopted, because they did not pay: a broadcast of the error to which each part answers alone, several
 copies of the whole learner that pass each other only opinions, and several authors that write for one learner.
+
+**Where instructions 41 to 43 stand (2026-12-22, 07:40 UTC).** RSI-9's registered test ran from the plan's commit `84e46bf` on
+GitHub-hosted runners and was read once, by the plan's code (`rsi9/results/registered/`, `rsi9/README.md`). **By the plan's rule the
+claim holds.** On 22 kinds of real data no part of the system had met, in sixteen lives of sixteen: after its life the system needs 8.8%
+fewer bits than at birth (A1); its author of the last day makes better modifications than its author of birth, by 4.6% awake (B1) and
+0.8% asleep (B2); and a life whose author improves too ends 3.1% ahead of one whose author never changes (C1). The second half of the
+hypothesis, on which RSI-8 had failed, holds here. **The leap instruction 41 asks for did not come.** Every doubling of the system's age
+adds the same 0.3%, its lead over the frozen system does not widen, its author has learnt what it can about useful lines by day 4, and
+a rule of variation written by a person is 0.8% ahead of the learner's own writing. Instruction 42: lives, exams and records were made
+on hosted runners, and nothing of it needs the Owner's computer. Instruction 43: the council passed its own reading (F1, +3.1% over
+trying parts one by one, with 0.6 of the CPU); the first way that was built, a broadcast of the error, had brought nothing and was
+taken out. What would have to change next is what the system cannot change by itself: the language of its parts, their mixing, its
+size, the council and the gate. The session reported it to the Owner in these terms. The work is on the branch
+`rsi9/learner-that-writes-itself` and a draft pull request, and is not merged (instructions 16 and 36).
