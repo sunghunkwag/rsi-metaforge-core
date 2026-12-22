@@ -12,6 +12,7 @@ on:
       - "rsi7/**"
       - "rsi8/**"
       - "rsi9/**"
+      - "rsi10/**"
       - "studies/**"
       - "latent/**"
       - ".github/workflows/rsi6-tests.yml"
@@ -21,6 +22,7 @@ on:
       - "rsi7/**"
       - "rsi8/**"
       - "rsi9/**"
+      - "rsi10/**"
       - "studies/**"
       - "latent/**"
       - ".github/workflows/rsi6-tests.yml"
@@ -436,3 +438,27 @@ jobs:
 
       - name: RSI-9 engine, life, exams and reading
         run: python -m unittest rsi9.tests.test_core
+
+  # RSI-10 (rsi10/): RSI-9's learner, which writes its frame too (up to 63 slots and 8 selectors, and refiners). The
+  # tests check that measuring line by line equals the whole learner with refiners and 63 slots, that a learner with
+  # 31 slots and no refiner gives RSI-9's code lengths, that asking and writing leave a full learner as it was, that
+  # the frame of an arm holds in a life, and the reading. No test reads a sealed kind.
+  rsi10:
+    name: RSI-10 (the learner that writes its frame)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install NumPy
+        run: python -m pip install numpy==2.5.3
+
+      - name: RSI-10 engine, life, exams and reading
+        run: python -m unittest rsi10.tests.test_core
