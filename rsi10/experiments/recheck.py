@@ -1,7 +1,7 @@
 """The registered readings once more, from the raw rows of the exams and with nothing of the package:
 other code, other random numbers. It prints the means, the tests over kinds and over lives and the CPU ratios.
 
-    python rsi9/experiments/recheck.py rsi9/results/registered 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16
+    python rsi10/experiments/recheck.py rsi10/results/registered 33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48
 """
 import glob
 import gzip
@@ -61,16 +61,20 @@ def main():
         return {k: 100 * np.log(after[b][k] / after[a][k]) for k in keys}
     system, improver = f"system self {end}", f"improver self {end}"
     for name, a, b in (("A1", system, "birth"), ("A1+", system, "birth+"), ("B1", "author last", "author birth"), ("B1+", "author last", "author birth+"),
-                       ("C1", system, f"system frozen {end}"), ("C1+", system, f"system frozen {end}+"), ("C2", system, f"system hand {end}"),
-                       ("C3", system, f"system soup {end}"), ("E1", improver, f"improver hand {end}"), ("E2", improver, f"improver frozen {end}"),
-                       ("F1", improver, f"one by one, improver self {end}")):
+                       ("C1", system, f"system frozen {end}"), ("C1+", system, f"system frozen {end}+"), ("G1", system, f"system fixed {end}"),
+                       ("G1+", system, f"system fixed {end}+"), ("C2", system, f"system hand {end}"), ("E1", improver, f"improver hand {end}"),
+                       ("E2", improver, f"improver frozen {end}")):
         show(name, gain(a, b), cpu[a] / cpu[b])
     ages = [d for d in (4, 8, 16, 32, 64, 128, 256) if f"system self {d}" in after]
     x = np.log2(ages) - np.mean(np.log2(ages))
     x = x / (x ** 2).sum()
     for name, f in (("D1", lambda k, d: -100 * np.log(after[f"improver self {d}"][k])), ("D2", lambda k, d: -100 * np.log(after[f"system self {d}"][k])),
-                    ("D3", lambda k, d: 100 * np.log(after[f"system frozen {d}"][k] / after[f"system self {d}"][k]))):
+                    ("D3", lambda k, d: 100 * np.log(after[f"system frozen {d}"][k] / after[f"system self {d}"][k])),
+                    ("G2", lambda k, d: 100 * np.log(after[f"system fixed {d}"][k] / after[f"system self {d}"][k]))):
         show(name, {k: sum(w * f(k, d) for w, d in zip(x, ages)) for k in keys})
+    m, l = (end // 8, end // 4), (end // 2, end)                   # T: the gain a day late in life minus that in its middle
+    g = lambda k, d: -100 * np.log(after[f"system self {d}"][k])
+    show("T", {k: (g(k, l[1]) - g(k, l[0])) / (l[1] - l[0]) - (g(k, m[1]) - g(k, m[0])) / (m[1] - m[0]) for k in keys})
     for other in ("birth", "birth+"):
         table, used = {}, np.zeros(2)
         for s in seeds:

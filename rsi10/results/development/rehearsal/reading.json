@@ -1,0 +1,1511 @@
+{
+ "seeds": [
+  301,
+  302,
+  303,
+  304
+ ],
+ "days": 32,
+ "streams": 12,
+ "readings": {
+  "A1": {
+   "advantage": 10.254763103040423,
+   "p_kinds": 0.0009549952250238749,
+   "kinds": {
+    "gate/bytecode_python": 4.2408696213182555,
+    "gate/chess_games": 9.302601951277774,
+    "gate/clothing_labelled": -1.2205980073331777,
+    "gate/code_javascript": 9.111088945948703,
+    "gate/dynamics_pendulum": 27.20876445544174,
+    "gate/icons_svg": 5.401593638832096,
+    "gate/markdown_docs": 15.111712927046748,
+    "gate/photo_rgb": 6.54586153867725,
+    "gate/prose_french": 9.226920602712283,
+    "gate/proteins_fasta": 1.2902549763624775,
+    "gate/table_co2": 32.70908686144432,
+    "gate/walking_accelerometer": 4.128999724756628
+   },
+   "kinds_positive": 11,
+   "n_kinds": 12,
+   "p_lives": 0.125,
+   "lives": [
+    11.103567467788638,
+    11.171224728866084,
+    9.220733038042605,
+    9.523527177464375
+   ],
+   "lives_positive": 4,
+   "n_lives": 4,
+   "cpu": 0.9846227763253469,
+   "work": 0.9815377990908861,
+   "first": "system self 32",
+   "second": "birth",
+   "as planned": {
+    "cpu": 0.9846227763253469,
+    "second": "birth",
+    "advantage": 10.254763103040423
+   },
+   "p_kinds_holm": 0.006019969900150499,
+   "cpu_ok": true,
+   "holds": false
+  },
+  "B1": {
+   "advantage": 5.965282136695142,
+   "p_kinds": 0.00043499782501087495,
+   "kinds": {
+    "gate/bytecode_python": 6.792296153454394,
+    "gate/chess_games": 6.3085549510963315,
+    "gate/clothing_labelled": 2.940645952097814,
+    "gate/code_javascript": 1.887621690378118,
+    "gate/dynamics_pendulum": 23.773401243177297,
+    "gate/icons_svg": 2.728124926200897,
+    "gate/markdown_docs": 2.058843291643133,
+    "gate/photo_rgb": 5.978331242867406,
+    "gate/prose_french": 1.0733569367271563,
+    "gate/proteins_fasta": 1.226903706731225,
+    "gate/table_co2": 8.132363303321192,
+    "gate/walking_accelerometer": 8.682942242646725
+   },
+   "kinds_positive": 12,
+   "n_kinds": 12,
+   "p_lives": 0.125,
+   "lives": [
+    7.024286802400561,
+    5.625327691310324,
+    5.349655348795611,
+    5.861858704274064
+   ],
+   "lives_positive": 4,
+   "n_lives": 4,
+   "cpu": 1.0811533901742876,
+   "work": 1.0062546068176954,
+   "first": "author last",
+   "second": "author birth",
+   "as planned": {
+    "cpu": 1.0811533901742876,
+    "second": "author birth",
+    "advantage": 5.965282136695142
+   },
+   "p_kinds_holm": 0.003914980425097875,
+   "cpu_ok": true,
+   "holds": false
+  },
+  "B2": {
+   "advantage": 0.7226766350511897,
+   "p_kinds": 0.0008599957000214999,
+   "kinds": {
+    "gate/bytecode_python": 0.861689083157402,
+    "gate/chess_games": -0.019542052739139042,
+    "gate/clothing_labelled": 0.4048497082746829,
+    "gate/code_javascript": 0.6917068170151648,
+    "gate/dynamics_pendulum": 0.10450092136057353,
+    "gate/icons_svg": 0.6965831579015683,
+    "gate/markdown_docs": 1.0812898413659164,
+    "gate/photo_rgb": 0.5423486393658429,
+    "gate/prose_french": 0.7936034123008919,
+    "gate/proteins_fasta": 0.1388326177382876,
+    "gate/table_co2": 1.2332471895792658,
+    "gate/walking_accelerometer": 2.1430102852938187
+   },
+   "kinds_positive": 11,
+   "n_kinds": 12,
+   "p_lives": 0.125,
+   "lives": [
+    0.2492428658436204,
+    0.7458386396422659,
+    0.8275217610137343,
+    1.068103273705138
+   ],
+   "lives_positive": 4,
+   "n_lives": 4,
+   "cpu": 0.9399892003771236,
+   "by_start": {
+    "grown": 0.24461738588128445,
+    "half-grown": 1.200735884221095
+   },
+   "first": "successors made by the author of the last day",
+   "second": "successors made by the author of birth+",
+   "as planned": {
+    "cpu": 1.1507792529551495,
+    "second": "successors made by the author of birth",
+    "advantage": 1.2344340841022954,
+    "p_kinds": 0.00043499782501087495,
+    "p_lives": 0.125
+   },
+   "p_kinds_holm": 0.006019969900150499,
+   "cpu_ok": true,
+   "holds": false
+  },
+  "C1": {
+   "advantage": 4.300898090286737,
+   "p_kinds": 0.00043499782501087495,
+   "kinds": {
+    "gate/bytecode_python": 1.500922167190423,
+    "gate/chess_games": 2.9287611561184868,
+    "gate/clothing_labelled": 0.5642589737856913,
+    "gate/code_javascript": 3.178466365498326,
+    "gate/dynamics_pendulum": 15.28629578950709,
+    "gate/icons_svg": 2.2302897928133745,
+    "gate/markdown_docs": 3.6174431252441157,
+    "gate/photo_rgb": 3.0085792848159176,
+    "gate/prose_french": 2.5864175640073617,
+    "gate/proteins_fasta": 0.4309417203420779,
+    "gate/table_co2": 15.196994120201651,
+    "gate/walking_accelerometer": 1.0814070239163336
+   },
+   "kinds_positive": 12,
+   "n_kinds": 12,
+   "p_lives": 0.125,
+   "lives": [
+    4.23596486914889,
+    4.3587869565802935,
+    5.042174399698772,
+    3.566666135718993
+   ],
+   "lives_positive": 4,
+   "n_lives": 4,
+   "cpu": 1.0426905369059591,
+   "work": 1.0515495946034603,
+   "first": "system self 32",
+   "second": "system frozen 32",
+   "as planned": {
+    "cpu": 1.0426905369059591,
+    "second": "system frozen 32",
+    "advantage": 4.300898090286737
+   },
+   "p_kinds_holm": 0.003914980425097875,
+   "cpu_ok": true,
+   "holds": false
+  },
+  "G1": {
+   "advantage": 0.3462490643325588,
+   "p_kinds": 0.7023764881175594,
+   "kinds": {
+    "gate/bytecode_python": 2.0779963176659413,
+    "gate/chess_games": -0.06334206621744454,
+    "gate/clothing_labelled": -2.0597622255110037,
+    "gate/code_javascript": 1.2760050542622412,
+    "gate/dynamics_pendulum": 1.5860645614692959,
+    "gate/icons_svg": 1.7930899896249972,
+    "gate/markdown_docs": 1.2024411027681037,
+    "gate/photo_rgb": 3.2506710237383563,
+    "gate/prose_french": 1.1321493088996593,
+    "gate/proteins_fasta": 0.43588160681275406,
+    "gate/table_co2": 0.3382528015623202,
+    "gate/walking_accelerometer": -6.814458703084515
+   },
+   "kinds_positive": 9,
+   "n_kinds": 12,
+   "p_lives": 0.5,
+   "lives": [
+    -0.30132566311198944,
+    0.8942096381541992,
+    0.9535601558280535,
+    -0.16144787354002776
+   ],
+   "lives_positive": 2,
+   "n_lives": 4,
+   "cpu": 0.9886665621721343,
+   "work": 1.0334421681342034,
+   "first": "system self 32",
+   "second": "system fixed 32",
+   "as planned": {
+    "cpu": 0.9886665621721343,
+    "second": "system fixed 32",
+    "advantage": 0.3462490643325588
+   },
+   "p_kinds_holm": 0.7023764881175594,
+   "cpu_ok": true,
+   "holds": false
+  },
+  "C2": {
+   "advantage": 0.3332394521574406,
+   "p_kinds": 0.6924915375423123,
+   "kinds": {
+    "gate/bytecode_python": -3.751988849467982,
+    "gate/chess_games": -0.6853769613814463,
+    "gate/clothing_labelled": -1.5948106123906998,
+    "gate/code_javascript": 0.7020094234981331,
+    "gate/dynamics_pendulum": 6.377831742609206,
+    "gate/icons_svg": 1.184867624658626,
+    "gate/markdown_docs": 0.41074103558598096,
+    "gate/photo_rgb": -0.07044397972649835,
+    "gate/prose_french": 1.1517701989490468,
+    "gate/proteins_fasta": 0.1460466425897468,
+    "gate/table_co2": 3.722292330652469,
+    "gate/walking_accelerometer": -3.594065169687295
+   },
+   "kinds_positive": 7,
+   "n_kinds": 12,
+   "p_lives": 0.25,
+   "lives": [
+    0.3293777966992222,
+    0.47018104098712726,
+    0.6715165413134764,
+    -0.13811757037006375
+   ],
+   "lives_positive": 3,
+   "n_lives": 4,
+   "cpu": 1.0268989163073103,
+   "work": 1.0059041055946425,
+   "first": "system self 32",
+   "second": "system hand 32",
+   "as planned": {
+    "cpu": 1.0268989163073103,
+    "second": "system hand 32",
+    "advantage": 0.3332394521574406
+   },
+   "p_kinds_holm": 1.0,
+   "cpu_ok": true,
+   "holds": false
+  },
+  "D1": {
+   "advantage": 0.48616691265520884,
+   "p_kinds": 0.0009699951500242498,
+   "kinds": {
+    "gate/bytecode_python": 0.23918694987623249,
+    "gate/chess_games": 0.5400903529498754,
+    "gate/clothing_labelled": 0.3022258184476305,
+    "gate/code_javascript": 0.19414045592316587,
+    "gate/dynamics_pendulum": 1.8082103217462886,
+    "gate/icons_svg": 0.23473682836672394,
+    "gate/markdown_docs": 0.07415726480643015,
+    "gate/photo_rgb": 0.4409580231785668,
+    "gate/prose_french": -0.0461610432286208,
+    "gate/proteins_fasta": 0.10565188020780791,
+    "gate/table_co2": 0.3832927558694479,
+    "gate/walking_accelerometer": 1.5575133437189574
+   },
+   "kinds_positive": 11,
+   "n_kinds": 12,
+   "p_lives": 0.125,
+   "lives": [
+    0.37570743409470814,
+    0.4359485518936115,
+    0.8316526779179957,
+    0.3013589867145201
+   ],
+   "lives_positive": 4,
+   "n_lives": 4,
+   "cpu": 0.9810572791298277,
+   "first": "improver self, a doubling of its age",
+   "second": "itself",
+   "ages": [
+    4,
+    8,
+    16,
+    32
+   ],
+   "steps": [
+    {
+     "from": 4,
+     "to": 8,
+     "advantage": 0.24465935611307102,
+     "p_kinds": 0.45525772371138146,
+     "p_lives": 0.75
+    },
+    {
+     "from": 8,
+     "to": 16,
+     "advantage": 0.5816206947122069,
+     "p_kinds": 0.006304968475157624,
+     "p_lives": 0.5
+    },
+    {
+     "from": 16,
+     "to": 32,
+     "advantage": 0.6004027597880162,
+     "p_kinds": 0.04135479322603387,
+     "p_lives": 0.25
+    }
+   ],
+   "p_kinds_holm": 0.005819970900145499,
+   "cpu_ok": true,
+   "holds": false
+  },
+  "D2": {
+   "advantage": 0.3891026787223255,
+   "p_kinds": 0.00043499782501087495,
+   "kinds": {
+    "gate/bytecode_python": 0.36427911058344165,
+    "gate/chess_games": 0.33118972646401,
+    "gate/clothing_labelled": 0.22528880420740638,
+    "gate/code_javascript": 0.35569481444275075,
+    "gate/dynamics_pendulum": 0.8511607782542003,
+    "gate/icons_svg": 0.2447370963497968,
+    "gate/markdown_docs": 0.34899190113804224,
+    "gate/photo_rgb": 0.2868248966577074,
+    "gate/prose_french": 0.1033920797677208,
+    "gate/proteins_fasta": 0.051096932782699334,
+    "gate/table_co2": 0.16214271583879158,
+    "gate/walking_accelerometer": 1.3444332881813388
+   },
+   "kinds_positive": 12,
+   "n_kinds": 12,
+   "p_lives": 0.125,
+   "lives": [
+    0.6682331849491062,
+    0.5882292093140203,
+    0.17199276996161597,
+    0.12795555066455946
+   ],
+   "lives_positive": 4,
+   "n_lives": 4,
+   "cpu": 1.0146774895033255,
+   "first": "system self, a doubling of its age",
+   "second": "itself",
+   "ages": [
+    4,
+    8,
+    16,
+    32
+   ],
+   "steps": [
+    {
+     "from": 4,
+     "to": 8,
+     "advantage": 0.3336973248903233,
+     "p_kinds": 0.14942925285373573,
+     "p_lives": 0.5
+    },
+    {
+     "from": 8,
+     "to": 16,
+     "advantage": 0.30785032966491804,
+     "p_kinds": 0.1344443277783611,
+     "p_lives": 0.25
+    },
+    {
+     "from": 16,
+     "to": 32,
+     "advantage": 0.5528444979642034,
+     "p_kinds": 0.012624936875315624,
+     "p_lives": 0.25
+    }
+   ],
+   "p_kinds_holm": 0.0034799826000869996,
+   "cpu_ok": true,
+   "holds": false
+  },
+  "D3": {
+   "advantage": -0.050531500995600574,
+   "p_kinds": 0.8955855220723896,
+   "kinds": {
+    "gate/bytecode_python": 0.08686188892358018,
+    "gate/chess_games": -0.2159781353735818,
+    "gate/clothing_labelled": 0.2547354237106923,
+    "gate/code_javascript": 0.01678659215363458,
+    "gate/dynamics_pendulum": -1.5848916367320651,
+    "gate/icons_svg": -0.05909725958428971,
+    "gate/markdown_docs": 0.25266433963794166,
+    "gate/photo_rgb": 0.18521668772851288,
+    "gate/prose_french": -0.09286828416963083,
+    "gate/proteins_fasta": -0.06095896458564347,
+    "gate/table_co2": 0.5480656107867996,
+    "gate/walking_accelerometer": 0.06308572555684294
+   },
+   "kinds_positive": 7,
+   "n_kinds": 12,
+   "p_lives": 0.625,
+   "lives": [
+    0.17001257359376964,
+    -0.19440553523005724,
+    -0.33026336916140664,
+    0.15253032681529194
+   ],
+   "lives_positive": 2,
+   "n_lives": 4,
+   "cpu": 1.0426905369059591,
+   "first": "system self, a doubling of its age",
+   "second": "system frozen of the same age",
+   "ages": [
+    4,
+    8,
+    16,
+    32
+   ],
+   "steps": [
+    {
+     "from": 4,
+     "to": 8,
+     "advantage": -0.8925844206695027,
+     "p_kinds": 0.004879975600122,
+     "p_lives": 0.125
+    },
+    {
+     "from": 8,
+     "to": 16,
+     "advantage": 0.5137025716683286,
+     "p_kinds": 0.06245968770156149,
+     "p_lives": 0.125
+    },
+    {
+     "from": 16,
+     "to": 32,
+     "advantage": 0.03920932179306253,
+     "p_kinds": 0.8493907530462348,
+     "p_lives": 0.875
+    }
+   ],
+   "p_kinds_holm": 1.0,
+   "cpu_ok": true,
+   "holds": false
+  },
+  "E1": {
+   "advantage": 1.282180080803239,
+   "p_kinds": 0.5238323808380958,
+   "kinds": {
+    "gate/bytecode_python": -3.9976711586340157,
+    "gate/chess_games": 0.18832057989360446,
+    "gate/clothing_labelled": -1.3704982770836724,
+    "gate/code_javascript": 1.0083959737231396,
+    "gate/dynamics_pendulum": 15.723596504043083,
+    "gate/icons_svg": 0.7015728647676215,
+    "gate/markdown_docs": 0.5734039666832065,
+    "gate/photo_rgb": 2.3250249465731354,
+    "gate/prose_french": 0.18028388348525093,
+    "gate/proteins_fasta": -0.15314608953001263,
+    "gate/table_co2": 2.01113438086254,
+    "gate/walking_accelerometer": -1.8042566051450095
+   },
+   "kinds_positive": 8,
+   "n_kinds": 12,
+   "p_lives": 0.125,
+   "lives": [
+    0.03451302701365481,
+    3.000231895048833,
+    0.6970530463005383,
+    1.3969223548499299
+   ],
+   "lives_positive": 4,
+   "n_lives": 4,
+   "cpu": 1.0604965753507263,
+   "work": 1.011891988969839,
+   "first": "improver self 32",
+   "second": "improver hand 32",
+   "as planned": {
+    "cpu": 1.0604965753507263,
+    "second": "improver hand 32",
+    "advantage": 1.282180080803239
+   },
+   "p_kinds_holm": 1.0,
+   "cpu_ok": true,
+   "holds": false
+  },
+  "E2": {
+   "advantage": 5.924663925884381,
+   "p_kinds": 0.00043499782501087495,
+   "kinds": {
+    "gate/bytecode_python": 2.963202396705414,
+    "gate/chess_games": 5.8375106814084905,
+    "gate/clothing_labelled": 0.43878960877999684,
+    "gate/code_javascript": 2.1726562930731808,
+    "gate/dynamics_pendulum": 22.742850321920514,
+    "gate/icons_svg": 2.9055475555276047,
+    "gate/markdown_docs": 2.5234598689737684,
+    "gate/photo_rgb": 5.678394885854502,
+    "gate/prose_french": 0.6781867164356583,
+    "gate/proteins_fasta": 0.9145291696554461,
+    "gate/table_co2": 16.707670800136707,
+    "gate/walking_accelerometer": 7.533168812141294
+   },
+   "kinds_positive": 12,
+   "n_kinds": 12,
+   "p_lives": 0.125,
+   "lives": [
+    6.4174022401429225,
+    5.726797839374625,
+    6.895004331249493,
+    4.659451292770483
+   ],
+   "lives_positive": 4,
+   "n_lives": 4,
+   "cpu": 1.080511072854086,
+   "work": 1.0213894144569087,
+   "first": "improver self 32",
+   "second": "improver frozen 32",
+   "as planned": {
+    "cpu": 1.080511072854086,
+    "second": "improver frozen 32",
+    "advantage": 5.924663925884381
+   },
+   "p_kinds_holm": 0.0034799826000869996,
+   "cpu_ok": true,
+   "holds": false
+  },
+  "G2": {
+   "advantage": -0.2111198633469574,
+   "p_kinds": 0.11304443477782611,
+   "kinds": {
+    "gate/bytecode_python": -0.05125433254348907,
+    "gate/chess_games": 0.06401371154414949,
+    "gate/clothing_labelled": -0.4864774334694949,
+    "gate/code_javascript": 0.15551149636232148,
+    "gate/dynamics_pendulum": -0.48510237248593846,
+    "gate/icons_svg": 0.004524638738727854,
+    "gate/markdown_docs": 0.22230488482923078,
+    "gate/photo_rgb": -0.047828783130958674,
+    "gate/prose_french": -0.01997605831853093,
+    "gate/proteins_fasta": 0.0515248849092746,
+    "gate/table_co2": -0.6877614282319118,
+    "gate/walking_accelerometer": -1.252917568366869
+   },
+   "kinds_positive": 5,
+   "n_kinds": 12,
+   "p_lives": 0.375,
+   "lives": [
+    -0.0750206459848608,
+    0.2752498638169887,
+    -0.6234182646454044,
+    -0.4212904065745531
+   ],
+   "lives_positive": 1,
+   "n_lives": 4,
+   "cpu": 0.9886665621721343,
+   "first": "system self, a doubling of its age",
+   "second": "system fixed of the same age",
+   "ages": [
+    4,
+    8,
+    16,
+    32
+   ],
+   "steps": [
+    {
+     "from": 4,
+     "to": 8,
+     "advantage": 0.3011001243700416,
+     "p_kinds": 0.3091684541577292,
+     "p_lives": 0.875
+    },
+    {
+     "from": 8,
+     "to": 16,
+     "advantage": -0.8614635966823713,
+     "p_kinds": 0.031759841200793996,
+     "p_lives": 0.125
+    },
+    {
+     "from": 16,
+     "to": 32,
+     "advantage": 0.14378512671659552,
+     "p_kinds": 0.7505012474937626,
+     "p_lives": 0.875
+    }
+   ],
+   "p_kinds_holm": 0.5652221738891305,
+   "cpu_ok": true,
+   "holds": false
+  },
+  "T": {
+   "advantage": -0.048871550099818105,
+   "p_kinds": 0.3741881290593547,
+   "kinds": {
+    "gate/bytecode_python": -0.1335679407237952,
+    "gate/chess_games": -0.24191081643188608,
+    "gate/clothing_labelled": -0.06873624275319123,
+    "gate/code_javascript": -0.159661973669458,
+    "gate/dynamics_pendulum": -0.2393444548743171,
+    "gate/icons_svg": -0.11948863207331317,
+    "gate/markdown_docs": -0.17399926326285442,
+    "gate/photo_rgb": 0.062474803832129666,
+    "gate/prose_french": 0.0629026630927827,
+    "gate/proteins_fasta": 0.0353851993128762,
+    "gate/table_co2": 0.4145845373140311,
+    "gate/walking_accelerometer": -0.025096480960821843
+   },
+   "kinds_positive": 4,
+   "n_kinds": 12,
+   "p_lives": 0.75,
+   "lives": [
+    -0.2571306907732181,
+    0.16486122429470437,
+    -0.10696433582129498,
+    0.0037476019005362646
+   ],
+   "lives_positive": 2,
+   "n_lives": 4,
+   "cpu": 0.9999790642291125,
+   "first": "system self, gain a day over days 16 to 32",
+   "second": "the same over days 4 to 8",
+   "rate_mid": 0.08342433122258082,
+   "rate_late": 0.034552781122762714,
+   "p_kinds_holm": 1.0,
+   "cpu_ok": true,
+   "holds": false
+  }
+ },
+ "claim": {
+  "family": {
+   "A1": 0.0009549952250238749,
+   "B1": 0.00043499782501087495,
+   "B2": 0.0008599957000214999,
+   "C1": 0.00043499782501087495,
+   "G1": 0.7023764881175594,
+   "RSI-7 designed start R1": 4.999750012499375e-05,
+   "RSI-7 designed start R2": 0.01774911254437278,
+   "RSI-7 blank start R1": 4.999750012499375e-05,
+   "RSI-7 blank start R2": 4.999750012499375e-05,
+   "RSI-7 S1a": 0.3254837258137093,
+   "RSI-7 S2 R1'": 4.999750012499375e-05,
+   "RSI-7 S2 R2'": 4.999750012499375e-05,
+   "RSI-8 A1": 4.999750012499375e-05,
+   "RSI-8 B1": 0.06890869140625,
+   "RSI-9, protocol 1, A1": 4.9999750001249995e-06,
+   "RSI-9, protocol 1, B1": 4.9999750001249995e-06,
+   "RSI-9, protocol 1, B2": 1.4999925000374999e-05,
+   "RSI-9, protocol 1, C1": 4.9999750001249995e-06,
+   "RSI-9, protocol 2, A1": 4.9999750001249995e-06,
+   "RSI-9, protocol 2, B1": 4.9999750001249995e-06,
+   "RSI-9, protocol 2, B2": 0.001134994325028375,
+   "RSI-9, protocol 2, C1": 4.9999750001249995e-06
+  },
+  "holds": false,
+  "recursion_pays": false,
+  "frame_pays": false,
+  "take_off": false
+ },
+ "levels": {
+  "birth": {
+   "before": 4.935450483545467,
+   "after": 2.2442337592651684,
+   "tries": 53.895833333333336,
+   "cpu": 6.164823833333333,
+   "work": 5885878433.541667
+  },
+  "birth+": {
+   "before": 4.935450483545467,
+   "after": 2.214479217755879,
+   "tries": 64.47916666666667,
+   "cpu": 7.48214375,
+   "work": 7261436902.9375
+  },
+  "system self 4": {
+   "before": 2.192981000875484,
+   "after": 2.0498373397224583,
+   "tries": 27.791666666666668,
+   "cpu": 5.982221958333334,
+   "work": 5697735820.541667
+  },
+  "system self 8": {
+   "before": 2.1080944412062688,
+   "after": 2.043008487540554,
+   "tries": 16.645833333333332,
+   "cpu": 6.070153041666667,
+   "work": 5755110420.583333
+  },
+  "system self 16": {
+   "before": 2.1033697524410857,
+   "after": 2.0367287502320988,
+   "tries": 16.645833333333332,
+   "cpu": 6.071706625,
+   "work": 5785308533.666667
+  },
+  "system self 32": {
+   "before": 2.096484138601733,
+   "after": 2.0254998751067954,
+   "tries": 15.979166666666666,
+   "cpu": 6.070025958333335,
+   "work": 5777212163.375
+  },
+  "system fixed 4": {
+   "before": 2.2303150257427453,
+   "after": 2.0655338533472962,
+   "tries": 38.854166666666664,
+   "cpu": 6.351119125,
+   "work": 5585978120.041667
+  },
+  "system fixed 8": {
+   "before": 2.2142775069076652,
+   "after": 2.0648606568628716,
+   "tries": 39.395833333333336,
+   "cpu": 6.254506437500001,
+   "work": 5603997080.666667
+  },
+  "system fixed 16": {
+   "before": 2.207652479502752,
+   "after": 2.040856568720249,
+   "tries": 39.625,
+   "cpu": 6.175901020833333,
+   "work": 5572712450.3125
+  },
+  "system fixed 32": {
+   "before": 2.188161145289812,
+   "after": 2.0325253051964896,
+   "tries": 39.75,
+   "cpu": 6.139608833333333,
+   "work": 5590261691.958333
+  },
+  "system fixed 32+": {
+   "before": 2.188161145289812,
+   "after": 2.0266270167949734,
+   "tries": 50.104166666666664,
+   "cpu": 7.569823458333333,
+   "work": 6909412996.75
+  },
+  "system frozen 4": {
+   "before": 2.2666007589899584,
+   "after": 2.1472031819489708,
+   "tries": 37.5625,
+   "cpu": 6.062922812499999,
+   "work": 5616520934.208333
+  },
+  "system frozen 8": {
+   "before": 2.176277590908048,
+   "after": 2.1210332080404335,
+   "tries": 29.708333333333332,
+   "cpu": 5.959530145833334,
+   "work": 5502973442.979167
+  },
+  "system frozen 16": {
+   "before": 2.1752111241360077,
+   "after": 2.125403899492589,
+   "tries": 29.270833333333332,
+   "cpu": 5.907877958333333,
+   "work": 5482172487.145833
+  },
+  "system frozen 32": {
+   "before": 2.162798484432402,
+   "after": 2.11451506580831,
+   "tries": 26.3125,
+   "cpu": 5.821502875,
+   "work": 5493998754.8125
+  },
+  "system frozen 32+": {
+   "before": 2.162798484432402,
+   "after": 2.1067705373045147,
+   "tries": 33.875,
+   "cpu": 7.218065208333333,
+   "work": 6813874783.604167
+  },
+  "system hand 32": {
+   "before": 2.089799437680386,
+   "after": 2.0322608987364226,
+   "tries": 18.479166666666668,
+   "cpu": 5.911025770833334,
+   "work": 5743303095.4375
+  },
+  "author last": {
+   "before": 2.454377560425832,
+   "after": 1.9991454365068488,
+   "tries": 40.6875,
+   "cpu": 7.0302401250000015,
+   "work": 5646217623.4375
+  },
+  "author birth": {
+   "before": 2.454377560425832,
+   "after": 2.122028835369939,
+   "tries": 50.541666666666664,
+   "cpu": 6.5025371875,
+   "work": 5611122259.895833
+  },
+  "author birth+": {
+   "before": 2.454377560425832,
+   "after": 2.1085861942632476,
+   "tries": 61.479166666666664,
+   "cpu": 7.932829791666666,
+   "work": 6981974228.5
+  },
+  "improver self 0": {
+   "before": 2.454377560425832,
+   "after": 2.1202182018537417,
+   "tries": 48.729166666666664,
+   "cpu": 6.4753936874999996,
+   "work": 5713048810.145833
+  },
+  "improver self 4": {
+   "before": 2.454377560425832,
+   "after": 2.0417898106288073,
+   "tries": 41.25,
+   "cpu": 6.862518416666667,
+   "work": 5683481727.604167
+  },
+  "improver self 8": {
+   "before": 2.454377560425832,
+   "after": 2.03680048673756,
+   "tries": 38.666666666666664,
+   "cpu": 6.908821854166667,
+   "work": 5695608745.145833
+  },
+  "improver self 16": {
+   "before": 2.454377560425832,
+   "after": 2.0249884176144057,
+   "tries": 37.958333333333336,
+   "cpu": 6.81095225,
+   "work": 5664755931.0
+  },
+  "improver self 32": {
+   "before": 2.454377560425832,
+   "after": 2.0128667570756615,
+   "tries": 37.875,
+   "cpu": 6.732523645833333,
+   "work": 5658591397.5
+  },
+  "improver fixed 32": {
+   "before": 2.454377560425832,
+   "after": 2.007147029301858,
+   "tries": 39.4375,
+   "cpu": 6.7246828958333325,
+   "work": 5796229874.770833
+  },
+  "improver frozen 32": {
+   "before": 2.454377560425832,
+   "after": 2.135725907716021,
+   "tries": 52.145833333333336,
+   "cpu": 6.230869645833333,
+   "work": 5540092072.041667
+  },
+  "improver hand 32": {
+   "before": 2.454377560425832,
+   "after": 2.0388414993236563,
+   "tries": 44.375,
+   "cpu": 6.3484633541666655,
+   "work": 5592090321.083333
+  }
+ },
+ "others": {
+  "xz": {
+   "rewritten": {
+    "advantage": 33.27642218290306,
+    "p_kinds": 0.00043499782501087495,
+    "kinds": {
+     "gate/bytecode_python": 23.001504971571652,
+     "gate/chess_games": 55.40165058831985,
+     "gate/clothing_labelled": 5.766984321498652,
+     "gate/code_javascript": 24.835932186475407,
+     "gate/dynamics_pendulum": 94.9956590348273,
+     "gate/icons_svg": 25.070832808638695,
+     "gate/markdown_docs": 19.93174040971001,
+     "gate/photo_rgb": 19.34298438321542,
+     "gate/prose_french": 22.88110559712599,
+     "gate/proteins_fasta": 8.16397170445524,
+     "gate/table_co2": 88.71132509690231,
+     "gate/walking_accelerometer": 11.21337509209618
+    },
+    "kinds_positive": 12,
+    "n_kinds": 12,
+    "p_lives": 0.125,
+    "lives": [
+     33.33485146227961,
+     33.95960409246836,
+     33.16737699448441,
+     32.64385618237986
+    ],
+    "lives_positive": 4,
+    "n_lives": 4
+   },
+   "not rewritten": {
+    "advantage": 29.831902188536546,
+    "p_kinds": 0.00043499782501087495,
+    "kinds": {
+     "gate/bytecode_python": 20.215432012797447,
+     "gate/chess_games": 51.132263053356,
+     "gate/clothing_labelled": 4.739782937396832,
+     "gate/code_javascript": 23.190168012483696,
+     "gate/dynamics_pendulum": 83.23695821742594,
+     "gate/icons_svg": 23.19940421333859,
+     "gate/markdown_docs": 18.16352949114504,
+     "gate/photo_rgb": 18.847631730992127,
+     "gate/prose_french": 20.858864765178197,
+     "gate/proteins_fasta": 7.374025112539386,
+     "gate/table_co2": 80.37299595177447,
+     "gate/walking_accelerometer": 6.651770764010808
+    },
+    "kinds_positive": 12,
+    "n_kinds": 12,
+    "p_lives": 0.125,
+    "lives": [
+     30.125314981018317,
+     30.077654831435613,
+     29.9315999654192,
+     29.19303897627304
+    ],
+    "lives_positive": 4,
+    "n_lives": 4
+   }
+  },
+  "bzip2": {
+   "rewritten": {
+    "advantage": 35.238477130636205,
+    "p_kinds": 0.00043499782501087495,
+    "kinds": {
+     "gate/bytecode_python": 17.115175663099006,
+     "gate/chess_games": 39.260197040773114,
+     "gate/clothing_labelled": 12.043553876477391,
+     "gate/code_javascript": 17.205942671114027,
+     "gate/dynamics_pendulum": 104.14439449202958,
+     "gate/icons_svg": 18.657732152310125,
+     "gate/markdown_docs": 17.106361182833727,
+     "gate/photo_rgb": 36.52933479851757,
+     "gate/prose_french": 11.542111304532122,
+     "gate/proteins_fasta": 7.870360719287889,
+     "gate/table_co2": 127.59755853920328,
+     "gate/walking_accelerometer": 13.78900312745664
+    },
+    "kinds_positive": 12,
+    "n_kinds": 12,
+    "p_lives": 0.125,
+    "lives": [
+     35.29690641001275,
+     35.92165904020151,
+     35.12943194221755,
+     34.605911130113
+    ],
+    "lives_positive": 4,
+    "n_lives": 4
+   },
+   "not rewritten": {
+    "advantage": 31.793957136269682,
+    "p_kinds": 0.00043499782501087495,
+    "kinds": {
+     "gate/bytecode_python": 14.329102704324805,
+     "gate/chess_games": 34.990809505809274,
+     "gate/clothing_labelled": 11.016352492375564,
+     "gate/code_javascript": 15.560178497122312,
+     "gate/dynamics_pendulum": 92.3856936746282,
+     "gate/icons_svg": 16.78630355701002,
+     "gate/markdown_docs": 15.338150264268755,
+     "gate/photo_rgb": 36.033982146294264,
+     "gate/prose_french": 9.519870472584325,
+     "gate/proteins_fasta": 7.080414127372034,
+     "gate/table_co2": 119.25922939407542,
+     "gate/walking_accelerometer": 9.227398799371281
+    },
+    "kinds_positive": 12,
+    "n_kinds": 12,
+    "p_lives": 0.125,
+    "lives": [
+     32.087369928751464,
+     32.03970977916876,
+     31.893654913152343,
+     31.15509392400618
+    ],
+    "lives_positive": 4,
+    "n_lives": 4
+   }
+  },
+  "brotli": {
+   "rewritten": {
+    "advantage": 32.97174097476643,
+    "p_kinds": 0.00043499782501087495,
+    "kinds": {
+     "gate/bytecode_python": 23.8254796708656,
+     "gate/chess_games": 54.10022031065516,
+     "gate/clothing_labelled": 5.203094251708789,
+     "gate/code_javascript": 18.552159995498265,
+     "gate/dynamics_pendulum": 103.43413456028084,
+     "gate/icons_svg": 18.631653132733454,
+     "gate/markdown_docs": 12.295977924367016,
+     "gate/photo_rgb": 25.303234176411515,
+     "gate/prose_french": 22.30517772376867,
+     "gate/proteins_fasta": 6.246404422296186,
+     "gate/table_co2": 93.08714207863167,
+     "gate/walking_accelerometer": 12.676213449980017
+    },
+    "kinds_positive": 12,
+    "n_kinds": 12,
+    "p_lives": 0.125,
+    "lives": [
+     33.03017025414298,
+     33.65492288433174,
+     32.86269578634778,
+     32.33917497424323
+    ],
+    "lives_positive": 4,
+    "n_lives": 4
+   },
+   "not rewritten": {
+    "advantage": 29.527220980399917,
+    "p_kinds": 0.00043499782501087495,
+    "kinds": {
+     "gate/bytecode_python": 21.039406712091402,
+     "gate/chess_games": 49.83083277569132,
+     "gate/clothing_labelled": 4.175892867606967,
+     "gate/code_javascript": 16.906395821506553,
+     "gate/dynamics_pendulum": 91.67543374287949,
+     "gate/icons_svg": 16.76022453743334,
+     "gate/markdown_docs": 10.527767005802048,
+     "gate/photo_rgb": 24.80788152418822,
+     "gate/prose_french": 20.28293689182087,
+     "gate/proteins_fasta": 5.456457830380334,
+     "gate/table_co2": 84.74881293350381,
+     "gate/walking_accelerometer": 8.11460912189465
+    },
+    "kinds_positive": 12,
+    "n_kinds": 12,
+    "p_lives": 0.125,
+    "lives": [
+     29.820633772881692,
+     29.77297362329899,
+     29.626918757282567,
+     28.888357768136405
+    ],
+    "lives_positive": 4,
+    "n_lives": 4
+   }
+  },
+  "ppmd3": {
+   "rewritten": {
+    "advantage": 37.19778995152996,
+    "p_kinds": 0.00043499782501087495,
+    "kinds": {
+     "gate/bytecode_python": 43.102757877660196,
+     "gate/chess_games": 42.50402961269542,
+     "gate/clothing_labelled": 8.889124328801667,
+     "gate/code_javascript": 16.639625606540626,
+     "gate/dynamics_pendulum": 114.60214730242717,
+     "gate/icons_svg": 26.358664967727414,
+     "gate/markdown_docs": 18.25397963479633,
+     "gate/photo_rgb": 29.812313467971467,
+     "gate/prose_french": 10.160396749217927,
+     "gate/proteins_fasta": 7.344819549434956,
+     "gate/table_co2": 116.894393165234,
+     "gate/walking_accelerometer": 11.811227155852379
+    },
+    "kinds_positive": 12,
+    "n_kinds": 12,
+    "p_lives": 0.125,
+    "lives": [
+     37.25621923090652,
+     37.88097186109527,
+     37.088744763111315,
+     36.56522395100676
+    ],
+    "lives_positive": 4,
+    "n_lives": 4
+   },
+   "not rewritten": {
+    "advantage": 33.75326995716345,
+    "p_kinds": 0.00043499782501087495,
+    "kinds": {
+     "gate/bytecode_python": 40.316684918886,
+     "gate/chess_games": 38.234642077731564,
+     "gate/clothing_labelled": 7.861922944699847,
+     "gate/code_javascript": 14.993861432548915,
+     "gate/dynamics_pendulum": 102.84344648502582,
+     "gate/icons_svg": 24.48723637242731,
+     "gate/markdown_docs": 16.485768716231362,
+     "gate/photo_rgb": 29.316960815748168,
+     "gate/prose_french": 8.138155917270137,
+     "gate/proteins_fasta": 6.554872957519101,
+     "gate/table_co2": 108.55606402010616,
+     "gate/walking_accelerometer": 7.249622827767011
+    },
+    "kinds_positive": 12,
+    "n_kinds": 12,
+    "p_lives": 0.125,
+    "lives": [
+     34.04668274964522,
+     33.999022600062524,
+     33.85296773404611,
+     33.114406744899945
+    ],
+    "lives_positive": 4,
+    "n_lives": 4
+   }
+  },
+  "ppmd4": {
+   "rewritten": {
+    "advantage": 34.0544144294958,
+    "p_kinds": 0.00043499782501087495,
+    "kinds": {
+     "gate/bytecode_python": 36.58941919278038,
+     "gate/chess_games": 38.33853153028071,
+     "gate/clothing_labelled": 8.998068669024702,
+     "gate/code_javascript": 10.334080849073164,
+     "gate/dynamics_pendulum": 113.72838458766645,
+     "gate/icons_svg": 21.358861001372414,
+     "gate/markdown_docs": 9.372040812515777,
+     "gate/photo_rgb": 29.369307120692184,
+     "gate/prose_french": 2.481682427840903,
+     "gate/proteins_fasta": 6.726021648645493,
+     "gate/table_co2": 119.50096992816812,
+     "gate/walking_accelerometer": 11.855605385889357
+    },
+    "kinds_positive": 12,
+    "n_kinds": 12,
+    "p_lives": 0.125,
+    "lives": [
+     34.112843708872354,
+     34.73759633906111,
+     33.94536924107715,
+     33.4218484289726
+    ],
+    "lives_positive": 4,
+    "n_lives": 4
+   },
+   "not rewritten": {
+    "advantage": 30.60989443512929,
+    "p_kinds": 0.00043499782501087495,
+    "kinds": {
+     "gate/bytecode_python": 33.803346234006185,
+     "gate/chess_games": 34.069143995316864,
+     "gate/clothing_labelled": 7.970867284922882,
+     "gate/code_javascript": 8.68831667508145,
+     "gate/dynamics_pendulum": 101.96968377026509,
+     "gate/icons_svg": 19.487432406072312,
+     "gate/markdown_docs": 7.603829893950815,
+     "gate/photo_rgb": 28.873954468468888,
+     "gate/prose_french": 0.45944159589310746,
+     "gate/proteins_fasta": 5.936075056729635,
+     "gate/table_co2": 111.16264078304026,
+     "gate/walking_accelerometer": 7.294001057803995
+    },
+    "kinds_positive": 12,
+    "n_kinds": 12,
+    "p_lives": 0.125,
+    "lives": [
+     30.903307227611062,
+     30.855647078028365,
+     30.709592212011945,
+     29.971031222865786
+    ],
+    "lives_positive": 4,
+    "n_lives": 4
+   }
+  },
+  "ppmd6": {
+   "rewritten": {
+    "advantage": 32.80576875876242,
+    "p_kinds": 0.0009699951500242498,
+    "kinds": {
+     "gate/bytecode_python": 32.74085991835891,
+     "gate/chess_games": 35.014207179895955,
+     "gate/clothing_labelled": 9.356745212456357,
+     "gate/code_javascript": 7.262963674370002,
+     "gate/dynamics_pendulum": 113.660272427013,
+     "gate/icons_svg": 15.209114545193193,
+     "gate/markdown_docs": 5.5591337142026305,
+     "gate/photo_rgb": 29.608092838791652,
+     "gate/prose_french": -0.038061054894944574,
+     "gate/proteins_fasta": 6.583672870160102,
+     "gate/table_co2": 126.85661839371276,
+     "gate/walking_accelerometer": 11.855605385889357
+    },
+    "kinds_positive": 11,
+    "n_kinds": 12,
+    "p_lives": 0.125,
+    "lives": [
+     32.864198038138966,
+     33.48895066832772,
+     32.69672357034376,
+     32.17320275823921
+    ],
+    "lives_positive": 4,
+    "n_lives": 4
+   },
+   "not rewritten": {
+    "advantage": 29.3612487643959,
+    "p_kinds": 0.0009699951500242498,
+    "kinds": {
+     "gate/bytecode_python": 29.95478695958471,
+     "gate/chess_games": 30.7448196449321,
+     "gate/clothing_labelled": 8.32954382835453,
+     "gate/code_javascript": 5.617199500378281,
+     "gate/dynamics_pendulum": 101.90157160961164,
+     "gate/icons_svg": 13.337685949893089,
+     "gate/markdown_docs": 3.7909227956376634,
+     "gate/photo_rgb": 29.112740186568352,
+     "gate/prose_french": -2.060301886842743,
+     "gate/proteins_fasta": 5.793726278244259,
+     "gate/table_co2": 118.51828924858492,
+     "gate/walking_accelerometer": 7.294001057803995
+    },
+    "kinds_positive": 11,
+    "n_kinds": 12,
+    "p_lives": 0.125,
+    "lives": [
+     29.65466155687767,
+     29.607001407294977,
+     29.460946541278563,
+     28.722385552132394
+    ],
+    "lives_positive": 4,
+    "n_lives": 4
+   }
+  },
+  "ppmd8": {
+   "rewritten": {
+    "advantage": 31.987596093038935,
+    "p_kinds": 0.0009699951500242498,
+    "kinds": {
+     "gate/bytecode_python": 23.076692945038587,
+     "gate/chess_games": 34.80459488574983,
+     "gate/clothing_labelled": 9.757373759784432,
+     "gate/code_javascript": 6.259946238376267,
+     "gate/dynamics_pendulum": 113.64513008900708,
+     "gate/icons_svg": 13.301699768936437,
+     "gate/markdown_docs": 4.481198282425894,
+     "gate/photo_rgb": 29.76696713457908,
+     "gate/prose_french": -0.27908310456880664,
+     "gate/proteins_fasta": 6.596622044668333,
+     "gate/table_co2": 130.5844056865807,
+     "gate/walking_accelerometer": 11.855605385889357
+    },
+    "kinds_positive": 11,
+    "n_kinds": 12,
+    "p_lives": 0.125,
+    "lives": [
+     32.04602537241548,
+     32.67077800260424,
+     31.87855090462028,
+     31.35503009251573
+    ],
+    "lives_positive": 4,
+    "n_lives": 4
+   },
+   "not rewritten": {
+    "advantage": 28.543076098672415,
+    "p_kinds": 0.0009699951500242498,
+    "kinds": {
+     "gate/bytecode_python": 20.290619986264385,
+     "gate/chess_games": 30.53520735078598,
+     "gate/clothing_labelled": 8.730172375682598,
+     "gate/code_javascript": 4.61418206438456,
+     "gate/dynamics_pendulum": 101.8864292716057,
+     "gate/icons_svg": 11.430271173636342,
+     "gate/markdown_docs": 2.71298736386093,
+     "gate/photo_rgb": 29.271614482355783,
+     "gate/prose_french": -2.301323936516603,
+     "gate/proteins_fasta": 5.806675452752477,
+     "gate/table_co2": 122.24607654145285,
+     "gate/walking_accelerometer": 7.294001057803995
+    },
+    "kinds_positive": 11,
+    "n_kinds": 12,
+    "p_lives": 0.125,
+    "lives": [
+     28.83648889115419,
+     28.788828741571493,
+     28.64277387555508,
+     27.904212886408914
+    ],
+    "lives_positive": 4,
+    "n_lives": 4
+   }
+  },
+  "the best of them on every stream": {
+   "rewritten": {
+    "advantage": 25.1163645012554,
+    "p_kinds": 0.0009699951500242498,
+    "kinds": {
+     "gate/bytecode_python": 17.115175663099006,
+     "gate/chess_games": 34.80459488574983,
+     "gate/clothing_labelled": 5.203094251708789,
+     "gate/code_javascript": 6.259946238376267,
+     "gate/dynamics_pendulum": 94.9956590348273,
+     "gate/icons_svg": 13.301699768936437,
+     "gate/markdown_docs": 4.481198282425894,
+     "gate/photo_rgb": 19.34298438321542,
+     "gate/prose_french": -0.27908310456880664,
+     "gate/proteins_fasta": 6.246404422296186,
+     "gate/table_co2": 88.71132509690231,
+     "gate/walking_accelerometer": 11.21337509209618
+    },
+    "kinds_positive": 11,
+    "n_kinds": 12,
+    "p_lives": 0.125,
+    "lives": [
+     25.174793780631955,
+     25.799546410820707,
+     25.007319312836746,
+     24.483798500732195
+    ],
+    "lives_positive": 4,
+    "n_lives": 4
+   },
+   "not rewritten": {
+    "advantage": 21.67184450688889,
+    "p_kinds": 0.0009699951500242498,
+    "kinds": {
+     "gate/bytecode_python": 14.329102704324805,
+     "gate/chess_games": 30.53520735078598,
+     "gate/clothing_labelled": 4.175892867606967,
+     "gate/code_javascript": 4.61418206438456,
+     "gate/dynamics_pendulum": 83.23695821742594,
+     "gate/icons_svg": 11.430271173636342,
+     "gate/markdown_docs": 2.71298736386093,
+     "gate/photo_rgb": 18.847631730992127,
+     "gate/prose_french": -2.301323936516603,
+     "gate/proteins_fasta": 5.456457830380334,
+     "gate/table_co2": 80.37299595177447,
+     "gate/walking_accelerometer": 6.651770764010808
+    },
+    "kinds_positive": 11,
+    "n_kinds": 12,
+    "p_lives": 0.125,
+    "lives": [
+     21.96525729937066,
+     21.917597149787966,
+     21.77154228377154,
+     21.032981294625383
+    ],
+    "lives_positive": 4,
+    "n_lives": 4
+   }
+  },
+  "the learner written by hand": {
+   "rewritten": {
+    "advantage": 19.20566709031583,
+    "p_kinds": 0.00043499782501087495,
+    "kinds": {
+     "gate/bytecode_python": 28.812482464112392,
+     "gate/chess_games": 29.72888814693691,
+     "gate/clothing_labelled": 4.481115530864762,
+     "gate/code_javascript": 7.9031255680426655,
+     "gate/dynamics_pendulum": 47.961431032230635,
+     "gate/icons_svg": 13.109113850966406,
+     "gate/markdown_docs": 6.8109056129748335,
+     "gate/photo_rgb": 9.03136606921732,
+     "gate/prose_french": 5.474206540889426,
+     "gate/proteins_fasta": 4.447676001581645,
+     "gate/table_co2": 63.51882106400492,
+     "gate/walking_accelerometer": 9.188873201968054
+    },
+    "kinds_positive": 12,
+    "n_kinds": 12,
+    "p_lives": 0.125,
+    "lives": [
+     19.26409636969238,
+     19.888848999881137,
+     19.09662190189718,
+     18.573101089792626
+    ],
+    "lives_positive": 4,
+    "n_lives": 4
+   },
+   "not rewritten": {
+    "advantage": 15.761147095949317,
+    "p_kinds": 0.00043499782501087495,
+    "kinds": {
+     "gate/bytecode_python": 26.026409505338183,
+     "gate/chess_games": 25.459500611973063,
+     "gate/clothing_labelled": 3.4539141467629375,
+     "gate/code_javascript": 6.257361394050957,
+     "gate/dynamics_pendulum": 36.20273021482927,
+     "gate/icons_svg": 11.237685255666303,
+     "gate/markdown_docs": 5.042694694409867,
+     "gate/photo_rgb": 8.536013416994022,
+     "gate/prose_french": 3.4519657089416267,
+     "gate/proteins_fasta": 3.6577294096657917,
+     "gate/table_co2": 55.180491918877074,
+     "gate/walking_accelerometer": 4.627268873882687
+    },
+    "kinds_positive": 12,
+    "n_kinds": 12,
+    "p_lives": 0.125,
+    "lives": [
+     16.05455988843109,
+     16.006899738848393,
+     15.860844872831976,
+     15.122283883685808
+    ],
+    "lives_positive": 4,
+    "n_lives": 4
+   }
+  }
+ },
+ "others_levels": {
+  "xz": 2.82520447872693,
+  "bzip2": 2.8811839208555763,
+  "brotli": 2.8166097115578514,
+  "ppmd3": 2.938191986250495,
+  "ppmd4": 2.8472700735329286,
+  "ppmd6": 2.8119387992839373,
+  "ppmd8": 2.789026145004001,
+  "the best of them on every stream": 2.6038214828227213,
+  "the learner written by hand": 2.454377568635344
+ },
+ "course": {
+  "ages": [
+   4,
+   8,
+   16,
+   32
+  ],
+  "self": [
+   [
+    9.062908930676292,
+    10.181787600942256,
+    10.742143839096277,
+    11.103567467788638
+   ],
+   [
+    9.301938580818247,
+    9.093353162885423,
+    9.367786811882125,
+    11.171224728866084
+   ],
+   [
+    8.603046549146432,
+    9.095496074968283,
+    8.962364307895928,
+    9.220733038042605
+   ],
+   [
+    9.273589741442942,
+    9.205636262849257,
+    9.735379461430545,
+    9.523527177464375
+   ]
+  ],
+  "fixed": [
+   [
+    9.500045947760375,
+    8.972792920851182,
+    10.690789680770079,
+    11.404893130900627
+   ],
+   [
+    9.446018607204483,
+    9.060907977957166,
+    9.697711982405286,
+    10.277015090711883
+   ],
+   [
+    6.208009188335254,
+    6.903787355226863,
+    8.680406619659168,
+    8.267172882214552
+   ],
+   [
+    8.036100419070635,
+    8.38307471041667,
+    8.928910387006491,
+    9.684975051004402
+   ]
+  ],
+  "frozen": [
+   [
+    5.192468020291653,
+    6.3891351192436465,
+    6.345937497752729,
+    6.8676025986397455
+   ],
+   [
+    4.182875343274207,
+    5.583047735722938,
+    5.5207078941289796,
+    6.812437772285789
+   ],
+   [
+    2.3894887975369046,
+    4.323255517265943,
+    3.9786073860753715,
+    4.178558638343836
+   ],
+   [
+    5.914369171001763,
+    6.2888899421113065,
+    5.915666568373113,
+    5.956861041745383
+   ]
+  ],
+  "hand": [
+   10.774189671089415,
+   10.701043687878956,
+   8.549216496729128,
+   9.661644747834442
+  ]
+ }
+}
