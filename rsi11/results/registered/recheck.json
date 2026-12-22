@@ -1,0 +1,91 @@
+{
+ "counted again": {
+  "A1": {
+   "first": 78.04,
+   "second": 19.58,
+   "lives ahead": 10
+  },
+  "A2": {
+   "first": 80.83,
+   "second": 52.78,
+   "lives ahead": 10
+  },
+  "B1": {
+   "first": 78.04,
+   "second": 66.34,
+   "lives ahead": 10
+  }
+ },
+ "examined again": {
+  "seed 11": {
+   "laws found": 677,
+   "the same units": 920,
+   "of": 920,
+   "text confirmed": 677,
+   "not confirmed": []
+  },
+  "seed 12": {
+   "laws found": 718,
+   "the same units": 920,
+   "of": 920,
+   "text confirmed": 718,
+   "not confirmed": []
+  },
+  "seed 13": {
+   "laws found": 750,
+   "the same units": 920,
+   "of": 920,
+   "text confirmed": 750,
+   "not confirmed": []
+  },
+  "seed 14": {
+   "laws found": 741,
+   "the same units": 920,
+   "of": 920,
+   "text confirmed": 741,
+   "not confirmed": []
+  },
+  "seed 15": {
+   "laws found": 734,
+   "the same units": 920,
+   "of": 920,
+   "text confirmed": 734,
+   "not confirmed": []
+  },
+  "seed 16": {
+   "laws found": 727,
+   "the same units": 918,
+   "of": 920,
+   "text confirmed": 727,
+   "not confirmed": []
+  },
+  "seed 17": {
+   "laws found": 733,
+   "the same units": 920,
+   "of": 920,
+   "text confirmed": 733,
+   "not confirmed": []
+  },
+  "seed 18": {
+   "laws found": 664,
+   "the same units": 920,
+   "of": 920,
+   "text confirmed": 664,
+   "not confirmed": []
+  },
+  "seed 19": {
+   "laws found": 712,
+   "the same units": 920,
+   "of": 920,
+   "text confirmed": 712,
+   "not confirmed": []
+  },
+  "seed 20": {
+   "laws found": 745,
+   "the same units": 920,
+   "of": 920,
+   "text confirmed": 745,
+   "not confirmed": []
+  }
+ }
+}

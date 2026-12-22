@@ -133,4 +133,16 @@ def write(tree: tuple, names=None) -> str:
     if s in (1, 2, 3):
         return SYMBOLS[s]
     f, args = SYMBOLS[s], [write(t, names) for t in tree[1:]]
+    if f in ("inv", "div", "sq") and _loose(args[-1], f == "sq"):
+        args[-1] = f"({args[-1]})"
     return {"neg": "(-{0})", "inv": "(1/{0})", "sq": "{0}^2", "add": "({0} + {1})", "sub": "({0} - {1})", "mul": "{0}*{1}", "div": "({0}/{1})"}.get(f, f + "({0})").format(*args)
+
+
+def _loose(text: str, power: bool) -> bool:
+    """Does it need brackets under a fraction line, or (``power``) in front of an exponent: is there a product, a sign, or another exponent outside of all brackets?"""
+    depth = 0
+    for i, c in enumerate(text):
+        depth += (c == "(") - (c == ")")
+        if depth == 0 and (c == "*" or (power and (c == "^" or (c == "-" and i == 0)))):
+            return True
+    return False

@@ -43,6 +43,27 @@ class Lists(unittest.TestCase):
                 np.testing.assert_allclose(back, a, rtol=2e-5, atol=2e-6, err_msg=f"{E.SYMBOLS[op]} place {place}")
 
 
+class Texts(unittest.TestCase):
+    def test_a_sentence_read_as_text_has_the_same_values(self):
+        rng = np.random.default_rng(5)
+
+        def some(depth):
+            kind = rng.integers(5)
+            if depth == 0 or kind == 0:
+                return ("x", int(rng.integers(3)))
+            if kind == 1:
+                return ("line", *(float(v) for v in ((-1.5, 0.0), (2.0, 0.0), (1.0, 0.5), (0.25, -3.0))[rng.integers(4)]), some(depth - 1))
+            op = int(rng.integers(4, 18))
+            return (op, *(some(depth - 1) for _ in range(E.ARITY[op])))
+        X, names = rng.uniform(0.3, 1.7, (50, 3)), {**L.NAMES, "x1": 0, "x2": 0, "x3": 0}
+        for _ in range(3000):
+            t = some(4)
+            with np.errstate(all="ignore"):
+                v = E.value(t, X)
+                w = eval(E.write(t).replace("^", "**"), {"__builtins__": {}, **names, "x1": X[:, 0], "x2": X[:, 1], "x3": X[:, 2]})
+            np.testing.assert_allclose(w, v, rtol=1e-8, atol=1e-8, err_msg=E.write(t))
+
+
 class Search(unittest.TestCase):
     def setUp(self):
         self.t = T.birth()

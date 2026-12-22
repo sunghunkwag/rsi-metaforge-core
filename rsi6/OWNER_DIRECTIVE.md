@@ -1890,4 +1890,6 @@ blocked, tell me the state of the work.")
   Whether that brings anything is decided by counting laws, not by how strange it looks.
 * **Other sessions.** Another session continued RSI-10 on `rsi10/learner-that-writes-its-frame` on the same evening, after instruction 45 had been recorded here. Its files
   and this experiment's do not overlap; both add to this file, to `AGENTS.md`, the root `README.md` and `.github/workflows/rsi6-tests.yml`.
+* **The outcome** (2026-12-23). The leap and the recursion hold by the plan's rule, take-off does not, and the laws that the system says in forms of its own are the known ones: "beyond the range of
+  human understanding" was not reached. `rsi11/README.md` has the numbers, the failures and the limits.
 * **The model.** What sets off a switch is a classifier of the provider that reads the conversation; no wording in this repository was chosen to avoid it.

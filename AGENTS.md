@@ -107,8 +107,9 @@ count rests on must be accepted by both Metamath checkers (`rsi6/kernel/metamath
 * **RSI-11 (`rsi11/`), opened by instructions 46 and 47 (2026-12-22).** A system that finds published laws of nature from tables of numbers, by asking, and improves the
   tongue in which it says them and its way of making experiments. Its registered test is `rsi11/PLAN.md` (A1, A2 and B1 decide; the leap, whether the recursion pays, and take-off
   are three separate claims) and its reading is in `rsi11/README.md`. The rules of RSI-7 to RSI-9 hold for it: the plan is committed before the runs and the runs are made from that commit; the
-  sealed half of `rsi11/data/laws.json` is read by registered tests only (`laws.pool` refuses it unless `RSI11_REGISTERED=1`), and it has now been read once; what the session
-  made and what the system made is kept apart in the plan. The step `open` in `rsi11/inquiry.py` is the session's own rule for putting a law together from its parts; it is for the arm
+  sealed half of `rsi11/data/laws.json` is read by registered tests only (`laws.pool` refuses it unless `RSI11_REGISTERED=1`). It was read on 2026-12-23 by the
+  registered run, by a void run before it and by one more exam of the newborn mind; a further reading is a further protocol of the family. By the plan's rule the leap (A1, A2) and the recursion (B1) hold;
+  take-off, B4, C1 and C2 do not. What the session made and what the system made is kept apart in the plan. The step `open` in `rsi11/inquiry.py` is the session's own rule for putting a law together from its parts; it is for the arm
   `ready` alone and is never given to the system. Integer and list work stays out of scope here as everywhere. It is on a branch and a draft pull request; instructions 16 and
   36 hold for it.
 * **The scheduled runs of Track R were stopped by the Owner on 2026-12-17** (recorded under

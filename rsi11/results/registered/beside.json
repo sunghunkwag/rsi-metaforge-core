@@ -1,0 +1,973 @@
+{
+ "the newborn mind": {
+  "units a law": 100000000,
+  "cpu a law": 8.22,
+  "rate laws": {
+   "1e+06": 19.58,
+   "1e+07": 29.25,
+   "1e+08": 39.86
+  },
+  "physics and dynamics": {
+   "1e+06": 52.78,
+   "1e+07": 66.67,
+   "1e+08": 76.39
+  },
+  "rate laws that the grown minds find with 100,000": [
+   56.8,
+   65.1,
+   67.5,
+   65.8,
+   63.8,
+   57.1,
+   67.8,
+   64.5,
+   67.1,
+   56.0
+  ],
+  "lives that find more": 10
+ },
+ "rate laws by size": {
+  "2 to 3 variables": {
+   "laws": 118,
+   "birth": 87.3,
+   "birth, 100 times the units": 93.2,
+   "self": 94.1,
+   "once": 94.2,
+   "tongue": 94.8,
+   "way": 88.1,
+   "hand": 93.7,
+   "ready": 92.4
+  },
+  "4 to 5 variables": {
+   "laws": 276,
+   "birth": 22.8,
+   "birth, 100 times the units": 71.7,
+   "self": 94.1,
+   "once": 92.3,
+   "tongue": 92.6,
+   "way": 60.2,
+   "hand": 94.4,
+   "ready": 95.7
+  },
+  "6 to 7 variables": {
+   "laws": 241,
+   "birth": 0.0,
+   "birth, 100 times the units": 12.4,
+   "self": 80.0,
+   "once": 65.0,
+   "tongue": 62.1,
+   "way": 31.8,
+   "hand": 80.9,
+   "ready": 93.2
+  },
+  "8 to 10 variables": {
+   "laws": 213,
+   "birth": 0.0,
+   "birth, 100 times the units": 0.0,
+   "self": 46.2,
+   "once": 18.7,
+   "tongue": 3.7,
+   "way": 9.9,
+   "hand": 48.5,
+   "ready": 67.5
+  }
+ },
+ "physics and dynamics found": {
+  "in all lives": 55,
+  "in some": 10,
+  "in none": {
+   "physics/feynman_III_9_52": "(p_d*Ef*t/(h/(2*pi)))*sin((omega-omega_0)*t/2)**2/((omega-omega_0)*t/2)**2",
+   "physics/feynman_I_8_14": "sqrt((x2-x1)**2+(y2-y1)**2)",
+   "physics/feynman_I_9_18": "G*m1*m2/((x2-x1)**2+(y2-y1)**2+(z2-z1)**2)",
+   "physics/feynman_test_11": "I_0*(sin(alpha/2)*sin(n*delta/2)/(alpha/2*sin(delta/2)))**2",
+   "physics/feynman_test_13": "1/(4*pi*epsilon)*q/sqrt(r**2+d**2-2*r*d*cos(alpha))",
+   "physics/feynman_test_15": "sqrt(1-v**2/c**2)*omega/(1+v/c*cos(theta))",
+   "physics/feynman_test_2": "m*k_G/L**2*(1+sqrt(1+2*E_n*L**2/(m*k_G**2))*cos(theta1-theta2))"
+  }
+ },
+ "claims": {
+  "right": 7200,
+  "wrong": 8,
+  "rows asked for a law of physics": 832.0
+ },
+ "made": {
+  "lives": {
+   "seed 11": {
+    "way": [
+     [
+      0,
+      "hold",
+      [],
+      [],
+      14,
+      0,
+      1
+     ],
+     [
+      1,
+      "hold",
+      [
+       "one"
+      ],
+      [],
+      24,
+      0,
+      1
+     ],
+     [
+      0,
+      "hold",
+      [],
+      [],
+      24,
+      0,
+      1
+     ]
+    ],
+    "operations": [
+     "(1 + A)",
+     "(A*B + C)",
+     "log(A)*B",
+     "(A*B*C + D)",
+     "(A*(B - C) + D)",
+     "((A - B)*C + D)",
+     "exp(A)*B"
+    ],
+    "sentences": 475,
+    "with parts": 243,
+    "with two parts or more": 0,
+    "with one part taken from another": 0,
+    "most often": []
+   },
+   "seed 12": {
+    "way": [
+     [
+      1,
+      "hold",
+      [
+       "one"
+      ],
+      [],
+      13,
+      0,
+      3
+     ],
+     [
+      2,
+      "hold",
+      [
+       "one"
+      ],
+      [
+       "high",
+       "one"
+      ],
+      10,
+      0,
+      12
+     ],
+     [
+      1,
+      "hold",
+      [
+       "high",
+       "one"
+      ],
+      [
+       "one"
+      ],
+      22,
+      0,
+      20
+     ],
+     [
+      0,
+      "hold",
+      [],
+      [],
+      24,
+      0,
+      1
+     ]
+    ],
+    "operations": [
+     "(A*B + C)",
+     "(1 + A)",
+     "log(A)*B",
+     "(A*(B - C) + D)",
+     "((A - B)*C + D)",
+     "((A - 1)*B + C)",
+     "(A*B - C)",
+     "((A - 1)*B*C + D)",
+     "((A - 1)*(1/B) + C)",
+     "(A*B*C + D)",
+     "exp(A)*B",
+     "(2 + A)",
+     "((A - 1)*(B/C) + D)"
+    ],
+    "sentences": 1035,
+    "with parts": 761,
+    "with two parts or more": 32,
+    "with one part taken from another": 0,
+    "most often": []
+   },
+   "seed 13": {
+    "way": [
+     [
+      0,
+      "hold",
+      [],
+      [],
+      12,
+      0,
+      1
+     ],
+     [
+      1,
+      "hold",
+      [
+       "one"
+      ],
+      [],
+      11,
+      0,
+      2
+     ],
+     [
+      1,
+      "hold",
+      [
+       "one"
+      ],
+      [],
+      8,
+      0,
+      5
+     ],
+     [
+      1,
+      "/",
+      [
+       "one"
+      ],
+      [],
+      9,
+      0,
+      12
+     ],
+     [
+      0,
+      "hold",
+      [],
+      [],
+      24,
+      0,
+      1
+     ]
+    ],
+    "operations": [
+     "(A*B + C)",
+     "(1 + A)",
+     "exp(A*B)",
+     "(A*(B - C) + D)",
+     "((A - B)*C + D)",
+     "((1 - A)*B + C)",
+     "exp(A)*B"
+    ],
+    "sentences": 716,
+    "with parts": 456,
+    "with two parts or more": 0,
+    "with one part taken from another": 0,
+    "most often": []
+   },
+   "seed 14": {
+    "way": [
+     [
+      1,
+      "hold",
+      [
+       "one",
+       "two"
+      ],
+      [
+       "there"
+      ],
+      10,
+      0,
+      1
+     ],
+     [
+      1,
+      "hold",
+      [
+       "one",
+       "two"
+      ],
+      [],
+      14,
+      0,
+      1
+     ],
+     [
+      1,
+      "*",
+      [
+       "one"
+      ],
+      [],
+      9,
+      0,
+      5
+     ],
+     [
+      1,
+      "hold",
+      [
+       "one"
+      ],
+      [],
+      10,
+      0,
+      12
+     ],
+     [
+      0,
+      "hold",
+      [],
+      [],
+      24,
+      0,
+      1
+     ]
+    ],
+    "operations": [
+     "(A*B + C)",
+     "(1 + A)",
+     "(A*B + 1)",
+     "log(A)*B",
+     "(A*(B - C) + D)",
+     "((A - B)*C + D)",
+     "(A - B)*C",
+     "(2 + A)",
+     "2*A",
+     "(2*A + B)",
+     "((A - B)*(1/C) + D)",
+     "((A - 1)*(1/B) + C)"
+    ],
+    "sentences": 1133,
+    "with parts": 752,
+    "with two parts or more": 160,
+    "with one part taken from another": 65,
+    "most often": [
+     [
+      "(-#*(w - w)*(x - #) + w)",
+      65
+     ]
+    ]
+   },
+   "seed 15": {
+    "way": [
+     [
+      1,
+      "hold",
+      [
+       "high",
+       "one"
+      ],
+      [],
+      12,
+      0,
+      1
+     ],
+     [
+      1,
+      "hold",
+      [
+       "one",
+       "two"
+      ],
+      [],
+      13,
+      0,
+      20
+     ],
+     [
+      1,
+      "hold",
+      [
+       "one"
+      ],
+      [
+       "zero"
+      ],
+      9,
+      0,
+      20
+     ],
+     [
+      0,
+      "hold",
+      [],
+      [],
+      24,
+      0,
+      1
+     ]
+    ],
+    "operations": [
+     "(A*B + C)",
+     "(1 + A)",
+     "log(A)*B",
+     "(A*B + 1)",
+     "(A*(B - C) + D)",
+     "(A - 1)",
+     "((A - 1)*B + C)",
+     "(A*(B - 1) + C)",
+     "((A - B)*(C - 1) + D)",
+     "(A - 1)*B",
+     "((A - 1)*(1/B) + C)",
+     "((A - 1)*(B - C) + D)",
+     "(A*2 + B)",
+     "(2 + A)",
+     "(A*B*(C - 1) + D)",
+     "((1 + A)*(B - 1) + C)",
+     "((A - 1)*B*C + D)"
+    ],
+    "sentences": 1116,
+    "with parts": 791,
+    "with two parts or more": 112,
+    "with one part taken from another": 89,
+    "most often": [
+     [
+      "((x - #)*#*(w - w) + w)",
+      69
+     ]
+    ]
+   },
+   "seed 16": {
+    "way": [
+     [
+      0,
+      "hold",
+      [],
+      [],
+      14,
+      0,
+      1
+     ],
+     [
+      1,
+      "hold",
+      [
+       "one",
+       "there"
+      ],
+      [],
+      7,
+      0,
+      12
+     ],
+     [
+      4,
+      "hold",
+      [
+       "low",
+       "one"
+      ],
+      [
+       "low",
+       "one"
+      ],
+      12,
+      0,
+      20
+     ],
+     [
+      3,
+      "hold",
+      [
+       "one"
+      ],
+      [
+       "low"
+      ],
+      11,
+      0,
+      20
+     ],
+     [
+      0,
+      "hold",
+      [],
+      [],
+      24,
+      0,
+      1
+     ]
+    ],
+    "operations": [
+     "(1 + A)",
+     "(A*B + C)",
+     "log(A)*B"
+    ],
+    "sentences": 567,
+    "with parts": 263,
+    "with two parts or more": 46,
+    "with one part taken from another": 12,
+    "most often": [
+     [
+      "(-#*(w - w)*w + w)",
+      9
+     ]
+    ]
+   },
+   "seed 17": {
+    "way": [
+     [
+      0,
+      "hold",
+      [],
+      [],
+      11,
+      0,
+      1
+     ],
+     [
+      1,
+      "hold",
+      [
+       "one",
+       "there"
+      ],
+      [],
+      12,
+      0,
+      1
+     ],
+     [
+      1,
+      "hold",
+      [
+       "one",
+       "there"
+      ],
+      [],
+      12,
+      0,
+      3
+     ],
+     [
+      0,
+      "hold",
+      [],
+      [],
+      24,
+      0,
+      1
+     ],
+     [
+      2,
+      "hold",
+      [
+       "one",
+       "there"
+      ],
+      [],
+      10,
+      0,
+      12
+     ],
+     [
+      0,
+      "hold",
+      [],
+      [],
+      24,
+      0,
+      1
+     ]
+    ],
+    "operations": [
+     "(A*B + C)",
+     "(1 + A)",
+     "log(A)*B",
+     "((A - B)*C + D)",
+     "((A - 1)*B + C)",
+     "(A - 1)",
+     "((A - B)*(C - 1) + D)",
+     "exp(A)*B",
+     "(A*(B - 1) + C)",
+     "((A - 1)*(B/C) + D)",
+     "((A - 1)*(1/B) + C)",
+     "(2 + A)",
+     "((A - 1)*B*C + D)"
+    ],
+    "sentences": 813,
+    "with parts": 498,
+    "with two parts or more": 112,
+    "with one part taken from another": 91,
+    "most often": [
+     [
+      "((x - #)*-#*(w - w) + w)",
+      71
+     ]
+    ]
+   },
+   "seed 18": {
+    "way": [
+     [
+      1,
+      "hold",
+      [
+       "one"
+      ],
+      [],
+      10,
+      0,
+      3
+     ],
+     [
+      3,
+      "hold",
+      [
+       "there"
+      ],
+      [
+       "high"
+      ],
+      6,
+      2,
+      3
+     ],
+     [
+      4,
+      "hold",
+      [
+       "one"
+      ],
+      [
+       "low"
+      ],
+      12,
+      0,
+      5
+     ],
+     [
+      0,
+      "hold",
+      [],
+      [],
+      24,
+      0,
+      1
+     ]
+    ],
+    "operations": [
+     "(A*B + C)",
+     "(1 + A)",
+     "log(A)*B",
+     "((A - B)*C + D)",
+     "(A*(B - C) + D)",
+     "((A - 1)*B + C)",
+     "((A - 1)*(1/B) + C)",
+     "((A - 1)*(B - C) + D)",
+     "((A - 1)*B*C + D)",
+     "log((A/B))*C"
+    ],
+    "sentences": 844,
+    "with parts": 600,
+    "with two parts or more": 18,
+    "with one part taken from another": 0,
+    "most often": []
+   },
+   "seed 19": {
+    "way": [
+     [
+      1,
+      "hold",
+      [
+       "one",
+       "there"
+      ],
+      [],
+      12,
+      0,
+      1
+     ],
+     [
+      1,
+      "hold",
+      [
+       "one",
+       "there"
+      ],
+      [],
+      12,
+      0,
+      8
+     ],
+     [
+      0,
+      "hold",
+      [],
+      [],
+      24,
+      0,
+      1
+     ]
+    ],
+    "operations": [
+     "(A*B + C)",
+     "(1 + A)",
+     "log(A)*B",
+     "(1 - A)",
+     "(A*B*C + D)",
+     "((A/B) + C)",
+     "((1/A) - B)",
+     "(A*B + 1)",
+     "((A/B)*C + D)",
+     "(2 + A)",
+     "(1 + (1/A))",
+     "(A*(B - C) + D)",
+     "(((A - B)/C) + D)",
+     "log((A/B))*C"
+    ],
+    "sentences": 873,
+    "with parts": 629,
+    "with two parts or more": 0,
+    "with one part taken from another": 0,
+    "most often": []
+   },
+   "seed 20": {
+    "way": [
+     [
+      2,
+      "hold",
+      [
+       "one"
+      ],
+      [],
+      9,
+      0,
+      1
+     ],
+     [
+      1,
+      "hold",
+      [
+       "one",
+       "zero"
+      ],
+      [],
+      8,
+      0,
+      3
+     ],
+     [
+      0,
+      "hold",
+      [],
+      [],
+      15,
+      0,
+      1
+     ],
+     [
+      2,
+      "hold",
+      [
+       "one"
+      ],
+      [],
+      10,
+      0,
+      12
+     ],
+     [
+      1,
+      "hold",
+      [
+       "one"
+      ],
+      [],
+      15,
+      0,
+      5
+     ],
+     [
+      0,
+      "hold",
+      [],
+      [],
+      24,
+      0,
+      1
+     ]
+    ],
+    "operations": [
+     "(1 + A)",
+     "(A*B + C)",
+     "log(A)*B",
+     "(A*B + (C - D))",
+     "exp(A)*B",
+     "A*B*C"
+    ],
+    "sentences": 709,
+    "with parts": 465,
+    "with two parts or more": 0,
+    "with one part taken from another": 0,
+    "most often": []
+   }
+  },
+  "operations in how many lives": [
+   [
+    "(1 + A)",
+    10
+   ],
+   [
+    "(A*B + C)",
+    10
+   ],
+   [
+    "log(A)*B",
+    9
+   ],
+   [
+    "(A*(B - C) + D)",
+    7
+   ],
+   [
+    "((A - B)*C + D)",
+    6
+   ],
+   [
+    "exp(A)*B",
+    5
+   ],
+   [
+    "((A - 1)*(1/B) + C)",
+    5
+   ],
+   [
+    "(2 + A)",
+    5
+   ],
+   [
+    "((A - 1)*B + C)",
+    4
+   ],
+   [
+    "((A - 1)*B*C + D)",
+    4
+   ],
+   [
+    "(A*B*C + D)",
+    3
+   ],
+   [
+    "(A*B + 1)",
+    3
+   ],
+   [
+    "((A - 1)*(B/C) + D)",
+    2
+   ],
+   [
+    "(A - 1)",
+    2
+   ],
+   [
+    "(A*(B - 1) + C)",
+    2
+   ],
+   [
+    "((A - B)*(C - 1) + D)",
+    2
+   ],
+   [
+    "((A - 1)*(B - C) + D)",
+    2
+   ],
+   [
+    "log((A/B))*C",
+    2
+   ],
+   [
+    "(A*B - C)",
+    1
+   ],
+   [
+    "exp(A*B)",
+    1
+   ],
+   [
+    "((1 - A)*B + C)",
+    1
+   ],
+   [
+    "(A - B)*C",
+    1
+   ],
+   [
+    "2*A",
+    1
+   ],
+   [
+    "(2*A + B)",
+    1
+   ],
+   [
+    "((A - B)*(1/C) + D)",
+    1
+   ],
+   [
+    "(A - 1)*B",
+    1
+   ],
+   [
+    "(A*2 + B)",
+    1
+   ],
+   [
+    "(A*B*(C - 1) + D)",
+    1
+   ],
+   [
+    "((1 + A)*(B - 1) + C)",
+    1
+   ],
+   [
+    "(1 - A)",
+    1
+   ],
+   [
+    "((A/B) + C)",
+    1
+   ],
+   [
+    "((1/A) - B)",
+    1
+   ],
+   [
+    "((A/B)*C + D)",
+    1
+   ],
+   [
+    "(1 + (1/A))",
+    1
+   ],
+   [
+    "(((A - B)/C) + D)",
+    1
+   ],
+   [
+    "(A*B + (C - D))",
+    1
+   ],
+   [
+    "A*B*C",
+    1
+   ]
+  ]
+ }
+}

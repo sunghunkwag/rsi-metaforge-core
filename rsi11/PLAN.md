@@ -147,4 +147,8 @@ recursive self-improvement; B1 without the third hypothesis is a recursion that 
   16.8 million on a law; the last one was found at 16.2 million. The decisions do not use that purse: the comparison with "a hundred times as many units" is that of 100,000 with 10,000,000. But nothing may be said
   from it about 100,000,000. An additional exam ([`runs/newborn.json`](runs/newborn.json), branch `rsi11/run-newborn`) lets that one search take the whole purse and keep four times as many
   lists. It is made after the reading, by the commit that adds this record, and it decides nothing. Expected: 33 to 45% of the rate laws (29% with 10,000,000), still less than any of the ten
-  minds of the last day finds with 100,000 (56 to 68%).
+  minds of the last day finds with 100,000 (56 to 68%). **Its outcome** (workflow run 51124521537, commit `b55df9c`, 38 minutes, 8 seconds of CPU a rate law; [`results/newborn/`](results/newborn/)): 40% of
+  the rate laws and 76% of physics and dynamics. All ten grown minds are still ahead on the rate laws with a thousandth of the units (100,000); in physics and dynamics they find 81% with a hundredth
+  (1,000,000).
+* **The printing of sentences** (`engine.write`) left out the brackets of a product under a fraction line or a square. It was repaired after the reading, with a test; the texts in the raw files of the registered
+  run are as they were printed. `recheck.py` was added after the reading as well: it counts A1, A2 and B1 without `read.py` and compares what the grown minds say, as text, with the published text.
