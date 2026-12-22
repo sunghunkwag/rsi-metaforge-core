@@ -7,8 +7,9 @@ A *mind* is a tongue (what it says readily: ``tongue.py``) and a way (how it goe
 2. it learns a new tongue from the sentences that held (never from a published formula, and never told whether a law is right by anything but asking);
 3. it tries steps, each by itself, on a sample of its laws: those of its way and of its notes, blind changes of them, and chance ones. From what each step did on each
    law it puts together a new way: first the step that finds most for its units, then the one that finds most for its units among the laws that are
-   left, and so on. The new way is tried against the present one on other laws, and replaces it if it does better there. Steps that
-   found laws which a plain search did not find are noted for the next day, when it says things differently.
+   left, and so on. It also puts each of the steps that found most of what a plain search did not find into its present way. These ways are tried on
+   other laws, and the best against the present one on others again; it is taken if it does better there. The steps are noted for the next
+   day, when the system says things differently.
 
 What is done on a day is done with the mind of the day before: what was learnt is used to learn. The arms differ in what may change: ``self`` both,
 ``tongue`` or ``way`` one of the two; and ``once`` is not allowed to use what it learnt: it gets the units of the whole life of ``self`` in a single day.
@@ -130,8 +131,8 @@ def changed(step: tuple, rng) -> tuple:
 
 
 def worth(units: float, purse: int) -> float:
-    """What it is worth to have found a law with so many units: half for having found it, and up to half for having been quick."""
-    return 0.5 + 0.5 * float(np.clip(np.log(purse / max(units, 1)) / np.log(purse / 2000), 0, 1)) if units <= purse else 0.0
+    """What it is worth to have found a law with so many units: most of it for having found it, and up to a fifth for having been quick."""
+    return 0.8 + 0.2 * float(np.clip(np.log(purse / max(units, 1)) / np.log(purse / 2000), 0, 1)) if units <= purse else 0.0
 
 
 @dataclass
@@ -192,7 +193,7 @@ def better_way(mind: Mind, world: list, s: Setting, rng, seed: int, times: int =
     """The way after trying steps, the notes, and the units it took. ``times``: as many steps as in so many days."""
     order, spent = [world[i] for i in rng.permutation(len(world))], 0
     few, more = order[:s.sample[0]], order[s.sample[0]:sum(s.sample)]
-    others = order[sum(s.sample):][:300]
+    first, last = order[sum(s.sample):][:150], order[sum(s.sample):][150:350]
     serial(mind.tongue)
     def trial(steps: list, keys: list, part: int):
         """For every step and law: the units at which the law was found with this step alone (infinity: not), and those that were spent."""
@@ -219,12 +220,19 @@ def better_way(mind: Mind, world: list, s: Setting, rng, seed: int, times: int =
     plain = np.isfinite(found[[j for j, i in enumerate(good) if steps[i][0] == 0]]).any(0)
     beyond = (np.isfinite(found) & ~plain).sum(1)
     notes = tuple(steps[good[j]] for j in np.argsort(-beyond, kind="stable")[:NOTES] if beyond[j] > 0)
-    def whole(w):
+    quick = () if any(st[0] == 0 for st in mind.way[:-1]) else ((0, Q.HOLD, (), (), 14, 0, 1),)
+    ways = list(dict.fromkeys([way] + [(*quick, *mind.way[:-1], st, mind.way[-1])[-MOST:] for st in notes[:6]]))
+    def whole(ways, keys, part):
         nonlocal spent
-        R = inquire(Mind(mind.tongue, w), others, s.units, seed + 7)
+        R = _many([(k, mind.tongue, w, s.units, [seed, part, i]) for w in ways for i, k in enumerate(keys)])
         spent += sum(r[2] for r in R)
-        return sum(worth(r[2] if r[1] is not None else float("inf"), s.units) for r in R)
-    return (way if whole(way) > whole(mind.way) else mind.way), notes, spent
+        v = np.array([worth(r[2] if r[1] is not None else float("inf"), s.units) for r in R]).reshape(len(ways), len(keys))
+        return v.sum(1)
+    best = ways[int(np.argmax(whole(ways, first, 2)))]
+    if best != mind.way:
+        new, old = whole([best, mind.way], last, 3)
+        best = best if new > old else mind.way
+    return best, notes, spent
 
 
 # ---------------------------------------------------------------- the examiner
