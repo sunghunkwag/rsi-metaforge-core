@@ -65,29 +65,49 @@ The learner's own writing came level with the hand-written rule and did not pass
 
 ## Communication by vectors (instruction 43)
 
-**5. One broadcast, many answers: adopted** (`tune5.py`, `tune6.py`, `tune7.py`, `reso.py`). Trying a line in
-full costs a whole mixing pass. But whether a line can help is in the vector of the learner's errors, one
-number a bit: the line answers it with the vector of its own opinions on the same bits, and to first order
-the bits it would save are (sum of e x)^2 / (2 sum of q (1 - q) x^2), taken for each of the eight bit
-positions and added (`Streams.resonance`). On 18 streams, 250 lines each, the answer on the first half of a stream ranked the
-lines much as full tries on all of it did (mean rank correlation 0.72; the best tenth by answer kept 96% of the
-best line's gain) and cost about a quarter of a try. With the error broadcast to sixty new lines a
-round and the ten strongest tried in full, the gains at the same computing became self 11.5, hand-written
-variation 11.1 to 11.6, blank author 7.9 to 9.4, random programs 6.9. Hearing 40 or 120 lines a round
-(10.9, 10.8) or half as much of the stream (11.1) was worse. The control without the broadcast, on
-the final code (`deaf.py`, 28 streams): 0.8 +- 0.6% worse.
+The parts of a learner can be treated as agents: each holds an opinion on every bit. Four ways for them, or
+for whole learners, to communicate by vectors were built. Three did not pay at equal computing. The fourth did.
+
+**5. One broadcast, many answers: adopted at first, then replaced** (`tune5.py` to `tune7.py`, `reso.py`,
+`deaf.py`). Trying a line in full costs a whole mixing pass. Instead the vector of the learner's errors was sent to
+sixty new lines a round; each answered with the vector of its own opinions, and the ten whose answer fitted best
+were tried in full. The answer ranked lines much as full tries did (mean rank correlation 0.72 on 18
+streams, 250 lines each) at about a quarter of the price. On one author this looked like a gain (0.8 +- 0.6%); in the
+first rehearsal, with the authors of two lives of 64 days, the same system without the broadcast did equally well
+(-0.01 +- 0.23%, 56 streams). The reason: most of the computing did not go into choosing whom to try but into
+trying one line after another in every place.
 
 **6. Many copies that share only opinions: not adopted** (`hive1.py`, `hive2.py`). Several copies of the learner
 rewrite themselves separately for the same stream and then predict together; all they pass each other is
-one number a bit, never a line. When the computing of one waking is divided among them, two copies are 1.0 to 1.6 and four
-copies 2.3 to 3.4 worse than one. When there is four times the computing, one copy that uses all of it gains 14.7;
-four copies together gain 14.0, or 14.5 with a second selector, and the best of the four alone 13.3 (one copy with a
-single share: 11.9). So they do gain from hearing each other, and one undivided copy gains at least as much.
+one number a bit, never a line. When the computing of one waking is divided among them, two copies are 1.0 to 1.6 and
+four copies 2.3 to 3.4 worse than one. When there is four times the computing, one copy that uses all of it gains
+14.7; four copies together gain 14.0, or 14.5 with a second selector, and the best of the four alone 13.3 (one copy
+with a single share: 11.9). They do gain from hearing each other, and one undivided copy gains at least as much.
 
-**7. Waking remembered lines by the broadcast: not adopted** (`tune5.py`, "self" against "self-norec"). Letting
-all remembered lines hear the error as well changed nothing for a grown author (-0.1 +- 0.3) or for
-hand-written variation (+0.4 +- 0.4); it helped only the author that cannot write (+1.6). What the record
-holds is already in what the author writes.
+**7. Several authors who write for one learner: not adopted** (`society2.py`, with the council below). Half of the new
+lines from the learner's author and half from another author: one of another life (-0.2 +- 0.3), of three other lives
+(-0.2 +- 0.2), itself at day 8 (-0.5 +- 0.3), hand-written variation (0.0 +- 0.2), the blank learner (-1.1 +- 0.3).
+
+**8. The council: adopted** (`Streams.council`, `ulm_council`; `council1.py`, `v2.py`). The learner says, for every bit,
+what it predicted (y), how it erred (e) and how much is still open (r = q (1 - q)). Its own parts and up to 120
+newcomers then exchange nothing but inner products of their opinions: h_i = sum x_i (e + r y) and H_ij = sum r x_i x_j. In
+these numbers lies, to second order, the code length of *every* team that could be formed of them, so who joins
+and who leaves is settled among them without trying anybody; only the team they agree on (and the one of half the
+way) is tried. Measured on 18 streams with 120 newcomers and a full learner: the team of one council saved 1,339 bits
+on average, twice what the best single exchange saved that full tries of all 120 in every place could find (678), in
+8 ms instead of 327. Its choice of who leaves cost 3 bits more than the best choice; the worst cost 514.
+
+| Awake, 0.8 modelled seconds a stream, 56 streams | with the council | one by one |
+| --- | --- | --- |
+| the learner of day 64 as author | 15.0 | 11.5 |
+| hand-written variation | 14.1 | 10.4 |
+| the learner of birth as author | 10.9 | 8.5 |
+| random programs | 9.1 | |
+
+The step (3.5 +- 1.1 for the learner's own writing) is larger than what four times the computing brought before (2.8,
+point 6), and it widened the distance between the author that grew and the author of birth (from about 3 to 4.1
++- 0.8). Ten variations of its settings (`council2.py` with the outputs `c3_*`, `v2.py` with `v2b_*`: how many are heard, how
+much of the stream, how many may join, prices) all lay within half a per cent of the first guess, which was kept.
 
 ## Tried and left out
 
@@ -102,9 +122,9 @@ holds is already in what the author writes.
 
 ## The asleep swap test
 
-**8. From where should two authors rewrite?** (`b2.py`: the author of day 26 of a `self` life against the
-learner of birth, both reading another life's record; four repeats of three sleeps; gain of the successor on
-the development panel without rewriting for its streams.) From a blank learner almost any line helps and
+**9. From where should two authors rewrite?** (`b2.py`: the author of day 26 of a `self` life against the
+learner of birth, both reading another life's record; four repeats of three sleeps, before the council; gain of the
+successor on the development panel without rewriting for its streams.) From a blank learner almost any line helps and
 the authors do not differ (+0.5, with repeats from -1.2 to +3.9). From the learner of a second day the grown
 author gained 1.4 more (all four repeats positive). From the learner of an eighth day it still found
 improvements (0.5 to 0.9) and the learner of birth found none in any repeat. The registered test therefore
@@ -112,11 +132,8 @@ starts from half-grown and grown learners.
 
 ## The meter
 
-The constants of `engine.Meter` were fitted to the machine of the development (Intel Xeon at 2.1 GHz). There a
-waking of a blank and of a grown learner took 1.00 and 1.03 CPU seconds a modelled second; the last round of a grown
-learner overruns the budget by a few per cent more (0.865 against 0.814 modelled seconds). The rehearsal
-below measures the same on the machines of the registered runs.
+The constants of `engine.Meter` were fitted to the machine of the development (Intel Xeon at 2.1 GHz). METER
 
-## The rehearsal on hosted runners
+## The rehearsals on hosted runners
 
-REHEARSAL
+REHEARSALS

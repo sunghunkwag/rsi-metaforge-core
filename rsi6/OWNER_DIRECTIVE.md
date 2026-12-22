@@ -1785,10 +1785,11 @@ agents to communicate by vectors in a latent space, or some way nobody has imagi
 **How it is read.** As an order to try communication by vectors instead of by readable messages, and to keep it if it
 helps. What is kept is decided by measurement at equal computing, not by how strange it is.
 
-**How it is carried out.** The parts of a learner are treated as agents that hold opinions on every bit, and three
-ways for them to communicate by vectors were built and measured (`rsi9/results/development/README.md`). Adopted: the
-learner's error on every bit is broadcast as a vector, each newly written part answers with the vector of its own
-opinions, and the ones whose answer fits the error are tried (`Streams.resonance`); it has its own registered
-reading, F1, against the same system without the broadcast. Not adopted: several copies of the whole learner that
-rewrite themselves separately and pass each other only their opinions, and letting everything remembered hear the
-error.
+**How it is carried out.** The parts of a learner are treated as agents that hold an opinion on every bit, and four
+ways to communicate by vectors were built and measured at equal computing (`rsi9/results/development/README.md`).
+Adopted: **the council.** Up to 120 newly written parts and the learner's own exchange nothing but inner products of
+their opinion vectors, weighed by where the learner erred, and settle among themselves who joins and who leaves; the
+team is not found by trying anybody, and no person can read the exchange. On development streams it brought more than
+four times the computing did before. It has its own registered reading, F1, against the same system trying parts
+one by one. Not adopted, because they did not pay: a broadcast of the error to which each part answers alone, several
+copies of the whole learner that pass each other only opinions, and several authors that write for one learner.

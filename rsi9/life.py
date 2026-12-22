@@ -1,22 +1,20 @@
 """RSI-9, a life: awake (rewrite a copy of yourself for the stream at hand), a record, asleep (rewrite yourself).
 
-The learner does everything with one mechanism, prediction:
+1.  The learner learns every stream on line, bit by bit: it predicts.
+2.  *Awake*, it rewrites a copy of itself for the stream it is in. It has read its record (the lines that
+    helped before) and it reads its own source; it **writes** lines likely to come next and **judges** them (a
+    second copy of it has read lines that did not help; a line is preferred when the first copy finds it
+    likely and the second does not). The new lines and the learner's own then meet in the **council**
+    (``Streams.council``): each holds a vector, its opinion on every bit of the stream; they exchange only
+    inner products of these vectors and settle at once who joins and who leaves. The team is tried, and
+    taken if it saves more bits than it costs to name the new lines.
+3.  What came and stayed goes into the record.
+4.  *Asleep*, it rewrites itself in the same way: the lines of the day and newly written ones meet its own in
+    a council over fresh streams of all train kinds, and a new team is taken only if it also helps on kinds the
+    learner is never awake in.
 
-1.  it learns every stream on line, bit by bit;
-2.  *awake*, it rewrites a copy of itself for the stream it is in. It has read its record (the lines
-    that helped before) and it reads its own source; it **writes** lines likely to come next and
-    **judges** them (a second copy of it has read lines that did not help; a line is preferred when
-    the first copy finds it likely and the second does not). Its error on every bit is broadcast to
-    the lines it prefers; each answers with its own opinions, bit by bit, and the ones that answer
-    the error best (``Streams.resonance``) are tried in full. What saves more bits than it costs to
-    name is kept;
-3.  what it kept goes into the record;
-4.  *asleep*, it rewrites itself in the same way: the lines of the day and newly written ones hear
-    its error on fresh streams of all train kinds, the best are tried, and one is taken into the
-    learner itself only if it also helps on kinds it is never awake in.
-
-The learner that writes and judges is the learner that is being rewritten (arm ``self``), so a change
-that makes it a better learner changes who proposes the next change.
+The learner that writes and judges is the learner that is being rewritten (arm ``self``), so a change that
+makes it a better learner changes who proposes the next change.
 """
 from __future__ import annotations
 

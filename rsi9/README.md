@@ -28,14 +28,18 @@ computing:
 1. it reads its record (the lines that helped before) and its own lines, the way it reads any stream;
 2. it writes lines it finds likely to come next, and judges them: a second copy of it has read the lines that did not
    help, and a line is preferred when the first copy finds it likely and the second does not;
-3. **the error is broadcast.** The vector of its errors, one number a bit of the stream, goes to sixty new lines;
-   each answers with the vector of its own opinions, and the ten whose answers fit the error best are tried in full;
-4. the best two are kept if they save more bits than it takes to name them, and the next round begins.
+3. **the council.** Sixty new lines a round and the learner's own hold opinions on every bit of the stream: vectors of
+   32,768 numbers. They exchange only inner products of these vectors, weighed by what the learner said, how it erred and
+   how much of each bit is still open. In those numbers lies, to second order, what every team that could be formed of
+   them would save, so they settle at once who joins and who leaves, without anybody being tried;
+4. the team they agree on is tried and taken if it saves more bits than it takes to name the new lines. The lines that
+   were not taken stay in the council, and the next round begins.
 
-What was kept goes into the record.
+What came into the copy and stayed goes into the record, with about as many of the lines that did not help.
 
-**Asleep** (`life.sleep`). The learner rewrites itself, by the same steps, on fresh streams of all sixteen train kinds. A
-line is taken in only when it also helps on twelve gate kinds the learner is never awake in.
+**Asleep** (`life.sleep`). The learner rewrites itself, by the same steps, on fresh streams of all sixteen train kinds:
+the lines of the day and newly written ones meet its own in one council. A new team is taken only when it also helps on
+twelve gate kinds the learner is never awake in.
 
 **The arms** differ in one thing, who writes the lines: the learner of the day (`self`), the learner of birth for ever
 (`frozen`), hand-written variation of the record (`hand`), nobody (`soup`: random programs). All arms of a seed live
@@ -54,7 +58,7 @@ the registered test read ([`data/SOURCES.md`](data/SOURCES.md) lists sources and
 | Path | What it is |
 | --- | --- |
 | `PLAN.md` | the registered test, fixed before its runs |
-| `core/ulm.c`, `engine.py` | the learner, the measuring of learners line by line, the broadcast, the meter |
+| `core/ulm.c`, `engine.py` | the learner, the measuring of learners line by line, the council, the meter |
 | `life.py`, `exam.py`, `world.py` | waking, sleeping, the record, the arms; the exam; the pools of data |
 | `data/` | the streams, their sources, and the script that built them |
 | `experiments/run_lives.py`, `experiments/exams.py`, `experiments/reading.py` | the lives, the exams, the reading |

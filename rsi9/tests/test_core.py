@@ -107,16 +107,6 @@ class Engine(unittest.TestCase):
         self.assertEqual([p for p, _ in places], list(range(15)))
         np.testing.assert_array_equal(places[3][1], E.Streams(X[:4]).set(E.placed(full, "l", 3)))
 
-    def test_resonance_tells_what_will_help(self):
-        S = E.Streams([world.stream("train/code_c", 0, 0, 8192)])
-        b = float(S.set(("", "0b", "!"))[0])
-        lines = ["1b0b", "2b1b0b", "l", "7b", "p", "5", "0b", "9b8/"]
-        r = np.array([S.resonance(x)[0] for x in lines])
-        g = np.array([b - S.added(x)[0] for x in lines])
-        self.assertGreater(np.corrcoef(np.argsort(np.argsort(r)), np.argsort(np.argsort(g)))[0, 1], 0.6)
-        self.assertIn(int(np.argmax(g)), np.argsort(-r)[:2])
-
-
     def test_a_trial_is_what_setting_would_be(self):
         S, T = E.Streams(X[:3]), E.Streams(X[:3])
         S.set(SOME)

@@ -367,8 +367,7 @@ void ulm_mixers_free(void *p) { Mixers *m = p; free(m->W); free(m); }
 /* X: 16 numbers a bit, the outputs of up to 16 slots (columns not in `mask` are ignored); `extra`, if
  * given, is a further column put at place `at`. set[r], rate[r]: a selector's outputs, one a byte.
  * bits: the code length of each stream, in bits. error, room, said (or NULL): for every bit, the bit
- * minus the prediction q, q (1 - q), and the prediction before squashing: what ulm_resonance and
- * ulm_overlaps listen to. */
+ * minus the prediction q, q (1 - q), and the prediction before squashing: what ulm_council listens to. */
 void ulm_mix(void *mix, const int16_t *X, uint32_t mask, const int16_t *extra, int at, const uint8_t *const *set,
              const int8_t *const *rate, int R, const uint8_t *data, const int *len, int streams, float w0, float lr,
              double *bits, float *error, float *room, float *said) {
@@ -709,47 +708,6 @@ void ulm_write_from(void *p, const char *start, int given, int lines, int most, 
 
 void ulm_write(void *p, int lines, int most, const uint8_t *allowed, float temperature, uint64_t seed, char *out) {
     ulm_write_from(p, "", 0, lines, most, allowed, temperature, seed, out);
-}
-
-/* ------------------------------------------------------------------ resonance */
-
-/* How strongly a slot's opinions answer the error of a learner it is not part of. The learner's
- * error on every bit is broadcast; the slot's opinions x on the same bits are its answer. If the
- * slot were heard with a small weight w (one a bit position), the code length would fall by
- * w sum(e x) - w^2 / 2 sum(q (1 - q) x^2); the best w gives sum(e x)^2 / (2 sum(q (1 - q) x^2)).
- * out: these bits for every stream, summed over the bit positions, of the first `use` bytes heard. */
-void ulm_resonance(Scratch *c, const char *src, const uint8_t *data, const int *len, int streams, int use,
-                   const float *error, const float *room, double *out) {
-    Slot s;
-    compile(src, &s.P);
-    s.T = c->T; s.last = c->last;
-    size_t t0 = 0;
-    for (int k = 0; k < streams; k++) {
-        slot_reset(&s, next_stamp(c), c->base);
-        int n = len[k] < use ? len[k] : use;
-        float ex[8] = {0}, xx[8] = {0};
-        for (int pos = 0; pos < n; pos++) {
-            slot_byte(&s, data, (uint32_t)pos);
-            int byte = data[pos], node = 1;
-            const float *e = error + t0 + 8 * (size_t)pos, *q = room + t0 + 8 * (size_t)pos;
-            for (int b = 7; b >= 0; b--) {
-                uint32_t *en, *tr;
-                float x = (float)slot_out(&s, node, &en, &tr) * (1.0f / 256);
-                ex[b] += e[7 - b] * x; xx[b] += q[7 - b] * x * x;
-                int bit = byte >> b & 1;
-                learn_bit(en, bit, s.limit);
-                learn_bit(tr, bit, 255);
-                node = node * 2 + bit;
-                if (b == 4) { s.cur = find(&s, mix32(s.ctx, 0x100u + (uint32_t)node)); node = 1; }
-            }
-        }
-        double total = 0;
-        for (int b = 0; b < 8; b++) total += (double)ex[b] * ex[b] / (2.0 * xx[b] + 1e-3);
-        out[k] = total * 1.4426950408889634;
-        c->base += (uint32_t)len[k] + 2;
-        if (c->base > 0xF0000000u) { memset(c->last, 0, sizeof(Last) << LAST_BITS); c->base = 1; }
-        data += len[k]; t0 += 8 * (size_t)len[k];
-    }
 }
 
 /* ------------------------------------------------------------------ the council */

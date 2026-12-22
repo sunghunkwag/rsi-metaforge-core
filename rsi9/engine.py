@@ -94,7 +94,6 @@ def lib():
             "ulm_slot": (None, [P, S, P, P, I, P]), "ulm_selector": (None, [P, S, P, P, I, P, P]),
             "ulm_mix": (None, [P, P, ctypes.c_uint32, P, I, P, P, I, P, P, I, F, F, P, P, P, P]),
             "ulm_council": (I, [P, I, I, I, I, P, I, I, P, P, P, P, P, D, D, I, P, P, P, P]),
-            "ulm_resonance": (None, [P, S, P, P, I, I, P, P, P]),
             "ulm_meaning": (U, [P, S, P, P, I]), "ulm_shorten": (None, [P, S, P, P, I, S]),
             "ulm_learner_new": (P, [P, I, P, I, F, F, I]), "ulm_learner_free": (None, [P]), "ulm_learner_copy": (P, [P]),
             "ulm_read": (D, [P, S, I]), "ulm_ask": (D, [P, S, I]),
@@ -262,16 +261,6 @@ class Streams:
         if self.n == 1:
             return c[:8 * use]
         return np.concatenate([c[a:min(b, a + 8 * use)] for a, b in zip(at[:-1], at[1:])])
-
-    def resonance(self, line: str, use: int = 1 << 30) -> np.ndarray:
-        """How strongly a slot answers the learner's error, stream by stream (their first ``use`` bytes):
-        the bits it would save, to first order, if it were heard with a small weight. It costs a
-        fraction of a try. (A selector has no opinions of its own and does not resonate.)"""
-        METER.slot(int(np.minimum(self.len, use).sum()), line)
-        out = np.empty(self.n, dtype=np.float64)
-        lib().ulm_resonance(_scratch()[0], line.encode(), self.data.ctypes.data, self.len.ctypes.data, self.n, use,
-                            self.error.ctypes.data, self.room.ctypes.data, out.ctypes.data)
-        return out
 
     def council(self, columns, prices, inside: int, use: int, weight, moves: int, brief: int = 40):
         """The learner's own slots (the first ``inside`` of ``columns``) and slots that would join it, each
