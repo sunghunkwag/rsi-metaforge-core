@@ -1,0 +1,12 @@
+28 streams with both lives
+both together                against either +1.60 +- 0.49   against the better of the two +0.40
+both together, rate .007     against either +2.59 +- 0.46   against the better of the two +1.39
+rate .005                    against either +2.86 +- 0.44   against the better of the two +1.65
+4 shares of computing against one: +1.19 +- 0.28  (28 streams)
+16 shares of computing against one: +1.61 +- 0.32  (28 streams)
+--- everything at once, against the learner of life 1 after one share
+sixteen shares of computing                                                 +1.61 +- 0.32  better on 26/28
+mixing as others do it (second layer, two last corrections, slower trust)   +0.73 +- 0.09  better on 27/28
+sixteen shares and twice the size                                           +3.07 +- 0.42  better on 28/28
+all three                                                                   +3.64 +- 0.44  better on 28/28
+bits a byte, geometric mean: 1.9552 1.9240 1.8960 1.8854

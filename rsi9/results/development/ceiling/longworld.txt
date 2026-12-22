@@ -1,0 +1,12 @@
+python 327680 before: grown 1.2814 by hand 1.3999 birth 4.5738
+  grown author             x1: 1.1810 bits a byte   first part 1.4797 > 1.3944  rounds 20  82 s
+  author of birth          x1: 1.2468 bits a byte   first part 1.4797 > 1.4491  rounds 23  85 s
+  hand-written variation   x1: 1.1675 bits a byte   first part 1.4797 > 1.3808  rounds 24  82 s
+  grown author             x4: 1.1737 bits a byte   first part 1.4797 > 1.3866  rounds 85  268 s
+  author of birth          x4: 1.2205 bits a byte   first part 1.4797 > 1.4198  rounds 99  305 s
+machine 327680 before: grown 1.2551 by hand 1.7001 birth 2.8995
+  grown author             x1: 1.2930 bits a byte   first part 3.3642 > 3.2634  rounds 22  84 s
+  author of birth          x1: 1.3181 bits a byte   first part 3.3642 > 3.3052  rounds 24  78 s
+  hand-written variation   x1: 1.3127 bits a byte   first part 3.3642 > 3.2651  rounds 25  84 s
+  grown author             x4: 1.3242 bits a byte   first part 3.3642 > 3.2525  rounds 94  318 s
+  author of birth          x4: 1.3212 bits a byte   first part 3.3642 > 3.2696  rounds 119  297 s

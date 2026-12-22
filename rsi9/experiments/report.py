@@ -94,6 +94,19 @@ def tables(d: dict, foresight: dict | None, title: str) -> str:
     return "\n".join(out) + "\n"
 
 
+def headline(R: dict) -> str:
+    """The title of panel a, from the readings C1 and C2: true whatever they came to."""
+    c1, c2 = R["C1"], R["C2"]
+    first = "ahead of a frozen author" if c1["holds"] else "not clearly ahead of a frozen author"
+    if c2["holds"]:
+        second = "and of a hand-written rule"
+    elif c2["advantage"] < 0 and c2["p_lives"] <= 0.05:
+        second = "behind a hand-written rule"
+    else:
+        second = "level with a hand-written rule"
+    return f"Never-met kinds: {first}, {second}"
+
+
 def figure(d: dict, path: Path) -> None:
     """Above: the advantage over birth at every age. Below: what the readings compare, kind by kind."""
     import matplotlib
@@ -129,7 +142,7 @@ def figure(d: dict, path: Path) -> None:
                    arrowprops={"arrowstyle": "-", "lw": 0.6, "color": ink[k], "shrinkA": 1, "shrinkB": 1}, annotation_clip=False)
     a.set_xlabel("age (days, doubling)")
     a.set_ylabel("fewer bits than at birth (%)")
-    a.set_title("Never-met kinds: ahead of a frozen author, not of a hand-written rule")
+    a.set_title(headline(R))
     rows = [("B1", "author of the last day\nagainst author of birth, awake"), ("B2", "the same, asleep"), ("C1", "a whole life: own author\nagainst one that never changes"),
             ("C2", "a whole life: own author\nagainst hand-written variation"), ("F1", "council against trying\nparts one by one")]
     rng = np.random.default_rng(0)

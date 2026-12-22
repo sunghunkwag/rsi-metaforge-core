@@ -181,6 +181,44 @@ registered lives 1 to 4, on the 28 development streams, with the old core and wi
 
 Points 12 to 14 therefore understate what a grown author can do.
 
+## Where the ceiling is
+
+**16.** (`ceiling/`, made on the development streams while the second registered runs were going on, with the repaired core and the
+grown learners of the registered lives 1 and 2.) How much is there still to be had in this world, by every way known to the working
+session? Against the learner of day 128 after one waking with one share of computing, on the second half of 28 streams:
+
+| What is added | gain |
+| --- | --- |
+| four shares of computing for the waking | +1.2 +- 0.3% |
+| sixteen shares | +1.6 +- 0.3% |
+| the mixing of the strong compressors: a learned second layer (+0.4), two last corrections of the prediction (+0.5), slower trust (+0.1), together | +0.7 +- 0.1% |
+| sixteen shares and twice the size (with the lines another life found for the same stream) | +3.1 +- 0.4% |
+| all three | +3.6 +- 0.4% |
+
+A second opinion a slot (its raw probability, its confidence), a fast counter, the last bits seen in a context, other learning rates
+and weights inherited by new contexts gave nothing or did harm. Reading 64 to 1,024 KB of the *other* kinds first, with tables large
+enough to keep them, made the prediction of a kind not among them worse (by 2 to 8% on average over seven kinds, `know.py`).
+
+So a life brings 9 to 10% on these streams and all that is known beyond it 3 to 4%. **A code length has a floor, and in excerpts of 16 KB
+the system lives close to it. No loop can take off there, however well it works: there is nowhere to go.** With more of the same
+kind the floor lies deeper: after 4 MB of Python source the same grown learner, without any rewriting for it, needs 11% fewer bits
+than after 8 KB, after 4 MB of machine code 8% (`long.py`).
+
+**17. Two worlds with more room** (`ceiling/longworld.py`, `ceiling/proof_*.py`; probes of one or a few streams each, made while
+the second registered runs were going on).
+
+*Long streams.* A waking on 256 KB of Python source from this machine's library (other code than any kind of the pools), scored on the
+next 64 KB, slot tables of 2^20 buckets: the grown learner of life 1 needs 1.281 bits a byte without rewriting, 1.181 rewritten by its
+own author, 1.247 by the author of birth and 1.168 by hand-written variation; with four times the computing its own author gets 1.174.
+On machine code the next 64 KB were unlike the first 256 KB and every rewriting made them worse. So the author of birth is far behind
+here too, and hand-written variation is again a little ahead of the grown author, on one stream.
+
+*Proofs.* The 1,776 theorems of propositional calculus in `set.mm` (the region the repository's proof searches have read; the pinned
+file, fetched by hash), read one after another as "hypotheses|goal:label of the last step of the human proof". The learner of birth
+needs 42 bits for a label, the learner written by hand 9.8, the learners of day 128 of all four arms 8.8 to 9.0, and those of day 4
+already 8.8. What a life acquires on data carries over to a kind of text no life met, by about a tenth, and it is acquired in four
+days whoever writes.
+
 ## The meter
 
 The constants of `engine.Meter` were fitted to the machine of the development (Intel Xeon at 2.1 GHz);
