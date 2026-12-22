@@ -11,6 +11,7 @@ on:
       - "rsi6/**"
       - "rsi7/**"
       - "rsi8/**"
+      - "rsi9/**"
       - "studies/**"
       - "latent/**"
       - ".github/workflows/rsi6-tests.yml"
@@ -19,6 +20,7 @@ on:
       - "rsi6/**"
       - "rsi7/**"
       - "rsi8/**"
+      - "rsi9/**"
       - "studies/**"
       - "latent/**"
       - ".github/workflows/rsi6-tests.yml"
@@ -409,3 +411,28 @@ jobs:
 
       - name: RSI-8 episodes, ternary frame, level-2 loop and reading
         run: python -m unittest rsi8.tests.test_core
+
+  # RSI-9 (rsi9/): a learner of byte streams that writes its own next parts. The C core is compiled by the
+  # runner's gcc on first use. The tests check that every string is a program, that measuring slot by slot
+  # equals the whole learner, that nothing sees the future, that the error's broadcast finds what a full
+  # try finds, that arms of a seed meet the same world, that a life and an exam follow from their
+  # arguments, and the reading's signs, controls, items and family. No test reads a sealed kind.
+  rsi9:
+    name: RSI-9 (the learner that writes its own parts)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install NumPy
+        run: python -m pip install numpy==2.5.3
+
+      - name: RSI-9 engine, life, exams and reading
+        run: python -m unittest rsi9.tests.test_core

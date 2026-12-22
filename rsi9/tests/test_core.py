@@ -1,0 +1,236 @@
+"""Tests of RSI-9. They read the train and gate kinds only; one test checks that a life does too.
+
+    python -m unittest rsi9.tests.test_core
+"""
+from __future__ import annotations
+
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+import numpy as np
+
+from rsi9 import engine as E
+from rsi9 import exam, world
+from rsi9 import life as L
+from rsi9.experiments import reading as R
+
+SOME = ("", "0b", "1b0b", "2b1b0b", "l", "s7*0b+", "4b0b4r", "p4%1b", "!", "!0b8/")
+X = [world.stream(k, 0, 0, 2048) for k in world.kinds("train")]
+
+
+def random_learner(rng):
+    slots = [L.random_line(rng, False) for _ in range(int(rng.integers(1, 12)))]
+    sels = [L.random_line(rng, True) for _ in range(int(rng.integers(1, 5)))]
+    return tuple(dict.fromkeys(slots)) + tuple(dict.fromkeys(sels))
+
+
+class Engine(unittest.TestCase):
+    def test_every_string_is_a_program(self):
+        rng = np.random.default_rng(1)
+        for _ in range(60):
+            junk = "".join(chr(c) for c in rng.integers(33, 126, 20))
+            v = E.bits((junk.replace("!", ""), "!" + junk), X[int(rng.integers(len(X)))][:300])
+            self.assertTrue(np.isfinite(v) and 0 < v < 300 * 16)
+
+    def test_slot_by_slot_equals_the_whole_learner(self):
+        rng = np.random.default_rng(2)
+        S = E.Streams(X)
+        for g in [SOME, E.BLANK] + [random_learner(rng) for _ in range(6)]:
+            whole = np.array([E.bits(g, x) for x in X])
+            np.testing.assert_allclose(S.set(g), whole, rtol=1e-6)
+
+    def test_nothing_sees_the_future(self):
+        a = X[0].copy()
+        b = a.copy()
+        b[1000:] = 7
+        for g in (SOME, ("l", "d", "0b1bl", "!d9m")):
+            la, lb = E.Learner(g), E.Learner(g)
+            self.assertEqual(la.read(a[:1000].tobytes()), lb.read(b[:1000].tobytes()))
+            Sa, Sb = E.Streams([a]), E.Streams([b])
+            for p in E.split(g)[0]:
+                np.testing.assert_array_equal(Sa.slot(p)[:8000], Sb.slot(p)[:8000])
+
+    def test_asking_and_writing_change_nothing(self):
+        t = "".join("0b1b2b\n1b0bl\n2b\n" for _ in range(30)).encode()
+        for g in (SOME, ("0b1bl", "3bd", "s0b+", "!l")):
+            one, two = E.Learner(g), E.Learner(g)
+            one.read(t), two.read(t)
+            a = one.ask(b"0b1b2b\n")
+            one.write(20, 5)
+            one.write(5, 6, "!")
+            self.assertEqual(a, one.ask(b"0b1b2b\n"))
+            self.assertEqual(one.read(t), two.read(t))
+
+    def test_a_copy_goes_its_own_way(self):
+        t = b"0b1b2b\n1b0bl\n" * 20
+        one = E.Learner(SOME)
+        one.read(t)
+        two = one.copy()
+        self.assertEqual(one.ask(b"1b0b\n"), two.ask(b"1b0b\n"))
+        two.read(b"9b9b9b\n" * 30)
+        self.assertNotEqual(one.ask(b"9b9b\n"), two.ask(b"9b9b\n"))
+        three = E.Learner(SOME)
+        three.read(t)
+        self.assertEqual(one.read(t), three.read(t))
+
+    def test_writing_follows_what_was_read(self):
+        l = E.Learner(SOME)
+        l.read(b"0b1b2b\n3b2b1b\n1b2b\n" * 40)
+        lines = l.write(200, 3)
+        self.assertEqual(lines, l.write(200, 3))
+        self.assertTrue(all(set(x) <= set(E.TOKENS) and len(x) <= E.MAX_LINE for x in lines))
+        self.assertGreater(np.mean([x.count("b") * 2 == len(x) for x in lines]), 0.7)
+        self.assertLess(l.ask(b"0b1b2b\n"), l.ask(b"%&|^^a\n") / 2)
+
+    def test_meaning_and_shortest_form(self):
+        S = E.Streams(X)
+        self.assertEqual(S.meaning("0b1b"), S.meaning("1b0b"))              # the same contexts under other names
+        self.assertEqual(S.meaning("0b"), S.meaning("0b55*"))
+        self.assertNotEqual(S.meaning("0b"), S.meaning("1b"))
+        self.assertNotEqual(S.meaning("0b"), S.meaning("!0b"))
+        self.assertEqual(S.shorten("0b3+3-7"), "b")                   # an instruction that finds no number reads 0
+        for p in ("5&0b:+2/1b", "!0b8/77*"):
+            q = S.shorten(p)
+            self.assertLessEqual(len(q), len(p))
+            self.assertEqual(S.meaning(p), S.meaning(q))
+
+    def test_one_more_line_and_places(self):
+        S = E.Streams(X[:4])
+        S.set(SOME)
+        np.testing.assert_allclose(S.added("3b"), E.Streams(X[:4]).set(E.placed(SOME, "3b", None)), rtol=1e-6)
+        np.testing.assert_array_equal(S.added("!1b8/"), E.Streams(X[:4]).set(E.placed(SOME, "!1b8/", None)))
+        full = tuple(f"{i}b" for i in range(10)) + tuple(f"{i}b0b" for i in range(1, 6)) + ("!",)
+        S.set(full)
+        places = S.places("l")
+        self.assertEqual([p for p, _ in places], list(range(15)))
+        np.testing.assert_array_equal(places[3][1], E.Streams(X[:4]).set(E.placed(full, "l", 3)))
+
+    def test_resonance_tells_what_will_help(self):
+        S = E.Streams([world.stream("train/code_c", 0, 0, 8192)])
+        b = float(S.set(("", "0b", "!"))[0])
+        lines = ["1b0b", "2b1b0b", "l", "7b", "p", "5", "0b", "9b8/"]
+        r = np.array([S.resonance(x)[0] for x in lines])
+        g = np.array([b - S.added(x)[0] for x in lines])
+        self.assertGreater(np.corrcoef(np.argsort(np.argsort(r)), np.argsort(np.argsort(g)))[0, 1], 0.6)
+        self.assertIn(int(np.argmax(g)), np.argsort(-r)[:2])
+
+
+class Life(unittest.TestCase):
+    CFG = L.Life(days=2, streams=2, wake=L.Wake(work=0.12e9, heard=12, slots=4, selectors=2),
+                 sleep=L.Sleep(day=6, heard=6, slots=3, selectors=2, best=2))
+
+    def test_wake_keeps_its_budget_and_only_gains(self):
+        x = world.stream("train/table_weather", 1, 0, 4096)
+        for mode, author in (("self", SOME), ("hand", None), ("soup", None)):
+            rec = L.Record(["0b1b", "1b2b", "!0b8/"] * 5, ["99", "p", "!p"] * 5)
+            runs = []
+            for _ in range(2):
+                w = E.METER.ns
+                runs.append(L.wake(L.Improver(mode, author), rec, E.BLANK, x, np.random.default_rng(4), L.Wake(work=0.15e9)))
+                self.assertLess(E.METER.ns - w, 0.4e9)
+            self.assertEqual(runs[0], runs[1])
+            g, kept, dropped, course = runs[0]
+            c = [b for _, _, b in course]
+            self.assertTrue(all(b <= a for a, b in zip(c[:-1], c[1:])) and c[-1] < c[0])
+            slots, sels = E.split(g)
+            self.assertTrue(1 <= len(slots) <= E.MAX_SLOTS and 1 <= len(sels) <= E.MAX_SELECTORS)
+            self.assertAlmostEqual(c[-1], E.bits(g, x), delta=0.02)
+            self.assertEqual(len(rec.kept), 15)                                   # a job does not touch the record it was given
+
+    def test_lives_of_a_seed_share_their_world_and_never_read_sealed_kinds(self):
+        seen = {}
+        real = world.stream
+        try:
+            for arm in L.ARMS:
+                calls = []
+
+                def spy(kind, *a, **k):
+                    calls.append((kind,) + a)
+                    return real(kind, *a, **k)
+                world.stream = spy
+                d = L.live(arm, 5, world, self.CFG, log=lambda s: None)
+                seen[arm] = calls
+                self.assertEqual(len(d["days"]), 3)
+                self.assertEqual(tuple(d["days"][0]["learner"]), E.BLANK)
+                learner, rec = L.state(d, 2)
+                self.assertEqual((len(rec.kept), len(rec.dropped)), (d["days"][2]["kept"], d["days"][2]["dropped"]))
+        finally:
+            world.stream = real
+        for arm in L.ARMS:
+            self.assertEqual(seen[arm], seen["self"])
+            self.assertFalse([c for c in seen[arm] if c[0].startswith("sealed/")])
+            self.assertFalse([c for c in seen[arm] if c[1] == world.DEV_INSTANCE])
+
+    def test_pools(self):
+        pools = [set(k.split("/")[1] for k in world.kinds(p)) for p in ("train", "gate", "sealed")]
+        self.assertEqual([len(p) for p in pools], [16, 12, 22])
+        self.assertEqual(len(set.union(*pools)), 50)
+        for k, v in world.pack().items():
+            self.assertEqual(v.shape, (4, 16384), k)
+
+    def test_acquire(self):
+        x = world.stream("gate/table_co2", 0, 0, 4096)
+        r = exam.acquire(L.Improver("self", SOME), L.Record(), SOME, x, 1, L.Wake(work=0.15e9))
+        self.assertLess(r["after"], r["before"])
+        d = x.tobytes()
+        self.assertAlmostEqual(r["before"] * 2048, E.bits(SOME, x) - E.Learner(SOME).read(d[:2048]), delta=1e-3)
+
+
+class Reading(unittest.TestCase):
+    def test_signs_and_units(self):
+        rng = np.random.default_rng(3)
+        kinds = [f"k{i // 2:02d}" for i in range(44)]
+        t = R.tested(2.0 + rng.normal(0, 1, (8, 44)), kinds)
+        self.assertAlmostEqual(t["advantage"], 2.0, delta=0.4)
+        self.assertEqual((t["n_kinds"], t["n_lives"], t["lives_positive"]), (22, 8, 8))
+        self.assertLess(t["p_kinds"], 1e-4)
+        self.assertAlmostEqual(t["p_lives"], 2 / 256)
+        null = R.tested(rng.normal(0, 1, (8, 44)), kinds)
+        self.assertGreater(null["p_kinds"], 0.01)
+
+    def test_verdict_needs_everything(self):
+        good = {"advantage": 1.0, "p_kinds": 1e-5, "p_lives": 0.0078, "cpu": 1.0}
+        cases = {"good": good, "sign": {**good, "advantage": -1.0}, "lives": {**good, "p_lives": 0.07}, "cpu": {**good, "cpu": 1.3},
+                 "kinds": {**good, "p_kinds": 0.04}}
+        out = {n: dict(r) for n, r in cases.items()}
+        R.verdicts(out, list(out), {n: r["p_kinds"] for n, r in out.items()} | {"x": 0.5, "y": 0.9})
+        self.assertEqual({n: r["holds"] for n, r in out.items()}, {"good": True, "sign": False, "lives": False, "cpu": False, "kinds": False})
+
+    def test_exams_are_read_as_planned(self):
+        """Made-up exams of three lives in two parts: a system 10% better than birth and 4% better than
+        birth with more computing, an improver that gains 2% with every doubling of its age."""
+        def rows(seed, slow):
+            for n, (k, i) in enumerate((f"sealed/{c}", i) for c in "abcde" for i in range(2)):
+                b = 2.0 + 0.1 * n + 0.01 * seed
+                yield k, i, "birth", b, 1.0
+                yield k, i, "birth+", b * np.exp(-0.06), 1.25
+                yield k, i, "system self", b * np.exp(-0.10), slow
+                for d in (0, 4, 8, 16):
+                    yield k, i, f"improver self {d}", b * np.exp(-0.02 * np.log2(max(d, 1))), 1.0
+        for slow, second, want in ((1.1, "birth", 10.0), (1.3, "birth+", 4.0)):
+            with tempfile.TemporaryDirectory() as d:
+                for seed in (1, 2, 3):
+                    r = [{"kind": k, "instance": i, "job": j, "after": v, "before": v, "cpu": c, "work": 1, "tries": 1} for k, i, j, v, c in rows(seed, slow)]
+                    for part in (0, 1):
+                        (Path(d) / f"awake_{seed}_{part}.json").write_text(json.dumps({"seed": seed, "days": 16, "rows": r[part::2]}))
+                    adv = {"birth": [2.0] * 4, "last": [2.0 * np.exp(-0.03)] * 4}
+                    (Path(d) / f"asleep_{seed}.json").write_text(json.dumps({"kinds": ["a", "a", "b", "b"], "rows": [
+                        {"start": "birth", "repeat": 0, "author": a, "bits": b, "cpu": 1.0} for a, b in adv.items()]}))
+                W = R.Awake(Path(d), (1, 2, 3))
+                a1 = W.compare("system self", "birth", "birth+")
+                self.assertEqual(a1["second"], second)
+                self.assertAlmostEqual(a1["advantage"], want)
+                self.assertAlmostEqual(a1["as planned"]["cpu"], slow)
+                g = W.growth()
+                self.assertEqual(g["ages"], [4, 8, 16])
+                self.assertAlmostEqual(g["advantage"], 2.0)
+                self.assertAlmostEqual(R.asleep(Path(d), (1, 2, 3))["advantage"], 3.0)
+
+    def test_family_counts_the_earlier_protocols(self):
+        self.assertEqual(len(R.earlier_comparisons()), 9)
+
+
+if __name__ == "__main__":
+    unittest.main()
