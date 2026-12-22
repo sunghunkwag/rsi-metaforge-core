@@ -1842,3 +1842,23 @@ reported this to the Owner at 19:50 KST.
 **How it is carried out.** RSI-10 (`rsi10/`): the frame becomes the system's to write. A learner may hold up to 63 slots and 8
 selectors, and a third sort of line, a refiner, corrects the final prediction under a context the line computes, in the same language.
 The registered test keeps the world and the exams of RSI-9 and adds an arm in which the same system has RSI-9's frame.
+
+**The Owner's words during the work (2026-12-22, 11:22 UTC; 20:22 KST), verbatim:**
+
+> 지금 제대로 시도 하는게냐? 인간 이해 범위를 뛰어넘는 도약 시도!  한계를 돌파하라
+
+(In English: "Are you attempting this properly now? Attempt a leap beyond the range of human understanding! Break through the
+limit.") Read as a call to make RSI-10 a bolder attempt. The session answered that what it was building moved one wall and was a
+step, not a leap, and added two changes: words of the system's own, offered from its record and judged by its own prediction
+(measured first and left out, since the system judged every offered word harmful), and a world of streams four times as long.
+
+**Where instruction 44 stands (2026-12-22, 17:10 UTC; 2026-12-23, 02:10 KST).** The analysis is in `rsi9/README.md`. RSI-10's registered test ran twice:
+the first run was void (exam processes beyond a runner's memory; repaired in the workflow and recorded in `rsi10/PLAN.md` before the
+second) and the second, from commit `7136ca1`, was read once (`rsi10/results/registered/`). **By the plan's rule RSI-9's claim holds
+again**: +10.5% against birth on never-met kinds (A1), the author of the last day ahead of the author of birth by 5.0% awake (B1) and
+1.2% asleep (B2), +2.5% against an author that never changes (C1), and, for the first time, +0.9% against hand-written variation (C2).
+**What RSI-10 itself asked does not hold**: writing its frame is +0.5% against the same life in RSI-9's frame (G1, 10 of 16 lives),
+because a larger learner affords fewer tries when it rewrites itself, and there is no take-off (T): the system filled its new room on
+its eighth day and then grew by 0.005% a day. The leap that instructions 41 and 44 ask for did not come; across three registered tests
+the system grows as fast as the room it is given and more slowly every day. The session reported this to the Owner. The work is on the
+branch `rsi10/learner-that-writes-its-frame` and a draft pull request, and is not merged (instructions 16 and 36).

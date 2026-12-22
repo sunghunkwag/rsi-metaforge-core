@@ -10,8 +10,22 @@ environments are published benchmark families from operations research and predi
 as data and scored against their published references; a third form, formal proof, reads the
 Metamath database `set.mm` and accepts a proof only if the checking rule of the language does.
 
-## Status (2026-12-22)
+## Status (2026-12-23)
 
+* **RSI-10 (2026-12-22 and 23, instruction 44): the learner of RSI-9 writes its own frame too, in a world of streams four times as
+  long. By the plan's rule the claim holds again and the system's own writing is now ahead of hand-written variation; writing its
+  frame does not pay once the system rewrites itself for the stream, and there is no take-off.** A new package,
+  [`rsi10/`](rsi10/README.md). Asked why RSI-9 stopped, its records and diagnostics said: in four days its learner filled its fixed
+  size and its author had learnt what it learns, and what was left lay in a frame it could not change, in a world close to its floor
+  (`rsi9/README.md`, "Why there was no take-off"). RSI-10 lets the system write how large its learner is (up to 63 slots, 8 selectors)
+  and a new sort of line that corrects its final prediction, and gives it streams of 32 to 64 KB. Words of its own, a third change,
+  were measured first and left out: the system's own judgment found every word offered to it harmful. The registered test
+  (`rsi10/PLAN.md`; its first run void through a memory limit of the runners, repaired and recorded) on the 22 sealed kinds, sixteen
+  lives of 64 days an arm: after its life the system needs 10.5% fewer bits than at birth (A1); its author of the last day makes
+  better modifications than its author of birth, by 5.0% awake (B1) and 1.2% asleep (B2); it is 2.5% ahead of a life whose author never
+  changes (C1) and 0.9% ahead of one with hand-written variation (C2, 14 of 16 lives). **What does not hold:** against the same life in
+  RSI-9's frame it is only 0.5% ahead (G1, 10 of 16 lives), because a larger learner affords fewer tries when it rewrites itself; it
+  filled its new room on its eighth day and then grew by 0.005% a day (T, no take-off). On a draft pull request, not merged.
 * **RSI-9 (2026-12-22, instructions 41 to 43): a learner of any stream of bytes that writes its own next parts. By the plan's rule
   the claim holds: both halves of the hypothesis in one registered test, and the recursion pays more with age. The system is level
   with a rule a person wrote, and there is no take-off.** A new package, [`rsi9/`](rsi9/README.md). The learner is a list of short
@@ -413,6 +427,7 @@ later instruction are recorded in [`rsi6/OWNER_DIRECTIVE.md`](rsi6/OWNER_DIRECTI
 | **RSI-7, registered test, 2026-12-19** | a search rule of 171 numbers, by itself as the improver (controls: a frozen rule, separable CMA-ES) | **not passed by its rule**: designed start, first half holds (+0.188 against its start and +0.118 against separable CMA-ES on unseen kinds, 6 of 6 loops), second half does not (-0.0082); blank start, both halves in 5 loops of 6, one blank rule stuck (exact p 0.0625) |
 | RSI-7, S2 (a second protocol for the blank start), 2026-12-19 | the same, from blank rules of six new seeds; a meta-step may hand on one of its four best candidates | both halves hold (+1.043 and +0.149; 6 of 6 loops; Holm over four tests with the first protocol's) |
 | RSI-7, S1, 2026-12-19 | the rule's frame, extended by a proposal from outside the loop (one more direction to sample along) | not passed: -3.522 against -3.347 on the train families, -0.006 on the sealed panel (p 0.33) |
+| **RSI-10, registered test, 2026-12-23** (its first run void through a runner's memory) | RSI-9's learner, which also writes its frame (size, selectors, refiners), on streams of 64 KB (controls: the same life in RSI-9's frame, an author that never changes, hand-written variation) | **passed by its rule** on 22 never-met kinds, 16 of 16 lives: +10.5% against birth, the last author against the first +5.0% awake and +1.2% asleep, +2.5% against a frozen author, +0.9% against hand-written variation. Not: +0.5% against RSI-9's frame; full on day 8, then +0.005% a day: no take-off |
 | **RSI-9, registered test, 2026-12-22** (repeated with the core repaired; the first run is void) | the programs a learner of byte streams is made of, written and judged by the learner itself (controls: an author that never changes, hand-written variation, random programs) | **passed by its rule** on 22 never-met kinds of real data, 16 of 16 lives each: +9.4% against birth, the last author against the first +5.3% awake and +0.9% asleep, +4.0% against a life whose author never changes, a lead that widens by 0.17% a doubling of age. Not: level with hand-written variation (-0.3%); about +0.5% a doubling of age, no take-off |
 | **RSI-8, registered test, 2026-12-21** | the improver (a search rule of 171 numbers, scored on small jobs of improving solver rules), by itself as the searcher (controls: the frozen starting improver, separable CMA-ES; a ternary arm) | **not passed by its rule**: A1 holds (+0.116 against the starting improver on sealed families, 6 of 6 loops; +0.124 against separable CMA-ES), B1 does not (+0.016 as the maker of the next improver, 6 of 6 loops, exact p 0.069 over 18 cells); every arm ends at +0.116 to +0.124; no gain at RSI-7's full size (+0.0002) |
 
@@ -464,7 +479,7 @@ downloads each file from its publisher and pins it by SHA-256 in
 ## Reproduce
 
 Python 3.13 and NumPy 2.5.3; PyTorch (CPU) only for the controller study in `studies/memory_plasticity/`;
-scikit-learn 1.9.1 and a C compiler for `rsi7/` and `rsi8/`; a C compiler for `rsi9/`.
+scikit-learn 1.9.1 and a C compiler for `rsi7/` and `rsi8/`; a C compiler for `rsi9/` and `rsi10/`.
 
 ```bash
 pip install numpy==2.5.3
@@ -487,6 +502,8 @@ python -m rsi6.improver.run reproduce --builder 14800b2871168d6cd3f3caa9b1dfedbb
 python -m unittest rsi7.tests.test_core           # RSI-7: the rules in C, the loop and its gate, the statistics, the held-out kinds
 python -m unittest rsi8.tests.test_core           # RSI-8: episodes, the ternary frame, the level-2 loop and its gate, the reading
 python -m unittest rsi9.tests.test_core           # RSI-9: the learner in C, the council against NumPy, lives, exams, the reading
+python -m unittest rsi10.tests.test_core          # RSI-10: the frame and refiners against the whole learner, RSI-9's engine kept, the arms' frames
+python rsi10/experiments/recheck.py rsi10/results/registered $(seq -s, 33 48) # every registered reading of RSI-10, from its raw records
 python rsi9/experiments/recheck.py rsi9/results/repaired $(seq -s, 17 32)    # every registered reading of RSI-9, from its raw records
 python -m rsi6.experiments.independent_check     # every committed proof of the registered tests, checked again
 python -m rsi6.experiments.reread_proof_paired   # the paired second reading of amendments 7 and 8
@@ -525,6 +542,8 @@ rsi7/                  RSI-7: a search rule that searches for its own successor 
                        PLAN_S2.md; core/srs.c; results/)
 rsi8/                  RSI-8: the improver is what gets improved, on RSI-7's engine (README.md; PLAN.md, PLAN_CPU.md;
                        results/)
+rsi10/                 RSI-10: RSI-9's learner, which writes its frame too, on longer streams (README.md; PLAN.md; core/ulm.c;
+                       results/)
 rsi9/                  RSI-9: a learner of byte streams that writes its own next parts (README.md; PLAN.md, PLAN_2.md; core/ulm.c;
                        data/: 50 kinds of real data; results/)
 studies/               development studies outside the rsi6 package (memory_plasticity/: a PyTorch controller)
@@ -552,6 +571,9 @@ OUTER_LOOP_CONSTITUTION.md
   that every arm reaches. The improved improver is not shown to be a better maker of improvers,
   the recursion added nothing its tests can see, and the gain does not carry to a job twelve
   times as large.
+* RSI-10's registered test passed by its rule for RSI-9's claim; its own question, whether writing its frame pays, was answered no,
+  and there was no take-off: the system filled its new room in eight days and then hardly grew. One level was tested, so it is not
+  called recursive self-improvement.
 * RSI-9's registered test passed by its rule at one scale: excerpts of 16 KB, learners of 31 small programs, the task of predicting
   the next bit; its first run was void through a defect of the core and the pass is the second protocol's. One level was tested (day
   128 against birth), so it is not gate R3 and is not called recursive self-improvement. A person's rule of variation does as well,

@@ -58,8 +58,8 @@ BESIDE = (("`awake_*.json.gz`", "the exams awake, one row a job and a stream: se
 
 def tables(d: dict, foresight: dict | None, title: str) -> str:
     R, end = d["readings"], d["days"]
-    out = [f"# {title}", "", f"Written by `rsi9/experiments/report.py` from the records of the exams: {len(d['seeds'])} lives an arm, {end} days, {d['streams']} streams.",
-           "An advantage is 100 times the mean logarithm of the ratio of the code lengths of the unseen halves; positive favours the first side.", "",
+    out = [f"# {title}", "", f"Written by `rsi10/experiments/report.py` from the records of the exams: {len(d['seeds'])} lives an arm, {end} days, {d['streams']} streams.",
+           "An advantage is 100 times the mean logarithm of the ratio of the code lengths of the unseen parts (the last quarter of each stream); positive favours the first side.", "",
            "## The readings that decide", ""] + readings_table(R, CLAIM)
     yes = lambda v: "**holds**" if v else "**does not hold**"
     out += ["", f"By the plan's rule the claim (A1, B1 and B2) {yes(d['claim']['holds'])}; C1, that the recursion pays, {yes(d['claim']['recursion_pays'])}; "
@@ -80,7 +80,7 @@ def tables(d: dict, foresight: dict | None, title: str) -> str:
                 "| " + " | ".join(f"{np.mean([r['all'] for r in rows if r['author'] == n]):.1f}" for n in names) + " |"]
         some = [r for r in rows if "after reading" in r and r["author"] != "self 0"]
         out += ["", f"The author of day {end}, after reading only the last " + ", ".join(f"{k}: {np.mean([r['after reading'][k] for r in some]):.1f}" for k in some[0]["after reading"]) + " lines."]
-    out += ["", "## Every job", "", "Bits a byte of the unseen halves, geometric mean over kinds and lives, before and after rewriting; tries in full, CPU seconds and modelled seconds a stream.", "",
+    out += ["", "## Every job", "", "Bits a byte of the unseen parts, geometric mean over kinds and lives, before and after rewriting; tries in full, CPU seconds and modelled seconds a stream.", "",
             "| Job | before | after | tries | CPU | modelled |", "| --- | --- | --- | --- | --- | --- |"]
     out += [f"| {j} | {v['before']:.4f} | {v['after']:.4f} | {v['tries']:.0f} | {v['cpu']:.2f} | {v['work'] / 1e9:.2f} |" for j, v in d["levels"].items()]
     out += ["", "## Kind by kind", "", "| Kind | " + " | ".join(CLAIM) + " |", "| --- |" + " --- |" * len(CLAIM)]
@@ -103,12 +103,12 @@ def headline(R: dict) -> str:
     g1, c2 = R["G1"], R["C2"]
     first = "ahead of RSI-9's frame" if g1["holds"] else "not clearly ahead of RSI-9's frame"
     if c2["holds"]:
-        second = "and of a hand-written rule"
+        second = "ahead of a hand-written rule"
     elif c2["advantage"] < 0 and c2["p_lives"] <= 0.05:
         second = "behind a hand-written rule"
     else:
         second = "level with a hand-written rule"
-    return f"Never-met kinds: writing its frame, {first}, {second}"
+    return f"Never-met kinds: writing its frame, {first}; {second}"
 
 
 def figure(d: dict, path: Path) -> None:

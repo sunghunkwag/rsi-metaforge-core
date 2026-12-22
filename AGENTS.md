@@ -104,6 +104,13 @@ count rests on must be accepted by both Metamath checkers (`rsi6/kernel/metamath
   hand-written variation (C2, E1 do not hold), and there is no take-off. The sealed kinds have been read twice; a further
   reading of them is a further protocol of the family. It is on a branch and a draft pull request; instructions 16 and 36
   hold for it.
+* **RSI-10 (`rsi10/`), opened by instruction 44 (2026-12-22).** RSI-9's learner, which also writes its frame (up to 63 slots
+  and 8 selectors, and refiners), in a world of streams four times as long; RSI-9's rules hold for it, and its core with a learner
+  of at most 31 slots, 4 selectors and no refiner must give RSI-9's code lengths exactly (a test). Its registered test is
+  `rsi10/PLAN.md` (A1, B1, B2, C1 and G1 decide; T asks for a take-off); its first run was void (a runner's memory) and its second,
+  from commit `7136ca1`, was read on 2026-12-23 (`rsi10/README.md`): the claim, C1 and C2 hold; G1 and T do not. The sealed kinds
+  of `rsi9/data/streams.npz` have now been read three times. It is on a branch and a draft pull request; instructions 16 and 36
+  hold for it.
 * **The scheduled runs of Track R were stopped by the Owner on 2026-12-17** (recorded under
   instruction 37). Track R's records, gates and rules below stay as they are; nothing runs it now.
 * The proof form (`set.mm`) was closed as a line of work on 2026-12-01 (instructions 28 and 29)
