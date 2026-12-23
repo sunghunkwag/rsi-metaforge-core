@@ -136,3 +136,13 @@ Before, the closed system came to 65.3% of 800 open quantities after 482 million
 r, the growth of the efficiency over the growth of the effective units, was 0.6 to 1.0 in the first round of all three and at most 0.19 in every later one.
 
 The sizes of the plan are those of d with a larger last level, so that there is something left to win in round 4. They were not rehearsed with the repaired learner. The sizes of the levels, the looks and the panels were chosen on these runs, that is, on open quantities, and so that the gates have a chance to hold; the plan says so.
+
+## The first registered run, void (24 December, 3:05 to 4:00)
+
+It was started from commit `3852b04` (workflow run 51402170501). At 3:42 one of its 24 chains ended with an error of the code, 90 seconds after it had begun: `open-small` 102, level 0. By the plan that makes the run void. It was stopped at 4:00, before any exam had begun, so no sealed quantity was read.
+
+**The cause** was found in two tests that were written first. Now and then a question is studied before anything else is tried on it, and what every known rule would leave of it is written down as one row; or a search of a size drawn by lot is tried on it, which is another row. Since the open system looks whether the parts that a rule leaves are known, these parts are opened during the study, and
+now and then one of *them* was studied as well. The two wrote into the same row. One of them was lost, what was kept was a mixture of both, and an empty row was counted beside it. With no rule in the library yet, the empty row spoke of a rule that was not there, and that ended the run.
+
+**It had done harm for a long time without a sign.** In 27 tries of rehearsal c 30% of 134,179 studies were empty rows and at least 26% were mixtures, all in open chains; the closed system opens nothing during a study and was not touched. Everything above that an open mind has learnt from studies, in the labs and in all rehearsals, was learnt from such a table. Now every study has a row of its
+own. Two growths of the open system in the lab ended at 76.9 and 74.6% where the same seeds had ended at 75.8 and 75.8 before: what it learns had stood the damage.
