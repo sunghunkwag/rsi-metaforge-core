@@ -10,6 +10,7 @@ import copy
 import multiprocessing as mp
 import os
 import time
+from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 
@@ -132,11 +133,11 @@ def cores() -> int:
 
 
 def pmap(f, jobs: list) -> list:
-    """In processes that begin with what this one knows (fork)."""
+    """In processes that begin with what this one knows (fork). If one of them dies, so does the run: it does not wait for ever."""
     if cores() == 1 or len(jobs) < 2:
         return [f(j) for j in jobs]
-    with mp.get_context("fork").Pool(min(cores(), len(jobs))) as p:
-        return p.map(f, jobs, chunksize=1)
+    with ProcessPoolExecutor(min(cores(), len(jobs)), mp_context=mp.get_context("fork")) as p:
+        return list(p.map(f, jobs))
 
 
 def _exam(job):

@@ -177,6 +177,24 @@ class Core(unittest.TestCase):
         r = N.inquire(N.Law("#1 0 #1e-18 * #2e-18 + /", 1), N.Mind(), 1_000_000, 1)
         self.assertEqual(r["right"], 1)
 
+    def test_a_way_that_leads_back(self):
+        """Parts of a question whose parts are the question itself: the core once followed such a ring until its stack was full. Here every rule leaves something that is as large as before."""
+        back = rule((-2,), (-1,), (E.ADD, 0, 1))                                         # G + x
+        there = rule((-2,), (-1,), (E.SUB, 0, 1))                                        # G - x
+        for k in W.life()[:25]:
+            q = W.rows("curated")[k]
+            for seed in range(4):
+                r = N.inquire(N.Law(q["text"], q["d"]), knowing(back, there, FACTOR, LINE, TERM), 100_000, seed)
+                self.assertGreaterEqual(r["units"], 0 if r["right"] else 95_000)         # and it does not give up before the purse is used up
+
+    def test_an_answer_without_bound_is_wrong(self):
+        """Where the answer has no value and the quantity has one, the answer is wrong: this passed the system's own test once."""
+        A = C.explore(N.Mind(), learn.Archive(), 3e6, 3)
+        m, few = learn.learned(A), [k for k in W.curated()["screen"] if "abs" in W.rows("curated")[int(k)]["text"]][:12]
+        self.assertGreater(len(few), 5)
+        wrong = sum((C.examine(m, "curated", few, 300_000, seed)[:, 0] < 0).sum() for seed in range(4))
+        self.assertLessEqual(wrong, 1)                                                   # 48 inquiries into quantities that are bent somewhere
+
     def test_an_answer_that_fails_its_test_is_mended(self):
         """x0 * x1, but bent where x0 is above 2.9: often the 16 points with which an inquiry begins do not show it, and the form of x0 * x1 is taken for it. When the test at 16 new points fails, the inquiry
         goes on (once it gave up everything there and ended)."""

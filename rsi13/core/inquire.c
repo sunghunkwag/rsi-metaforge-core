@@ -11,8 +11,8 @@
  *   rule   try whether a rule that is known already holds here for one of the variables.
  * A rule that holds leaves questions with fewer variables: G and the parts that it names. A question without variables is a number, and so the quantity is found out when all that is left are sentences,
  * numbers and forms that are known. Which of these is done first is up to the *mind*: what it expects every act to save, for a question of that size that came about in that way, over what the act takes.
- * It always works where the cheapest way to the end leads, as far as it knows; what was tried in vain makes a question dearer. Before it gives an answer it tries it at 16 new points, and if it is wrong
- * there it finds the part that is wrong, gives that up and goes on.
+ * It always works where the cheapest way to the end leads, as far as it knows; what was tried in vain makes a question dearer. Before it gives an answer it tries it at new points, and if it is wrong there
+ * it finds the part that is wrong, gives that up and goes on.
  *
  * What is counted. One unit is one elementary operation on one list of values (seek.c). 16 values of the quantity cost ASK units; what was asked before is written down, and to look it up costs one unit
  * for 16 variables. To begin a search costs SEARCH units, and to work a rule or a form out one unit for every operation. The checks at the very end are not counted: they are the examiner's.
@@ -566,7 +566,7 @@ static Tree *look_for(Inq *I, Question *q, const int *rel, int n, long long unit
 typedef struct Node {
     struct Node *next; Question *q; int n0, n, c, kind, tries, have, open, dead, said; long long again; int *rel0, *rel, *ord, *turn, *fails; unsigned char *gone; Probe *pr;
     Row y, e; double diag[4], *prof, off; int seen;                  /* its print, as far as it was asked for */
-    double once, own, T, V, total; const double *rate, *dear, *doing, *menu; size_t cell; Split alt[NALT]; Answer *a; char tested; int no[4], nno;      /* no: forms that it turned out not to be */
+    double once, own, T, V, total; const double *rate, *dear, *doing, *menu; size_t cell; Split alt[NALT]; Answer *a; char tested, busy; int no[4], nno;      /* busy: it is being worked on, so a way that leads back to it leads nowhere; no: forms that it turned out not to be */
 } Node;
 
 static double toil_of(const Mind *M, int n, int from) { return n <= 0 ? 0 : M->toil[n] * (from >= 0 ? M->heavy[from] : 1); }
@@ -585,7 +585,7 @@ static double part_costs(const Inq *I, const Split *s, int k) {
     return toil_of(I->mind, s->nrel[k], s->q[k]->from);
 }
 static double split_costs(const Inq *I, const Split *s) {
-    double z = 0; if (s->bad) return 1e300; for (int k = 0; k <= s->rule->np; k++) { if (s->kid[k] && s->kid[k]->dead) return 1e300; z += part_costs(I, s, k); } return z;
+    double z = 0; if (s->bad) return 1e300; for (int k = 0; k <= s->rule->np; k++) { if (s->kid[k] && (s->kid[k]->dead || s->kid[k]->busy)) return 1e300; z += part_costs(I, s, k); } return z;
 }
 static int size_of(const Answer *a) {
     if (a->kind == A_NUM) return 1;
@@ -718,12 +718,12 @@ static void work_on(Inq *I, Node *o);
 static void go_on(Inq *I, Node *o, Split *s) {
     int k = -1; double least = 1e301; for (int z = s->rule->np; z >= 0; z--) if (s->q[z] && !(s->kid[z] && s->kid[z]->a)) { double c = part_costs(I, s, z); if (c < least) { least = c; k = z; } }     /* what is held before G when they are alike */
     if (k >= 0) {
-        Node *b = kid_of(I, s, k); if (b == o) { b->dead = 1; return; }
+        Node *b = kid_of(I, s, k); if (b->busy) return;
         if (!b->a && !b->dead) work_on(I, b);
         if (!b->a) return;
         if (k && s->q[0] && s->rule->own != 2 && !(s->q[0]->known[k - 1] && !s->q[0]->known[k - 1]->wrong)) {      /* what was found out is not asked for any more, if that takes less */
             int size = size_of(b->a); if (size <= cost_of(s->q[0]->up)) {
-                Row w, y, e; double off = 0; value_of(I, s->q[k], I->col, y, e); said_value(b->a, I->col, w); ALL if (isfinite(y[r]) && isfinite(w[r]) && y[r] != 0) off = fmax(off, fabs(w[r] - y[r]) / fabs(y[r]));
+                Row w, y, e; double off = 0; value_of(I, s->q[k], I->col, y, e); said_value(b->a, I->col, w); ALL if (isfinite(y[r]) != isfinite(w[r])) off = 1; else if (isfinite(y[r]) && y[r] != 0) off = fmax(off, fabs(w[r] - y[r]) / fabs(y[r]));
                 if (off < 1e-6) { s->q[0]->known[k - 1] = b->a; s->q[0]->sure[k - 1] = fmax(1e-14, 2 * off); s->q[0]->size[k - 1] = size; } }
         }
         for (int z = 0; z <= s->rule->np; z++) if (s->q[z] && !(s->kid[z] && s->kid[z]->a)) return;
@@ -735,7 +735,7 @@ static void go_on(Inq *I, Node *o, Split *s) {
 }
 /* one step on the cheapest way to the end */
 static void work_on(Inq *I, Node *o) {
-    long long u0 = I->spent; I->depth++; const Mind *M = I->mind;
+    long long u0 = I->spent; I->depth++; o->busy = 1; const Mind *M = I->mind;
     if (!o->open) {
         open_node(I, o);
     } else for (;;) {
@@ -744,17 +744,16 @@ static void work_on(Inq *I, Node *o) {
         if (b >= 0 && C <= mine && I->depth < 380) { go_on(I, o, &o->alt[b]); break; }
         long long v0 = I->spent; int had = o->have;
         if (!own_act(I, o)) {
-            if (b >= 0) { go_on(I, o, &o->alt[b]); break; }
+            if (b >= 0 && I->depth < 380) { go_on(I, o, &o->alt[b]); break; }
             if (o->again && I->spent - o->again < 100) { o->dead = 1; break; }      /* when all has been tried: again, looks go other ways */
             o->again = I->spent + 1; for (int k = M->nrules + NSAY; k < M->nrules + NSAY + NLOOK; k++) o->turn[k] = 0;
-            if (I->spent == u0) { o->dead = 1; break; }
             break;
         }
         o->own += I->spent - v0;
         if (o->a || I->left <= 0 || o->have != had || I->spent - u0 > fmax(512, 0.05 * o->T)) break;
     }
     if (!o->a && !o->dead) { double C = 1e300; for (int k = 0; k < o->have; k++) C = fmin(C, split_costs(I, &o->alt[k])); double mine = (o->have && C < 1e299 ? o->T * (1 - M->enough[o->c]) : o->T) + DOGGED * o->own; o->V = o->open == 1 && !o->pr ? o->T : fmin(C, mine); }
-    I->depth--; o->total += (double)(I->spent - u0);
+    o->busy = 0; I->depth--; o->total += (double)(I->spent - u0);
 }
 
 /* ---------------------------------------------------------------- the answer as a formula */
@@ -790,13 +789,16 @@ static int write_answer(const Answer *a, double *out, int n, int most) {        
     return n;
 }
 
+/* at how many of the points where the variables stand now the answer is wrong */
+static int wrong_at(Inq *I, const Question *q, const Answer *a) {
+    Row u, v, e; value_of(I, q, I->col, u, e); said_value(a, I->col, v); int off = 0;
+    ALL off += isfinite(u[r]) && !(isfinite(v[r]) && fabs(u[r] - v[r]) <= 1e-6 * fmax(fabs(u[r]), fabs(v[r])) + 10 * e[r]);
+    return off;
+}
 /* An answer turned out to be wrong at the points where the variables stand now: of all that was taken for found out, what is wrong here? It is given up, and with it the way on which it was found; what is right stays */
 static int faults(Inq *I) {
     Node *w[400]; int m = 0, plain = I->plain; I->plain = 1;
-    for (Node *o = I->all; o && m < 400; o = o->next) if (o->a) {
-        Row u, v, e; value_of(I, o->q, I->col, u, e); said_value(o->a, I->col, v); int off = 0; ALL off += isfinite(u[r]) && !(fabs(u[r] - v[r]) <= 1e-6 * fmax(fabs(u[r]), fabs(v[r])) + 10 * e[r]);
-        if (off) w[m++] = o;
-    }
+    for (Node *o = I->all; o && m < 400; o = o->next) if (o->a && wrong_at(I, o->q, o->a)) w[m++] = o;
     I->plain = plain;
     for (int k = 0; k < m; k++) w[k]->a->wrong = 1;
     for (int k = 0; k < m; k++) {
@@ -827,10 +829,11 @@ int inquire(const Law *law, const Mind *mind, const double *lo, const double *hi
     Node *top = node_of(I, &root, rel, n, y, e, 1);
     for (int round = 0; round < 50 && !a; round++) {
         while (!top->a && !top->dead && I->left > 0) work_on(I, top);
-        if (!(a = top->a)) break;                                    /* before the system says so, it tries its answer at 16 new points */
-        Row *t = take(I, d * sizeof(Row)), u, v, eu; for (int j = 0; j < d; j++) { ALL t[j][r] = lo[j] + (hi[j] - lo[j]) * unit(I); I->col[j] = t[j]; }
-        value_of(I, &root, I->col, u, eu); said_value(a, I->col, v); int off = 0; ALL off += isfinite(u[r]) && !(fabs(u[r] - v[r]) <= 1e-6 * fmax(fabs(u[r]), fabs(v[r])) + 10 * eu[r]);
-        if (off) { a = 0; faults(I); top->a = 0; }
+        if (!(a = top->a)) break;
+        for (int k = (int)fmin(4, 1 + I->spent / 4000); k > 0 && a; k--) {      /* before the system says so, it tries its answer at 16 new points, and at up to 64 if it took long to find */
+            Row *t = take(I, d * sizeof(Row)); for (int j = 0; j < d; j++) { ALL t[j][r] = lo[j] + (hi[j] - lo[j]) * unit(I); I->col[j] = t[j]; }
+            if (wrong_at(I, &root, a)) { a = 0; faults(I); top->a = 0; }
+        }
         for (int j = 0; j < d; j++) I->col[j] = I->X[0][j];
     }
     if (rec && rec->wholes) for (Node *o = I->all; o; o = o->next) if (o->pr && o->a && o->a->kind != A_WHOLE && o->n > 0 && rec->nwholes < rec->mostwholes) {       /* what was found out, with its print: to be known from now on */
