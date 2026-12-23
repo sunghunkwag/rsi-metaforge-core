@@ -77,18 +77,23 @@ def panel(plan, part):
     return f(plan, part)[1]
 
 
+def beats(look: dict, parent: dict) -> bool:
+    """By the gates' own rule, on the panel that the improver itself looked at: more found out by the exact paired test, and by at least 1% of the panel."""
+    m = S.mcnemar(right(look), right(parent))
+    return m["p"] < ALPHA and m["points"] >= 1
+
+
 def gate_two(run: Run, seed: int, g: int, first: str = "new") -> dict:
     """R2 at level g: improver g, which improver g - 1 made of itself, against improver g - 1, from the same snapshot. What share of the tries beat the parent?"""
     purse, l = run.plan["purse"], run.chain[seed]["levels"][g]
-    parent = area(l["parent"], purse)
-    a = [area(t["judged"], purse) for t in run.tries(seed, g, first)]
-    out = {"parent": round(parent, 4), first: {"area": round(float(np.mean(a)), 4), "beat": sum(x > parent for x in a), "of": len(a)}}
-    for other in ("old", "more"):
-        b = [area(t["judged"], purse) for t in run.tries(seed, g, other)]
-        if not b:
-            continue
-        hits, hits_b = sum(x > parent for x in a), sum(x > parent for x in b)
-        out[other] = {"area": round(float(np.mean(b)), 4), "beat": hits_b, "of": len(b), "p": S.fisher(hits, len(a), hits_b, len(b)), "rank": S.rank(a, b), "units": run.tries(seed, g, other)[0]["units"]}
+    def side(arm):
+        t = run.tries(seed, g, arm)
+        return {"beat": sum(beats(x["look"], l["parent look"]) for x in t), "of": len(t), "judged": [round(area(x["judged"], purse), 4) for x in t], "units": t[0]["units"]} if t else None
+    out = {"parent": round(area(l["parent"], purse), 4), first: side(first)}
+    for other in ("old", "more", "again", "shuffled"):
+        if other != first and (b := side(other)):
+            a = out[first]
+            out[other] = {**b, "p": S.fisher(a["beat"], a["of"], b["beat"], b["of"]), "rank": S.rank(a["judged"], b["judged"])}
     return out
 
 
@@ -112,7 +117,8 @@ def main() -> None:
                 print(f"   R1({g})", "; ".join(f"{k}: {v['points']:+.1f} ({100 * v['first']:.1f} vs {100 * v['second']:.1f}) p {v['p']:.1e}/{v['p by model']:.1e}" for k, v in r.items()))
             r = c["R2"].get(g)
             if r:
-                print(f"   R2({g}) parent {r['parent']:.3f} new {r['new']['area']:.3f} {r['new']['beat']}/{r['new']['of']}", "; ".join(f"{k} {v['area']:.3f} {v['beat']}/{v['of']} p {v['p']:.1e} rank {v['rank']['chance']:.2f} p {v['rank']['p']:.1e} units {v['units']:.1e}" for k, v in r.items() if k in ("old", "more")))
+                m = lambda v: f"{np.mean(v['judged']):.3f} {v['beat']}/{v['of']}"
+                print(f"   R2({g}) parent {r['parent']:.3f}; new {m(r['new'])};", "; ".join(f"{k} {m(v)} p {v['p']:.1e} rank {v['rank']['chance']:.2f} units {v['units']:.1e}" for k, v in r.items() if k in ("old", "more", "again", "shuffled")))
     (d / "reading.json").write_text(json.dumps(out, indent=1))
 
 

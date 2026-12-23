@@ -144,7 +144,7 @@ def _attempt(job):
     c2 = time.process_time()
     e = examine(mind, "curated", _G["screen"], _G["purse"])      # the improver's own look at what it made
     c3 = time.process_time()
-    out = dict(who=who, seed=seed, units=units, own=own, settings=settings, found=found, area=area(took(e), _G["purse"]), spent=int(found.units), looked=int(e[:, 1].sum()), quantities=found.quantities,
+    out = dict(who=who, seed=seed, units=units, own=own, settings=settings, found=found, look=e, area=area(took(e), _G["purse"]), spent=int(found.units), looked=int(e[:, 1].sum()), quantities=found.quantities,
                answered=found.found, rules=len(mind.rules), joins=int((mind.rules["own"] == 2).sum()), concepts=len(mind.tongue.bodies))
     if _G["judge"] is not None:                                  # the examiner's, which costs the improver nothing and tells it nothing
         out["judged"] = examine(mind, *_G["judge"])
@@ -156,3 +156,15 @@ def attempts(improvers: dict, archive: Archive, jobs: list, screen, purse: float
     ``judge``: pool, panel and purse of the examiner."""
     _G.update(improvers=improvers, archive=archive, screen=np.asarray(screen), purse=purse, judge=judge)
     return pmap(_attempt, jobs)
+
+
+def _second(job):
+    settings, found = job
+    from rsi12 import improver as I
+    return examine(learned(_G["archive"].plus(found), **I.use(settings)[1]), "curated", _G["screen"], _G["purse"])
+
+
+def second_look(archive: Archive, tries: list, screen, purse: float) -> list:
+    """The same minds on another panel."""
+    _G.update(archive=archive, screen=np.asarray(screen), purse=purse)
+    return pmap(_second, [(r["settings"], r["found"]) for r in tries])

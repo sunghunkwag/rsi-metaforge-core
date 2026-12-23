@@ -1,8 +1,8 @@
 """The improver: a mind that explores, the settings by which it explores and learns, and its notes about changes of these settings. It changes all three.
 
 A level of an improver has two kinds of tries. In a *try at work* it explores with its own mind and by its own settings, makes a new mind out of what was known and what was found, and examines
-that mind on a small panel. In a *try on itself* it does the same with settings drawn near its own, and notes how good the mind was that came out. The best mind of all tries explores from now
-on. From its notes the improver learns which changes of its settings paid (a ridge regression over all of them, older levels at half the weight each), and takes one step in that
+that mind on a small panel. In a *try on itself* it does the same with settings drawn near its own, and notes how good the mind was that came out. It takes a second look at the best minds, and
+the best one explores from now on. From its notes the improver learns which changes of its settings paid (a ridge regression over all of them, older levels at half the weight each), and takes one step in that
 direction. So what an improver leaves is a mind and the next improver.
 """
 from __future__ import annotations
@@ -69,6 +69,3 @@ def next_improver(me: Improver, tries: list, mind) -> Improver:
     notes = me.notes + [note]
     return Improver(mind, reflect(me.settings, notes), notes)
 
-
-def best(tries: list) -> dict:
-    return min(tries, key=lambda r: (-r["area"], r["seed"]))
