@@ -182,7 +182,7 @@ typedef struct {
     const Law *law; const Mind *mind; Record *rec; int d; long long left, spent, asked, again, world; uint64_t rng[4];
     Row *X[BLOCKS], *Y; Row at[NPLACE];         /* tables: X[b][j]: values of variable j; Y: others to change to */
     const double *col[MAXV]; Block *mem; int depth, nodes;
-    Told *told; uint64_t tmask, ntold; uint64_t since, payer; long long borrowed;     /* in a study: the rule that is tried now, and what it took from what the rules before it had asked (questions from `since` on) */
+    Told *told; uint64_t tmask, ntold; uint64_t since, payer, studies; long long borrowed;     /* in a study: the rule that is tried now, and what it took from what the rules before it had asked (questions from `since` on) */
     Known *known; int kmask, nknown; struct Node *all; int plain;       /* plain: nothing that was found out is used instead of asking */
 } Inq;
 
@@ -644,27 +644,28 @@ static void open_node(Inq *I, Node *o) {
             int k = below(I, n), u = 0; probe_own(I, q, &pr[k], rel0[k]);
             if (n == 1 || !same(y, e, pr[k].own, pr[k].eown)) {
                 for (int v = 0; v < NPLACE; v++) probe(I, q, &pr[k], rel0[k], v);
-                float *row = A->study + (size_t)A->nstudy * (4 + 5 * M->nrules); row[0] = (float)c; row[1] = (float)n; row[2] = (float)q->from; row[3] = (float)((double)(I->spent - u0) / (once * (NPLACE + 1)));
+                size_t wide = 4 + 5 * M->nrules; float *row = take(I, wide * sizeof(float)); row[0] = (float)c; row[1] = (float)n; row[2] = (float)q->from; row[3] = (float)((double)(I->spent - u0) / (once * (NPLACE + 1)));
+                uint64_t since = I->since, mine = ++I->studies * 1000;       /* a part of a question that is studied may be studied too (peek): each has a row, a number and a beginning of its own */
                 I->since = I->ntold;                                 /* a rule is charged for what the rules before it had asked for as if it were the only one */
                 for (; u < M->nrules && I->left > 0; u++) {
-                    I->payer = (uint64_t)A->nstudy * 1000 + u + 1; I->borrowed = 0; Split s; long long v0 = I->spent; int got = split(I, q, &M->rule[u], u, rel, n, rel0[k], &pr[k], y, e, &s); float *z = row + 4 + 5 * u;
+                    I->payer = mine + u + 1; I->borrowed = 0; Split s; long long v0 = I->spent; int got = split(I, q, &M->rule[u], u, rel, n, rel0[k], &pr[k], y, e, &s); float *z = row + 4 + 5 * u;
                     z[4] = (float)((double)(I->spent - v0 + I->borrowed) / once); long long lent = I->payer; I->payer = 0;
                     if (got && remembers(M)) { peek(I, o, &s); add_split(I, o, &s); }
                     for (int v = 0; v <= MAXP; v++) z[v] = got && v <= M->rule[u].np ? (s.q[v] && s.kid[v] && s.kid[v]->a ? 0.0f : (float)s.nrel[v]) : -1;
                     I->payer = (uint64_t)lent;
                 }
-                I->payer = 0;
-                if (u == M->nrules) A->nstudy++;
+                I->payer = 0; I->since = since;
+                if (u == M->nrules && A->nstudy < A->moststudy) memcpy(A->study + (size_t)A->nstudy++ * wide, row, wide * sizeof(float));
             }
         } else if (A->ntrial < A->mosttrial) {                       /* or one search of a size drawn by lot */
-            double *row = A->trial + 8 * A->ntrial, lot = unit(I); int look = n > SAYMOST || lot < 0.5, most = 0; while (most + 1 < (look ? NLOOK : NSAY) && (4LL << (8 + 2 * (most + 1))) <= I->left) most++;
+            double row[8], lot = unit(I); int look = n > SAYMOST || lot < 0.5, most = 0; while (most + 1 < (look ? NLOOK : NSAY) && (4LL << (8 + 2 * (most + 1))) <= I->left) most++;
             long long size = 1LL << (8 + 2 * below(I, most + 1)); row[0] = c; row[1] = n; row[2] = look; row[3] = (double)size; row[5] = 0; row[6] = once; row[7] = q->from; Split s;
             if (!look) { Tree *u = say_it(I, q, rel, n, size); if (u) { o->a = say_as_answer(I, u, M->nrules); row[5] = 1; } }
             else {
                 int wh = 0, wi = 0, it = 0; Tree *u = look_for(I, q, rel, n, size, o->menu, y, e, &wh, &wi, &it); Done *D = A->menus ? &A->menus[cell * NMENU + it] : 0; if (D) D->tried++;
                 if (u && split_found(I, o, u, M->nrules + NSAY, it, at_of(o, wh), wi, &s)) { if (remembers(M)) peek(I, o, &s); row[5] = fmax(0, s.saves); add_split(I, o, &s); if (D && s.saves > 0) D->won += s.saves; }
             }
-            row[4] = (double)(I->spent - u0); if (I->left > 0) A->ntrial++;
+            row[4] = (double)(I->spent - u0); if (I->left > 0 && A->ntrial < A->mosttrial) memcpy(A->trial + 8 * A->ntrial++, row, sizeof row);
         }
     }
 }

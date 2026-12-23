@@ -1,6 +1,6 @@
 # RSI-13: is it the frame that holds it back? The registered test
 
-Written on 2026-12-24, 3:10 (KST), after the development recorded in [`results/development/README.md`](results/development/README.md) and before any run of this plan. The code that runs it is the code of the commit that adds this
+Written on 2026-12-24, 3:05 (KST), after the development recorded in [`results/development/README.md`](results/development/README.md) and before any run of this plan. The code that runs it is the code of the commit that adds this
 file; the runs are made from that commit. It answers instruction 49 of `rsi6/OWNER_DIRECTIVE.md`. The gates are those of instruction 35, the decision rules those of `rsi6/RESEARCH_PLAN.md`, section 14.
 
 ## What is tested
@@ -116,4 +116,5 @@ physics is reported for that reason, and no gate rests on it. The quantities wer
 
 ## Record of the runs
 
-*(To be filled in after them.)*
+* **The first run is void** (2026-12-24, 3:05 to 4:00 KST, commit `3852b04`, workflow run 51402170501). The code failed: the chain `open-small` 102 ended at level 0 because a study within a study shared a row of the record with it ([`results/development/README.md`](results/development/README.md)). The run was stopped before any
+  exam had begun, so no sealed quantity was read. The tests `test_a_trial_within_a_trial` and `test_a_study_within_a_study` failed first, then the core was repaired. Nothing else was changed: hypotheses, sizes, seeds, gates and predictions are those from before the first run. The repair changes what the open chains learn from; the predictions do not know that.

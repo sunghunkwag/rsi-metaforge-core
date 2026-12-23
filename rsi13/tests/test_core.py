@@ -309,6 +309,23 @@ class Learning(unittest.TestCase):
         self.assertTrue(np.allclose(m.menu.sum(2), 1))
         self.assertEqual(m.wholes[0]["n"], len(A.memory))
 
+    def test_a_trial_within_a_trial(self):
+        """To look whether a part is known opens a question, and that question may be tried out of turn as well. The two shared a row: one was lost, and an empty one was counted in its place. The first
+        registered run of this experiment ended with it, because the empty row came from a rule that was not there."""
+        A = C.explore(N.Mind(), learn.Archive(), 2e6, 1020001043, W.life(0.0625), True, purse=362542.0801077308, noise=0.9337447062225831, curious=0.1938475124111331, parts=8, small=-0.2201994727837137, again=0.12927490118518817, retry=0.8756157601563906)
+        R = np.concatenate(A.trial)
+        self.assertGreater(len(R), 5)
+        self.assertTrue((R[:, 1] >= 1).all() and (R[:, 3] >= 256).all() and (R[:, 4] > 0).all())
+
+    def test_a_study_within_a_study(self):
+        found = C.explore(N.Mind(), learn.Archive(), 3e6, 2)
+        A = C.explore(learn.learned(found), found, 6e6, 9)
+        self.assertGreater(A.studied, 20)
+        for sigs, m in A.study:
+            n, left = m[:, 1], m[:, 4:].reshape(len(m), len(sigs), 5)[:, :, :4]
+            self.assertTrue((n >= 1).all())                      # no empty row
+            self.assertTrue((left < n[:, None, None]).all())     # a rule leaves fewer variables in every part than its question had, not than another one
+
     def test_a_closed_mind_remembers_nothing(self):
         A = C.explore(N.Mind(), learn.Archive(), 2e6, 1, remember=False)
         self.assertEqual((len(A.memory), learn.learned(A, remember=False).wholes), (0, (None, None)))
