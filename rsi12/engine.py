@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 import ctypes
+import functools
 import hashlib
+import itertools
 import json
 import os
 import subprocess
@@ -42,7 +44,7 @@ def lib():
 TREE, MIND, RECORD, MAXN, MAXP, NPLACE, NSAY, NLOOK, NMENU, SAYMOST, NCLASS, NSTEP, MAXV, R, ASK, SEARCH = (int(lib().inquire_sizeof(k)) for k in range(16))
 PARTS = MAXP + 1                                                 # what a rule leaves: G and what stands at the places
 MENU = [(0, ()), (0, (0,)), (0, (1,)), (0, (2,)), (0, (3,)), (0, (0, 1)), (0, (0, 2)), (0, (0, 3)), (0, (1, 2)), (0, (1, 3)), (0, (2, 3)),
-        (1, (0,)), (1, (1,)), (1, (2,)), (1, (3,)), (1, (0, 1)), (1, (0, 2)), (1, (0, 3)), (1, (1, 2)), (1, (1, 3)), (1, (2, 3))]
+        (1, (0,)), (1, (1,)), (1, (2,)), (1, (3,)), (1, (0, 1)), (1, (0, 2)), (1, (0, 3)), (1, (1, 2)), (1, (1, 3)), (1, (2, 3)), (2, (0,)), (2, (1,)), (2, (2,))]
 PLACES = ["0", "1", "2", "inf"]
 CLASSES = ["1", "2", "3", "4", "5-6", "7-9", "10-14", "15-24", "25-49", "50+"]
 tree_t = np.dtype([("n", "<i4"), ("root", "<i4"), ("np", "<i4"), ("own", "<i4"), ("place", "<i4", MAXP), ("op", "<i4", MAXN), ("a", "<i4", MAXN), ("b", "<i4", MAXN),
@@ -55,7 +57,7 @@ class _Law(ctypes.Structure):
 
 
 class _Mind(ctypes.Structure):
-    _fields_ = [("nrules", _I), ("rule", _P), ("say", _P * (SAYMOST + 1)), ("look", _P * (MAXP + 1)), ("rate", _P), ("doing", _P), ("patience", _P), ("dear", _P), ("menu", _P), ("toil", _P),
+    _fields_ = [("nrules", _I), ("rule", _P), ("say", _P * (SAYMOST + 1)), ("look", _P * (MAXP + 1)), ("npair", _I), ("pair", _P), ("rate", _P), ("doing", _P), ("patience", _P), ("dear", _P), ("menu", _P), ("toil", _P),
                 ("heavy", _P), ("enough", _P), ("curious", ctypes.c_double), ("wait", _I)]
 
 
@@ -94,6 +96,70 @@ class Law:
 PATIENCE = np.log(10 / (10 + np.array([0, 1, 2.5, 5.5, 11.5, 24])))
 
 
+# ---------------------------------------------------------------- what can be said about two variables
+
+UNARY, BINARY = range(4, 14), (E.ADD, E.SUB, E.MUL, E.DIV)
+MOST_PAIRS = 256
+
+
+@functools.lru_cache(None)
+def _pairs() -> tuple:
+    """Every expression of at most five elementary symbols that names two variables, once each: as records for the core, and as lists of (symbol above, place, symbol)."""
+    X = np.random.default_rng(23).uniform(0.6, 2.9, (6, 2))
+    new = {1: [(("x", 0), X[:, 0]), (("x", 1), X[:, 1]), ((1,), np.ones(6)), ((2,), np.full(6, 2.0))]}
+    seen = {tuple("%.9g" % z for z in v) for _, v in new[1]}
+    def add(size, t, v):
+        if np.isfinite(v).all() and np.abs(v).max() < 1e12:
+            k = tuple("%.9g" % z for z in v)
+            if k not in seen:
+                seen.add(k)
+                new[size].append((t, v))
+    with np.errstate(all="ignore"):
+        for size in range(2, 6):
+            new[size] = []
+            for t, v in new[size - 1]:
+                for o in UNARY:
+                    add(size, (o, t), E._F[o](v))
+            for left in range(1, size - 1):
+                for (a, u), (b, w) in itertools.product(new[left], new[size - 1 - left]):
+                    for o in BINARY:
+                        add(size, (o, a, b), E._F[o](u, w))
+    def names(t):
+        return {t[1]} if t[0] == "x" else set().union(*(names(k) for k in t[1:])) if len(t) > 1 else set()
+    keep = [t for size in range(3, 6) for t, _ in new[size] if names(t) == {0, 1}]
+    rec, said = np.zeros(len(keep), tree_t), np.full((len(keep), 5, 3), -1, np.int32)
+    for i, t in enumerate(keep):
+        r, n = rec[i], [0, 0]
+        def go(t, above, place):
+            kids = [] if t[0] == "x" else [go(k, t[0], s) for s, k in enumerate(t[1:])]
+            said[i, n[1]] = (above, place, E.VAR if t[0] == "x" else t[0])
+            n[1] += 1
+            j = n[0]
+            r["op"][j], r["a"][j], r["b"][j] = (-1, t[1], 0) if t[0] == "x" else (t[0], *(kids + [0, 0])[:2])
+            n[0] += 1
+            return j
+        r["root"] = go(t, -1, 0)
+        r["n"], r["own"] = n[0], 2
+    return rec, said
+
+
+def proposals(tongue) -> np.ndarray:
+    """What the tongue says first about two variables (a sentence costs what its symbols cost where they stand)."""
+    rec, said = _pairs()
+    bits = np.zeros((E.NPRIM + 1, 2, E.NPRIM))
+    for p in range(-1, E.NPRIM):
+        for s in range(2):
+            for c in range(E.NPRIM):
+                bits[p, s, c] = tongue.bits(T.TOP if p < 0 else p, s, c)
+    cost = np.where(said[:, :, 2] >= 0, bits[said[:, :, 0], np.maximum(said[:, :, 1], 0), said[:, :, 2]], 0).sum(1)
+    return rec[np.argsort(cost, kind="stable")[:MOST_PAIRS]]
+
+
+def _numbers(pair: np.ndarray) -> np.ndarray:
+    at = {r.tobytes(): i for i, r in enumerate(_pairs()[0])}
+    return np.array([at[r.tobytes()] for r in pair], np.int32)
+
+
 class Mind:
     """What the system knows, and so what it changes: the tongue, the library of rules, what every act is expected to save (``rate``, ``doing``), which looks it takes
     (``menu``), how hard questions are (``toil``, ``heavy``, ``enough``). Without arguments: the mind of birth, which knows no rule and expects the same of every act."""
@@ -110,7 +176,7 @@ class Mind:
         dear = np.full((NCLASS, self.acts), 4.0)
         dear[:, n:n + NSAY] = SEARCH + 2.0 ** (8 + 2 * np.arange(NSAY))
         dear[:, n + NSAY:] = SEARCH + 2.0 ** (8 + 2 * np.arange(NLOOK))
-        menu = np.array([1 / 6 if not p else (1 / 24 if len(p) == 1 else 1 / 36) * (1.5 if o and len(p) == 1 else 1.0) for o, p in MENU])
+        menu = np.array([1 / 6 if not p else (1 / 24 if len(p) == 1 else 1 / 36) * (1.5 if o and len(p) == 1 else 1.0) for o, p in MENU])     # at birth: as often one variable as another
         basic = dict(rate=rate, doing=np.zeros((3, NCLASS, self.acts, NSTEP)), patience=PATIENCE, dear=dear, menu=np.broadcast_to(menu / menu.sum(), (3, NCLASS, NMENU)),
                      toil=np.r_[64.0, 3000.0 * 4.0 ** np.minimum(np.arange(MAXV), 60)], heavy=np.ones((max(1, n), PARTS)), enough=np.full(NCLASS, 0.25))
         for k, v in basic.items():                               # in single precision, so that a mind that was written down is the same mind
@@ -121,6 +187,7 @@ class Mind:
         else:
             self._say = [None] + [self.tongue.compiled(d, 0) for d in range(1, SAYMOST + 1)]
             self._look = [self.tongue.compiled(1, w) for w in range(MAXP + 1)]
+        self._pair = kw["_pair"] if "_pair" in kw else proposals(self.tongue)
 
     TABLES = ("rate", "doing", "patience", "dear", "menu", "toil", "heavy", "enough")
 
@@ -129,7 +196,7 @@ class Mind:
         say = np.concatenate([*self._say[1:], *self._look])
         used = np.flatnonzero(say.view(np.int32).reshape(len(say), -1).any(0))           # most of a tongue's table is empty
         return {"rules": self.rules, "wait": np.array(self.wait), "bodies": np.array(json.dumps(self.tongue.bodies)), "tongue_at": used.astype(np.int32),
-                "tongue": say.view(np.int32).reshape(len(say), -1)[:, used].astype(np.int16), **{k: getattr(self, k).astype(np.float32) for k in self.TABLES}}
+                "tongue": say.view(np.int32).reshape(len(say), -1)[:, used].astype(np.int16), "pair": _numbers(self._pair), **{k: getattr(self, k).astype(np.float32) for k in self.TABLES}}
 
     @classmethod
     def unpack(cls, z) -> "Mind":
@@ -139,7 +206,7 @@ class Mind:
         t = T.Tongue()
         tup = lambda x: tuple(tup(k) if isinstance(k, list) else k for k in x)
         t.bodies = [tup(b) for b in json.loads(str(z["bodies"]))]
-        return cls(t, z["rules"], wait=int(z["wait"]), _say=[None] + said[:SAYMOST], _look=said[SAYMOST:], **{k: z[k] for k in cls.TABLES})
+        return cls(t, z["rules"], wait=int(z["wait"]), _say=[None] + said[:SAYMOST], _look=said[SAYMOST:], _pair=_pairs()[0][z["pair"]], **{k: z[k] for k in cls.TABLES})
 
     def c(self, rate=None, curious: float = 0.0) -> _Mind:
         m, room = _Mind(), self.rules if len(self.rules) else np.zeros(1, tree_t)
@@ -153,6 +220,7 @@ class Mind:
             m.say[d] = self._say[d].ctypes.data
         for w in range(MAXP + 1):
             m.look[w] = self._look[w].ctypes.data
+        m.npair, m.pair = len(self._pair), self._pair.ctypes.data
         return m
 
 
@@ -206,7 +274,10 @@ def places(t) -> tuple:
 
 
 def show(t) -> str:
-    """A rule in writing: Q[p] is the quantity with x held at p, G what stays the same when x changes (or, where that is said, when another variable changes)."""
+    """A rule in writing: Q[p] is the quantity with x held at p, G what stays the same when x changes (or, where that is said, when another variable changes). A join: the quantity is the same
+    with x at a place and y at what is said."""
+    if t["own"] == 2:
+        return f"Q[x={PLACES[int(t['place'][0])]}, y={E.write(tree(t), ['x', 'y'])}]"
     names = {0: "G", **{1 + k: f"Q[{PLACES[p]}]" for k, p in enumerate(places(t))}}
     def go(s):
         return ("x", 0) if s[0] == "x" else ("x", 1 + s[1]) if s[0] == "w" else s if s[0] == "number" or len(s) == 1 else (s[0], *map(go, s[1:]))
@@ -227,7 +298,7 @@ def _answer(v: list, at: list) -> tuple:
         o, a, b, p, q = node[j]
         o, a, b = int(o), int(a), int(b)
         if o == -1:
-            return ("x", a if k == 1 else i)
+            return ("x", a if k in (1, 3) else i)
         if o in (-2, -3):
             return ("part", 0 if o == -2 else 1 + a)
         if o == -4:
@@ -238,6 +309,13 @@ def _answer(v: list, at: list) -> tuple:
     body = go(root)
     if k == 1:
         return body
+    if k == 3:                                                   # a join: in what is left, y stands for both
+        j = int(v[at[0]])
+        at[0] += 1
+        both = lambda t: ("x", i if t[1] == 0 else j) if t[0] == "x" else t if len(t) == 1 else (t[0], *map(both, t[1:]))
+        def put(t, e):
+            return e if t == ("x", j) else t if t[0] in ("x", "number") or len(t) == 1 else ("line", t[1], t[2], put(t[3], e)) if t[0] == "line" else (t[0], *(put(c, e) for c in t[1:]))
+        return put(_answer(v, at), both(body))
     parts = [_answer(v, at) for _ in range(1 + np_)]
     def fill(t):
         return parts[t[1]] if t[0] == "part" else t if t[0] in ("x", "number") or len(t) == 1 else ("line", t[1], t[2], fill(t[3])) if t[0] == "line" else (t[0], *map(fill, t[1:]))

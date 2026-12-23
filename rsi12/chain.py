@@ -134,20 +134,25 @@ def exam(mind: Mind, pool: str, panel, purse: float, seed: int = 99) -> np.ndarr
 
 def _attempt(job):
     from rsi12 import improver as I
-    who, seed, units = job
+    who, seed, units, own = job
     me, c0, w0 = _G["improvers"][who], time.process_time(), time.time()
-    settings = I.draw(me.settings, seed, _G["step"])
+    settings = dict(me.settings) if own else I.draw(me.settings, seed)
     exploring, learning = I.use(settings)
     found = explore(me.mind, _G["archive"].rules, units, seed, **exploring)
     c1 = time.process_time()
     mind = learned(_G["archive"].plus(found), **learning)
     c2 = time.process_time()
-    e = examine(mind, "curated", _G["screen"], _G["purse"])
-    return dict(who=who, seed=seed, units=units, settings=settings, found=found, exam=e, area=area(took(e), _G["purse"]), quantities=found.quantities, answered=found.found,
-                spent=int(found.units), rules=len(mind.rules), concepts=len(mind.tongue.bodies), cpu=[round(c, 2) for c in (c1 - c0, c2 - c1, time.process_time() - c2)], wall=round(time.time() - w0, 2))
+    e = examine(mind, "curated", _G["screen"], _G["purse"])      # the improver's own look at what it made
+    c3 = time.process_time()
+    out = dict(who=who, seed=seed, units=units, own=own, settings=settings, found=found, area=area(took(e), _G["purse"]), spent=int(found.units), looked=int(e[:, 1].sum()), quantities=found.quantities,
+               answered=found.found, rules=len(mind.rules), joins=int((mind.rules["own"] == 2).sum()), concepts=len(mind.tongue.bodies))
+    if _G["judge"] is not None:                                  # the examiner's, which costs the improver nothing and tells it nothing
+        out["judged"] = examine(mind, *_G["judge"])
+    return {**out, "cpu": [round(c, 2) for c in (c1 - c0, c2 - c1, c3 - c2)], "wall": round(time.time() - w0, 2)}
 
 
-def attempts(improvers: dict, archive: Archive, jobs: list, screen, purse: float, step: float) -> list:
-    """Tries of improvers: ``jobs`` are (which improver, seed, units). Every candidate starts from the same archive and is examined on the same panel."""
-    _G.update(improvers=improvers, archive=archive, screen=np.asarray(screen), purse=purse, step=step)
+def attempts(improvers: dict, archive: Archive, jobs: list, screen, purse: float, judge=None) -> list:
+    """Tries of improvers: ``jobs`` are (which improver, seed, units, with its settings as they are?). Every candidate starts from the same archive and is examined on the same panels.
+    ``judge``: pool, panel and purse of the examiner."""
+    _G.update(improvers=improvers, archive=archive, screen=np.asarray(screen), purse=purse, judge=judge)
     return pmap(_attempt, jobs)

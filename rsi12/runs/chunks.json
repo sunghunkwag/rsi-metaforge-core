@@ -1,1 +1,0 @@
-{"common": {"purse": 300000, "screen": 400, "tries": 24, "step": 0.0, "units": [2e6, 6e6, 1.8e7, 5.4e7, 1.6e8], "chunks": [0.03, 0.1, 0.3]}, "seeds": [1, 2, 3, 4], "cases": [{"name": "step 0"}, {"name": "step .3", "step": 0.3}]}

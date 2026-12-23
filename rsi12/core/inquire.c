@@ -4,7 +4,9 @@
  * something made of these. What can be done with a question:
  *   say    look for a sentence that gives it (seek.c);
  *   look   change one variable, and look for something made of the quantity (once), of one variable and of the quantity with that variable held at places, that
- *          stays the same (seek.c, rows in pairs). What was found is a *rule*: quantity = h(G, x, parts), with G what stays the same;
+ *          stays the same (seek.c, rows in pairs). What was found is a *rule*: quantity = h(G, x, parts), with G what stays the same.
+ *          Or change two variables together so that the quantity stays the same: put x at a place and y at e(x, y), an expression that the tongue proposes. If that is so at
+ *          all values, the two matter only together: a rule as well, a *join*;
  *   rule   try whether a rule that is known already holds here for one of the variables.
  * A rule that holds leaves questions with fewer variables: G and the parts that it names. A question without variables is a number, and so the quantity is found out
  * when all that is left are sentences and numbers. Which of these is done first is up to the *mind*: what it expects every act to save, for a question of that size
@@ -27,7 +29,7 @@
 #define NPLACE 4
 #define NSAY 9                                 /* say, with 2^8, 2^10 .. 2^24 units */
 #define NLOOK 7                                /* look, with 2^8, 2^10 .. 2^20 units */
-#define NMENU 21                               /* what a look changes and holds: own(0) or another(1) variable, and which places */
+#define NMENU 24                               /* what a look changes and holds: the variable itself (0), another one (1) or two together (2), and which places */
 #define SAYMOST 8                              /* variables of a question that can be said at once */
 #define NCLASS 10                              /* questions by the number of their variables */
 #define BLOCKS 6
@@ -38,9 +40,9 @@
 #define SHARP 1e-5                             /* a value that may be off by more than this, relative to itself, is no value */
 #define ALL for (int r = 0; r < R; r++)
 static const double PLACE[NPLACE] = {0.0, 1.0, 2.0, 1e18};
-static const signed char MENU[NMENU][3] = {     /* another variable?; two places, -1: none */
+static const signed char MENU[NMENU][3] = {     /* what changes; two places, -1: none */
     {0,-1,-1}, {0,0,-1}, {0,1,-1}, {0,2,-1}, {0,3,-1}, {0,0,1}, {0,0,2}, {0,0,3}, {0,1,2}, {0,1,3}, {0,2,3},
-    {1,0,-1}, {1,1,-1}, {1,2,-1}, {1,3,-1}, {1,0,1}, {1,0,2}, {1,0,3}, {1,1,2}, {1,1,3}, {1,2,3}};
+    {1,0,-1}, {1,1,-1}, {1,2,-1}, {1,3,-1}, {1,0,1}, {1,0,2}, {1,0,3}, {1,1,2}, {1,1,3}, {1,2,3}, {2,0,-1}, {2,1,-1}, {2,2,-1}};
 
 typedef double Row[R];
 
@@ -76,12 +78,12 @@ static int law_room(const Law *w) {            /* the deepest the stack gets */
 }
 
 /* ---------------------------------------------------------------- sentences and rules, in elementary symbols */
-#define T_X (-1)                               /* a[i]: which variable (sentences); the variable of the rule */
+#define T_X (-1)                               /* a[i]: which variable (sentences); the variable of the rule; in a join 0: the one that is put at a place, 1: the one that takes both over */
 #define T_G (-2)                               /* what stays the same */
 #define T_P (-3)                               /* a[i]: which of the rule's places */
 #define T_LINE (-4)                            /* num[2i] * a + num[2i+1] */
 #define T_NUM (-5)
-typedef struct { int n, root, np, own, place[MAXP], op[MAXN], a[MAXN], b[MAXN], on[MAXN]; double num[2 * MAXN]; } Tree;   /* own: the variable that changed is the rule's; on[i]: hangs on G */
+typedef struct { int n, root, np, own, place[MAXP], op[MAXN], a[MAXN], b[MAXN], on[MAXN]; double num[2 * MAXN]; } Tree;   /* own 1: the variable that changed is the rule's; 0: another; 2: a join, and the tree is e(x, y); on[i]: hangs on G */
 
 static int put_node(Tree *t, int op, int a, int b) { if (t->n >= MAXN) return -1; t->op[t->n] = op; t->a[t->n] = a; t->b[t->n] = b; return t->n++; }
 /* from the search's way of writing (reading order, with the system's own operations) to a tree of elementary symbols; columns below `own` are variables */
@@ -133,6 +135,7 @@ static void backward(const Tree *t, const double *y, const double *x, const Row 
 typedef struct {
     int nrules; const Tree *rule;
     const Tongue *say[SAYMOST + 1], *look[MAXP + 1];
+    int npair; const Tree *pair;                /* what the tongue says first about two variables: proposals for joins */
     const double *rate;                         /* [origin][class][act]: logarithm of the share of the question's toil that the act is expected to save; below -1e8: never */
     const double *doing;                        /* [kind][class][act][step]: added to it, for what doing it has shown, by how much was tried here before */
     const double *patience;                     /* [step]: added to it, by how often the act has failed here */
@@ -144,13 +147,13 @@ typedef struct {
     double curious; int wait;                   /* chance to study an act out of its turn; how many more acts are tried when a split was seen that is not enough */
 } Mind;
 typedef struct Question { int kind; struct Question *up; int i, place; const Tree *rule; int from; } Question;    /* 0: the quantity; 1: held; 2: made. from: origin - 1 */
-enum { A_NUM = 0, A_SAID, A_RULE };
-typedef struct Answer { int kind; double num; Tree *said; const Tree *rule; int act, i; struct Answer *G, *part[MAXP]; } Answer;
+enum { A_NUM = 0, A_SAID, A_RULE, A_JOIN };
+typedef struct Answer { int kind; double num; Tree *said; const Tree *rule; int act, i, j; struct Answer *G, *part[MAXP]; } Answer;
 typedef struct { double tried, won; } Done;     /* won: the share of the toil that the act saved, summed over its tries */
 typedef struct Block { struct Block *next; size_t used; char room[]; } Block;
 typedef struct { uint64_t key; double *y; } Told;
 typedef struct { uint64_t key; Answer *a; int said; } Known;                /* a question that was met before: its answer; which sizes of say were tried in vain */
-typedef struct { int act, i, size; double saves; int nrel[MAXP + 1]; int *rel[MAXP + 1]; Question *q[MAXP + 1]; const Tree *rule; } Split;
+typedef struct { int act, i, j, size; double saves; int nrel[MAXP + 1]; int *rel[MAXP + 1]; Question *q[MAXP + 1]; const Tree *rule; } Split;
 typedef struct { Row held[NPLACE], off[NPLACE], own, eown; signed char has[NPLACE], hasown; } Probe;
 
 typedef struct {                                /* what an inquiry leaves for the archive; any of the pointers may be 0 */
@@ -249,8 +252,32 @@ static void off_by(const Tree *t, const double *x, const double *G, const double
 }
 static int without(int *out, const int *a, int n, const int *b, int m) { int z = 0; for (int k = 0; k < n; k++) { int in = 0; for (int u = 0; u < m; u++) in |= b[u] == a[k]; if (!in) out[z++] = a[k]; } return z; }
 
+static int worth_it(Inq *I, const Question *q, Split *out, int n, int known) {       /* the share of the toil that it saves */
+    const Mind *M = I->mind; double rest = 0; out->size = 0;
+    for (int s = 0; s <= out->rule->np; s++) { if (!out->q[s]) continue; out->size += out->nrel[s]; rest += M->toil[out->nrel[s]] * (known ? M->heavy[out->act * (MAXP + 1) + s] : 1); if (out->nrel[s] >= n) return 0; }
+    out->saves = 1 - rest / (M->toil[n] * (q->from >= 0 ? M->heavy[q->from] : 1));
+    return I->left > 0;
+}
+/* do variables i and j matter only together: is the quantity the same with i at the rule's place and j at e(i, j)? */
+static int join(Inq *I, Question *q, const Tree *t, int act, const int *rel, int n, int i, int j, Probe *pi, const double *y, const double *e, Split *out) {
+    pay(I, t->n); Row u, z, ez, v[MAXN]; const double *xi = I->col[i], *xj = I->col[j], *two[2] = {xi, xj};
+    forward(t, two, 0, 0, 0, u, v); ALL if (!isfinite(u[r])) return 0;
+    double *w = take(I, 2 * sizeof(Row)); memcpy(w, u, sizeof u);
+    I->col[i] = I->at[t->place[0]]; I->col[j] = w; value_of(I, q, I->col, z, ez); I->col[i] = xi; I->col[j] = xj;
+    if (!same(y, e, z, ez)) return 0;
+    probe_own(I, q, pi, i); two[0] = I->Y[i]; forward(t, two, 0, 0, 0, u, v); ALL if (!isfinite(u[r])) return 0;     /* and once more, with another value of i */
+    memcpy(w + R, u, sizeof u); I->col[i] = I->at[t->place[0]]; I->col[j] = w + R; value_of(I, q, I->col, z, ez); I->col[i] = xi; I->col[j] = xj;
+    if (!same(pi->own, pi->eown, z, ez)) return 0;
+    int known = act < I->mind->nrules, others[MAXV], m = 0; for (int k = 0; k < n; k++) if (rel[k] != i) others[m++] = rel[k];
+    Question *g = take(I, sizeof *g); *g = (Question){1, q, i, t->place[0], 0, known ? act * (MAXP + 1) + 1 : -1};
+    out->act = act; out->i = i; out->j = j; out->rule = t; out->q[0] = 0; out->q[1] = g; out->nrel[0] = 0; out->rel[0] = 0;
+    probe(I, q, pi, i, t->place[0]); int *o = out->rel[1] = take(I, (m + 1) * sizeof(int));
+    if (n <= FEW) out->nrel[1] = answers_to(I, g, others, m, pi->held[t->place[0]], pi->off[t->place[0]], o, 0, n, 0); else { memcpy(o, others, m * sizeof(int)); out->nrel[1] = m; }
+    return worth_it(I, q, out, n, known);
+}
 /* does the rule hold for variable i of the question, and what does it leave? */
 static int split(Inq *I, Question *q, const Tree *t, int act, const int *rel, int n, int i, Probe *p, const double *y, const double *e, Split *out) {
+    if (t->own == 2) { if (n < 2) return 0; int j; do j = rel[below(I, n)]; while (j == i); return join(I, q, t, act, rel, n, i, j, p, y, e, out); }
     pay(I, (3 + 2 * t->np) * t->n);                                  /* to work the rule out, with how far off it may be */
     Row part[MAXP], ep[MAXP], G, eG, z, ez, w, ew, v[MAXN], Q; const double *x = I->col[i]; int bad;
     for (int k = 0; k < t->np; k++) { probe(I, q, p, i, t->place[k]); memcpy(part[k], p->held[t->place[k]], sizeof(Row)); memcpy(ep[k], p->off[t->place[k]], sizeof(Row)); bad = 0; ALL bad += !isfinite(part[k][r]); if (bad > R / 4) return 0; }
@@ -272,7 +299,7 @@ static int split(Inq *I, Question *q, const Tree *t, int act, const int *rel, in
     int ok = 0; ALL if (isfinite(z[r]) && isfinite(w[r])) { ok++; if (!(ew[r] <= 1e-6 * fabs(z[r])) || !(fabs(z[r] - w[r]) <= 1e-9 * fabs(z[r]) + 10 * (ez[r] + ew[r]))) return 0; }
     if (ok < R * 3 / 4) return 0;
     /* what it leaves. With many variables the lists may name too many: one that does not matter is dropped when it is met */
-    int known = act < I->mind->nrules, np = t->np; out->act = act; out->i = i; out->rule = t; out->size = 0;
+    int known = act < I->mind->nrules, np = t->np; out->act = act; out->i = i; out->j = -1; out->rule = t;
     Question *g = take(I, (1 + np) * sizeof *g); g[0] = (Question){2, q, i, 0, t, known ? act * (MAXP + 1) : -1};
     for (int s = 0; s < np; s++) g[1 + s] = (Question){1, q, i, t->place[s], 0, known ? act * (MAXP + 1) + 1 + s : -1};
     for (int s = 0; s <= np; s++) out->q[s] = &g[s];
@@ -295,10 +322,7 @@ static int split(Inq *I, Question *q, const Tree *t, int act, const int *rel, in
         out->nrel[s] = k; thin = s;
         for (int u = 0; u < s; u++) { int m = without(out->rel[u], LIST(u), LONG(u), o, k); out->nrel[u] = answers_to(I, &g[u], o, k, VALS(u), OFFS(u), out->rel[u], m, n, 0); }     /* and those that were seen as full before */
     }
-    const Mind *M = I->mind; double rest = 0;
-    for (int s = 0; s <= np; s++) { out->size += out->nrel[s]; rest += M->toil[out->nrel[s]] * (known ? M->heavy[act * (MAXP + 1) + s] : 1); if (out->nrel[s] >= n) return 0; }
-    out->saves = 1 - rest / (M->toil[n] * (q->from >= 0 ? M->heavy[q->from] : 1));
-    return I->left > 0;
+    return worth_it(I, q, out, n, known);
 }
 
 /* a sentence for a question of few variables */
@@ -326,11 +350,23 @@ static Tree *say_it(Inq *I, Question *q, const int *rel, int n, long long units)
 }
 
 /* look for something that stays the same when one variable changes */
-static Tree *look_for(Inq *I, Question *q, const int *rel, int n, long long units, const double *menu, int *which, int *item) {
+static Tree *look_for(Inq *I, Question *q, const int *rel, int n, long long units, const double *menu, const double *y0, const double *e0, int *which, int *with, int *item) {
     double sum = 0; for (int m = 0; m < NMENU; m++) if (n > 1 || !MENU[m][0]) sum += menu[m];
     double u = unit(I) * sum; int m = 0; for (;; m++) { if (n == 1 && MENU[m][0]) { m = 0; break; } u -= menu[m]; if (u <= 0 || m == NMENU - 1) break; }
-    int i = rel[below(I, n)], j = i, np = 0, pl[MAXP]; *which = i; *item = m;
+    int i = rel[below(I, n)], j = i, np = 0, pl[MAXP];
     if (MENU[m][0]) do j = rel[below(I, n)]; while (j == i);
+    *which = i; *with = j; *item = m;
+    if (MENU[m][0] == 2) {                                           /* two together: the tongue's proposals, one after the other */
+        const double *xi = I->col[i], *xj = I->col[j], *two[2] = {xi, xj}; long long until = I->spent + units; pay(I, SEARCH / 8);
+        for (int k = 0; k < I->mind->npair && I->spent < until && I->left > 0; k++) {
+            const Tree *t = &I->mind->pair[k]; Row u, z, ez, v[MAXN]; pay(I, t->n); forward(t, two, 0, 0, 0, u, v);
+            int bad = 0; ALL bad |= !isfinite(u[r]); if (bad) continue;
+            double *w = take(I, sizeof(Row)); memcpy(w, u, sizeof u); I->col[i] = I->at[MENU[m][1]]; I->col[j] = w; value_of(I, q, I->col, z, ez); I->col[i] = xi; I->col[j] = xj;
+            if (!same(y0, e0, z, ez)) continue;
+            Tree *f = take(I, sizeof *f); *f = *t; f->own = 2; f->np = 1; f->place[0] = MENU[m][1]; return f;
+        }
+        return 0;
+    }
     for (int k = 1; k < 3; k++) if (MENU[m][k] >= 0) pl[np++] = MENU[m][k];
     int rows = 4 * R, d = 1 + np; double x[4 * R * (1 + MAXP)], y[4 * R], off = 0;
     for (int b = 0; b < 4; b++) {                                    /* blocks 0 and 1, 2 and 3 are pairs */
@@ -377,11 +413,12 @@ static Answer *answer(Inq *I, Question *q, int *rel, int n, const double *y, con
 
 /* take the split: find out what it leaves, the easier part first */
 static Answer *settle(Inq *I, const Split *s) {
-    Answer *a = take(I, sizeof *a); memset(a, 0, sizeof *a); a->kind = A_RULE; a->rule = s->rule; a->act = s->act; a->i = s->i;
+    Answer *a = take(I, sizeof *a); memset(a, 0, sizeof *a); a->kind = s->rule->own == 2 ? A_JOIN : A_RULE; a->rule = s->rule; a->act = s->act; a->i = s->i; a->j = s->j;
     int order[MAXP + 1], m = 1 + s->rule->np; for (int k = 0; k < m; k++) order[k] = k;
     for (int k = 1; k < m; k++) for (int z = k; z && s->nrel[order[z]] < s->nrel[order[z - 1]]; z--) { int t = order[z]; order[z] = order[z - 1]; order[z - 1] = t; }
     for (int k = 0; k < m; k++) {
-        Row y, e; int o = order[k]; value_of(I, s->q[o], I->col, y, e);
+        Row y, e; int o = order[k]; if (!s->q[o]) continue;
+        value_of(I, s->q[o], I->col, y, e);
         Answer *b = answer(I, s->q[o], s->rel[o], s->nrel[o], y, e); if (!b) return 0;
         if (o) a->part[o - 1] = b; else a->G = b;
     }
@@ -431,8 +468,8 @@ static Answer *answer(Inq *I, Question *q, int *rel, int n, const double *y, con
             long long size = 1LL << (8 + 2 * below(I, most + 1)); row[0] = c; row[1] = n; row[2] = look; row[3] = (double)size; row[5] = 0; row[6] = once; row[7] = q->from;
             if (!look) { Tree *u = say_it(I, q, rel, n, size); if (u) { a = say_as_answer(I, u, M->nrules); row[5] = 1; } }
             else {
-                int wh = 0, it = 0; Tree *u = look_for(I, q, rel, n, size, menu, &wh, &it); Done *D = A->menus ? &A->menus[cell * NMENU + it] : 0; if (D) D->tried++;
-                if (u) { int k = 0; while (rel0[k] != wh) k++; Split s; int got = split(I, q, u, M->nrules + NSAY, rel, n, wh, &pr[k], y, e, &s);
+                int wh = 0, wi = 0, it = 0; Tree *u = look_for(I, q, rel, n, size, menu, y, e, &wh, &wi, &it); Done *D = A->menus ? &A->menus[cell * NMENU + it] : 0; if (D) D->tried++;
+                if (u) { int k = 0; while (rel0[k] != wh) k++; Split s; int got = u->own == 2 ? join(I, q, u, M->nrules + NSAY, rel, n, wh, wi, &pr[k], y, e, &s) : split(I, q, u, M->nrules + NSAY, rel, n, wh, &pr[k], y, e, &s);
                     if (got) { row[5] = fmax(0, s.saves); rank_in(best, &have, &s); if (D && s.saves > 0) D->won += s.saves; }
                     note_rule(A, u, got ? s.size - n : 1000); }
             }
@@ -444,7 +481,7 @@ static Answer *answer(Inq *I, Question *q, int *rel, int n, const double *y, con
         for (int k = 0; k < acts; k++) {
             if (next[k] < 0 || rate[k] < -1e8) continue;
             double takes = dear[k];
-            if (k < M->nrules) { const Tree *t = &M->rule[k]; const Probe *p = &pr[ord[next[k]]]; takes += t->own ? !p->hasown : 1 + t->np; for (int v = 0; v < t->np; v++) takes += !p->has[t->place[v]]; }
+            if (k < M->nrules) { const Tree *t = &M->rule[k]; if (t->own == 2) takes += 1; else { const Probe *p = &pr[ord[next[k]]]; takes += t->own ? !p->hasown : 1 + t->np; for (int v = 0; v < t->np; v++) takes += !p->has[t->place[v]]; } }
             else takes = BLOCKS + dear[k] / once;
             double s = rate[k] + M->patience[fails_(fails[k])] + doing[(size_t)k * NSTEP + step] - log(takes + 0.02); if (s > top) { top = s; act = k; }
         }
@@ -454,12 +491,13 @@ static Answer *answer(Inq *I, Question *q, int *rel, int n, const double *y, con
         if (act < 0) break;
         Split s; int got = 0, wh = 0; Done *D = A && A->done ? &A->done[(cell * acts + act) * NSTEP + step] : 0; tries++;
         if (act < M->nrules) {
-            int k = ord[next[act]]; if (++next[act] >= n0) next[act] = -1;
-            if (gone[k]) continue;
+            const Tree *t = &M->rule[act]; int two = t->own == 2, at = next[act], k = ord[at % n0]; if (two && n0 < 2) { next[act] = -1; continue; }
+            int k2 = two ? ord[(at % n0 + 1 + at / n0) % n0] : k; if (++next[act] >= (two ? n0 * (n0 - 1) : n0)) next[act] = -1;
+            if (gone[k] || gone[k2]) continue;
             if (!pr[k].hasown) { probe_own(I, q, &pr[k], rel0[k]);
                 if (n > 1 && same(y, e, pr[k].own, pr[k].eown)) { gone[k] = 1; int z = 0; for (int u = 0; u < n; u++) if (rel[u] != rel0[k]) rel[z++] = rel[u]; n = z; continue; } }     /* it does not matter here */
             if (D) D->tried++;
-            got = split(I, q, &M->rule[act], act, rel, n, rel0[k], &pr[k], y, e, &s); if (!got) fails[act]++;
+            got = two ? join(I, q, t, act, rel, n, rel0[k], rel0[k2], &pr[k], y, e, &s) : split(I, q, t, act, rel, n, rel0[k], &pr[k], y, e, &s); if (!got) fails[act]++;
         } else if (act < M->nrules + NSAY) {
             int b = act - M->nrules; next[act] = -1; if (n > SAYMOST || (kn && b < kn->said)) continue;
             if (D) D->tried++;
@@ -468,8 +506,8 @@ static Answer *answer(Inq *I, Question *q, int *rel, int n, const double *y, con
         } else {
             if (++next[act] >= 3 * n + 3) next[act] = -1;
             fails[act]++; if (D) D->tried++;
-            int it = 0; Tree *u = look_for(I, q, rel, n, 1LL << (8 + 2 * (act - M->nrules - NSAY)), menu, &wh, &it); Done *E = A && A->menus ? &A->menus[cell * NMENU + it] : 0; if (E) E->tried++;
-            if (u) { int k = 0; while (rel0[k] != wh) k++; got = split(I, q, u, act, rel, n, wh, &pr[k], y, e, &s); note_rule(A, u, got ? s.size - n : 1000); if (got && E && s.saves > 0) E->won += s.saves; }
+            int it = 0, wi = 0; Tree *u = look_for(I, q, rel, n, 1LL << (8 + 2 * (act - M->nrules - NSAY)), menu, y, e, &wh, &wi, &it); Done *E = A && A->menus ? &A->menus[cell * NMENU + it] : 0; if (E) E->tried++;
+            if (u) { int k = 0; while (rel0[k] != wh) k++; got = u->own == 2 ? join(I, q, u, act, rel, n, wh, wi, &pr[k], y, e, &s) : split(I, q, u, act, rel, n, wh, &pr[k], y, e, &s); note_rule(A, u, got ? s.size - n : 1000); if (got && E && s.saves > 0) E->won += s.saves; }
         }
         since += have;
         if (!got) continue;
@@ -488,15 +526,17 @@ static void said_value(const Answer *a, const double **col, double *out) {
     if (a->kind == A_NUM) { ALL out[r] = a->num; return; }
     Row v[MAXN], G, part[MAXP];
     if (a->kind == A_SAID) { forward(a->said, col, 0, 0, 0, out, v); return; }
+    if (a->kind == A_JOIN) { const double *two[2] = {col[a->i], col[a->j]}, *was = col[a->j]; forward(a->rule, two, 0, 0, 0, G, v); col[a->j] = G; said_value(a->part[0], col, out); col[a->j] = was; return; }
     said_value(a->G, col, G); for (int k = 0; k < a->rule->np; k++) said_value(a->part[k], col, part[k]);
     forward(a->rule, 0, col[a->i], G, (const Row *)part, out, v);
 }
 static int write_answer(const Answer *a, double *out, int n, int most) {        /* reading order: kind, then what belongs to it */
-    if (n + 5 * MAXN + 8 > most) return n;
+    if (n + 5 * MAXN + 9 > most) return n;
     out[n++] = a->kind;
     if (a->kind == A_NUM) { out[n++] = a->num; return n; }
     const Tree *t = a->kind == A_SAID ? a->said : a->rule; out[n++] = a->i; out[n++] = t->np; out[n++] = t->n; out[n++] = t->root;
     for (int i = 0; i < t->n; i++) { out[n++] = t->op[i]; out[n++] = t->a[i]; out[n++] = t->b[i]; out[n++] = t->num[2 * i]; out[n++] = t->num[2 * i + 1]; }
+    if (a->kind == A_JOIN) { out[n++] = a->j; n = write_answer(a->part[0], out, n, most); }
     if (a->kind == A_RULE) { n = write_answer(a->G, out, n, most); for (int k = 0; k < t->np; k++) n = write_answer(a->part[k], out, n, most); }
     return n;
 }

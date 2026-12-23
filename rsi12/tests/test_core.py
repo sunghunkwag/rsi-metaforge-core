@@ -117,6 +117,27 @@ class Core(unittest.TestCase):
         self.assertEqual([N.show(t) for t in (FACTOR, LINE, TERM)], ["G*x", "(G*x + Q[0])", "(G + Q[0])  (another changes)"])
         self.assertEqual(len({learn.signature(t) for t in (FACTOR, LINE, TERM)}), 3)
 
+    def test_two_variables_that_matter_only_together(self):
+        """x0 and x1 come only as x0 + x1: a mind that is told to look for joins finds that, and the answer is right."""
+        m = N.Mind()
+        m.menu[:] = 0
+        m.menu[:, :, [i for i, (kind, p) in enumerate(N.MENU) if kind == 2 and p == (0,)]] = 1
+        m.rate[:, :, :N.NSAY] = -6.0
+        r = N.inquire(N.Law("0 1 + 2 * exp 3 +", 4), m, 5_000_000, 4, record=True, text=True)
+        self.assertEqual(r["right"], 1)
+        self.assertIn("Q[x=0, y=(x + y)]", [N.show(t) for t in r["found"]])
+        X = np.random.default_rng(1).uniform(0.5, 3, (50, 4))
+        self.assertLess(np.abs(E.value(r["answer"], X) / value("0 1 + 2 * exp 3 +", X) - 1).max(), 1e-5)
+
+    def test_a_mind_that_was_written_down_is_the_same_mind(self):
+        A = C.explore(N.Mind(), {}, 3e6, 2)
+        m = learn.learned(A)
+        z = m.pack()
+        k = N.Mind.unpack({a: np.array(b) for a, b in z.items()})
+        P = W.curated()["screen"][:40]
+        a, b = C.examine(m, "curated", P, 100_000), C.examine(k, "curated", P, 100_000)
+        self.assertTrue((a[:, :4] == b[:, :4]).all())
+
     def test_the_mind_of_birth_finds_rules_by_itself(self):
         A = C.explore(N.Mind(), {}, 2e6, 1)
         self.assertGreaterEqual(A.units, 2e6)
@@ -150,12 +171,22 @@ class Learning(unittest.TestCase):
 
     def test_settings_go_there_and_back(self):
         for s in (I.BIRTH, I.draw(I.BIRTH, 3)):
-            back = I.mean([s])
+            back = I.from_scale(I.to_scale(s))
             self.assertTrue(all(abs(back[k] - s[k]) < 1e-6 * max(1, abs(s[k])) for k in s))
         e, l = I.use(I.draw(I.BIRTH, 4, 3.0))
         self.assertEqual(set(e) | set(l), set(I.BIRTH))
         self.assertTrue(all(isinstance(l[k], int) and lo <= l[k] <= hi for k, (lo, hi) in I.WHOLE.items() if k in l))
-        self.assertEqual(I.draw(I.BIRTH, 9, 0.0).keys(), I.BIRTH.keys())
+
+    def test_an_improver_learns_from_its_notes(self):
+        """Notes of tries in which two settings mattered: the step goes there."""
+        rng, slope = np.random.default_rng(1), np.zeros(len(I.NAMES))
+        slope[I.NAMES.index("doubt")], slope[I.NAMES.index("curious")] = -0.03, 0.02
+        z = I.to_scale(I.BIRTH)
+        Z = z + rng.normal(0, 0.5, (48, len(z)))
+        new = I.to_scale(I.reflect(I.BIRTH, [(Z, Z @ slope + rng.normal(0, 0.005, 48))])) - z
+        self.assertAlmostEqual(float(np.linalg.norm(new)), I.STRIDE, places=5)
+        self.assertGreater(float(new @ slope), 0.8 * float(np.linalg.norm(slope)))
+        self.assertEqual(I.reflect(I.BIRTH, [(np.tile(z, (4, 1)), [0.1] * 4)]), I.BIRTH)
 
 
 class Tests(unittest.TestCase):

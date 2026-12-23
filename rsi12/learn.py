@@ -167,10 +167,11 @@ def learned(A: Archive, shapes: dict | None = None, tongue=None, **settings) -> 
         base = L[d] * np.where(fr >= 0, F.reshape(-1)[np.maximum(fr, 0)], 1.0)
         saved = np.where((left[:, :, 0] >= 0) & got, np.maximum(0, 1 - rest / base[:, None]), 0)
         took = np.where(got, np.nan_to_num(S[:, :, 4]), 0)
-        own = np.array([bool(g[0]) for g in sigs])
+        own = np.array([g[0] == 1 for g in sigs])
         at = np.zeros((m, NPLACE), bool)
         for j, g in enumerate(sigs):
-            at[j, list(g[1])] = True
+            if g[0] < 2:                                         # a join asks for the quantity once, whatever was asked before
+                at[j, list(g[1])] = True
         plain = th["plain"] ** np.array([int(shape[g][0]["n"]) for g in sigs])
         kind = np.where(fr < 0, 0, np.where(fr % PARTS == 0, 1, 2))
         takes, top = np.zeros((NCLASS, m)), saved.max(1)
@@ -270,7 +271,7 @@ def learned(A: Archive, shapes: dict | None = None, tongue=None, **settings) -> 
         said = [(f, k, 0) for (f, k), times in A.forms.items() for _ in range(min(3, times))]
         for i, g in enumerate(library):
             t = shape[g][0]
-            said += [(tree(t), 1, int(t["np"]) + 1)] * max(2, 12 - i)
+            said += [(tree(t), 2, 0) if t["own"] == 2 else (tree(t), 1, int(t["np"]) + 1)] * max(2, 12 - i)
         if len(said) > th["sentences"]:
             said = [said[i] for i in np.random.default_rng(1).choice(len(said), int(th["sentences"]), replace=False)]
         tongue = T.learn(said) if said else T.birth()
