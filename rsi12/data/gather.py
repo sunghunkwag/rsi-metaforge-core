@@ -1,78 +1,72 @@
-"""Fetches the SBML files of the models of BioModels that are *not* curated: the sealed half of the world. Nobody read them for this experiment; they are taken
-as they come, and only counts are printed. Needs the open network (it runs on a hosted runner, see .github/workflows/rsi12-gather.yml).
+"""Fetches the SBML files of the models of BioModels that are *not* curated: what the sealed panels are made of. Nobody read them for this experiment; they are
+taken as they come, and only counts are printed. The source is the last bulk release that EMBL-EBI offers on its file server (one file, asked for once).
+It needs the open network and so runs on a hosted runner (.github/workflows/rsi12-gather.yml).
 
   python -m rsi12.data.gather OUT.zip
 """
 from __future__ import annotations
 
 import collections
-import concurrent.futures
-import json
+import hashlib
+import re
 import sys
+import tarfile
 import time
-import urllib.parse
 import urllib.request
 import zipfile
 
-API = "https://www.ebi.ac.uk/biomodels"
-MOST = 4_000_000                                                 # bytes of a file
-QUERY = 'curationstatus:"Non-curated" AND modelformat:"SBML"'
+ROOT = "https://ftp.ebi.ac.uk/pub/databases/biomodels/releases/"
+MOST = 4_000_000                                                 # bytes of a model
 
 
-def get(url: str, tries: int = 5) -> bytes:
+def open_url(url: str, tries: int = 8):
     for k in range(tries):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "rsi12 gather", "Accept": "*/*"}), timeout=120) as r:
-                return r.read()
-        except Exception:
+            return urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "rsi12 gather (research; github.com/sunghunkwag/rsi-metaforge-core)"}), timeout=300)
+        except Exception as e:
+            print("  again:", url, repr(e)[:120], flush=True)
             if k == tries - 1:
                 raise
-            time.sleep(2 ** k)
+            time.sleep(10 * (k + 1))
 
 
-def ids() -> list:
-    out, at = [], 0
-    while True:
-        page = json.loads(get(f"{API}/search?" + urllib.parse.urlencode({"query": QUERY, "numResults": 100, "offset": at, "sort": "id-asc", "format": "json"})))
-        new = [m["id"] for m in page.get("models", [])]
-        if at == 0:
-            print("matches", page.get("matches"), "first page", len(new), flush=True)
-        out += new
-        at += 100
-        if not new or at >= int(page.get("matches", 0)):
-            return sorted(set(out))
-
-
-def fetch(m: str):
-    try:
-        listing = json.loads(get(f"{API}/model/files/{m}?format=json"))
-        main = [f for f in listing.get("main", []) if f["name"].lower().endswith((".xml", ".sbml"))]
-        if not main:
-            return m, None, "no sbml file"
-        f = main[0]
-        if int(f.get("fileSize", 0) or 0) > MOST:
-            return m, None, "too large"
-        b = get(f"{API}/model/download/{m}?" + urllib.parse.urlencode({"filename": f["name"]}))
-        if b"<sbml" not in b[:20000]:
-            return m, None, "not sbml"
-        return m, b, "ok"
-    except Exception as e:
-        return m, None, type(e).__name__
+def listing(url: str) -> list:
+    return [h for h in re.findall(r'href="([^"?]+)"', open_url(url).read().decode("utf8", "replace")) if not h.startswith("/")]
 
 
 def main(out: str) -> None:
-    names = ids()
-    print(len(names), "models", flush=True)
-    why, size = collections.Counter(), 0
-    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z, concurrent.futures.ThreadPoolExecutor(6) as pool:
-        for k, (m, b, w) in enumerate(pool.map(fetch, names)):
-            why[w] += 1
-            if b is not None:
-                z.writestr(zipfile.ZipInfo(f"{m}.xml", (2026, 12, 23, 0, 0, 0)), b, zipfile.ZIP_DEFLATED)
-                size += len(b)
-            if k % 200 == 199:
-                print(k + 1, dict(why), f"{size / 1e6:.0f} MB", flush=True)
-    print("done", dict(why), f"{size / 1e6:.0f} MB")
+    dates = sorted(h for h in listing(ROOT) if re.match(r"\d{4}-\d\d-\d\d/", h))
+    print(len(dates), "releases, the last ones", dates[-3:], flush=True)
+    for d in reversed(dates):
+        files = listing(ROOT + d)
+        print(d, files, flush=True)
+        pick = [f for f in files if "sbml" in f.lower() and f.endswith((".tar.bz2", ".tar.gz", ".tgz", ".tar.xz"))]
+        if pick:
+            break
+    url = ROOT + d + sorted(pick)[0]
+    print("fetching", url, flush=True)
+    h, n = hashlib.sha256(), 0
+    with open_url(url) as r, open("release.tar", "wb") as f:
+        while b := r.read(1 << 20):
+            f.write(b)
+            h.update(b)
+            n += len(b)
+    print(n, "bytes, sha256", h.hexdigest(), flush=True)
+    why, dirs = collections.Counter(), collections.Counter()
+    with tarfile.open("release.tar") as t, zipfile.ZipFile(out, "w") as z:
+        for m in t:
+            if not m.isfile():
+                continue
+            name = m.name.rsplit("/", 1)[-1]
+            dirs[m.name.rsplit("/", 2)[-2] if "/" in m.name else ""] += 1
+            if not re.fullmatch(r"MODEL\d+\.xml", name):
+                why["another file" if not name.startswith("BIOMD") else "curated"] += 1
+            elif m.size > MOST:
+                why["too large"] += 1
+            else:
+                z.writestr(zipfile.ZipInfo(name, (2026, 12, 23, 0, 0, 0)), t.extractfile(m).read(), zipfile.ZIP_DEFLATED)
+                why["taken"] += 1
+    print(dict(why), "directories", dirs.most_common(8))
 
 
 if __name__ == "__main__":
