@@ -7,10 +7,13 @@
 from __future__ import annotations
 
 import copy
+import gzip
 import multiprocessing as mp
 import os
+import pickle
 import time
 from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
 
 import numpy as np
 
@@ -158,27 +161,38 @@ def _attempt(job):
     c2 = time.process_time()
     e = examine(mind, "curated", _G["screen"], _G["purse"])      # the improver's own look at what it made
     c3 = time.process_time()
-    out = dict(who=who, seed=seed, units=units, own=own, settings=settings, found=found, look=e, worth=worth(took(e), _G["purse"]), spent=int(found.units), looked=int(e[:, 1].sum()), quantities=found.quantities,
+    out = dict(who=who, seed=seed, units=units, own=own, settings=settings, found=None, look=e, worth=worth(took(e), _G["purse"]), spent=int(found.units), looked=int(e[:, 1].sum()), quantities=found.quantities,
                answered=found.found, forms=len(found.memory), rules=len(mind.rules), joins=int((mind.rules["own"] == 2).sum()), concepts=len(mind.tongue.bodies))
+    if _G["keep"] is not None:
+        out["found"] = str(Path(_G["keep"]) / f"{seed}.pkl")
+        with gzip.open(out["found"], "wb", compresslevel=1) as f:
+            pickle.dump(found, f, protocol=5)
     if _G["judge"] is not None:                                  # the examiner's, which costs the improver nothing and tells it nothing
         out["judged"] = examine(mind, *_G["judge"])
     return {**out, "cpu": [round(c, 2) for c in (c1 - c0, c2 - c1, c3 - c2)], "wall": round(time.time() - w0, 2)}
 
 
-def attempts(improvers: dict, archive: Archive, jobs: list, screen, purse: float, judge=None, life=None, remember: bool = True) -> list:
+def attempts(improvers: dict, archive: Archive, jobs: list, screen, purse: float, judge=None, life=None, remember: bool = True, keep=None) -> list:
     """Tries of improvers: ``jobs`` are (which improver, seed, units, with its settings as they are?). Every candidate starts from the same archive and is examined on the same panels.
-    ``judge``: pool, panel and purse of the examiner. ``life``: the world that may be asked about."""
-    _G.update(improvers=improvers, archive=archive, screen=np.asarray(screen), purse=purse, judge=judge, life=life, remember=remember)
+    ``judge``: pool, panel and purse of the examiner. ``life``: the world that may be asked about. ``keep``: a folder in which what the tries found is put away for ``brought`` (a hundred archives do not fit
+    into the memory of a runner); without it, it is lost."""
+    _G.update(improvers=improvers, archive=archive, screen=np.asarray(screen), purse=purse, judge=judge, life=life, remember=remember, keep=keep)
     return pmap(_attempt, jobs)
 
 
+def brought(r: dict) -> Archive:
+    """What a try had found."""
+    with gzip.open(r["found"], "rb") as f:
+        return pickle.load(f)
+
+
 def _second(job):
-    settings, found = job
     from rsi13 import improver as I
-    return examine(learned(_G["archive"].plus(found), remember=_G["remember"], **I.use(settings)[1]), "curated", _G["screen"], _G["purse"])
+    settings = job["settings"]
+    return examine(learned(_G["archive"].plus(brought(job)), remember=_G["remember"], **I.use(settings)[1]), "curated", _G["screen"], _G["purse"])
 
 
 def second_look(archive: Archive, tries: list, screen, purse: float, remember: bool = True) -> list:
     """The same minds on another panel."""
     _G.update(archive=archive, screen=np.asarray(screen), purse=purse, remember=remember)
-    return pmap(_second, [(r["settings"], r["found"]) for r in tries])
+    return pmap(_second, [{"settings": r["settings"], "found": r["found"]} for r in tries])

@@ -14,6 +14,7 @@ import gzip
 import json
 import os
 import pickle
+import tempfile
 import time
 from pathlib import Path
 
@@ -175,11 +176,12 @@ def run_chain(plan: dict, kind: str, seed: int, out: Path) -> None:
                 pickle.dump({"new": me, "old": line[-2] if g else None, "had": before if g else None, "archive": A, "parent": parent, "cost": list(cost)}, f, protocol=4)
         before = A.memory
         at = seed * 10 ** 7 + g * 10 ** 5
-        do = lambda jobs, judge: C.attempts({"new": me}, A, jobs, look, plan["purse"], judge, life, remember)
-        tries = do([("new", at + i, units, True) for i in range(plan["work"])], ("curated", judge, plan["purse"]))
-        tries += do([("new", at + 1000 + i, units, False) for i in range(plan["itself"])], None)
-        b, looked = choose(plan, A, tries, look, second, remember)
-        A = A.plus(b["found"])
+        with tempfile.TemporaryDirectory() as away:
+            do = lambda jobs, judge: C.attempts({"new": me}, A, jobs, look, plan["purse"], judge, life, remember, away)
+            tries = do([("new", at + i, units, True) for i in range(plan["work"])], ("curated", judge, plan["purse"]))
+            tries += do([("new", at + 1000 + i, units, False) for i in range(plan["itself"])], None)
+            b, looked = choose(plan, A, tries, look, second, remember)
+            A = A.plus(C.brought(b))
         line.append(I.next_improver(me, tries, remade(A, b, remember)))
         cost.append(int(sum(r["spent"] + r["looked"] for r in tries) + parent_look[:, 1].sum() + looked))
         m = line[-1].mind
@@ -221,9 +223,10 @@ def run_once(plan: dict, kind: str, seed: int, given: Path, out: Path) -> None:
         spent, at, last = sum(l["cost"] for l in levels[:g]), seed * 10 ** 7 + 9 * 10 ** 6 + g * 10 ** 4, levels[g - 1]
         looks = last["cost"] - sum(t["spent"] for t in last["tries"])
         look, second, judge = panels(plan, seed, g - 1)
-        tries = C.attempts({"once": I.Improver()}, Archive(), [("once", at + i, (spent - looks) / n, i < plan["work"]) for i in range(n)], look, plan["purse"], ("curated", judge, plan["purse"]), life, remember)
-        b, looked = choose(plan, Archive(), tries, look, second, remember)
-        A = Archive().plus(b["found"])
+        with tempfile.TemporaryDirectory() as away:
+            tries = C.attempts({"once": I.Improver()}, Archive(), [("once", at + i, (spent - looks) / n, i < plan["work"]) for i in range(n)], look, plan["purse"], ("curated", judge, plan["purse"]), life, remember, away)
+            b, looked = choose(plan, Archive(), tries, look, second, remember)
+            A = Archive().plus(C.brought(b))
         keep_mind(out, f"{kind}_{seed}_once{g}", remade(A, b, remember), A if remember else None)
         res.append({"level": g, "budget": spent, "spent": int(sum(r["spent"] + r["looked"] for r in tries) + looked), "tries": [row(r) for r in tries], "kept": b["seed"]})
         write(out / f"once_{kind}_{seed}.json.gz", {"kind": kind, "seed": seed, "levels": res})

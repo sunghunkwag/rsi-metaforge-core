@@ -28,6 +28,7 @@ jobs:
       name: ${{ steps.plan.outputs.name }}
       chains: ${{ steps.plan.outputs.chains }}
       gates: ${{ steps.plan.outputs.gates }}
+      others: ${{ steps.plan.outputs.others }}
       levels: ${{ steps.plan.outputs.levels }}
       registered: ${{ steps.plan.outputs.registered }}
     steps:
@@ -47,8 +48,9 @@ jobs:
               raise SystemExit("a kind of chain is named with small letters, digits and '-'")
           chains = [{"kind": k, "seed": int(s)} for k, v in p["kinds"].items() for s in v["seeds"]]
           gates = [{"kind": k, "seed": int(s)} for k, v in p["kinds"].items() if v.get("gates") for s in v["seeds"]]
+          others = [c for c in chains if c not in gates]
           with open(os.environ["GITHUB_OUTPUT"], "a") as out:
-              out.write(f"name={name}\nchains={json.dumps(chains)}\ngates={json.dumps(gates)}\nlevels={json.dumps([int(g) for g in p['arm_levels']])}\n")
+              out.write(f"name={name}\nchains={json.dumps(chains)}\ngates={json.dumps(gates)}\nothers={json.dumps(others)}\nlevels={json.dumps([int(g) for g in p['arm_levels']])}\n")
               out.write(f"registered={int(p['pool'] == 'sealed')}\n")
           print(json.dumps(p, indent=1))
           PY
@@ -61,7 +63,41 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        chain: ${{ fromJson(needs.plan.outputs.chains) }}
+        chain: ${{ fromJson(needs.plan.outputs.gates) }}
+    env:
+      RSI13_REGISTERED: ${{ needs.plan.outputs.registered }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install numpy==2.5.3
+      - run: python -u -W ignore -m rsi13.run chain --kind "${{ matrix.chain.kind }}" --seed "${{ matrix.chain.seed }}" --plan "rsi13/runs/${{ needs.plan.outputs.name }}.json" --out out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rsi13-${{ needs.plan.outputs.name }}-chain-${{ matrix.chain.kind }}-${{ matrix.chain.seed }}
+          path: |
+            out
+            !out/state
+          retention-days: 90
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rsi13-${{ needs.plan.outputs.name }}-state-${{ matrix.chain.kind }}-${{ matrix.chain.seed }}
+          path: out/state
+          retention-days: 5
+
+  others:
+    name: Chain ${{ matrix.chain.kind }} ${{ matrix.chain.seed }}
+    needs: plan
+    if: ${{ needs.plan.outputs.others != '[]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        chain: ${{ fromJson(needs.plan.outputs.others) }}
     env:
       RSI13_REGISTERED: ${{ needs.plan.outputs.registered }}
     steps:
@@ -149,7 +185,7 @@ jobs:
 
   exams:
     name: Exams of ${{ matrix.chain.kind }} ${{ matrix.chain.seed }}
-    needs: [plan, chain, once]
+    needs: [plan, chain, others, once]
     if: ${{ !cancelled() && needs.plan.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 350

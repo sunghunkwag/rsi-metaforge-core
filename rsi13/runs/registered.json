@@ -1,0 +1,6 @@
+{"note": "the registered run of rsi13/PLAN.md",
+ "pool": "sealed", "open_exam": 0, "kinds": {"open": {"remember": 1, "life": 1.0, "seeds": [101, 102, 103, 104, 105, 106, 107, 108], "gates": 1}, "closed": {"remember": 0, "life": 1.0, "seeds": [101, 102, 103, 104, 105, 106, 107, 108]},
+  "open-small": {"remember": 1, "life": 0.0625, "seeds": [101, 102, 103, 104]}, "closed-small": {"remember": 0, "life": 0.0625, "seeds": [101, 102, 103, 104]}},
+ "units": [2000000, 10000000, 40000000, 150000000, 700000000], "work": 32, "itself": 64, "tries": 96, "arms": ["new", "old", "more", "again", "by lot"], "arm_levels": [1, 2, 3, 4], "null_levels": [1, 2, 3],
+ "look": [30, 60, 200, 300, 300], "second": [60, 100, 150, 150, 150], "finalists": 8, "judge": 1250, "purse": 100000, "purses": [100000, 1000000],
+ "S1": [0, 1, 2, 3, 4, 5], "S2": [6, 7, 8], "rounds": [1, 2, 3, 4]}

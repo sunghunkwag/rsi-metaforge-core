@@ -3,9 +3,11 @@ from __future__ import annotations
 
 import itertools
 import os
+import pickle
 import re
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -449,6 +451,17 @@ class Gates(unittest.TestCase):
         self.assertGreaterEqual(older.mind.wholes[0]["n"], len(found.memory))
         tries = C.attempts({"lot": lot, "older": older}, found, [("lot", 1, 1e6, True), ("older", 2, 1e6, True)], few, 2e4)      # and both can make minds out of what they find
         self.assertEqual([r["spent"] >= 1e6 for r in tries], [True, True])
+
+    def test_what_a_try_found_is_put_away(self):
+        """A hundred archives of the later levels were more than a hosted runner can hold: its last jobs were ended from outside."""
+        few, me, job = W.curated()["screen"][:10], {"new": I.Improver()}, [("new", 5, 1.5e6, True)]
+        self.assertIsNone(C.attempts(me, learn.Archive(), job, few, 2e4)[0]["found"])
+        with tempfile.TemporaryDirectory() as away:
+            r = C.attempts(me, learn.Archive(), job, few, 2e4, keep=away)
+            self.assertLess(len(pickle.dumps(r)), 100_000)
+            A = C.brought(r[0])
+            self.assertEqual((A.units, A.quantities, len(A.memory)), (r[0]["spent"], r[0]["quantities"], r[0]["forms"]))
+            self.assertEqual(C.second_look(learn.Archive(), r, few, 2e4)[0][:, :2].tolist(), r[0]["look"][:, :2].tolist())
 
     def test_the_panels_have_nothing_in_common(self):
         plan = {"pool": "open", "open_exam": 800, "look": [50, 50, 100], "second": [80, 80, 150], "judge": 400}
