@@ -149,7 +149,6 @@ typedef struct {
     const double *dear;                         /* [class][act]: what a rule takes next to the probes, in times that the question has to be worked out; units of search for the others */
     const double *menu;                         /* [kind][class][menu]: how often a look takes this one */
     const double *toil;                         /* [n]: units that a question of n variables is expected to take */
-    const double *heavy;                        /* [rule][part]: how many times that, for a question that came about in this way */
     const double *enough;                       /* [class]: a split that saves this share of the toil is taken at once */
     Store whole[2];                             /* what was found out once: before, and since the last pause */
     double curious;                             /* chance to study an act out of its turn */
@@ -309,10 +308,10 @@ static void off_by(const Tree *t, const double *x, const double *G, const double
 }
 static int without(int *out, const int *a, int n, const int *b, int m) { int z = 0; for (int k = 0; k < n; k++) { int in = 0; for (int u = 0; u < m; u++) in |= b[u] == a[k]; if (!in) out[z++] = a[k]; } return z; }
 
-static int worth_it(Inq *I, const Question *q, Split *out, int n, int known) {       /* the share of the toil that it saves */
+static int worth_it(Inq *I, Split *out, int n) {       /* the share of the toil that it saves */
     const Mind *M = I->mind; double rest = 0; out->size = 0;
-    for (int s = 0; s <= out->rule->np; s++) { if (!out->q[s]) continue; out->size += out->nrel[s]; rest += M->toil[out->nrel[s]] * (known ? M->heavy[out->act * (MAXP + 1) + s] : 1); if (out->nrel[s] >= n) return 0; }
-    out->saves = 1 - rest / (M->toil[n] * (q->from >= 0 ? M->heavy[q->from] : 1));
+    for (int s = 0; s <= out->rule->np; s++) { if (!out->q[s]) continue; out->size += out->nrel[s]; rest += M->toil[out->nrel[s]]; if (out->nrel[s] >= n) return 0; }
+    out->saves = 1 - rest / M->toil[n];
     return I->left > 0;
 }
 /* the quantity from the joined value J and the two variables, and how far off it may be */
@@ -338,7 +337,7 @@ static int join(Inq *I, Question *q, const Tree *t, int act, const int *rel, int
     probe(I, q, pi, i, t->place[0]); int *o = out->rel[1] = take(I, (m + 1) * sizeof(int));
     out->kid[0] = out->kid[1] = 0; out->seen[1] = n <= FEW;
     if (n <= FEW) out->nrel[1] = answers_to(I, g, others, m, pi->held[t->place[0]], pi->off[t->place[0]], o, 0, n, 0); else { memcpy(o, others, m * sizeof(int)); out->nrel[1] = m; }
-    return worth_it(I, q, out, n, known);
+    return worth_it(I, out, n);
 }
 /* does the rule hold for variable i of the question, and what does it leave? */
 static int split(Inq *I, Question *q, const Tree *t, int act, const int *rel, int n, int i, Probe *p, const double *y, const double *e, Split *out) {
@@ -393,7 +392,7 @@ static int split(Inq *I, Question *q, const Tree *t, int act, const int *rel, in
         for (int u = first; u < s; u++) { out->seen[u] = 0; int m = without(out->rel[u], LIST(u), LONG(u), o, k); out->nrel[u] = answers_to(I, &g[u], o, k, VALS(u), OFFS(u), out->rel[u], m, n, 0); }     /* and those that were seen as full before */
     }
    
-    return worth_it(I, q, out, n, known);
+    return worth_it(I, out, n);
 }
 
 /* a sentence for a question of few variables */
@@ -563,20 +562,20 @@ typedef struct Node {
     double once, own, T, V, total; const double *rate, *dear, *doing, *menu; size_t cell; Split alt[NALT]; Answer *a; char tested, busy; int no[4], nno;      /* busy: it is being worked on, so a way that leads back to it leads nowhere; no: forms that it turned out not to be */
 } Node;
 
-static double toil_of(const Mind *M, int n, int from) { return n <= 0 ? 0 : M->toil[n] * (from >= 0 ? M->heavy[from] : 1); }
+static double toil_of(const Mind *M, int n) { return n <= 0 ? 0 : M->toil[n]; }
 static Node *node_of(Inq *I, Question *q, int *rel, int n, const double *y, const double *e, int tested) {      /* the same values, the same question */
     uint64_t h = 1469598103934665603ULL; ALL { float f = (float)y[r]; uint32_t u; memcpy(&u, &f, 4); h = (h ^ u) * 0x9E3779B97F4A7C15ULL; h ^= h >> 31; }
     h |= 1; int at = (int)(h & (uint64_t)I->kmask), room = I->nknown * 2 <= I->kmask; while (I->known[at].key && I->known[at].key != h) at = (at + 1) & I->kmask;
     if (I->known[at].key) return I->known[at].node;
     Node *o = take(I, sizeof *o); memset(o, 0, sizeof *o); o->q = q; o->rel0 = rel; o->n0 = o->n = n; memcpy(o->y, y, sizeof(Row)); memcpy(o->e, e, sizeof(Row)); o->tested = (char)tested;
-    o->T = o->V = toil_of(I->mind, n, q->from); o->next = I->all; I->all = o;
+    o->T = o->V = toil_of(I->mind, n); o->next = I->all; I->all = o;
     if (room) { I->known[at] = (Known){h, o}; I->nknown++; }
     return o;
 }
 static double part_costs(const Inq *I, const Split *s, int k) {
     if (!s->q[k]) return 0;
     if (s->kid[k]) return s->kid[k]->a ? 0 : s->kid[k]->V;
-    return toil_of(I->mind, s->nrel[k], s->q[k]->from);
+    return toil_of(I->mind, s->nrel[k]);
 }
 static double split_costs(const Inq *I, const Split *s) {
     double z = 0; if (s->bad) return 1e300; for (int k = 0; k <= s->rule->np; k++) { if (s->kid[k] && (s->kid[k]->dead || s->kid[k]->busy)) return 1e300; z += part_costs(I, s, k); } return z;
@@ -631,7 +630,7 @@ static void open_node(Inq *I, Node *o) {
     }
     if (!usable(y, e)) { o->dead = 1; return; }
     int acts = M->nrules + NSAY + NLOOK, c = class_of(n), kind = q->kind == 0 ? 0 : q->kind == 2 ? 1 : 2; size_t cell = (size_t)kind * NCLASS + c; I->nodes++;
-    o->c = c; o->kind = kind; o->cell = cell; o->T = toil_of(M, n, q->from); o->once = cost_of(q);
+    o->c = c; o->kind = kind; o->cell = cell; o->T = toil_of(M, n); o->once = cost_of(q);
     o->rate = M->rate + ((size_t)(q->from + 1) * NCLASS + c) * acts; o->dear = M->dear + c * acts; o->doing = M->doing + cell * acts * NSTEP; o->menu = M->menu + cell * NMENU;
     o->pr = take(I, n * sizeof(Probe)); memset(o->pr, 0, n * sizeof(Probe)); o->turn = take(I, acts * sizeof(int)); o->fails = take(I, acts * sizeof(int)); memset(o->turn, 0, acts * sizeof(int)); memset(o->fails, 0, acts * sizeof(int));
     int *ord = o->ord = take(I, n * sizeof(int)); for (int k = 0; k < n; k++) ord[k] = k;

@@ -65,7 +65,7 @@ class _Store(ctypes.Structure):
 
 class _Mind(ctypes.Structure):
     _fields_ = [("nrules", _I), ("rule", _P), ("say", _P * (SAYMOST + 1)), ("look", _P * (MAXP + 1)), ("npair", _I), ("pair", _P), ("nmore", _I), ("more", _P), ("rate", _P), ("doing", _P), ("patience", _P),
-                ("dear", _P), ("menu", _P), ("toil", _P), ("heavy", _P), ("enough", _P), ("whole", _Store * 2), ("curious", ctypes.c_double), ("shake", _P)]
+                ("dear", _P), ("menu", _P), ("toil", _P), ("enough", _P), ("whole", _Store * 2), ("curious", ctypes.c_double), ("shake", _P)]
 
 
 class _Record(ctypes.Structure):
@@ -179,10 +179,10 @@ def _numbers(pair: np.ndarray) -> np.ndarray:
 
 class Mind:
     """What the system knows, and so what it changes: the tongue, the library of rules, what every act is expected to save (``rate``, ``doing``), which looks it takes (``menu``), how hard questions are
-    (``toil``, ``heavy``, ``enough``), and what was found out before (``wholes``: forms.Memory.packed(), before and since the last pause). Without arguments: the mind of birth, which knows no rule and
+    (``toil``, ``enough``), and what was found out before (``wholes``: forms.Memory.packed(), before and since the last pause). Without arguments: the mind of birth, which knows no rule and
     nothing that was found out, and expects the same of every act."""
 
-    TABLES = ("rate", "doing", "patience", "dear", "menu", "toil", "heavy", "enough")
+    TABLES = ("rate", "doing", "patience", "dear", "menu", "toil", "enough")
 
     def __init__(self, tongue=None, rules=None, wholes=(None, None), **kw):
         self.tongue = tongue or T.birth()
@@ -196,7 +196,7 @@ class Mind:
         dear[:, n + NSAY:] = SEARCH + 2.0 ** (8 + 2 * np.arange(NLOOK))
         menu = np.array([1 / 6 if not p else (1 / 24 if len(p) == 1 else 1 / 36) * (1.5 if o and len(p) == 1 else 1.0) for o, p in MENU])     # at birth: as often one variable as another
         basic = dict(rate=rate, doing=np.zeros((3, NCLASS, self.acts, NSTEP)), patience=PATIENCE, dear=dear, menu=np.broadcast_to(menu / menu.sum(), (3, NCLASS, NMENU)),
-                     toil=np.r_[64.0, 3000.0 * 4.0 ** np.minimum(np.arange(MAXV), 60)], heavy=np.ones((max(1, n), PARTS)), enough=np.full(NCLASS, 0.25))
+                     toil=np.r_[64.0, 3000.0 * 4.0 ** np.minimum(np.arange(MAXV), 60)], enough=np.full(NCLASS, 0.25))
         for k, v in basic.items():                               # in single precision, so that a mind that was written down is the same mind
             setattr(self, k, np.array(kw.get(k, v) if kw.get(k) is not None else v, dtype=np.float32, order="C").astype(float))
         self.curious = 0.2

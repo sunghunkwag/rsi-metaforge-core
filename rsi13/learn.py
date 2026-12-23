@@ -5,7 +5,7 @@ left of them, and what searches of every size found; how often every act was tri
 which quantities were asked about, and with what success.
 
 ``learned`` makes a mind out of an archive. The choices in it are the same for every arm and level of the experiment, and nothing in them is about what is asked:
-  1. the toil of a question: units spent for every one that was answered, by its size; and how many times that it takes when it came about as part p of rule r;
+  1. the toil of a question: units spent for every one that was answered, by its size; and, for the choices below, how many times that it takes when it came about as part p of rule r;
   2. the library: for questions of every size and kind, the rule that saves most of the toil for what it takes, then the one that saves most where the first does not hold,
      and so on; plain rules first when they are as good;
   3. the same order for questions that came about in every single way (part p of rule r), where there is enough experience, leaning on the order of their kind;
@@ -291,6 +291,6 @@ def learned(A: Archive, shapes: dict | None = None, tongue=None, remember: bool 
             said = [said[i] for i in np.random.default_rng(1).choice(len(said), int(th["sentences"]), replace=False)]
         tongue = T.learn(said) if said else T.birth()
     M = Mind(tongue, np.array([shape[g][0] for g in library], tree_t) if n else None, (A.memory.packed() if remember else None, None), rate=rate, doing=doing, dear=dear, menu=menu, toil=L, enough=enough,
-             patience=np.log(th["patience"] / (th["patience"] + np.array([0, 1, 2.5, 5.5, 11.5, 24]))), heavy=np.stack([heavy.get(g, np.ones(PARTS)) for g in library]) if n else None)
+             patience=np.log(th["patience"] / (th["patience"] + np.array([0, 1, 2.5, 5.5, 11.5, 24]))))
     M.by_kind, M.retired = by_kind, retired
     return M

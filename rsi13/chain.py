@@ -42,7 +42,6 @@ def widened(mind: Mind, known: dict) -> Mind:
     m.rate = np.ascontiguousarray(np.concatenate([rate, more]))
     m.dear = np.ascontiguousarray(np.concatenate([mind.dear[:, :n], np.full((NCLASS, k), 4.0), mind.dear[:, n:]], 1))
     m.doing = np.ascontiguousarray(np.concatenate([mind.doing[:, :, :n], np.zeros((3, NCLASS, k, NSTEP)), mind.doing[:, :, n:]], 2))
-    m.heavy = np.ascontiguousarray(np.concatenate([mind.heavy[:n], np.ones((k, PARTS))]))
     if hasattr(mind, "by_kind"):
         m.by_kind = np.concatenate([mind.by_kind[:, :, :n], never(3, NCLASS, k), mind.by_kind[:, :, n:]], 2)
     return m
