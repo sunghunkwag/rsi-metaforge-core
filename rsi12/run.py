@@ -187,6 +187,11 @@ def run_exams(plan: dict, seed: int, given: Path, out: Path) -> None:
                 if not any(r["mind"] == n and r["part"] == part and r["purse"] == p and r["seed"] == 99 for r in res):
                     sit(n, minds[n], part, p)
         write(out / f"exams_{seed}.json.gz", {"seed": seed, "exams": res})
+    for p in plan["purses"]:                                     # another field: physics
+        for n in minds:
+            e = C.exam(minds[n], "physics", range(len(W.rows("physics"))), p)
+            res.append({"mind": n, "part": "physics", "purse": p, "seed": 99, "note": "", **bits(e)})
+    write(out / f"exams_{seed}.json.gz", {"seed": seed, "exams": res})
     print("done")
 
 

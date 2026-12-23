@@ -19,7 +19,7 @@ HERE = Path(__file__).resolve().parents[1]
 
 def value(text: str, X: np.ndarray) -> np.ndarray:
     """A formula of the data files, worked out without the core."""
-    f = {"+": np.add, "-": np.subtract, "*": np.multiply, "/": np.divide, "^": np.power, "neg": np.negative, "exp": np.exp, "ln": np.log, "sqrt": np.sqrt, "sin": np.sin, "cos": np.cos, "tan": np.tan, "tanh": np.tanh, "abs": np.abs}
+    f = {"+": np.add, "-": np.subtract, "*": np.multiply, "/": np.divide, "^": np.power, "neg": np.negative, "exp": np.exp, "ln": np.log, "sqrt": np.sqrt, "sin": np.sin, "cos": np.cos, "tan": np.tan, "tanh": np.tanh, "abs": np.abs, "asin": np.arcsin, "acos": np.arccos}
     st = []
     with np.errstate(all="ignore"):
         for w in text.split():
@@ -71,6 +71,18 @@ class Core(unittest.TestCase):
                 self.assertTrue(np.isfinite(value(q["text"], X)).all())
                 r = N.inquire(N.Law(q["text"], q["d"]), N.Mind(), 300, 1)                 # a purse for a few questions
                 self.assertGreaterEqual(r["asked"], 16)
+
+    def test_the_laws_of_physics_are_what_rsi11_has(self):
+        from rsi11 import laws as L
+        rng = np.random.default_rng(3)
+        rows = W.rows("physics")
+        self.assertEqual(len(rows), 133)
+        for q in rows:
+            law = L._all()[q["models"][0]]
+            X = rng.uniform(q["low"], q["high"], (50, q["d"]))
+            a, b = law(X), value(q["text"], X)
+            ok = np.isfinite(a)
+            self.assertTrue(np.allclose(a[ok], b[ok], rtol=1e-9))
 
     def test_an_answer_is_a_formula_that_gives_the_quantity(self):
         """What the core says it found, worked out outside of it at new points."""

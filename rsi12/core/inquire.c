@@ -48,7 +48,7 @@ typedef double Row[R];
 
 /* ---------------------------------------------------------------- the world: a quantity as a list of operations on a stack */
 typedef struct { int n, d; const int *code; const double *num; } Law;
-enum { L_VAR = 0, L_NUM, L_ADD, L_SUB, L_MUL, L_DIV, L_POW, L_NEG, L_EXP, L_LN, L_SQRT, L_SIN, L_COS, L_TAN, L_TANH, L_ABS };
+enum { L_VAR = 0, L_NUM, L_ADD, L_SUB, L_MUL, L_DIV, L_POW, L_NEG, L_EXP, L_LN, L_SQRT, L_SIN, L_COS, L_TAN, L_TANH, L_ABS, L_ASIN, L_ACOS };
 static void law_value(const Law *w, const double *const *col, double *out) {
     static __thread Row st[600]; int sp = 0;
     for (int i = 0; i < w->n; i++) {
@@ -67,7 +67,7 @@ static void law_value(const Law *w, const double *const *col, double *out) {
         switch (op) {
             case L_NEG: ALL x[r] = -x[r]; break; case L_EXP: ALL x[r] = exp(x[r]); break; case L_LN: ALL x[r] = log(x[r]); break; case L_SQRT: ALL x[r] = sqrt(x[r]); break;
             case L_SIN: ALL x[r] = sin(x[r]); break; case L_COS: ALL x[r] = cos(x[r]); break; case L_TAN: ALL x[r] = tan(x[r]); break;
-            case L_TANH: ALL x[r] = tanh(x[r]); break; default: ALL x[r] = fabs(x[r]);
+            case L_TANH: ALL x[r] = tanh(x[r]); break; case L_ASIN: ALL x[r] = asin(x[r]); break; case L_ACOS: ALL x[r] = acos(x[r]); break; default: ALL x[r] = fabs(x[r]);
         }
     }
     memcpy(out, st[0], sizeof(Row));

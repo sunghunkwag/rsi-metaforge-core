@@ -68,13 +68,13 @@ class _Record(ctypes.Structure):
 
 assert tree_t.itemsize == TREE and ctypes.sizeof(_Mind) == MIND and ctypes.sizeof(_Record) == RECORD and len(MENU) == NMENU
 
-OPS = {"+": 2, "-": 3, "*": 4, "/": 5, "^": 6, "neg": 7, "exp": 8, "ln": 9, "sqrt": 10, "sin": 11, "cos": 12, "tan": 13, "tanh": 14, "abs": 15}
+OPS = {"+": 2, "-": 3, "*": 4, "/": 5, "^": 6, "neg": 7, "exp": 8, "ln": 9, "sqrt": 10, "sin": 11, "cos": 12, "tan": 13, "tanh": 14, "abs": 15, "asin": 16, "acos": 17}
 
 
 class Law:
     """A quantity that can be asked for. ``text``: its formula, operations behind what they are done with; a whole number is a variable, #v a number."""
 
-    def __init__(self, text: str, d: int, low: float = 0.5, high: float = 3.0):
+    def __init__(self, text: str, d: int, low=0.5, high=3.0):
         code, num = [], []
         for w in text.split():
             if w[0] == "#":
@@ -86,11 +86,11 @@ class Law:
                 code += (0, int(w))
         self.text, self.d = text, d
         self.code, self.num = np.array(code, np.int32), np.array(num or [0.0], float)
-        self.low, self.high = np.full(d, float(low)), np.full(d, float(high))
+        self.low, self.high = (np.array(np.broadcast_to(np.asarray(v, float), d), order="C") for v in (low, high))      # where it is asked and examined
         self.c = _Law(len(code) // 2, d, self.code.ctypes.data, self.num.ctypes.data)
 
     def __reduce__(self):
-        return Law, (self.text, self.d, float(self.low[0]), float(self.high[0]))
+        return Law, (self.text, self.d, self.low, self.high)
 
 
 PATIENCE = np.log(10 / (10 + np.array([0, 1, 2.5, 5.5, 11.5, 24])))
