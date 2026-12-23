@@ -1,5 +1,6 @@
 """Fetches the CellML files of the Physiome Model Repository (models.cellml.org): published models of cells and organs, licensed in general under CC BY 3.0. For every exposure on the public list the page is
-read and the archive of its workspace fetched once; the CellML files go into a zip, the addresses that they came from into sources.csv. One request at a time, with a pause, and only what robots.txt allows.
+read, and every CellML file that it shows is fetched from its workspace once. They go into a zip, the addresses that they came from into sources.csv. One request at a time, with a pause, and only what
+robots.txt allows: it closes the generated archives to programs, not the files.
 
   python -m rsi14.data.gather OUT.zip
 """
@@ -11,7 +12,6 @@ import html
 import io
 import re
 import sys
-import tarfile
 import time
 import urllib.error
 import urllib.request
@@ -20,7 +20,7 @@ import zipfile
 
 ROOT = "https://models.cellml.org"
 AGENT = "rsi14-gather (research; github.com/sunghunkwag/rsi-metaforge-core)"
-PAUSE, MOST, FILE = 0.3, 30_000_000, 4_000_000                   # seconds; bytes of an archive; of a model
+PAUSE, MOST, FILE = 0.3, 30_000_000, 4_000_000                   # seconds; bytes of a page; of a model
 
 
 def fetch(url: str, tries: int = 4) -> bytes | None:
@@ -57,43 +57,34 @@ def main(out: str) -> None:
             if n % 50 == 0:
                 print(n, dict(why), f"{time.time() - t0:.0f} s", flush=True)
             if not allowed(url):
-                why["not allowed"] += 1
+                why["page not allowed"] += 1
                 continue
             p = (fetch(url) or b"").decode("utf8", "replace")
             title = html.unescape(re.sub(r"\s+", " ", (re.findall(r"<title>(.*?)</title>", p, re.S) or [""])[0]).strip())
-            a = re.findall(r'href="([^"]+/@@archive/([0-9a-f]+)/tgz)"', p)
-            if not a:
-                why["no archive"] += 1
+            base = re.findall(r'href="([^"]+/@@file/([0-9a-f]+)/)', p)
+            files = list(dict.fromkeys(re.findall(re.escape(url[:-4]) + r"([^\"?#]+\.cellml)/view", p)))
+            if not base or not files:
+                why["page without a CellML file"] += 1
                 continue
-            link, commit = a[0]
-            if link in had:
-                why["archive seen before"] += 1
-                continue
-            had[link] = 1
-            if not allowed(link):
-                why["not allowed"] += 1
-                continue
-            b = fetch(link)
-            if b is None:
-                why["archive not to be had"] += 1
-                continue
-            where, k = re.sub(r"[^A-Za-z0-9]+", "_", link.split("/workspace/")[-1].split("/@@archive")[0]) + "_" + commit[:8], 0
-            try:
-                with tarfile.open(fileobj=io.BytesIO(b)) as t:
-                    for m in t:
-                        if m.isfile() and m.name.lower().endswith((".cellml", ".xml")) and m.size <= FILE:
-                            body = t.extractfile(m).read()
-                            if b"cellml.org/cellml/1" in body:
-                                z.writestr(f"{where}/{m.name.replace('..', '_')}", body)
-                                k += 1
-            except (tarfile.TarError, EOFError, OSError):
-                why["archive not to be read"] += 1
-                continue
-            rows.append([where, url, link, title, k])
-            why["archives"] += 1
-            why["files"] += k
+            where = re.sub(r"[^A-Za-z0-9]+", "_", base[0][0].split("models.cellml.org/")[-1].split("/@@file")[0]) + "_" + base[0][1][:8]
+            for f in files:
+                link = base[0][0].replace("/@@file/", "/@@rawfile/") + f
+                if link in had:
+                    why["file seen before"] += 1
+                    continue
+                had[link] = 1
+                if not allowed(link):
+                    why["file not allowed"] += 1
+                    continue
+                b = fetch(link)
+                if b is None or len(b) > FILE or b"cellml.org/cellml/1" not in b:
+                    why["file not to be had or no CellML"] += 1
+                    continue
+                z.writestr(f"{where}/{f.replace('..', '_')}", b)
+                rows.append([where, url, link, title])
+                why["files"] += 1
         s = io.StringIO()
-        csv.writer(s).writerows([["folder", "exposure", "archive", "title", "files"], *rows])
+        csv.writer(s).writerows([["folder", "exposure", "file", "title"], *rows])
         z.writestr("sources.csv", s.getvalue())
     print("done", dict(why), f"{time.time() - t0:.0f} s")
 
