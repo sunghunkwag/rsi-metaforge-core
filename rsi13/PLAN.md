@@ -1,6 +1,6 @@
 # RSI-13: is it the frame that holds it back? The registered test
 
-Written on 2026-12-24, 3:05 (KST), after the development recorded in [`results/development/README.md`](results/development/README.md) and before any run of this plan. The code that runs it is the code of the commit that adds this
+Written on 2026-12-24, 3:10 (KST), after the development recorded in [`results/development/README.md`](results/development/README.md) and before any run of this plan. The code that runs it is the code of the commit that adds this
 file; the runs are made from that commit. It answers instruction 49 of `rsi6/OWNER_DIRECTIVE.md`. The gates are those of instruction 35, the decision rules those of `rsi6/RESEARCH_PLAN.md`, section 14.
 
 ## What is tested

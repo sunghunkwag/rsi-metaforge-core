@@ -190,7 +190,7 @@ def decide(chains: dict, rounds: list, open_closed: dict, purse: str, worlds: di
             best = max(best, run)
         out["chains"][s] = {"R2": two, "R1": one, "rounds": holds, "rounds in a row": best, "R3": best >= 3}
     n = sum(v["R3"] for v in out["chains"].values())
-    out["chains with R3"], out["R3"] = n, 2 * n >= len(chains)
+    out["chains with R3"], out["R3"] = n, n >= 2
     out["open beats closed"] = {s: bool(corrected[s, "open", 0, "closed"] <= ALPHA and all(ahead(v[t][purse]) and v[t][purse]["p"] <= ALPHA for t in ("S1", "S2"))) for s, v in open_closed.items()}
     out["the open frame"] = bool(open_closed) and all(out["open beats closed"].values())
     out["a larger world"] = {s: all(corrected[s, "world", 0, k] <= ALPHA and all(ahead(v[t][k]) and v[t][k]["p"] <= ALPHA for t in ("S1", "S2")) for k in (OPEN, "more")) for s, v in worlds.items()}

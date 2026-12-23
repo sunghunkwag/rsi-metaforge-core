@@ -388,7 +388,7 @@ class Gates(unittest.TestCase):
         for wrong, row in ((dict(R2_2_more=(0.01, 0)), 2), (dict(R1_3_S1_once=(1e-9, 0.9)), 2), (dict(R1_3_S2_before=(0.06, 5.0)), 2), (dict(R1_5_S1_before=(0.02, 5.0)), 3), (dict(R2_1_before=(0.5, 0)), 3),
                            (dict(R1_4_S2_once=(1e-9, -3.0)), 2), (dict(R2_2_before=(1e-9, -1.0)), 2)):
             d = go(**wrong)
-            self.assertEqual((d["chains"][1]["rounds in a row"], d["chains"][1]["R3"], d["chains with R3"]), (row, row >= 3, 1 + (row >= 3)), wrong)
+            self.assertEqual((d["chains"][1]["rounds in a row"], d["chains"][1]["R3"], d["chains with R3"], d["R3"]), (row, row >= 3, 1 + (row >= 3), row >= 3), wrong)      # claimed if two chains have it
         for wrong in (dict(closed_S1=(0.01, 9.0)), dict(closed_S2=(0.06, 9.0)), dict(closed_S2=(1e-9, 0.5)), dict(closed_S1=(1e-9, -4.0))):
             d = go(**wrong)
             self.assertEqual((d["open beats closed"], d["the open frame"], d["R3"]), ({1: False, 2: True}, False, True))
