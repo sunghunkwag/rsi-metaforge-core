@@ -142,7 +142,7 @@ def _attempt(job):
     exploring, learning = I.use(settings)
     found = explore(me.mind, _G["archive"].rules, units, seed, **exploring)
     c1 = time.process_time()
-    mind = learned(_G["archive"].plus(found), **learning)
+    mind = learned(_G["archive"].plus(found), {learn.signature(t): (t, 1) for t in me.mind.rules}, **learning)      # a mind can have rules that the archive never saw (run.by_lot)
     c2 = time.process_time()
     e = examine(mind, "curated", _G["screen"], _G["purse"])      # the improver's own look at what it made
     c3 = time.process_time()

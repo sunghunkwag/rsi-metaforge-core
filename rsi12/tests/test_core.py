@@ -285,6 +285,8 @@ class Gates(unittest.TestCase):
         self.assertTrue((C.examine(lot.mind, "curated", few, 2e4)[:, 0] >= -1).all())
         older = R.by_lot(new, I.Improver(learn.learned(found.plus(C.explore(new.mind, found.rules, 4e6, 4))), I.draw(new.settings, 6)), 2)      # an old one that has learnt something itself
         self.assertGreater(C.explore(older.mind, found.rules, 2e5, 5).units, 0)
+        tries = C.attempts({"lot": lot, "older": older}, found, [("lot", 1, 1e6, True), ("older", 2, 1e6, True)], few, 2e4)      # and both can make minds out of what they find
+        self.assertEqual([r["spent"] >= 1e6 for r in tries], [True, True])
 
     def test_the_panels_of_a_gate_have_nothing_in_common(self):
         plan = {"pool": "open", "open_exam": 800, "look": [40, 40, 60], "second": [100, 100, 150], "reach": [12, 12, 300], "judge": 400}
