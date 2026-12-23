@@ -6,7 +6,7 @@ margin, the other one of them by a hair. The other six break off somewhere in th
 
 ![Share of the sealed quantities found out, by level](results/registered/growth.svg)
 
-*How many of 7,994 sealed quantities the system finds out with 100,000 units each, about 3 milliseconds of computing. Thin lines: single chains.*
+*How many of 7,994 sealed quantities the system finds out with 100,000 units each, 3 to 5 milliseconds of computing. Thin lines: single chains.*
 
 * [`PLAN.md`](PLAN.md): what was tested, the gates and the predictions, committed before the runs.
 * [`results/registered/`](results/registered/): the outputs of the registered runs, their reading and its re-check.
