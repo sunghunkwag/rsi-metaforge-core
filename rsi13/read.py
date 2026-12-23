@@ -13,7 +13,7 @@ from rsi12 import stats as S
 from rsi13 import chain as C, world as W
 from rsi13.run import panel, parts
 
-EARLIER = 121                                                    # deciding tests of the protocols RSI-7 to RSI-12
+EARLIER = 121                                                    # deciding tests of the protocols RSI-7 to RSI-12; a later plan names its own number
 ALPHA = 0.05
 OPEN, CLOSED, SMALL = "open", "closed", "-small"                 # kinds of chains: with a memory, without one, and either of them in a small world
 
@@ -161,7 +161,7 @@ def by_world(run: Run) -> dict:
     return out
 
 
-def decide(chains: dict, rounds: list, open_closed: dict, purse: str, worlds: dict | None = None) -> dict:
+def decide(chains: dict, rounds: list, open_closed: dict, purse: str, worlds: dict | None = None, earlier: int = EARLIER) -> dict:
     """The rules of the plan. Round g is R2(g) and R1(g + 1). Deciding tests: in every chain and round two of R2 and, on S1, two of R1; for every seed one of open against closed on S1; for every seed with
     chains in the small world two on S1: the whole world against the small one for the open system, and whether that is more than for the closed one. Holm's procedure over all of them, with every deciding test
     of the earlier protocols counted as if it stood before these. S2 is a second hurdle, not a second chance: there the same comparisons have to come out again, each at 0.05."""
@@ -174,9 +174,9 @@ def decide(chains: dict, rounds: list, open_closed: dict, purse: str, worlds: di
     tests.update({(s, "world", 0, k): v["S1"][k]["p"] for s, v in worlds.items() for k in (OPEN, "more")})
     order, level, corrected = sorted(tests, key=tests.get), 0.0, {}
     for i, k in enumerate(order):
-        level = max(level, min(1.0, (EARLIER + len(order) - i) * tests[k]))
+        level = max(level, min(1.0, (earlier + len(order) - i) * tests[k]))
         corrected[k] = level
-    out = {"tests": len(tests), "earlier": EARLIER, "corrected": {" ".join(map(str, k)): v for k, v in corrected.items()}, "chains": {}}
+    out = {"tests": len(tests), "earlier": earlier, "corrected": {" ".join(map(str, k)): v for k, v in corrected.items()}, "chains": {}}
     for s, c in chains.items():
         two = {g: all(corrected[s, "R2", g, k] <= ALPHA and ahead(c["R2"][g][k]) for k in ("before", "more")) for g in rounds}
         one = {}
@@ -198,14 +198,23 @@ def decide(chains: dict, rounds: list, open_closed: dict, purse: str, worlds: di
     return out
 
 
-def nulls(chains: dict, tests: int) -> dict:
-    """Would the gates have passed something that is no improvement? The first level of Holm's procedure for all, as for a single test among as many."""
-    at, out = ALPHA / (EARLIER + tests), {}
+def nulls(chains: dict, tests: int, earlier: int = EARLIER, levels: dict | None = None) -> dict:
+    """Would the gates have passed something that is no improvement? The first level of Holm's procedure for all, as for a single test among as many. ``void``: the gates that pass one of their nulls in more than
+    a tenth of the cases. ``levels``: gate -> the levels that count (all, if a plan does not say so)."""
+    at, out, void, levels = ALPHA / (earlier + tests), {}, [], levels or {}
     for gate, names in (("R2", ("null: other seeds", "null: a change by lot")), ("R1", ("null: itself under another seed", "null: a change by lot"))):
         for name in names:
-            rows = [(s, g, r[name] if gate == "R2" else r["S1"][name]) for s, c in chains.items() for g, r in c[gate].items() if name in (r if gate == "R2" else r["S1"])]
-            out[f"{gate}, {name[6:]}"] = {"of": len(rows), "p below 0.05": sum(r["p"] < ALPHA for *_, r in rows), "passed": [[s, g] for s, g, r in rows if r["p"] <= at and ahead(r)]}
-    return out
+            rows = [(s, g, r[name] if gate == "R2" else r["S1"][name]) for s, c in chains.items() for g, r in c[gate].items() if name in (r if gate == "R2" else r["S1"]) and int(g) in levels.get(gate, [int(g)])]
+            hit = [[s, g] for s, g, r in rows if r["p"] <= at and ahead(r)]
+            out[f"{gate}, {name[6:]}"] = {"of": len(rows), "p below 0.05": sum(r["p"] < ALPHA for *_, r in rows), "passed": hit}
+            if 10 * len(hit) > len(rows) and gate not in void:
+                void.append(gate)
+    return {**out, "void": void}
+
+
+def claim(decisions: dict, null: dict) -> dict:
+    """With a void gate there is no claim, whatever the comparisons say. (The reading of the first registered run was printed without this rule; the plan has it.)"""
+    return {**decisions, "void": null["void"], "R3": bool(decisions["R3"]) and not null["void"]}
 
 
 SHARE = 0.30                                                     # efficiency: what a mind takes until it has found out this share of the quantities
@@ -277,11 +286,13 @@ def main() -> None:
     for s, v in out["by world"].items():
         print(f"the whole world against the small one, seed {s}:", "; ".join(f"{t} {k}: {x['points']:+.1f} p {x['p']:.1e}/{x['p by model']:.1e}" for t, y in v.items() for k, x in y.items()))
     if out["chains"] and all(set(run.plan["rounds"]) <= set(c["R2"]) for c in out["chains"].values()):
-        out["decisions"] = decide(out["chains"], run.plan["rounds"], out["against closed"], f"{run.plan['purse']:.0e}", out["by world"])
-        out["nulls"] = nulls(out["chains"], out["decisions"]["tests"])
+        earlier = run.plan.get("earlier", EARLIER)
+        found = decide(out["chains"], run.plan["rounds"], out["against closed"], f"{run.plan['purse']:.0e}", out["by world"], earlier)
+        out["nulls"] = nulls(out["chains"], found["tests"], earlier, run.plan.get("nulls count at"))
+        out["decisions"] = claim(found, out["nulls"])
         for s, c in out["decisions"]["chains"].items():
             print(f"chain {s}: R2", c["R2"], "R1", c["R1"], "rounds in a row", c["rounds in a row"])
-        print("R3 in", out["decisions"]["chains with R3"], "of", len(out["chains"]), "chains:", out["decisions"]["R3"], "| open beats closed", out["decisions"]["open beats closed"], "| a larger world", out["decisions"]["a larger world"])
+        print("R3 in", out["decisions"]["chains with R3"], "of", len(out["chains"]), "chains; void gates", out["decisions"]["void"], "; claimed:", out["decisions"]["R3"], "| open beats closed", out["decisions"]["open beats closed"], "| a larger world", out["decisions"]["a larger world"])
         print("nulls", json.dumps(out["nulls"]))
     out["growth"] = growth(run)
     for s, v in out["growth"]["chains"].items():

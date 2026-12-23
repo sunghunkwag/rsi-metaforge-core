@@ -1,6 +1,6 @@
 """What of a run's outputs goes into the repository:  python -m rsi13.pack OUT RESULTS
 
-All that the reading needs. Left out: of the tries of R2 and of the long generations, how many units each quantity took; and the minds, but for the last one of the chain that found out most, with everything that it remembers. A chain, a
+All that the reading needs. Left out: of the tries of R2 and of the long generations, how many units each quantity took, and of the tries of the chains, how many it took under the examiner; and the minds, but for the last one of the chain that found out most, with everything that it remembers. A chain, a
 try and an exam follow from their seeds, so ``python -m rsi13.run`` gives all of it again."""
 from __future__ import annotations
 
@@ -16,12 +16,12 @@ from rsi13.run import write
 def main(source: Path, to: Path) -> None:
     (to / "minds").mkdir(parents=True, exist_ok=True)
     for f in sorted(source.glob("*.json.gz")):
-        if not f.name.startswith(("arm_", "once_")):
+        if f.name.startswith("exams_"):
             shutil.copyfile(f, to / f.name)
             continue
         d = load(f)
         for t in d["tries"] if "tries" in d else [t for l in d["levels"] for t in l["tries"]]:
-            for k in ("look", "judged"):
+            for k in ("judged",) if f.name.startswith("chain_") else ("look", "judged"):
                 if k in t:
                     del t[k]["units"]
         write(to / f.name, d)

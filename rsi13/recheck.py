@@ -94,6 +94,38 @@ def count(d: Path) -> dict:
     return out
 
 
+def nulls(d: Path, tests: int) -> dict:
+    """How often each gate passes what is no improvement, counted without the reader: hits and cases. A gate is void if one of the two is above a tenth."""
+    out, void = {}, []
+    for f in sorted(d.glob("chain_open_*.json.gz")):
+        c = read(f)
+        s, plan, rows = c["seed"], c["plan"], read(d / f"exams_open_{c['seed']}.json.gz")["exams"]
+        at, count_at = 0.05 / (plan.get("earlier", 121) + tests), plan.get("nulls count at", {})
+        def line(mind, seed, note):
+            return "".join(next(e["right"] for e in rows if (e["mind"], e["part"], e["seed"], e["note"], e["purse"]) == (mind, p, seed, note, plan["purse"])) for p in plan["S1"])
+        def put(name, better, p):
+            k, n = out.get(name, (0, 0))
+            out[name] = (k + (better and p <= at), n + 1)
+        for g in range(1, len(plan["units"]) + 1):
+            if g in count_at.get("R1", [g]):
+                for name, a, b in (("R1, itself under another seed", line(str(g), 98, "itself under another seed"), line(str(g), 99, "")),
+                                   ("R1, a change by lot", line(f"by lot {g}", 99, "the mind before after as large a change by lot"), line(str(g - 1), 99, ""))):
+                    put(name, 100 * (a.count("1") - b.count("1")) >= len(a), paired(a, b))
+        for g in plan.get("null_levels", plan["arm_levels"]):
+            if g in count_at.get("R2", [g]):
+                ones, hits = lambda t: t["judged"]["right"].count("1"), {}
+                bar = max(statistics.median(ones(t) for t in c["levels"][g]["tries"] if t["own"]), c["levels"][g]["parent"]["right"].count("1") + plan["judge"] / 100)
+                for arm in ("new", "old", "again", "by lot"):
+                    t = [ones(r) for r in read(d / f"arm_open_{s}_{g}_{arm.replace(' ', '-')}.json.gz")["tries"]]
+                    hits[arm] = (sum(x >= bar for x in t), len(t))
+                for name, a, b in (("R2, other seeds", "again", "new"), ("R2, a change by lot", "by lot", "old")):
+                    put(name, hits[a][0] * hits[b][1] > hits[b][0] * hits[a][1], shares(*hits[a], *hits[b]))
+    for name, (k, n) in out.items():
+        if 10 * k > n and name[:2] not in void:
+            void.append(name[:2])
+    return {**{k: list(v) for k, v in out.items()}, "void": sorted(void)}
+
+
 def again(d: Path) -> dict:
     out = {}
     for f in sorted(d.glob("chain_open_*.json.gz")):
@@ -184,7 +216,8 @@ def main() -> None:
     sys.setrecursionlimit(20_000)
     d = Path(sys.argv[1])
     tests = count(d)
-    out = {"tests": tests}
+    out = {"tests": tests, "nulls": nulls(d, len(tests))}
+    print("nulls, hits and cases:", out["nulls"])
     if (d / "reading.json").exists():
         was, off = json.loads((d / "reading.json").read_text()), {}
         for k, p in tests.items():

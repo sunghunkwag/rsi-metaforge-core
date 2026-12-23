@@ -118,3 +118,9 @@ physics is reported for that reason, and no gate rests on it. The quantities wer
 
 * **The first run is void** (2026-12-24, 3:05 to 4:00 KST, commit `3852b04`, workflow run 51402170501). The code failed: the chain `open-small` 102 ended at level 0 because a study within a study shared a row of the record with it ([`results/development/README.md`](results/development/README.md)). The run was stopped before any
   exam had begun, so no sealed quantity was read. The tests `test_a_trial_within_a_trial` and `test_a_study_within_a_study` failed first, then the core was repaired. Nothing else was changed: hypotheses, sizes, seeds, gates and predictions are those from before the first run. The repair changes what the open chains learn from; the predictions do not know that.
+* **The second run** (2026-12-24, 4:08 to 7:17 KST, commit `ff559a8`, workflow run 51414950067): all 89 jobs came to their end. Its outputs, their reading and its re-check are in [`results/registered/`](results/registered/). By the rules of this plan:
+  * **Hypothesis 1 is not claimed: gate R1 is void.** All comparisons of three rounds in a row hold in five of eight chains, but a change by lot passes R1 in 9 of 40 cases, more than a tenth (seven of the nine at level 1, where the mind before knows no rule at all). The program that read the run had left this rule out and printed the claim; the session found
+    that when it held the reading against this plan. Since then `read.py` applies the rule and `recheck.py` counts it again, each with a test that failed first. A second protocol, [`PLAN_2.md`](PLAN_2.md), tests hypothesis 1 with new chains.
+  * **Hypothesis 2 holds**: the open system is ahead in all eight pairs, by 3.1 points on S1 and 3.3 on S2.
+  * **Hypothesis 3 does not**: in two of four seeds, where three were asked for.
+  * **Hypothesis 4** came as expected: r is 0.58, 0.12, 0.09 and 0.03; no take-off.

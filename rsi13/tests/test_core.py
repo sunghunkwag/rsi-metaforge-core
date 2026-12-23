@@ -449,6 +449,27 @@ class Gates(unittest.TestCase):
         self.assertAlmostEqual(min(d.values()), p[0] * (read.EARLIER + len(p)))
         self.assertTrue(all(b >= a * (read.EARLIER + len(p) - i) * 0.999999 or b == 1 for i, (a, b) in enumerate(zip(p, sorted(d.values())))))
 
+    def test_a_gate_that_passes_its_null_too_often_is_void(self):
+        """Eight chains, 40 cases of each null of R1 and 24 of R2: more than a tenth at the level that the smallest p has to reach, and the gate is void and R3 is not claimed. A plan may name the levels that count."""
+        two = lambda hit: {"p": 1e-9 if hit else 0.5, "first": {"beat": 60, "of": 96}, "second": {"beat": 2, "of": 96}}
+        one = lambda hit: {"p": 1e-9 if hit else 0.5, "points": 5.0}
+        def case(r1=(), r2=(), who="a change by lot", **kw):
+            c = {s: {"R1": {g: {"S1": {f"null: {k}": one(k == who and (s, g) in r1) for k in ("itself under another seed", "a change by lot")}} for g in range(1, 6)},
+                     "R2": {g: {f"null: {k}": two((s, g) in r2) for k in ("other seeds", "a change by lot")} for g in range(1, 4)}} for s in range(8)}
+            return read.claim({"R3": True, "chains with R3": 5}, read.nulls(c, 144, **kw))
+        first = [(s, 1) for s in range(8)]
+        self.assertEqual([(d["R3"], d["void"]) for d in (case(), case(r1=first[:4]), case(r1=first[:5]), case(r1=first[:5], who="itself under another seed"), case(r2=first[:2]), case(r2=first[:3]))],
+                         [(True, []), (True, []), (False, ["R1"]), (False, ["R1"]), (True, []), (False, ["R2"])])
+        self.assertEqual(case(r1=first, levels={"R1": [2, 3, 4, 5]})["void"], [])
+        self.assertEqual(case(r1=[(s, 2) for s in range(4)], levels={"R1": [2, 3, 4, 5]})["void"], ["R1"])
+        self.assertEqual(case(r1=first[:5], who="a change by lot")["chains with R3"], 5)                  # what the comparisons say is not touched
+        self.assertFalse(read.claim({"R3": False}, read.nulls({}, 144))["R3"])
+
+    def test_a_later_plan_counts_all_tests_before_it(self):
+        (c, closed), n = _chains(), 121 + 144
+        a, b = (read.decide(c, [1, 2, 3, 4], closed, "1e+05", **k)["corrected"] for k in ({}, {"earlier": n}))
+        self.assertAlmostEqual(min(b.values()) / min(a.values()), (n + len(b)) / (read.EARLIER + len(a)))
+
     def test_a_change_by_lot_is_as_large_and_knows_nothing(self):
         found = C.explore(learn.Mind(), learn.Archive(), 1e7, 3)
         old, new = I.Improver(learn.Mind()), I.Improver(learn.learned(found), I.draw(I.BIRTH, 5))
