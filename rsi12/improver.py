@@ -12,18 +12,22 @@ from rsi12 import chain, learn
 
 # name: (value at birth, scale on which it is changed). They were first guesses, but for those that were compared on the open world (results/development)
 BIRTH = {"least": 0.003, "most": 24, "near_size": 0.35, "wait": 2, "good": 0.45, "plain": 0.95, "doubt": 1.0, "heavy": 3.0, "near": 20.0, "own": 12, "retire": 120, "patience": 10.0,
-         "doing": 30.0, "menu": 10.0, "sentences": 1500, "purse": 4e5, "noise": 1.0, "curious": 0.2, "parts": 4}
-SHARES = ("near_size", "good", "plain", "curious")               # between 0 and 1: changed on the scale of the odds; the others on the scale of the logarithm
+         "doing": 30.0, "menu": 10.0, "sentences": 1500, "purse": 4e5, "noise": 1.0, "curious": 0.2, "parts": 4, "small": 0.0}
+SHARES = ("near_size", "good", "plain", "curious")               # between 0 and 1: changed on the scale of the odds; ``small`` as it is; the others on the scale of the logarithm
 WHOLE = {"most": (4, 60), "wait": (0, 12), "own": (2, 200), "retire": (20, 2000), "sentences": (100, 4000), "parts": (1, 8)}
 LEARN = tuple(learn.SETTINGS)
 STEP = 0.5
 
 
 def _to(k: str, v: float) -> float:
+    if k == "small":
+        return float(v)
     return float(np.log(v / (1 - v))) if k in SHARES else float(np.log(v + (0.5 if k == "wait" else 0.0)))
 
 
 def _from(k: str, z: float) -> float:
+    if k == "small":
+        return float(z)
     return float(1 / (1 + np.exp(-z))) if k in SHARES else float(max(0.0, np.exp(z) - (0.5 if k == "wait" else 0.0)))
 
 

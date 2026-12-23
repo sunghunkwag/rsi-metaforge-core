@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import ctypes
 import hashlib
+import json
 import os
 import subprocess
 from pathlib import Path
@@ -112,11 +113,33 @@ class Mind:
         menu = np.array([1 / 6 if not p else (1 / 24 if len(p) == 1 else 1 / 36) * (1.5 if o and len(p) == 1 else 1.0) for o, p in MENU])
         basic = dict(rate=rate, doing=np.zeros((3, NCLASS, self.acts, NSTEP)), patience=PATIENCE, dear=dear, menu=np.broadcast_to(menu / menu.sum(), (3, NCLASS, NMENU)),
                      toil=np.r_[64.0, 3000.0 * 4.0 ** np.minimum(np.arange(MAXV), 60)], heavy=np.ones((max(1, n), PARTS)), enough=np.full(NCLASS, 0.25))
-        for k, v in basic.items():
-            setattr(self, k, np.array(kw.get(k, v) if kw.get(k) is not None else v, dtype=float, order="C"))
+        for k, v in basic.items():                               # in single precision, so that a mind that was written down is the same mind
+            setattr(self, k, np.array(kw.get(k, v) if kw.get(k) is not None else v, dtype=np.float32, order="C").astype(float))
         self.wait, self.curious = int(kw.get("wait", 2)), float(kw.get("curious", 0.2))
-        self._say = [None] + [self.tongue.compiled(d, 0) for d in range(1, SAYMOST + 1)]
-        self._look = [self.tongue.compiled(1, w) for w in range(MAXP + 1)]
+        if "_say" in kw:
+            self._say, self._look = kw["_say"], kw["_look"]
+        else:
+            self._say = [None] + [self.tongue.compiled(d, 0) for d in range(1, SAYMOST + 1)]
+            self._look = [self.tongue.compiled(1, w) for w in range(MAXP + 1)]
+
+    TABLES = ("rate", "doing", "patience", "dear", "menu", "toil", "heavy", "enough")
+
+    def pack(self) -> dict:
+        """What has to be written down to have the same mind again (``unpack``): plain arrays."""
+        say = np.concatenate([*self._say[1:], *self._look])
+        used = np.flatnonzero(say.view(np.int32).reshape(len(say), -1).any(0))           # most of a tongue's table is empty
+        return {"rules": self.rules, "wait": np.array(self.wait), "bodies": np.array(json.dumps(self.tongue.bodies)), "tongue_at": used.astype(np.int32),
+                "tongue": say.view(np.int32).reshape(len(say), -1)[:, used].astype(np.int16), **{k: getattr(self, k).astype(np.float32) for k in self.TABLES}}
+
+    @classmethod
+    def unpack(cls, z) -> "Mind":
+        full = np.zeros((SAYMOST + MAXP + 1, E.tongue_t.itemsize // 4), np.int32)
+        full[:, z["tongue_at"]] = z["tongue"]
+        said = [np.ascontiguousarray(row).view(E.tongue_t) for row in full]
+        t = T.Tongue()
+        tup = lambda x: tuple(tup(k) if isinstance(k, list) else k for k in x)
+        t.bodies = [tup(b) for b in json.loads(str(z["bodies"]))]
+        return cls(t, z["rules"], wait=int(z["wait"]), _say=[None] + said[:SAYMOST], _look=said[SAYMOST:], **{k: z[k] for k in cls.TABLES})
 
     def c(self, rate=None, curious: float = 0.0) -> _Mind:
         m, room = _Mind(), self.rules if len(self.rules) else np.zeros(1, tree_t)

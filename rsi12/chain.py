@@ -18,7 +18,8 @@ from rsi12.engine import MAXP, NCLASS, NLOOK, NSAY, NSTEP, PARTS, Mind, inquire,
 from rsi12.learn import Archive, learned, signature
 from rsi11 import tongue as T
 
-EXPLORE = dict(purse=4e5, noise=1.0, curious=0.2, parts=4)        # units for one quantity; how much the order of acts is shaken; share of questions that are studied; how often new rules join the studies
+EXPLORE = dict(purse=4e5, noise=1.0, curious=0.2, parts=4, small=0.0)      # units for one quantity; how much the order of acts is shaken; share of questions that are studied; how often new rules join the
+                                                                  # studies; how much rather it asks about small quantities: a quantity of d variables is taken with a weight of d ** -small
 START = 1000.0                                                    # ``area``: the purse from which it is counted
 
 
@@ -47,11 +48,13 @@ def explore(mind: Mind, known: dict, units: float, seed: int, pool=None, **setti
     th = {**EXPLORE, **settings}
     pool = world.curated()["life"] if pool is None else pool
     A, rng = Archive(), np.random.default_rng([77, seed])
+    weight = np.array([world.rows("curated")[int(k)]["d"] for k in pool], float) ** -th["small"]
+    run = np.cumsum(weight / weight.sum())
     for p in range(int(th["parts"])):
         m = widened(mind, {**known, **A.rules})
         n, sigs, rows = len(m.rules), [signature(t) for t in m.rules], []
         while A.units < units * (p + 1) / th["parts"]:
-            k = int(pool[rng.integers(len(pool))])
+            k = int(pool[min(len(pool) - 1, np.searchsorted(run, rng.random()))])
             shaken = m.rate + np.where(m.rate > -1e8, th["noise"] * rng.standard_normal((1, NCLASS, m.acts)), 0)
             m.curious = th["curious"]
             r = inquire(world.law("curated", k), m, min(th["purse"], units - A.units + 2000), int(rng.integers(1 << 40)), rate=shaken, record=True)

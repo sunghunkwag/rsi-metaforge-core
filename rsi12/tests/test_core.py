@@ -1,0 +1,214 @@
+"""python -m unittest rsi12.tests.test_core"""
+from __future__ import annotations
+
+import itertools
+import os
+import re
+import unittest
+from math import comb
+from pathlib import Path
+
+import numpy as np
+
+from rsi11 import engine as E, tongue as T
+from rsi12 import chain as C, engine as N, improver as I, learn, stats as S, world as W
+from rsi12.data import build
+
+HERE = Path(__file__).resolve().parents[1]
+
+
+def value(text: str, X: np.ndarray) -> np.ndarray:
+    """A formula of the data files, worked out without the core."""
+    f = {"+": np.add, "-": np.subtract, "*": np.multiply, "/": np.divide, "^": np.power, "neg": np.negative, "exp": np.exp, "ln": np.log, "sqrt": np.sqrt, "sin": np.sin, "cos": np.cos, "tan": np.tan, "tanh": np.tanh, "abs": np.abs}
+    st = []
+    with np.errstate(all="ignore"):
+        for w in text.split():
+            if w[0] == "#":
+                st.append(np.full(len(X), float(w[1:])))
+            elif w in f:
+                k = 2 if w in "+-*/^" else 1
+                a = st[-k:]
+                del st[-k:]
+                st.append(f[w](*a))
+            else:
+                st.append(X[:, int(w)])
+    return st[0]
+
+
+def rule(*nodes, own=1, places=()) -> np.ndarray:
+    """A rule written by hand: nodes (op, a, b), the last is the whole. -1: x, -2: G, -3: place a."""
+    t = np.zeros((), N.tree_t)
+    t["n"], t["root"], t["np"], t["own"] = len(nodes), len(nodes) - 1, len(places), own
+    t["place"][:len(places)] = places
+    for i, (o, *k) in enumerate(nodes):
+        a, b = (list(k) + [0, 0])[:2]
+        t["op"][i], t["a"][i], t["b"][i] = o, a, b
+        t["on"][i] = o == -2 or (o >= 4 and t["on"][a]) or (o >= 14 and t["on"][b])
+    return t
+
+
+FACTOR = rule((-2,), (-1,), (E.MUL, 0, 1))                                               # G * x
+LINE = rule((-2,), (-1,), (E.MUL, 0, 1), (-3, 0), (E.ADD, 2, 3), places=(0,))            # G * x + Q[0]
+TERM = rule((-2,), (-3, 0), (E.ADD, 0, 1), own=0, places=(0,))                           # G + Q[0], another variable changes
+
+
+def knowing(*rules) -> N.Mind:
+    n = len(rules)
+    rate = np.zeros((1 + n * N.PARTS, N.NCLASS, n + N.NSAY + N.NLOOK))
+    rate[:, :, n:n + N.NSAY] = -2.0
+    rate[:, :, n + N.NSAY:] = -4.0
+    return N.Mind(rules=np.stack(rules), rate=rate)
+
+
+class Core(unittest.TestCase):
+    def test_the_world_is_worked_out_right(self):
+        rng = np.random.default_rng(1)
+        for name in ("curated", "uncurated"):
+            rows = W.rows(name)
+            for k in rng.choice(len(rows), 60, replace=False):
+                q = rows[k]
+                X = rng.uniform(0.5, 3, (3, q["d"]))
+                self.assertTrue(np.isfinite(value(q["text"], X)).all())
+                r = N.inquire(N.Law(q["text"], q["d"]), N.Mind(), 300, 1)                 # a purse for a few questions
+                self.assertGreaterEqual(r["asked"], 16)
+
+    def test_an_answer_is_a_formula_that_gives_the_quantity(self):
+        """What the core says it found, worked out outside of it at new points."""
+        rng, found = np.random.default_rng(2), 0
+        mind = knowing(FACTOR, LINE, TERM)
+        for k in rng.choice(W.curated()["life"], 60, replace=False):
+            q = W.rows("curated")[k]
+            r = N.inquire(N.Law(q["text"], q["d"]), mind, 200_000, 5, text=True)
+            self.assertNotEqual(r["right"], -1)
+            if r["right"] == 1:
+                X = rng.uniform(0.5, 3, (200, q["d"]))
+                y, v = value(q["text"], X), np.broadcast_to(E.value(r["answer"], X), 200)
+                self.assertLess(np.median(np.abs(v - y) / np.abs(y).max()), 1e-6)
+                found += 1
+        self.assertGreater(found, 15)
+
+    def test_a_rule_holds_only_where_it_is_true(self):
+        for text, d, right in (("0 1 *", 2, 1), ("0 1 * 2 +", 3, 1), ("0 1 * 2 3 * + 4 -", 5, 1)):
+            r = N.inquire(N.Law(text, d), knowing(FACTOR, LINE, TERM), 100_000, 3, text=True)
+            self.assertEqual(r["right"], right)
+        bent = "0 1 * 2 + 0 0 * #0.0001 * +"                                             # almost a line in x0
+        r = N.inquire(N.Law(bent, 3), knowing(LINE), 3_000_000, 3)
+        self.assertNotEqual(r["right"], -1)
+
+    def test_the_same_seed_the_same_inquiry(self):
+        q = W.rows("curated")[W.curated()["life"][7]]
+        a, b = (N.inquire(N.Law(q["text"], q["d"]), N.Mind(), 150_000, 11) for _ in range(2))
+        self.assertEqual([a[k] for k in ("right", "units", "asked", "questions")], [b[k] for k in ("right", "units", "asked", "questions")])
+
+    def test_a_purse_is_kept(self):
+        for purse in (1_000, 50_000, 400_000):
+            for k in W.curated()["life"][:12]:
+                q = W.rows("curated")[k]
+                r = N.inquire(N.Law(q["text"], q["d"]), N.Mind(), purse, 2)
+                self.assertLess(r["units"], purse + 40_000 + 200 * q["d"])                # what was begun is brought to an end, nothing new is begun
+
+    def test_what_was_asked_is_not_paid_twice(self):
+        r = N.inquire(N.Law("0 1 * 2 3 * + 4 5 * + 6 7 * +", 8), knowing(FACTOR, LINE), 100_000, 3)
+        self.assertEqual(r["right"], 1)
+        self.assertGreater(r["again"], 0)
+        self.assertLessEqual(r["asked"] // 16 * N.ASK, r["units"])
+
+    def test_a_rule_reads_as_it_was_written(self):
+        self.assertEqual([N.show(t) for t in (FACTOR, LINE, TERM)], ["G*x", "(G*x + Q[0])", "(G + Q[0])  (another changes)"])
+        self.assertEqual(len({learn.signature(t) for t in (FACTOR, LINE, TERM)}), 3)
+
+    def test_the_mind_of_birth_finds_rules_by_itself(self):
+        A = C.explore(N.Mind(), {}, 2e6, 1)
+        self.assertGreaterEqual(A.units, 2e6)
+        self.assertGreater(len(A.rules), 2)
+        m = learn.learned(A)
+        self.assertEqual(m.rate.shape, (1 + len(m.rules) * N.PARTS, N.NCLASS, m.acts))
+        self.assertTrue(np.allclose(m.menu.sum(2), 1))
+
+
+class Learning(unittest.TestCase):
+    def test_an_archive_keeps_every_study_with_the_same_chance(self):
+        was, learn.ROWS = learn.ROWS, 1000
+        try:
+            total = learn.Archive()
+            for k in range(8):
+                o = learn.Archive()
+                o.study, o.studied, o.rows = [(("a",), np.full((700, 9), float(k), np.float32))], 700, 700
+                total.add(o)
+        finally:
+            learn.ROWS = was
+        kept = np.concatenate([m[:, 0] for _, m in total.study])
+        self.assertEqual(total.studied, 5600)
+        self.assertLess(abs(len(kept) - 1000), 150)
+        self.assertLess(np.ptp(np.bincount(kept.astype(int), minlength=8)), 90)
+
+    def test_known_rules_are_studied_but_not_used(self):
+        m = C.widened(N.Mind(), {learn.signature(FACTOR): (FACTOR, 1)})
+        self.assertEqual(len(m.rules), 1)
+        self.assertTrue((m.rate[:, :, 0] < -1e8).all())
+        self.assertEqual(m.rate.shape[0], 1 + N.PARTS)
+
+    def test_settings_go_there_and_back(self):
+        for s in (I.BIRTH, I.draw(I.BIRTH, 3)):
+            back = I.mean([s])
+            self.assertTrue(all(abs(back[k] - s[k]) < 1e-6 * max(1, abs(s[k])) for k in s))
+        e, l = I.use(I.draw(I.BIRTH, 4, 3.0))
+        self.assertEqual(set(e) | set(l), set(I.BIRTH))
+        self.assertTrue(all(isinstance(l[k], int) and lo <= l[k] <= hi for k, (lo, hi) in I.WHOLE.items() if k in l))
+        self.assertEqual(I.draw(I.BIRTH, 9, 0.0).keys(), I.BIRTH.keys())
+
+
+class Tests(unittest.TestCase):
+    def test_exact_tests_against_counting(self):
+        self.assertAlmostEqual(S.fisher(8, 10, 3, 10), sum(comb(10, i) * comb(10, 11 - i) for i in range(8, 11)) / comb(20, 11))
+        self.assertAlmostEqual(S.mcnemar([1] * 5 + [0], [0] * 5 + [1])["p"], (6 + 1) / 64)
+        rng = np.random.default_rng(1)
+        for _ in range(3):
+            a, b = rng.normal(0.5, 1, 5), rng.normal(0, 1, 5)
+            pool, u = np.r_[a, b], (a[:, None] > b[None]).sum()
+            hits = [(pool[list(ix)][:, None] > np.delete(pool, list(ix))[None]).sum() >= u for ix in itertools.combinations(range(10), 5)]
+            self.assertAlmostEqual(S.rank(a, b)["p"], np.mean(hits))
+        self.assertAlmostEqual(S.by_group([1] * 6, "abcdef")["p"], 1 / 64, delta=0.003)
+
+    def test_a_gate_can_fail(self):
+        self.assertGreater(S.mcnemar([1, 0, 1, 0], [0, 1, 0, 1])["p"], 0.5)
+        self.assertGreater(S.fisher(3, 10, 5, 10), 0.5)
+
+
+class World(unittest.TestCase):
+    def test_the_pools(self):
+        c = W.curated()
+        self.assertFalse(set(c["life"]) & set(c["screen"]))
+        of = lambda name: {W.model_of("curated", int(k)) for k in c[name]}
+        self.assertFalse(of("life") & of("screen"))
+        self.assertEqual(len(c["life"]) + len(c["screen"]), len(W.rows("curated")))
+
+    def test_the_sealed_parts_are_closed(self):
+        was = os.environ.pop("RSI12_REGISTERED", None)
+        try:
+            W.sealed.cache_clear()
+            with self.assertRaises(PermissionError):
+                W.sealed(0)
+        finally:
+            if was is not None:
+                os.environ["RSI12_REGISTERED"] = was
+
+    def test_no_quantity_stands_on_both_sides(self):
+        np.seterr(all="ignore")
+        had = {build.signature_of(q["text"], q["d"]) for q in W.rows("curated")}
+        new = [build.signature_of(q["text"], q["d"]) for q in W.rows("uncurated")]
+        self.assertEqual(len(had), len(W.rows("curated")))
+        self.assertEqual(len(set(new)), len(new))
+        self.assertFalse(had & set(new))
+
+    def test_no_forbidden_design(self):
+        """AGENTS.md, section 9: no attention, no transformers, in no form."""
+        word = re.compile("atten" + "tion|trans" + "former|soft" + "max", re.I)
+        for f in [*HERE.rglob("*.py"), *HERE.rglob("*.c")]:
+            for line in f.read_text().splitlines():
+                if word.search(line) and "AGENTS.md" not in line:
+                    self.fail(f"{f}: {line}")
+
+
+if __name__ == "__main__":
+    unittest.main()
