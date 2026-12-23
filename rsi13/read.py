@@ -4,6 +4,7 @@ from __future__ import annotations
 import gzip
 import json
 import sys
+from fractions import Fraction
 from pathlib import Path
 
 import numpy as np
@@ -128,10 +129,25 @@ def against_closed(run: Run) -> dict:
     return out
 
 
+def flips(d) -> float:
+    """``d``: whole numbers, one for every quantity. If each could as well have had the other sign, how likely is a sum at least so far from 0? Counted, not sampled: the numbers of ways are the coefficients of
+    a product of (1 + X ** abs(d)), which is worked out as one large whole number."""
+    a = [abs(int(x)) for x in d if x]
+    far, most, bits = abs(int(np.sum(d))), sum(a), len(a) + 1
+    ways = 1
+    for size in set(a):
+        ways *= (1 + (1 << (bits * size))) ** a.count(size)
+    mask, hit = (1 << bits) - 1, 0
+    for k in range(most + 1):
+        if abs(2 * k - most) >= far:
+            hit += (ways >> (bits * k)) & mask
+    return min(1.0, float(Fraction(hit, 1 << len(a))))
+
+
 def by_world(run: Run) -> dict:
     """Hypothesis 3: the last mind of a chain that lived in the whole world against the last one of the chain with the same seed in the small one, with a memory (open) and without (closed), on both panels at the
     purse of the gates. ``more``: is what the larger world brought the open system more than what it brought the closed one? For every quantity (open - open in the small world) - (closed - closed in the small
-    world), where found out is 1 and not found out is 0; the sign of every quantity flips by lot, and beside it the sign of whole models."""
+    world), where found out is 1 and not found out is 0; the test of ``flips``, and beside it the one in which whole models flip their sign."""
     out, last, purse = {}, str(run.G), run.plan["purse"]
     for s in run.seeds(OPEN + SMALL):
         if any(s not in run.seeds(k) for k in (OPEN, CLOSED, CLOSED + SMALL)):
@@ -141,7 +157,7 @@ def by_world(run: Run) -> dict:
             m, e = run.models(where), {k: run.sat((k, s), last, where, purse) for k in (OPEN, OPEN + SMALL, CLOSED, CLOSED + SMALL)}
             got = {k: e[k]["right"].astype(int) - e[k + SMALL]["right"].astype(int) for k in (OPEN, CLOSED)}
             d = got[OPEN] - got[CLOSED]
-            out[s][name] = {OPEN: pair(e[OPEN], e[OPEN + SMALL], m), CLOSED: pair(e[CLOSED], e[CLOSED + SMALL], m), "more": {"points": 100 * float(d.mean()), "p": S.by_group(d, range(len(d)))["p"], "p by model": S.by_group(d, m)["p"]}}
+            out[s][name] = {OPEN: pair(e[OPEN], e[OPEN + SMALL], m), CLOSED: pair(e[CLOSED], e[CLOSED + SMALL], m), "more": {"points": 100 * float(d.mean()), "p": flips(d), "p by model": S.by_group(d, m)["p"]}}
     return out
 
 

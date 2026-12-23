@@ -133,9 +133,14 @@ def by_lot(old: I.Improver, new: I.Improver, had: Y.Memory, has: Y.Memory, seed:
     return I.Improver(m, I.from_scale(a + np.linalg.norm(b - a) * z / np.linalg.norm(z)))
 
 
-def keep_mind(out: Path, name: str, mind, memory: Y.Memory | None) -> None:
+def keep_mind(out: Path, name: str, mind, A: Archive | None) -> None:
+    """``A``: the archive whose memory goes with the mind, with how often every form was known again."""
     (out / "minds").mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(out / "minds" / f"{name}.npz", **mind.pack(), **(memory.pack() if memory is not None else {}))
+    m = A.memory.copy() if A is not None else None
+    for g, n in A.recalled.items() if A is not None else ():
+        if g in m.forms:
+            m.forms[g][3] = n
+    np.savez_compressed(out / "minds" / f"{name}.npz", **mind.pack(), **(m.pack() if m is not None else {}))
 
 
 def load_mind(given: Path, name: str) -> tuple:
@@ -180,7 +185,7 @@ def run_chain(plan: dict, kind: str, seed: int, out: Path) -> None:
         levels.append({"level": g, "units": units, "archive": int(A.units), "parent look": bits(parent_look), "parent": bits(parent), "judge": judge.tolist(), "tries": [row(r) for r in tries], "kept": b["seed"],
                        "cost": cost[-1], "settings": line[-1].settings, "rules": [N.show(t) for t in m.rules], "concepts": [E.write(c) for c in m.tongue.bodies], "known": len(A.rules), "sentences": len(A.forms),
                        "forms": len(A.memory), "recalled": sum(A.recalled.values()), "forms used again": len(A.recalled), "asked": len(A.asked), "wall": round(time.time() - t0)})
-        keep_mind(out, f"{kind}_{seed}_{g + 1}", m, A.memory if remember else None)
+        keep_mind(out, f"{kind}_{seed}_{g + 1}", m, A if remember else None)
         print(json.dumps({"level": g, "units": units, "cost": f"{cost[-1]:.2e}", "parent": round(float((parent[:, 0] == 1).mean()), 3), "judged": [round(float((r["judged"][:, 0] == 1).mean()), 3) for r in tries if r["own"]],
                           "looked": [round(r["area"], 3) for r in tries], "rules": len(m.rules), "forms": len(A.memory), "concepts": len(m.tongue.bodies), "settings": {k: float("%.3g" % v) for k, v in line[-1].settings.items()},
                           "cpu": np.mean([r["cpu"] for r in tries], 0).round(1).tolist(), "wall": levels[-1]["wall"]}), flush=True)
@@ -216,7 +221,7 @@ def run_once(plan: dict, kind: str, seed: int, given: Path, out: Path) -> None:
         tries = C.attempts({"once": I.Improver()}, Archive(), [("once", at + i, (spent - looks) / n, i < plan["work"]) for i in range(n)], look, plan["look_purse"], ("curated", judge, plan["purse"]), life, remember)
         b, looked = choose(plan, Archive(), tries, look, second, remember)
         A = Archive().plus(b["found"])
-        keep_mind(out, f"{kind}_{seed}_once{g}", remade(A, b, remember), A.memory if remember else None)
+        keep_mind(out, f"{kind}_{seed}_once{g}", remade(A, b, remember), A if remember else None)
         res.append({"level": g, "budget": spent, "spent": int(sum(r["spent"] + r["looked"] for r in tries) + looked), "tries": [row(r) for r in tries], "kept": b["seed"]})
         write(out / f"once_{kind}_{seed}.json.gz", {"kind": kind, "seed": seed, "levels": res})
         print("once", g, f"{(spent - looks) / n:.2e}", f"budget {spent:.2e} spent {res[-1]['spent']:.2e}", [round(float((r["judged"][:, 0] == 1).mean()), 3) for r in tries], flush=True)

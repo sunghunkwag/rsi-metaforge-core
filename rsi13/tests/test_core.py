@@ -1,6 +1,7 @@
 """python -m unittest rsi13.tests.test_core"""
 from __future__ import annotations
 
+import itertools
 import os
 import re
 import subprocess
@@ -11,7 +12,7 @@ from pathlib import Path
 import numpy as np
 
 from rsi11 import engine as E
-from rsi13 import chain as C, engine as N, improver as I, learn, memory as Y, read, run as R, world as W
+from rsi13 import chain as C, engine as N, improver as I, learn, memory as Y, read, recheck, run as R, world as W
 
 HERE = Path(__file__).resolve().parents[1]
 RATE = "0 1 * 2 3 * 4 5 * 6 / - * 7 8 * / #1 2 7 / + #1 3 8 / + * #1 4 9 / + #1 5 10 / + * + #1 - /"      # a reversible rate law of 11 variables; places 2 and 3, 4 and 5 are twins
@@ -381,6 +382,17 @@ class Gates(unittest.TestCase):
             self.assertEqual((d["open beats closed"], d["the open frame"], d["R3"]), ({1: False, 2: True}, False, True))
         d = go((2, 3, 4), R1_2_S1_once=(0.9, 0.1))                                       # a round that is not among those of the plan says nothing
         self.assertTrue(d["chains"][1]["R3"] and d["tests"] == 26)
+
+    def test_signs_by_lot(self):
+        rng = np.random.default_rng(3)
+        for n in (1, 5, 11):
+            d = rng.integers(-2, 3, n)
+            all_ = [abs(sum(s * abs(x) for s, x in zip(signs, d))) for signs in itertools.product((-1, 1), repeat=n)]
+            self.assertAlmostEqual(read.flips(d), np.mean([a >= abs(d.sum()) for a in all_]))
+            self.assertAlmostEqual(recheck.signs(d.tolist()), read.flips(d))
+        d = rng.choice([-2, -1, 0, 1, 1, 2], 3000)
+        self.assertTrue(0 < read.flips(d) < 1e-6)
+        self.assertAlmostEqual(np.log(recheck.signs(d.tolist())), np.log(read.flips(d)), 9)
 
     def test_the_rest_is_the_worlds(self):
         (c, closed), good = _chains(), dict(p=1e-9, points=5.0)

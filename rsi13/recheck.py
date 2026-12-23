@@ -40,6 +40,24 @@ def shares(k: int, n: int, l: int, m: int) -> float:
     return min(1.0, float(Fraction(2 * min(sum(map(of, range(k, k + l + 1))), sum(map(of, range(0, k + 1)))), math.comb(n + m, k + l))))
 
 
+def signs(d: list) -> float:
+    """The chance that ones and twos with signs by lot add up to a sum at least as far from 0 as ``d`` does."""
+    a, b, far = sum(abs(x) == 1 for x in d), sum(abs(x) == 2 for x in d), abs(sum(d))
+    hit = sum(math.comb(a, i) * math.comb(b, j) for i in range(a + 1) for j in range(b + 1) if abs(2 * i - a + 2 * (2 * j - b)) >= far) if a * b < 40_000 else None
+    if hit is None:                                              # for each number of twos with a plus, all ones at once
+        up, run = [0], 0
+        for i in range(a + 1):
+            run += math.comb(a, i)
+            up.append(run)                                       # up[i]: ways with fewer than i ones with a plus
+        hit = 0
+        for j in range(b + 1):
+            t = 2 * (2 * j - b)
+            low, high = (a - t - far) // 2, -((-(a - t + far)) // 2)      # 2i - a + t <= -far, or >= far
+            low, high = max(-1, min(a, low)), min(a + 1, max(0, high))
+            hit += math.comb(b, j) * (up[a + 1] if low >= high else up[low + 1] + up[a + 1] - up[high])
+    return min(1.0, float(Fraction(hit, 2 ** (a + b))))
+
+
 def together(rows: dict, mind: str, plan: dict, note: str = "") -> str | None:
     """One line of right and wrong over all parts of the first panel."""
     parts = [[r for (m, p, u, s, n), r in rows.items() if m == mind and p == part and s == 99 and n == note and (note or u == plan["purse"])] for part in plan["S1"]]
@@ -67,7 +85,12 @@ def count(d: Path) -> dict:
                 out[f"{s} R1 {g + 1} {who}"] = paired(own, together(rows, other, plan, f"matched to the time of {g + 1}") or together(rows, other, plan))
         if (d / f"exams_closed_{s}.json.gz").exists():
             G = str(len(plan["units"]))
-            out[f"{s} open 0 closed"] = paired(together(rows, G, plan), together(exams(d, "closed", s), G, plan))
+            mine = {"open": together(rows, G, plan), "closed": together(exams(d, "closed", s), G, plan)}
+            out[f"{s} open 0 closed"] = paired(mine["open"], mine["closed"])
+            if (d / f"exams_open-small_{s}.json.gz").exists() and (d / f"exams_closed-small_{s}.json.gz").exists():
+                small = {k: together(exams(d, f"{k}-small", s), G, plan) for k in mine}
+                out[f"{s} world 0 open"] = paired(mine["open"], small["open"])
+                out[f"{s} world 0 more"] = signs([(a == "1") - (b == "1") - (e == "1") + (f == "1") for a, b, e, f in zip(mine["open"], small["open"], mine["closed"], small["closed"])])
     return out
 
 
@@ -166,7 +189,7 @@ def main() -> None:
         was, off = json.loads((d / "reading.json").read_text()), {}
         for k, p in tests.items():
             s, gate, g, name = k.split()
-            q = was["against closed"][s]["S1"][f"{was['plan']['purse']:.0e}"]["p"] if gate == "open" else (was["chains"][s][gate][g]["S1"] if gate == "R1" else was["chains"][s][gate][g])[name]["p"]
+            q = was["by world"][s]["S1"][name]["p"] if gate == "world" else was["against closed"][s]["S1"][f"{was['plan']['purse']:.0e}"]["p"] if gate == "open" else (was["chains"][s][gate][g]["S1"] if gate == "R1" else was["chains"][s][gate][g])[name]["p"]
             if abs(p - q) > 1e-9 * max(p, q) + 1e-300:
                 off[k] = [p, q]
         out["not the same as in the reading"] = off
