@@ -65,13 +65,13 @@ class _Store(ctypes.Structure):
 
 class _Mind(ctypes.Structure):
     _fields_ = [("nrules", _I), ("rule", _P), ("say", _P * (SAYMOST + 1)), ("look", _P * (LOOKP + 1)), ("npair", _I), ("pair", _P), ("nmore", _I), ("more", _P), ("rate", _P), ("doing", _P), ("patience", _P),
-                ("dear", _P), ("menu", _P), ("toil", _P), ("enough", _P), ("whole", _Store * 2), ("curious", ctypes.c_double), ("relates", ctypes.c_longlong), ("shake", _P)]
+                ("dear", _P), ("menu", _P), ("toil", _P), ("enough", _P), ("whole", _Store * 2), ("curious", ctypes.c_double), ("nitem", _I), ("item", _P), ("itemw", _P), ("invent", ctypes.c_double), ("relates", ctypes.c_longlong), ("shake", _P)]
 
 
 class _Record(ctypes.Structure):
     _fields_ = [("done", _P), ("menus", _P), ("toll", _P), ("origin", _P), ("found", _P), ("left", _P), ("mostfound", _I), ("nfound", _I), ("sent", _P), ("sent_d", _P), ("mostsent", _I), ("nsent", _I),
                 ("study", _P), ("moststudy", _I), ("nstudy", _I), ("recalled", _P), ("mostrecalled", _I), ("nrecalled", _I), ("wholes", _P), ("mostwholes", ctypes.c_longlong), ("nwholes", ctypes.c_longlong),
-                ("open", _P), ("mostopen", ctypes.c_longlong), ("nopen", ctypes.c_longlong), ("trial", _P), ("mosttrial", _I), ("ntrial", _I)]
+                ("items", _P), ("mostitems", _I), ("nitems", _I), ("open", _P), ("mostopen", ctypes.c_longlong), ("nopen", ctypes.c_longlong), ("trial", _P), ("mosttrial", _I), ("ntrial", _I)]
 
 
 assert tree_t.itemsize == TREE and ctypes.sizeof(_Mind) == MIND and ctypes.sizeof(_Record) == RECORD and len(MENU) == NMENU
@@ -248,6 +248,9 @@ class Mind:
         shake = None if shake is None else np.ascontiguousarray(shake, dtype=float)
         self._held = (room, shake)                               # keep what the structure points to
         m.nrules, m.rule, m.curious, m.relates = len(self.rules), room.ctypes.data, curious, int(getattr(self, "relates", 0))
+        if len(getattr(self, "items", ())):
+            m.nitem, m.item, m.itemw = len(self.items), self.items.ctypes.data, self.itemw.ctypes.data
+        m.invent = float(getattr(self, "invent", 1.0)) if curious else 0.0
         for k in self.TABLES:
             setattr(m, k, getattr(self, k).ctypes.data)
         if shake is not None:
@@ -284,11 +287,12 @@ def inquire(law: Law, mind: Mind, purse: float, seed: int = 0, shake=None, recor
                  study=np.zeros((size["study"], 4 + (PARTS + 1) * n), np.float32), trial=np.zeros((size["trial"], 8)), recalled=np.zeros(size["recalled"], np.int32))
         if size["wholes"]:
             A["wholes"] = _room(size["wholes"])
+        A["items"] = np.zeros((4000, 26), np.float32)
         if size["open"]:
             A["open"] = _room(size["open"] + 1)
         r = _Record(**{k: v.ctypes.data for k, v in A.items()})
         r.mostfound, r.mostsent, r.moststudy, r.mosttrial = size["found"], size["sent"], size["study"], size["trial"]
-        r.mostrecalled, r.mostwholes, r.mostopen = size["recalled"], size["wholes"], size["open"]
+        r.mostrecalled, r.mostwholes, r.mostopen, r.mostitems = size["recalled"], size["wholes"], size["open"], 4000
     say = np.zeros(400_000 if text else 1)
     res = np.zeros(8, np.int64)
     ptr = lambda a: a.ctypes.data_as(_P)
@@ -299,7 +303,7 @@ def inquire(law: Law, mind: Mind, purse: float, seed: int = 0, shake=None, recor
     out = dict(zip(("units", "asked", "questions", "_len", "variables", "again", "world", "cpu"), map(int, res)), right=ok)
     if record:
         out.update(done=A["done"], menus=A["menus"], toll=A["toll"], origin=A["origin"][:n], found=A["found"][:r.nfound].copy(), left=A["left"][:r.nfound].copy(), sent=A["sent"][:r.nsent].copy(),
-                   sent_d=A["sent_d"][:r.nsent].copy(), study=A["study"][:r.nstudy].copy(), trial=A["trial"][:r.ntrial].copy(), recalled=A["recalled"][:r.nrecalled].copy(),
+                   sent_d=A["sent_d"][:r.nsent].copy(), study=A["study"][:r.nstudy].copy(), trial=A["trial"][:r.ntrial].copy(), recalled=A["recalled"][:r.nrecalled].copy(), items=A["items"][:r.nitems].copy(),
                    wholes=A["wholes"][:r.nwholes].copy() if size["wholes"] else np.zeros(0), open=A["open"][:r.nopen].copy() if size["open"] else np.zeros(0))
     if text and ok:
         out["answer"] = _answer(say[:out["_len"]].tolist(), [0])

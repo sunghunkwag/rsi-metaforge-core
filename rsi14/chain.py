@@ -90,6 +90,10 @@ def explore(mind: Mind, past: Archive, units: float, seed: int, pool=None, remem
             if len(r["trial"]):
                 A.trial.append(r["trial"])
                 A.trial_from.append([(None, 0) if f < 0 else (sigs[int(f) // PARTS], int(f) % PARTS) for f in r["trial"][:, 7]])
+            for z in r["items"]:
+                A.tried_items += 1
+                if z[24] and z[25] > 0:
+                    A.relations[tuple(sorted(z[13:13 + int(z[12])].astype(int).tolist()))] += float(z[25])
             for t, d in zip(r["sent"], r["sent_d"]):
                 A.forms[(T.habit(tree(t)), int(d))] += 1
             for t, left in zip(r["found"], r["left"]):

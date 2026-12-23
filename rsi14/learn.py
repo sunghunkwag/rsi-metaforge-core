@@ -59,6 +59,7 @@ class Archive:
         self.trial, self.trial_from = [], []                     # rows of 8, and for each the (signature, part) that the question came from
         self.memory = Memory()                                   # what was found out, as forms
         self.recalled = collections.Counter()                    # what a form is alike to -> how often a question was known
+        self.relations, self.tried_items = collections.Counter(), 0      # terms of a relation that held -> what it saved, summed; how many sets were tried
         self.asked = {}                                          # quantity -> [how often it was found out, how often not]
 
     def add(self, o: "Archive") -> "Archive":
@@ -73,6 +74,8 @@ class Archive:
         self.trial, self.trial_from = self.trial + o.trial, self.trial_from + o.trial_from
         self.memory.merge(o.memory)
         self.recalled.update(o.recalled)
+        self.relations.update(getattr(o, "relations", {}))
+        self.tried_items = getattr(self, "tried_items", 0) + getattr(o, "tried_items", 0)
         for k, (yes, no) in o.asked.items():
             had = self.asked.get(k, (0, 0))
             self.asked[k] = [had[0] + yes, had[1] + no]
@@ -295,4 +298,31 @@ def learned(A: Archive, shapes: dict | None = None, tongue=None, remember: bool 
     M = Mind(tongue, np.array([shape[g][0] for g in library], tree_t) if n else None, (A.memory.packed() if remember else None, None), rate=rate, doing=doing, dear=dear, menu=menu, toil=L, enough=enough,
              patience=np.log(th["patience"] / (th["patience"] + np.array([0, 1, 2.5, 5.5, 11.5, 24]))))
     M.by_kind, M.retired = by_kind, retired
+    M.items, M.itemw = packed_items(getattr(A, "relations", {}))
     return M
+
+
+def packed_items(relations, most: int = 10, sets: int = 6):
+    """Sets of terms out of the relations that held: every set begins with the relation that has saved most and is not in a set yet, and takes in what adds most for every further term."""
+    left, items, weight = {frozenset(k): v for k, v in relations.items() if len(k) <= most}, [], []
+    while left and len(items) < sets:
+        have = set(max(left, key=left.get))
+        while True:
+            best, top = None, 0.0
+            for s in left:
+                more = len(s - have)
+                if more and len(have) + more <= most:
+                    gain = sum(v for t, v in left.items() if t <= have | s and not t <= have) / more
+                    if gain > top:
+                        best, top = s, gain
+            if best is None:
+                break
+            have |= best
+        items.append(sorted(have, key=lambda c: ([0, 1, 2, 3, 4, 1.5, 1.6, 2.1][c >> 2] + 1.2 * (c & 3), c)))
+        weight.append(sum(v for t, v in left.items() if t <= have))
+        left = {t: v for t, v in left.items() if not t <= have}
+    out = np.zeros((len(items), 12), np.int8)
+    for r, s in zip(out, items):
+        r[0], r[1:1 + len(s)] = len(s), s
+    w = np.array(weight, float)
+    return out, (0.8 * w / w.sum() + 0.2 / len(w)) if len(w) else w

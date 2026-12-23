@@ -203,6 +203,7 @@ typedef struct {
     const double *enough;                       /* [class]: a split that saves this share of the toil is taken at once */
     Store whole[2];                             /* what was found out once: before, and since the last pause */
     double curious;                             /* chance to study an act out of its turn */
+    int nitem; const signed char *item; const double *itemw; double invent;     /* sets of terms that the system made: [nitem][12] how many, then their codes; how often each is taken; chance to try a new one */
     long long relates;                          /* are questions of one inquiry held against one another? */
     const double *shake;                        /* [class][act]: added to rate, so that the order of acts is not always the same; or 0 */
 } Mind;
@@ -227,6 +228,7 @@ typedef struct {                                /* what an inquiry leaves for th
     float *study; int moststudy, nstudy;        /* rows: class, variables, origin - 1, share of the probes that had to be asked; for every rule how many variables each of its parts has left (-1: did not hold), and what it took */
     int *recalled; int mostrecalled, nrecalled;      /* forms that were known again */
     double *wholes; long long mostwholes, nwholes;      /* what was found out, as expressions over places (write_whole) */
+    float *items; int mostitems, nitems;        /* rows of 26: the set of terms that was tried (12), the terms of the relation that closed (12: how many, codes), did it hold, share of the toil saved */
     double *open; long long mostopen, nopen;    /* questions that were left open, with their print and the way to them (write_open) */
     double *trial; int mosttrial, ntrial;       /* rows of 8: class, variables, say 0 or look 1, units allowed, units taken, share of the toil saved, units to work the question out once, origin - 1 */
 } Record;
@@ -287,8 +289,8 @@ static void related(int how, double u, double eu, double k, double ek, double *y
     else { *y = how == 2 ? u - k : u + k; *e = eu + ek; }
 }
 /* ---- a relation between terms f(x) * Q^b that holds whatever x is: its numbers are questions about the other variables */
-#define NF 6
-static double term_f(int f, double x) { switch (f) { case 0: return 1; case 1: return x; case 2: return x * x; case 3: return x * x * x; case 4: return x * x * x * x; default: return log(x); } }
+#define NF 8
+static double term_f(int f, double x) { switch (f) { case 0: return 1; case 1: return x; case 2: return x * x; case 3: return x * x * x; case 4: return x * x * x * x; case 5: return log(x); case 6: return 1 / x; default: return exp(x); } }
 static double term_q(int b, double y) { return b == 0 ? 1 : b == 1 ? y : y * y; }
 static double term_dq(int b, double y) { return b == 0 ? 0 : b == 1 ? 1 : 2 * y; }
 static const double *spot(Inq *I, int i, int j) {                    /* a few values of every variable that are always the same */
@@ -607,7 +609,7 @@ static int formula(Tree *o, const int *S, int k, int t, int sign) {
     memset(o, 0, offsetof(Tree, op)); o->root2 = S[t]; o->own = 4; int x = put_node(o, T_X, 0, 0), two = -1, sum[3] = {-1, -1, -1}, sq = -1;
     for (int z = 0; z < k; z++) {
         int f = S[z] >> 2, b = S[z] & 3, u = -1;
-        if (f == 1) u = x; else if (f >= 2 && f <= 4) { if (sq < 0) sq = put_node(o, SQ, x, 0); u = f == 2 ? sq : f == 3 ? put_node(o, MUL, sq, x) : put_node(o, SQ, sq, 0); } else if (f == 5) u = put_node(o, LOG, x, 0);
+        if (f == 1) u = x; else if (f >= 2 && f <= 4) { if (sq < 0) sq = put_node(o, SQ, x, 0); u = f == 2 ? sq : f == 3 ? put_node(o, MUL, sq, x) : put_node(o, SQ, sq, 0); } else if (f >= 5) u = put_node(o, f == 5 ? LOG : f == 6 ? INV : EXP, x, 0);
         if (z != t) { o->place[o->np] = S[z]; int p = put_node(o, T_P, o->np++, 0); u = u < 0 ? p : put_node(o, MUL, p, u); } else if (u < 0) u = put_node(o, ONE, 0, 0);
         sum[b] = sum[b] < 0 ? u : put_node(o, ADD, sum[b], u);
     }
@@ -620,13 +622,24 @@ static int formula(Tree *o, const int *S, int k, int t, int sign) {
     }
     hang(o); return o->root >= 0;
 }
-static Tree *look_terms(Inq *I, Question *q, const int *rel, int n, int i) {
-    static const signed char LADDER[][10] = {{9, 0, 4, 1, 5, 8, 9, 2, 6, 10}, {6, 0, 4, 1, 5, 12, 13}, {4, 0, 16, 1, 17}, {4, 0, 20, 1, 21}}; NLINE = 0;
+static signed char ITEM[12], CLOSED[12];
+static double term_costs(int code) { static const double F_[NF] = {0, 1, 2, 3, 4, 1.5, 1.6, 2.1}; return F_[code >> 2] + 1.2 * (code & 3); }
+/* a set of terms: one of those that the mind has, or a new one: by lot, or out of one that it has */
+static void draw_item(Inq *I) {
+    const Mind *M = I->mind; memset(ITEM, 0, sizeof ITEM); int old = M->nitem > 0 && unit(I) >= 0.5 * M->invent, take_ = -1;
+    if (old) { double sum = 0; for (int k = 0; k < M->nitem; k++) sum += M->itemw[k]; double u = unit(I) * sum; take_ = 0; for (int k = 0; k < M->nitem; k++) { take_ = k; u -= M->itemw[k]; if (u <= 0) break; } memcpy(ITEM, M->item + 12 * take_, 12); if (unit(I) >= 0.5 * M->invent) return; }
+    int n = ITEM[0], want = old ? n + 1 + below(I, 3) : 3 + below(I, 5); if (old && n > 3 && unit(I) < 0.5) { int k = 1 + below(I, n); ITEM[k] = ITEM[n]; n--; } if (want > 10) want = 10;
+    for (int tries = 0; n < want && tries < 60; tries++) { int c = 4 * below(I, NF) + below(I, 3), in = 0; if (unit(I) > exp(-0.35 * term_costs(c))) continue; for (int k = 1; k <= n; k++) in |= ITEM[k] == c; if (!in) ITEM[++n] = (signed char)c; }
+    ITEM[0] = (signed char)n; for (int a = 2; a <= n; a++) for (int b = a; b > 1 && term_costs(ITEM[b]) < term_costs(ITEM[b - 1]); b--) { signed char z = ITEM[b]; ITEM[b] = ITEM[b - 1]; ITEM[b - 1] = z; }
+}
+static Tree *look_terms(Inq *I, Question *q, const int *rel, int n, int i, int every) {        /* every: all sets that the mind has, one after the other */
+    static const signed char HAND[][12] = {{9, 0, 4, 1, 5, 8, 9, 2, 6, 10}, {6, 0, 4, 1, 5, 12, 13}, {4, 0, 16, 1, 17}, {4, 0, 20, 1, 21}}; NLINE = 0; int own = (int)(I->mind->relates & 8); memset(CLOSED, 0, sizeof CLOSED); if (own && every && !I->mind->nitem) return 0; if (own && !every) draw_item(I);
+    const signed char (*LADDER)[12] = !own ? HAND : every ? (const signed char (*)[12])I->mind->item : (const signed char (*)[12])ITEM; int sets = !own ? 4 : every ? I->mind->nitem : 1;
     const double *was[MAXV]; for (int k = 0; k < n; k++) { was[k] = I->col[rel[k]]; double *w = take(I, sizeof(Row)); ALL w[r] = I->X[0][rel[k]][3]; I->col[rel[k]] = w; }
     const double *x = I->X[1][i]; Row y, e; I->col[i] = x; value_of(I, q, I->col, y, e); for (int k = 0; k < n; k++) I->col[rel[k]] = was[k];
     double off = noise(y, e); ALL if (!isfinite(y[r]) || fabs(y[r]) > 1e30 || y[r] == 0) return 0; if (off > 1e-10) return 0;
     double fine = fmax(3e-13, 100 * off); int S[10], k = 0;
-    for (int l = 0; l < 4 && !k; l++) {
+    for (int l = 0; l < sets && !k; l++) {
         Row O[10]; double C[10][10] = {{0}}; int m = LADDER[l][0]; pay(I, 2 * m * m);
         for (int j = 0; j < m && !k; j++) {
             int f = LADDER[l][1 + j] >> 2, b = LADDER[l][1 + j] & 3; Row w; double s = 0; ALL { w[r] = term_f(f, x[r]) * term_q(b, y[r]); s += w[r] * w[r]; } s = sqrt(s); if (!(s > 0)) return 0; ALL w[r] /= s;
@@ -642,6 +655,7 @@ static Tree *look_terms(Inq *I, Question *q, const int *rel, int n, int i) {
         }
     }
     if (k < 2 || k > MAXP + 1) return 0;
+    CLOSED[0] = (signed char)k; for (int z = 0; z < k; z++) CLOSED[1 + z] = (signed char)S[z];
     int withx = 0, most = 0; for (int z = 0; z < k; z++) { withx |= S[z] >> 2; most = most > (S[z] & 3) ? most : S[z] & 3; } if (!withx || !most) return 0;
     for (int t = 0; t < k; t++) for (int s = 1; s >= (most == 2 ? -1 : 1); s -= 2) if (NLINE < 12) { Tree *o = take(I, sizeof *o); if (formula(o, S, k, t, s)) LINE_FOUND[NLINE++] = o; }
     return NLINE ? LINE_FOUND[0] : 0;
@@ -671,7 +685,7 @@ static Tree *look_for(Inq *I, Question *q, const int *rel, int n, long long unit
     }
     for (int k = 1; k < 3; k++) if (MENU[m][k] >= 0) pl[np++] = MENU[m][k];
     if (MENU[m][0] == 4) return look_along(I, q, rel, n, units, i, pl, np);
-    if (MENU[m][0] == 5) return look_terms(I, q, rel, n, i);
+    if (MENU[m][0] == 5) return look_terms(I, q, rel, n, i, 0);
     int rows = 4 * R, d = 1 + np; double x[4 * R * (1 + MAXP)], y[4 * R], off = 0;
     for (int b = 0; b < 4; b++) {                                    /* blocks 0 and 1, 2 and 3 are pairs */
         const double *was[MAXV]; int bad = 0;
@@ -810,6 +824,9 @@ static void peek(Inq *I, Node *o, Split *s) {
     double c = split_costs(I, s); s->saves = c > 1e299 ? 0 : 1 - c / fmax(1, o->T);
 }
 
+static void note_item(Record *A, int held, double saves) {
+    if (!A || !A->items || A->nitems >= A->mostitems) return; float *z = A->items + 26 * (size_t)A->nitems++; for (int k = 0; k < 12; k++) { z[k] = ITEM[k]; z[12 + k] = CLOSED[k]; } z[24] = (float)held; z[25] = (float)saves;
+}
 static void open_node(Inq *I, Node *o) {
     o->open = 1; const Mind *M = I->mind; Record *A = I->rec; Question *q = o->q; const double *y = o->y, *e = o->e; int n = o->n0;
     if (n && (n <= FEW || remembers(M)) && !o->tested) { int *z = take(I, n * sizeof(int)); n = answers_to(I, q, o->rel0, n, y, e, z, 0, n, 0); o->rel0 = z; }
@@ -834,6 +851,12 @@ static void open_node(Inq *I, Node *o) {
 
     if (A && A->study && unit(I) < M->curious) {                     /* now and then, before anything else is tried: what would an act do here, whatever its turn? */
         long long u0 = I->spent; const int *rel = o->rel, *rel0 = o->rel0; Probe *pr = o->pr; double once = o->once;
+        if ((M->relates & 8) && A->items && unit(I) < 0.5) {         /* new sets of terms */
+            for (int t = 0; t < 4 && I->left > 0; t++) {
+                int k = below(I, n); Split s; Tree *u = look_terms(I, q, rel, n, rel0[k], 0); signed char it_[12], cl_[12]; memcpy(it_, ITEM, 12); memcpy(cl_, CLOSED, 12);
+                int held = u && split_found(I, o, u, M->nrules + NSAY, NMENU - 1, k, rel0[k], &s); memcpy(ITEM, it_, 12); memcpy(CLOSED, cl_, 12); note_item(A, held, held ? s.saves : 0); if (held) { peek(I, o, &s); add_split(I, o, &s); }
+            }
+        } else
         if (A->nstudy < A->moststudy && M->nrules && unit(I) < 0.6) {                        /* every rule that is known, for one variable */
             int k = below(I, n), u = 0; probe_own(I, q, &pr[k], rel0[k]);
             if (n == 1 || !same(y, e, pr[k].own, pr[k].eown)) {
@@ -857,7 +880,7 @@ static void open_node(Inq *I, Node *o) {
             if (!look) { Tree *u = say_it(I, q, rel, n, size); if (u) { o->a = say_as_answer(I, u, M->nrules); row[5] = 1; } }
             else {
                 int wh = 0, wi = 0, it = 0; Tree *u = look_for(I, q, rel, n, size, o->menu, y, e, &wh, &wi, &it); Done *D = A->menus ? &A->menus[cell * NMENU + it] : 0; if (D) D->tried++;
-                if (u && split_found(I, o, u, M->nrules + NSAY, it, at_of(o, wh), wi, &s)) { if (remembers(M)) peek(I, o, &s); row[5] = fmax(0, s.saves); add_split(I, o, &s); if (D && s.saves > 0) D->won += s.saves; }
+                int held = u && split_found(I, o, u, M->nrules + NSAY, it, at_of(o, wh), wi, &s); if (held) { if (remembers(M)) peek(I, o, &s); row[5] = fmax(0, s.saves); add_split(I, o, &s); if (D && s.saves > 0) D->won += s.saves; } if (MENU[it][0] == 5) note_item(A, held, held ? s.saves : 0);
             }
             row[4] = (double)(I->spent - u0); if (I->left > 0 && A->ntrial < A->mosttrial) memcpy(A->trial + 8 * A->ntrial++, row, sizeof row);
         }
@@ -877,7 +900,7 @@ static int own_act(Inq *I, Node *o) {
     }
     if (act < 0) return 0;
     if ((M->relates & 2) && act >= M->nrules && o->lined < o->n0) {   /* before any search: is there a relation between plain terms along one of the variables? */
-        int k = ord[o->lined++]; Split s; if (o->gone[k]) return 1; look_terms(I, q, rel, o->n, rel0[k]); if (!NLINE) return 1;
+        int k = ord[o->lined++]; Split s; if (o->gone[k]) return 1; look_terms(I, q, rel, o->n, rel0[k], 1); if (!NLINE) return 1;
         if (split_found(I, o, LINE_FOUND[0], M->nrules + NSAY, NMENU - 1, k, rel0[k], &s)) { if (remembers(M)) peek(I, o, &s); add_split(I, o, &s); } return 1;
     }
     Split s; int got = 0, wh = 0; Done *D = A && A->done ? &A->done[(o->cell * acts + act) * NSTEP + step] : 0; o->tries++;
@@ -900,6 +923,7 @@ static int own_act(Inq *I, Node *o) {
         o->fails[act]++; if (D) D->tried++;
         int it = 0, wi = 0; Tree *u = look_for(I, q, rel, o->n, 1LL << (8 + 2 * (act - M->nrules - NSAY)), o->menu, y, e, &wh, &wi, &it); Done *E = A && A->menus ? &A->menus[o->cell * NMENU + it] : 0; if (E) E->tried++;
         if (u && (got = split_found(I, o, u, act, it, at_of(o, wh), wi, &s)) && E && s.saves > 0) E->won += s.saves;
+        if (MENU[it][0] == 5) note_item(A, got, got ? s.saves : 0);
     }
     if (got) { if (remembers(M)) peek(I, o, &s); if (D && s.saves > 0) D->won += s.saves; add_split(I, o, &s); }
     return 1;
