@@ -51,8 +51,22 @@ After all of this the growth ended at the same height whatever the experience: n
   written first (`test_a_study_charges_a_rule_as_if_it_were_alone`).
 * **b** (run 51254681595), after the repair: minds no longer get worse; they come to rest after four levels at 60 to 64% with 100,000 units. The second mind of a chain is hardly better than one long generation,
   because at the first levels looking at the tries took more than making them. At a purse of 100,000 the differences between levels are larger than at 300,000.
-* **d** (run 51260148790): cheaper looks, more tries on itself, and the long generation pays for its own looks. All gates held in nearly all chains, but by the third level a chain was nearly at rest. The share of tries that beat the parent
-  *by a significant margin* reached 95% for the old improver too when it was given more units, where growth is fast, so it could not tell the two apart there; hence the bar at what half of the chain's own tries reach.
-* **e** (run 51267056657): smaller levels, the panels in two thirds and one third, six chains. This is the rehearsal of the plan; its reading is in [`rehearsal/`](rehearsal/).
+* **d** (run 51260148790): cheaper looks, twice as many tries on itself, and the long generation pays for its own looks. New improvers were better than old ones at levels 1 to 3 in all four chains, and minds 2 and 3 better than those before and than one long generation;
+  but mind 4 was only 1.6 to 4.1 points better than mind 3, because by then the chain was nearly at rest. The share of tries that beat the parent *by a significant margin* reached 95% for the old improver too when it was given more units, where growth is fast, so that it could not tell
+  the two apart there; hence the bar at what half of the chain's own tries reach.
+* **e** (run 51267056657): smaller levels, six chains. The first round no longer pays for itself: mind 2 was not better than one long generation in two chains of six, and improver 0 with everything on top was as good as improver 1 in two. The null by lot stopped its jobs with an error (repaired, test first).
+* **f** (run 51271269814): still smaller levels, looks at small quantities only at the first two, and the three rounds later in the chain. Worse: with noisier notes the first change of itself brought nothing in two chains, and the last round fell into the rest. (The null by lot failed once more, for another reason; repaired, test first.)
+  What decides about the first round is how good the notes are; what a chain has reached depends more on how often it has changed itself than on the units.
+* **g** (run 51273864496, commit `9386883`): the looks of d, more tries on itself, a small level 2, so that three rounds lie between birth and rest. By the rules of the plan and at the size of its panels, about two of the six chains would pass all three rounds. Two of the others fail because one long generation was as good as
+  mind 2, and two because the old improver with everything on top was as good as the new one: where level 2 is small, it has 2.6 times the units. In d, with a larger level 2, R2 held at all three levels in all four chains.
+
+Rehearsal c was not run. The sizes of the plan lie between those of d and g; they were not rehearsed as such. The sizes of the levels, the looks, the bar of R2 and the place of the three rounds were chosen on these runs, that is, on open quantities, and so that the gates have a chance to hold; the
+plan says so. The sealed quantities had no part in it. [`rehearsals.json`](rehearsals.json) has the numbers of d, e and g, chain by chain.
+
+| At a purse of 100,000 units | d (4 chains) | e (6) | g (6) |
+| --- | --- | --- | --- |
+| units of the levels 0 to 4, in millions | 2, 5, 12.5, 31, 78 | 1.5, 3.5, 8, 18, 42 | 2, 5, 6, 30, 60 |
+| found out by the minds 0 to 5, % of 800 open quantities, mean | 5.6, 25.2, 44.1, 57.4, 60.2, 61.8 | 5.6, 25.5, 39.7, 54.6, 58.7, 60.7 | 5.6, 26.6, 44.1, 55.8, 60.0, 61.8 |
+| found out by one generation with as much as levels 0-1, 0-2, 0-3, 0-4 took, mean | 36.3, 40.5, 48.8, 50.0 | 34.1, 40.8, 44.3, 51.3 | 37.5, 41.8, 48.1, 52.5 |
 
 Going back to quantities that had failed (30, 60 or 90% of the exploring) was tried after rehearsal b and did not help: 0.328, 0.326 and 0.313 of the area against 0.337.

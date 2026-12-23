@@ -2,7 +2,7 @@
 
 1. Every deciding test is counted again from the raw files, with other code.
 2. The minds are read back from their files and examined again on the first panel of every level: do they find out the same quantities with the same number of units?
-3. What the last minds say is taken as plain text, worked out by Python at new points, and compared with the published formula, also as plain text.
+3. What the minds of the last round say is taken as plain text, worked out by Python at new points, and compared with the published formula, also as plain text.
 """
 from __future__ import annotations
 
@@ -100,7 +100,7 @@ def texts(d: Path, points: int = 400) -> dict:
     for f in sorted(d.glob("chain_*.json.gz")):
         c = read(f)
         s, plan = c["seed"], c["plan"]
-        G, row = len(plan["units"]), {"answers": 0, "as said": 0, "wrong already for the examiner": 0, "not": []}
+        G, row = plan["rounds"][-1] + 1, {"answers": 0, "as said": 0, "wrong already for the examiner": 0, "not": []}
         mind = load_mind(d, f"{s}_{G}")
         pool, which = panel(plan, plan["panels"][G - 1][0])
         for k in which:
