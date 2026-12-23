@@ -1,0 +1,27 @@
+name: RSI-14 gather
+
+# Fetches published CellML models (rsi14/data/gather.py) on a hosted runner with the open network. Triggered by a push to a branch rsi14/run-gather*. Nothing is written back to the repository.
+on:
+  push:
+    branches:
+      - "rsi14/run-gather*"
+
+permissions:
+  contents: read
+
+jobs:
+  gather:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -u -m rsi14.data.gather cellml.zip
+      - run: ls -l cellml.zip && sha256sum cellml.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rsi14-cellml
+          path: cellml.zip
+          retention-days: 90
