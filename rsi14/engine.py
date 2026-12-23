@@ -41,13 +41,13 @@ def lib():
     return _LIB
 
 
-TREE, MIND, RECORD, MAXN, MAXP, NPLACE, NSAY, NLOOK, NMENU, SAYMOST, NCLASS, NSTEP, MAXV, R, ASK, SEARCH, FORM = (int(lib().inquire_sizeof(k)) for k in range(17))
+TREE, MIND, RECORD, MAXN, MAXP, NPLACE, NSAY, NLOOK, NMENU, SAYMOST, NCLASS, NSTEP, MAXV, R, ASK, SEARCH, FORM, LOOKP = (int(lib().inquire_sizeof(k)) for k in range(18))
 NSEEK = NSAY + NLOOK                                             # acts that are no rules
 PARTS = MAXP + 1                                                 # what a rule leaves: G and what stands at the places
 MENU = [(0, ()), (0, (0,)), (0, (1,)), (0, (2,)), (0, (3,)), (0, (0, 1)), (0, (0, 2)), (0, (0, 3)), (0, (1, 2)), (0, (1, 3)), (0, (2, 3)),
         (1, (0,)), (1, (1,)), (1, (2,)), (1, (3,)), (1, (0, 1)), (1, (0, 2)), (1, (0, 3)), (1, (1, 2)), (1, (1, 3)), (1, (2, 3)), (2, (0,)), (2, (1,)), (2, (2,)),
         (3, (0,)), (3, (1,)), (3, (2,)), (3, (3,)), (3, (0, 1)), (3, (0, 2)), (3, (0, 3)), (3, (1, 2)), (3, (1, 3)), (3, (2, 3)),
-        (4, ()), (4, (0,)), (4, (1,)), (4, (2,)), (4, (3,)), (4, (0, 1)), (4, (0, 2)), (4, (0, 3)), (4, (1, 2)), (4, (1, 3)), (4, (2, 3))]
+        (4, ()), (4, (0,)), (4, (1,)), (4, (2,)), (4, (3,)), (4, (0, 1)), (4, (0, 2)), (4, (0, 3)), (4, (1, 2)), (4, (1, 3)), (4, (2, 3)), (5, ())]
 PLACES = ["0", "1", "2", "inf"]
 CLASSES = ["1", "2", "3", "4", "5-6", "7-9", "10-14", "15-24", "25-49", "50+"]
 tree_t = np.dtype([("n", "<i4"), ("root", "<i4"), ("root2", "<i4"), ("np", "<i4"), ("own", "<i4"), ("place", "<i4", MAXP), ("op", "<i4", MAXN), ("a", "<i4", MAXN), ("b", "<i4", MAXN),
@@ -64,7 +64,7 @@ class _Store(ctypes.Structure):
 
 
 class _Mind(ctypes.Structure):
-    _fields_ = [("nrules", _I), ("rule", _P), ("say", _P * (SAYMOST + 1)), ("look", _P * (MAXP + 1)), ("npair", _I), ("pair", _P), ("nmore", _I), ("more", _P), ("rate", _P), ("doing", _P), ("patience", _P),
+    _fields_ = [("nrules", _I), ("rule", _P), ("say", _P * (SAYMOST + 1)), ("look", _P * (LOOKP + 1)), ("npair", _I), ("pair", _P), ("nmore", _I), ("more", _P), ("rate", _P), ("doing", _P), ("patience", _P),
                 ("dear", _P), ("menu", _P), ("toil", _P), ("enough", _P), ("whole", _Store * 2), ("curious", ctypes.c_double), ("relates", ctypes.c_longlong), ("shake", _P)]
 
 
@@ -222,7 +222,7 @@ class Mind:
             self._say, self._look = kw["_say"], kw["_look"]
         else:
             self._say = [None] + [self.tongue.compiled(d, 0) for d in range(1, SAYMOST + 1)]
-            self._look = [self.tongue.compiled(1, w) for w in range(MAXP + 1)]
+            self._look = [self.tongue.compiled(1, w) for w in range(LOOKP + 1)]
         self._pair = kw["_pair"] if "_pair" in kw else proposals(self.tongue)
 
     def pack(self) -> dict:
@@ -234,7 +234,7 @@ class Mind:
 
     @classmethod
     def unpack(cls, z, wholes=(None, None)) -> "Mind":
-        full = np.zeros((SAYMOST + MAXP + 1, E.tongue_t.itemsize // 4), np.int32)
+        full = np.zeros((SAYMOST + LOOKP + 1, E.tongue_t.itemsize // 4), np.int32)
         full[:, z["tongue_at"]] = z["tongue"]
         said = [np.ascontiguousarray(row).view(E.tongue_t) for row in full]
         t = T.Tongue()
@@ -254,7 +254,7 @@ class Mind:
             m.shake = shake.ctypes.data
         for d in range(1, SAYMOST + 1):
             m.say[d] = self._say[d].ctypes.data
-        for w in range(MAXP + 1):
+        for w in range(LOOKP + 1):
             m.look[w] = self._look[w].ctypes.data
         m.npair, m.pair, m.nmore, m.more = len(self._pair), self._pair.ctypes.data, len(more), more.ctypes.data
         for k, w in enumerate(self.wholes):
@@ -281,7 +281,7 @@ def inquire(law: Law, mind: Mind, purse: float, seed: int = 0, shake=None, recor
         size = {"study": 60, "trial": 200, "found": 64, "sent": 400, "recalled": 1000, "wholes": 1_000_000, "open": 0, **(most or {})}
         A = dict(done=np.zeros((3, NCLASS, mind.acts, NSTEP, 2)), menus=np.zeros((3, NCLASS, NMENU, 2)), toll=np.zeros((NCLASS, 4)), origin=np.zeros((max(1, n), PARTS, NCLASS, 3)),
                  found=np.zeros(size["found"], tree_t), left=np.zeros(size["found"], np.int32), sent=np.zeros(size["sent"], tree_t), sent_d=np.zeros(size["sent"], np.int32),
-                 study=np.zeros((size["study"], 4 + 5 * n), np.float32), trial=np.zeros((size["trial"], 8)), recalled=np.zeros(size["recalled"], np.int32))
+                 study=np.zeros((size["study"], 4 + (PARTS + 1) * n), np.float32), trial=np.zeros((size["trial"], 8)), recalled=np.zeros(size["recalled"], np.int32))
         if size["wholes"]:
             A["wholes"] = _room(size["wholes"])
         if size["open"]:

@@ -28,7 +28,7 @@ from rsi14.memory import Memory
 SETTINGS = dict(least=0.003, most=24, near_size=0.35, good=0.45, plain=0.95, doubt=1.0, heavy=3.0, near=20.0, own=12, retire=120, patience=10.0, doing=30.0, menu=10.0, sentences=1500)
 MIDDLE = np.array([1, 2, 3, 4, 5.5, 8, 12, 19, 36, 100.0])        # a size for every class
 ROWS = 40_000                                                    # studies that an archive keeps
-_X = np.random.default_rng(3).uniform(0.5, 3, (8, 5))
+_X = np.c_[np.random.default_rng(3).uniform(0.5, 3, (8, 5)), np.random.default_rng(4).uniform(0.5, 3, (8, 4))]
 
 
 def _second(s):
@@ -128,10 +128,10 @@ def _studies(A: Archive):
         for g in sigs:
             col.setdefault(g, len(col))
     n = sum(len(m) for _, m in A.study)
-    c, d, fr, S, at = np.zeros(n, int), np.zeros(n, int), np.full(n, -1), np.full((n, len(col), 5), np.nan, np.float32), 0
+    c, d, fr, S, at = np.zeros(n, int), np.zeros(n, int), np.full(n, -1), np.full((n, len(col), PARTS + 1), np.nan, np.float32), 0
     for sigs, m in A.study:
         ix, e = np.array([col[g] for g in sigs], int), at + len(m)
-        S[at:e, ix] = m[:, 4:].reshape(len(m), len(sigs), 5)
+        S[at:e, ix] = m[:, 4:].reshape(len(m), len(sigs), PARTS + 1)
         c[at:e], d[at:e], f = m[:, 0], m[:, 1], m[:, 2].astype(int)
         fr[at:e] = np.where(f >= 0, ix[np.maximum(f, 0) // PARTS] * PARTS + f % PARTS, -1)
         at = e
@@ -179,13 +179,13 @@ def learned(A: Archive, shapes: dict | None = None, tongue=None, remember: bool 
         sigs, c, d, fr, S = _studies(A)
         m = len(sigs)
         F = np.stack([heavy.get(g, np.ones(PARTS)) for g in sigs])
-        got = ~np.isnan(S[:, :, 4])
+        got = ~np.isnan(S[:, :, PARTS])
         left = np.nan_to_num(S[:, :, :PARTS], nan=-1).astype(int)
         rest = sum(np.where(left[:, :, s] >= 0, L[np.maximum(left[:, :, s], 0)] * F[None, :, s], 0) for s in range(PARTS))
         base = L[d] * np.where(fr >= 0, F.reshape(-1)[np.maximum(fr, 0)], 1.0)
         saved = np.where((left[:, :, 0] >= 0) & got, np.maximum(0, 1 - rest / base[:, None]), 0)
-        took = np.where(got, np.nan_to_num(S[:, :, 4]), 0)
-        own = np.array([g[0] in (1, 3) for g in sigs])           # speaks of the variable itself changed
+        took = np.where(got, np.nan_to_num(S[:, :, PARTS]), 0)
+        own = np.array([g[0] in (1, 3, 4) for g in sigs])           # speaks of the variable itself changed
         at = np.zeros((m, NPLACE), bool)
         for j, g in enumerate(sigs):
             if g[0] < 2:                                         # a join asks for the quantity once, whatever was asked before
@@ -286,6 +286,8 @@ def learned(A: Archive, shapes: dict | None = None, tongue=None, remember: bool 
         said = [(f, k, 0) for (f, k), times in A.forms.items() for _ in range(min(3, times))]
         for i, g in enumerate(library):
             t = shape[g][0]
+            if t["own"] == 4:                                    # its terms are not the tongue's
+                continue
             said += [(tree(t), 2, 0) if t["own"] == 2 else (tree(t), 1, int(t["np"]) + 1)] * max(2, 12 - i)
         if len(said) > th["sentences"]:
             said = [said[i] for i in np.random.default_rng(1).choice(len(said), int(th["sentences"]), replace=False)]
