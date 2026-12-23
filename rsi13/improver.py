@@ -65,7 +65,7 @@ def reflect(settings: dict, notes: list) -> dict:
 
 def next_improver(me: Improver, tries: list, mind) -> Improver:
     """``tries``: all tries of the level."""
-    note = ([to_scale(r["settings"]).tolist() for r in tries], [r["area"] for r in tries])
+    note = ([to_scale(r["settings"]).tolist() for r in tries], [r["worth"] for r in tries])
     notes = me.notes + [note]
     return Improver(mind, reflect(me.settings, notes), notes)
 

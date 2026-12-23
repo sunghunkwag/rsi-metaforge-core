@@ -39,11 +39,11 @@ def bits(exam: np.ndarray) -> dict:
 
 
 def row(r: dict) -> dict:
-    out = {k: r[k] for k in ("who", "seed", "units", "own", "spent", "looked", "area", "quantities", "answered", "forms", "rules", "joins", "concepts", "cpu", "wall")}
+    out = {k: r[k] for k in ("who", "seed", "units", "own", "spent", "looked", "worth", "quantities", "answered", "forms", "rules", "joins", "concepts", "cpu", "wall")}
     out["settings"] = {k: float("%.6g" % v) for k, v in r["settings"].items()}
     out["look"] = bits(r["look"])
-    if "area2" in r:
-        out["area2"] = r["area2"]
+    if "worth2" in r:
+        out["worth2"] = r["worth2"]
     if "judged" in r:
         out["judged"] = bits(r["judged"])
     return out
@@ -61,7 +61,7 @@ def panels(plan: dict, seed: int, level: int) -> tuple:
     q = np.random.default_rng([seed, 5, level]).permutation(open_exam(plan)[1])
     a = plan["judge"]
     b = a + plan["look"][level]
-    c = b + plan["second"]
+    c = b + plan["second"][level]
     if len(q) < c:
         raise ValueError("not enough quantities to look at")
     return q[a:b], q[b:c], q[:a]
@@ -69,13 +69,13 @@ def panels(plan: dict, seed: int, level: int) -> tuple:
 
 def choose(plan: dict, A: Archive, tries: list, look, second, remember: bool) -> tuple:
     """The improver looks at all tries on one panel, and at the best of them on another one: the try that is best on both together, and what the second look took."""
-    few = sorted(tries, key=lambda r: (-r["area"], r["seed"]))[:plan["finalists"]]
+    few = sorted(tries, key=lambda r: (-r["worth"], r["seed"]))[:plan["finalists"]]
     cost = 0
-    for r, e in zip(few, C.second_look(A, few, second, plan["look_purse"], remember)):
-        r["area2"] = C.area(C.took(e), plan["look_purse"])
+    for r, e in zip(few, C.second_look(A, few, second, plan["purse"], remember)):
+        r["worth2"] = C.worth(C.took(e), plan["purse"])
         cost += int(e[:, 1].sum())
     n, m = len(look), len(second)
-    return min(few, key=lambda r: (-(n * r["area"] + m * r["area2"]), r["seed"])), cost
+    return min(few, key=lambda r: (-(n * r["worth"] + m * r["worth2"]), r["seed"])), cost
 
 
 def parts(plan: dict) -> range:
@@ -168,13 +168,13 @@ def run_chain(plan: dict, kind: str, seed: int, out: Path) -> None:
     keep_mind(out, f"{kind}_{seed}_0", line[0].mind, None)
     for g, units in enumerate(plan["units"]):
         me, (look, second, judge) = line[-1], panels(plan, seed, g)
-        parent_look, parent = C.exam(me.mind, "curated", look, plan["look_purse"]), C.exam(me.mind, "curated", judge, plan["purse"])
+        parent_look, parent = C.exam(me.mind, "curated", look, plan["purse"]), C.exam(me.mind, "curated", judge, plan["purse"])
         if full:
             with open(state / f"{kind}_{seed}_{g}.pkl", "wb") as f:
                 pickle.dump({"new": me, "old": line[-2] if g else None, "had": before if g else None, "archive": A, "parent": parent, "cost": list(cost)}, f, protocol=4)
         before = A.memory
         at = seed * 10 ** 7 + g * 10 ** 5
-        do = lambda jobs, judge: C.attempts({"new": me}, A, jobs, look, plan["look_purse"], judge, life, remember)
+        do = lambda jobs, judge: C.attempts({"new": me}, A, jobs, look, plan["purse"], judge, life, remember)
         tries = do([("new", at + i, units, True) for i in range(plan["work"])], ("curated", judge, plan["purse"]))
         tries += do([("new", at + 1000 + i, units, False) for i in range(plan["itself"])], None)
         b, looked = choose(plan, A, tries, look, second, remember)
@@ -187,7 +187,7 @@ def run_chain(plan: dict, kind: str, seed: int, out: Path) -> None:
                        "forms": len(A.memory), "recalled": sum(A.recalled.values()), "forms used again": len(A.recalled), "asked": len(A.asked), "wall": round(time.time() - t0)})
         keep_mind(out, f"{kind}_{seed}_{g + 1}", m, A if remember else None)
         print(json.dumps({"level": g, "units": units, "cost": f"{cost[-1]:.2e}", "parent": round(float((parent[:, 0] == 1).mean()), 3), "judged": [round(float((r["judged"][:, 0] == 1).mean()), 3) for r in tries if r["own"]],
-                          "looked": [round(r["area"], 3) for r in tries], "rules": len(m.rules), "forms": len(A.memory), "concepts": len(m.tongue.bodies), "settings": {k: float("%.3g" % v) for k, v in line[-1].settings.items()},
+                          "looked": [round(r["worth"], 3) for r in tries], "rules": len(m.rules), "forms": len(A.memory), "concepts": len(m.tongue.bodies), "settings": {k: float("%.3g" % v) for k, v in line[-1].settings.items()},
                           "cpu": np.mean([r["cpu"] for r in tries], 0).round(1).tolist(), "wall": levels[-1]["wall"]}), flush=True)
         write(out / f"chain_{kind}_{seed}.json.gz", {"kind": kind, "seed": seed, "plan": plan, "levels": levels})
 
@@ -202,7 +202,7 @@ def run_arms(plan: dict, kind: str, seed: int, level: int, given: Path, out: Pat
            "by lot": (by_lot(s["old"], s["new"], s["had"], s["archive"].memory, seed * 100 + level), units)}
     for arm in plan["arms"]:
         jobs = [(arm, seed * 10 ** 7 + level * 10 ** 5 + ARMS[arm] + i, who[arm][1], True) for i in range(n)]
-        tries = C.attempts({arm: who[arm][0]}, s["archive"], jobs, look, plan["look_purse"], ("curated", judge, plan["purse"]), life, remember)
+        tries = C.attempts({arm: who[arm][0]}, s["archive"], jobs, look, plan["purse"], ("curated", judge, plan["purse"]), life, remember)
         write(out / f"arm_{kind}_{seed}_{level}_{arm.replace(' ', '-')}.json.gz", {"kind": kind, "seed": seed, "level": level, "arm": arm, "tries": [row(r) for r in tries]})
         print("ARM", json.dumps({"arm": arm, "level": level, "units": who[arm][1], "more than the parent": [int((r["judged"][:, 0] == 1).sum()) - parent for r in tries]}), flush=True)
 
@@ -218,7 +218,7 @@ def run_once(plan: dict, kind: str, seed: int, given: Path, out: Path) -> None:
         spent, at, last = sum(l["cost"] for l in levels[:g]), seed * 10 ** 7 + 9 * 10 ** 6 + g * 10 ** 4, levels[g - 1]
         looks = last["cost"] - sum(t["spent"] for t in last["tries"])
         look, second, judge = panels(plan, seed, g - 1)
-        tries = C.attempts({"once": I.Improver()}, Archive(), [("once", at + i, (spent - looks) / n, i < plan["work"]) for i in range(n)], look, plan["look_purse"], ("curated", judge, plan["purse"]), life, remember)
+        tries = C.attempts({"once": I.Improver()}, Archive(), [("once", at + i, (spent - looks) / n, i < plan["work"]) for i in range(n)], look, plan["purse"], ("curated", judge, plan["purse"]), life, remember)
         b, looked = choose(plan, Archive(), tries, look, second, remember)
         A = Archive().plus(b["found"])
         keep_mind(out, f"{kind}_{seed}_once{g}", remade(A, b, remember), A if remember else None)

@@ -1,4 +1,4 @@
 {"note": "a rehearsal of the program, not of the experiment: a few minutes on two cores",
  "pool": "open", "open_exam": 90, "kinds": {"open": {"remember": 1, "life": 1.0, "seeds": [1], "gates": 1}, "closed": {"remember": 0, "life": 1.0, "seeds": [1]}, "open-small": {"remember": 1, "life": 0.0625, "seeds": [1]}, "closed-small": {"remember": 0, "life": 0.0625, "seeds": [1]}},
  "units": [1000000, 2000000, 3000000], "work": 4, "itself": 4, "tries": 4, "arms": ["old", "more", "again", "by lot", "new"], "arm_levels": [1, 2],
- "look": [20, 20, 30], "second": 20, "finalists": 2, "look_purse": 50000, "judge": 40, "purse": 100000, "purses": [100000, 1000000], "S1": [0, 1], "S2": [2], "rounds": [1, 2]}
+ "look": [10, 20, 30], "second": [10, 20, 20], "finalists": 2, "judge": 40, "purse": 100000, "purses": [100000, 1000000], "S1": [0, 1], "S2": [2], "rounds": [1, 2]}

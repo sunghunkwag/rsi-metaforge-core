@@ -335,6 +335,16 @@ class Learning(unittest.TestCase):
         self.assertLessEqual(len(a.memory), len(c.memory))                                # and the first is what it was
         self.assertEqual(a.quantities, sum(map(sum, a.asked.values())))
 
+    def test_what_an_improver_wants(self):
+        """To find out as many as possible with the purse of the exams, and then as cheaply as possible."""
+        took = lambda *u: C.worth(np.array(u, float), 1e5)
+        self.assertEqual((took(np.inf, np.inf), took(1e5, np.inf), took(1e4, 1e3)), (0.0, 0.5, 1 + C.CHEAP))
+        self.assertGreater(took(1e5, 1e5), took(1e3, np.inf))
+        self.assertGreater(took(5e4, 1e5), took(6e4, 1e5))
+        few = W.curated()["screen"][:12]
+        e = C.examine(learn.Mind(), "curated", few, 1e5)
+        self.assertAlmostEqual(C.worth(C.took(e), 1e5), np.mean([(r == 1) * (1 + C.CHEAP * min(1, np.log10(1e5 / u))) for r, u in e[:, :2]]), 6)
+
     def test_settings_go_there_and_back(self):
         for s in (I.BIRTH, I.draw(I.BIRTH, 3)):
             back = I.from_scale(I.to_scale(s))
@@ -439,7 +449,7 @@ class Gates(unittest.TestCase):
         self.assertEqual([r["spent"] >= 1e6 for r in tries], [True, True])
 
     def test_the_panels_have_nothing_in_common(self):
-        plan = {"pool": "open", "open_exam": 800, "look": [50, 50, 100], "second": 150, "judge": 400}
+        plan = {"pool": "open", "open_exam": 800, "look": [50, 50, 100], "second": [80, 80, 150], "judge": 400}
         a, b = R.panel(plan, [0, 1])[1], R.panel(plan, 2)[1]
         self.assertEqual((len(a), len(b), len(set(a) & set(b))), (534, 266, 0))
         look, second, judge = R.panels(plan, 1, 2)

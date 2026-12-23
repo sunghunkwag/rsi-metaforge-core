@@ -23,7 +23,7 @@ from rsi13.memory import read
 EXPLORE = dict(purse=4e5, noise=1.0, curious=0.2, parts=4, small=0.0, again=0.1, retry=1.0)      # units for one quantity; how much the order of acts is shaken; share of questions that are studied; how
                                                                   # often there is a pause, after which it uses what it found on the way; how much rather it asks about small quantities: a quantity of d
                                                                   # variables is taken with a weight of d ** -small, times ``again`` if it was found out before, times ``retry`` if that was only tried
-START = 1000.0                                                    # ``area``: the purse from which it is counted
+CHEAP = 0.3                                                       # ``worth``
 
 
 def widened(mind: Mind, known: dict) -> Mind:
@@ -118,9 +118,9 @@ def took(exam: np.ndarray) -> np.ndarray:
     return np.where(exam[:, 0] == 1, exam[:, 1], np.inf).astype(float)
 
 
-def area(units: np.ndarray, purse: float) -> float:
-    """The share of the panel found out, averaged over purses from 1000 units to ``purse`` (evenly in their logarithm): 1 if everything took 1000 units, 0 if nothing was found out."""
-    return float(np.mean(np.clip(np.log(purse / np.minimum(units, purse)) / np.log(purse / START), 0, 1)))
+def worth(units: np.ndarray, purse: float) -> float:
+    """What an improver wants a mind to be: the share of a panel that it finds out with the purse of the exams, and a little more for what took it less, up to ``CHEAP`` at a tenth of the purse."""
+    return float(np.mean((units <= purse) + CHEAP * np.clip(np.log10(purse / np.minimum(units, purse)), 0, 1)))
 
 
 # ---------------------------------------------------------------- many at a time
@@ -161,7 +161,7 @@ def _attempt(job):
     c2 = time.process_time()
     e = examine(mind, "curated", _G["screen"], _G["purse"])      # the improver's own look at what it made
     c3 = time.process_time()
-    out = dict(who=who, seed=seed, units=units, own=own, settings=settings, found=found, look=e, area=area(took(e), _G["purse"]), spent=int(found.units), looked=int(e[:, 1].sum()), quantities=found.quantities,
+    out = dict(who=who, seed=seed, units=units, own=own, settings=settings, found=found, look=e, worth=worth(took(e), _G["purse"]), spent=int(found.units), looked=int(e[:, 1].sum()), quantities=found.quantities,
                answered=found.found, forms=len(found.memory), rules=len(mind.rules), joins=int((mind.rules["own"] == 2).sum()), concepts=len(mind.tongue.bodies))
     if _G["judge"] is not None:                                  # the examiner's, which costs the improver nothing and tells it nothing
         out["judged"] = examine(mind, *_G["judge"])
