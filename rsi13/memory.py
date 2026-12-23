@@ -32,7 +32,8 @@ def make(n: int, root: int, nodes: np.ndarray, seen=None) -> np.ndarray | None:
         return None
     room = np.zeros(size + 64, np.uint8)
     block = room[(-room.ctypes.data) % 64:][:size]
-    return block if call(block, size) else None
+    size = call(block, size)
+    return block[:size].copy() if size else None
 
 
 def head(block: np.ndarray):

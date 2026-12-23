@@ -9,7 +9,7 @@
  */
 #define ALIKE 1.37                             /* what all variables are when they are alike */
 static const double DIAG[4] = {0.77, 1.91, 2.53, 1.37}, OTHER[2] = {2.71, 0.61};
-#define MAXROUND 6
+#define MAXROUND 30
 #define BAD(v) (!isfinite(v) || fabs(v) > 1e12)      /* where the quantity is without bound, or no number: one is as good as the other, since which of them it is depends on how it was written */
 #define MAXFORM 6000                           /* operations in a form */
 
@@ -43,14 +43,17 @@ static uint64_t rounded(double x, int side) {        /* to about six digits; sid
 static uint64_t mixed(uint64_t h, uint64_t v) { h = (h ^ v) * 0x9E3779B97F4A7C15ULL; return h ^ h >> 29; }
 /* the key of a print: two numbers, each with two ways to round it (a form is filed under the first; a question is looked for under all four) */
 static uint64_t key_of_print(int n, int flat, double u, double w, int ru, int rw) { uint64_t h = 1469598103934665603ULL; h = mixed(h, (uint64_t)n * 2 + flat); h = mixed(h, rounded(u, ru)); h = mixed(h, rounded(w, rw)); return h | 1; }
+/* what a form is where all are alike, if that is always the same number; 0 if it is none */
+static double level_of(const double *diag) { for (int k = 0; k < 4; k++) if (BAD(diag[k])) return 0; return diag[3]; }
 /* the two numbers of a print. diag: values where all are alike; prof: [n][2]; flat: the first differ too little or are no numbers */
 static int print_of(const double *diag, const double *prof, int n, double *u, double *w, double *top) {
     double s = 0; int bad = 0; for (int k = 0; k < 4; k++) { if (BAD(diag[k])) bad = 1; else s = fmax(s, fabs(diag[k])); }
     if (!bad && fabs(diag[1] - diag[0]) > 1e-6 * s && s > 1e-60) { *u = (diag[2] - diag[0]) / (diag[1] - diag[0]); *w = (diag[3] - diag[0]) / (diag[1] - diag[0]); *top = 0; return 0; }
     if (!prof) return -1;
-    double t = 0, a = 0, b = 0; for (int k = 0; k < 2 * n; k++) if (!BAD(prof[k]) && fabs(prof[k]) > fabs(t) * (1 + 1e-9)) t = prof[k];
-    if (t == 0) return -1;
-    int m = 0; for (int k = 0; k < 2 * n; k++) { if (BAD(prof[k])) { m++; continue; } double z = prof[k] / t; a += z; b += z * z * z; }
+    double c = level_of(diag), t = 0, a = 0, b = 0;                  /* then the values with one changed are taken, less that level and over the one that is farthest from it (of two as far, the higher) */
+    for (int k = 0; k < 2 * n; k++) if (!BAD(prof[k])) { double z = prof[k] - c; if (fabs(z) > fabs(t) * (1 + 1e-9) || (z > 0 && t < 0 && z > -t * (1 - 1e-9))) t = z; }
+    if (!(fabs(t) > 1e-9 * fabs(c))) return -1;
+    int m = 0; for (int k = 0; k < 2 * n; k++) { if (BAD(prof[k])) { m++; continue; } double z = (prof[k] - c) / t; a += z; b += z * z * z; }
     *u = a + m; *w = b; *top = t; return 1;
 }
 static int close_to(double a, double b, double fine) { if (BAD(a) || BAD(b)) return BAD(a) == BAD(b); return fabs(a - b) <= fine * fmax(fabs(a), fabs(b)) + 1e-13; }
@@ -94,10 +97,13 @@ long long form_make(int n, int len, int root, const int *op, const int *a, const
         int left = 0; for (int k = 0; k < n; k++) left += !mine[k]; if (!left) break;
         f->rounds = t; char *lot = calloc(n, 1);
         for (int k = 0; k < n; k++) set[k] = mine[k] ? at_place(k) : ALIKE;
-        for (int g = 0; g < n; g++) if (!mine[g] && now[g] == g) {   /* a class: do the places that have a number already tell its members apart? if not, they get theirs by lot */
+        for (int g = 0; g < n; g++) if (!mine[g] && now[g] == g) {   /* a class: do the places that have a number already tell its members apart? if not, one of them gets its number by lot, and so on */
             int m = 0; for (int k = 0; k < n; k++) if (now[k] == g && !mine[k]) who[m++] = k;
-            form_probe(f, set, who, m, OTHER[0], got, v, c, col); int same_ = 1; for (int k = 1; k < m; k++) same_ &= close_to(got[0], got[k], FINE);
-            if (same_) { for (int k = 0; k < m; k++) { lot[who[k]] = 1; set[who[k]] = at_place(who[k]); } }
+            for (int k = 0; k < m; k++) {
+                form_probe(f, set, who + k, m - k, OTHER[0], got, v, c, col); int same_ = 1; for (int j = 1; j < m - k; j++) same_ &= close_to(got[0], got[j], FINE);
+                if (!same_) break;
+                lot[who[k]] = 1; set[who[k]] = at_place(who[k]);
+            }
         }
         int m = 0; for (int k = 0; k < n; k++) if (!mine[k] && !lot[k]) who[m++] = k;
         double *say = told + (size_t)(t - 1) * n; for (int k = 0; k < n; k++) say[k] = NAN;
@@ -107,16 +113,17 @@ long long form_make(int n, int len, int root, const int *op, const int *a, const
         for (int k = 0; k < m; k++) { int i = who[k]; if (mine[i] == 2) mine[i] = 1; else now[i] = (int)got[k]; }
         free(lot);
     }
-    for (int k = 0; k < n; k++) if (!mine[k]) { ret = 0; }
+    for (int k = 0; k < n; k++) if (!mine[k]) ret = 0;
+    if (ret) ret = f->size = (f->off_told + 8LL * n * f->rounds + 63) & ~63LL;       /* the table of the rounds is the last thing, and mostly short */
     free(now);
   out:
     free(v); free(c); free(col); free(set); free(got); free(who); free(mine); return ret;
 }
 
-/* The same two numbers for two forms that are the same up to the names of their places, a factor and a term: made of their print, and, for as many as 40 places, of the values with two of them changed. */
+/* The same two numbers for two forms that are the same up to the names of their places, a factor and a term: made of their print, and of the values with two of them changed (up to 40 places) and with three (up to 12) */
 static uint64_t nearest(double x) { if (BAD(x)) return 7; if (fabs(x) < 1e-9) return 3; int e; double m = frexp(x, &e) * 262144.0; long long k = llround(m); if (llabs(k) == 262144) { k /= 2; e++; } return ((uint64_t)(k + (1LL << 40)) << 12) ^ (uint64_t)(e + 2048); }
 void form_alike(const Form *f, uint64_t *out) {
-    int n = f->n; double less = f->flat ? 0 : f->diag[0], over = f->flat ? f->top : f->diag[1] - f->diag[0]; const double *prof = F_NUM(f, off_prof);
+    int n = f->n; double less = f->flat ? level_of(f->diag) : f->diag[0], over = f->flat ? f->top : f->diag[1] - f->diag[0]; const double *prof = F_NUM(f, off_prof);
     #define PLAIN(v) (BAD(v) ? 1e300 : ((v) - less) / over)
     uint64_t s = 0, t = 0; for (int r = 0; r < n; r++) { uint64_t h = mixed(mixed(77, nearest(PLAIN(prof[2 * r]))), nearest(PLAIN(prof[2 * r + 1]))); s += mixed(h, 5) ^ mixed(h, 9) << 1; }
     if (n >= 2 && n <= 40) {
@@ -126,6 +133,13 @@ void form_alike(const Form *f, uint64_t *out) {
             for (int k = 0; k < n; k++) { ALL c[k][r] = ALIKE; col[k] = c[k]; }
             int in = 0; for (; in < R && i < n; in++) { c[i][in] = OTHER[0]; c[j][in] = OTHER[1]; do { if (++j == n) { j = 0; i++; } } while (j == i && i < n); }
             Row y; form_value(f, col, y, v); for (int k = 0; k < in; k++) { uint64_t h = nearest(PLAIN(y[k])); t += mixed(mixed(78, h), 11); }
+        }
+        if (n >= 3 && n <= 12) {
+            int at[3] = {0, 1, 2}, more = 1; while (more) {
+                for (int k = 0; k < n; k++) { ALL c[k][r] = ALIKE; col[k] = c[k]; }
+                int in = 0; for (; in < R && more; in++) { c[at[0]][in] = c[at[1]][in] = c[at[2]][in] = OTHER[0]; int z = 2; while (z >= 0 && at[z] == n - 3 + z) z--; if (z < 0) more = 0; else { at[z]++; for (int y = z + 1; y < 3; y++) at[y] = at[y - 1] + 1; } }
+                Row y; form_value(f, col, y, v); for (int k = 0; k < in; k++) t += mixed(mixed(79, nearest(PLAIN(y[k]))), 19);
+            }
         }
         free(v); free(c);
     }

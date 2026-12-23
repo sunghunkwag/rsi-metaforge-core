@@ -127,7 +127,7 @@ static void whole_value(const Form *f, const int *who, double a, double b, const
 
 static int fits(Inq *I, Node *o, const Form *f, const double *diag, const double *prof, double top, double off, int *who, double *A, double *B) {
     int n = o->n, now[MAXV], role[MAXV], left = n; const int *cls = F_INT(f, off_class), *turn = F_INT(f, off_turn), *rel = o->rel; const double *fp = F_NUM(f, off_prof), *told = F_NUM(f, off_told);
-    double a = f->flat ? top / f->top : (diag[1] - diag[0]) / (f->diag[1] - f->diag[0]), b = f->flat ? 0 : diag[0] - a * f->diag[0], fine = fmax(1e-7, 300 * off); if (!isfinite(a) || a == 0 || !isfinite(b)) return 0;
+    double a = f->flat ? top / f->top : (diag[1] - diag[0]) / (f->diag[1] - f->diag[0]), b = f->flat ? level_of(diag) - a * level_of(f->diag) : diag[0] - a * f->diag[0], fine = fmax(1e-7, 300 * off); if (!isfinite(a) || a == 0 || !isfinite(b)) return 0;
     int size[MAXV] = {0}, lab[MAXV]; for (int r = 0; r < n; r++) { size[cls[r]]++; lab[r] = cls[r]; } pay(I, 2 + n / 2);
     double scale = 0; for (int r = 0; r < 2 * n; r++) if (!BAD(fp[r])) scale = fmax(scale, fabs(fp[r]));
     #define NEAR(u, v) (!BAD((u) * a + b) && !BAD((v) * a + b) ? fabs((u) - (v)) <= fine * fmax(fmax(fabs(u), fabs(v)), 1e-3 * scale) + 1e-12 * fabs(b / a) : BAD((u) * a + b) == BAD((v) * a + b))
