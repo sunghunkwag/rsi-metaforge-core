@@ -18,6 +18,12 @@ def mcnemar(first, second) -> dict:
     return {"n": len(a), "first": float(a.mean()), "second": float(b.mean()), "only first": more, "only second": less, "points": 100 * float(a.mean() - b.mean()), "p": float(p)}
 
 
+def better(first, second, points: float = 1.0, alpha: float = 0.05) -> bool:
+    """The rule of the gates for one pair: at least a point more of the panel, and the paired exact test."""
+    m = mcnemar(first, second)
+    return m["points"] >= points and m["p"] < alpha
+
+
 def fisher(hits: int, n: int, other_hits: int, m: int) -> float:
     """The chance of at least ``hits`` of the first ``n``, if hits fell on the n + m tries by lot."""
     k, total = hits + other_hits, n + m

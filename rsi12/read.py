@@ -48,8 +48,7 @@ class Run:
         return None
 
     def tries(self, seed, level, arm) -> list:
-        """The tries at work: of the chain's own improver (``new``) or of another."""
-        return [t for t in self.chain[seed]["levels"][level]["tries"] if t["own"]] if arm == "new" else self.arms.get((seed, level, arm), [])
+        return self.arms.get((seed, level, arm), [])
 
 
 def gate_one(run: Run, seed: int, g: int, first: str | None = None, seed_=99, note="") -> dict:
@@ -77,23 +76,20 @@ def panel(plan, part):
     return f(plan, part)[1]
 
 
-def beats(look: dict, parent: dict) -> bool:
-    """By the gates' own rule, on the panel that the improver itself looked at: more found out by the exact paired test, and by at least 1% of the panel."""
-    m = S.mcnemar(right(look), right(parent))
-    return m["p"] < ALPHA and m["points"] >= 1
-
-
-def gate_two(run: Run, seed: int, g: int, first: str = "new") -> dict:
-    """R2 at level g: improver g, which improver g - 1 made of itself, against improver g - 1, from the same snapshot. What share of the tries beat the parent?"""
+def gate_two(run: Run, seed: int, g: int) -> dict:
+    """R2 at level g: improver g, which improver g - 1 made of itself, against improver g - 1, from the same snapshot. What share of the tries beat the parent, by the rule of the gates, on the examiner's
+    panel of the level?"""
     purse, l = run.plan["purse"], run.chain[seed]["levels"][g]
+    parent = right(l["parent"])
     def side(arm):
         t = run.tries(seed, g, arm)
-        return {"beat": sum(beats(x["look"], l["parent look"]) for x in t), "of": len(t), "judged": [round(area(x["judged"], purse), 4) for x in t], "units": t[0]["units"]} if t else None
-    out = {"parent": round(area(l["parent"], purse), 4), first: side(first)}
-    for other in ("old", "more", "again", "shuffled"):
-        if other != first and (b := side(other)):
-            a = out[first]
-            out[other] = {**b, "p": S.fisher(a["beat"], a["of"], b["beat"], b["of"]), "rank": S.rank(a["judged"], b["judged"])}
+        return {"beat": sum(S.better(right(x["judged"]), parent) for x in t), "of": len(t), "units": t[0]["units"], "found": round(100 * float(np.mean([right(x["judged"]).mean() for x in t])), 2),
+                "judged": [round(area(x["judged"], purse), 4) for x in t]} if t else None
+    out = {"parent": round(area(l["parent"], purse), 4), "parent found": 100 * float(parent.mean())}
+    for name, x, y in (("against the one before", "new", "old"), ("against the one before with as much on top as the new one took", "new", "more"), ("null: other seeds", "again", "new"), ("null: shuffled", "shuffled", "old")):
+        a, b = side(x), side(y)
+        if a and b:
+            out[name] = {"first": a, "second": b, "p": S.fisher(a["beat"], a["of"], b["beat"], b["of"]), "rank": S.rank(a["judged"], b["judged"])}
     return out
 
 
@@ -117,8 +113,8 @@ def main() -> None:
                 print(f"   R1({g})", "; ".join(f"{k}: {v['points']:+.1f} ({100 * v['first']:.1f} vs {100 * v['second']:.1f}) p {v['p']:.1e}/{v['p by model']:.1e}" for k, v in r.items()))
             r = c["R2"].get(g)
             if r:
-                m = lambda v: f"{np.mean(v['judged']):.3f} {v['beat']}/{v['of']}"
-                print(f"   R2({g}) parent {r['parent']:.3f}; new {m(r['new'])};", "; ".join(f"{k} {m(v)} p {v['p']:.1e} rank {v['rank']['chance']:.2f} units {v['units']:.1e}" for k, v in r.items() if k in ("old", "more", "again", "shuffled")))
+                m = lambda v: f"{np.mean(v['judged']):.3f} {v['found']:.1f} {v['beat']}/{v['of']}"
+                print(f"   R2({g}) parent {r['parent']:.3f}; " + "; ".join(f"{k}: {m(v['first'])} vs {m(v['second'])} p {v['p']:.1e} rank {v['rank']['chance']:.2f} p {v['rank']['p']:.1e}" for k, v in r.items() if not k.startswith("parent")))
     (d / "reading.json").write_text(json.dumps(out, indent=1))
 
 

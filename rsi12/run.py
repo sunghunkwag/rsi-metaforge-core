@@ -1,9 +1,9 @@
 """The runs of rsi12/PLAN.md. Every command is one job on a hosted runner (.github/workflows/rsi12-runs.yml) and writes what it measured into --out.
 
   chain  --seed C              the chain of one seed: at every level the tries of its improver, the mind that is kept, and the next improver
-  arms   --seed C --level G    from the snapshot of level G, tries of other improvers: the improver before it (old); the same with all that went into making the new one on top (more); the new one
-                               with other seeds (again); the new one with its knowledge shuffled (shuffled)
-  once   --seed C              for every level, one generation from birth with everything that the chain had spent by then
+  arms   --seed C --level G    from the snapshot of level G, tries of several improvers, all with the units of that level: the new improver (new), the one before it, which made it (old), the old one
+                               with all that went into making the new one on top (more), the new one under other seeds (again), the new one with its knowledge shuffled (shuffled)
+  once   --seed C              for every level, one generation from birth with everything that the chain had spent by then, on tries and on looks
   exams  --seed C              the panels of the gates, and every mind at every purse
   beside                       other systems on the same quantities (beside.py)
 """
@@ -20,10 +20,10 @@ from pathlib import Path
 import numpy as np
 
 from rsi11 import engine as E
-from rsi12 import chain as C, engine as N, improver as I, world as W
+from rsi12 import chain as C, engine as N, improver as I, stats as S, world as W
 from rsi12.learn import Archive, learned
 
-ARMS = {"old": 2000, "more": 4000, "again": 6000, "shuffled": 8000}
+ARMS = {"old": 2000, "more": 4000, "again": 6000, "shuffled": 8000, "new": 10000}
 
 
 def write(path: Path, what) -> None:
@@ -36,6 +36,10 @@ def bits(exam: np.ndarray) -> dict:
     """An exam in little room: 1 right, 0 not found out, 2 wrong, one character a quantity; and what it took."""
     return {"right": "".join("1" if r == 1 else "2" if r == -1 else "0" for r in exam[:, 0]), "units": exam[:, 1].tolist(), "asked": int(exam[:, 2].sum()), "questions": int(exam[:, 3].sum()),
             "cpu": round(float(exam[:, 4].sum() / 1e9), 3), "world": round(float(exam[:, 5].sum() / 1e9), 3)}
+
+
+def took_right(exam: np.ndarray) -> np.ndarray:
+    return exam[:, 0] == 1
 
 
 def row(r: dict) -> dict:
@@ -135,29 +139,32 @@ def run_arms(plan: dict, seed: int, level: int, given: Path, out: Path) -> None:
     with open(given / "state" / f"{seed}_{level}.pkl", "rb") as f:
         s = pickle.load(f)
     look, _, judge = panels(plan, seed, level)
-    units, more = plan["units"][level], plan["units"][level] + s["cost"][level - 1] / plan["work"]
-    who = {"old": (s["old"], units), "more": (s["old"], more), "again": (s["new"], units), "shuffled": (shuffled(s["new"], seed * 100 + level), units)}
+    units, n, parent = plan["units"][level], plan["tries"], took_right(s["parent"])
+    who = {"new": (s["new"], units), "old": (s["old"], units), "more": (s["old"], units + s["cost"][level - 1] / n), "again": (s["new"], units), "shuffled": (shuffled(s["new"], seed * 100 + level), units)}
     for arm in plan["arms"]:
-        tries = C.attempts({arm: who[arm][0]}, s["archive"], [(arm, seed * 10 ** 7 + level * 10 ** 5 + ARMS[arm] + i, who[arm][1], True) for i in range(plan["work"])], look, plan["look_purse"],
-                           ("curated", judge, plan["purse"]))
+        tries = C.attempts({arm: who[arm][0]}, s["archive"], [(arm, seed * 10 ** 7 + level * 10 ** 5 + ARMS[arm] + i, who[arm][1], True) for i in range(n)], look, plan["look_purse"], ("curated", judge, plan["purse"]))
         write(out / f"arm_{seed}_{level}_{arm}.json.gz", {"seed": seed, "level": level, "arm": arm, "tries": [row(r) for r in tries]})
-        print(arm, level, f"{who[arm][1]:.2e}", [round(C.area(C.took(r["judged"]), plan["purse"]), 3) for r in tries], flush=True)
+        beat = [S.better(took_right(r["judged"]), parent) for r in tries]
+        print("ARM", json.dumps({"arm": arm, "level": level, "units": who[arm][1], "parent": round(C.area(C.took(s["parent"]), plan["purse"]), 4), "beat": sum(beat), "of": n,
+                                 "judged": [round(C.area(C.took(r["judged"]), plan["purse"]), 3) for r in tries]}), flush=True)
 
 
 def run_once(plan: dict, seed: int, given: Path, out: Path) -> None:
-    """For every level from the second on: the improver of birth has everything that the chain had spent by then, in one level: as many tries, looked at on the chain's last panel."""
+    """For every level from the second on: the improver of birth has everything that the chain had spent by then, in one level: as many tries, looked at on the chain's last panels. Looks are paid out
+    of the same budget; what they will take is taken from what the chain's looks took on these panels."""
     with gzip.open(given / f"chain_{seed}.json.gz", "rt") as f:
-        cost, res = [l["cost"] for l in json.load(f)["levels"]], []
+        levels, res = json.load(f)["levels"], []
     n = plan["work"] + plan["itself"]
-    for g in range(2, len(cost) + 1):
-        spent, at = sum(cost[:g]), seed * 10 ** 7 + 9 * 10 ** 6 + g * 10 ** 4
+    for g in range(2, len(levels) + 1):
+        spent, at, last = sum(l["cost"] for l in levels[:g]), seed * 10 ** 7 + 9 * 10 ** 6 + g * 10 ** 4, levels[g - 1]
+        looks = last["cost"] - sum(t["spent"] for t in last["tries"])
         look, second, judge = panels(plan, seed, g - 1)
-        tries = C.attempts({"once": I.Improver()}, Archive(), [("once", at + i, spent / n, i < plan["work"]) for i in range(n)], look, plan["look_purse"], ("curated", judge, plan["purse"]))
-        b, _ = choose(plan, Archive(), tries, second)
+        tries = C.attempts({"once": I.Improver()}, Archive(), [("once", at + i, (spent - looks) / n, i < plan["work"]) for i in range(n)], look, plan["look_purse"], ("curated", judge, plan["purse"]))
+        b, looked = choose(plan, Archive(), tries, second)
         keep_mind(out, f"{seed}_once{g}", remade(Archive().plus(b["found"]), b))
-        res.append({"level": g, "spent": spent, "tries": [row(r) for r in tries], "kept": b["seed"]})
+        res.append({"level": g, "budget": spent, "spent": int(sum(r["spent"] + r["looked"] for r in tries) + looked), "tries": [row(r) for r in tries], "kept": b["seed"]})
         write(out / f"once_{seed}.json.gz", {"seed": seed, "levels": res})
-        print("once", g, f"{spent / n:.2e}", [round(C.area(C.took(r["judged"]), plan["purse"]), 3) for r in tries], flush=True)
+        print("once", g, f"{(spent - looks) / n:.2e}", f"budget {spent:.2e} spent {res[-1]['spent']:.2e}", [round(C.area(C.took(r["judged"]), plan["purse"]), 3) for r in tries], flush=True)
 
 
 def run_exams(plan: dict, seed: int, given: Path, out: Path) -> None:
