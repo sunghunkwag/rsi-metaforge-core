@@ -3,7 +3,7 @@
   chain  --seed C              the chain of one seed: at every level the tries of its improver, the mind that is kept, and the next improver
   arms   --seed C --level G    from the snapshot of level G, tries of other improvers: the improver before it (old); the same with all that went into making the new one on top (more); the new one
                                with other seeds (again); the new one with its knowledge shuffled (shuffled)
-  once   --seed C              one generation from birth with everything that the chain spent
+  once   --seed C              for every level, one generation from birth with everything that the chain had spent by then
   exams  --seed C              the panels of the gates, and every mind at every purse
   beside                       other systems on the same quantities (beside.py)
 """
@@ -130,33 +130,37 @@ def run_arms(plan: dict, seed: int, level: int, given: Path, out: Path) -> None:
 
 
 def run_once(plan: dict, seed: int, given: Path, out: Path) -> None:
-    """The improver of birth has everything that the chain spent, in one level: as many tries, chosen on the last panel of the chain."""
+    """For every level from the second on: the improver of birth has everything that the chain had spent by then, in one level: as many tries, looked at on the chain's last panel."""
     with gzip.open(given / f"chain_{seed}.json.gz", "rt") as f:
-        spent = sum(l["cost"] for l in json.load(f)["levels"])
-    look, judge = panels(plan, seed, len(plan["units"]) - 1)
-    n, at = plan["work"] + plan["itself"], seed * 10 ** 7 + 9 * 10 ** 6
-    tries = C.attempts({"once": I.Improver()}, Archive(), [("once", at + i, spent / n, i < plan["work"]) for i in range(n)], look, plan["look_purse"], ("curated", judge, plan["purse"]))
-    b = I.best(tries)
-    keep_mind(out, f"{seed}_once", remade(Archive().plus(b["found"]), b))
-    write(out / f"once_{seed}.json.gz", {"seed": seed, "spent": spent, "tries": [row(r) for r in tries], "kept": b["seed"]})
-    print("once", f"{spent / n:.2e}", [round(C.area(C.took(r["judged"]), plan["purse"]), 3) for r in tries])
+        cost, res = [l["cost"] for l in json.load(f)["levels"]], []
+    n = plan["work"] + plan["itself"]
+    for g in range(2, len(cost) + 1):
+        spent, at = sum(cost[:g]), seed * 10 ** 7 + 9 * 10 ** 6 + g * 10 ** 4
+        look, judge = panels(plan, seed, g - 1)
+        tries = C.attempts({"once": I.Improver()}, Archive(), [("once", at + i, spent / n, i < plan["work"]) for i in range(n)], look, plan["look_purse"], ("curated", judge, plan["purse"]))
+        b = I.best(tries)
+        keep_mind(out, f"{seed}_once{g}", remade(Archive().plus(b["found"]), b))
+        res.append({"level": g, "spent": spent, "tries": [row(r) for r in tries], "kept": b["seed"]})
+        write(out / f"once_{seed}.json.gz", {"seed": seed, "levels": res})
+        print("once", g, f"{spent / n:.2e}", [round(C.area(C.took(r["judged"]), plan["purse"]), 3) for r in tries], flush=True)
 
 
 def run_exams(plan: dict, seed: int, given: Path, out: Path) -> None:
     G, purse, res = len(plan["units"]), plan["purse"], []
     minds = {str(g): load_mind(given, f"{seed}_{g}") for g in range(G + 1)}
-    minds["once"] = load_mind(given, f"{seed}_once")
+    minds.update({f"once{g}": load_mind(given, f"{seed}_once{g}") for g in range(2, G + 1)})
     def sit(name, mind, part, purse, seed_=99, note=""):
         pool, which = panel(plan, part)
         e = C.exam(mind, pool, which, purse, seed_)
         res.append({"mind": name, "part": part, "purse": purse, "seed": seed_, "note": note, **bits(e)})
         return e
-    for g in range(1, G + 1):                                    # the gate of level g: mind g against mind g - 1 and against ``once``, on two parts of its own
+    for g in range(1, G + 1):                                    # the gate of level g: mind g against mind g - 1 and against one generation with as much, on two parts of its own
+        others = [str(g - 1)] + ([f"once{g}"] if g > 1 else [])   # the first mind is one generation itself
         for part in plan["parts"][g - 1]:
-            e = {n: sit(n, minds[n], part, purse) for n in (str(g), str(g - 1), "once")}
+            e = {n: sit(n, minds[n], part, purse) for n in (str(g), *others)}
             sit(str(g), minds[str(g)], part, purse, 98, "itself under another seed")
             sit(f"shuffled {g}", shuffled(I.Improver(minds[str(g)]), seed * 100 + g).mind, part, purse, 99, "a change of the same size at random")
-            for n in (str(g - 1), "once"):
+            for n in others:
                 ratio = float(e[str(g)][:, 4].sum() / e[n][:, 4].sum())
                 if ratio > 1.1:                                  # the first side took more time: the second gets as much more to spend
                     sit(n, minds[n], part, purse * ratio, 99, f"matched to the time of {g}")

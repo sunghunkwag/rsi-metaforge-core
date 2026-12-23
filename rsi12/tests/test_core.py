@@ -117,6 +117,21 @@ class Core(unittest.TestCase):
         self.assertEqual([N.show(t) for t in (FACTOR, LINE, TERM)], ["G*x", "(G*x + Q[0])", "(G + Q[0])  (another changes)"])
         self.assertEqual(len({learn.signature(t) for t in (FACTOR, LINE, TERM)}), 3)
 
+    def test_a_study_charges_a_rule_as_if_it_were_alone(self):
+        """Two rules that ask for the same things cost the same, whichever is studied first (what one had asked for was free for the next)."""
+        other = rule((-2,), (1,), (E.ADD, 1, 0), (-1,), (E.MUL, 2, 3), (-3, 0), (E.ADD, 4, 5), places=(0,))       # (1 + G) * x + Q[0]
+        for pair in ((LINE, other), (other, LINE)):
+            m = knowing(*pair)
+            m.rate[:] = -1e9
+            m.rate[:, :, -1] = 0.0
+            m.curious, cost = 1.0, []
+            for seed in range(60):
+                r = N.inquire(N.Law("0 1 * 2 3 * + 4 5 * + 6 +", 7), m, 60_000, seed, record=True)
+                cost += [(z[8], z[13]) for z in r["study"] if z[4] >= 0 and z[9] >= 0]
+            a, b = np.mean(cost, 0)
+            self.assertGreater(len(cost), 10)
+            self.assertLess(abs(a / b - 1), 0.25)
+
     def test_two_variables_that_matter_only_together(self):
         """x0 and x1 come only as x0 + x1: a mind that is told to look for joins finds that, and the answer is right."""
         m = N.Mind()

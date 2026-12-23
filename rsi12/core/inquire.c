@@ -151,7 +151,7 @@ enum { A_NUM = 0, A_SAID, A_RULE, A_JOIN };
 typedef struct Answer { int kind; double num; Tree *said; const Tree *rule; int act, i, j; struct Answer *G, *part[MAXP]; } Answer;
 typedef struct { double tried, won; } Done;     /* won: the share of the toil that the act saved, summed over its tries */
 typedef struct Block { struct Block *next; size_t used; char room[]; } Block;
-typedef struct { uint64_t key; double *y; } Told;
+typedef struct { uint64_t key; double *y; uint64_t when, payer; } Told;     /* when: the how manieth question to the world it was; payer: the rule in a study that was last charged for it */
 typedef struct { uint64_t key; Answer *a; int said; } Known;                /* a question that was met before: its answer; which sizes of say were tried in vain */
 typedef struct { int act, i, j, size; double saves; int nrel[MAXP + 1]; int *rel[MAXP + 1]; Question *q[MAXP + 1]; const Tree *rule; } Split;
 typedef struct { Row held[NPLACE], off[NPLACE], own, eown; signed char has[NPLACE], hasown; } Probe;
@@ -169,7 +169,8 @@ typedef struct {
     const Law *law; const Mind *mind; Record *rec; int d; long long left, spent, asked, again, world; uint64_t rng[4];
     Row *X[BLOCKS], *Y; Row at[NPLACE];         /* tables: X[b][j]: values of variable j; Y: others to change to */
     const double *col[MAXV]; Block *mem; int depth, nodes;
-    Told *told; uint64_t tmask, ntold; Known *known; int kmask, nknown;
+    Told *told; uint64_t tmask, ntold; uint64_t since, payer; long long borrowed;     /* in a study: the rule that is tried now, and what it took from what the rules before it had asked (questions from `since` on) */
+    Known *known; int kmask, nknown;
 } Inq;
 
 static void *take(Inq *I, size_t n) {
@@ -189,10 +190,14 @@ static int fails_(int n) { return n < 2 ? n : n < 4 ? 2 : n < 8 ? 3 : n < 16 ? 4
 static void ask(Inq *I, const double **col, double *y) {
     uint64_t h = 1469598103934665603ULL; for (int j = 0; j < I->d; j++) { h = (h ^ (uint64_t)(uintptr_t)col[j]) * 0x9E3779B97F4A7C15ULL; h ^= h >> 29; }
     h |= 1; uint64_t at = h & I->tmask; while (I->told[at].key && I->told[at].key != h) at = (at + 1) & I->tmask;
-    if (I->told[at].key) { memcpy(y, I->told[at].y, sizeof(Row)); pay(I, 1 + I->d / 16); I->again++; return; }
+    if (I->told[at].key) {
+        memcpy(y, I->told[at].y, sizeof(Row)); pay(I, 1 + I->d / 16); I->again++;
+        if (I->payer && I->told[at].when >= I->since && I->told[at].payer != I->payer) { I->borrowed += ASK - 1 - I->d / 16; I->told[at].payer = I->payer; }
+        return;
+    }
     struct timespec t0, t1; clock_gettime(CLOCK_MONOTONIC, &t0); law_value(I->law, col, y); clock_gettime(CLOCK_MONOTONIC, &t1);
     I->world += (t1.tv_sec - t0.tv_sec) * 1000000000LL + (t1.tv_nsec - t0.tv_nsec); pay(I, ASK); I->asked += R;
-    double *k = take(I, sizeof(Row)); memcpy(k, y, sizeof(Row)); I->told[at] = (Told){h, k};
+    double *k = take(I, sizeof(Row)); memcpy(k, y, sizeof(Row)); I->told[at] = (Told){h, k, I->ntold, I->payer};
     if (++I->ntold * 2 > I->tmask) {
         uint64_t m = 2 * I->tmask + 1; Told *t = calloc(m + 1, sizeof *t);
         for (uint64_t u = 0; u <= I->tmask; u++) if (I->told[u].key) { uint64_t v = I->told[u].key & m; while (t[v].key) v = (v + 1) & m; t[v] = I->told[u]; }
@@ -456,11 +461,13 @@ static Answer *answer(Inq *I, Question *q, int *rel, int n, const double *y, con
             if (n == 1 || !same(y, e, pr[k].own, pr[k].eown)) {
                 for (int v = 0; v < NPLACE; v++) probe(I, q, &pr[k], rel0[k], v);
                 float *row = A->study + (size_t)A->nstudy * (4 + 5 * M->nrules); row[0] = (float)c; row[1] = (float)n; row[2] = (float)q->from; row[3] = (float)((double)(I->spent - u0) / (once * (NPLACE + 1)));
+                I->since = I->ntold;                                 /* a rule is charged for what the rules before it had asked for as if it were the only one */
                 for (; u < M->nrules && I->left > 0; u++) {
-                    Split s; long long v0 = I->spent; int got = split(I, q, &M->rule[u], u, rel, n, rel0[k], &pr[k], y, e, &s); float *z = row + 4 + 5 * u;
+                    I->payer = (uint64_t)A->nstudy * 1000 + u + 1; I->borrowed = 0; Split s; long long v0 = I->spent; int got = split(I, q, &M->rule[u], u, rel, n, rel0[k], &pr[k], y, e, &s); float *z = row + 4 + 5 * u;
                     for (int v = 0; v <= MAXP; v++) z[v] = got && v <= M->rule[u].np ? (float)s.nrel[v] : -1;
-                    z[4] = (float)((double)(I->spent - v0) / once);
+                    z[4] = (float)((double)(I->spent - v0 + I->borrowed) / once);
                 }
+                I->payer = 0;
                 if (u == M->nrules) A->nstudy++;
             }
         } else if (A->ntrial < A->mosttrial) {                       /* or one search of a size drawn by lot */
