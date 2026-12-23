@@ -1,5 +1,5 @@
-# Moved
+# Removed
 
-The memory and plasticity controller study (2026-12-03 to 12-04) is in
-[`studies/memory_plasticity/`](../../../studies/memory_plasticity/): its code imports PyTorch, which
-the `rsi6` package may not import (`rsi6/tests/test_kernel.py`, `test_no_model_or_network_imports`).
+The memory and plasticity controller study (2026-12-03 to 12-04) used attention and was removed on 2026-12-22 by the
+Owner's instruction: [`docs/removals/20261222_attention.md`](../../../docs/removals/20261222_attention.md) says what it was and
+how to get it back. The last commit of `main` that holds it is `8d78e3d` (`studies/memory_plasticity/`).

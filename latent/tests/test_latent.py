@@ -120,13 +120,17 @@ class TestModels(unittest.TestCase):
 
     def test_flop_count(self):
         L, d, i, h = 10, 8, 16, 2
-        per = 2*d*3*d + 2*L*d + 5*L*h + 2*L*d + 2*d*d + (2*d*2*i + 4*i + 2*i*d) + 2*(4*d + d)
-        self.assertEqual(flops.per_token_layer(L, d, i, h, "attention"), per)
         per = (2*(2*L*d) + 2*(2*d*d) + d) + (2*d*2*i + 4*i + 2*i*d) + 2*(4*d + d)
         self.assertEqual(flops.per_token_layer(L, d, i, h), per)
         self.assertEqual(flops.application(L, d, i, h, 2), 2 * L * per + L * d)
         a = flops.application(L, d, i, h, 2)
         self.assertEqual(flops.backbone_training_step(L, d, i, h, 2, n=3, T=2), 8 * a + 8 * a)
+
+    def test_the_graph_mixer_is_the_only_one(self):
+        with self.assertRaises(ValueError):
+            core.Backbone(mixer="attention")
+        with self.assertRaises(ValueError):
+            flops.per_token_layer(10, 8, 16, 2, "attention")
 
     def test_explicit_decoding_respects_caps(self):
         m = core.Explicit().eval()

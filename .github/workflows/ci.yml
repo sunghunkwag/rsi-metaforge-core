@@ -33,6 +33,10 @@ jobs:
         # rsi6/audit holds preserved records, among them scripts that must not be run or imported.
         run: python -m compileall -q -x 'rsi6/audit/' rsi6
 
+      # The Owner's rule of 2026-12-22 (AGENTS.md, section 9). It needs no package.
+      - name: No attention and no transformer in the repository's code
+        run: python -m unittest rsi6.tests.test_no_attention
+
       - name: Verify the hash chain of the committed ledger
         run: |
           python - <<'PY'
