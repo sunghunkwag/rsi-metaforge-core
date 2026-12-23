@@ -1,0 +1,5 @@
+numpy
+torch>=2.4
+gymnasium
+minigrid
+# crafter     (only for the field "open")

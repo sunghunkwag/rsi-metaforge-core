@@ -1,0 +1,17 @@
+field, episodes, utility of an episode in the first and in the last quarter of the visit, cost likewise
+a
+   room 217 0.14 0.8 0.52 0.13
+   pole-shifting 227 1.9 5.81 1.0 0.96
+   room-shifting 398 0.81 0.86 0.17 0.12
+   slope-shifting 74 0.0 0.0 0.6 0.6
+   gap 103 0.0 0.0 0.6 0.66
+   wheel 59 6.35 6.67 0.38 0.16
+   room 612 0.91 0.92 0.06 0.05
+b
+   pole 250 1.13 10.78 1.0 0.87
+   room-shifting 313 0.84 0.81 0.14 0.17
+   pole-shifting 144 6.24 5.89 1.0 1.0
+   gap-shifting 90 0.14 0.0 1.06 0.86
+   slope-shifting 88 0.5 0.68 0.55 0.51
+   room-shifting 403 0.77 0.87 0.2 0.12
+   pole 113 5.61 8.37 1.0 1.0

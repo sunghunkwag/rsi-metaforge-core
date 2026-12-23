@@ -1,0 +1,56 @@
+a life of 10240 moments in each of two workers, 10 sleeps; bodies worn: camera28-7, rail2-2, slope1-3, wheel2-5
+3. board, effects 2 moments late, the same chance moves for all
+   seed 5, with this life behind it, until 50: {'off by': 0.68, 'utility': None, 'cost': None, 'episodes': 0, 'own won': 8, 'recalled won': 4}
+   seed 5, with this life behind it, until 100: {'off by': 0.556, 'utility': 0.0, 'cost': 10.0, 'episodes': 4, 'own won': 10, 'recalled won': 6}
+   seed 5, with this life behind it, until 150: {'off by': 0.533, 'utility': None, 'cost': None, 'episodes': 0, 'own won': 10, 'recalled won': 6}
+   seed 5, with this life behind it, until 200: {'off by': 0.449, 'utility': None, 'cost': None, 'episodes': 0, 'own won': 12, 'recalled won': 4}
+   seed 5, with this life behind it, until 250: {'off by': 0.632, 'utility': 0.0, 'cost': 7.75, 'episodes': 4, 'own won': 11, 'recalled won': 5}
+   seed 5, with this life behind it, until 300: {'off by': 0.41, 'utility': None, 'cost': None, 'episodes': 0, 'own won': 14, 'recalled won': 2}
+   seed 5, with this life, without its patterns, until 50: {'off by': 0.664, 'utility': None, 'cost': None, 'episodes': 0, 'own won': 10, 'recalled won': 2}
+   seed 5, with this life, without its patterns, until 100: {'off by': 0.556, 'utility': 0.0, 'cost': 10.0, 'episodes': 4, 'own won': 11, 'recalled won': 5}
+   seed 5, with this life, without its patterns, until 150: {'off by': 0.547, 'utility': None, 'cost': None, 'episodes': 0, 'own won': 7, 'recalled won': 9}
+   seed 5, with this life, without its patterns, until 200: {'off by': 0.471, 'utility': None, 'cost': None, 'episodes': 0, 'own won': 13, 'recalled won': 3}
+   seed 5, with this life, without its patterns, until 250: {'off by': 0.672, 'utility': 0.0, 'cost': 7.75, 'episodes': 4, 'own won': 12, 'recalled won': 4}
+   seed 5, with this life, without its patterns, until 300: {'off by': 0.419, 'utility': None, 'cost': None, 'episodes': 0, 'own won': 12, 'recalled won': 4}
+   seed 5, newborn, until 50: {'off by': 0.154, 'utility': None, 'cost': None, 'episodes': 0, 'own won': 12, 'recalled won': 0}
+   seed 5, newborn, until 100: {'off by': 0.313, 'utility': 0.0, 'cost': 10.0, 'episodes': 4, 'own won': 16, 'recalled won': 0}
+   seed 5, newborn, until 150: {'off by': 0.644, 'utility': None, 'cost': None, 'episodes': 0, 'own won': 16, 'recalled won': 0}
+   seed 5, newborn, until 200: {'off by': 0.535, 'utility': None, 'cost': None, 'episodes': 0, 'own won': 16, 'recalled won': 0}
+   seed 5, newborn, until 250: {'off by': 0.717, 'utility': 0.0, 'cost': 7.75, 'episodes': 4, 'own won': 16, 'recalled won': 0}
+   seed 5, newborn, until 300: {'off by': 0.422, 'utility': None, 'cost': None, 'episodes': 0, 'own won': 16, 'recalled won': 0}
+   seed 6, with this life behind it, until 50: {'off by': 0.67, 'utility': None, 'cost': None, 'episodes': 0, 'own won': 7, 'recalled won': 5}
+   seed 6, with this life behind it, until 100: {'off by': 0.608, 'utility': 0.0, 'cost': 6.5, 'episodes': 4, 'own won': 10, 'recalled won': 6}
+   seed 6, with this life behind it, until 150: {'off by': 0.622, 'utility': None, 'cost': None, 'episodes': 0, 'own won': 15, 'recalled won': 1}
+   seed 6, with this life behind it, until 200: {'off by': 0.643, 'utility': None, 'cost': None, 'episodes': 0, 'own won': 14, 'recalled won': 2}
+   seed 6, with this life behind it, until 250: {'off by': 0.717, 'utility': 0.0, 'cost': 11.5, 'episodes': 4, 'own won': 16, 'recalled won': 0}
+   seed 6, with this life behind it, until 300: {'off by': 0.536, 'utility': None, 'cost': None, 'episodes': 0, 'own won': 14, 'recalled won': 2}
+   seed 6, with this life, without its patterns, until 50: {'off by': 0.669, 'utility': None, 'cost': None, 'episodes': 0, 'own won': 8, 'recalled won': 4}
+   seed 6, with this life, without its patterns, until 100: {'off by': 0.604, 'utility': 0.0, 'cost': 6.5, 'episodes': 4, 'own won': 10, 'recalled won': 6}
+   seed 6, with this life, without its patterns, until 150: {'off by': 0.633, 'utility': None, 'cost': None, 'episodes': 0, 'own won': 15, 'recalled won': 1}
+   seed 6, with this life, without its patterns, until 200: {'off by': 0.642, 'utility': None, 'cost': None, 'episodes': 0, 'own won': 13, 'recalled won': 3}
+   seed 6, with this life, without its patterns, until 250: {'off by': 0.702, 'utility': 0.0, 'cost': 11.5, 'episodes': 4, 'own won': 15, 'recalled won': 1}
+   seed 6, with this life, without its patterns, until 300: {'off by': 0.555, 'utility': None, 'cost': None, 'episodes': 0, 'own won': 11, 'recalled won': 5}
+   seed 6, newborn, until 50: {'off by': 0.127, 'utility': None, 'cost': None, 'episodes': 0, 'own won': 12, 'recalled won': 0}
+   seed 6, newborn, until 100: {'off by': 0.477, 'utility': 0.0, 'cost': 6.5, 'episodes': 4, 'own won': 16, 'recalled won': 0}
+   seed 6, newborn, until 150: {'off by': 0.756, 'utility': None, 'cost': None, 'episodes': 0, 'own won': 16, 'recalled won': 0}
+   seed 6, newborn, until 200: {'off by': 0.721, 'utility': None, 'cost': None, 'episodes': 0, 'own won': 16, 'recalled won': 0}
+   seed 6, newborn, until 250: {'off by': 0.773, 'utility': 0.0, 'cost': 11.5, 'episodes': 4, 'own won': 16, 'recalled won': 0}
+   seed 6, newborn, until 300: {'off by': 0.471, 'utility': None, 'cost': None, 'episodes': 0, 'own won': 16, 'recalled won': 0}
+   seed 7, with this life behind it, until 50: {'off by': 0.667, 'utility': None, 'cost': None, 'episodes': 0, 'own won': 9, 'recalled won': 3}
+   seed 7, with this life behind it, until 100: {'off by': 0.915, 'utility': 0.0, 'cost': 11.75, 'episodes': 4, 'own won': 14, 'recalled won': 2}
+   seed 7, with this life behind it, until 150: {'off by': 0.788, 'utility': None, 'cost': None, 'episodes': 0, 'own won': 10, 'recalled won': 6}
+   seed 7, with this life behind it, until 200: {'off by': 0.692, 'utility': None, 'cost': None, 'episodes': 0, 'own won': 12, 'recalled won': 4}
+   seed 7, with this life behind it, until 250: {'off by': 0.644, 'utility': 0.0, 'cost': 7.25, 'episodes': 4, 'own won': 10, 'recalled won': 6}
+   seed 7, with this life behind it, until 300: {'off by': 0.619, 'utility': None, 'cost': None, 'episodes': 0, 'own won': 10, 'recalled won': 6}
+   seed 7, with this life, without its patterns, until 50: {'off by': 0.668, 'utility': None, 'cost': None, 'episodes': 0, 'own won': 8, 'recalled won': 4}
+   seed 7, with this life, without its patterns, until 100: {'off by': 0.921, 'utility': 0.0, 'cost': 11.75, 'episodes': 4, 'own won': 14, 'recalled won': 2}
+   seed 7, with this life, without its patterns, until 150: {'off by': 0.812, 'utility': None, 'cost': None, 'episodes': 0, 'own won': 9, 'recalled won': 7}
+   seed 7, with this life, without its patterns, until 200: {'off by': 0.67, 'utility': None, 'cost': None, 'episodes': 0, 'own won': 12, 'recalled won': 4}
+   seed 7, with this life, without its patterns, until 250: {'off by': 0.633, 'utility': 0.0, 'cost': 7.25, 'episodes': 4, 'own won': 10, 'recalled won': 6}
+   seed 7, with this life, without its patterns, until 300: {'off by': 0.635, 'utility': None, 'cost': None, 'episodes': 0, 'own won': 12, 'recalled won': 4}
+   seed 7, newborn, until 50: {'off by': 0.105, 'utility': None, 'cost': None, 'episodes': 0, 'own won': 12, 'recalled won': 0}
+   seed 7, newborn, until 100: {'off by': 0.381, 'utility': 0.0, 'cost': 11.75, 'episodes': 4, 'own won': 16, 'recalled won': 0}
+   seed 7, newborn, until 150: {'off by': 0.839, 'utility': None, 'cost': None, 'episodes': 0, 'own won': 16, 'recalled won': 0}
+   seed 7, newborn, until 200: {'off by': 0.772, 'utility': None, 'cost': None, 'episodes': 0, 'own won': 16, 'recalled won': 0}
+   seed 7, newborn, until 250: {'off by': 0.686, 'utility': 0.0, 'cost': 7.25, 'episodes': 4, 'own won': 16, 'recalled won': 0}
+   seed 7, newborn, until 300: {'off by': 0.679, 'utility': None, 'cost': None, 'episodes': 0, 'own won': 16, 'recalled won': 0}

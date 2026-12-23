@@ -20,3 +20,6 @@ rsi6/ledger/dev_o*.jsonl
 
 # RSI-7: the compiled core
 rsi7/core/_build/
+
+# The continual learner: lives in progress
+/runs/

@@ -10,8 +10,17 @@ environments are published benchmark families from operations research and predi
 as data and scored against their published references; a third form, formal proof, reads the
 Metamath database `set.mm` and accepts a proof only if the checking rule of the language does.
 
-## Status (2026-12-19)
+## Status (2026-12-24)
 
+* **The continual learner (2026-12-24), apart from every RSI project: [`studies/continual_mind/`](studies/continual_mind/README.md).**
+  Built on the Owner's instruction of 2026-12-23 ([`DIRECTIVE.md`](studies/continual_mind/DIRECTIVE.md)): a route without
+  recursive self-improvement. One recurrent mind with a fixed learning rule lives in two workers at once and passes from
+  field to field without being trained anew. Its memory looks a situation up by how it answers to moves, not by what it looks
+  like, and gives back a way of routing shared operations. In a first life of 10,240 moments per worker (one seed, two CPU
+  cores, a development reading) what one worker had learned the other could do on arrival, and a routine from another body
+  helped a mind that begins anew where effects came just as late (error in a camera room 0.418 to 0.357, for a pole on a cart
+  0.381 to 0.313) and hurt where they did not. **It does not yet help in a body the mind has never worn, which was the aim.**
+  The GPU preset has not been run on a GPU.
 * **RSI-7 (2026-12-19, instruction 37): a search rule that searches for its own successor. One registered miss, one
   pass by a second protocol, one structural miss.** A new package, [`rsi7/`](rsi7/README.md), built so that both
   halves of the hypothesis can be measured in minutes: one interface for every problem (a black box over a vector of
@@ -430,7 +439,8 @@ downloads each file from its publisher and pins it by SHA-256 in
 
 ## Reproduce
 
-Python 3.13 and NumPy 2.5.3; PyTorch (CPU) only for `latent/`; scikit-learn 1.9.1 and a C compiler for `rsi7/`.
+Python 3.13 and NumPy 2.5.3; PyTorch (CPU) only for `latent/` and `studies/continual_mind/` (which also needs Gymnasium
+and MiniGrid); scikit-learn 1.9.1 and a C compiler for `rsi7/`.
 
 ```bash
 pip install numpy==2.5.3
@@ -456,6 +466,10 @@ python -m rsi6.experiments.reread_proof_paired   # the paired second reading of 
 python -m rsi6.experiments.report                # every number of the registered rounds, from the ledger
 
 python -m unittest latent.tests.test_latent latent.tests.test_exit latent.tests.test_exit_deep latent.tests.test_exit_sharp   # Track B (needs PyTorch, CPU); a run: latent/runs/*/reproduce.sh
+
+pip install -r studies/continual_mind/requirements.txt
+python -m unittest studies.continual_mind.tests.test_life      # the continual learner: its mechanisms
+python -m studies.continual_mind --life runs/first --minutes 60   # ... and a life of it, begun or taken up again
 ```
 
 Every test the CI runs is listed in [`.github/workflows/rsi6-tests.yml`](.github/workflows/rsi6-tests.yml);
@@ -486,7 +500,8 @@ rsi6/
   tests/
 rsi7/                  RSI-7: a search rule that searches for its own successor (README.md; PLAN.md, PLAN_S1.md,
                        PLAN_S2.md; core/srs.c; results/)
-studies/               development studies outside the rsi6 package (recursive_optimizer/)
+studies/               development studies outside the rsi6 package: recursive_optimizer/; continual_mind/, a continual
+                       learner with a fixed learning rule, apart from every RSI project (README.md, DIRECTIVE.md)
 latent/                Track B: latent-space reasoning around one small recursive network without attention
                        (PyTorch, CPU; ARCHITECTURE.md)
 docs/                  governance records: work orders, a draft amendment, the outer-loop ledger; removals/: what was
