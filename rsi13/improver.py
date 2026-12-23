@@ -13,7 +13,7 @@ from rsi13 import learn
 
 # At birth: first guesses of the session, some of them compared on the open world before the improver could change them (results/development/README.md)
 BIRTH = {"least": 0.003, "most": 24, "near_size": 0.35, "good": 0.45, "plain": 0.95, "doubt": 1.0, "heavy": 3.0, "near": 20.0, "own": 12, "retire": 120, "patience": 10.0,
-         "doing": 30.0, "menu": 10.0, "sentences": 1500, "purse": 4e5, "noise": 1.0, "curious": 0.2, "parts": 4, "small": 0.0, "again": 1.0, "retry": 1.0}
+         "doing": 30.0, "menu": 10.0, "sentences": 1500, "purse": 4e5, "noise": 1.0, "curious": 0.2, "parts": 4, "small": 0.0, "again": 0.1, "retry": 1.0}
 ODDS = ("near_size", "good", "plain", "curious")                 # shares: changed on the scale of the odds; ``small`` as it is; the others on the scale of the logarithm
 WHOLE = {"most": (4, 60), "own": (2, 200), "retire": (20, 2000), "sentences": (100, 4000), "parts": (1, 8)}
 WITHIN = {"near_size": (0.02, 0.9), "good": (0.02, 0.98), "plain": (0.5, 0.999), "curious": (0.02, 0.7), "purse": (2e4, 1e7), "small": (-1.0, 3.0), "noise": (0.01, 5.0), "again": (0.01, 10.0), "retry": (0.01, 10.0)}

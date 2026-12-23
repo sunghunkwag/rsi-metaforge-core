@@ -382,6 +382,18 @@ class Gates(unittest.TestCase):
         d = go((2, 3, 4), R1_2_S1_once=(0.9, 0.1))                                       # a round that is not among those of the plan says nothing
         self.assertTrue(d["chains"][1]["R3"] and d["tests"] == 26)
 
+    def test_the_rest_is_the_worlds(self):
+        (c, closed), good = _chains(), dict(p=1e-9, points=5.0)
+        def go(**wrong):
+            w = {s: {t: {k: dict(zip(("p", "points"), wrong[f"{k}_{t}"])) if s == 2 and f"{k}_{t}" in wrong else good for k in ("open", "closed", "more")} for t in ("S1", "S2")} for s in (1, 2)}
+            return read.decide(c, [1, 2, 3, 4], closed, "1e+05", w)
+        d = go(closed_S1=(0.9, -0.1), closed_S2=(0.9, 0.1))                              # what the closed one gains counts only in the difference
+        self.assertTrue(d["the rest is the world's"] and d["R3"] and d["tests"] == 38)
+        for wrong in (dict(open_S1=(0.01, 5.0)), dict(open_S2=(0.06, 5.0)), dict(open_S1=(1e-9, 0.5)), dict(more_S1=(0.01, 5.0)), dict(more_S2=(1e-9, 0.9)), dict(more_S1=(1e-9, -5.0))):
+            d = go(**wrong)
+            self.assertEqual((d["a larger world"], d["the rest is the world's"], d["R3"]), ({1: True, 2: False}, False, True), wrong)
+        self.assertFalse(read.decide(c, [1, 2, 3, 4], closed, "1e+05")["the rest is the world's"])
+
     def test_the_correction_counts_the_earlier_tests(self):
         (c, closed), rng = _chains(), np.random.default_rng(1)
         for x in c.values():

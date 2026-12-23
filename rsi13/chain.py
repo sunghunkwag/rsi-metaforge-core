@@ -20,7 +20,7 @@ from rsi13.engine import NCLASS, NSTEP, PARTS, Mind, inquire, tree, tree_t
 from rsi13.learn import Archive, learned, signature
 from rsi13.memory import read
 
-EXPLORE = dict(purse=4e5, noise=1.0, curious=0.2, parts=4, small=0.0, again=1.0, retry=1.0)      # units for one quantity; how much the order of acts is shaken; share of questions that are studied; how
+EXPLORE = dict(purse=4e5, noise=1.0, curious=0.2, parts=4, small=0.0, again=0.1, retry=1.0)      # units for one quantity; how much the order of acts is shaken; share of questions that are studied; how
                                                                   # often there is a pause, after which it uses what it found on the way; how much rather it asks about small quantities: a quantity of d
                                                                   # variables is taken with a weight of d ** -small, times ``again`` if it was found out before, times ``retry`` if that was only tried
 START = 1000.0                                                    # ``area``: the purse from which it is counted
