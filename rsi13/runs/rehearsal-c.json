@@ -1,0 +1,5 @@
+{"note": "third rehearsal: every level three to four times as large as the one before, so that a change costs less beside what it is worth; cheaper looks; a larger panel for the examiner; chains in a small world",
+ "pool": "open", "open_exam": 505, "kinds": {"open": {"remember": 1, "life": 1.0, "seeds": [21, 22, 23, 24, 25, 26], "gates": 1}, "closed": {"remember": 0, "life": 1.0, "seeds": [21, 22]},
+  "open-small": {"remember": 1, "life": 0.0625, "seeds": [21, 22]}, "closed-small": {"remember": 0, "life": 0.0625, "seeds": [21, 22]}},
+ "units": [2000000, 8000000, 32000000, 110000000, 330000000], "work": 32, "itself": 64, "tries": 96, "arms": ["new", "old", "more", "by lot"], "arm_levels": [1, 2, 3, 4],
+ "look": [100, 150, 300, 300, 300], "second": 150, "finalists": 8, "look_purse": 30000, "judge": 750, "purse": 100000, "purses": [100000, 1000000], "S1": [0, 1], "S2": [2], "rounds": [1, 2, 3, 4]}

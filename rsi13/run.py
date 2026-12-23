@@ -59,7 +59,9 @@ def open_exam(plan: dict) -> tuple:
 def panels(plan: dict, seed: int, level: int) -> tuple:
     """New panels: for the improver to look at what it made, for its second look at the best, and for the examiner. None of it belongs to the world of life."""
     q = np.random.default_rng([seed, 5, level]).permutation(open_exam(plan)[1])
-    a, b, c = plan["judge"], plan["judge"] + plan["look"], plan["judge"] + plan["look"] + plan["second"]
+    a = plan["judge"]
+    b = a + plan["look"][level]
+    c = b + plan["second"]
     if len(q) < c:
         raise ValueError("not enough quantities to look at")
     return q[a:b], q[b:c], q[:a]

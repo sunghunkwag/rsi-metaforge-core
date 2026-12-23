@@ -427,7 +427,7 @@ class Gates(unittest.TestCase):
         self.assertEqual([r["spent"] >= 1e6 for r in tries], [True, True])
 
     def test_the_panels_have_nothing_in_common(self):
-        plan = {"pool": "open", "open_exam": 800, "look": 100, "second": 150, "judge": 400}
+        plan = {"pool": "open", "open_exam": 800, "look": [50, 50, 100], "second": 150, "judge": 400}
         a, b = R.panel(plan, [0, 1])[1], R.panel(plan, 2)[1]
         self.assertEqual((len(a), len(b), len(set(a) & set(b))), (534, 266, 0))
         look, second, judge = R.panels(plan, 1, 2)
