@@ -1,0 +1,183 @@
+name: RSI-13 runs
+
+# The runs of rsi13/ on GitHub-hosted runners, so that they depend neither on the machine nor on the time limits of an interactive session. Triggered by a push to a branch
+# named rsi13/run-<name>; the numbers of the run are in rsi13/runs/<name>.json on that branch (rsi13/PLAN.md says what they are for). Nothing is written back to the repository: a
+# result enters it only by a commit.
+on:
+  push:
+    branches:
+      - "rsi13/run-*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rsi13-runs-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  OPENBLAS_NUM_THREADS: "1"
+  OMP_NUM_THREADS: "1"
+
+jobs:
+  plan:
+    name: Read the plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      name: ${{ steps.plan.outputs.name }}
+      chains: ${{ steps.plan.outputs.chains }}
+      gates: ${{ steps.plan.outputs.gates }}
+      levels: ${{ steps.plan.outputs.levels }}
+      registered: ${{ steps.plan.outputs.registered }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        run: |
+          python3 - "${GITHUB_REF_NAME#rsi13/run-}" <<'PY'
+          import json, os, re, sys
+
+          name = sys.argv[1]
+          if not re.fullmatch(r"[A-Za-z0-9_-]+", name):
+              raise SystemExit("a plan name is letters, digits, '-' and '_'")
+          p = json.load(open(f"rsi13/runs/{name}.json"))
+          if p["pool"] not in ("sealed", "open"):
+              raise SystemExit("a plan names a pool")
+          if not all(re.fullmatch(r"[a-z0-9-]+", k) for k in p["kinds"]):
+              raise SystemExit("a kind of chain is named with small letters, digits and '-'")
+          chains = [{"kind": k, "seed": int(s)} for k, v in p["kinds"].items() for s in v["seeds"]]
+          gates = [{"kind": k, "seed": int(s)} for k, v in p["kinds"].items() if v.get("gates") for s in v["seeds"]]
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write(f"name={name}\nchains={json.dumps(chains)}\ngates={json.dumps(gates)}\nlevels={json.dumps([int(g) for g in p['arm_levels']])}\n")
+              out.write(f"registered={int(p['pool'] == 'sealed')}\n")
+          print(json.dumps(p, indent=1))
+          PY
+
+  chain:
+    name: Chain ${{ matrix.chain.kind }} ${{ matrix.chain.seed }}
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        chain: ${{ fromJson(needs.plan.outputs.chains) }}
+    env:
+      RSI13_REGISTERED: ${{ needs.plan.outputs.registered }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install numpy==2.5.3
+      - run: python -u -W ignore -m rsi13.run chain --kind "${{ matrix.chain.kind }}" --seed "${{ matrix.chain.seed }}" --plan "rsi13/runs/${{ needs.plan.outputs.name }}.json" --out out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rsi13-${{ needs.plan.outputs.name }}-chain-${{ matrix.chain.kind }}-${{ matrix.chain.seed }}
+          path: |
+            out
+            !out/state
+          retention-days: 90
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rsi13-${{ needs.plan.outputs.name }}-state-${{ matrix.chain.kind }}-${{ matrix.chain.seed }}
+          path: out/state
+          retention-days: 5
+
+  arms:
+    name: Improvers of ${{ matrix.chain.kind }} ${{ matrix.chain.seed }} at level ${{ matrix.level }}
+    needs: [plan, chain]
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        chain: ${{ fromJson(needs.plan.outputs.gates) }}
+        level: ${{ fromJson(needs.plan.outputs.levels) }}
+    env:
+      RSI13_REGISTERED: ${{ needs.plan.outputs.registered }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install numpy==2.5.3
+      - uses: actions/download-artifact@v4
+        with:
+          name: rsi13-${{ needs.plan.outputs.name }}-state-${{ matrix.chain.kind }}-${{ matrix.chain.seed }}
+          path: given/state
+      - run: python -u -W ignore -m rsi13.run arms --kind "${{ matrix.chain.kind }}" --seed "${{ matrix.chain.seed }}" --plan "rsi13/runs/${{ needs.plan.outputs.name }}.json" --level "${{ matrix.level }}" --given given --out out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rsi13-${{ needs.plan.outputs.name }}-arms-${{ matrix.chain.kind }}-${{ matrix.chain.seed }}-${{ matrix.level }}
+          path: out
+          retention-days: 90
+
+  once:
+    name: One generation from birth, ${{ matrix.chain.kind }} ${{ matrix.chain.seed }}
+    needs: [plan, chain]
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        chain: ${{ fromJson(needs.plan.outputs.gates) }}
+    env:
+      RSI13_REGISTERED: ${{ needs.plan.outputs.registered }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install numpy==2.5.3
+      - uses: actions/download-artifact@v4
+        with:
+          name: rsi13-${{ needs.plan.outputs.name }}-chain-${{ matrix.chain.kind }}-${{ matrix.chain.seed }}
+          path: given
+      - run: python -u -W ignore -m rsi13.run once --kind "${{ matrix.chain.kind }}" --seed "${{ matrix.chain.seed }}" --plan "rsi13/runs/${{ needs.plan.outputs.name }}.json" --given given --out out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rsi13-${{ needs.plan.outputs.name }}-once-${{ matrix.chain.kind }}-${{ matrix.chain.seed }}
+          path: out
+          retention-days: 90
+
+  exams:
+    name: Exams of ${{ matrix.chain.kind }} ${{ matrix.chain.seed }}
+    needs: [plan, chain, once]
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        chain: ${{ fromJson(needs.plan.outputs.chains) }}
+    env:
+      RSI13_REGISTERED: ${{ needs.plan.outputs.registered }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install numpy==2.5.3
+      - uses: actions/download-artifact@v4
+        with:
+          name: rsi13-${{ needs.plan.outputs.name }}-chain-${{ matrix.chain.kind }}-${{ matrix.chain.seed }}
+          path: given
+      - uses: actions/download-artifact@v4
+        if: contains(fromJson(needs.plan.outputs.gates).*.seed, matrix.chain.seed) && contains(fromJson(needs.plan.outputs.gates).*.kind, matrix.chain.kind)
+        with:
+          name: rsi13-${{ needs.plan.outputs.name }}-once-${{ matrix.chain.kind }}-${{ matrix.chain.seed }}
+          path: given
+      - run: python -u -W ignore -m rsi13.run exams --kind "${{ matrix.chain.kind }}" --seed "${{ matrix.chain.seed }}" --plan "rsi13/runs/${{ needs.plan.outputs.name }}.json" --given given --out out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rsi13-${{ needs.plan.outputs.name }}-exams-${{ matrix.chain.kind }}-${{ matrix.chain.seed }}
+          path: out
+          retention-days: 90
