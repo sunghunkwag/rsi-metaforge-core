@@ -1,7 +1,7 @@
 name: RSI-12 lab
 
-# Rehearsals of rsi12/ on the open world, on hosted runners (rsi12/lab.py; rsi12/sense.py on a branch with `sense` in its name). Triggered by a push to a branch rsi12/lab-*;
-# what is run stands in rsi12/runs/lab.json or sense.json there.
+# Rehearsals of rsi12/ on the open world, on hosted runners (rsi12/lab.py; rsi12/sense.py and rsi12/chunks.py on branches with these words in their names). Triggered by a push to a branch rsi12/lab-*;
+# what is run stands in the file of rsi12/runs/ with the same name there.
 on:
   push:
     branches:
@@ -28,7 +28,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import json, os
-          what = "sense" if "sense" in os.environ["GITHUB_REF_NAME"] else "lab"
+          what = next((w for w in ("sense", "chunks") if w in os.environ["GITHUB_REF_NAME"]), "lab")
           p = json.load(open(f"rsi12/runs/{what}.json"))
           with open(os.environ["GITHUB_OUTPUT"], "a") as f:
               f.write(f"what={what}\nseeds={json.dumps([int(s) for s in p['seeds']])}\ncases={json.dumps(list(range(len(p['cases']))))}\n")
