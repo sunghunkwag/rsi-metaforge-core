@@ -65,7 +65,7 @@ class _Store(ctypes.Structure):
 
 class _Mind(ctypes.Structure):
     _fields_ = [("nrules", _I), ("rule", _P), ("say", _P * (SAYMOST + 1)), ("look", _P * (MAXP + 1)), ("npair", _I), ("pair", _P), ("nmore", _I), ("more", _P), ("rate", _P), ("doing", _P), ("patience", _P),
-                ("dear", _P), ("menu", _P), ("toil", _P), ("enough", _P), ("whole", _Store * 2), ("curious", ctypes.c_double), ("shake", _P)]
+                ("dear", _P), ("menu", _P), ("toil", _P), ("enough", _P), ("whole", _Store * 2), ("curious", ctypes.c_double), ("relates", ctypes.c_longlong), ("shake", _P)]
 
 
 class _Record(ctypes.Structure):
@@ -247,7 +247,7 @@ class Mind:
         m, room, more = _Mind(), self.rules if len(self.rules) else np.zeros(1, tree_t), joins.proposals()
         shake = None if shake is None else np.ascontiguousarray(shake, dtype=float)
         self._held = (room, shake)                               # keep what the structure points to
-        m.nrules, m.rule, m.curious = len(self.rules), room.ctypes.data, curious
+        m.nrules, m.rule, m.curious, m.relates = len(self.rules), room.ctypes.data, curious, int(getattr(self, "relates", 0))
         for k in self.TABLES:
             setattr(m, k, getattr(self, k).ctypes.data)
         if shake is not None:

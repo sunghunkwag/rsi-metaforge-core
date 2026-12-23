@@ -41,6 +41,7 @@
 #define FEW 12                                 /* with no more variables than this it is always found out which of them matter */
 #define NSTEP 6                                /* steps of "how much was tried here before" */
 #define NALT 10                                /* splits of a question that are kept in mind */
+#define MOSTSOLVED 400
 #define ROWS 4                                 /* values by which it is judged whether a variable matters */
 #define DOGGED 4.0                             /* units that a question is expected to take beyond what was expected, for every unit that was spent on it in vain */
 #define SHARP 1e-5                             /* a value that may be off by more than this, relative to itself, is no value */
@@ -200,11 +201,12 @@ typedef struct {
     const double *enough;                       /* [class]: a split that saves this share of the toil is taken at once */
     Store whole[2];                             /* what was found out once: before, and since the last pause */
     double curious;                             /* chance to study an act out of its turn */
+    long long relates;                          /* are questions of one inquiry held against one another? */
     const double *shake;                        /* [class][act]: added to rate, so that the order of acts is not always the same; or 0 */
 } Mind;
 static int remembers(const Mind *M) { return M->whole[0].n + M->whole[1].n > 0; }
 struct Answer; struct Order;
-typedef struct Question { int kind; struct Question *up; int i, place; const Tree *rule; int from; const struct Answer *known[MAXP]; double sure[MAXP]; int size[MAXP]; struct Order *order; } Question;    /* 0: the quantity; 1: held; 2: made. from: origin - 1. known: parts that were found out already, how far off they may be, and the operations in them */
+typedef struct Question { int kind; struct Question *up; int i, place; const Tree *rule; int from; const struct Answer *known[MAXP]; double sure[MAXP]; int size[MAXP]; struct Order *order; struct Question *other; int how; } Question;    /* 0: the quantity; 1: held; 2: made. from: origin - 1. known: parts that were found out already, how far off they may be, and the operations in them */
 enum { A_NUM = 0, A_SAID, A_RULE, A_JOIN, A_WHOLE };
 typedef struct Answer { int kind; double num, shift; Tree *said; const Tree *rule; int act, i, j; struct Answer *G, *part[MAXP]; const Form *form; const int *who; char wrong; } Answer;      /* a whole: num * form + shift, with variable who[r] in place r */
 typedef struct { double tried, won; } Done;     /* won: the share of the toil that the act saved, summed over its tries */
@@ -232,6 +234,7 @@ typedef struct {
     Row *X[BLOCKS], *Y; Row at[NPLACE];         /* tables: X[b][j]: values of variable j; Y: others to change to */
     const double *col[MAXV]; Block *mem; int depth, nodes;
     Told *told; uint64_t tmask, ntold; uint64_t since, payer, studies; long long borrowed;     /* in a study: the rule that is tried now, and what it took from what the rules before it had asked (questions from `since` on) */
+    struct Node *solved[MOSTSOLVED]; int nsolved; long long nrelated, frelated;
     Known *known; int kmask, nknown; struct Node *all; int plain;       /* plain: nothing that was found out is used instead of asking */
 } Inq;
 
@@ -271,8 +274,14 @@ static void said_value(const Answer *a, const double **col, double *out);
 static double cost_of(const Question *q) {
     if (q->kind == 0) return ASK;
     double c = cost_of(q->up); if (q->kind == 1) return c;
+    if (q->kind == 3) return c + (q->known[0] && !q->known[0]->wrong ? q->size[0] : cost_of(q->other));
     double z = c; for (int k = 0; k < q->rule->np; k++) z += q->known[k] && !q->known[k]->wrong ? q->size[k] : c;
     return z;
+}
+/* a question made of two, u and k: 0: u / k, 1: u * k, 2: u - k, 3: u + k */
+static void related(int how, double u, double eu, double k, double ek, double *y, double *e) {
+    if (how == 0) { *y = u / k; *e = (eu + fabs(*y) * ek) / fabs(k); } else if (how == 1) { *y = u * k; *e = eu * fabs(k) + ek * fabs(u); }
+    else { *y = how == 2 ? u - k : u + k; *e = eu + ek; }
 }
 /* the question's values, and how far off they may be */
 static void value_of(Inq *I, const Question *q, const double **col, double *y, double *e) {
@@ -282,6 +291,11 @@ static void value_of(Inq *I, const Question *q, const double **col, double *y, d
         m = n ? s[n / 2] : 0; if (I->law->solve >= 0) { ALL e[r] = 1e-12 * fabs(y[r]); return; } ALL e[r] = 1e-14 * fmax(fabs(y[r]), m); return;
     }
     if (q->kind == 1) { const double *was = col[q->i]; col[q->i] = I->at[q->place]; value_of(I, q->up, col, y, e); col[q->i] = was; return; }
+    if (q->kind == 3) {                                              /* made of two questions */
+        Row u, eu, k, ek; value_of(I, q->up, col, u, eu);
+        if (q->known[0] && !q->known[0]->wrong && !I->plain) { said_value(q->known[0], col, k); pay(I, q->size[0]); ALL ek[r] = q->sure[0] * fabs(k[r]); } else value_of(I, q->other, col, k, ek);
+        ALL related(q->how, u[r], eu[r], k[r], ek[r], &y[r], &e[r]); return;
+    }
     Row Q, eQ, part[MAXP], ep[MAXP], t; const double *x = col[q->i];
     value_of(I, q->up, col, Q, eQ);
     for (int k = 0; k < q->rule->np; k++) {
@@ -608,7 +622,7 @@ static Tree *look_for(Inq *I, Question *q, const int *rel, int n, long long unit
 typedef struct Node {
     struct Node *next; Question *q; int n0, n, c, kind, tries, have, open, dead, said; long long again; int *rel0, *rel, *ord, *turn, *fails; unsigned char *gone; Probe *pr;
     Row y, e; double diag[4], *prof, off; int seen;                  /* its print, as far as it was asked for */
-    double once, own, T, V, total; const double *rate, *dear, *doing, *menu; size_t cell; Split alt[NALT]; Answer *a; char tested, busy; int no[4], nno;      /* busy: it is being worked on, so a way that leads back to it leads nowhere; no: forms that it turned out not to be */
+    double once, own, T, V, total; const double *rate, *dear, *doing, *menu; size_t cell; Split alt[NALT]; Answer *a; char tested, busy, listed; int looked; int no[4], nno;      /* busy: it is being worked on, so a way that leads back to it leads nowhere; no: forms that it turned out not to be */
 } Node;
 
 static double toil_of(const Mind *M, int n) { return n <= 0 ? 0 : M->toil[n]; }
@@ -660,6 +674,49 @@ static Node *kid_of(Inq *I, Split *s, int k) {
     if (!s->kid[k]) { Row y, e; value_of(I, s->q[k], I->col, y, e); s->kid[k] = node_of(I, s->q[k], s->rel[k], s->nrel[k], y, e, s->seen[k]); }
     return s->kid[k];
 }
+/* Is the question simply related to one that was found out before in this inquiry? If one over the other, times it, less it or with it answers to fewer variables than the question does, that is a split: what is left is this,
+ * and the other one is known */
+static Tree RELATION[4]; static int RELATIONS_MADE;
+static void make_relations(void) {
+    static const int OP_[4] = {MUL, DIV, ADD, SUB}; if (RELATIONS_MADE) return;       /* u = g * k, g / k, g + k, g - k */
+    for (int h = 0; h < 4; h++) { Tree *t = &RELATION[h]; memset(t, 0, sizeof *t); t->root2 = -1; t->own = 1; t->np = 1; put_node(t, T_G, 0, 0); put_node(t, T_P, 0, 0); t->root = put_node(t, OP_[h], 0, 1); hang(t); }
+    RELATIONS_MADE = 1;
+}
+static void peek(Inq *I, Node *o, Split *s);
+static void solved_now(Inq *I, Node *o) { if (o->a && !o->listed && o->n >= 2 && o->a->kind != A_NUM && I->nsolved < MOSTSOLVED) { o->listed = 1; I->solved[I->nsolved++] = o; } }
+static void relate(Inq *I, Node *o) {
+    int n = o->n; const int *rel = o->rel; if (n < 3) { o->looked = I->nsolved; return; }
+    char in[MAXV] = {0}; for (int k = 0; k < n; k++) in[rel[k]] = 1;
+    Order *w = order_of(I, o->q, rel, n); int at = w->at, nb = (w->n + at - 1) / at; double top = 0; Split best; int got = 0;
+    for (int z = o->looked; z < I->nsolved && I->left > 0; z++) {
+        Node *b = I->solved[z]; if (!b->a || b->a->wrong || b == o) continue;
+        int both = 0, extra = 0; for (int k = 0; k < b->n; k++) if (in[b->rel[k]]) both++; else extra++;
+        if (both < 2 || extra >= n || both * 4 < n) continue;
+        int size = size_of(b->a); Row k0; said_value(b->a, I->col, k0); pay(I, size); double off = 0; int bad = 0; ALL { if (isfinite(k0[r]) != isfinite(b->y[r])) bad = 1; else if (isfinite(k0[r]) && k0[r] != 0) off = fmax(off, fabs(k0[r] - b->y[r]) / fabs(k0[r])); } if (bad || off > 1e-6) continue;
+        double sure = fmax(1e-14, 2 * off); Row g0[4], e0[4]; for (int h = 0; h < 4; h++) ALL related(h, o->y[r], o->e[r], k0[r], sure * fabs(k0[r]), &g0[h][r], &e0[h][r]);
+        int left[4] = {extra, extra, extra, extra}, alive = 15, *keep[4]; for (int h = 0; h < 4; h++) { keep[h] = take(I, (n + extra + 1) * sizeof(int)); int m = 0; for (int k = 0; k < b->n; k++) if (!in[b->rel[k]]) keep[h][m++] = b->rel[k]; }
+        char shared[MAXV] = {0}; for (int k = 0; k < b->n; k++) shared[b->rel[k]] = 1; I->nrelated++;
+        /* what only the question has stays; first the batches with shared variables */
+        for (int pass = 0; pass < 1 && alive; pass++) for (int c = 0; c < nb && alive && I->left > 0; c++) {
+            int k0_ = c * at, k1_ = k0_ + at < w->n ? k0_ + at : w->n, any = 0; for (int k = k0_; k < k1_; k++) any |= in[w->var[k]] && shared[w->var[k]];
+            if (!any) { for (int k = k0_; k < k1_; k++) if (in[w->var[k]]) for (int h = 0; h < 4; h++) keep[h][left[h]++] = w->var[k]; }
+            else {
+                const double *was[R]; Row u, eu, v; for (int k = k0_; k < k1_; k++) { was[k - k0_] = I->col[w->var[k]]; I->col[w->var[k]] = changed(I, &w->one[k], w->var[k], k - k0_, at); }
+                value_of(I, o->q, I->col, u, eu); said_value(b->a, I->col, v); pay(I, size); for (int k = k0_; k < k1_; k++) I->col[w->var[k]] = was[k - k0_];
+                for (int h = 0; h < 4; h++) if (alive >> h & 1) { Row g, e; ALL related(h, u[r], eu[r], v[r], sure * fabs(v[r]), &g[r], &e[r]);
+                    for (int k = k0_; k < k1_; k++) if (in[w->var[k]] && (!shared[w->var[k]] || differs(g0[h], e0[h], g, e, k - k0_, at))) keep[h][left[h]++] = w->var[k]; }
+            }
+            for (int h = 0; h < 4; h++) if (left[h] >= n) alive &= ~(1 << h);
+        }
+        for (int h = 0; h < 4; h++) if ((alive >> h & 1) && left[h] < n && usable(g0[h], e0[h])) {
+            double saves = 1 - toil_of(I->mind, left[h]) / fmax(1, toil_of(I->mind, n)); if (saves <= top) continue; top = saves; got = 1;
+            Question *g = take(I, sizeof *g); memset(g, 0, sizeof *g); g->kind = 3; g->up = o->q; g->other = b->q; g->how = h; g->from = -1; g->i = rel[0]; g->known[0] = b->a; g->sure[0] = sure; g->size[0] = size;
+            memset(&best, 0, sizeof best); best.act = -1; best.i = b->rel[0]; best.j = z; best.rule = &RELATION[h]; best.q[0] = g; best.q[1] = b->q; best.nrel[0] = left[h]; best.rel[0] = keep[h]; best.seen[0] = best.seen[1] = 1; best.nrel[1] = b->n; best.rel[1] = b->rel; best.kid[1] = b; best.size = left[h]; best.saves = saves;
+        }
+    }
+    o->looked = I->nsolved;
+    if (got) { I->frelated++; peek(I, o, &best); add_split(I, o, &best); }
+}
 /* what a split leaves: is it known? */
 static void peek(Inq *I, Node *o, Split *s) {
     for (int k = s->rule->np; k >= 0 && I->left > 0; k--) if (s->q[k]) { Node *b = kid_of(I, s, k); if (b != o && !b->open) { long long u0 = I->spent; open_node(I, b); b->total += (double)(I->spent - u0); } }
@@ -685,7 +742,8 @@ static void open_node(Inq *I, Node *o) {
     int *ord = o->ord = take(I, n * sizeof(int)); for (int k = 0; k < n; k++) ord[k] = k;
     for (int k = n - 1; k > 0; k--) { int s = below(I, k + 1), t = ord[k]; ord[k] = ord[s]; ord[s] = t; }
     o->rel = take(I, n * sizeof(int)); memcpy(o->rel, o->rel0, n * sizeof(int)); o->gone = take(I, n); memset(o->gone, 0, n);
-    if (remembers(M)) { o->a = recall(I, o); if (o->a) return; }
+    if (remembers(M)) { o->a = recall(I, o); if (o->a) { if (M->relates) solved_now(I, o); return; } }
+    if (M->relates) relate(I, o);
 
     if (A && A->study && unit(I) < M->curious) {                     /* now and then, before anything else is tried: what would an act do here, whatever its turn? */
         long long u0 = I->spent; const int *rel = o->rel, *rel0 = o->rel0; Probe *pr = o->pr; double once = o->once;
@@ -784,6 +842,7 @@ static void work_on(Inq *I, Node *o) {
     } else for (;;) {
         int b = -1; double C = 1e300; for (int k = 0; k < o->have; k++) { double c = split_costs(I, &o->alt[k]); if (c < C) { C = c; b = k; } }
         double mine = (b >= 0 ? o->T * (1 - M->enough[o->c]) : o->T) + DOGGED * o->own;       /* to find another way: the longer it was looked for in vain, the more */
+        if (M->relates && o->pr && o->looked < I->nsolved) { int had_ = o->have; relate(I, o); if (o->have != had_) continue; }
         if (b >= 0 && C <= mine && I->depth < 380) { go_on(I, o, &o->alt[b]); break; }
         long long v0 = I->spent; int had = o->have;
         if (!own_act(I, o)) {
@@ -796,6 +855,7 @@ static void work_on(Inq *I, Node *o) {
         if (o->a || I->left <= 0 || o->have != had || I->spent - u0 > fmax(512, 0.05 * o->T)) break;
     }
     if (!o->a && !o->dead) { double C = 1e300; for (int k = 0; k < o->have; k++) C = fmin(C, split_costs(I, &o->alt[k])); double mine = (o->have && C < 1e299 ? o->T * (1 - M->enough[o->c]) : o->T) + DOGGED * o->own; o->V = o->open == 1 && !o->pr ? o->T : fmin(C, mine); }
+    if (M->relates) solved_now(I, o);
     o->busy = 0; I->depth--; o->total += (double)(I->spent - u0);
 }
 
@@ -835,7 +895,7 @@ static int write_answer(const Answer *a, double *out, int n, int most) {        
 /* A question that was left open: how many numbers this takes, variables, units that it took in all and by itself, is it dead, its variables, its print, and the way to it from the quantity: steps of (kind, variable, place) and
  * the rule for what is made of others. */
 #define OPENMOST 8
-static int steps_to(const Question *q) { int n = 0; for (; q->kind; q = q->up) n++; return n; }
+static int steps_to(const Question *q) { int n = 0; for (; q->kind; q = q->up) n += q->kind == 3 ? 1000 : 1; return n; }
 static long long write_open(const Node *o, double *out, long long most) {
     int n = o->n, L = steps_to(o->q); if (L > 390) return 0;
     const Question *way[400]; int k = L; for (const Question *q = o->q; q->kind; q = q->up) way[--k] = q;
@@ -904,7 +964,7 @@ int question_values(const Law *law, const double *way, int L, const double *x, d
 int inquire(const Law *law, const Mind *mind, const double *lo, const double *hi, long long purse, uint64_t seed, Record *rec, double *text, int mosttext, long long *result) {
     if (law->d > MAXV) return -2;
     struct timespec t0, t1; clock_gettime(CLOCK_THREAD_CPUTIME_ID, &t0);
-    Inq *I; if (posix_memalign((void **)&I, 64, sizeof *I)) return -2;
+    make_relations(); Inq *I; if (posix_memalign((void **)&I, 64, sizeof *I)) return -2;
     memset(I, 0, sizeof *I); I->law = law; I->mind = mind; I->rec = rec; I->d = law->d; I->left = purse;
     I->tmask = 1023; I->told = calloc(1024, sizeof(Told)); I->kmask = 4095; I->known = calloc(4096, sizeof(Known));
     uint64_t z = seed; for (int i = 0; i < 4; i++) { z += 0x9E3779B97F4A7C15ULL; uint64_t v = z; v = (v ^ (v >> 30)) * 0xBF58476D1CE4E5B9ULL; v = (v ^ (v >> 27)) * 0x94D049BB133111EBULL; I->rng[i] = v ^ (v >> 31); }
@@ -935,7 +995,7 @@ int inquire(const Law *law, const Mind *mind, const double *lo, const double *hi
         const Question *q = o->q; if (rec->origin && q->from >= 0) { double *z = rec->origin + 3 * ((size_t)q->from * NCLASS + o->c); z[0]++; z[1] += o->a != 0; z[2] += o->total; }
         if (rec->toll) { double *z = rec->toll + 4 * o->c; z[0]++; z[1] += o->a != 0; z[2] += o->total; if (o->a) z[3] += o->total; } }
     clock_gettime(CLOCK_THREAD_CPUTIME_ID, &t1);
-    result[0] = I->spent; result[1] = I->asked; result[2] = I->nodes; result[3] = 0; result[4] = n; result[5] = I->again; result[6] = I->world; result[7] = (t1.tv_sec - t0.tv_sec) * 1000000000LL + (t1.tv_nsec - t0.tv_nsec);
+    result[0] = I->spent; result[1] = I->asked; result[2] = I->nodes; result[3] = 0; result[4] = n; result[5] = mind->relates ? I->nrelated * 1000000 + I->frelated : I->again; result[6] = I->world; result[7] = (t1.tv_sec - t0.tv_sec) * 1000000000LL + (t1.tv_nsec - t0.tv_nsec);
     if (a) {                                                         /* the examiner */
         int off = 0, m = 0; double size = 0; ret = 1;
         for (int k = 0; k < 8; k++) {
