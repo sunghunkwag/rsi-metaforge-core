@@ -54,35 +54,28 @@ static const signed char MENU[NMENU][3] = {     /* what changes; two places, -1:
 
 typedef double Row[R];
 
-/* ---------------------------------------------------------------- the world: a quantity as a list of operations on a stack */
-typedef struct { int n, d; const int *code; const double *num; } Law;
-enum { L_VAR = 0, L_NUM, L_ADD, L_SUB, L_MUL, L_DIV, L_POW, L_NEG, L_EXP, L_LN, L_SQRT, L_SIN, L_COS, L_TAN, L_TANH, L_ABS, L_ASIN, L_ACOS };
+/* ---------------------------------------------------------------- the world: a quantity as a list of operations, each on what came before it */
+#define NUMBERS 1000000                        /* what an operation is done with: a >= 0 the result of operation a, -1 - a a variable, -NUMBERS - a a number */
+typedef struct { int n, d, root; const int *code; const double *num; } Law;      /* code: rows of operation and two arguments; num: every number 16 times */
+enum { L_ADD = 2, L_SUB, L_MUL, L_DIV, L_POW, L_NEG, L_EXP, L_LN, L_SQRT, L_SIN, L_COS, L_TAN, L_TANH, L_ABS, L_ASIN, L_ACOS };
+static __thread Row *LV; static __thread int LVROOM;
 static void law_value(const Law *w, const double *const *col, double *out) {
-    static __thread Row st[600]; int sp = 0;
+    if (w->n > LVROOM) { free(LV); if (posix_memalign((void **)&LV, 64, (size_t)w->n * sizeof(Row))) abort(); LVROOM = w->n; }
+    #define ARG(a) ((a) >= 0 ? (const double *)LV[a] : (a) > -NUMBERS ? col[-1 - (a)] : w->num + R * (-NUMBERS - (a)))
     for (int i = 0; i < w->n; i++) {
-        int op = w->code[2 * i], a = w->code[2 * i + 1];
-        if (op == L_VAR) { memcpy(st[sp++], col[a], sizeof(Row)); continue; }
-        if (op == L_NUM) { ALL st[sp][r] = w->num[a]; sp++; continue; }
-        if (op <= L_POW) {
-            sp--; double *x = st[sp - 1], *y = st[sp];
-            switch (op) {
-                case L_ADD: ALL x[r] += y[r]; break; case L_SUB: ALL x[r] -= y[r]; break; case L_MUL: ALL x[r] *= y[r]; break;
-                case L_DIV: ALL x[r] /= y[r]; break; default: ALL x[r] = pow(x[r], y[r]);
-            }
-            continue;
-        }
-        double *x = st[sp - 1];
-        switch (op) {
-            case L_NEG: ALL x[r] = -x[r]; break; case L_EXP: ALL x[r] = exp(x[r]); break; case L_LN: ALL x[r] = log(x[r]); break; case L_SQRT: ALL x[r] = sqrt(x[r]); break;
-            case L_SIN: ALL x[r] = sin(x[r]); break; case L_COS: ALL x[r] = cos(x[r]); break; case L_TAN: ALL x[r] = tan(x[r]); break;
-            case L_TANH: ALL x[r] = tanh(x[r]); break; case L_ASIN: ALL x[r] = asin(x[r]); break; case L_ACOS: ALL x[r] = acos(x[r]); break; default: ALL x[r] = fabs(x[r]);
+        const int *c = w->code + 3 * i; const double *x = ARG(c[1]), *y = c[0] <= L_POW ? ARG(c[2]) : x; double *z = LV[i];
+        switch (c[0]) {
+            case L_ADD: ALL z[r] = x[r] + y[r]; break; case L_SUB: ALL z[r] = x[r] - y[r]; break; case L_MUL: ALL z[r] = x[r] * y[r]; break; case L_DIV: ALL z[r] = x[r] / y[r]; break;
+            case L_POW: {                                            /* powers with a number are mostly squares and cubes */
+                double p = c[2] <= -NUMBERS ? y[0] : 0;
+                if (p == 2) ALL z[r] = x[r] * x[r]; else if (p == 3) ALL z[r] = x[r] * x[r] * x[r]; else if (p == 4) ALL { double s = x[r] * x[r]; z[r] = s * s; } else if (p == 0.5) ALL z[r] = sqrt(x[r]); else ALL z[r] = pow(x[r], y[r]);
+            } break;
+            case L_NEG: ALL z[r] = -x[r]; break; case L_EXP: ALL z[r] = exp(x[r]); break; case L_LN: ALL z[r] = log(x[r]); break; case L_SQRT: ALL z[r] = sqrt(x[r]); break;
+            case L_SIN: ALL z[r] = sin(x[r]); break; case L_COS: ALL z[r] = cos(x[r]); break; case L_TAN: ALL z[r] = tan(x[r]); break;
+            case L_TANH: ALL z[r] = tanh(x[r]); break; case L_ASIN: ALL z[r] = asin(x[r]); break; case L_ACOS: ALL z[r] = acos(x[r]); break; default: ALL z[r] = fabs(x[r]);
         }
     }
-    memcpy(out, st[0], sizeof(Row));
-}
-static int law_room(const Law *w) {            /* the deepest the stack gets */
-    int sp = 0, top = 0; for (int i = 0; i < w->n; i++) { int op = w->code[2 * i]; if (op <= L_NUM) sp++; else if (op <= L_POW) sp--; if (sp > top) top = sp; }
-    return top;
+    memcpy(out, ARG(w->root), sizeof(Row));
 }
 
 /* ---------------------------------------------------------------- sentences and rules, in elementary symbols */
@@ -814,7 +807,7 @@ static int faults(Inq *I) {
 /* Returns 1: answered, and right at 128 fresh points; 0: no answer; -1: answered and wrong.
  * result: units, values asked, questions, length of the answer, variables that matter, looked up, nanoseconds of the world, nanoseconds in all */
 int inquire(const Law *law, const Mind *mind, const double *lo, const double *hi, long long purse, uint64_t seed, Record *rec, double *text, int mosttext, long long *result) {
-    if (law->d > MAXV || law_room(law) > 590) return -2;
+    if (law->d > MAXV) return -2;
     struct timespec t0, t1; clock_gettime(CLOCK_THREAD_CPUTIME_ID, &t0);
     Inq *I; if (posix_memalign((void **)&I, 64, sizeof *I)) return -2;
     memset(I, 0, sizeof *I); I->law = law; I->mind = mind; I->rec = rec; I->d = law->d; I->left = purse;

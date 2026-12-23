@@ -56,7 +56,7 @@ _P, _I = ctypes.c_void_p, ctypes.c_int
 
 
 class _Law(ctypes.Structure):
-    _fields_ = [("n", _I), ("d", _I), ("code", _P), ("num", _P)]
+    _fields_ = [("n", _I), ("d", _I), ("root", _I), ("code", _P), ("num", _P)]
 
 
 class _Store(ctypes.Structure):
@@ -76,6 +76,7 @@ class _Record(ctypes.Structure):
 
 assert tree_t.itemsize == TREE and ctypes.sizeof(_Mind) == MIND and ctypes.sizeof(_Record) == RECORD and len(MENU) == NMENU
 
+NUMBERS = 1_000_000                                              # core/inquire.c
 OPS = {"+": 2, "-": 3, "*": 4, "/": 5, "^": 6, "neg": 7, "exp": 8, "ln": 9, "sqrt": 10, "sin": 11, "cos": 12, "tan": 13, "tanh": 14, "abs": 15, "asin": 16, "acos": 17}
 
 
@@ -83,19 +84,27 @@ class Law:
     """A quantity that can be asked for. ``text``: its formula, operations behind what they are done with; a whole number is a variable, #v a number."""
 
     def __init__(self, text: str, d: int, low=0.5, high=3.0):
-        code, num = [], []
+        code, num, had, st = [], [], {}, []                      # what the formula says twice is worked out once
         for w in text.split():
-            if w[0] == "#":
-                num.append(float(w[1:]))
-                code += (1, len(num) - 1)
-            elif w in OPS:
-                code += (OPS[w], 0)
+            if w in OPS:
+                y = st.pop() if OPS[w] <= OPS["^"] else 0
+                x = st.pop()
+                k = (OPS[w], *(sorted((x, y)) if w in "+*" else (x, y)))
+                if k not in had:
+                    had[k] = len(code)
+                    code.append(k)
+                st.append(had[k])
+            elif w[0] == "#":
+                v = float(w[1:])
+                if v not in num:
+                    num.append(v)
+                st.append(-NUMBERS - num.index(v))
             else:
-                code += (0, int(w))
+                st.append(-1 - int(w))
         self.text, self.d = text, d
-        self.code, self.num = np.array(code, np.int32), np.array(num or [0.0], float)
+        self.code, self.num = np.array(code or [(0, 0, 0)], np.int32), np.repeat(np.array(num or [0.0], float), R)
         self.low, self.high = (np.array(np.broadcast_to(np.asarray(v, float), d), order="C") for v in (low, high))      # where it is asked and examined
-        self.c = _Law(len(code) // 2, d, self.code.ctypes.data, self.num.ctypes.data)
+        self.c = _Law(len(code), d, st[0], self.code.ctypes.data, self.num.ctypes.data)
 
     def __reduce__(self):
         return Law, (self.text, self.d, self.low, self.high)
