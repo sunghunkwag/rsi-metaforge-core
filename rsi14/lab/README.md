@@ -25,7 +25,17 @@ own list for comparison was no better.
 | acts of RSI-13 | 75.4 | 45.4 | 83.1 | 53.7 |
 | with acts of its own | 74.4 | **55.4** | 83.5 | **67.9** |
 
-Nothing is gained on the direct laws. And recursion pays nothing on the levels: one long generation with the same units comes to 55.2 and 70.6% there (one seed), because what has a formula at all is nearly exhausted. So this lifts the ceiling once more; it does not remove it.
+| the same in one go, not learning from what was learnt: acts of RSI-13 | 67.5 | 43.2 | 80.6 | 53.1 |
+| with acts of its own | 62.1 | 54.0 | 76.5 | 68.9 |
+
+Nothing is gained on the direct laws. On the levels recursion pays little (55.4 against 54.0), because what has a formula at all is nearly exhausted: about 60% of the rates are linear in the substance's own level, and a tenth more quadratic. So this lifts the ceiling once more; it does not remove it.
+
+## What a registered test would need
+
+* The levels as a proper data set: `deep2.py` turned into a program that also takes the 586 models that are not curated, run blind, with counts only; what is the same function as an open one left out.
+* Three kinds of chains with the same units: acts of its own, the session's list of terms, the acts of RSI-13. The question that decides: does the system that makes its own acts get further than the one that got them from the session, and both further than the one without?
+* The share of exploring that goes into new sets of terms, how many are tried, and how they are packed, among the settings that the improver changes.
+* Tests of the new rules (their numbers, their error bounds, their text for the examiner) before anything is run.
 
 ## What was tried and gave little
 
