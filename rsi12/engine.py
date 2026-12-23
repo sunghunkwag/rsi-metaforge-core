@@ -1,0 +1,225 @@
+"""RSI-12 from Python: ``core/inquire.c`` (which holds ``core/seek.c``), compiled on first use with the system's C compiler."""
+from __future__ import annotations
+
+import ctypes
+import hashlib
+import os
+import subprocess
+from pathlib import Path
+
+import numpy as np
+
+from rsi11 import engine as E, tongue as T
+
+HERE = Path(__file__).resolve().parent
+SOURCES = [HERE / "core" / "seek.c", HERE / "core" / "inquire.c"]
+FLAGS = E.FLAGS
+_LIB = None
+
+
+def _build() -> Path:
+    cpu = next((line for line in open("/proc/cpuinfo") if line.startswith("flags")), "") if os.path.exists("/proc/cpuinfo") else ""
+    tag = hashlib.sha256(b"".join(s.read_bytes() for s in SOURCES) + " ".join(FLAGS).encode() + cpu.encode()).hexdigest()[:16]
+    out = Path(os.environ.get("RSI12_BUILD_DIR", HERE / "core" / "_build"))
+    out.mkdir(parents=True, exist_ok=True)
+    so = out / f"libinquire_{tag}.so"
+    if not so.exists():
+        tmp = out / f"libinquire_{tag}.{os.getpid()}.tmp"
+        subprocess.run(["gcc", *FLAGS, "-o", str(tmp), str(SOURCES[1]), "-lm"], check=True)
+        os.replace(tmp, so)
+    return so
+
+
+def lib():
+    global _LIB
+    if _LIB is None:
+        _LIB = ctypes.CDLL(str(_build()))
+        _LIB.inquire_sizeof.restype = ctypes.c_longlong
+    return _LIB
+
+
+TREE, MIND, RECORD, MAXN, MAXP, NPLACE, NSAY, NLOOK, NMENU, SAYMOST, NCLASS, NSTEP, MAXV, R, ASK, SEARCH = (int(lib().inquire_sizeof(k)) for k in range(16))
+PARTS = MAXP + 1                                                 # what a rule leaves: G and what stands at the places
+MENU = [(0, ()), (0, (0,)), (0, (1,)), (0, (2,)), (0, (3,)), (0, (0, 1)), (0, (0, 2)), (0, (0, 3)), (0, (1, 2)), (0, (1, 3)), (0, (2, 3)),
+        (1, (0,)), (1, (1,)), (1, (2,)), (1, (3,)), (1, (0, 1)), (1, (0, 2)), (1, (0, 3)), (1, (1, 2)), (1, (1, 3)), (1, (2, 3))]
+PLACES = ["0", "1", "2", "inf"]
+CLASSES = ["1", "2", "3", "4", "5-6", "7-9", "10-14", "15-24", "25-49", "50+"]
+tree_t = np.dtype([("n", "<i4"), ("root", "<i4"), ("np", "<i4"), ("own", "<i4"), ("place", "<i4", MAXP), ("op", "<i4", MAXN), ("a", "<i4", MAXN), ("b", "<i4", MAXN),
+                   ("on", "<i4", MAXN), ("num", "<f8", 2 * MAXN)], align=True)
+_P, _I = ctypes.c_void_p, ctypes.c_int
+
+
+class _Law(ctypes.Structure):
+    _fields_ = [("n", _I), ("d", _I), ("code", _P), ("num", _P)]
+
+
+class _Mind(ctypes.Structure):
+    _fields_ = [("nrules", _I), ("rule", _P), ("say", _P * (SAYMOST + 1)), ("look", _P * (MAXP + 1)), ("rate", _P), ("doing", _P), ("patience", _P), ("dear", _P), ("menu", _P), ("toil", _P),
+                ("heavy", _P), ("enough", _P), ("curious", ctypes.c_double), ("wait", _I)]
+
+
+class _Record(ctypes.Structure):
+    _fields_ = [("done", _P), ("menus", _P), ("toll", _P), ("origin", _P), ("found", _P), ("left", _P), ("mostfound", _I), ("nfound", _I), ("sent", _P), ("sent_d", _P), ("mostsent", _I), ("nsent", _I),
+                ("study", _P), ("moststudy", _I), ("nstudy", _I), ("trial", _P), ("mosttrial", _I), ("ntrial", _I)]
+
+
+assert tree_t.itemsize == TREE and ctypes.sizeof(_Mind) == MIND and ctypes.sizeof(_Record) == RECORD and len(MENU) == NMENU
+
+OPS = {"+": 2, "-": 3, "*": 4, "/": 5, "^": 6, "neg": 7, "exp": 8, "ln": 9, "sqrt": 10, "sin": 11, "cos": 12, "tan": 13, "tanh": 14, "abs": 15}
+
+
+class Law:
+    """A quantity that can be asked for. ``text``: its formula, operations behind what they are done with; a whole number is a variable, #v a number."""
+
+    def __init__(self, text: str, d: int, low: float = 0.5, high: float = 3.0):
+        code, num = [], []
+        for w in text.split():
+            if w[0] == "#":
+                num.append(float(w[1:]))
+                code += (1, len(num) - 1)
+            elif w in OPS:
+                code += (OPS[w], 0)
+            else:
+                code += (0, int(w))
+        self.text, self.d = text, d
+        self.code, self.num = np.array(code, np.int32), np.array(num or [0.0], float)
+        self.low, self.high = np.full(d, float(low)), np.full(d, float(high))
+        self.c = _Law(len(code) // 2, d, self.code.ctypes.data, self.num.ctypes.data)
+
+    def __reduce__(self):
+        return Law, (self.text, self.d, float(self.low[0]), float(self.high[0]))
+
+
+PATIENCE = np.log(10 / (10 + np.array([0, 1, 2.5, 5.5, 11.5, 24])))
+
+
+class Mind:
+    """What the system knows, and so what it changes: the tongue, the library of rules, what every act is expected to save (``rate``, ``doing``), which looks it takes
+    (``menu``), how hard questions are (``toil``, ``heavy``, ``enough``). Without arguments: the mind of birth, which knows no rule and expects the same of every act."""
+
+    FIELDS = ("rules", "rate", "doing", "patience", "dear", "menu", "toil", "heavy", "enough", "wait", "curious")
+
+    def __init__(self, tongue=None, rules=None, **kw):
+        self.tongue = tongue or T.birth()
+        self.rules = np.ascontiguousarray(rules) if rules is not None and len(rules) else np.zeros(0, tree_t)
+        n = len(self.rules)
+        self.acts = n + NSAY + NLOOK
+        rate = np.zeros((1 + n * PARTS, NCLASS, self.acts))
+        rate[:, :, :n] = -1e9
+        dear = np.full((NCLASS, self.acts), 4.0)
+        dear[:, n:n + NSAY] = SEARCH + 2.0 ** (8 + 2 * np.arange(NSAY))
+        dear[:, n + NSAY:] = SEARCH + 2.0 ** (8 + 2 * np.arange(NLOOK))
+        menu = np.array([1 / 6 if not p else (1 / 24 if len(p) == 1 else 1 / 36) * (1.5 if o and len(p) == 1 else 1.0) for o, p in MENU])
+        basic = dict(rate=rate, doing=np.zeros((3, NCLASS, self.acts, NSTEP)), patience=PATIENCE, dear=dear, menu=np.broadcast_to(menu / menu.sum(), (3, NCLASS, NMENU)),
+                     toil=np.r_[64.0, 3000.0 * 4.0 ** np.minimum(np.arange(MAXV), 60)], heavy=np.ones((max(1, n), PARTS)), enough=np.full(NCLASS, 0.25))
+        for k, v in basic.items():
+            setattr(self, k, np.array(kw.get(k, v) if kw.get(k) is not None else v, dtype=float, order="C"))
+        self.wait, self.curious = int(kw.get("wait", 2)), float(kw.get("curious", 0.2))
+        self._say = [None] + [self.tongue.compiled(d, 0) for d in range(1, SAYMOST + 1)]
+        self._look = [self.tongue.compiled(1, w) for w in range(MAXP + 1)]
+
+    def c(self, rate=None, curious: float = 0.0) -> _Mind:
+        m, room = _Mind(), self.rules if len(self.rules) else np.zeros(1, tree_t)
+        rate = self.rate if rate is None else np.ascontiguousarray(rate, dtype=float)
+        self._held = (room, rate)                                # keep what the structure points to
+        m.nrules, m.rule, m.curious, m.wait = len(self.rules), room.ctypes.data, curious, self.wait
+        for k in ("doing", "patience", "dear", "menu", "toil", "heavy", "enough"):
+            setattr(m, k, getattr(self, k).ctypes.data)
+        m.rate = rate.ctypes.data
+        for d in range(1, SAYMOST + 1):
+            m.say[d] = self._say[d].ctypes.data
+        for w in range(MAXP + 1):
+            m.look[w] = self._look[w].ctypes.data
+        return m
+
+
+def inquire(law: Law, mind: Mind, purse: float, seed: int = 0, rate=None, record: bool = False, text: bool = False, most: dict | None = None) -> dict:
+    """One inquiry. ``right``: 1 found out and right at 128 fresh points, 0 not found out, -1 found out and wrong. With ``record``: everything that the archive takes."""
+    m = mind.c(rate, mind.curious if record else 0.0)
+    n, A, r = len(mind.rules), None, None
+    if record:
+        size = {"study": 60, "trial": 200, "found": 64, "sent": 400, **(most or {})}
+        A = dict(done=np.zeros((3, NCLASS, mind.acts, NSTEP, 2)), menus=np.zeros((3, NCLASS, NMENU, 2)), toll=np.zeros((NCLASS, 4)), origin=np.zeros((max(1, n), PARTS, NCLASS, 3)),
+                 found=np.zeros(size["found"], tree_t), left=np.zeros(size["found"], np.int32), sent=np.zeros(size["sent"], tree_t), sent_d=np.zeros(size["sent"], np.int32),
+                 study=np.zeros((size["study"], 4 + 5 * n), np.float32), trial=np.zeros((size["trial"], 8)))
+        r = _Record(**{k: v.ctypes.data for k, v in A.items()})
+        r.mostfound, r.mostsent, r.moststudy, r.mosttrial = size["found"], size["sent"], size["study"], size["trial"]
+    say = np.zeros(400_000 if text else 1)
+    res = np.zeros(8, np.int64)
+    ptr = lambda a: a.ctypes.data_as(_P)
+    ok = lib().inquire(ctypes.byref(law.c), ctypes.byref(m), ptr(law.low), ptr(law.high), ctypes.c_longlong(int(purse)), ctypes.c_uint64(int(seed)), ctypes.byref(r) if record else None,
+                       ptr(say) if text else None, len(say), ptr(res))
+    if ok == -2:
+        raise ValueError("the quantity cannot be asked for")
+    out = dict(zip(("units", "asked", "questions", "_len", "variables", "again", "world", "cpu"), map(int, res)), right=ok)
+    if record:
+        out.update(done=A["done"], menus=A["menus"], toll=A["toll"], origin=A["origin"][:n], found=A["found"][:r.nfound].copy(), left=A["left"][:r.nfound].copy(), sent=A["sent"][:r.nsent].copy(),
+                   sent_d=A["sent_d"][:r.nsent].copy(), study=A["study"][:r.nstudy].copy(), trial=A["trial"][:r.ntrial].copy())
+    if text and ok:
+        out["answer"] = _answer(say[:out["_len"]].tolist(), [0])
+    return out
+
+
+# ---------------------------------------------------------------- rules, sentences and answers as trees
+
+def tree(t, i=None) -> tuple:
+    """A rule or a sentence as a tree of rsi11's elementary symbols: ("x", j) a variable (of a rule: the one that it is about), ("w", 0) what stays the same, ("w", 1 + k) the quantity with the
+    variable held at the rule's place k."""
+    i = int(t["root"]) if i is None else i
+    o, a, b = int(t["op"][i]), int(t["a"][i]), int(t["b"][i])
+    if o == -1:
+        return ("x", a)
+    if o in (-2, -3):
+        return ("w", 0 if o == -2 else 1 + a)
+    if o == -4:
+        return ("line", float(t["num"][2 * i]), float(t["num"][2 * i + 1]), tree(t, a))
+    if o == -5:
+        return ("number", float(t["num"][2 * i]))
+    return (o, *(tree(t, k) for k in (a, b)[:E.ARITY[o]]))
+
+
+def places(t) -> tuple:
+    return tuple(int(p) for p in t["place"][:int(t["np"])])
+
+
+def show(t) -> str:
+    """A rule in writing: Q[p] is the quantity with x held at p, G what stays the same when x changes (or, where that is said, when another variable changes)."""
+    names = {0: "G", **{1 + k: f"Q[{PLACES[p]}]" for k, p in enumerate(places(t))}}
+    def go(s):
+        return ("x", 0) if s[0] == "x" else ("x", 1 + s[1]) if s[0] == "w" else s if s[0] == "number" or len(s) == 1 else (s[0], *map(go, s[1:]))
+    text = E.write(go(tree(t)), ["x", *(names[k] for k in range(1 + int(t["np"])))])
+    return text if t["own"] else text + "  (another changes)"
+
+
+def _answer(v: list, at: list) -> tuple:
+    """What the core wrote down: ("number", v), ("said", tree) or ("rule", variable, tree, places.., parts..)."""
+    k = int(v[at[0]])
+    if k == 0:
+        at[0] += 2
+        return ("number", v[at[0] - 1])
+    i, np_, n, root = (int(x) for x in v[at[0] + 1:at[0] + 5])
+    node = [v[at[0] + 5 + 5 * j:at[0] + 10 + 5 * j] for j in range(n)]
+    at[0] += 5 + 5 * n
+    def go(j):
+        o, a, b, p, q = node[j]
+        o, a, b = int(o), int(a), int(b)
+        if o == -1:
+            return ("x", a if k == 1 else i)
+        if o in (-2, -3):
+            return ("part", 0 if o == -2 else 1 + a)
+        if o == -4:
+            return ("line", p, q, go(a))
+        if o == -5:
+            return ("number", p)
+        return (o, *(go(c) for c in (a, b)[:E.ARITY[o]]))
+    body = go(root)
+    if k == 1:
+        return body
+    parts = [_answer(v, at) for _ in range(1 + np_)]
+    def fill(t):
+        return parts[t[1]] if t[0] == "part" else t if t[0] in ("x", "number") or len(t) == 1 else ("line", t[1], t[2], fill(t[3])) if t[0] == "line" else (t[0], *map(fill, t[1:]))
+    return fill(body)
+
+
+def write(answer: tuple, names=None) -> str:
+    return E.write(answer, names)
