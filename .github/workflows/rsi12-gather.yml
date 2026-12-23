@@ -1,0 +1,27 @@
+name: RSI-12 gather
+
+# Fetches the files that the sealed panels of rsi12/ are made of (rsi12/data/SOURCES.md), on a hosted runner. Triggered by a push to a branch rsi12/run-gather*.
+on:
+  push:
+    branches:
+      - "rsi12/run-gather*"
+
+permissions:
+  contents: read
+
+jobs:
+  gather:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -u -m rsi12.data.gather noncurated.zip
+      - run: ls -l noncurated.zip && sha256sum noncurated.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rsi12-noncurated
+          path: noncurated.zip
+          retention-days: 90
