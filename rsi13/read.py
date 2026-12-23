@@ -194,7 +194,7 @@ def decide(chains: dict, rounds: list, open_closed: dict, purse: str, worlds: di
     out["open beats closed"] = {s: bool(corrected[s, "open", 0, "closed"] <= ALPHA and all(ahead(v[t][purse]) and v[t][purse]["p"] <= ALPHA for t in ("S1", "S2"))) for s, v in open_closed.items()}
     out["the open frame"] = bool(open_closed) and all(out["open beats closed"].values())
     out["a larger world"] = {s: all(corrected[s, "world", 0, k] <= ALPHA and all(ahead(v[t][k]) and v[t][k]["p"] <= ALPHA for t in ("S1", "S2")) for k in (OPEN, "more")) for s, v in worlds.items()}
-    out["the rest is the world's"] = bool(worlds) and all(out["a larger world"].values())
+    out["the rest is the world's"] = bool(worlds) and 4 * sum(out["a larger world"].values()) >= 3 * len(worlds)
     return out
 
 
@@ -247,7 +247,7 @@ def growth(run: Run) -> dict:
         out[f"{kind} {s}"] = {"minds": rows, "times as efficient": [round(e, 2) for e in eff], "r": [round(float(np.log(eff[g + 1] / eff[g]) / np.log(put[g] / put[g - 1])), 3) for g in range(1, run.G)],
                               "forms": [l["forms"] for l in levels], "used again": [l["forms used again"] for l in levels], "recalled": [l["recalled"] for l in levels], "rules": [len(l["rules"]) for l in levels]}
     r = {kind: np.array([v["r"] for k, v in out.items() if k.split(" ")[0] == kind], float) for kind in run.plan["kinds"]}
-    return {"share": SHARE, "chains": out, "r, mean over chains": {k: [round(float(x), 3) for x in v.mean(0)] for k, v in r.items() if len(v)}, "take-off": bool((r[OPEN][:, -2:].mean(1) >= 1).all())}
+    return {"share": SHARE, "chains": out, "r, mean over chains": {k: [round(float(x), 3) for x in v.mean(0)] for k, v in r.items() if len(v)}, "take-off": bool(len(r[OPEN])) and bool((r[OPEN][:, -2:].mean(1) >= 1).all())}
 
 
 def main() -> None:

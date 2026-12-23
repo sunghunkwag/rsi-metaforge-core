@@ -74,8 +74,6 @@ def explore(mind: Mind, past: Archive, units: float, seed: int, pool=None, remem
             A.found += r["right"] == 1
             had = A.asked.setdefault(k, [0, 0])
             had[r["right"] != 1] += 1
-            for a in np.flatnonzero(r["done"][:, :, :n, :, 0].any((0, 1, 3))):
-                A.done[sigs[a]] = A.done.get(sigs[a], 0) + r["done"][:, :, a]
             for a in np.flatnonzero(r["origin"][:, :, :, 0].any((1, 2))):
                 A.origin[sigs[a]] = A.origin.get(sigs[a], 0) + r["origin"][a]
             A.searches += r["done"][:, :, n:]

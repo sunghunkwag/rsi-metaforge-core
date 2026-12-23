@@ -9,7 +9,7 @@ which quantities were asked about, and with what success.
   2. the library: for questions of every size and kind, the rule that saves most of the toil for what it takes, then the one that saves most where the first does not hold,
      and so on; plain rules first when they are as good;
   3. the same order for questions that came about in every single way (part p of rule r), where there is enough experience, leaning on the order of their kind;
-  4. what doing it has shown: how much less or more an act saved than the studies promised, by how much had been tried before;
+  4. for searches, what doing them has shown: how much less or more they saved than the trials promised, by how much had been tried before;
   5. the tongue: rsi11/tongue.py, from the sentences and the rules alike;
   6. all that was found out, to be known again.
 """
@@ -52,7 +52,7 @@ class Archive:
         self.forms = collections.Counter()                       # (sentence, variables) -> how often it was found
         self.rules = {}                                          # signature -> (rule, how often it was found)
         self.toll = np.zeros((NCLASS, 4))
-        self.origin, self.done = {}, {}                          # signature -> [part][class][questions, answers, units]; -> [kind][class][step][tried, saved]
+        self.origin = {}                                         # signature -> [part][class][questions, answers, units]
         self.searches = np.zeros((3, NCLASS, NSEEK, NSTEP, 2))
         self.menus = np.zeros((3, NCLASS, NMENU, 2))
         self.study, self.studied, self.rows = [], 0, 0           # (signatures, rows); rows that there were; rows that are kept
@@ -66,9 +66,8 @@ class Archive:
             setattr(self, k, getattr(self, k) + getattr(o, k))
         self.forms.update(o.forms)
         self.toll, self.searches, self.menus = self.toll + o.toll, self.searches + o.searches, self.menus + o.menus
-        for A, B in ((self.origin, o.origin), (self.done, o.done)):
-            for k, v in B.items():
-                A[k] = A[k] + v if k in A else v.copy()
+        for k, v in o.origin.items():
+            self.origin[k] = self.origin[k] + v if k in self.origin else v.copy()
         for g, (t, n) in o.rules.items():
             self.rules[g] = (self.rules[g][0], self.rules[g][1] + n) if g in self.rules else (t, n)
         self.trial, self.trial_from = self.trial + o.trial, self.trial_from + o.trial_from
@@ -270,15 +269,11 @@ def learned(A: Archive, shapes: dict | None = None, tongue=None, remember: bool 
                 for a, x in _order(s_[rows], np.r_[w, np.full(len(pool), th["near"] / len(pool))][:, None] * g_[rows], o_, a_, takes[k, lib], p_, th):
                     rate[1 + f, k, a] = np.log(x)
 
-    # what doing it has shown, next to what the studies promise
-    Q = np.zeros((3, NCLASS, acts, NSTEP, 2))
-    Q[:, :, n:] = A.searches
-    for g, i in where.items():
-        if g in A.done:
-            Q[:, :, i] = A.done[g]
-    Q = np.einsum("kc,zcafx->zkafx", near ** np.abs(np.arange(NCLASS)[:, None] - np.arange(NCLASS)[None]), Q)
-    doing = np.log((Q[..., 1] / np.exp(np.maximum(by_kind, -12))[..., None] + th["doing"]) / (Q[..., 0] + th["doing"]))
-    doing = np.where(by_kind[..., None] > -1e8, np.minimum(doing, 2.0), 0.0)
+    # what searching has shown, next to what the trials promise. Not so for rules: how much they saved was seen only where the mind's own order had put them, and a mind that took it for more than
+    # that moved the most useful rule out of its way (results/development/README.md)
+    Q = np.einsum("kc,zcafx->zkafx", near ** np.abs(np.arange(NCLASS)[:, None] - np.arange(NCLASS)[None]), A.searches)
+    doing = np.zeros((3, NCLASS, acts, NSTEP))
+    doing[:, :, n:] = np.minimum(np.log((Q[..., 1] / np.exp(np.maximum(by_kind[:, :, n:], -12))[..., None] + th["doing"]) / (Q[..., 0] + th["doing"])), 2.0)
 
     # which looks: as often as they paid, a fifth of them as at birth
     menu = Mind().menu

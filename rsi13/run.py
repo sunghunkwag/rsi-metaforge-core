@@ -24,6 +24,7 @@ from rsi13 import chain as C, engine as N, improver as I, memory as Y, world as 
 from rsi13.learn import Archive, learned, signature
 
 ARMS = {"old": 2000, "more": 4000, "again": 6000, "by lot": 8000, "new": 10000}
+NULLS = ("again", "by lot")                                      # changes that are no improvement: the gate has to be able to fail
 
 
 def write(path: Path, what) -> None:
@@ -201,6 +202,8 @@ def run_arms(plan: dict, kind: str, seed: int, level: int, given: Path, out: Pat
     who = {"new": (s["new"], units), "old": (s["old"], units), "more": (s["old"], units + s["cost"][level - 1] / n), "again": (s["new"], units),
            "by lot": (by_lot(s["old"], s["new"], s["had"], s["archive"].memory, seed * 100 + level), units)}
     for arm in plan["arms"]:
+        if arm in NULLS and level not in plan.get("null_levels", plan["arm_levels"]):
+            continue
         jobs = [(arm, seed * 10 ** 7 + level * 10 ** 5 + ARMS[arm] + i, who[arm][1], True) for i in range(n)]
         tries = C.attempts({arm: who[arm][0]}, s["archive"], jobs, look, plan["purse"], ("curated", judge, plan["purse"]), life, remember)
         write(out / f"arm_{kind}_{seed}_{level}_{arm.replace(' ', '-')}.json.gz", {"kind": kind, "seed": seed, "level": level, "arm": arm, "tries": [row(r) for r in tries]})

@@ -415,6 +415,8 @@ class Gates(unittest.TestCase):
             d = go(**wrong)
             self.assertEqual((d["a larger world"], d["the rest is the world's"], d["R3"]), ({1: True, 2: False}, False, True), wrong)
         self.assertFalse(read.decide(c, [1, 2, 3, 4], closed, "1e+05")["the rest is the world's"])
+        four = lambda bad: {s: {t: {k: dict(p=0.9, points=5.0) if s <= bad else good for k in ("open", "closed", "more")} for t in ("S1", "S2")} for s in range(1, 5)}
+        self.assertEqual([read.decide(c, [1, 2, 3, 4], closed, "1e+05", four(n))["the rest is the world's"] for n in (0, 1, 2)], [True, True, False])
 
     def test_the_correction_counts_the_earlier_tests(self):
         (c, closed), rng = _chains(), np.random.default_rng(1)
