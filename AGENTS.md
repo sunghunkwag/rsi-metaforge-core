@@ -112,6 +112,12 @@ count rests on must be accepted by both Metamath checkers (`rsi6/kernel/metamath
   take-off, B4, C1 and C2 do not. What the session made and what the system made is kept apart in the plan. The step `open` in `rsi11/inquiry.py` is the session's own rule for putting a law together from its parts; it is for the arm
   `ready` alone and is never given to the system. Integer and list work stays out of scope here as everywhere. It is on a branch and a draft pull request; instructions 16 and
   36 hold for it.
+* **RSI-12 (`rsi12/`), opened by instruction 48 (2026-12-23).** A system that finds out whole quantities of published cell models (2 to 300 variables) by asking, with rules for taking a question apart that it finds itself, and an improver that is the same system
+  turned on itself and changes 20 settings of its own by its notes. Its registered test, `rsi12/PLAN.md`, takes the gates of instruction 35 as they stand: rounds 1 to 3 (R2 of the new improver against the one that made it, also with all that the change had cost on top; R1 of the best mind that it makes, on two sealed
+  panels) along eight chains, with nulls. It was read on 2026-12-23 (`rsi12/README.md`): R3 holds in two chains of eight, which by the plan's rule is the claim, one of the two by a hair; there is no take-off. The rules of RSI-7 to RSI-11 hold for it: the plan is committed before the runs and the runs are made
+  from that commit. The sealed quantities (`rsi12/data/uncurated.json.xz`) are read by registered tests only (`world.sealed` refuses them unless `RSI12_REGISTERED=1`) and by no person; they have been read once, and a further reading is a further protocol of the family. A chain follows from its seed and plan unit
+  for unit, on different machines as well: a change to `core/`, `engine.py`, `learn.py`, `chain.py` or `improver.py` that alters a chain of the registered test goes into a new package or behind an option that is off. What the session made and what the system made is kept apart in the plan. It is on a branch and
+  a draft pull request; instructions 16 and 36 hold for it.
 * **The scheduled runs of Track R were stopped by the Owner on 2026-12-17** (recorded under
   instruction 37). Track R's records, gates and rules below stay as they are; nothing runs it now.
 * The proof form (`set.mm`) was closed as a line of work on 2026-12-01 (instructions 28 and 29)
@@ -185,10 +191,11 @@ library either. `rsi8/` is built on `rsi7/` and imports nothing else beside NumP
 runners by `.github/workflows/rsi9-runs.yml` (push a branch `rsi9/run-<name>` that holds
 `rsi9/runs/<name>.json`). `rsi11/` compiles `rsi11/core/seek.c` in the same way and imports nothing beside NumPy and `rsi7/stats.py`;
 only `rsi11/outside.py` needs an outside tool (pyoperon) and only `rsi11/passive.py` fetches data (those of `rsi6/environments/regression.py`). Its
-long runs are made by `.github/workflows/rsi11-runs.yml` in the same manner.
+long runs are made by `.github/workflows/rsi11-runs.yml` in the same manner. `rsi12/` compiles `rsi12/core/inquire.c` in the same way and imports nothing beside NumPy, `rsi7/stats.py` and `rsi11/`; only `rsi12/data/gather.py` uses the network and only
+`rsi12/beside.py` needs an outside tool (pyoperon). Its long runs are made by `.github/workflows/rsi12-runs.yml` in the same manner.
 
 Every test module that is added is registered in `.github/workflows/rsi6-tests.yml` (RSI-7's
-tests are the job `rsi7` there, RSI-8's the job `rsi8`, RSI-9's the job `rsi9`, RSI-11's the job `rsi11`). A
+tests are the job `rsi7` there, RSI-8's the job `rsi8`, RSI-9's the job `rsi9`, RSI-11's the job `rsi11`, RSI-12's the job `rsi12`). A
 `unittest` module without a `__main__` block is run with `python -m unittest <module>`; running it
 with `python -m <module>` would run nothing and still succeed.
 

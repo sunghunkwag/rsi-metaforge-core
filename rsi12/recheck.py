@@ -2,7 +2,7 @@
 
 1. Every deciding test is counted again from the raw files, with other code.
 2. The minds are read back from their files and examined again on the first panel of every level: do they find out the same quantities with the same number of units?
-3. What the minds of the last round say is taken as plain text, worked out by Python at new points, and compared with the published formula, also as plain text.
+3. What the minds of the last round say is taken as plain text, worked out by NumPy at 400 new points, and compared with the published formula, also taken as plain text.
 """
 from __future__ import annotations
 
@@ -17,10 +17,10 @@ from pathlib import Path
 import numpy as np
 
 from rsi12 import chain as C, engine as N, world as W
-from rsi12.beside import infix
 from rsi12.run import load_mind, name, panel
 
-NAMES = {k: getattr(np, k) for k in ("exp", "log", "sqrt", "sin", "cos", "tan", "tanh", "abs", "arcsin", "arccos")} | {"ln": np.log, "asin": np.arcsin, "acos": np.arccos, "pi": np.pi}
+ONE = {"neg": np.negative, "exp": np.exp, "ln": np.log, "sqrt": np.sqrt, "sin": np.sin, "cos": np.cos, "tan": np.tan, "tanh": np.tanh, "abs": np.abs, "asin": np.arcsin, "acos": np.arccos, "inv": np.reciprocal, "sq": np.square}
+TWO = {"+": np.add, "-": np.subtract, "*": np.multiply, "/": np.divide, "^": np.power}
 
 
 def read(p: Path):
@@ -82,16 +82,31 @@ def again(d: Path) -> dict:
     return out
 
 
-FORM = ["", "1", "2", "pi", "(-{0})", "(1/{0})", "({0}**2)", "sqrt({0})", "exp({0})", "log({0})", "sin({0})", "cos({0})", "tanh({0})", "arcsin({0})", "({0}+{1})", "({0}-{1})", "({0}*{1})", "({0}/{1})"]
+SAY = [None, "#1.0", "#2.0", "#" + repr(math.pi), "neg", "inv", "sq", "sqrt", "exp", "ln", "sin", "cos", "tanh", "asin", "+", "-", "*", "/"]
 
 
 def plain(t: tuple) -> str:
-    """An answer as Python reads it, with all digits of its numbers."""
+    """An answer as text, in the way of the data files (operations behind what they are done with), with all digits of its numbers."""
     if t[0] == "x":
-        return f"x{t[1]}"
+        return str(t[1])
     if t[0] == "number":
-        return f"({t[1]!r})"
-    return f"({t[1]!r}*{plain(t[3])}+({t[2]!r}))" if t[0] == "line" else FORM[t[0]].format(*map(plain, t[1:]))
+        return "#" + repr(t[1])
+    return f"{plain(t[3])} #{t[1]!r} * #{t[2]!r} +" if t[0] == "line" else " ".join([*map(plain, t[1:]), SAY[t[0]]])
+
+
+def value(text: str, X: np.ndarray) -> np.ndarray:
+    st = []
+    for w in text.split():
+        if w[0] == "#":
+            st.append(np.full(len(X), float(w[1:])))
+        elif w in ONE:
+            st.append(ONE[w](st.pop()))
+        elif w in TWO:
+            b, a = st.pop(), st.pop()
+            st.append(TWO[w](a, b))
+        else:
+            st.append(X[:, int(w)])
+    return st[0]
 
 
 def texts(d: Path, points: int = 400) -> dict:
@@ -110,10 +125,8 @@ def texts(d: Path, points: int = 400) -> dict:
                 continue
             q = W.rows(pool)[int(k)]
             X = rng.uniform(0.5, 3.0, (points, q["d"]))
-            at = {f"x{j}": X[:, j] for j in range(q["d"])}
             with np.errstate(all="ignore"):
-                y = np.broadcast_to(eval(infix(q["text"]), {"__builtins__": {}, **NAMES}, at), points)
-                v = np.broadcast_to(eval(plain(r["answer"]), {"__builtins__": {}, **NAMES}, at), points)
+                y, v = value(q["text"], X), value(plain(r["answer"]), X)
                 ok = np.isfinite(y)
                 off = np.abs(v[ok] - y[ok]) / np.maximum(np.abs(y[ok]), np.median(np.abs(y[ok])) or 1.0)
             row["answers"] += 1
@@ -127,6 +140,7 @@ def texts(d: Path, points: int = 400) -> dict:
 
 
 def main() -> None:
+    sys.setrecursionlimit(20_000)
     d = Path(sys.argv[1])
     tests = count(d)
     out = {"tests": tests}

@@ -1908,3 +1908,6 @@ transformers, should be merged into `main`.)
   improve *what it improves itself with*. So the next experiment, RSI-12 (`rsi12/`, branch `rsi12/laws-of-laws`), takes these gates as they stand: three rounds in a row in which an improver, made by the improver before it out of itself, is shown to be the better improver, and what it makes the
   better system. It finds its own steps (rules by which a question falls apart), in a world with many times more to find: whole quantities of published cell models, 2 to 300 variables.
 * **The plan** (`rsi12/PLAN.md`), its predictions and all numbers of the run were committed before the registered run. The panels of the gates are quantities that nobody had read.
+* **The outcome** (2026-12-23, read the same evening; `rsi12/README.md`). By the rule of the plan gate R3 is passed, for the first time in this repository, and by no more than the plan asked for: in two of eight chains three rounds in a row hold, in one of the two by a wide margin everywhere, in the other with one
+  comparison at a corrected p of 0.044. The other six chains break off in one of the rounds. **The singularity was not reached and is not in sight here**: the growth comes to rest after four levels (r, which would have to be 1 or more for a take-off, falls from 0.54 to 0.04), because the system changes itself within a frame that the
+  session made.

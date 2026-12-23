@@ -108,3 +108,7 @@ values are exact, and the system may ask for any point; measurements have noise 
 would not (rehearsals e and f; hypothesis 2). The sealed quantities come from the same kind of models as the open ones and many are their relatives; they are other functions, not another science. Physics is the only field from outside, and no gate rests on it.
 
 ## Record of the runs
+
+* **The registered run** (2026-12-23, 16:58 to 17:58 KST, commit `747486f`, workflow run 51281381595): every one of its 58 jobs ended well at the first attempt. Its outputs and its reading are in [`results/registered/`](results/registered/).
+* **After the reading**, and without a number of the reading resting on them: the third part of `recheck.py` was rewritten, because Python refuses formulas with more than 200 brackets within each other; `pack.py` and `figure.py` were added.
+* **What came out**: [`README.md`](README.md). R3 holds in two of the eight chains, so the claim holds by the rule above; the prediction of three to six chains was wrong.
