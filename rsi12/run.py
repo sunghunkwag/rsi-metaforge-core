@@ -20,7 +20,7 @@ from pathlib import Path
 import numpy as np
 
 from rsi11 import engine as E
-from rsi12 import chain as C, engine as N, improver as I, stats as S, world as W
+from rsi12 import chain as C, engine as N, improver as I, world as W
 from rsi12.learn import Archive, learned, signature
 
 ARMS = {"old": 2000, "more": 4000, "again": 6000, "by lot": 8000, "new": 10000}
@@ -36,10 +36,6 @@ def bits(exam: np.ndarray) -> dict:
     """An exam in little room: 1 right, 0 not found out, 2 wrong, one character a quantity; and what it took."""
     return {"right": "".join("1" if r == 1 else "2" if r == -1 else "0" for r in exam[:, 0]), "units": exam[:, 1].tolist(), "asked": int(exam[:, 2].sum()), "questions": int(exam[:, 3].sum()),
             "cpu": round(float(exam[:, 4].sum() / 1e9), 3), "world": round(float(exam[:, 5].sum() / 1e9), 3)}
-
-
-def took_right(exam: np.ndarray) -> np.ndarray:
-    return exam[:, 0] == 1
 
 
 def row(r: dict) -> dict:
@@ -78,9 +74,21 @@ def choose(plan: dict, A: Archive, tries: list, second) -> tuple:
     return min(few, key=lambda r: (-(n * r["area"] + m * r["area2"]), r["seed"])), cost
 
 
-def panel(plan: dict, part: int) -> tuple:
-    """The part'th panel of the gates: sealed quantities in a registered run; in a rehearsal always the same curated ones."""
-    return ("uncurated", W.sealed(part)) if plan["pool"] == "sealed" else ("curated", open_exam(plan)[0])
+def parts(plan: dict) -> range:
+    return range(W.PARTS if plan["pool"] == "sealed" else 3)
+
+
+def panel(plan: dict, which) -> tuple:
+    """A panel of the gates, made of one or several parts: sealed quantities in a registered run; in a rehearsal thirds of always the same curated ones."""
+    which = [which] if isinstance(which, int) else which
+    if plan["pool"] == "sealed":
+        return "uncurated", np.concatenate([W.sealed(p) for p in which])
+    exam = np.random.default_rng(13).permutation(open_exam(plan)[0])
+    return "curated", np.concatenate([np.sort(exam[p::3]) for p in which])
+
+
+def name(which) -> str:
+    return "+".join(map(str, [which] if isinstance(which, int) else which))
 
 
 def jumbled(t, rng):
@@ -160,14 +168,12 @@ def run_arms(plan: dict, seed: int, level: int, given: Path, out: Path) -> None:
     with open(given / "state" / f"{seed}_{level}.pkl", "rb") as f:
         s = pickle.load(f)
     look, _, judge = panels(plan, seed, level)
-    units, n, parent = plan["units"][level], plan["tries"], took_right(s["parent"])
+    units, n, parent = plan["units"][level], plan["tries"], int((s["parent"][:, 0] == 1).sum())
     who = {"new": (s["new"], units), "old": (s["old"], units), "more": (s["old"], units + s["cost"][level - 1] / n), "again": (s["new"], units), "by lot": (by_lot(s["old"], s["new"], seed * 100 + level), units)}
     for arm in plan["arms"]:
         tries = C.attempts({arm: who[arm][0]}, s["archive"], [(arm, seed * 10 ** 7 + level * 10 ** 5 + ARMS[arm] + i, who[arm][1], True) for i in range(n)], look, plan["look_purse"], ("curated", judge, plan["purse"]))
         write(out / f"arm_{seed}_{level}_{arm.replace(' ', '-')}.json.gz", {"seed": seed, "level": level, "arm": arm, "tries": [row(r) for r in tries]})
-        beat = [S.better(took_right(r["judged"]), parent) for r in tries]
-        print("ARM", json.dumps({"arm": arm, "level": level, "units": who[arm][1], "parent": round(C.area(C.took(s["parent"]), plan["purse"]), 4), "beat": sum(beat), "of": n,
-                                 "judged": [round(C.area(C.took(r["judged"]), plan["purse"]), 3) for r in tries]}), flush=True)
+        print("ARM", json.dumps({"arm": arm, "level": level, "units": who[arm][1], "more than the parent": [int((r["judged"][:, 0] == 1).sum()) - parent for r in tries]}), flush=True)
 
 
 def run_once(plan: dict, seed: int, given: Path, out: Path) -> None:
@@ -192,28 +198,27 @@ def run_exams(plan: dict, seed: int, given: Path, out: Path) -> None:
     G, purse, res = len(plan["units"]), plan["purse"], []
     minds = {str(g): load_mind(given, f"{seed}_{g}") for g in range(G + 1)}
     minds.update({f"once{g}": load_mind(given, f"{seed}_once{g}") for g in range(2, G + 1)})
-    def sit(name, mind, part, purse, seed_=99, note=""):
-        pool, which = panel(plan, part)
-        e = C.exam(mind, pool, which, purse, seed_)
-        res.append({"mind": name, "part": part, "purse": purse, "seed": seed_, "note": note, **bits(e)})
+    def sit(who, mind, which, purse, seed_=99, note=""):
+        pool, items = panel(plan, which)
+        e = C.exam(mind, pool, items, purse, seed_)
+        res.append({"mind": who, "part": name(which), "purse": purse, "seed": seed_, "note": note, **bits(e)})
         return e
-    for g in range(1, G + 1):                                    # the gate of level g: mind g against mind g - 1 and against one generation with as much, on two parts of its own
+    for g in range(1, G + 1):                                    # the gate of level g: mind g against mind g - 1 and against one generation with as much, on two panels of its own
         others = [str(g - 1)] + ([f"once{g}"] if g > 1 else [])   # the first mind is one generation itself
-        for part in plan["parts"][g - 1]:
-            e = {n: sit(n, minds[n], part, purse) for n in (str(g), *others)}
-            sit(str(g), minds[str(g)], part, purse, 98, "itself under another seed")
-            sit(f"by lot {g}", by_lot(I.Improver(minds[str(g - 1)]), I.Improver(minds[str(g)]), seed * 100 + g).mind, part, purse, 99, "the mind before after as large a change by lot")
+        for which in plan["panels"][g - 1]:
+            e = {n: sit(n, minds[n], which, purse) for n in (str(g), *others)}
+            sit(str(g), minds[str(g)], which, purse, 98, "itself under another seed")
+            sit(f"by lot {g}", by_lot(I.Improver(minds[str(g - 1)]), I.Improver(minds[str(g)]), seed * 100 + g).mind, which, purse, 99, "the mind before after as large a change by lot")
             for n in others:
                 ratio = float(e[str(g)][:, 4].sum() / e[n][:, 4].sum())
                 if ratio > 1.1:                                  # the first side took more time: the second gets as much more to spend
-                    sit(n, minds[n], part, purse * ratio, 99, f"matched to the time of {g}")
+                    sit(n, minds[n], which, purse * ratio, 99, f"matched to the time of {g}")
+            print("gate", g, name(which), {n: round(100 * float((x[:, 0] == 1).mean()), 1) for n, x in e.items()}, flush=True)
         write(out / f"exams_{seed}.json.gz", {"seed": seed, "exams": res})
-        print("gate", g, {n: round(100 * float((x[:, 0] == 1).mean()), 1) for n, x in e.items()}, flush=True)
-    for part in (range(W.PARTS) if plan["pool"] == "sealed" else [0]):
+    for which in parts(plan):                                    # every mind on every part
         for p in plan["purses"]:
             for n in minds:
-                if not any(r["mind"] == n and r["part"] == part and r["purse"] == p and r["seed"] == 99 for r in res):
-                    sit(n, minds[n], part, p)
+                sit(n, minds[n], which, p, 99, "all parts")
         write(out / f"exams_{seed}.json.gz", {"seed": seed, "exams": res})
     for p in plan["purses"]:                                     # another field: physics
         for n in minds:

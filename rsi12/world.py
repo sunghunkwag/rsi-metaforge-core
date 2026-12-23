@@ -3,7 +3,7 @@
   life     quantities of curated models: what the system gathers its experience on
   screen   quantities of other curated models: on which the system itself chooses between the minds that it made
   sealed   quantities of models that are not curated, none of which is also in a curated model: the panels of the gates. Nobody had read them when the plan was committed. They
-           come in eight parts, by model; every gate takes parts of its own
+           come in twelve parts, by model; every gate takes parts of its own
 The parts are read only in a registered run (RSI12_REGISTERED=1).
   physics  the equations of physics and dynamics that RSI-11 used (rsi11/data/laws.json), each in its published ranges: another field, which no mind here meets while it learns
 """
@@ -19,7 +19,7 @@ import numpy as np
 from rsi12.data import build
 from rsi12.engine import Law
 
-PARTS = 8
+PARTS = 12
 
 
 def _lot(*what) -> int:
@@ -89,7 +89,7 @@ def sealed(part: int) -> np.ndarray:
 
 @functools.lru_cache(None)
 def _parts() -> list:
-    """Eight parts of about the same size, by model, the largest models first."""
+    """Twelve parts of about the same size, by model, the largest models first."""
     out = [[] for _ in range(PARTS)]
     for f in sorted(_models("uncurated"), key=len, reverse=True):
         min(out, key=len).extend(f)

@@ -43,9 +43,8 @@ def infix(text: str) -> str:
 
 def choose(plan: dict, most: int, least: int = 2, largest: int = 300, seed: int = 11) -> list:
     """(pool, quantity) for an even sample of the panels."""
-    from rsi12.run import panel
-    parts = range(W.PARTS) if plan["pool"] == "sealed" else [0]
-    every = [(panel(plan, p)[0], int(k)) for p in parts for k in panel(plan, p)[1]]
+    from rsi12.run import panel, parts
+    every = [(panel(plan, p)[0], int(k)) for p in parts(plan) for k in panel(plan, p)[1]]
     fit = [(q, k) for q, k in every if least <= W.rows(q)[k]["d"] <= largest]
     return [fit[i] for i in sorted(np.random.default_rng(seed).permutation(len(fit))[:most])]
 

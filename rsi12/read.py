@@ -10,6 +10,7 @@ from pathlib import Path
 import numpy as np
 
 from rsi12 import chain as C, stats as S, world as W
+from rsi12.run import name as part_name, panel, parts
 
 EARLIER = 25                                                     # deciding tests of the protocols RSI-7 to RSI-11
 ALPHA = 0.05
@@ -41,7 +42,8 @@ class Run:
             a = load(p)
             self.arms[a["seed"], a["level"], a["arm"]] = a["tries"]
 
-    def exam(self, seed, mind, part, purse=None, seed_=99, note=""):
+    def exam(self, seed, mind, which, purse=None, seed_=99, note=""):
+        part = which if isinstance(which, str) else part_name(which)
         for e in self.exams[seed]:
             if e["mind"] == mind and e["part"] == part and e["seed"] == seed_ and (e["note"].startswith(note) if note else not e["note"]) and (purse is None or e["purse"] == purse):
                 return e
@@ -51,32 +53,28 @@ class Run:
         return self.arms.get((seed, level, arm), [])
 
 
-def pair(run: Run, a: dict, b: dict, part) -> dict:
+def pair(a: dict, b: dict, models: list) -> dict:
     """Two exams on the same panel: the test of the gates, and beside it the test in which whole models flip their sign."""
-    pool = "uncurated" if run.plan["pool"] == "sealed" else "curated"
     m = S.mcnemar(right(a), right(b))
-    m["p by model"] = S.by_group(right(a).astype(int) - right(b).astype(int), [W.model_of(pool, int(q)) for q in panel(run.plan, part)])["p"]
+    m["p by model"] = S.by_group(right(a).astype(int) - right(b).astype(int), models)["p"]
     return {**m, "cpu": [a["cpu"], b["cpu"]], "purse of the second": b["purse"]}
 
 
 def gate_one(run: Run, seed: int, g: int) -> dict:
     """R1 at level g: the mind that improver g - 1 found, against the mind before it and against one generation with the whole budget, on two panels of its own."""
     purse, out = run.plan["purse"], {}
-    for k, part in enumerate(run.plan["parts"][g - 1]):
-        a, row = run.exam(seed, str(g), part, purse), {}
+    for k, which in enumerate(run.plan["panels"][g - 1]):
+        pool, items = panel(run.plan, which)
+        models = [W.model_of(pool, int(q)) for q in items]
+        a, row = run.exam(seed, str(g), which, purse), {}
         for name, other in (("before", str(g - 1)), ("once", f"once{g}")):
-            b = run.exam(seed, other, part, None, 99, f"matched to the time of {g}") or run.exam(seed, other, part, purse)      # with more to spend, if the first side took more time
+            b = run.exam(seed, other, which, None, 99, f"matched to the time of {g}") or run.exam(seed, other, which, purse)      # with more to spend, if the first side took more time
             if b:
-                row[name] = pair(run, a, b, part)
-        again, lot = run.exam(seed, str(g), part, purse, 98, "itself"), run.exam(seed, f"by lot {g}", part, purse, 99, "the mind before")
-        row["null: itself under another seed"], row["null: a change by lot"] = pair(run, again, a, part), pair(run, lot, run.exam(seed, str(g - 1), part, purse), part)
+                row[name] = pair(a, b, models)
+        again, lot = run.exam(seed, str(g), which, purse, 98, "itself"), run.exam(seed, f"by lot {g}", which, purse, 99, "the mind before")
+        row["null: itself under another seed"], row["null: a change by lot"] = pair(again, a, models), pair(lot, run.exam(seed, str(g - 1), which, purse), models)
         out[f"S{k + 1}"] = row
     return out
-
-
-def panel(plan, part):
-    from rsi12.run import panel as f
-    return f(plan, part)[1]
 
 
 TWO = (("before", "new", "old"), ("more", "new", "more"), ("null: other seeds", "again", "new"), ("null: a change by lot", "by lot", "old"))
@@ -84,18 +82,20 @@ TWO = (("before", "new", "old"), ("more", "new", "more"), ("null: other seeds", 
 
 def gate_two(run: Run, seed: int, g: int) -> dict:
     """R2 at level g: improver g, which improver g - 1 made of itself, against improver g - 1, from the same snapshot; and against improver g - 1 with all that went into making the new one on top.
-    What share of the tries beat the parent, by the rule of the gates, on the examiner's panel of the level?"""
-    purse, l = run.plan["purse"], run.chain[seed]["levels"][g]
-    parent = right(l["parent"])
+    What share of the tries beat the parent on the examiner's panel of the level? A try beats it if it finds out at least ``bar`` quantities more. The bar is set before any of these tries is
+    made: what half of the chain's own tries at work on this level reach, but never less than one point of the panel."""
+    l = run.chain[seed]["levels"][g]
+    parent, own = int(right(l["parent"]).sum()), [int(right(t["judged"]).sum()) for t in l["tries"] if t["own"]]
+    bar = max(float(np.median(own)) - parent, len(l["judge"]) / 100)
     def side(arm):
         t = run.tries(seed, g, arm)
-        return {"beat": sum(S.better(right(x["judged"]), parent) for x in t), "of": len(t), "units": t[0]["units"], "found": round(100 * float(np.mean([right(x["judged"]).mean() for x in t])), 2),
-                "judged": [round(area(x["judged"], purse), 4) for x in t], "cpu": round(sum(sum(x["cpu"][:2]) for x in t), 1)} if t else None
-    out = {"parent": round(area(l["parent"], purse), 4), "parent found": 100 * float(parent.mean())}
+        more = [int(right(x["judged"]).sum()) - parent for x in t]
+        return {"beat": sum(m >= bar for m in more), "of": len(t), "more": more, "units": t[0]["units"], "cpu": round(sum(sum(x["cpu"][:2]) for x in t), 1)} if t else None
+    out = {"parent": parent, "bar": bar}
     for name, x, y in TWO:
         a, b = side(x), side(y)
         if a and b:
-            out[name] = {"first": a, "second": b, "p": S.fisher(a["beat"], a["of"], b["beat"], b["of"]), "rank": S.rank(a["judged"], b["judged"])}
+            out[name] = {"first": a, "second": b, "p": S.fisher(a["beat"], a["of"], b["beat"], b["of"]), "rank": S.rank(a["more"], b["more"])}
     return out
 
 
@@ -143,8 +143,7 @@ SHARE = 0.30                                                     # efficiency: w
 
 def whole(run: Run, seed: int, mind: str, purse: float) -> tuple:
     """All panels together: what every quantity took (inf: not found out), and how many answers were wrong."""
-    parts = range(W.PARTS) if run.plan["pool"] == "sealed" else [0]
-    e = [run.exam(seed, mind, p, purse) for p in parts]
+    e = [run.exam(seed, mind, p, purse, 99, "all parts") for p in parts(run.plan)]
     return np.concatenate([np.where(right(x), np.array(x["units"], float), np.inf) for x in e]), sum(x["right"].count("2") for x in e)
 
 
@@ -172,9 +171,10 @@ def growth(run: Run) -> dict:
 def beside(run: Run) -> dict:
     """What other systems found of the same quantities (beside.py), and what the last minds here found of them."""
     out, G = {}, len(run.plan["units"])
-    where = {(panel_pool(run.plan, p), int(k)): (p, i) for p in (range(W.PARTS) if run.plan["pool"] == "sealed" else [0]) for i, k in enumerate(panel(run.plan, p))}
+    where = {(panel(run.plan, p)[0], int(k)): (p, i) for p in parts(run.plan) for i, k in enumerate(panel(run.plan, p)[1])}
     def ours(items, purse):
-        return round(100 * float(np.mean([[right(run.exam(s, str(G), where[i][0], purse))[where[i][1]] for i in items] for s in run.seeds])), 2)
+        r = {(s, p): right(run.exam(s, str(G), p, purse, 99, "all parts")) for s in run.seeds for p in parts(run.plan)}
+        return round(100 * float(np.mean([[r[s, where[i][0]][where[i][1]] for i in items] for s in run.seeds])), 2)
     for name in ("former", "operon"):
         f = run.d / f"{name}.json.gz"
         if not f.exists():
@@ -190,11 +190,6 @@ def beside(run: Run) -> dict:
     return out
 
 
-def panel_pool(plan, part):
-    from rsi12.run import panel as f
-    return f(plan, part)[0]
-
-
 def main() -> None:
     d = Path(sys.argv[1])
     run = Run(d)
@@ -203,7 +198,7 @@ def main() -> None:
         L = run.chain[s]["levels"]
         c = {"R1": {}, "R2": {}, "cost": [l["cost"] for l in L], "explored": np.cumsum(run.plan["units"]).tolist(), "wall": [l["wall"] for l in L]}
         for g in range(1, G + 1):
-            if s in run.exams and run.plan["parts"][g - 1]:
+            if s in run.exams and run.plan["panels"][g - 1]:
                 c["R1"][g] = gate_one(run, s, g)
             if g < G and run.tries(s, g, "old"):
                 c["R2"][g] = gate_two(run, s, g)
@@ -214,8 +209,8 @@ def main() -> None:
                 print(f"   R1({g}) {t}", "; ".join(f"{k}: {v['points']:+.1f} ({100 * v['first']:.1f} vs {100 * v['second']:.1f}) p {v['p']:.1e}/{v['p by model']:.1e}" for k, v in r.items()))
             r = c["R2"].get(g)
             if r:
-                m = lambda v: f"{np.mean(v['judged']):.3f} {v['found']:.1f}% {v['beat']}/{v['of']}"
-                print(f"   R2({g}) parent {r['parent']:.3f} {r['parent found']:.1f}%; " + "; ".join(f"{k}: {m(v['first'])} vs {m(v['second'])} p {v['p']:.1e} rank {v['rank']['chance']:.2f}" for k, v in r.items() if not k.startswith("parent")))
+                m = lambda v: f"{v['beat']}/{v['of']} ({np.mean(v['more']):+.1f})"
+                print(f"   R2({g}) parent {r['parent']}, bar {r['bar']:g}; " + "; ".join(f"{k}: {m(v['first'])} vs {m(v['second'])} p {v['p']:.1e} rank {v['rank']['chance']:.2f}" for k, v in r.items() if k not in ("parent", "bar")))
     if all(c["R1"] and c["R2"] for c in out["chains"].values()):
         out["decisions"] = decide(out["chains"], G)
         out["nulls"] = nulls(out["chains"], out["decisions"]["tests"])

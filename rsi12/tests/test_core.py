@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 
 from rsi11 import engine as E, tongue as T
-from rsi12 import chain as C, engine as N, improver as I, learn, stats as S, world as W
+from rsi12 import chain as C, engine as N, improver as I, learn, read, run as R, stats as S, world as W
 from rsi12.data import build
 
 HERE = Path(__file__).resolve().parents[1]
@@ -231,6 +231,60 @@ class Tests(unittest.TestCase):
     def test_a_gate_can_fail(self):
         self.assertGreater(S.mcnemar([1, 0, 1, 0], [0, 1, 0, 1])["p"], 0.5)
         self.assertGreater(S.fisher(3, 10, 5, 10), 0.5)
+
+
+def _chains(**wrong) -> dict:
+    """Two chains of five levels in which everything holds, but for what is named: R1_3_S1_once=(p, points) in the first chain."""
+    def cell(gate, g, k, t=None):
+        p, points = wrong.get("_".join(map(str, (gate, g, *([t] if t else []), k))), (1e-9, 5.0))
+        return {"p": p, "points": points}
+    good = lambda: {"R2": {g: {k: {"p": 1e-9} for k in ("before", "more")} for g in range(1, 5)}, "R1": {g: {t: {k: {"p": 1e-9, "points": 5.0} for k in ("before", "once")} for t in ("S1", "S2")} for g in range(2, 6)}}
+    first = {"R2": {g: {k: cell("R2", g, k) for k in ("before", "more")} for g in range(1, 5)}, "R1": {g: {t: {k: cell("R1", g, k, t) for k in ("before", "once")} for t in ("S1", "S2")} for g in range(2, 6)}}
+    return {1: first, 2: good()}
+
+
+class Gates(unittest.TestCase):
+    def test_three_rounds_in_a_row(self):
+        d = read.decide(_chains(), 5)
+        self.assertTrue(d["R3"] and d["chains"][1]["rounds in a row"] == 4 and d["tests"] == 32)
+        for wrong, row in ((dict(R2_2_more=(0.01, 0)), 2), (dict(R1_3_S1_once=(1e-9, 0.9)), 2), (dict(R1_3_S2_before=(0.06, 5.0)), 2), (dict(R1_5_S1_before=(0.02, 5.0)), 3), (dict(R2_1_before=(0.5, 0)), 3),
+                           (dict(R1_4_S2_once=(1e-9, -3.0)), 2)):
+            d = read.decide(_chains(**wrong), 5)
+            self.assertEqual((d["chains"][1]["rounds in a row"], d["chains"][1]["R3"], d["R3"]), (row, row >= 3, row >= 3), wrong)
+
+    def test_the_correction_counts_the_earlier_tests(self):
+        c, rng = _chains(), np.random.default_rng(1)
+        for x in c.values():
+            for g in x["R2"].values():
+                for k in g:
+                    g[k]["p"] = float(10 ** rng.uniform(-6, -1))
+        d = read.decide(c, 5)["corrected"]
+        p = {f"{s} R2 {g} {k}": x["R2"][g][k]["p"] for s, x in c.items() for g in x["R2"] for k in x["R2"][g]} | {f"{s} R1 {g} {k}": 1e-9 for s in c for g in range(2, 6) for k in ("before", "once")}
+        want = S.holm({**{f"earlier {i}": 0.0 for i in range(read.EARLIER)}, **p})
+        first = min(p.values())                                  # here the earlier tests stand first and still count in full for the smallest p
+        self.assertAlmostEqual(min(d.values()), first * (read.EARLIER + len(p)))
+        self.assertTrue(all(d[k] >= want[k]["holm"] - 1e-15 for k in p))
+
+    def test_a_change_by_lot_is_as_large_and_knows_nothing(self):
+        found = C.explore(learn.Mind(), {}, 4e6, 3)
+        old, new = I.Improver(learn.Mind()), I.Improver(learn.learned(found), I.draw(I.BIRTH, 5))
+        self.assertGreater(len(new.mind.rules), 0)
+        lot = R.by_lot(old, new, 1)
+        self.assertEqual(len(lot.mind.rules), len(new.mind.rules))
+        far = lambda a, b: np.linalg.norm(I.to_scale(a.settings) - I.to_scale(b.settings))
+        self.assertAlmostEqual(far(old, lot), far(old, new), delta=0.35 * far(old, new))      # settings end at their limits
+        same = [learn.signature(a) == learn.signature(b) for a, b in zip(new.mind.rules, lot.mind.rules)]
+        self.assertLess(sum(same), max(1, len(same)))
+        few = W.curated()["screen"][:20]
+        self.assertTrue((C.examine(lot.mind, "curated", few, 2e4)[:, 0] >= -1).all())
+
+    def test_the_panels_of_a_gate_have_nothing_in_common(self):
+        plan = {"pool": "open", "open_exam": 800, "look": 60, "second": 150, "judge": 400}
+        a, b = R.panel(plan, [0, 1])[1], R.panel(plan, 2)[1]
+        self.assertEqual((len(a), len(b), len(set(a) & set(b))), (534, 266, 0))
+        look, second, judge = R.panels(plan, 1, 2)
+        self.assertEqual(len(set(look) | set(second) | set(judge)), 610)
+        self.assertFalse((set(look) | set(second) | set(judge)) & (set(a) | set(b)))
 
 
 class World(unittest.TestCase):

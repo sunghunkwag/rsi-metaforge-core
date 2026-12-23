@@ -9,6 +9,7 @@ from __future__ import annotations
 import gzip
 import json
 import math
+import statistics
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -17,7 +18,7 @@ import numpy as np
 
 from rsi12 import chain as C, engine as N, world as W
 from rsi12.beside import infix
-from rsi12.run import load_mind, panel
+from rsi12.run import load_mind, name, panel
 
 NAMES = {k: getattr(np, k) for k in ("exp", "log", "sqrt", "sin", "cos", "tan", "tanh", "abs", "arcsin", "arccos")} | {"ln": np.log, "asin": np.arcsin, "acos": np.arccos, "pi": np.pi}
 
@@ -46,18 +47,18 @@ def count(d: Path) -> dict:
         ex = read(d / f"exams_{s}.json.gz")["exams"]
         for g in range(1, len(plan["units"]) + 1):
             if g < len(plan["units"]):
-                parent, hits = c["levels"][g]["parent"]["right"], {}
+                ones, hits = lambda t: t["judged"]["right"].count("1"), {}
+                bar = max(statistics.median(ones(t) for t in c["levels"][g]["tries"] if t["own"]), c["levels"][g]["parent"]["right"].count("1") + plan["judge"] / 100)
                 for arm in ("new", "old", "more"):
-                    t = [paired(r["judged"]["right"], parent) for r in read(d / f"arm_{s}_{g}_{arm}.json.gz")["tries"]]
-                    hits[arm] = (sum(a >= 1 and p < 0.05 for a, p in t), len(t))
+                    t = [ones(r) for r in read(d / f"arm_{s}_{g}_{arm}.json.gz")["tries"]]
+                    hits[arm] = (sum(x >= bar for x in t), len(t))
                 out[f"{s} R2 {g} before"], out[f"{s} R2 {g} more"] = shares(*hits["new"], *hits["old"]), shares(*hits["new"], *hits["more"])
             if g > 1:
-                part = plan["parts"][g - 1][0]
-                rows = {(e["mind"], e["purse"], e["note"]): e["right"] for e in ex if e["part"] == part and e["seed"] == 99}
+                rows = {(e["mind"], e["purse"], e["note"]): e["right"] for e in ex if e["part"] == name(plan["panels"][g - 1][0]) and e["seed"] == 99}
                 own = rows[str(g), plan["purse"], ""]
-                for name, other in (("before", str(g - 1)), ("once", f"once{g}")):
+                for who, other in (("before", str(g - 1)), ("once", f"once{g}")):
                     more = [v for (m, _, note), v in rows.items() if m == other and note == f"matched to the time of {g}"]
-                    out[f"{s} R1 {g} {name}"] = paired(own, more[0] if more else rows[other, plan["purse"], ""])[1]
+                    out[f"{s} R1 {g} {who}"] = paired(own, more[0] if more else rows[other, plan["purse"], ""])[1]
     return out
 
 
@@ -68,8 +69,8 @@ def again(d: Path) -> dict:
         s, plan, n, same, units = c["seed"], c["plan"], 0, 0, 0
         ex = read(d / f"exams_{s}.json.gz")["exams"]
         for g in range(2, len(plan["units"]) + 1):
-            part = plan["parts"][g - 1][0]
-            was = next(e for e in ex if e["mind"] == str(g) and e["part"] == part and e["purse"] == plan["purse"] and e["seed"] == 99 and not e["note"])
+            part = plan["panels"][g - 1][0]
+            was = next(e for e in ex if e["mind"] == str(g) and e["part"] == name(part) and e["purse"] == plan["purse"] and e["seed"] == 99 and not e["note"])
             pool, which = panel(plan, part)
             e = C.exam(load_mind(d, f"{s}_{g}"), pool, which, plan["purse"])
             n += len(e)
@@ -93,17 +94,18 @@ def plain(t: tuple) -> str:
 
 
 def texts(d: Path, points: int = 400) -> dict:
-    """``as said``: the answer is right to one part in 100,000 at nearly all points where the published formula has a value."""
+    """``as said``: the answer is right to one part in 100,000 at nearly all points where the published formula has a value. Answers that the examiner had found wrong are only counted."""
     out, rng = {}, np.random.default_rng(12345)
     for f in sorted(d.glob("chain_*.json.gz")):
         c = read(f)
         s, plan = c["seed"], c["plan"]
-        G, row = len(plan["units"]), {"answers": 0, "as said": 0, "not": []}
+        G, row = len(plan["units"]), {"answers": 0, "as said": 0, "wrong already for the examiner": 0, "not": []}
         mind = load_mind(d, f"{s}_{G}")
-        pool, which = panel(plan, plan["parts"][G - 1][0])
+        pool, which = panel(plan, plan["panels"][G - 1][0])
         for k in which:
             r = N.inquire(W.law(pool, int(k)), mind, plan["purse"], 99 * 100003 + int(k), text=True)
-            if r["right"] == 0:
+            if r["right"] != 1:
+                row["wrong already for the examiner"] += r["right"] == -1
                 continue
             q = W.rows(pool)[int(k)]
             X = rng.uniform(0.5, 3.0, (points, q["d"]))
@@ -117,7 +119,7 @@ def texts(d: Path, points: int = 400) -> dict:
             good = bool(np.quantile(off, 0.95) < 1e-5)
             row["as said"] += good
             if not good:
-                row["not"].append([pool, int(k), r["right"], float(np.median(off)), float(np.quantile(off, 0.95))])
+                row["not"].append([pool, int(k), float(np.median(off)), float(np.quantile(off, 0.95))])
         out[str(s)] = row
         print("texts", s, {k: v if k != "not" else v[:5] for k, v in row.items()}, flush=True)
     return out
