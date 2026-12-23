@@ -160,6 +160,7 @@ typedef struct {
     const double *enough;                       /* [class]: a split that saves this share of the toil is taken at once */
     Store whole[2];                             /* what was found out once: before, and since the last pause */
     double curious;                             /* chance to study an act out of its turn */
+    const double *shake;                        /* [class][act]: added to rate, so that the order of acts is not always the same; or 0 */
 } Mind;
 static int remembers(const Mind *M) { return M->whole[0].n + M->whole[1].n > 0; }
 struct Answer; struct Order;
@@ -678,14 +679,14 @@ static void open_node(Inq *I, Node *o) {
 
 /* one more act on the question itself. Returns 0 when there is none left */
 static int own_act(Inq *I, Node *o) {
-    const Mind *M = I->mind; Record *A = I->rec; Question *q = o->q; const double *y = o->y, *e = o->e, *rate = o->rate; Probe *pr = o->pr; int *ord = o->ord, *rel0 = o->rel0, *rel = o->rel, n0 = o->n0, acts = M->nrules + NSAY + NLOOK;
+    const Mind *M = I->mind; Record *A = I->rec; Question *q = o->q; const double *y = o->y, *e = o->e, *rate = o->rate, *shake = M->shake ? M->shake + (size_t)o->c * (M->nrules + NSAY + NLOOK) : 0; Probe *pr = o->pr; int *ord = o->ord, *rel0 = o->rel0, *rel = o->rel, n0 = o->n0, acts = M->nrules + NSAY + NLOOK;
     int act = -1, step = step_of(o->tries / o->n); double top = -1e9;  /* what saves most for what it takes, as far as the mind knows */
     for (int k = 0; k < acts; k++) {
         if (o->turn[k] < 0 || rate[k] < -1e8) continue;
         double takes = o->dear[k];
         if (k < M->nrules) { const Tree *t = &M->rule[k]; if (t->own == 2) takes += 1; else { const Probe *p = &pr[ord[o->turn[k]]]; takes += t->own ? !p->hasown : 1 + t->np; for (int v = 0; v < t->np; v++) takes += !p->has[t->place[v]]; } }
         else takes = BLOCKS + o->dear[k] / o->once;
-        double s = rate[k] + M->patience[fails_(o->fails[k])] + o->doing[(size_t)k * NSTEP + step] - log(takes + 0.02); if (s > top) { top = s; act = k; }
+        double s = (shake ? rate[k] + shake[k] : rate[k]) + M->patience[fails_(o->fails[k])] + o->doing[(size_t)k * NSTEP + step] - log(takes + 0.02); if (s > top) { top = s; act = k; }
     }
     if (act < 0) return 0;
     Split s; int got = 0, wh = 0; Done *D = A && A->done ? &A->done[(o->cell * acts + act) * NSTEP + step] : 0; o->tries++;

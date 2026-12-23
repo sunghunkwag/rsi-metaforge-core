@@ -65,7 +65,7 @@ class _Store(ctypes.Structure):
 
 class _Mind(ctypes.Structure):
     _fields_ = [("nrules", _I), ("rule", _P), ("say", _P * (SAYMOST + 1)), ("look", _P * (MAXP + 1)), ("npair", _I), ("pair", _P), ("nmore", _I), ("more", _P), ("rate", _P), ("doing", _P), ("patience", _P),
-                ("dear", _P), ("menu", _P), ("toil", _P), ("heavy", _P), ("enough", _P), ("whole", _Store * 2), ("curious", ctypes.c_double)]
+                ("dear", _P), ("menu", _P), ("toil", _P), ("heavy", _P), ("enough", _P), ("whole", _Store * 2), ("curious", ctypes.c_double), ("shake", _P)]
 
 
 class _Record(ctypes.Structure):
@@ -216,15 +216,16 @@ class Mind:
         t.bodies = [tup(b) for b in json.loads(str(z["bodies"]))]
         return cls(t, z["rules"], wholes, _say=[None] + said[:SAYMOST], _look=said[SAYMOST:], _pair=_pairs()[0][z["pair"]], **{k: z[k] for k in cls.TABLES})
 
-    def c(self, rate=None, curious: float = 0.0) -> _Mind:
+    def c(self, shake=None, curious: float = 0.0) -> _Mind:
         from rsi13 import joins
         m, room, more = _Mind(), self.rules if len(self.rules) else np.zeros(1, tree_t), joins.proposals()
-        rate = self.rate if rate is None else np.ascontiguousarray(rate, dtype=float)
-        self._held = (room, rate)                                # keep what the structure points to
+        shake = None if shake is None else np.ascontiguousarray(shake, dtype=float)
+        self._held = (room, shake)                               # keep what the structure points to
         m.nrules, m.rule, m.curious = len(self.rules), room.ctypes.data, curious
         for k in self.TABLES:
             setattr(m, k, getattr(self, k).ctypes.data)
-        m.rate = rate.ctypes.data
+        if shake is not None:
+            m.shake = shake.ctypes.data
         for d in range(1, SAYMOST + 1):
             m.say[d] = self._say[d].ctypes.data
         for w in range(MAXP + 1):
@@ -246,9 +247,9 @@ def _room(n: int) -> np.ndarray:
     return _ROOM[n]
 
 
-def inquire(law: Law, mind: Mind, purse: float, seed: int = 0, rate=None, record: bool = False, text: bool = False, most: dict | None = None) -> dict:
+def inquire(law: Law, mind: Mind, purse: float, seed: int = 0, shake=None, record: bool = False, text: bool = False, most: dict | None = None) -> dict:
     """One inquiry. ``right``: 1 found out and right at 128 fresh points, 0 not found out, -1 found out and wrong. With ``record``: everything that the archive takes."""
-    m = mind.c(rate, mind.curious if record else 0.0)
+    m = mind.c(shake, mind.curious if record else 0.0)
     n, A, r = len(mind.rules), None, None
     if record:
         size = {"study": 60, "trial": 200, "found": 64, "sent": 400, "recalled": 1000, "wholes": 1_000_000, **(most or {})}

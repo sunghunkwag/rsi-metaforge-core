@@ -66,9 +66,9 @@ def explore(mind: Mind, past: Archive, units: float, seed: int, pool=None, remem
         known = [w["order"] if w else [] for w in m.wholes]
         while A.units < units * (p + 1) / th["parts"]:
             k = int(pool[min(len(pool) - 1, np.searchsorted(run, rng.random()))])
-            shaken = m.rate + np.where(m.rate > -1e8, th["noise"] * rng.standard_normal((1, NCLASS, m.acts)), 0)
+            shake = th["noise"] * rng.standard_normal((NCLASS, m.acts))
             m.curious = th["curious"]
-            r = inquire(world.law("curated", k), m, min(th["purse"], units - A.units + 2000), int(rng.integers(1 << 40)), rate=shaken, record=True, most=None if remember else {"wholes": 0})
+            r = inquire(world.law("curated", k), m, min(th["purse"], units - A.units + 2000), int(rng.integers(1 << 40)), shake=shake, record=True, most=None if remember else {"wholes": 0})
             A.units += r["units"]
             A.quantities += 1
             A.found += r["right"] == 1
