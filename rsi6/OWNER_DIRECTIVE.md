@@ -1893,3 +1893,21 @@ blocked, tell me the state of the work.")
 * **The outcome** (2026-12-23). The leap and the recursion hold by the plan's rule, take-off does not, and the laws that the system says in forms of its own are the known ones: "beyond the range of
   human understanding" was not reached. `rsi11/README.md` has the numbers, the failures and the limits.
 * **The model.** What sets off a switch is a classifier of the provider that reads the conversation; no wording in this repository was chosen to avoid it.
+
+## Instruction 48 (2026-12-23, 00:19 UTC; 09:19 KST), verbatim
+
+> 니가 스스로 판단해서 작업하라! 특이점 도달을 목표로
+
+(In English: "Use your own judgement and work! With reaching the singularity as the goal." It was the answer to the question whether pull request #86, the removal of attention and
+transformers, should be merged into `main`.)
+
+**How it is carried out.**
+
+* **The merge.** Pull request #86 was merged into `main` on the same morning (merge commit `403ca4f`). Nothing else was: the drafts #84, #85, #87 and #88 stay drafts, and what follows is on a branch and a draft pull request as well.
+* **What was chosen, and why.** RSI-11 had shown that it pays to learn with what was learnt, but its steps were the session's, it came to rest within ten days, and gates R2 and R3 of instruction 35 had not been run. A system that is to go on improving itself has to be shown to
+  improve *what it improves itself with*. So the next experiment, RSI-12 (`rsi12/`, branch `rsi12/laws-of-laws`), takes these gates as they stand: three rounds in a row in which an improver, made by the improver before it out of itself, is shown to be the better improver, and what it makes the
+  better system. It finds its own steps (rules by which a question falls apart), in a world with many times more to find: whole quantities of published cell models, 2 to 300 variables.
+* **The plan** (`rsi12/PLAN.md`), its predictions and all numbers of the run were committed before the registered run. The panels of the gates are quantities that nobody had read.
+* **The outcome** (2026-12-23, read the same evening; `rsi12/README.md`). By the rule of the plan gate R3 is passed, for the first time in this repository, and by no more than the plan asked for: in two of eight chains three rounds in a row hold, in one of the two by a wide margin everywhere, in the other with one
+  comparison at a corrected p of 0.044. The other six chains break off in one of the rounds. **The singularity was not reached and is not in sight here**: the growth comes to rest after four levels (r, which would have to be 1 or more for a take-off, falls from 0.54 to 0.04), because the system changes itself within a frame that the
+  session made.

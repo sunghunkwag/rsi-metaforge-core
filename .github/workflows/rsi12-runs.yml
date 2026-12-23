@@ -1,0 +1,201 @@
+name: RSI-12 runs
+
+# The runs of rsi12/ on GitHub-hosted runners, so that they depend neither on the machine nor on the time limits of an interactive session. Triggered by a push to a branch
+# named rsi12/run-<name>; the numbers of the run are in rsi12/runs/<name>.json on that branch (rsi12/PLAN.md says what they are for). Nothing is written back to the repository: a
+# result enters it only by a commit.
+on:
+  push:
+    branches:
+      - "rsi12/run-*"
+      - "!rsi12/run-gather*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rsi12-runs-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  OPENBLAS_NUM_THREADS: "1"
+  OMP_NUM_THREADS: "1"
+
+jobs:
+  plan:
+    name: Read the plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      name: ${{ steps.plan.outputs.name }}
+      seeds: ${{ steps.plan.outputs.seeds }}
+      levels: ${{ steps.plan.outputs.levels }}
+      registered: ${{ steps.plan.outputs.registered }}
+      beside: ${{ steps.plan.outputs.beside }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        run: |
+          python3 - "${GITHUB_REF_NAME#rsi12/run-}" <<'PY'
+          import json, os, re, sys
+
+          name = sys.argv[1]
+          if not re.fullmatch(r"[A-Za-z0-9_-]+", name):
+              raise SystemExit("a plan name is letters, digits, '-' and '_'")
+          p = json.load(open(f"rsi12/runs/{name}.json"))
+          if p["pool"] not in ("sealed", "open"):
+              raise SystemExit("a plan names a pool")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write(f"name={name}\nseeds={json.dumps([int(s) for s in p['seeds']])}\nlevels={json.dumps([int(g) for g in p['arm_levels']])}\n")
+              out.write(f"registered={int(p['pool'] == 'sealed')}\nbeside={int(bool(p.get('beside')))}\n")
+          print(json.dumps(p, indent=1))
+          PY
+
+  chain:
+    name: Chain of seed ${{ matrix.seed }}
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: ${{ fromJson(needs.plan.outputs.seeds) }}
+    env:
+      RSI12_REGISTERED: ${{ needs.plan.outputs.registered }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install numpy==2.5.3
+      - run: python -u -W ignore -m rsi12.run chain --seed "${{ matrix.seed }}" --plan "rsi12/runs/${{ needs.plan.outputs.name }}.json" --out out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rsi12-${{ needs.plan.outputs.name }}-chain-${{ matrix.seed }}
+          path: |
+            out
+            !out/state
+          retention-days: 90
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rsi12-${{ needs.plan.outputs.name }}-state-${{ matrix.seed }}
+          path: out
+          retention-days: 5
+
+  arms:
+    name: Improvers of seed ${{ matrix.seed }} at level ${{ matrix.level }}
+    needs: [plan, chain]
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: ${{ fromJson(needs.plan.outputs.seeds) }}
+        level: ${{ fromJson(needs.plan.outputs.levels) }}
+    env:
+      RSI12_REGISTERED: ${{ needs.plan.outputs.registered }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install numpy==2.5.3
+      - uses: actions/download-artifact@v4
+        with:
+          name: rsi12-${{ needs.plan.outputs.name }}-state-${{ matrix.seed }}
+          path: given
+      - run: python -u -W ignore -m rsi12.run arms --seed "${{ matrix.seed }}" --level "${{ matrix.level }}" --plan "rsi12/runs/${{ needs.plan.outputs.name }}.json" --given given --out out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rsi12-${{ needs.plan.outputs.name }}-arms-${{ matrix.seed }}-${{ matrix.level }}
+          path: out
+          retention-days: 90
+
+  once:
+    name: One generation from birth, seed ${{ matrix.seed }}
+    needs: [plan, chain]
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: ${{ fromJson(needs.plan.outputs.seeds) }}
+    env:
+      RSI12_REGISTERED: ${{ needs.plan.outputs.registered }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install numpy==2.5.3
+      - uses: actions/download-artifact@v4
+        with:
+          name: rsi12-${{ needs.plan.outputs.name }}-chain-${{ matrix.seed }}
+          path: given
+      - run: python -u -W ignore -m rsi12.run once --seed "${{ matrix.seed }}" --plan "rsi12/runs/${{ needs.plan.outputs.name }}.json" --given given --out out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rsi12-${{ needs.plan.outputs.name }}-once-${{ matrix.seed }}
+          path: out
+          retention-days: 90
+
+  exams:
+    name: Exams of seed ${{ matrix.seed }}
+    needs: [plan, chain, once]
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: ${{ fromJson(needs.plan.outputs.seeds) }}
+    env:
+      RSI12_REGISTERED: ${{ needs.plan.outputs.registered }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install numpy==2.5.3
+      - uses: actions/download-artifact@v4
+        with:
+          name: rsi12-${{ needs.plan.outputs.name }}-chain-${{ matrix.seed }}
+          path: given
+      - uses: actions/download-artifact@v4
+        with:
+          name: rsi12-${{ needs.plan.outputs.name }}-once-${{ matrix.seed }}
+          path: given
+      - run: python -u -W ignore -m rsi12.run exams --seed "${{ matrix.seed }}" --plan "rsi12/runs/${{ needs.plan.outputs.name }}.json" --given given --out out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rsi12-${{ needs.plan.outputs.name }}-exams-${{ matrix.seed }}
+          path: out
+          retention-days: 90
+
+  beside:
+    name: Other systems on the same quantities
+    needs: plan
+    if: needs.plan.outputs.beside == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    env:
+      RSI12_REGISTERED: ${{ needs.plan.outputs.registered }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install numpy==2.5.3 pyoperon==0.6.2
+      - run: python -u -W ignore -m rsi12.run beside --plan "rsi12/runs/${{ needs.plan.outputs.name }}.json" --out out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rsi12-${{ needs.plan.outputs.name }}-beside
+          path: out
+          retention-days: 90

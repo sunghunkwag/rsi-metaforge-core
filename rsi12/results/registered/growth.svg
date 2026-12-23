@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 430" width="860" height="430" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+<rect width="860" height="430" fill="#ffffff"/>
+<line x1="56" x2="610" y1="372.0" y2="372.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="46.0" y="376.5" text-anchor="end" fill="#666666">0%</text>
+<line x1="56" x2="610" y1="322.6" y2="322.6" stroke="#e6e6e6" stroke-width="1"/>
+<text x="46.0" y="327.1" text-anchor="end" fill="#666666">10%</text>
+<line x1="56" x2="610" y1="273.1" y2="273.1" stroke="#e6e6e6" stroke-width="1"/>
+<text x="46.0" y="277.6" text-anchor="end" fill="#666666">20%</text>
+<line x1="56" x2="610" y1="223.7" y2="223.7" stroke="#e6e6e6" stroke-width="1"/>
+<text x="46.0" y="228.2" text-anchor="end" fill="#666666">30%</text>
+<line x1="56" x2="610" y1="174.3" y2="174.3" stroke="#e6e6e6" stroke-width="1"/>
+<text x="46.0" y="178.8" text-anchor="end" fill="#666666">40%</text>
+<line x1="56" x2="610" y1="124.9" y2="124.9" stroke="#e6e6e6" stroke-width="1"/>
+<text x="46.0" y="129.4" text-anchor="end" fill="#666666">50%</text>
+<line x1="56" x2="610" y1="75.4" y2="75.4" stroke="#e6e6e6" stroke-width="1"/>
+<text x="46.0" y="79.9" text-anchor="end" fill="#666666">60%</text>
+<line x1="56" x2="610" y1="26.0" y2="26.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="46.0" y="30.5" text-anchor="end" fill="#666666">70%</text>
+<text x="56.0" y="394.0" text-anchor="middle" fill="#666666">birth</text>
+<text x="166.8" y="394.0" text-anchor="middle" fill="#666666">1</text>
+<text x="277.6" y="394.0" text-anchor="middle" fill="#666666">2</text>
+<text x="388.4" y="394.0" text-anchor="middle" fill="#666666">3</text>
+<text x="499.2" y="394.0" text-anchor="middle" fill="#666666">4</text>
+<text x="610.0" y="394.0" text-anchor="middle" fill="#666666">5</text>
+<text x="333.0" y="418.0" text-anchor="middle" fill="#666666">levels: how many times the system has made its successor</text>
+<polyline points="277.6,179.6 388.4,165.6 499.2,115.5 610.0,107.8" fill="none" stroke="#f47230" stroke-width="1" stroke-opacity="0.35" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="277.6,176.5 388.4,133.5 499.2,105.4 610.0,122.3" fill="none" stroke="#f47230" stroke-width="1" stroke-opacity="0.35" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="277.6,150.5 388.4,144.1 499.2,108.2 610.0,117.7" fill="none" stroke="#f47230" stroke-width="1" stroke-opacity="0.35" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="277.6,153.4 388.4,148.4 499.2,105.7 610.0,97.3" fill="none" stroke="#f47230" stroke-width="1" stroke-opacity="0.35" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="277.6,198.1 388.4,158.0 499.2,140.9 610.0,108.0" fill="none" stroke="#f47230" stroke-width="1" stroke-opacity="0.35" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="277.6,160.3 388.4,138.4 499.2,114.8 610.0,108.5" fill="none" stroke="#f47230" stroke-width="1" stroke-opacity="0.35" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="277.6,177.4 388.4,157.7 499.2,108.2 610.0,110.6" fill="none" stroke="#f47230" stroke-width="1" stroke-opacity="0.35" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="277.6,167.8 388.4,173.6 499.2,111.8 610.0,104.9" fill="none" stroke="#f47230" stroke-width="1" stroke-opacity="0.35" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="56.0,324.4 166.8,230.2 277.6,129.7 388.4,66.9 499.2,61.3 610.0,57.8" fill="none" stroke="#257de0" stroke-width="1" stroke-opacity="0.35" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="56.0,324.4 166.8,256.2 277.6,145.5 388.4,92.3 499.2,60.5 610.0,76.8" fill="none" stroke="#257de0" stroke-width="1" stroke-opacity="0.35" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="56.0,324.4 166.8,200.5 277.6,117.9 388.4,95.2 499.2,80.7 610.0,70.9" fill="none" stroke="#257de0" stroke-width="1" stroke-opacity="0.35" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="56.0,324.4 166.8,246.1 277.6,155.7 388.4,84.1 499.2,50.4 610.0,58.3" fill="none" stroke="#257de0" stroke-width="1" stroke-opacity="0.35" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="56.0,324.4 166.8,269.9 277.6,132.2 388.4,73.6 499.2,63.3 610.0,49.0" fill="none" stroke="#257de0" stroke-width="1" stroke-opacity="0.35" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="56.0,324.4 166.8,258.4 277.6,142.8 388.4,119.7 499.2,84.7 610.0,75.3" fill="none" stroke="#257de0" stroke-width="1" stroke-opacity="0.35" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="56.0,324.4 166.8,212.2 277.6,124.1 388.4,100.4 499.2,68.8 610.0,64.2" fill="none" stroke="#257de0" stroke-width="1" stroke-opacity="0.35" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="56.0,324.4 166.8,199.3 277.6,134.1 388.4,88.4 499.2,85.8 610.0,60.5" fill="none" stroke="#257de0" stroke-width="1" stroke-opacity="0.35" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="277.6,170.4 388.4,152.4 499.2,113.8 610.0,109.6" fill="none" stroke="#f47230" stroke-width="2.5" stroke-opacity="1.0" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="277.6" cy="170.4" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="388.4" cy="152.4" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="499.2" cy="113.8" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="610.0" cy="109.6" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="624.0" y="110.6" text-anchor="start" fill="#191919" font-weight="600">53%, one long generation</text>
+<text x="624.0" y="127.6" text-anchor="start" fill="#666666">with the same budget</text>
+<polyline points="56.0,324.4 166.8,234.1 277.6,135.2 388.4,90.1 499.2,69.4 610.0,64.1" fill="none" stroke="#257de0" stroke-width="2.5" stroke-opacity="1.0" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="56.0" cy="324.4" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="166.8" cy="234.1" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="277.6" cy="135.2" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="388.4" cy="90.1" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="499.2" cy="69.4" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="610.0" cy="64.1" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="624.0" y="65.1" text-anchor="start" fill="#191919" font-weight="600">62%, mean of 8 chains</text>
+<text x="624.0" y="82.1" text-anchor="start" fill="#666666">each level improves the next</text>
+</svg>
