@@ -51,23 +51,26 @@ class Run:
         return self.arms.get((seed, level, arm), [])
 
 
-def gate_one(run: Run, seed: int, g: int, first: str | None = None, seed_=99, note="") -> dict:
-    """R1 at level g: the mind that improver g - 1 found, against the mind before it and against one generation with the whole budget, on two sealed parts."""
+def pair(run: Run, a: dict, b: dict, part) -> dict:
+    """Two exams on the same panel: the test of the gates, and beside it the test in which whole models flip their sign."""
+    pool = "uncurated" if run.plan["pool"] == "sealed" else "curated"
+    m = S.mcnemar(right(a), right(b))
+    m["p by model"] = S.by_group(right(a).astype(int) - right(b).astype(int), [W.model_of(pool, int(q)) for q in panel(run.plan, part)])["p"]
+    return {**m, "cpu": [a["cpu"], b["cpu"]], "purse of the second": b["purse"]}
+
+
+def gate_one(run: Run, seed: int, g: int) -> dict:
+    """R1 at level g: the mind that improver g - 1 found, against the mind before it and against one generation with the whole budget, on two panels of its own."""
     purse, out = run.plan["purse"], {}
-    first = first or str(g)
     for k, part in enumerate(run.plan["parts"][g - 1]):
-        pool = "uncurated" if run.plan["pool"] == "sealed" else "curated"
-        a = run.exam(seed, first, part, purse, seed_, note)
-        for other in [str(g - 1)] + ([f"once{g}"] if g > 1 else []):
-            b = run.exam(seed, other, part, None, 99, "matched") if not note and seed_ == 99 else None
-            b = b if b is not None and b["note"] == f"matched to the time of {g}" else run.exam(seed, other, part, purse)
-            m = S.mcnemar(right(a), right(b))
-            models = [W.model_of(pool, int(q)) for q in panel(run.plan, part)]
-            m["p by model"] = S.by_group(right(a).astype(int) - right(b).astype(int), models)["p"]
-            m["time"] = [a["cpu"], b["cpu"]]
-            m["purse of the second"] = b["purse"]
-            m["area"] = [round(area(a, purse), 4), round(area(b, purse), 4)]
-            out[f"S{k + 1} against {'the mind before' if other == str(g - 1) else 'once'}"] = m
+        a, row = run.exam(seed, str(g), part, purse), {}
+        for name, other in (("before", str(g - 1)), ("once", f"once{g}")):
+            b = run.exam(seed, other, part, None, 99, f"matched to the time of {g}") or run.exam(seed, other, part, purse)      # with more to spend, if the first side took more time
+            if b:
+                row[name] = pair(run, a, b, part)
+        again, lot = run.exam(seed, str(g), part, purse, 98, "itself"), run.exam(seed, f"by lot {g}", part, purse, 99, "the mind before")
+        row["null: itself under another seed"], row["null: a change by lot"] = pair(run, again, a, part), pair(run, lot, run.exam(seed, str(g - 1), part, purse), part)
+        out[f"S{k + 1}"] = row
     return out
 
 
@@ -76,21 +79,120 @@ def panel(plan, part):
     return f(plan, part)[1]
 
 
+TWO = (("before", "new", "old"), ("more", "new", "more"), ("null: other seeds", "again", "new"), ("null: a change by lot", "by lot", "old"))
+
+
 def gate_two(run: Run, seed: int, g: int) -> dict:
-    """R2 at level g: improver g, which improver g - 1 made of itself, against improver g - 1, from the same snapshot. What share of the tries beat the parent, by the rule of the gates, on the examiner's
-    panel of the level?"""
+    """R2 at level g: improver g, which improver g - 1 made of itself, against improver g - 1, from the same snapshot; and against improver g - 1 with all that went into making the new one on top.
+    What share of the tries beat the parent, by the rule of the gates, on the examiner's panel of the level?"""
     purse, l = run.plan["purse"], run.chain[seed]["levels"][g]
     parent = right(l["parent"])
     def side(arm):
         t = run.tries(seed, g, arm)
         return {"beat": sum(S.better(right(x["judged"]), parent) for x in t), "of": len(t), "units": t[0]["units"], "found": round(100 * float(np.mean([right(x["judged"]).mean() for x in t])), 2),
-                "judged": [round(area(x["judged"], purse), 4) for x in t]} if t else None
+                "judged": [round(area(x["judged"], purse), 4) for x in t], "cpu": round(sum(sum(x["cpu"][:2]) for x in t), 1)} if t else None
     out = {"parent": round(area(l["parent"], purse), 4), "parent found": 100 * float(parent.mean())}
-    for name, x, y in (("against the one before", "new", "old"), ("against the one before with as much on top as the new one took", "new", "more"), ("null: other seeds", "again", "new"), ("null: shuffled", "shuffled", "old")):
+    for name, x, y in TWO:
         a, b = side(x), side(y)
         if a and b:
             out[name] = {"first": a, "second": b, "p": S.fisher(a["beat"], a["of"], b["beat"], b["of"]), "rank": S.rank(a["judged"], b["judged"])}
     return out
+
+
+def decide(chains: dict, levels: int) -> dict:
+    """The rules of the plan. Deciding tests: at every level and in every chain two of R2 and, on S1, two of R1; Holm's procedure over all of them, with every deciding test of the earlier protocols
+    counted as if it stood before these. S2 is a second hurdle, not a second chance: there the same comparisons have to come out again, each at 0.05."""
+    tests = {}
+    for s, c in chains.items():
+        for g, r in c["R2"].items():
+            tests.update({(s, "R2", g, k): r[k]["p"] for k in ("before", "more")})
+        for g, r in c["R1"].items():
+            tests.update({(s, "R1", g, k): r["S1"][k]["p"] for k in ("before", "once") if k in r["S1"]} if g > 1 else {})
+    order, level, corrected = sorted(tests, key=tests.get), 0.0, {}
+    for i, k in enumerate(order):
+        level = max(level, min(1.0, (EARLIER + len(order) - i) * tests[k]))
+        corrected[k] = level
+    out = {"tests": len(tests), "earlier": EARLIER, "corrected": {" ".join(map(str, k)): v for k, v in corrected.items()}, "chains": {}}
+    for s, c in chains.items():
+        two = {g: all(corrected[s, "R2", g, k] <= ALPHA for k in ("before", "more")) for g in c["R2"]}
+        one = {g: all(corrected[s, "R1", g, k] <= ALPHA and r["S1"][k]["points"] >= 1 and all(r[t][k]["p"] <= ALPHA and r[t][k]["points"] >= 1 for t in r if t != "S1") for k in ("before", "once"))
+               for g, r in c["R1"].items() if g > 1}
+        rounds = {g: two.get(g, False) and one.get(g + 1, False) for g in range(1, levels)}
+        run, best = 0, 0
+        for g in range(1, levels):
+            run = run + 1 if rounds[g] else 0
+            best = max(best, run)
+        out["chains"][s] = {"R2": two, "R1": one, "rounds": rounds, "rounds in a row": best, "R3": best >= 3}
+    n = sum(v["R3"] for v in out["chains"].values())
+    out["chains with R3"], out["R3"] = n, n >= 2
+    return out
+
+
+def nulls(chains: dict, tests: int) -> dict:
+    """Would the gates have passed something that is no improvement? The first level of Holm's procedure for all, as for a single test among as many."""
+    at, out = ALPHA / (EARLIER + tests), {}
+    for gate, names in (("R2", ("null: other seeds", "null: a change by lot")), ("R1", ("null: itself under another seed", "null: a change by lot"))):
+        for name in names:
+            rows = [(s, g, (r if gate == "R2" else r["S1"])[name]) for s, c in chains.items() for g, r in c[gate].items() if g > 1 or gate == "R2"]
+            out[f"{gate}, {name[6:]}"] = {"of": len(rows), "p below 0.05": sum(r["p"] < ALPHA for *_, r in rows), "passed": [[s, g] for s, g, r in rows if r["p"] <= at and r.get("points", 1) >= 1]}
+    return out
+
+
+SHARE = 0.30                                                     # efficiency: what a mind takes until it has found out this share of the quantities
+
+
+def whole(run: Run, seed: int, mind: str, purse: float) -> tuple:
+    """All panels together: what every quantity took (inf: not found out), and how many answers were wrong."""
+    parts = range(W.PARTS) if run.plan["pool"] == "sealed" else [0]
+    e = [run.exam(seed, mind, p, purse) for p in parts]
+    return np.concatenate([np.where(right(x), np.array(x["units"], float), np.inf) for x in e]), sum(x["right"].count("2") for x in e)
+
+
+def growth(run: Run) -> dict:
+    """Every mind of every chain on all panels: found out by purse; the units that it takes for SHARE of them; and what a round brought for what it took: r = growth of efficiency over growth of all the
+    effective units so far, both in logarithms (units count as many times as the explorer is more efficient than the mind of birth). With r at 1 or more, rounds of the same size would come faster and faster."""
+    purses, most, out = run.plan["purses"], max(run.plan["purses"]), {}
+    for s in run.seeds:
+        rows, G = {}, len(run.plan["units"])
+        for n in [str(g) for g in range(G + 1)] + [f"once{g}" for g in range(2, G + 1)]:
+            u, wrong = whole(run, s, n, most)
+            rows[n] = {"found": {f"{p:.0e}": round(100 * float((whole(run, s, n, p)[0] < np.inf).mean()), 2) for p in purses}, "wrong": wrong, "of": len(u), "units for the share": float(np.sort(u)[int(np.ceil(SHARE * len(u))) - 1])}
+            f = run.exam(s, n, "physics", most)
+            if f:
+                rows[n]["physics"] = {f"{p:.0e}": round(100 * float(right(run.exam(s, n, "physics", p)).mean()), 2) for p in purses}
+                rows[n]["physics wrong"] = f["right"].count("2")
+        eff = [rows["0"]["units for the share"] / rows[str(g)]["units for the share"] for g in range(G + 1)]
+        put = np.cumsum([u * e for u, e in zip(run.plan["units"], eff)])
+        out[s] = {"minds": rows, "times as efficient": [round(e, 2) for e in eff], "r": [round(float(np.log(eff[g + 1] / eff[g]) / np.log(put[g] / put[g - 1])), 3) for g in range(1, G)]}
+    r = np.array([v["r"] for v in out.values()], float)
+    last = r[:, -2:].mean(1)
+    return {"share": SHARE, "chains": out, "r, mean over chains": [round(float(x), 3) for x in r.mean(0)], "take-off": bool((last >= 1).all())}
+
+
+def beside(run: Run) -> dict:
+    """What other systems found of the same quantities (beside.py), and what the last minds here found of them."""
+    out, G = {}, len(run.plan["units"])
+    where = {(panel_pool(run.plan, p), int(k)): (p, i) for p in (range(W.PARTS) if run.plan["pool"] == "sealed" else [0]) for i, k in enumerate(panel(run.plan, p))}
+    def ours(items, purse):
+        return round(100 * float(np.mean([[right(run.exam(s, str(G), where[i][0], purse))[where[i][1]] for i in items] for s in run.seeds])), 2)
+    for name in ("former", "operon"):
+        f = run.d / f"{name}.json.gz"
+        if not f.exists():
+            continue
+        x = load(f)
+        if name == "former":
+            items = [(q, k) for q, k, _ in next(iter(x.values()))["exam"]]
+            out[name] = {"quantities": len(items), **{f"{p:.0e}": {"RSI-11": [round(100 * float(np.mean([u is not None and u <= p for *_, u in v["exam"]])), 2) for v in x.values()], "last minds": ours(items, p)} for p in run.plan["purses"]}}
+        else:
+            items = [(r["pool"], r["quantity"]) for r in x["quantities"]]
+            out[name] = {"quantities": len(items), "found": round(100 * float(np.mean([r["right"] for r in x["quantities"]])), 2), "explained to 0.1%": round(100 * float(np.mean([(r["one_minus_r2"] or 1) < 1e-3 for r in x["quantities"]])), 2),
+                         "cpu of one": round(float(np.mean([r["cpu"] for r in x["quantities"]])), 1), "last minds": {f"{p:.0e}": ours(items, p) for p in run.plan["purses"]}}
+    return out
+
+
+def panel_pool(plan, part):
+    from rsi12.run import panel as f
+    return f(plan, part)[0]
 
 
 def main() -> None:
@@ -99,22 +201,34 @@ def main() -> None:
     G, out = len(run.plan["units"]), {"plan": run.plan, "chains": {}}
     for s in run.seeds:
         L = run.chain[s]["levels"]
-        c = {"R1": {}, "R2": {}, "cost": [l["cost"] for l in L], "wall": [l["wall"] for l in L]}
+        c = {"R1": {}, "R2": {}, "cost": [l["cost"] for l in L], "explored": np.cumsum(run.plan["units"]).tolist(), "wall": [l["wall"] for l in L]}
         for g in range(1, G + 1):
-            if s in run.exams and run.exam(s, str(g), run.plan["parts"][g - 1][0], run.plan["purse"]):
+            if s in run.exams and run.plan["parts"][g - 1]:
                 c["R1"][g] = gate_one(run, s, g)
             if g < G and run.tries(s, g, "old"):
                 c["R2"][g] = gate_two(run, s, g)
         out["chains"][s] = c
         print(f"== chain {s}: cost by level", " ".join(f"{x:.1e}" for x in c["cost"]))
         for g in range(1, G + 1):
-            r = c["R1"].get(g)
-            if r:
-                print(f"   R1({g})", "; ".join(f"{k}: {v['points']:+.1f} ({100 * v['first']:.1f} vs {100 * v['second']:.1f}) p {v['p']:.1e}/{v['p by model']:.1e}" for k, v in r.items()))
+            for t, r in c["R1"].get(g, {}).items():
+                print(f"   R1({g}) {t}", "; ".join(f"{k}: {v['points']:+.1f} ({100 * v['first']:.1f} vs {100 * v['second']:.1f}) p {v['p']:.1e}/{v['p by model']:.1e}" for k, v in r.items()))
             r = c["R2"].get(g)
             if r:
-                m = lambda v: f"{np.mean(v['judged']):.3f} {v['found']:.1f} {v['beat']}/{v['of']}"
-                print(f"   R2({g}) parent {r['parent']:.3f}; " + "; ".join(f"{k}: {m(v['first'])} vs {m(v['second'])} p {v['p']:.1e} rank {v['rank']['chance']:.2f} p {v['rank']['p']:.1e}" for k, v in r.items() if not k.startswith("parent")))
+                m = lambda v: f"{np.mean(v['judged']):.3f} {v['found']:.1f}% {v['beat']}/{v['of']}"
+                print(f"   R2({g}) parent {r['parent']:.3f} {r['parent found']:.1f}%; " + "; ".join(f"{k}: {m(v['first'])} vs {m(v['second'])} p {v['p']:.1e} rank {v['rank']['chance']:.2f}" for k, v in r.items() if not k.startswith("parent")))
+    if all(c["R1"] and c["R2"] for c in out["chains"].values()):
+        out["decisions"] = decide(out["chains"], G)
+        out["nulls"] = nulls(out["chains"], out["decisions"]["tests"])
+        for s, c in out["decisions"]["chains"].items():
+            print(f"chain {s}: R2", c["R2"], "R1", c["R1"], "rounds in a row", c["rounds in a row"])
+        print("R3 in", out["decisions"]["chains with R3"], "chains:", out["decisions"]["R3"])
+        print("nulls", json.dumps(out["nulls"]))
+        out["growth"] = growth(run)
+        for s, v in out["growth"]["chains"].items():
+            print(f"chain {s}: times as efficient", v["times as efficient"], "r", v["r"], "|", "; ".join(f"{n} {m['found']} {m.get('physics', '')}" for n, m in v["minds"].items()))
+        print("r", out["growth"]["r, mean over chains"], "take-off", out["growth"]["take-off"])
+        out["beside"] = beside(run)
+        print("beside", json.dumps(out["beside"]))
     (d / "reading.json").write_text(json.dumps(out, indent=1))
 
 

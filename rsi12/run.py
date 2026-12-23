@@ -2,7 +2,7 @@
 
   chain  --seed C              the chain of one seed: at every level the tries of its improver, the mind that is kept, and the next improver
   arms   --seed C --level G    from the snapshot of level G, tries of several improvers, all with the units of that level: the new improver (new), the one before it, which made it (old), the old one
-                               with all that went into making the new one on top (more), the new one under other seeds (again), the new one with its knowledge shuffled (shuffled)
+                               with all that went into making the new one on top (more), the new one under other seeds (again), the old one after as large a change by lot (by lot)
   once   --seed C              for every level, one generation from birth with everything that the chain had spent by then, on tries and on looks
   exams  --seed C              the panels of the gates, and every mind at every purse
   beside                       other systems on the same quantities (beside.py)
@@ -21,9 +21,9 @@ import numpy as np
 
 from rsi11 import engine as E
 from rsi12 import chain as C, engine as N, improver as I, stats as S, world as W
-from rsi12.learn import Archive, learned
+from rsi12.learn import Archive, learned, signature
 
-ARMS = {"old": 2000, "more": 4000, "again": 6000, "shuffled": 8000, "new": 10000}
+ARMS = {"old": 2000, "more": 4000, "again": 6000, "by lot": 8000, "new": 10000}
 
 
 def write(path: Path, what) -> None:
@@ -83,14 +83,35 @@ def panel(plan: dict, part: int) -> tuple:
     return ("uncurated", W.sealed(part)) if plan["pool"] == "sealed" else ("curated", open_exam(plan)[0])
 
 
-def shuffled(new: I.Improver, seed: int) -> I.Improver:
-    """As much changed, but at random: what the mind expects of every act is dealt out among the acts by lot, and so is what the settings were changed by."""
-    m, rng = N.Mind.unpack(new.mind.pack()), np.random.default_rng([41, seed])
-    p, n = rng.permutation(m.acts), len(m.rules)
-    m.rate, m.doing = np.ascontiguousarray(m.rate[:, :, p]), np.ascontiguousarray(m.doing[:, :, p])
-    m.rate[:, :, n:] = np.where(m.rate[:, :, n:] < -1e8, -8.0, m.rate[:, :, n:])      # every search stays possible
-    birth = I.to_scale(I.BIRTH)
-    return I.Improver(m, I.from_scale(birth + rng.permutation(I.to_scale(new.settings) - birth)))
+def jumbled(t, rng):
+    """A rule of the same shape, by lot: every operation another one of as many operands, what stands at the ends dealt out anew, other places."""
+    t, n = t.copy(), int(t["n"])
+    ends = [i for i in range(n) if t["op"][i] < 0 or E.ARITY[int(t["op"][i])] == 0]
+    deal = rng.permutation(ends)
+    op, a, num = t["op"].copy(), t["a"].copy(), t["num"].copy()
+    for i, j in zip(ends, deal):
+        t["op"][i], t["a"][i], t["num"][2 * i:2 * i + 2] = op[j], a[j], num[2 * j:2 * j + 2]
+    for i in range(n):
+        o = int(t["op"][i])
+        if o >= 0 and E.ARITY[o]:
+            t["op"][i] = rng.choice(N.UNARY if E.ARITY[o] == 1 else N.BINARY)
+        t["on"][i] = t["op"][i] == -2 or (t["op"][i] >= 0 and any(t["on"][t[k][i]] for k in "ab"[:E.ARITY[int(t["op"][i])]])) or (t["op"][i] == -4 and t["on"][t["a"][i]])
+    k = int(t["np"]) if t["own"] < 2 else 1
+    t["place"][:k] = rng.permutation(N.NPLACE)[:k]
+    return t
+
+
+def by_lot(old: I.Improver, new: I.Improver, seed: int) -> I.Improver:
+    """The old improver after a change of the same kind and size as the one that made the new one, but by lot: as many rules more, of the same shapes, from which as much is expected; the settings as
+    far away in another direction."""
+    rng, have = np.random.default_rng([41, seed]), {signature(t) for t in old.mind.rules}
+    at = [k for k, t in enumerate(new.mind.rules) if signature(t) not in have]
+    n, more = len(old.mind.rules), {k: (jumbled(new.mind.rules[k], rng), 1) for k in at}
+    m = C.widened(old.mind, more)                                # none of them is in the library yet: now each takes the place of the rule that it is a jumble of
+    m.rate[:, :, n:n + len(at)], m.dear[:, n:n + len(at)] = new.mind.rate[0][:, at], new.mind.dear[:, at]
+    a, b = I.to_scale(old.settings), I.to_scale(new.settings)
+    z = rng.standard_normal(len(a))
+    return I.Improver(m, I.from_scale(a + np.linalg.norm(b - a) * z / np.linalg.norm(z)))
 
 
 def keep_mind(out: Path, name: str, mind) -> None:
@@ -140,10 +161,10 @@ def run_arms(plan: dict, seed: int, level: int, given: Path, out: Path) -> None:
         s = pickle.load(f)
     look, _, judge = panels(plan, seed, level)
     units, n, parent = plan["units"][level], plan["tries"], took_right(s["parent"])
-    who = {"new": (s["new"], units), "old": (s["old"], units), "more": (s["old"], units + s["cost"][level - 1] / n), "again": (s["new"], units), "shuffled": (shuffled(s["new"], seed * 100 + level), units)}
+    who = {"new": (s["new"], units), "old": (s["old"], units), "more": (s["old"], units + s["cost"][level - 1] / n), "again": (s["new"], units), "by lot": (by_lot(s["old"], s["new"], seed * 100 + level), units)}
     for arm in plan["arms"]:
         tries = C.attempts({arm: who[arm][0]}, s["archive"], [(arm, seed * 10 ** 7 + level * 10 ** 5 + ARMS[arm] + i, who[arm][1], True) for i in range(n)], look, plan["look_purse"], ("curated", judge, plan["purse"]))
-        write(out / f"arm_{seed}_{level}_{arm}.json.gz", {"seed": seed, "level": level, "arm": arm, "tries": [row(r) for r in tries]})
+        write(out / f"arm_{seed}_{level}_{arm.replace(' ', '-')}.json.gz", {"seed": seed, "level": level, "arm": arm, "tries": [row(r) for r in tries]})
         beat = [S.better(took_right(r["judged"]), parent) for r in tries]
         print("ARM", json.dumps({"arm": arm, "level": level, "units": who[arm][1], "parent": round(C.area(C.took(s["parent"]), plan["purse"]), 4), "beat": sum(beat), "of": n,
                                  "judged": [round(C.area(C.took(r["judged"]), plan["purse"]), 3) for r in tries]}), flush=True)
@@ -181,7 +202,7 @@ def run_exams(plan: dict, seed: int, given: Path, out: Path) -> None:
         for part in plan["parts"][g - 1]:
             e = {n: sit(n, minds[n], part, purse) for n in (str(g), *others)}
             sit(str(g), minds[str(g)], part, purse, 98, "itself under another seed")
-            sit(f"shuffled {g}", shuffled(I.Improver(minds[str(g)]), seed * 100 + g).mind, part, purse, 99, "a change of the same size at random")
+            sit(f"by lot {g}", by_lot(I.Improver(minds[str(g - 1)]), I.Improver(minds[str(g)]), seed * 100 + g).mind, part, purse, 99, "the mind before after as large a change by lot")
             for n in others:
                 ratio = float(e[str(g)][:, 4].sum() / e[n][:, 4].sum())
                 if ratio > 1.1:                                  # the first side took more time: the second gets as much more to spend

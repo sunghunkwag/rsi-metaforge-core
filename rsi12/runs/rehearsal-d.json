@@ -1,2 +1,2 @@
 {"pool": "open", "seeds": [5, 6, 7, 8], "units": [2e6, 5e6, 1.25e7, 3.1e7, 7.8e7], "work": 32, "itself": 64, "look": 100, "look_purse": 50000, "finalists": 8, "second": 150, "judge": 400, "purse": 300000,
- "purses": [100000, 300000, 1000000], "open_exam": 800, "tries": 96, "arms": ["new", "old", "more", "again", "shuffled"], "arm_levels": [1, 2, 3, 4], "parts": [[0], [0], [0], [0], [0]], "beside": null}
+ "purses": [100000, 300000, 1000000], "open_exam": 800, "tries": 96, "arms": ["new", "old", "more", "again", "by lot"], "arm_levels": [1, 2, 3, 4], "parts": [[0], [0], [0], [0], [0]], "beside": null}
