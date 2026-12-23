@@ -218,15 +218,17 @@ class Learning(unittest.TestCase):
 
 class Tests(unittest.TestCase):
     def test_exact_tests_against_counting(self):
-        self.assertAlmostEqual(S.fisher(8, 10, 3, 10), sum(comb(10, i) * comb(10, 11 - i) for i in range(8, 11)) / comb(20, 11))
-        self.assertAlmostEqual(S.mcnemar([1] * 5 + [0], [0] * 5 + [1])["p"], (6 + 1) / 64)
+        self.assertAlmostEqual(S.fisher(8, 10, 3, 10), 2 * sum(comb(10, i) * comb(10, 11 - i) for i in range(8, 11)) / comb(20, 11))
+        self.assertAlmostEqual(S.fisher(8, 10, 3, 10), S.fisher(3, 10, 8, 10))
+        self.assertAlmostEqual(S.mcnemar([1] * 5 + [0], [0] * 5 + [1])["p"], 2 * (6 + 1) / 64)
+        self.assertAlmostEqual(S.mcnemar([1] * 5 + [0], [0] * 5 + [1])["p"], S.mcnemar([0] * 5 + [1], [1] * 5 + [0])["p"])
         rng = np.random.default_rng(1)
         for _ in range(3):
             a, b = rng.normal(0.5, 1, 5), rng.normal(0, 1, 5)
             pool, u = np.r_[a, b], (a[:, None] > b[None]).sum()
-            hits = [(pool[list(ix)][:, None] > np.delete(pool, list(ix))[None]).sum() >= u for ix in itertools.combinations(range(10), 5)]
-            self.assertAlmostEqual(S.rank(a, b)["p"], np.mean(hits))
-        self.assertAlmostEqual(S.by_group([1] * 6, "abcdef")["p"], 1 / 64, delta=0.003)
+            hits = [(pool[list(ix)][:, None] > np.delete(pool, list(ix))[None]).sum() >= max(u, 25 - u) for ix in itertools.combinations(range(10), 5)]
+            self.assertAlmostEqual(S.rank(a, b)["p"], min(1, 2 * np.mean(hits)))
+        self.assertAlmostEqual(S.by_group([1] * 6, "abcdef")["p"], 2 / 64, delta=0.003)
 
     def test_a_gate_can_fail(self):
         self.assertGreater(S.mcnemar([1, 0, 1, 0], [0, 1, 0, 1])["p"], 0.5)
@@ -235,22 +237,26 @@ class Tests(unittest.TestCase):
 
 def _chains(**wrong) -> dict:
     """Two chains of five levels in which everything holds, but for what is named: R1_3_S1_once=(p, points) in the first chain."""
+    two = lambda p, points=5.0: {"p": p, "first": {"beat": 40 if points > 0 else 5, "of": 96}, "second": {"beat": 10, "of": 96}}
     def cell(gate, g, k, t=None):
         p, points = wrong.get("_".join(map(str, (gate, g, *([t] if t else []), k))), (1e-9, 5.0))
-        return {"p": p, "points": points}
-    good = lambda: {"R2": {g: {k: {"p": 1e-9} for k in ("before", "more")} for g in range(1, 5)}, "R1": {g: {t: {k: {"p": 1e-9, "points": 5.0} for k in ("before", "once")} for t in ("S1", "S2")} for g in range(2, 6)}}
+        return {"p": p, "points": points} if gate == "R1" else two(p, points)
+    good = lambda: {"R2": {g: {k: two(1e-9) for k in ("before", "more")} for g in range(1, 5)}, "R1": {g: {t: {k: {"p": 1e-9, "points": 5.0} for k in ("before", "once")} for t in ("S1", "S2")} for g in range(2, 6)}}
     first = {"R2": {g: {k: cell("R2", g, k) for k in ("before", "more")} for g in range(1, 5)}, "R1": {g: {t: {k: cell("R1", g, k, t) for k in ("before", "once")} for t in ("S1", "S2")} for g in range(2, 6)}}
     return {1: first, 2: good()}
 
 
 class Gates(unittest.TestCase):
     def test_three_rounds_in_a_row(self):
-        d = read.decide(_chains(), 5)
+        d = read.decide(_chains(), [1, 2, 3, 4])
         self.assertTrue(d["R3"] and d["chains"][1]["rounds in a row"] == 4 and d["tests"] == 32)
         for wrong, row in ((dict(R2_2_more=(0.01, 0)), 2), (dict(R1_3_S1_once=(1e-9, 0.9)), 2), (dict(R1_3_S2_before=(0.06, 5.0)), 2), (dict(R1_5_S1_before=(0.02, 5.0)), 3), (dict(R2_1_before=(0.5, 0)), 3),
-                           (dict(R1_4_S2_once=(1e-9, -3.0)), 2)):
-            d = read.decide(_chains(**wrong), 5)
+                           (dict(R1_4_S2_once=(1e-9, -3.0)), 2), (dict(R2_2_before=(1e-9, -1.0)), 2)):
+            d = read.decide(_chains(**wrong), [1, 2, 3, 4])
             self.assertEqual((d["chains"][1]["rounds in a row"], d["chains"][1]["R3"], d["R3"]), (row, row >= 3, row >= 3), wrong)
+
+        d = read.decide(_chains(R1_2_S1_once=(0.9, 0.1)), [2, 3, 4])                     # a round that is not among those of the plan says nothing
+        self.assertTrue(d["chains"][1]["R3"] and d["tests"] == 24)
 
     def test_the_correction_counts_the_earlier_tests(self):
         c, rng = _chains(), np.random.default_rng(1)
@@ -258,7 +264,7 @@ class Gates(unittest.TestCase):
             for g in x["R2"].values():
                 for k in g:
                     g[k]["p"] = float(10 ** rng.uniform(-6, -1))
-        d = read.decide(c, 5)["corrected"]
+        d = read.decide(c, [1, 2, 3, 4])["corrected"]
         p = {f"{s} R2 {g} {k}": x["R2"][g][k]["p"] for s, x in c.items() for g in x["R2"] for k in x["R2"][g]} | {f"{s} R1 {g} {k}": 1e-9 for s in c for g in range(2, 6) for k in ("before", "once")}
         want = S.holm({**{f"earlier {i}": 0.0 for i in range(read.EARLIER)}, **p})
         first = min(p.values())                                  # here the earlier tests stand first and still count in full for the smallest p
@@ -277,14 +283,20 @@ class Gates(unittest.TestCase):
         self.assertLess(sum(same), max(1, len(same)))
         few = W.curated()["screen"][:20]
         self.assertTrue((C.examine(lot.mind, "curated", few, 2e4)[:, 0] >= -1).all())
+        older = R.by_lot(new, I.Improver(learn.learned(found.plus(C.explore(new.mind, found.rules, 4e6, 4))), I.draw(new.settings, 6)), 2)      # an old one that has learnt something itself
+        self.assertGreater(C.explore(older.mind, found.rules, 2e5, 5).units, 0)
 
     def test_the_panels_of_a_gate_have_nothing_in_common(self):
-        plan = {"pool": "open", "open_exam": 800, "look": 60, "second": 150, "judge": 400}
+        plan = {"pool": "open", "open_exam": 800, "look": [40, 40, 60], "second": [100, 100, 150], "reach": [12, 12, 300], "judge": 400}
         a, b = R.panel(plan, [0, 1])[1], R.panel(plan, 2)[1]
         self.assertEqual((len(a), len(b), len(set(a) & set(b))), (534, 266, 0))
         look, second, judge = R.panels(plan, 1, 2)
         self.assertEqual(len(set(look) | set(second) | set(judge)), 610)
         self.assertFalse((set(look) | set(second) | set(judge)) & (set(a) | set(b)))
+        look, second, judge = R.panels(plan, 1, 0)
+        self.assertEqual((len(look), len(second), len(set(look) | set(second) | set(judge))), (40, 100, 540))
+        d = lambda which: max(W.rows("curated")[int(k)]["d"] for k in which)
+        self.assertTrue(d(look) <= 12 and d(second) <= 12 and d(judge) > 100)
 
 
 class World(unittest.TestCase):

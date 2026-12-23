@@ -13,6 +13,7 @@ on:
       - "rsi8/**"
       - "rsi9/**"
       - "rsi11/**"
+      - "rsi12/**"
       - "studies/**"
       - "latent/**"
       - ".github/workflows/rsi6-tests.yml"
@@ -23,6 +24,7 @@ on:
       - "rsi8/**"
       - "rsi9/**"
       - "rsi11/**"
+      - "rsi12/**"
       - "studies/**"
       - "latent/**"
       - ".github/workflows/rsi6-tests.yml"
@@ -454,3 +456,23 @@ jobs:
 
       - name: RSI-11 search, tongue, inquiries, laws and lives
         run: python -m unittest rsi11.tests.test_core
+
+  rsi12:
+    name: RSI-12 (whole quantities of cell models, by rules of its own)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install NumPy
+        run: python -m pip install numpy==2.5.3
+
+      - name: RSI-12 core, learning, gates and world
+        run: python -m unittest rsi12.tests.test_core

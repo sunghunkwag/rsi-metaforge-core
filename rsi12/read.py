@@ -99,30 +99,36 @@ def gate_two(run: Run, seed: int, g: int) -> dict:
     return out
 
 
-def decide(chains: dict, levels: int) -> dict:
-    """The rules of the plan. Deciding tests: at every level and in every chain two of R2 and, on S1, two of R1; Holm's procedure over all of them, with every deciding test of the earlier protocols
-    counted as if it stood before these. S2 is a second hurdle, not a second chance: there the same comparisons have to come out again, each at 0.05."""
+def ahead(r: dict) -> bool:
+    """Is the first side the better one?"""
+    return r["points"] >= 1 if "points" in r else r["first"]["beat"] * r["second"]["of"] > r["second"]["beat"] * r["first"]["of"]
+
+
+def decide(chains: dict, rounds: list) -> dict:
+    """The rules of the plan. Round g is R2(g) and R1(g + 1). Deciding tests: in every chain and round two of R2 and, on S1, two of R1; Holm's procedure over all of them, with every deciding test of the
+    earlier protocols counted as if it stood before these. S2 is a second hurdle, not a second chance: there the same comparisons have to come out again, each at 0.05."""
     tests = {}
     for s, c in chains.items():
-        for g, r in c["R2"].items():
-            tests.update({(s, "R2", g, k): r[k]["p"] for k in ("before", "more")})
-        for g, r in c["R1"].items():
-            tests.update({(s, "R1", g, k): r["S1"][k]["p"] for k in ("before", "once") if k in r["S1"]} if g > 1 else {})
+        for g in rounds:
+            tests.update({(s, "R2", g, k): c["R2"][g][k]["p"] for k in ("before", "more")})
+            tests.update({(s, "R1", g + 1, k): c["R1"][g + 1]["S1"][k]["p"] for k in ("before", "once")})
     order, level, corrected = sorted(tests, key=tests.get), 0.0, {}
     for i, k in enumerate(order):
         level = max(level, min(1.0, (EARLIER + len(order) - i) * tests[k]))
         corrected[k] = level
     out = {"tests": len(tests), "earlier": EARLIER, "corrected": {" ".join(map(str, k)): v for k, v in corrected.items()}, "chains": {}}
     for s, c in chains.items():
-        two = {g: all(corrected[s, "R2", g, k] <= ALPHA for k in ("before", "more")) for g in c["R2"]}
-        one = {g: all(corrected[s, "R1", g, k] <= ALPHA and r["S1"][k]["points"] >= 1 and all(r[t][k]["p"] <= ALPHA and r[t][k]["points"] >= 1 for t in r if t != "S1") for k in ("before", "once"))
-               for g, r in c["R1"].items() if g > 1}
-        rounds = {g: two.get(g, False) and one.get(g + 1, False) for g in range(1, levels)}
-        run, best = 0, 0
-        for g in range(1, levels):
-            run = run + 1 if rounds[g] else 0
+        two = {g: all(corrected[s, "R2", g, k] <= ALPHA and ahead(c["R2"][g][k]) for k in ("before", "more")) for g in rounds}
+        one = {}
+        for g in rounds:
+            r = c["R1"][g + 1]
+            one[g + 1] = all(corrected[s, "R1", g + 1, k] <= ALPHA and ahead(r["S1"][k]) and all(r[t][k]["p"] <= ALPHA and ahead(r[t][k]) for t in r if t != "S1") for k in ("before", "once"))
+        holds = {g: two[g] and one[g + 1] for g in rounds}
+        run = best = 0
+        for g in rounds:
+            run = run + 1 if holds[g] else 0
             best = max(best, run)
-        out["chains"][s] = {"R2": two, "R1": one, "rounds": rounds, "rounds in a row": best, "R3": best >= 3}
+        out["chains"][s] = {"R2": two, "R1": one, "rounds": holds, "rounds in a row": best, "R3": best >= 3}
     n = sum(v["R3"] for v in out["chains"].values())
     out["chains with R3"], out["R3"] = n, n >= 2
     return out
@@ -133,8 +139,8 @@ def nulls(chains: dict, tests: int) -> dict:
     at, out = ALPHA / (EARLIER + tests), {}
     for gate, names in (("R2", ("null: other seeds", "null: a change by lot")), ("R1", ("null: itself under another seed", "null: a change by lot"))):
         for name in names:
-            rows = [(s, g, (r if gate == "R2" else r["S1"])[name]) for s, c in chains.items() for g, r in c[gate].items() if g > 1 or gate == "R2"]
-            out[f"{gate}, {name[6:]}"] = {"of": len(rows), "p below 0.05": sum(r["p"] < ALPHA for *_, r in rows), "passed": [[s, g] for s, g, r in rows if r["p"] <= at and r.get("points", 1) >= 1]}
+            rows = [(s, g, (r if gate == "R2" else r["S1"])[name]) for s, c in chains.items() for g, r in c[gate].items()]
+            out[f"{gate}, {name[6:]}"] = {"of": len(rows), "p below 0.05": sum(r["p"] < ALPHA for *_, r in rows), "passed": [[s, g] for s, g, r in rows if r["p"] <= at and ahead(r)]}
     return out
 
 
@@ -145,6 +151,19 @@ def whole(run: Run, seed: int, mind: str, purse: float) -> tuple:
     """All panels together: what every quantity took (inf: not found out), and how many answers were wrong."""
     e = [run.exam(seed, mind, p, purse, 99, "all parts") for p in parts(run.plan)]
     return np.concatenate([np.where(right(x), np.array(x["units"], float), np.inf) for x in e]), sum(x["right"].count("2") for x in e)
+
+
+SIZES = ((2, 3), (4, 5), (6, 7), (8, 10), (11, 15), (16, 20), (21, 30), (31, 50), (51, 100), (101, 300))
+
+
+def by_size(run: Run) -> dict:
+    """The share found out by the number of variables, mean over the chains, at every purse."""
+    d = np.concatenate([[W.rows(panel(run.plan, p)[0])[int(k)]["d"] for k in panel(run.plan, p)[1]] for p in parts(run.plan)])
+    out, G = {"quantities": {f"{a}-{b}": int(((d >= a) & (d <= b)).sum()) for a, b in SIZES}}, len(run.plan["units"])
+    for p in run.plan["purses"]:
+        got = {n: np.mean([whole(run, s, n, p)[0] < np.inf for s in run.seeds], 0) for n in ("0", str(G), f"once{G}")}
+        out[f"{p:.0e}"] = {n: [round(100 * float(v[(d >= a) & (d <= b)].mean()), 1) for a, b in SIZES] for n, v in got.items()}
+    return out
 
 
 def growth(run: Run) -> dict:
@@ -212,7 +231,7 @@ def main() -> None:
                 m = lambda v: f"{v['beat']}/{v['of']} ({np.mean(v['more']):+.1f})"
                 print(f"   R2({g}) parent {r['parent']}, bar {r['bar']:g}; " + "; ".join(f"{k}: {m(v['first'])} vs {m(v['second'])} p {v['p']:.1e} rank {v['rank']['chance']:.2f}" for k, v in r.items() if k not in ("parent", "bar")))
     if all(c["R1"] and c["R2"] for c in out["chains"].values()):
-        out["decisions"] = decide(out["chains"], G)
+        out["decisions"] = decide(out["chains"], run.plan["rounds"])
         out["nulls"] = nulls(out["chains"], out["decisions"]["tests"])
         for s, c in out["decisions"]["chains"].items():
             print(f"chain {s}: R2", c["R2"], "R1", c["R1"], "rounds in a row", c["rounds in a row"])
@@ -222,6 +241,8 @@ def main() -> None:
         for s, v in out["growth"]["chains"].items():
             print(f"chain {s}: times as efficient", v["times as efficient"], "r", v["r"], "|", "; ".join(f"{n} {m['found']} {m.get('physics', '')}" for n, m in v["minds"].items()))
         print("r", out["growth"]["r, mean over chains"], "take-off", out["growth"]["take-off"])
+        out["by size"] = by_size(run)
+        print("by size", json.dumps(out["by size"]))
         out["beside"] = beside(run)
         print("beside", json.dumps(out["beside"]))
     (d / "reading.json").write_text(json.dumps(out, indent=1))

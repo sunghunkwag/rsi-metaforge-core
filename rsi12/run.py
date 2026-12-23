@@ -57,20 +57,25 @@ def open_exam(plan: dict) -> tuple:
 
 
 def panels(plan: dict, seed: int, level: int) -> tuple:
-    """New panels: for the improver to look at what it made, for its second look at the best, and for the examiner. None of it belongs to the world of life."""
+    """New panels: for the improver to look at what it made, for its second look at the best, and for the examiner. None of it belongs to the world of life. What the improver looks at has at most
+    ``reach`` variables: at the first levels larger quantities are out of reach, and a look at them takes the whole purse and says nothing."""
     q = np.random.default_rng([seed, 5, level]).permutation(open_exam(plan)[1])
-    a, b = plan["look"], plan["look"] + plan["second"]
-    return q[:a], q[a:b], q[b:b + plan["judge"]]
+    judge, rest = q[:plan["judge"]], q[plan["judge"]:]
+    near = np.array([k for k in rest if W.rows("curated")[int(k)]["d"] <= plan["reach"][level]])
+    a, b = plan["look"][level], plan["look"][level] + plan["second"][level]
+    if len(near) < b:
+        raise ValueError("not enough quantities to look at")
+    return near[:a], near[a:b], judge
 
 
-def choose(plan: dict, A: Archive, tries: list, second) -> tuple:
+def choose(plan: dict, A: Archive, tries: list, look, second) -> tuple:
     """The improver looks at all tries on one panel, and at the best of them on another one: the try that is best on both together, and what the second look took."""
     few = sorted(tries, key=lambda r: (-r["area"], r["seed"]))[:plan["finalists"]]
     cost = 0
     for r, e in zip(few, C.second_look(A, few, second, plan["look_purse"])):
         r["area2"] = C.area(C.took(e), plan["look_purse"])
         cost += int(e[:, 1].sum())
-    n, m = plan["look"], plan["second"]
+    n, m = len(look), len(second)
     return min(few, key=lambda r: (-(n * r["area"] + m * r["area2"]), r["seed"])), cost
 
 
@@ -117,6 +122,8 @@ def by_lot(old: I.Improver, new: I.Improver, seed: int) -> I.Improver:
     n, more = len(old.mind.rules), {k: (jumbled(new.mind.rules[k], rng), 1) for k in at}
     m = C.widened(old.mind, more)                                # none of them is in the library yet: now each takes the place of the rule that it is a jumble of
     m.rate[:, :, n:n + len(at)], m.dear[:, n:n + len(at)] = new.mind.rate[0][:, at], new.mind.dear[:, at]
+    if hasattr(m, "by_kind"):
+        m.by_kind[:, :, n:n + len(at)] = new.mind.rate[0][:, at]
     a, b = I.to_scale(old.settings), I.to_scale(new.settings)
     z = rng.standard_normal(len(a))
     return I.Improver(m, I.from_scale(a + np.linalg.norm(b - a) * z / np.linalg.norm(z)))
@@ -149,7 +156,7 @@ def run_chain(plan: dict, seed: int, out: Path) -> None:
         at = seed * 10 ** 7 + g * 10 ** 5
         tries = C.attempts({"new": me}, A, [("new", at + i, units, True) for i in range(plan["work"])], look, plan["look_purse"], ("curated", judge, plan["purse"]))
         tries += C.attempts({"new": me}, A, [("new", at + 1000 + i, units, False) for i in range(plan["itself"])], look, plan["look_purse"])
-        b, looked = choose(plan, A, tries, second)
+        b, looked = choose(plan, A, tries, look, second)
         A = A.plus(b["found"])
         line.append(I.next_improver(me, tries, remade(A, b)))
         cost.append(int(sum(r["spent"] + r["looked"] for r in tries) + parent_look[:, 1].sum() + looked))
@@ -187,7 +194,7 @@ def run_once(plan: dict, seed: int, given: Path, out: Path) -> None:
         looks = last["cost"] - sum(t["spent"] for t in last["tries"])
         look, second, judge = panels(plan, seed, g - 1)
         tries = C.attempts({"once": I.Improver()}, Archive(), [("once", at + i, (spent - looks) / n, i < plan["work"]) for i in range(n)], look, plan["look_purse"], ("curated", judge, plan["purse"]))
-        b, looked = choose(plan, Archive(), tries, second)
+        b, looked = choose(plan, Archive(), tries, look, second)
         keep_mind(out, f"{seed}_once{g}", remade(Archive().plus(b["found"]), b))
         res.append({"level": g, "budget": spent, "spent": int(sum(r["spent"] + r["looked"] for r in tries) + looked), "tries": [row(r) for r in tries], "kept": b["seed"]})
         write(out / f"once_{seed}.json.gz", {"seed": seed, "levels": res})

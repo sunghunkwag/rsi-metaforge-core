@@ -29,14 +29,15 @@ def read(p: Path):
 
 
 def paired(a: str, b: str) -> tuple:
-    """Points ahead, and the chance of at least so many heads among the quantities that only one side found out."""
+    """Points ahead, and twice the chance of so many heads or more among the quantities that only one side found out."""
     x, y = sum(i == "1" != j for i, j in zip(a, b)), sum(j == "1" != i for i, j in zip(a, b))
-    return 100 * (a.count("1") - b.count("1")) / len(a), float(Fraction(sum(math.comb(x + y, k) for k in range(x, x + y + 1)), 2 ** (x + y)))
+    return 100 * (a.count("1") - b.count("1")) / len(a), min(1.0, float(Fraction(2 * sum(math.comb(x + y, k) for k in range(max(x, y), x + y + 1)), 2 ** (x + y))))
 
 
 def shares(k: int, n: int, l: int, m: int) -> float:
-    """The chance that at least k of the k + l hits lie among the first n of n + m, all orders alike."""
-    return float(Fraction(sum(math.comb(n, i) * math.comb(m, k + l - i) for i in range(k, min(n, k + l) + 1) if k + l - i <= m), math.comb(n + m, k + l)))
+    """Twice the smaller chance: that at least k, or that at most k, of the k + l hits lie among the first n of n + m, all orders alike."""
+    of = lambda i: math.comb(n, i) * math.comb(m, k + l - i) if 0 <= i <= n and 0 <= k + l - i <= m else 0
+    return min(1.0, float(Fraction(2 * min(sum(map(of, range(k, k + l + 1))), sum(map(of, range(0, k + 1)))), math.comb(n + m, k + l))))
 
 
 def count(d: Path) -> dict:
@@ -46,14 +47,14 @@ def count(d: Path) -> dict:
         s, plan = c["seed"], c["plan"]
         ex = read(d / f"exams_{s}.json.gz")["exams"]
         for g in range(1, len(plan["units"]) + 1):
-            if g < len(plan["units"]):
+            if g in plan["rounds"]:
                 ones, hits = lambda t: t["judged"]["right"].count("1"), {}
                 bar = max(statistics.median(ones(t) for t in c["levels"][g]["tries"] if t["own"]), c["levels"][g]["parent"]["right"].count("1") + plan["judge"] / 100)
                 for arm in ("new", "old", "more"):
                     t = [ones(r) for r in read(d / f"arm_{s}_{g}_{arm}.json.gz")["tries"]]
                     hits[arm] = (sum(x >= bar for x in t), len(t))
                 out[f"{s} R2 {g} before"], out[f"{s} R2 {g} more"] = shares(*hits["new"], *hits["old"]), shares(*hits["new"], *hits["more"])
-            if g > 1:
+            if g - 1 in plan["rounds"]:
                 rows = {(e["mind"], e["purse"], e["note"]): e["right"] for e in ex if e["part"] == name(plan["panels"][g - 1][0]) and e["seed"] == 99}
                 own = rows[str(g), plan["purse"], ""]
                 for who, other in (("before", str(g - 1)), ("once", f"once{g}")):
@@ -68,7 +69,7 @@ def again(d: Path) -> dict:
         c = read(f)
         s, plan, n, same, units = c["seed"], c["plan"], 0, 0, 0
         ex = read(d / f"exams_{s}.json.gz")["exams"]
-        for g in range(2, len(plan["units"]) + 1):
+        for g in (g + 1 for g in plan["rounds"]):
             part = plan["panels"][g - 1][0]
             was = next(e for e in ex if e["mind"] == str(g) and e["part"] == name(part) and e["purse"] == plan["purse"] and e["seed"] == 99 and not e["note"])
             pool, which = panel(plan, part)
