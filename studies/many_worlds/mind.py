@@ -175,6 +175,12 @@ def rms(x):
     return x.square().mean(-1).add(1e-8).sqrt()
 
 
+def turn(x):
+    """A small turn in as many dimensions as there are rows, out of any square of numbers (Cayley)."""
+    a, one = 0.05 * (x - x.t()), torch.eye(len(x), device=x.device)
+    return torch.linalg.solve(one - a, one + a)
+
+
 # -- lists that belong to bodies: row i belongs to body b[i]
 def seg_max(x, b, n: int):
     return torch.full((n,), -torch.inf, device=x.device, dtype=x.dtype).scatter_reduce(0, b, x, "amax")
@@ -229,9 +235,9 @@ class Mind(nn.Module):
         self.show_kind = nn.Embedding(3, c.read)
         # field
         self.ear_in, self.ear = Lin(state, 64), Lin(64, c.ears * c.slots)
-        self.mouth_in, self.mouth, self.say = Lin(state, 64), Lin(64, c.mouths * c.slots), Lin(state, c.mouths * c.word)
-        self.stir_a, self.stir_b, self.stir_c = Lin(c.slots, c.slots), Lin(c.word, 2 * c.word), Lin(2 * c.word, c.word)
-        self.stir_gate = nn.Parameter(torch.full((c.slots, 1), -4.0))
+        self.mouth_in, self.mouth, self.say = Lin(state, 64), Lin(64, c.mouths * c.slots), Lin(state, c.mouths * c.word, bias=False)
+        self.wave_places, self.wave_words = (nn.Parameter(torch.randn(k, k) / k ** 0.5) for k in (c.slots, c.word))
+        self.waves = None
         # core
         heard = c.ears * c.word
         self.core_in = Lin([c.sight, c.sight, c.sight, c.code, c.code, c.feel, heard, c.post, c.goal], 2 * c.fast)
@@ -239,25 +245,28 @@ class Mind(nn.Module):
         self.slow_in = Lin([c.fast, c.slow], 2 * c.slow)
         # law
         h = c.cell
-        self.plastic_in, self.plastic_bias = Lin([c.fast, c.slow], c.pre, bias=False), nn.Parameter(torch.zeros(c.post))
+        self.plastic_in = Lin([c.fast, c.slow], c.pre, bias=False)
         self.law_z, self.law_o, self.law_b = nn.Parameter(torch.randn(h, c.trace) * 0.5), nn.Parameter(torch.randn(2 * c.trace, h) * 0.4), nn.Parameter(torch.cat([torch.linspace(-1.0, -5.5, c.trace), torch.zeros(c.trace)]))       # some traces are gone after three moments, others after hundreds
         self.law_x, self.law_y, self.law_e = (nn.Parameter(torch.randn(h) * 0.7) for _ in range(3))
         self.law_mood, self.law_err = Lin(6, h), Lin([c.sight, c.code], c.post)
         self.law_read = nn.Parameter(torch.full((c.trace,), 0.8))
         # hand
         self.effect = Lin([c.sight, c.sight, c.feel], c.read)
-        self.rule_in, self.rule_trace = Lin([c.code, c.read], 2 * c.code), Lin(6, c.read)
+        self.mark_trace, self.mark_gate, self.mark_old, self.mark_new = Lin(6, c.read), Lin([c.code, c.read, 1], c.code), Lin(c.code, c.read), Lin(c.read, c.code)
         self.dial_code = Lin([c.code, c.code, 2], c.code)
         self.touch_in = Lin([c.code, c.col, 8], c.hand)
         self.mean = Lin([c.fast, c.slow, c.post, c.code, c.goal], 2 * c.hand)            # what this moment makes of every button
         self.hand_mid, self.hand_out, self.hand_dial = Lin(c.hand, c.hand), Lin(c.hand, 1), Lin(c.hand, c.dial)
-        self.hint = Lin(2, c.hand, bias=False, usual=False)
+        self.hint, self.trust = Lin(2, c.hand, bias=False, usual=False), nn.Parameter(torch.full((), 0.5))
         self.undo_goal, self.undo_code, self.undo_out, self.undo_dial = Lin([c.goal, c.goal, c.read], c.hand), Lin(c.code, c.hand), Lin(c.hand, 1), Lin(c.hand, c.dial)
         # moves
         self.stop, self.border = Lin([c.fast, c.slow, c.code], 1), Lin([c.fast, c.slow], 1)
         self.swallow_in, self.swallow_rec, self.swallow_out = Lin([c.code, 64], 2 * c.hand), Lin(c.hand, 2 * c.hand, bias=False), Lin(c.hand, c.code)
         self.swallow_state = Lin(state, 64)
         self.library = nn.Parameter(torch.zeros(c.library, c.code))
+        self.register_buffer("price", torch.zeros(()))                            # what one more inner step must be worth, and how sharp that border is: both follow the demand
+        self.register_buffer("soft", torch.full((), 0.01))
+        self.register_buffer("spread", torch.ones(len(c.gammas)))                 # how far things usually turn out otherwise than expected, at every horizon
         self.register_buffer("level", torch.zeros(c.library, dtype=torch.long))                    # 0: no move there yet; 1: made of buttons; 2: made of moves of level 1 ...
         # what follows from what, and what it is worth
         self.fore_in, self.fore_sight, self.fore_rest = Lin([c.fast, c.slow, c.post, c.sight, c.sight, c.code, 1], 2 * c.sight), Lin(2 * c.sight, c.sight), Lin(2 * c.sight, 4)
@@ -279,7 +288,8 @@ class Mind(nn.Module):
                 m.weight.mul_(0.1)
             self.stop.bias.fill_(-2.0)
             self.border.bias.fill_(-1.5)
-            self.worth.bias.fill_(2 * c.price)
+            self.worth.bias.zero_(), self.mark_new.weight.mul_(3), self.mark_new.bias.zero_()
+            self.mark_gate.bias.copy_(torch.linspace(0.0, -3.0, c.code))                              # some of what is known of a button is from just now, some is an account of long standing
             for x, by in ((self.ear_in, 2.5), (self.mouth_in, 2.5), (self.ear, 5.0), (self.mouth, 5.0)):       # ears and mouths are choosy from the beginning, each body in its own way
                 x.weight.mul_(by)
             self.ear.bias.fill_(-5.0)
@@ -294,11 +304,13 @@ class Mind(nn.Module):
         """How many numbers the workers have to agree on after every window."""
         with torch.device("meta"):
             m = Mind(c)
-        return sum(p.numel() for p in m.parameters()) + sum(x.in_features for x in m.lins if x.usual is not None)
+        return sum(p.numel() for p in m.parameters()) + sum(x.in_features for x in m.lins if x.usual is not None) + 2                                         # the last two: what thought asks for
 
     def ready(self):
+        """Before a window. The waves of the field are turns, made once for all moments of it."""
         for x in self.lins:
             x.ready()
+        self.waves = [turn(x) for x in (self.wave_places, self.wave_words)]
 
     def settle(self):
         for x in self.lins:
@@ -338,8 +350,13 @@ class Mind(nn.Module):
         return self.show_out(bump(self.show_in(torch.cat([s, self.apart(s, fit)], -1)) * (1 + self.show_pos(pos)) + self.show_kind(kind)))
 
     # -- field
+    @staticmethod
+    def few(a, k):
+        """Of all places those few stand open that a body wants most. A place that everybody writes to holds the mean of all and tells nobody anything."""
+        return torch.sigmoid(a - a.detach().topk(k + 1, -1).values[..., -1:])
+
     def listen(self, field, state):
-        gates = torch.sigmoid(self.ear(torch.tanh(self.ear_in(state)))).view(-1, self.c.ears, self.c.slots)
+        gates = self.few(self.ear(torch.tanh(self.ear_in(state))).view(-1, self.c.ears, self.c.slots), self.c.hears)
         clear = field - field.mean(0)                                                                # what is the same at every place says nothing
         heard = torch.einsum("nes,sw->new", gates, clear / (clear.square().mean() + 1e-6).sqrt()) / gates.square().sum(-1, keepdim=True).add(1e-3).sqrt()
         return heard.flatten(1), gates
@@ -347,17 +364,16 @@ class Mind(nn.Module):
     def speak(self, state, here):
         """What all bodies write at this moment, added up: how much at every place, and what."""
         c = self.c
-        gates = (torch.sigmoid(self.mouth(torch.tanh(self.mouth_in(state)))) * here[:, None]).view(-1, c.slots)
+        gates = (self.few(self.mouth(torch.tanh(self.mouth_in(state))).view(-1, c.mouths, c.slots), c.tells) * here[:, None, None]).view(-1, c.slots)
         words = torch.tanh(self.say(state)).view(-1, c.word)
         return torch.cat([gates.sum(0)[:, None], gates.t() @ words], 1), gates
 
     def stir(self, field, said):
-        """All write at once, and what all say alike is left out; then the field moves by itself. That costs next to nothing for each body, because there is only one field."""
+        """All write at once, and what all say alike is left out. Between two moments the field moves by itself: waves run through its places and through its words. They turn what stands there into something else and carry it on, but they never make it
+        louder or fainter, so no pattern can grow until it fills the whole field. That costs next to nothing for each body, because there is only one field."""
         much, words = said[:, :1], said[:, 1:]
         field = torch.lerp(field, words / (much + 1e-4) - words.sum(0) / (much.sum() + 1e-4), 1 - torch.exp(-much))
-        mixed = field + self.stir_a(field.t()).t()
-        mixed = torch.tanh(mixed + self.stir_c(bump(self.stir_b(mixed))))
-        return torch.lerp(field, mixed, torch.sigmoid(self.stir_gate))
+        return self.waves[0] @ field @ self.waves[1]
 
     # -- core
     def core(self, f, w, s, fit, err, code, top, feel, heard, y, goal):
@@ -377,15 +393,18 @@ class Mind(nn.Module):
         gate, new = (self.law_o @ a.reshape(a.shape[0], -1) + self.law_b[:, None]).view(2 * k, n, i, j).chunk(2, 0)
         return torch.lerp(z, torch.tanh(new), torch.sigmoid(gate))
 
-    def plastic(self, z, f, w):
+    def passed(self, f, w):
+        """What the core sends through the plastic connections."""
+        return torch.tanh(ln(self.plastic_in(torch.cat([f, w], -1))))
+
+    def plastic(self, z, x):
         """What the connections make of this moment. What all connections of one input or of one output have in common is left out, or every body would say the same through all of them; what comes out is the larger, the better the connections fit what
         comes in."""
-        x = torch.tanh(ln(self.plastic_in(torch.cat([f, w], -1))))
         a = torch.einsum("k,knij->nij", self.law_read, z)
         a = a - a.mean(1, keepdim=True) - a.mean(2, keepdim=True) + a.mean((1, 2), keepdim=True)
         out = torch.bmm(a, x[:, :, None])[:, :, 0]
         size = out.square().mean(-1) + a.square().mean((1, 2)) * x.square().sum(-1)
-        return x, torch.tanh(1.5 * out * (size[:, None] + 1e-4).rsqrt() + self.plastic_bias)
+        return torch.tanh(1.5 * out * (size[:, None] + 1e-4).rsqrt())
 
     # -- what follows from what
     def foresee(self, i, w, y, s, fit, code, jump):
@@ -404,6 +423,13 @@ class Mind(nn.Module):
         return drift(i, self.first_in(y) + self.inner_rec(ln(i)), -1.0)
 
     # -- hand
+    def mark(self, old, odd, trace, used):
+        """The running account of what a button, a joint or a move does: what changes when it is used and does not change otherwise. The account so far decides how the new is read and how much of it is kept, but it never feeds itself, or soon all
+        accounts would say the same."""
+        seen = odd * self.mark_trace(torch.cat([trace, trace.abs()], -1))
+        gate = torch.sigmoid(self.mark_gate(torch.cat([old, seen, used], -1)))
+        return torch.lerp(old, torch.tanh(self.mark_new(seen * (1 + self.mark_old(old)))), gate)
+
     def touch(self, st, lay, rows):
         """Every button, joint or move as it feels at this moment: what it has done so far, and what is now at the place where it mostly acts."""
         kind = F.one_hot(lay.eff_kind[rows], 4).float()

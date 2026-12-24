@@ -14,7 +14,7 @@ from .moment import ACT, BUTTON, DIAL, MID, MOVE, think, usual_range
 
 def cross(m, st, lay, field, kin, gen):
     """Pairs of bodies from different families. A dream has the fast state and the sight of the first, half of the slow state and half of the plastic connections of the second, the buttons and moves of the first and some buttons of the second."""
-    c, dev, n = m.c, st.device, st.n
+    c, dev = m.c, st.device
     can = ((lay.eff_count - c.quiver <= 96) & (lay.eff_count > c.quiver) & (st.age > 8)).nonzero()[:, 0]
     if len(can) < 8:
         return None
@@ -83,7 +83,8 @@ def dream(m, st, lay, field, kin, rule, gen):
             d.z = m.law(d.z, d.px, d.py, torch.tanh(m.law_err(torch.cat([nothing, d.code], -1))), mood)
             feel = torch.cat([u[:, None], cost[:, None], zero[:, None], r[:, None], torch.zeros(k, c.feel - 4, device=dev)], -1)
             d.f, d.w = m.core(d.f, d.w, d.s, d.fit, nothing, d.code, d.top, feel, d.heard, d.py, d.goal)
-            d.px, d.py = m.plastic(d.z, d.f, d.w)
+            d.px = m.passed(d.f, d.w)
+            d.py = m.plastic(d.z, d.px)
         i1 = m.first_step(d.f, d.py)                                                                 # the mind in it
         val = m.value(i1, d.w, d.py, d.top, d.goal)
         v.append(val)
@@ -96,7 +97,8 @@ def dream(m, st, lay, field, kin, rule, gen):
         if th is not None:
             i, lc1 = th["i"], lc
             h = m.weigh(d.felt[rows] + m.hint(th["hint"][rows]), m.context(i, d.w, d.py, d.top, d.goal), b)
-            lc, ld = m.hand_out(h[:nc])[:, 0] - 2.0 * dl.is_move[rows_c], m.hand_dial(h[nc:])
+            trust = F.softplus(m.trust)
+            lc, ld = m.hand_out(h[:nc])[:, 0] - 2.0 * dl.is_move[rows_c] + trust * th["hint"][rows_c, 0], m.hand_dial(h[nc:]) + trust * th["turn"]
             who = th["who"]
             loss = loss + 0.3 * (i1[who] - i[who].detach()).square().mean()
             thoughts.append((t, who, m.value(i[who], d.w[who], d.py[who], d.top[who], d.goal[who]), th))
@@ -128,12 +130,12 @@ def dream(m, st, lay, field, kin, rule, gen):
             a = rs[t][:, None] + g * vv[t + 1] - vv[t] + g * c.lam * a
             adv[t] = a
         true = adv + vv[:-1]
-        score = rule.mix(adv)
+        score = rule.mix(m, adv)
     loss = loss - (score * torch.stack(logp)).mean() - c.entropy * torch.stack(ent).mean() + 0.5 * F.smooth_l1_loss(torch.stack(v[:-1]), true, reduction="none").sum(-1).mean()
     for t, who, vt, th, changed in thoughts:                                                          # was thinking worth it here?
         with torch.no_grad():
             goal = true[t, who, MID]
-            each = (((score[t, who] * changed).clamp(-1, 1) + (vv[t, who, MID] - goal).abs() - (vt[:, MID] - goal).abs()) / (th["steps"][who] - 1).clamp(min=1)).clamp(-1, 1)
+            each = (((score[t, who] * changed).clamp(-1, 1) + ((vv[t, who, MID] - goal).abs() - (vt[:, MID] - goal).abs()) / m.spread[MID]) / (th["steps"][who] - 1).clamp(min=1)).clamp(-1, 1)
         loss = loss + 0.3 * sum(F.smooth_l1_loss(said, each[at], beta=0.1) for at, said in th["worth"]) / c.dream_long + 0.5 * F.smooth_l1_loss(vt, true[t, who]) / c.dream_long
     # what was better than anything the mind expected goes to a real body
     with torch.no_grad():

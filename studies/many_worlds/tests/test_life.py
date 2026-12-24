@@ -45,7 +45,7 @@ def fingerprint(life):
         out[k] = hashlib.sha256(np.ascontiguousarray(x).tobytes()).hexdigest()[:12]
     for k, v in life.m.state_dict().items():
         put("one.m." + k, v)
-    for k, v in (("field", life.sides[0].field), ("candidates", life.skills.code), ("worth", life.skills.worth), ("spread", life.rule.spread)):
+    for k, v in (("field", life.sides[0].field), ("candidates", life.skills.code), ("worth", life.skills.worth)):
         put("one." + k, v)
     out["one.count"], out["one.been"] = (life.windows, life.moments, life.visits), sorted(life.been.items())
     for i, side in enumerate(life.sides):

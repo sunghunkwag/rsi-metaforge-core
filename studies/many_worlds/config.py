@@ -31,6 +31,8 @@ class Size:
     word: int = 48
     ears: int = 4
     mouths: int = 2
+    hears: int = 6              # places that stand open to an ear, and to a mouth
+    tells: int = 2
     # the hand
     code: int = 32              # what a button, a joint or a move has done so far, as a vector
     hand: int = 64
@@ -38,7 +40,7 @@ class Size:
     # thought
     thoughts: int = 5           # most inner steps at one moment
     options: int = 6            # first moves thought can try out
-    price: float = 0.003        # what one more inner step must be worth
+    think: float = 0.55         # share of all moments and inner steps after which thought goes on; which ones they are is up to the mind
     # goals and moves
     goal: int = 32
     quiver: int = 8             # moves a body carries among its buttons

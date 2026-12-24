@@ -43,7 +43,7 @@ class Side:
 
     def lay_out(self, device):
         """The flat lists of everything these bodies have."""
-        c, q = self.m.c, self.m.c.quiver
+        q = self.m.c.quiver
         pos, kind, near, own, eff, at = [np.zeros((0, 20), np.float32)], [np.zeros(0, int)], [np.zeros((0, 4), int)], [np.zeros(0, int)], [np.zeros(0, int)], [np.zeros(0, int)]
         pieces, effs, buttons, joints, base = (np.zeros(self.n, int) for _ in range(5))
         total = 0
@@ -152,7 +152,7 @@ class Life:
         self.by, self.known = collections.defaultdict(list), {w["id"] for w in self.worlds}
         for w in self.worlds:
             self.by[w["family"]].append(w)
-        self.kin = {f: i for i, f in enumerate(sorted(self.by))}
+        self.kin = collections.defaultdict(lambda: len(fams), {f: i for i, f in enumerate(fams)})     # a body may still live in a world that is no longer on the list of this worker
         self.openers, self.eyes = ThreadPoolExecutor(1), ThreadPoolExecutor(c.eyes)
 
     @staticmethod
@@ -197,7 +197,7 @@ class Life:
 
     def reseat(self):
         """At the border between two windows: who learns nothing more leaves, and the next ones come in."""
-        c, rng = self.c, self.rng
+        c = self.c
         moved = self.sides[0].lay is None
         for p in [p for p in self.parties if self.done(p)]:
             self.leave(p)
@@ -280,7 +280,7 @@ class Life:
     # ------------------------------------------------------------ one moment
     def gather(self, k):
         """What all worlds show to the bodies of one side."""
-        side, q, dev = self.sides[k], self.c.quiver, self.device
+        side, dev = self.sides[k], self.device
         idx, x, much = [np.zeros(0, int)], [np.zeros((0, self.c.piece), np.float32)], [np.zeros(0, np.float32)]
         flat = {n: np.zeros(side.n, t) for n, t in (("u", np.float32), ("cost", np.float32), ("ended", bool), ("started", bool), ("awake", bool))}
         legal = np.ones(side.lay.n_eff, bool)
@@ -427,7 +427,7 @@ class Life:
         s = lambda k: sum(x[k] for x in told)                                                        # noqa: E731
         return (f"window {self.windows} | visits {self.visits} in {len(self.been)} worlds, something won in {len(self.firsts)} | {s('bodies')} bodies, {s('parties')} parties, {len(set().union(*(x['fams'] for x in told)))} families | {self.moments / 1e6:.2f} M moments,"
                 f" {s('bodies') * n / max(seconds, 1e-9):.0f} a second | foresight {g('wrong'):.3f} | breadth of cores {g('d_core'):.1f} codes {g('d_code'):.1f} plastic {g('d_plastic'):.1f} goals {g('d_goal'):.1f} field {g('d_field'):.1f} moves {g('d_moves'):.1f} | field ears {g('ears'):.3f} open {g('ears_wide'):.3f} mouths {g('mouths'):.1f} news {g('news'):.3f} | law {g('law'):.3f} | thought {g('steps'):.2f} steps, turned"
-                f" {g('turned'):.2f} | own goals {s('own')} bodies, {q('goals'):.0f} ended {q('reached'):.0f} reached | dreams {q('dreams'):.0f} | moves {int((self.m.level > 0).sum())} (level {int(self.m.level.max())}, {self.skills.births} born), on {g('on'):.2f},"
+                f" {g('turned'):.2f}, price {float(self.m.price):.3f} by {float(self.m.soft):.3f}, trust {float(torch.nn.functional.softplus(self.m.trust)):.2f} | a change tells {self.rule.tells[0]:.2f} of {self.rule.tells[1]:.2f} about its button | own goals {s('own')} bodies, {q('goals'):.0f} ended {q('reached'):.0f} reached | dreams {q('dreams'):.0f} | moves {int((self.m.level > 0).sum())} (level {int(self.m.level.max())}, {self.skills.births} born), on {g('on'):.2f},"
                 f" ended {q('ends'):.0f}, deepest {max(x.get('deepest', 0.0) for x in told):.0f}, courses {q('courses'):.0f}, a code says {q('says') / max(1e-9, q('tries')):.2f}, enough in {q('enough') / max(1e-9, q('tries')):.2f}, joined {self.skills.joined} | elders {s('elders')}, selves {len(self.selves)} | pull {self.rule.pull:.2f} skipped {self.rule.skipped}")
 
     def close(self):

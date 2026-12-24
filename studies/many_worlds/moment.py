@@ -6,7 +6,7 @@ import math
 import torch
 import torch.nn.functional as F
 
-from .mind import Layout, Mind, drift, gumbel, held, ln, louder, rms, seg_logp, seg_max, seg_pick
+from .mind import Layout, Mind, gumbel, held, louder, rms, seg_logp, seg_pick
 
 BUTTON, DIAL, MOVE, ACT = 0, 1, 2, 3
 MID = 1                                                          # the horizon by which courses, moves and thoughts are weighed
@@ -43,7 +43,7 @@ class Codes:
 class Bodies:
     """Everything that belongs to a body and not to the mind. `SEAT` and `STACK` are what every seat has; what belongs to pieces, buttons and joints is laid out in flat lists (`life.hand_over`)."""
     SEAT = {}                                                    # name: (shape after the seat, how it begins)
-    for _k, _s in dict(f="F", w="W", s="S", shat="S", rest="4", code="C", px="J", py="I", phi="G", val="H", goal="G", seed="G+F", wish_code="C", mid="S", span="", pace="", stray="").items():
+    for _k, _s in dict(f="F", w="W", s="S", shat="S", rest="4", code="C", px="J", py="I", phi="G", val="H", flow="E", goal="G", seed="G+F", wish_code="C", mid="S", span="", pace="", stray="").items():
         SEAT[_k] = (_s, 0.0)
     for _k in ("dval", "goal_d0", "goal_d", "goal_age", "age", "err_fast", "err_slow", "rho", "steer", "learn"):
         SEAT[_k] = ("", 0.0)
@@ -55,7 +55,7 @@ class Bodies:
 
     def __init__(self, m: Mind, n: int, device):
         c = m.c
-        self.dims = dict(F=c.fast, W=c.slow, S=c.sight, C=c.code, J=c.pre, I=c.post, G=c.goal, H=len(c.gammas), Q=c.quiver, R=c.course, X=c.dials_most)
+        self.dims = dict(F=c.fast, W=c.slow, S=c.sight, C=c.code, J=c.pre, I=c.post, G=c.goal, H=len(c.gammas), E=c.read, Q=c.quiver, R=c.course, X=c.dials_most)
         self.n, self.room, self.device = n, c.stack, device
         for k, (shape, start) in self.SEAT.items():
             setattr(self, k, self.blank(shape, start, n))
@@ -117,7 +117,7 @@ class Tape:
         self.r, self.v, self.logp, self.ent, self.awake, self.at = [], [], [], [], [], []
         self.asked, self.turned, self.seen = [], [], []
         self.thought, self.ends, self.closed, self.drawn, self.tried = [], [], [], [], []
-        self.loss, self.count = {}, {}
+        self.loss, self.count, self.field, self.worths = {}, {}, None, []
 
     def add(self, name: str, x, weight=None):
         """Collects a loss as a sum and a number of cases."""
@@ -195,15 +195,16 @@ def moment(m: Mind, st: Bodies, lay: Layout, field, see, world, tape: Tape | Non
     if len(used):
         b, t = lay.eff_body[used], st.trace[used]
         old = st.codes[used]
-        st.codes.put(used, drift(old, m.rule_in(torch.cat([old, felt_change[b] * m.rule_trace(torch.cat([t, t.abs()], -1))], -1))))
+        st.codes.put(used, m.mark(old, (felt_change - st.flow)[b], t, torch.log1p(st.presses[used])[:, None] / 4))
+    st.flow = torch.lerp(st.flow, felt_change.detach(), rate[:, None])                                # what changes anyway, whatever one does
 
     # -- the law of learning, then the field, then the core
-    z = m.law(st.z, st.px, st.py, torch.tanh(m.law_err(torch.cat([err, st.code], -1))), mood)
+    z = m.law(st.z, st.px, st.py.detach(), torch.tanh(m.law_err(torch.cat([err, st.code], -1))), mood)
     heard, ears = m.listen(field, before)
     top, level, on = st.top(m)
     goal = st.goal * st.wants[:, None]
     f, w = m.core(st.f, st.w, s, fit, err, st.code, top, feel, heard, st.py, goal)
-    x, y = m.plastic(z, f, w)
+    x, y = m.passed(f.detach(), w.detach()), m.plastic(z, m.passed(f, w))                             # what the connections learn from trains them and not the core
     with torch.no_grad():
         begin = st.wants & (over | ~st.has_goal) & (st.age > 0)
         if tape is not None and over.any():
@@ -254,16 +255,16 @@ def moment(m: Mind, st: Bodies, lay: Layout, field, see, world, tape: Tape | Non
     # -- thought, for as long as it seems worth it
     i, steps, turned = i1, torch.ones(n, device=dev), torch.zeros((), device=dev)
     lc1, ld1 = lc, ld
-    th = think(m, st, lay, dict(i=i1, w=w, y=y, s=s, mid=fit[0], gain=fit[1], loud=fit[2], heard=heard, top=top, goal=goal, v=v), (rows_c, b_c, lc), (rows_d, b_d, ld), awake, gen)
+    th = think(m, st, lay, dict(i=i1, w=w, y=y, s=s, mid=fit[0], gain=fit[1], loud=fit[2], heard=heard, top=top, goal=goal, v=v), (rows_c, b_c, lc), (rows_d, b_d, ld), awake, gen, tape)
     if th is not None:
-        i, steps = th["i"], th["steps"]
+        i, steps, trust = th["i"], th["steps"], F.softplus(m.trust)
         thinking = torch.zeros(n, dtype=torch.bool, device=dev)
         thinking[th["who"]] = True
         again = thinking[b].nonzero()[:, 0]
         h2 = m.weigh(felt[again] + m.hint(th["hint"][rows[again]]), m.context(i, w, y, top, goal), b[again])
         first_d = int((again < nc).sum())
-        lc = lc.index_copy(0, again[:first_d], m.hand_out(h2[:first_d])[:, 0] + plus[again[:first_d]])
-        ld = ld.index_copy(0, again[first_d:] - nc, m.hand_dial(h2[first_d:]))
+        lc = lc.index_copy(0, again[:first_d], m.hand_out(h2[:first_d])[:, 0] + plus[again[:first_d]] + trust * th["hint"][rows[again[:first_d]], 0])         # what thought found out turns the hand at once
+        ld = ld.index_copy(0, again[first_d:] - nc, m.hand_dial(h2[first_d:]) + trust * th["turn"][again[first_d:] - nc])
         turned = (seg_pick(lc.detach(), b_c, n) != seg_pick(lc1.detach(), b_c, n))[th["who"]].float().mean() if nc else turned
 
     # -- choose; if a move is chosen it is begun, and it chooses in its turn
@@ -339,18 +340,16 @@ def moment(m: Mind, st: Bodies, lay: Layout, field, see, world, tape: Tape | Non
     said, mouths = m.speak(torch.cat([i, w], -1), here)
     if tape is not None:
         tape.r.append(r), tape.v.append(v), tape.logp.append(logp), tape.ent.append(ent), tape.awake.append(acting)
-        tape.at.append(dict(i=i, w=w, y=y, s=s, heard=heard, top=top, goal=goal, code=code, **foreseen))
+        tape.field, tape.z = field, z
+        tape.at.append(dict(i=i, w=w, y=y, s=s, heard=heard, top=top, goal=goal, code=code, passed=x.detach(), **foreseen))
         if th is not None:
-            lp1 = seg_logp(lc1, b_c, n) if nc else lc1
-            mine = thinking[b_c]
-            kl = (lpc.detach().exp() * (lpc.detach() - lp1))[mine]
-            tape.add("arrive", (i1[th["who"]] - i[th["who"]].detach()).square().mean(-1))
-            tape.add("arrive", kl.sum()[None] / max(1, len(th["who"])) * 0.3)
+            lp1, who = seg_logp(lc1, b_c, n) if nc else lc1, th["who"]
+            tape.add("arrive", (i1[who] - i[who].detach()).square().mean(-1))
+            apart = torch.zeros(n, device=dev).index_add(0, b_c, lpc.detach().exp() * (lpc.detach() - lp1))                                                       # the first step has to choose as long thought chose
             if len(rows_d):
-                md = thinking[b_d]
-                p2 = torch.log_softmax(ld.detach(), -1)[md]
-                tape.add("arrive", 0.3 * (p2.exp() * (p2 - torch.log_softmax(ld1, -1)[md])).sum(-1))
-            who = th["who"]
+                p2 = torch.log_softmax(ld.detach(), -1)
+                apart = apart + torch.zeros(n, device=dev).index_add(0, b_d, (p2.exp() * (p2 - torch.log_softmax(ld1, -1))).sum(-1)) / dials.sqrt()
+            tape.add("follow", apart[who])
             changed = torch.where(first_choice >= 0, (lpc.detach() - lp1.detach())[pick.clamp(min=0)] if nc else logp, torch.zeros(n, device=dev))[who]
             tape.thought.append(dict(t=len(tape.v) - 1, who=who, at=torch.cat([i, w, y, top0, goal], -1)[who], changed=changed, worth=th["worth"], steps=steps[who]))
     with torch.no_grad():
@@ -472,34 +471,37 @@ def options(m, st, lay, who, choice, joints, gen):
     move = lay.is_move[eff]
     lib = st.quiver[who[:, None], (eff - lay.eff_off[who][:, None]).clamp(0, c.quiver - 1)]
     codes = torch.where(move[..., None], m.library[lib.clamp(min=0)], st.codes[eff])
-    rd = (at[b_d] >= 0).nonzero()[:, 0]
+    rd, ways = (at[b_d] >= 0).nonzero()[:, 0], None
     if len(rd):
         rows, b = rows_d[rd], at[b_d[rd]]
         bins = (ld[rd][:, None] + gumbel(torch.randn(len(rd), c.options, c.dial, generator=gen, device=dev))).argmax(-1)
         flat = (b[:, None] * c.options + torch.arange(c.options, device=dev)[None]).reshape(-1)
-        ways = m.joined(st.codes[rows][:, None].expand(-1, c.options, -1).reshape(-1, c.code), m.dial_values(bins).reshape(-1), flat, k * c.options).view(k, c.options, -1)
-        codes = torch.where((joint[:, None] & ~move)[..., None], ways, codes)
-    return codes, move.float(), eff
+        joined = m.joined(st.codes[rows][:, None].expand(-1, c.options, -1).reshape(-1, c.code), m.dial_values(bins).reshape(-1), flat, k * c.options).view(k, c.options, -1)
+        codes, ways = torch.where((joint[:, None] & ~move)[..., None], joined, codes), (rd, b, bins)
+    return codes, move.float(), eff, ways
 
 
-def think(m, st, lay, now, choice, joints, awake, gen):
-    """Inner steps. Each of them may consult the world model: begin an imagined course, go on with it, or drop it for another one. What the steps mean is nobody's business but the mind's."""
+def think(m, st, lay, now, choice, joints, awake, gen, tape=None):
+    """Inner steps. Each of them may consult the world model: begin an imagined course, go on with it, or drop it for another one. What the steps mean is nobody's business but the mind's; what an imagined course would be worth turns the hand."""
     c, dev = m.c, st.device
     rand = lambda k: torch.rand(k, generator=gen, device=dev)                                       # noqa: E731
     i1 = now["i"]
     worth = m.worth(i1.detach())[:, 0]
-    go = awake & ((worth.detach() > c.price) | (rand(len(i1)) < 0.06))
+    more = lambda x: rand(len(x)) < 0.02 + 0.96 * torch.sigmoid((x.detach() - m.price) / m.soft)     # noqa: E731
+    go = awake & more(worth)
+    if tape is not None:
+        tape.worths.append(worth.detach()[awake])
     who = go.nonzero()[:, 0]
     if len(who) == 0 or c.thoughts < 2:
         return None
     k = len(who)
     with torch.no_grad():
-        codes, jump, eff = options(m, st, lay, who, choice, joints, gen)
+        codes, jump, eff, ways = options(m, st, lay, who, choice, joints, gen)
     w, y, s, mid, gain_, loud, heard, top, goal, v0 = (now[x][who].detach() for x in ("w", "y", "s", "mid", "gain", "loud", "heard", "top", "goal", "v"))
     wants, d0 = st.wants[who], st.goal_d0[who].clamp(min=0.01)
     out, im = i1[who], [i1[who].detach(), w.clone(), s.clone()]
     ret, disc, tries, lead, steps = torch.zeros(k, device=dev), torch.ones(k, device=dev), torch.zeros(k, dtype=torch.long, device=dev), torch.zeros(k, dtype=torch.long, device=dev), torch.ones(k, device=dev)
-    hint, said = torch.zeros(lay.n_eff, 2, device=dev), [(torch.arange(k, device=dev), worth[who])]
+    hint, found, said = torch.zeros(lay.n_eff, 2, device=dev), torch.zeros(k, c.options, device=dev), [(torch.arange(k, device=dev), worth[who])]
     a = torch.arange(k, device=dev)
     for j in range(c.thoughts - 1):
         inner = out[a]
@@ -524,21 +526,27 @@ def think(m, st, lay, now, choice, joints, awake, gen):
             fade = c.gammas[MID] ** torch.where(jumps > 0, long.clamp(0, 7).exp(), torch.ones_like(long))
             before, left = torch.where(new, 0.0, ret[a]), torch.where(new, 1.0, disc[a])
             got = before + left * torch.where(wants[a], nearer, u - cost)
-            gain = (got + left * fade * v2[:, MID] - v0[a, MID]).clamp(-3, 3)
+            gain = ((got + left * fade * v2[:, MID] - v0[a, MID]) / m.spread[MID]).clamp(-3, 3)
             ret[a], disc[a] = got, left * fade
-            hint[eff[a, lead[a]]] = torch.stack([gain, torch.ones_like(gain)], -1)
+            hint[eff[a, lead[a]]], found[a, lead[a]] = torch.stack([gain, torch.ones_like(gain)], -1), gain
             for x, y2 in zip(im, (f2, w2, s2)):
                 x[a] = y2
         note = torch.cat([f2, code, y[a], u[:, None], cost[:, None], v2, gain[:, None], gate, long[:, None] * 0.2, jumps[:, None], torch.zeros(len(a), 1, device=dev)], -1)
         inner = m.inner(inner, note)
         out = out.index_copy(0, a, inner)
         steps[a] += 1
-        more = m.worth(inner.detach())[:, 0]
-        said.append((a, more))
-        a = a[(more.detach() > c.price) | (rand(len(a)) < 0.06)]
+        worth = m.worth(inner.detach())[:, 0]
+        said.append((a, worth))
+        if tape is not None and j < c.thoughts - 2:
+            tape.worths.append(worth.detach())
+        a = a[more(worth)]
         if len(a) == 0:
             break
-    act = lay.eff_kind == ACT
-    hint[act] = 0
+    hint[lay.eff_kind == ACT] = 0
+    turn = torch.zeros(len(joints[0]), c.dial, device=dev)
+    if ways is not None:                                                                             # every way to set all joints at once was tried as a whole, and every joint takes its share of what that was worth
+        rd, b, bins = ways
+        size = torch.zeros(k, device=dev).index_add(0, b, torch.ones(len(b), device=dev)).sqrt()[b, None]
+        turn[rd] = torch.zeros(len(rd), c.dial, device=dev).scatter_add(1, bins, (found * (1 - jump))[b] / size)
     every = torch.ones(len(i1), device=dev)
-    return dict(who=who, i=i1.index_copy(0, who, out), hint=hint, steps=every.index_copy(0, who, steps), worth=said)
+    return dict(who=who, i=i1.index_copy(0, who, out), hint=hint, turn=turn, steps=every.index_copy(0, who, steps), worth=said)

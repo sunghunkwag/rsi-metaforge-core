@@ -8,17 +8,25 @@ import torch.nn.functional as F
 
 from .link import Alone
 from .mind import bump, held, rms, seg_logp
-from .moment import ACT, MID
+from .moment import ACT, BUTTON, DIAL, MID
 
-WEIGH = dict(fore=0.5, far=0.25, rest=0.5, show=1.5, undo=0.15, arrive=0.3, act=1.0, value=0.5, worth=0.3, jump=0.3, swallow=0.15, border=0.02, near=0.2, reach=0.3, draw=0.03, dream=0.3)
+WEIGH = dict(fore=0.5, far=0.25, rest=0.5, show=1.5, undo=0.15, arrive=0.3, follow=0.3, act=1.0, value=0.5, worth=0.3, jump=0.3, swallow=0.15, border=0.02, near=0.2, reach=0.3, draw=0.03, dream=0.3, apart=0.1, late=0.05)
+
+
+def room(x):
+    """How much room these vectors take up between them, whatever their size: the bits they could carry, per direction. Low when hundreds of bodies have become one."""
+    x = x - x.mean(0)
+    x = x / (x.square().sum(-1, keepdim=True) + 1e-8).sqrt()
+    n, d = x.shape
+    a = x.t() @ x if d <= n else x @ x.t()
+    return torch.logdet(torch.eye(len(a), device=x.device) + a * (2 * d / n)) / 2 / len(a)
 
 
 class Rule:
     def __init__(self, m, c, link=None):
         self.c, self.link, self.weights = c, link or Alone(), list(m.parameters())
         self.opt = torch.optim.Adam(self.shares(m, c.lr), betas=(0.9, 0.99), eps=1e-6)
-        self.spread = torch.ones(len(c.gammas), device=next(m.parameters()).device)
-        self.usual_gain = 0.0
+        self.usual_gain, self.tells = 0.0, (0.0, 0.0)
         self.steps, self.skipped, self.last = 0, 0, None
 
     @staticmethod
@@ -41,9 +49,8 @@ class Rule:
             out[k] = a
         return out
 
-    def mix(self, a):
-        w = torch.tensor(self.c.weights, device=a.device)
-        return ((a / self.spread) * w).sum(-1).clamp(-4, 4)
+    def mix(self, m, a):
+        return ((a / m.spread) * torch.tensor(self.c.weights, device=a.device)).sum(-1).clamp(-4, 4)
 
     def __call__(self, m, st, lay, tape, dreamt, gen):
         """One step of the rule on one window, the same step for all workers. Returns the courses that were swallowed, for the library."""
@@ -54,8 +61,8 @@ class Rule:
             here = lay.eff_count > 0
             usual = a[:, here].square().mean((0, 1)).sqrt().clamp(min=0.02)
             self.link.mean([usual])
-            self.spread = torch.lerp(self.spread, usual, 0.02 if self.steps > 50 else 0.2)
-            score, true = self.mix(a), a + v[:-1]
+            m.spread.lerp_(usual, 0.02 if self.steps > 50 else 0.2)
+            score, true = self.mix(m, a), a + v[:-1]
             self.last = a[..., MID]
         awake = torch.stack(tape.awake)[:-1].float()
         few = awake.sum().clamp(min=1)
@@ -69,6 +76,8 @@ class Rule:
         self.jumps(m, tape)
         self.goals(m, tape, gen)
         born = self.swallow(m, st, lay, tape, gen)
+        self.apart(m, st, lay, tape, gen)
+        self.late(m, tape, here)
         if dreamt is not None:
             tape.loss["dream"], tape.count["dream"] = dreamt, 1.0
         loss = sum(w[k] * x / max(1.0, float(tape.count[k])) for k, x in tape.loss.items())
@@ -79,9 +88,12 @@ class Rule:
             for p in self.weights:
                 if p.grad is None:
                     p.grad = torch.zeros_like(p)
-            came = [x.clone() for x in m.came()]
-            self.link.mean([p.grad for p in self.weights] + came)
+            came, worths = [x.clone() for x in m.came()], torch.cat(tape.worths)
+            price = torch.sort(worths).values[int((1 - c.think) * (len(worths) - 1))] if len(worths) else m.price
+            asked = torch.stack([price, (worths - price).abs().mean() if len(worths) else m.soft])
+            self.link.mean([p.grad for p in self.weights] + came + [asked])
             m.follow(came, max(0.01, 1 / (self.steps + 1)))
+            m.price.lerp_(asked[0], 0.3), m.soft.lerp_(asked[1].clamp(min=1e-3), 0.3)                # thought has its price: dearer when all want to think, cheaper when nobody does
         self.pull = float(torch.nn.utils.clip_grad_norm_(self.weights, c.clip))
         if math.isfinite(self.pull):
             self.opt.step()
@@ -105,6 +117,9 @@ class Rule:
         if len(b):
             lp = seg_logp(m.undo_out(bump(m.undo_code(codes) * (1 + ctx[b]) + ctx[b]))[:, 0], b, len(ctx))
             tape.add("undo", -lp[hit])
+            if hit.any():
+                many = torch.zeros(len(ctx), device=b.device).index_add(0, b, torch.ones(len(b), device=b.device))[b[hit]].log()
+                self.tells = float((lp[hit].detach() + many).mean()), float(many.mean())             # how much a change says about the button that made it, and how much there is to say
         codes, b, turned = (torch.cat([x[k] for x in tape.turned]) for k in range(3))
         if len(b):
             which = (m.dial_values(torch.arange(self.c.dial, device=b.device))[None] - turned[:, None]).abs().argmin(-1)
@@ -122,10 +137,32 @@ class Rule:
             tape.add("value", F.smooth_l1_loss(new, true[t, who], reduction="none").sum(-1))
             with torch.no_grad():
                 goal = true[t, who, MID]
-                gain = (score[t, who] * x["changed"]).clamp(-1, 1) + (v[t, who, MID] - goal).abs() - (new[:, MID] - goal).abs()
+                gain = (score[t, who] * x["changed"]).clamp(-1, 1) + ((v[t, who, MID] - goal).abs() - (new[:, MID] - goal).abs()) / m.spread[MID]
                 each = (gain / (x["steps"] - 1).clamp(min=1)).clamp(-1, 1)
             for rows, said in x["worth"]:
                 tape.add("worth", F.smooth_l1_loss(said, each[rows], reduction="none", beta=0.1))
+
+    def apart(self, m, st, lay, tape, gen):
+        """Many bodies are of use to each other only as long as they are not all the same. What they are, what their buttons do, where they could go and what stands in the field is kept from running into one corner."""
+        x = tape.at[int(torch.randint(0, len(tape.at), (1,), generator=gen, device=gen.device))]
+        here = x["known"] > 0
+        things = [x["i"][here], x["phi"][here], tape.field if tape.field.requires_grad else None]
+        if st.codes.live is not None:
+            for kind in (BUTTON, DIAL):
+                rows = ((st.codes.at >= 0) & (st.presses > 0) & (lay.eff_kind == kind)).nonzero()[:, 0][:512]
+                things.append(st.codes.live[st.codes.at[rows]])
+        for z in things:
+            if z is not None and len(z) > 16:
+                tape.add("apart", -room(z)[None])
+        tape.count["apart"] = 1.0
+
+    def late(self, m, tape, here):
+        """The law of learning works for what comes long after this window. How well things will go from its end on is told by the outlook, and the outlook is asked what it owes to the plastic connections alone."""
+        x = tape.at[-1]
+        with held():
+            y = m.plastic(tape.z, x["passed"])
+            v = m.value(x["i"].detach(), x["w"].detach(), y, x["top"].detach(), x["goal"])
+        tape.add("late", -((v / m.spread) * torch.tensor(self.c.weights, device=v.device)).sum(-1)[here])
 
     def far(self, m, tape, gen):
         """Several moments ahead without looking, with the moves that were really made."""

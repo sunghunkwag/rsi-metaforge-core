@@ -40,9 +40,15 @@ def cpu(x):
 SHARED = ("moments", "windows", "visits", "been", "past", "strange", "firsts")
 
 
+def names(m, opt):
+    """What the weights are called, in the order in which the optimizer counts them."""
+    of = {id(p): k for k, p in m.named_parameters()}
+    return [of[id(p)] for g in opt.param_groups for p in g["params"]]
+
+
 def mind(life):
     r, s = life.rule, life.skills
-    return dict(size=life.c.save(), seed=life.seed, weights=cpu(life.m.state_dict()), opt=r.opt.state_dict(), rule=dict(spread=r.spread.cpu(), steps=r.steps, skipped=r.skipped), skills=dict(s.__dict__), selves=life.selves,
+    return dict(size=life.c.save(), seed=life.seed, weights=cpu(life.m.state_dict()), opt=r.opt.state_dict(), names=names(life.m, r.opt), rule=dict(steps=r.steps, skipped=r.skipped), skills=dict(s.__dict__), selves=life.selves,
                 field=life.sides[0].field.cpu(), **{k: getattr(life, k) for k in SHARED})
 
 
@@ -100,6 +106,19 @@ def carry(old, new):
     return out, same and len(old) == len(new)
 
 
+def carry_steps(m, opt, old, called):
+    """What the gradient rule remembers of every weight that is still there and has its old shape. The rule itself is the one of the present program."""
+    now, place = names(m, opt), {k: i for i, k in enumerate(called or [])}
+    if called is None and len(old["state"]) == len(now):
+        place = {k: i for i, k in enumerate(now)}
+    shape, state = {k: p.shape for k, p in m.named_parameters()}, {}
+    for i, k in enumerate(now):
+        x = old["state"].get(place.get(k))
+        if x is not None and all(y.shape == shape[k] for y in x.values() if torch.is_tensor(y) and y.ndim):
+            state[i] = x
+    opt.load_state_dict(dict(state=state, param_groups=opt.state_dict()["param_groups"]))
+
+
 def take_up(life, folder, visits=True) -> str:
     """Goes on with the newest life of the folder. With `visits`, and with as many workers and seats as before, every body goes on where it was; otherwise they begin new visits. Returns what happened."""
     at = newest(folder)
@@ -109,14 +128,12 @@ def take_up(life, folder, visits=True) -> str:
     weights, same = carry(x["weights"], life.m.state_dict())
     life.m.load_state_dict(weights)
     r, s = life.rule, life.skills
-    if same:
-        r.opt.load_state_dict(x["opt"])
-        for g, new in zip(r.opt.param_groups, r.shares(life.m, life.c.lr)):
-            g["lr"] = new["lr"]
+    carry_steps(life.m, r.opt, x["opt"], x.get("names"))
+    if x["weights"]["library"].shape == life.m.library.shape:
         s.__dict__.update(x["skills"])
-        r.spread, r.steps, r.skipped = x["rule"]["spread"].to(dev), x["rule"]["steps"], x["rule"]["skipped"]
-        if x["field"].shape == life.sides[0].field.shape:
-            life.sides[0].field = x["field"].to(dev)
+    r.steps, r.skipped = x["rule"]["steps"], x["rule"]["skipped"]
+    if x["field"].shape == life.sides[0].field.shape:
+        life.sides[0].field = x["field"].to(dev)
     life.selves = [{k: v.to(torch.bfloat16) if v.is_floating_point() else v for k, v in carry(y, life.old.state_dict())[0].items()} for y in x["selves"]]
     life.old.load_state_dict(life.selves[-1])
     for k in SHARED:
@@ -132,7 +149,7 @@ def take_up(life, folder, visits=True) -> str:
             ok = False
     if not all(life.link.tell(ok)):
         return f"the mind goes on after {life.windows} windows and {life.visits} visits; its bodies begin new visits"
-    life.parties, life.rng, life.rule.usual_gain, life.changed, life.beat = y["parties"], y["rng"], y["usual_gain"], y["changed"], y["beat"]
+    life.parties, life.rng, r.usual_gain, life.changed, life.beat = y["parties"], y["rng"], y["usual_gain"], y["changed"], y["beat"]
     life.pulse.update(y["pulse"])
     life.gen.set_state(y["gen"])
     life.old.load_state_dict(y["old"])
