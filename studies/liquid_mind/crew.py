@@ -1,0 +1,260 @@
+"""A few helpers, each a process of its own, that keep the worlds running. They share the arrays of the present moment with the mind; everything else goes through a pipe.
+
+A helper knows nothing of the mind: it takes the moves, runs its packs, and writes what every body meets. Where an engine breaks down and takes its helper with it, another helper takes its place.
+"""
+from __future__ import annotations
+
+import ctypes
+import gc
+import multiprocessing as mp
+import os
+import shutil
+import signal
+import tempfile
+import time
+import traceback
+from collections import deque
+from multiprocessing import shared_memory
+from multiprocessing.connection import wait
+
+import numpy as np
+
+from .worlds import FINGERS, TURNS, Pack, blank
+
+
+def share(seats: int, pieces: int, name: str | None = None):
+    """The arrays of one moment, in memory that all processes see."""
+    plan = {**blank(1, pieces), "finger": np.zeros(1, np.int32), "turn": np.zeros((1, TURNS), np.uint8), "busy": np.full(1, -1)}
+    sizes = {k: (seats,) + v.shape[1:] for k, v in plan.items()}
+    offsets, total = {}, 0
+    for k, v in plan.items():
+        offsets[k] = total
+        total += -(-int(np.prod(sizes[k])) * v.dtype.itemsize // 64) * 64
+    room = shared_memory.SharedMemory(name=name, create=name is None, size=total, track=name is None)
+    now = {k: np.ndarray(sizes[k], v.dtype, room.buf, offsets[k]) for k, v in plan.items()}
+    if name is None:
+        for k in now:
+            now[k][:] = plan[k][0]
+    return room, now
+
+
+def tidy() -> float:
+    """Gives memory nobody uses back to the machine. How much this process holds for itself, in megabytes."""
+    ctypes.CDLL("libc.so.6").malloc_trim(0)
+    with open("/proc/self/smaps_rollup") as f:
+        return sum(int(line.split()[1]) for line in f if line.startswith(("Private_Dirty", "Private_Clean"))) / 1024
+
+
+def helper(pipe, name: str, seats: int, pieces: int, hand: int):
+    os.setsid()                                                                                # a Ctrl-C meant for the mind must not take the worlds away before it has saved
+    signal.signal(signal.SIGINT, signal.SIG_IGN)
+    place = tempfile.mkdtemp(prefix="liquid_mind_")                                            # some engines drop files where they stand
+    os.chdir(place)
+    room, now = share(seats, pieces, name)
+    packs, seats_of = {}, {}
+
+    def tell(pack: Pack) -> dict:
+        e = pack.engine
+        return {"n": pack.n, "players": e.players, "worlds": pack.worlds, "fingers": pack.fingers, "buttons": pack.buttons, "joints": pack.joints, "sights": pack.sights, "where": pack.where, "twin": pack.twin,
+                "masked": bool(pack.fingers > FINGERS or e.turns or pack.masks)}
+    def work():
+        order = pipe.recv_bytes()
+        if order[:1] == b"s":                                                                  # one moment in the packs that are named
+            spent = []
+            try:
+                for i in np.frombuffer(order, np.int32, offset=4).tolist():
+                    now["busy"][hand] = i                                                      # should this be the last thing the helper does, the mind knows where not to go
+                    began, pack, at = time.perf_counter(), packs[i], seats_of[i]
+                    moves = None if pack.age == 0 else (np.maximum(now["finger"][at], 0) if pack.buttons else (now["turn"][at, :pack.joints].astype(np.float32) - 4) / 4)
+                    pack.step(moves, now, at)
+                    spent.append(time.perf_counter() - began)
+            except Exception:                                                                  # noqa: BLE001 - told to the mind, which stops
+                spent = f"{pack.name}: {traceback.format_exc()}"
+            pipe.send(spent)
+            return True
+        what, *rest = pipe.recv()
+        answer = None
+        try:
+            if what == "seat":
+                seats_of[rest[0]] = rest[1]
+            elif what == "open":
+                i, name_, worlds, twins, seed, most, sights = rest
+                now["busy"][hand], before = i, tidy()
+                pack = Pack(name_, worlds, twins, seed, pieces)
+                if pack.n > most or pack.sights > sights or pack.joints > TURNS:
+                    answer = {"n": 0, "players": pack.engine.players, "sights": pack.sights, "joints": pack.joints}
+                    pack.close()
+                else:
+                    packs[i] = pack
+                    held = tidy()
+                    answer = {**tell(pack), "ram": max(held - before, 1.), "held": held}
+            elif what == "close":
+                packs.pop(rest[0]).close()
+                gc.collect()
+                answer = tidy()
+            elif what == "keep":
+                answer = packs[rest[0]].keep()
+            elif what == "take":
+                packs[rest[0]] = Pack.take_up(rest[1])
+                answer = tell(packs[rest[0]])
+            elif what == "end":
+                return False
+        except Exception as e:                                                                 # noqa: BLE001 - a world that cannot be opened is passed over
+            answer = {"n": 0, "why": repr(e)[:300]}
+        pipe.send(answer)
+        return True
+    try:
+        while work():
+            pass
+    except (EOFError, OSError):                                                                # the mind is gone
+        pass
+    for pack in packs.values():
+        pack.close()
+    os.chdir("/")
+    shutil.rmtree(place, ignore_errors=True)
+    now.clear()
+    room.close()
+    signal.signal(signal.SIGTERM, signal.SIG_IGN)
+    os.killpg(0, signal.SIGTERM)                                                               # programs that an engine has started and left behind
+
+
+class Gone(Exception):
+    """A helper has died."""
+
+
+class Crew:
+    def __init__(self, hands: int, seats: int, pieces: int):
+        self.seats, self.pieces, self.context = seats, pieces, mp.get_context("spawn")
+        self.room, self.now = share(seats, pieces)
+        self.pipes, self.jobs = [None] * hands, [None] * hands
+        self.order = [deque() for _ in range(hands)]                                           # what still has to be sent to every helper; one thing at a time, or both sides wait for each other
+        self.busy, self.answers, self.asked, self.held = [None] * hands, {}, 0, np.zeros(hands)     # held: megabytes in the hands of every helper
+        for hand in range(hands):
+            self._hire(hand)
+
+    def _hire(self, hand: int):
+        self.pipes[hand], theirs = self.context.Pipe()
+        self.jobs[hand] = self.context.Process(target=helper, args=(theirs, self.room.name, self.seats, self.pieces, hand), daemon=True)
+        self.jobs[hand].start()
+        theirs.close()
+
+    def _bury(self, hand: int) -> int:
+        """Another helper for one that has died or does not answer; the number of the pack it was busy with. What was asked of it stays without an answer."""
+        self._sweep(self.jobs[hand])
+        for number in [self.busy[hand]] + [n for n, _ in self.order[hand]]:
+            if number is not None:
+                self.answers[number] = Gone
+        self.busy[hand] = None
+        self.order[hand].clear()
+        culprit = int(self.now["busy"][hand])
+        self.now["busy"][hand] = -1
+        self.pipes[hand].close()
+        self._hire(hand)
+        self.held[hand] = 0
+        return culprit
+
+    def renew(self, hand: int):
+        """A helper without packs goes, with all that engines have left in its memory, and a new one comes."""
+        try:
+            self.pipes[hand].send_bytes(b"o")
+            self.pipes[hand].send(("end",))
+        except OSError:
+            pass
+        self.jobs[hand].join(10)
+        self._bury(hand)
+
+    @staticmethod
+    def _sweep(job):
+        """The helper and every program its engines have started."""
+        try:
+            os.killpg(job.pid, signal.SIGKILL)
+        except (ProcessLookupError, PermissionError):
+            pass
+        if job.is_alive():
+            job.kill()
+        job.join(5)
+
+    def ask(self, hand: int, *what) -> int:
+        """Gives a number, under which the answer can be fetched."""
+        self.asked += 1
+        self.order[hand].append((self.asked, what))
+        self._send(hand)
+        return self.asked
+
+    def _send(self, hand: int):
+        if self.busy[hand] is None and self.order[hand]:
+            self.busy[hand], what = self.order[hand].popleft()
+            try:
+                self.pipes[hand].send_bytes(b"o")
+                self.pipes[hand].send(what)
+            except OSError:
+                self._bury(hand)
+
+    def _hear(self, patience: float = 300.):
+        """Takes in what has come. A helper that says nothing for minutes is as good as dead."""
+        hands, end = [h for h, n in enumerate(self.busy) if n is not None], time.monotonic() + patience
+        ready, dead = [], []
+        while not ready and not dead:
+            ready = wait([self.pipes[h] for h in hands], min(patience, 2.))
+            dead = [h for h in hands if not self.jobs[h].is_alive()] if not ready else []      # what an engine has started may hold the pipe open
+            if time.monotonic() >= end:
+                break
+        if patience > 1 and not ready and not dead:
+            dead = hands
+        for hand in dead or [self.pipes.index(p) for p in ready]:
+            try:
+                if dead:
+                    raise EOFError
+                self.answers[self.busy[hand]], self.busy[hand] = self.pipes[hand].recv(), None
+                self._send(hand)
+            except (EOFError, OSError):
+                self._bury(hand)
+
+    def answer(self, number: int):
+        """`Gone` if the helper died over it."""
+        while number not in self.answers:
+            self._hear()
+        return self.answers.pop(number)
+
+    def nudge(self):
+        """Hands out what is waiting to be sent, without waiting for anybody."""
+        if any(n is not None for n in self.busy):
+            self._hear(0)
+
+    def step(self, plan: list) -> list:
+        """One moment in all packs of the plan (for every helper the numbers of its packs), all helpers at once. How long every pack took; or the number of the pack a helper died over."""
+        while any(n is not None for n in self.busy):
+            self._hear()
+        spent = [None] * len(self.pipes)
+        for hand, ids in enumerate(plan):
+            try:
+                self.pipes[hand].send_bytes(b"s\0\0\0" + np.array(ids, np.int32).tobytes())
+            except OSError:
+                pass
+        for hand, pipe in enumerate(self.pipes):
+            try:
+                end = time.monotonic() + 300
+                while not pipe.poll(2):
+                    if not self.jobs[hand].is_alive() or time.monotonic() > end:
+                        raise EOFError
+                spent[hand] = pipe.recv()
+            except (EOFError, OSError):
+                spent[hand] = self._bury(hand)
+            if isinstance(spent[hand], str):
+                raise RuntimeError(spent[hand])
+        self.spent = spent
+        return spent
+
+    def end(self):
+        for p in self.pipes:
+            try:
+                p.send_bytes(b"o")
+                p.send(("end",))
+            except OSError:
+                pass
+        for j in self.jobs:
+            j.join(10)
+            self._sweep(j)
+        self.now = None
+        self.room.close()
+        self.room.unlink()

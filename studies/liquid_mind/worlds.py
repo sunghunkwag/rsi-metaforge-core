@@ -19,6 +19,7 @@ PIECE = EDGE * EDGE * 3
 FIELD = 12                              # a picture fills at most FIELD x FIELD pieces
 WHERE = 20                              # numbers that say where a piece lies
 FINGERS = 128                           # fingers a body can choose from in one moment
+TURNS = 320                             # and the most joints a body may have; those not under the fingers stay as they are
 
 LEFT_OUT = {"toy_text", "classic_control", "gymnax", "minigrid", "xminigrid", "marlgrid", "mpe2", "mo_gymnasium", "jumanji", "box2d"}
 # Within the other families: poles, pendulums, point masses and what is at toy level; twins of a name; worlds that need a file from elsewhere or a sight that another entry shows already.
@@ -443,7 +444,7 @@ class Pack:
         self.where = np.concatenate([s.where for _, s in self.sheets]).astype(np.float32)
         self.sights = len(self.where)
         self.held = None                                                                       # what every body last read of every piece
-        self.buttons, self.joints = self.engine.buttons, self.engine.joints
+        self.buttons, self.joints, self.masks = self.engine.buttons, self.engine.joints, met[5] is not None
         count = self.fingers = self.buttons or self.joints
         self.perm = np.stack([w.permutation(count) for w in wire])                             # finger -> button
         self.turned = np.stack([w.choice([-1., 1.], count) for w in wire]) if self.joints else None

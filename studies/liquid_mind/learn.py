@@ -1,0 +1,552 @@
+"""How the slow weights learn: stretches of life are lived through once more with the present weights, and one fixed gradient rule pushes all of them at once.
+
+Foresight in latent space is the main teacher. Only what was really lived trains it; reckoned what-ifs train nothing but skill. The gradient runs through the plastic connections and the law that changes
+them, and through the field, from what one body wrote to what others made of it.
+
+Skill learns from what came of the moves that were made, from what would have come of others, from the same moves seen once more as if their outcome had been wanted, and from practice in dreamed worlds
+that are crossed from two unrelated ones. Thought learns through what it leads to, and the first inner step learns to arrive at once where long thought arrived.
+"""
+from __future__ import annotations
+
+import math
+
+import numpy as np
+import torch
+import torch.nn.functional as F
+
+from .cells import SIGReg
+from .memory import PER_LEVEL, T, put_together
+from .mind import FIELD_CELLS, FIELD_WIDE, HALF, KEYS, LEVELS, N, OFFER, PAIRS, RANK, SIGHT, SLOTS, STREAMS, TAU, TOUCH, Mind
+from .worlds import FINGERS
+
+FADE, CHAIN = math.exp(-1 / 100), .95                                                          # how much a tick of waiting costs, and how far credit is handed back
+AFTER_END = .3                                                                                 # what a new life counts for the old one
+WEIGHTS = ((1., -.5, .3, 0.), (0., -.5, .3, 1.))                                               # utility, cost, what can still be learned, own goals: how they are weighed by a body that plays the game, and by one that has goals of its own
+FAR = ((1, 16), (4, 63), (16, 63))                                                             # moments ahead a level is asked about, besides its own steps
+SAMPLES, OTHERS, IFS = 384, 3, 256
+DREAMS, DREAMT = 48, 4                                                                         # dreamed bodies in a part, and how many moments a dream lasts
+KEPT = ("re", "im", "q", "trace", "want", "since", "clock", "felt", "read", "links", "hint", "hope")
+
+
+def news_of(gain, cost, ended, jump, dt, count, age):
+    return torch.stack([gain, gain.abs().sqrt(), cost, ended.float(), jump.float(), torch.log1p(dt) - .7, torch.log1p(count.float()) / 3, torch.log1p(age) / 8], -1)
+
+
+def fade_of(dt, ended):
+    return FADE ** dt * torch.where(ended, AFTER_END, 1.)
+
+
+class Learner:
+    """Computes what a part of an update wants of the slow weights. `together` lets the parts share the means they need; `past` holds what the field was in every round."""
+
+    def __init__(self, mind: Mind, seed: int = 0, together=None, past: tuple | None = None):
+        self.mind, self.together, self.past = mind, together, past
+        self.device = next(mind.parameters()).device
+        self.still = Mind().to(self.device)                                                    # the same weights, but nothing that goes through them can change them: the world model as thought and dreams use it
+        for a, z in [*zip(self.still.parameters(), mind.parameters()), *zip(self.still.buffers(), mind.buffers())]:
+            a.data = z.data
+        self.still.requires_grad_(False)
+        self.sig = SIGReg().to(self.device)
+        self.dice = np.random.default_rng([seed, 5])
+
+    # ------------------------------------------------------------------------------------------------------------------------------------------------------------- living it once more
+    def sights(self, b: dict):
+        """The whole sight at every moment as a sum over pieces, from the moment before the stretch on; and the sights at the glimpses."""
+        many = (T + 1) * b["bodies"]
+        f = self.mind.give(self.mind.look(b["piece"], b["where"]))
+        d = torch.zeros(many + b["n_far"] + 1, SIGHT, device=f.device).index_add(0, b["on"], f).index_add(0, b["off"], f, alpha=-1)
+        size = b["size"].rsqrt().unsqueeze(-1)
+        grid = d[:many].view(T + 1, b["bodies"], SIGHT) * size[:b["bodies"]]
+        return grid.cumsum(0), grid[1:], d[many:-1] * size[b["bodies"]:]
+
+    def fields(self, b: dict) -> dict:
+        """What the field was before every moment of every stretch; and for bodies that lived at the same time, how it changed in the rounds of the first of them."""
+        dev, bodies = self.device, b["bodies"]
+        if self.past is None:
+            return {"seen": torch.zeros(T, 1, FIELD_CELLS, FIELD_WIDE, device=dev), "groups": 0}
+        field, wrote = self.past
+        ring, r = len(field), b["round"]                                                       # (T, B), numpy
+        out = {"seen": field[torch.from_numpy((r - 1) % ring)].to(dev, torch.float32), "groups": 0}
+        first, of = np.unique(r[0], return_inverse=True)
+        many = np.bincount(of)
+        if (many > 1).any():
+            lead = np.array([np.flatnonzero(of == g)[0] for g in range(len(first))])
+            lr = r[:, lead]                                                                    # the rounds of those that lead their groups
+            w = wrote[torch.from_numpy(lr % ring)].to(dev, torch.float32)                      # (T, groups, cells)
+            before, after = (field[torch.from_numpy((lr + k) % ring)].to(dev, torch.float32) for k in (-1, 0))
+            opened = -torch.expm1(-w).unsqueeze(-1)
+            low = int(lr.min())
+            total = np.concatenate([[np.zeros(FIELD_CELLS, np.float32)], np.cumsum(wrote[torch.from_numpy(np.arange(low, int(lr.max()) + 1) % ring)].numpy().astype(np.float32), 0)])
+            between = total[lr[1:] - low] - total[lr[:-1] - low + 1]                           # what others wrote in the rounds the leader let pass
+            out.update(groups=len(first), of=torch.from_numpy(of).to(dev), here=torch.from_numpy((r == lr[:, of]) & (many[of] > 1)).float().to(dev), weight=w, before=before,
+                       poured=w.unsqueeze(-1) * (before + (after - before) / (opened + 1e-6)), lasts=torch.from_numpy(np.exp(-between)).unsqueeze(-1).to(dev))
+        return out
+
+    def live_again(self, b: dict) -> dict:
+        mind, bodies = self.mind, b["bodies"]
+        x, dx, x_far = self.sights(b)
+        y = mind.latents(torch.cat([x.flatten(0, 1), x_far]))
+        y, y_far = y[:, :(T + 1) * bodies].view(LEVELS, T + 1, bodies, N), y[:, (T + 1) * bodies:]
+        clock = b["state_clock0"] + b["dt"].cumsum(0)
+        news = news_of(b["gain"], b["cost"], b["ended"], b["jump"], b["dt"], b["count"], clock)
+        pre, effect = mind.ready(x[1:].flatten(0, 1), dx.flatten(0, 1), y[:, 1:].flatten(1, 2), y[:, :-1].flatten(1, 2), news.flatten(0, 1))
+        pre, effect, fade = pre.view(LEVELS, T, bodies, -1), effect.view(T, bodies, -1), fade_of(b["dt"], b["ended"])
+        fresh = b["fresh"].view(-1, 1, 1)                                                      # bodies that had just arrived: how they were born can still be changed
+        s, signs = {**b["state"], "links": torch.where(fresh, mind.born, b["state"]["links"])}, b["signs"]
+        codes = torch.where(b["fresh"][b["owner"]].unsqueeze(1), mind.newborn, b["codes"])
+        sign, sure, kept = signs[b["rows"]], b["sure"].float(), {k: [] for k in KEPT + ("wrong", "h_fore", "held", "went", "code", "did")}
+        f = self.fields(b)
+        echo = torch.zeros(f["groups"], FIELD_CELLS, FIELD_WIDE, device=y.device)              # always nought; it only carries back what others made of what was written
+        for t in range(T):
+            i, j = b["cut"][t], b["cut"][t + 1]
+            kept["held"].append(s["clock"])
+            kept["went"].append(s["since"] + b["dt"][t])
+            seen = f["seen"][t]
+            if f["groups"]:
+                seen = seen + echo[f["of"]] * f["here"][t].view(-1, 1, 1)
+            s, codes, o = mind.beat(s, codes, {"rows": b["rows"][i:j], "body": b["body"][i:j], "w": b["w"][i:j], "sign": sign[i:j], "dt": b["dt"][t], "y": y[:, t + 1], "pre": pre[:, t], "gain": b["gain"][t],
+                                               "fade": fade[t], "effect": effect[t], "tick": b["tick"][t], "sure": sure[t], "field": seen, "want": b["want"][t], "begun": b["begun"][t]})
+            if f["groups"] and t < T - 1:
+                w = o["write"] * f["here"][t].unsqueeze(-1)
+                dw = torch.zeros(f["groups"], FIELD_CELLS, device=y.device).index_add(0, f["of"], w)
+                ds = torch.zeros(f["groups"], FIELD_CELLS, FIELD_WIDE, device=y.device).index_add(0, f["of"], w.unsqueeze(-1) * o["say"].unsqueeze(1))
+                echo = mind.pour(f["before"][t] + echo, f["weight"][t] + dw - dw.detach(), f["poured"][t] + ds - ds.detach())
+                echo = (echo - echo.detach()) * f["lasts"][t]
+            for k in KEPT:
+                kept[k].append(s[k])
+            kept["wrong"].append(o["wrong"])
+            kept["h_fore"].append(o["h_fore"])
+            kept["did"].append(o["did"])
+            kept["code"].append(codes.index_select(0, b["free"]["row"][b["free_cut"][t]:b["free_cut"][t + 1]]))
+        code = torch.cat(kept.pop("code"))
+        out = {k: torch.stack(v) for k, v in kept.items()}
+        out.update(y=y, y_far=y_far, news=news, time=clock, life=b["state_lives0"] + b["jump"].cumsum(0), code=code, sign=signs[b["free"]["row"]])
+        return out
+
+    # ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ foresight
+    def pairs(self, b: dict, o: dict) -> tuple:
+        """Any moment to any later one, on every level: in the stretch, and to or from other times of the visit. One evaluation of the cell for each."""
+        mind, bodies, dice, dev, many = self.mind, b["bodies"], self.dice, self.device, b["n_far"]
+        time, life = torch.cat([o["time"].flatten(), b["far_clock0"]]), torch.cat([o["life"].flatten(), b["far_lives0"]])
+        sure = torch.cat([b["sure"].flatten(), torch.ones(many, dtype=torch.bool, device=dev)])
+        above, wrong, expect, count = mind.above(o["re"], o["im"], o["want"]), [], [], []
+        if many:
+            far_above, of = mind.above(b["far"]["re"], b["far"]["im"], b["far"]["want"]), b["far_of"].cpu().numpy()
+            far_first = b["far_clock0"].cpu().numpy() < b["state_clock0"].cpu().numpy()[of] + 1e-3
+        for level, (lo, hi) in enumerate(FAR):
+            n = bodies * 24
+            t0, b0 = dice.integers(0, T - 1, n), np.tile(np.arange(bodies), 24)
+            t1 = np.minimum(t0 + np.maximum(1, np.exp(dice.uniform(math.log(lo), math.log(hi + 1), n))).astype(int), T - 1)
+            src, dst = t0 * bodies + b0, t1 * bodies + b0                                      # flat places: (t, body) in the stretch, or beyond it the glimpses
+            if many and level:
+                g = np.arange(many).repeat(3 if level == 1 else 5)
+                t = dice.integers(0, T, len(g)) * bodies + of[g]
+                src, dst = np.concatenate([src, np.where(far_first[g], T * bodies + g, t)]), np.concatenate([dst, np.where(far_first[g], t, T * bodies + g)])
+            src, dst = torch.from_numpy(src).to(dev), torch.from_numpy(dst).to(dev)
+            ok = (life[src] == life[dst]) & sure[src] & sure[dst] & (time[dst] > time[src])
+            src, dst = src[ok], dst[ok]
+
+            def at(name, per_level=True, place=src, level=level):
+                x = o[name] if name != "above" else above
+                x = (x[:, level] if per_level else x).flatten(0, 1)
+                if many:
+                    y = b["far"][name] if name != "above" else far_above
+                    x = torch.cat([x, y[level] if per_level else y])
+                return x[place]
+            y, dt = torch.cat([o["y"][level, 1:].flatten(0, 1), o["y_far"][level]])[dst].view(-1, SLOTS, PAIRS), time[dst] - time[src]
+            mu = mind.stretch(at("trace", False, dst), at("trace", False), dt)
+            ahead, _, _ = mind.foresee(level, at("re"), at("im"), mu, at("above"), at("read", False), at("links", False), dt, mind.quicken(at("q")))
+            wrong.append((y - ahead).square().mean((-1, -2)))
+            expect.append(mind.expected(at("felt"), dt))
+            count.append(len(src))
+        return wrong, expect, count
+
+    # ----------------------------------------------------------------------------------------------------------------------------------------------------------------- one part of an update
+    def _put(self, batch: list, glimpses: list, now: int) -> dict:
+        return put_together(batch, glimpses, now, {k: (v[:, 0] if k in PER_LEVEL else v[0]).cpu().numpy() for k, v in self.mind.start(1, self.device).items()}, self.device)
+
+    @torch.no_grad()
+    def relive(self, batch: list, links, now: int) -> tuple:
+        """Stretches lived through once more with other plastic connections, all side by side: links (tries, bodies, ..). How wrong each of them was, against the spread, and what became of the connections."""
+        mind, many, b = self.mind, len(links), self._put(batch, [], now)
+        n, each = b["bodies"], len(b["codes"])
+        x, dx, _ = self.sights(b)
+        y = mind.latents(x.flatten(0, 1)).view(LEVELS, T + 1, n, N)
+        news = news_of(b["gain"], b["cost"], b["ended"], b["jump"], b["dt"], b["count"], b["state_clock0"] + b["dt"].cumsum(0))
+        pre, effect = mind.ready(x[1:].flatten(0, 1), dx.flatten(0, 1), y[:, 1:].flatten(1, 2), y[:, :-1].flatten(1, 2), news.flatten(0, 1))
+        pre, effect, fade, field = pre.view(LEVELS, T, n, -1), effect.view(T, n, -1), fade_of(b["dt"], b["ended"]), self.fields(b)["seen"]
+
+        def side(v, d=0):                                                                      # the same for every try
+            return v.repeat(*[many if i == d else 1 for i in range(v.ndim)])
+        s = {**{k: side(v, 1 if k in PER_LEVEL else 0) for k, v in b["state"].items()}, "links": links.flatten(0, 1).to(self.device)}
+        codes, shift, err, total = side(b["codes"]), torch.arange(many, device=self.device).unsqueeze(1), 0., 0.
+        for t in range(T):
+            i, j = b["cut"][t], b["cut"][t + 1]
+            rows, sure = b["rows"][i:j], b["sure"][t].float()
+            s, codes, o = mind.beat(s, codes, {"rows": (rows + shift * each).flatten(), "body": (b["body"][i:j] + shift * n).flatten(), "w": side(b["w"][i:j]), "sign": side(b["signs"][rows]), "dt": side(b["dt"][t]),
+                                               "y": side(y[:, t + 1], 1), "pre": side(pre[:, t], 1), "gain": side(b["gain"][t]), "fade": side(fade[t]), "effect": side(effect[t]), "tick": side(b["tick"][t], 1), "sure": side(sure),
+                                               "field": side(field[t]), "want": side(b["want"][t], 1), "begun": side(b["begun"][t])})
+            if t >= T // 4:
+                err, total = err + (o["wrong"][:2].mean(-1) / mind.spread[:2, None]).mean(0).view(many, n) * sure, total + sure
+        return (err / total.clamp_min(1)).cpu(), s["links"].view(links.shape).cpu()
+
+    def gradient(self, batch: list, glimpses: list, now: int, taught: tuple | None = None) -> dict:
+        """What these stretches want of the slow weights is added to their gradients. taught: what has helped in unrelated worlds. Gives back the vital signs."""
+        mind, dev = self.mind, self.device
+        mind.train()
+        b = self._put(batch, glimpses, now)
+        o = self.live_again(b)
+        bodies, sure, jump = b["bodies"], b["sure"].float(), b["jump"]
+        loss, sign = {}, {}
+        # foresight, step by step and at every distance
+        wrong = o["wrong"].mean(-1)                                                            # (T, L, B)
+        weight = torch.where(b["tick"], 1., .1) * sure.unsqueeze(1)
+        by_level = (wrong * weight).sum((0, 2)) / weight.sum((0, 2)).clamp_min(1)
+        far, expect, count = self.pairs(b, o)
+        far_level = torch.stack([x.sum() / max(n, 1) for x, n in zip(far, count)])
+        loss["foresight"] = by_level.sum() + far_level.sum()
+        # every level learns to expect its own error
+        rel = (wrong.detach() / mind.spread[:, None]).clamp(.003, 20)
+        near = mind.expected(o["held"], o["went"]).clamp_min(1e-3)
+        near = ((rel / near + near.log()) * weight).sum() / weight.sum().clamp_min(1)
+        rel, expect = torch.cat([x.detach() / mind.spread[i] for i, x in enumerate(far)]).clamp(.003, 20), torch.cat(expect).clamp_min(1e-3)
+        loss["clock"] = .1 * (near + (rel / expect + expect.log()).sum() / max(sum(count), 1))
+        # against collapse, seen only in what changes within a visit
+        y = o["y"][:, 1:]
+        share = torch.ones(bodies, device=dev).index_add(0, b["far_of"], torch.ones(b["n_far"], device=dev))
+        centre = (y * sure.unsqueeze(-1)).sum(1).index_add(1, b["far_of"], o["y_far"]) / (sure.sum(0) + share - 1).clamp_min(1).unsqueeze(-1)
+        off, off_far = (y - centre.unsqueeze(1)).flatten(1, 2), o["y_far"] - centre[:, b["far_of"]]
+        good = torch.nonzero(b["sure"].flatten()).squeeze(-1)
+        pick = good[torch.from_numpy(self.dice.integers(0, max(len(good), 1), (LEVELS, SAMPLES - b["n_far"]))).to(dev)]
+        group = torch.cat([off.gather(1, pick.unsqueeze(-1).expand(-1, -1, N)), off_far], 1)
+        loss["whole"] = 12. * LEVELS * self.sig(group, self.together) + 1e-3 * centre.square().mean()
+        # and no visit may hide behind the others: a latent that hardly moves in one of them is pushed apart there, however little it moves
+        moves = ((y.square().mean(-1) * sure).sum(1) + torch.zeros(LEVELS, bodies, device=dev).index_add(1, b["far_of"], o["y_far"].square().mean(-1))) / (sure.sum(0) + share - 1).clamp_min(1)
+        moves = (moves - centre.square().mean(-1)).clamp_min(0).add(1e-6).sqrt()              # (L, B): how far it strays from its mean in every visit
+        loss["apart"] = 2. * (1 - moves).clamp_min(0).square().mean(1).sum()
+        with torch.no_grad():
+            mind.spread.lerp_(group.square().mean((1, 2)), .05)
+        # which moves lay between two states
+        free, acts, per = b["free"], b["acts"], self.per_joint(b)
+        later = torch.arange(T, device=dev)
+        seen = [y[0]] + [y[0][(later + k).clamp_max(T - 1)] - y[0] for k in (1, 2, 4)]
+        lean = mind.lean(mind.between(torch.cat(seen, -1).flatten(0, 1)), o["code"], o["sign"], free)
+        told, _ = self.told(lean, free, T * bodies)
+        same = acts & torch.cat([~jump[1:], torch.zeros_like(jump[:1])]) & b["sure"]
+        loss["between"] = -1. * (told.view(T, bodies) * same * per).sum() / same.sum().clamp_min(1)
+        with torch.no_grad():                                                                  # how much better than by chance, on buttons and on joints
+            can = torch.zeros(T * bodies, device=dev).index_add(0, free["at"], torch.ones(len(free["at"]), device=dev))
+            jointed = torch.zeros(T * bodies, dtype=torch.bool, device=dev).index_fill(0, free["at"][free["joint"]], True)
+            lift = torch.where(jointed, told / can.clamp_min(1) + math.log(len(mind.values)), told + can.clamp_min(1).log())
+            sign["knows"] = [float((lift * same.flatten() * k).sum() / (same.flatten() * k).sum().clamp_min(1)) for k in (~jointed, jointed)]
+        # what comes of it
+        gain, cost, end = mind.outcome(o["h_fore"]).split((mind.scale.n, mind.scale.n, 1), -1)
+        loss["outcome"] = .2 * ((mind.scale.loss(gain, b["gain"]) + mind.scale.loss(cost, b["cost"]) + F.binary_cross_entropy_with_logits(end.squeeze(-1), b["ended"].float(), reduction="none")) * ~jump).sum() / (~jump).sum()
+        # what it is worth, and what to do
+        o["aim"] = torch.cat([b["aim"], b["own"].float().view(1, -1, 1).expand(T, -1, 1)], -1) * b["own"].view(1, -1, 1)
+        more, signs = self.steer(b, o, mind.core(mind.context(o, o["news"], o["aim"])), wrong.detach(), per)
+        loss["again"] = self.hindsight(b, o, per)
+        loss["dream"], sign["dreamt"] = self.dream(b, o)
+        # what kept helping in worlds that have nothing in common becomes what every body is born with
+        loss["born"] = .5 * taught[1] * (mind.born - taught[0].to(dev)).square().sum() / LEVELS if taught is not None else torch.zeros((), device=dev)
+        loss.update(more)
+        sum(loss.values()).backward()
+        with torch.no_grad():
+            sign.update({k: float(v.detach()) for k, v in loss.items()})
+            sign.update(signs)
+            sign["wrong"], sign["far"], sign["spread"] = by_level.tolist(), far_level.tolist(), mind.spread.tolist()
+            sign["span"] = [float(v) for v in mind.span(o["felt"], .5).mean((0, 2))]
+            e = torch.linalg.eigvalsh(torch.cov(group[0].T.float())).clamp_min(1e-9)
+            sign["rank"] = float(torch.exp(-(e / e.sum() * (e / e.sum()).log()).sum()))
+            sign["moves"] = moves.mean(1).tolist()
+            sign["still"] = float((moves[0] < .2).float().mean())
+            sign["share"] = float(off.square().mean() / (off.square().mean() + (centre - centre.mean(1, keepdim=True)).square().mean()))
+            sign["links"] = float((o["links"][-1, ..., 0] - b["state"]["links"][..., 0]).square().mean().sqrt())
+            sign["hint"] = float(o["hint"].square().mean().sqrt())
+            sign["read"] = float(o["read"].square().mean().sqrt())
+        return sign
+
+    @staticmethod
+    def told(lp: tuple, free: dict, n: int):
+        """How likely the moves were that were really made, and how open the choice was (0 to 1)."""
+        buttons, joints = lp
+        b, j = free["button"], free["joint"]
+        hit = b[free["pick"][b] == 1]
+        out = torch.zeros(n, device=buttons.device).index_put((free["at"][hit],), buttons[free["at"][hit], free["slot"][hit]])
+        out = out.index_add(0, free["at"][j], joints.gather(1, free["pick"][j].unsqueeze(1)).squeeze(1))
+        can = torch.zeros(n, device=out.device).index_add(0, free["at"][b], torch.ones(len(b), device=out.device))
+        p = buttons.exp()
+        wide = -(p * buttons.clamp_min(-30)).sum(1) / can.clamp_min(2).log()
+        h, n_j = -(joints.exp() * joints).sum(1) / math.log(joints.shape[1]), torch.zeros(n, device=out.device).index_add(0, free["at"][j], torch.ones(len(j), device=out.device))
+        wide = torch.where(n_j > 0, torch.zeros(n, device=out.device).index_add(0, free["at"][j], h) / n_j.clamp_min(1), wide)
+        return out, wide
+
+    @staticmethod
+    def per_joint(b: dict):
+        """A body with many joints must not speak louder than one with buttons."""
+        n = torch.zeros(T * b["bodies"], device=b["dt"].device).index_add(0, b["free"]["at"][b["free"]["joint"]], torch.ones(len(b["free"]["joint"]), device=b["dt"].device))
+        return 1 / n.clamp_min(1).sqrt().view(T, b["bodies"])
+
+    # ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- steering
+    def ponder(self, b: dict, o: dict, h) -> tuple:
+        """Thought once more, as far as it went then. Gives back where it arrived, and where it stood before every inner step."""
+        mind, flat, deep, stood = self.mind, h.flatten(0, 1), b["deep"].flatten(), []
+        rows = torch.nonzero(deep > 0).squeeze(-1)
+        if not len(rows):
+            return h, stood
+        ground = [v[rows] for v in (mind.above(o["re"], o["im"], o["want"])[:, 0].flatten(0, 1).detach(), o["read"].flatten(0, 1).detach(), o["links"].flatten(0, 1).detach())]
+        x, stand, out, left = flat[rows], [o[k][:, 0].flatten(0, 1).detach()[rows] for k in ("re", "im")], flat, deep[rows]
+        while len(rows):
+            stood.append((rows, x))
+            x, stand = mind.think(x, stand, ground, self.still)
+            left = left - 1
+            on, end = torch.nonzero(left > 0).squeeze(-1), torch.nonzero(left == 0).squeeze(-1)
+            out = out.index_put((rows[end],), x[end])
+            rows, x, stand, ground, left = rows[on], x[on], [v[on] for v in stand], [v[on] for v in ground], left[on]
+        return out.view_as(h), stood
+
+    def steer(self, b: dict, o: dict, h, wrong, per):
+        mind, dev, bodies, free, acts, first = self.mind, self.device, b["bodies"], b["free"], b["acts"], h
+        h, stood = self.ponder(b, o, h)
+        worth, wish = mind.values_of(h), mind.finger_core(h)
+        lp = mind.lean(wish.flatten(0, 1), o["code"], o["sign"], free)
+        told, wide = (v.view(T, bodies) for v in self.told(lp, free, T * bodies))
+        # calling skills: those within reach, and the one that thought itself has in mind
+        want, lasts = mind.asks(h)
+        called = b["called"].clamp_max(OFFER + 1)
+        lived = torch.cat([b["want"][1:, 1], want[-1:].detach()])
+        mine = torch.where((called == OFFER + 1).unsqueeze(-1), lived, want.detach())
+        codes = torch.cat([b["offer"].expand(T, -1, -1, -1), mine.unsqueeze(2)], 2).flatten(0, 1)
+        spans = torch.cat([b["offer_lasts"].expand(T, -1, -1), lasts.detach().unsqueeze(2)], 2).flatten(0, 1)
+        call = mind.calls(h.flatten(0, 1), codes, spans)
+        called = call.gather(1, called.flatten().unsqueeze(1)).view(T, bodies)
+        drop = F.softplus(mind.learnable(h).squeeze(-1) - 3)
+        with torch.no_grad():
+            value = mind.scale.value(worth)                                                    # (T, B, streams)
+            hit = b["hit"][1:].float()
+            reward = torch.stack([b["gain"][1:], b["cost"][1:], drop[:-1], hit], -1)
+            fade = fade_of(b["dt"][1:], b["ended"][1:]).unsqueeze(-1).repeat(1, 1, STREAMS)
+            fade[..., 3] *= 1 - hit                                                            # one goal reached, the next one is another matter
+            ratio = torch.exp((told + called - b["logp"]).clamp(-20, 0)) * acts + (~acts).float()
+            weigh = torch.tensor(WEIGHTS, device=dev)[b["own"].long()] / mind.size             # (B, streams)
+            goal, back, whole = value.clone(), torch.zeros(bodies, STREAMS, device=dev), torch.zeros(T, bodies, device=dev)
+            jumps = reward + fade * value[1:] - value[:-1]
+            for t in range(T - 2, -1, -1):
+                r = ratio[t].unsqueeze(-1)
+                back = r * jumps[t] + fade[t] * CHAIN * r * back
+                goal[t] = value[t] + back
+                whole[t] = (jumps[t] * weigh).sum(-1) + fade[t, :, 0] * whole[t + 1] * ~b["tick"][t + 1, 1]    # what this step of the second level brought, from here to its end
+            adv = reward + fade * goal[1:] - value[:-1]
+            mind.size.lerp_((adv.square() * torch.stack([~b["own"], ~b["own"] | b["own"], ~b["own"] | b["own"], b["own"]], -1)).sum((0, 1)).div((T - 1) * torch.stack([(~b["own"]).sum(), *[b["own"].new_tensor(bodies, dtype=torch.long)] * 2, b["own"].sum()]).clamp_min(1)).sqrt().clamp_min(.1), .05)
+            pull = ((adv * weigh).sum(-1) * ratio[:-1]).clamp(-4, 4)
+        ok = acts[:-1].float()
+        loss = {"worth": .3 * mind.scale.loss(worth[:-1], goal[:-1]).mean((0, 1)).sum()}
+        loss["hope"] = .1 * (o["hope"][:-1] - goal[:-1, :, 0]).square().mean()
+        loss["skill"] = -.2 * ((told[:-1] * per[:-1] + called[:-1]) * pull * ok).sum() / ok.sum().clamp_min(1)
+        loss["open"] = -.004 * (wide * acts).sum() / acts.sum().clamp_min(1)
+        # the first inner step learns to arrive where long thought arrived, and every step to know how far thought would still go
+        loss["thought"], more = self.instinct(first, h, wish, value, stood, weigh)
+        # stretches of moves that did more than was hoped for are what thought should have in mind; and what a settled course begins with
+        end = self.next_tick(b["tick"][:, 1])
+        starts = b["tick"][:, 1] & (end >= 0)
+        did = o["did"][:, 1].detach()[end.clamp_min(0), torch.arange(bodies, device=dev)]
+        good = whole.clamp(0, 3) * starts
+        course = torch.cat([b["called"][:-1] == OFFER + 2, torch.zeros_like(acts[:1])]).float()
+        loss["mind"] = .1 * (((want - did).square().mean(-1) * good).sum() / good.sum().clamp_min(1) + ((mind.asks(first)[0] - lived).square().mean(-1) * course).sum() / course.sum().clamp_min(1))
+        # what can still be learned: how much less wrong the mind is by now about what it once lived
+        old, lived = b["err"][1:, :, 0], wrong[1:, 0] / mind.spread[0]
+        aged = (b["sure"][1:] & b["old"]).float()
+        gone = (old - lived).clamp(0, 2)
+        loss["learnable"] = .1 * (F.smooth_l1_loss(drop[:-1], gone, reduction="none") * aged).sum() / aged.sum().clamp_min(1)
+        # the moves that were not made
+        loss["what_if"], also = self.what_if(b, o, lp, value, reward, fade, weigh, per, wrong)
+        with torch.no_grad():
+            sign = {"open_": float((wide * acts).sum() / acts.sum().clamp_min(1)), "value": value.mean((0, 1)).tolist(), "size": mind.size.tolist(), "gone": float((gone * aged).sum() / aged.sum().clamp_min(1)),
+                    "deep": float(b["deep"].float().mean()), "calls": float((b["called"] > 0).float().mean()), "hit": float(b["hit"][:, b["own"]].float().mean()) if b["own"].any() else 0., **more, **also}
+        return loss, sign
+
+    @staticmethod
+    def next_tick(tick):
+        """For every moment the one at which the step it lies in ends; -1 where that is beyond the stretch."""
+        out, run = torch.empty_like(tick, dtype=torch.long), torch.full_like(tick[0], -1, dtype=torch.long)
+        for t in range(T - 1, -1, -1):
+            out[t] = run
+            run = torch.where(tick[t], t, run)
+        return out
+
+    def instinct(self, first, h, wish, value, stood: list, weigh) -> tuple:
+        if not stood:
+            return torch.zeros((), device=h.device), {"moved_on": 0.}
+        mind, n = self.mind, len(h.flatten(0, 1))
+        with torch.no_grad():
+            end, wish, value, weigh = h.flatten(0, 1), wish.flatten(0, 1), value.flatten(0, 1), weigh.expand(T, -1, -1).flatten(0, 1)
+            scale = end.var(0).mean() + .01
+        went, guess, far = stood[0][0], [], []
+        near = (first.flatten(0, 1)[went] - end[went]).square().mean(1)
+        for rows, x in stood:
+            guess.append(mind.further(x.detach()))
+            with torch.no_grad():
+                far.append((mind.finger_core(x) - wish[rows]).square().mean(1) + ((mind.scale.value(mind.values_of(x)) - value[rows]) * weigh[rows]).square().sum(1))
+        far = torch.cat(far).clamp_max(4)
+        return .2 * near.mean() / scale + .1 * F.smooth_l1_loss(torch.cat(guess), far), {"moved_on": float(far.mean()), "leapt": float(near.detach().mean() / scale), "thought_of": len(went) / n}
+
+    def hindsight(self, b: dict, o: dict, per):
+        """The same moves once more, as if what came of them had been wanted: either the stretch of moves that they turned out to be, or the state in which the body found itself later."""
+        mind, dev, bodies, free = self.mind, self.device, b["bodies"], b["free"]
+        all_, t = torch.arange(bodies, device=dev), torch.arange(T, device=dev).unsqueeze(1)
+        skill = torch.from_numpy(self.dice.random(bodies) < .5).to(dev)
+        end = self.next_tick(b["tick"][:, 1])
+        want = o["want"].clone()
+        want[:, 1] = torch.where(skill.view(1, -1, 1), o["did"][:, 1].detach()[end.clamp_min(0), all_], want[:, 1])
+        cut = torch.from_numpy(self.dice.integers(2, T, bodies)).to(dev)
+        then = torch.where(t < cut, cut, T - 1).expand(T, bodies)
+        aim = torch.cat([o["y"][1, 1:].detach()[then, all_], torch.ones(T, bodies, 1, device=dev)], -1)
+        aim = torch.where(skill.view(1, -1, 1), o["aim"], aim)
+        ok = (torch.where(skill, end >= 0, (then > t) & (o["life"][then, all_] == o["life"])) & b["acts"]).float()
+        h = mind.core(mind.context({**o, "want": want}, o["news"], aim))
+        told, _ = self.told(mind.lean(mind.finger_core(h.flatten(0, 1)), o["code"], o["sign"], free), free, T * bodies)
+        return -.1 * (told.view(T, bodies) * per * ok).sum() / ok.sum().clamp_min(1)
+
+    def dream(self, b: dict, o: dict) -> tuple:
+        """Practice in worlds that do not exist. Some slots, some plastic connections and some fingers come from one body, the others from a body in an unrelated world; foresight, held still, plays on from
+        there, and only skill learns."""
+        mind, still, dev, bodies, dice, free = self.mind, self.still, self.device, b["bodies"], self.dice, b["free"]
+        n, world = DREAMS, b["world"]
+        a, z = dice.integers(bodies, size=n), dice.integers(bodies, size=n)
+        ok = (world[a] != world[z]) & (dice.random(n) < .75)                                   # the others dream of the world they are in
+        z = np.where(ok, z, a)
+        ta, tz = dice.integers(T, size=n), dice.integers(T, size=n)
+        tz = np.where(ok, tz, ta)
+        at_a, at_z = (torch.from_numpy(t * bodies + k).to(dev) for t, k in ((ta, a), (tz, z)))
+        with torch.no_grad():
+            half = torch.from_numpy(np.argsort(dice.random((n, SLOTS)), 1) < SLOTS // 2).to(dev) | torch.from_numpy(~ok).to(dev).unsqueeze(1)
+            s = {}
+            for k in ("re", "im", "q", "want", "since", "clock"):
+                v = o[k].transpose(1, 2).flatten(0, 1)
+                x, y = v[at_a].transpose(0, 1), v[at_z].transpose(0, 1)
+                s[k] = torch.where(half.view(1, n, SLOTS, *[1] * (x.ndim - 3)), x, y) if k in ("re", "im", "q") else x
+            for k in ("read", "hint"):
+                s[k] = o[k].flatten(0, 1)[at_a]
+            thin = torch.from_numpy(np.argsort(dice.random((n, RANK)), 1) < RANK // 2).to(dev)  # which threads of the plastic layer
+            thin = torch.cat([thin.unsqueeze(1).expand(-1, KEYS, -1).reshape(n, HALF), thin.unsqueeze(2).expand(-1, -1, KEYS).reshape(n, HALF)], 1).unsqueeze(-1) | (at_a == at_z).view(-1, 1, 1)
+            links = o["links"].flatten(0, 1)
+            links = torch.where(thin, links[at_a], links[at_z])
+            news, aim = o["news"].flatten(0, 1)[at_a], o["aim"].flatten(0, 1)[at_a]
+            weigh = (torch.tensor(WEIGHTS, device=dev)[b["own"].long()] / mind.size)[torch.from_numpy(a).to(dev)]
+            # the hand: fingers of both, at most half of the places under it for each
+            joint = torch.zeros(len(free["at"]), dtype=torch.bool, device=dev)
+            joint[free["joint"]] = True
+            order, hands = torch.argsort(free["at"], stable=True), []
+            start, stop = (torch.searchsorted(free["at"][order], torch.stack([at_a, at_z]), right=r) for r in (False, True))
+            for side in (0, 1):
+                many = (stop[side] - start[side]).clamp_max(FINGERS // 2) * (1 if side == 0 else (at_a != at_z))
+                who = torch.arange(n, device=dev).repeat_interleave(many)
+                nth = torch.arange(len(who), device=dev) - (many.cumsum(0) - many)[who]
+                hands.append((who, order[start[side][who] + nth], nth + side * FINGERS // 2))
+            who, rows, slot = (torch.cat(x) for x in zip(*hands))
+            hand = {"at": who, "slot": slot, "joint": torch.nonzero(joint[rows]).squeeze(-1), "button": torch.nonzero(~joint[rows]).squeeze(-1)}
+            code, mark = o["code"][rows].detach(), o["sign"][rows]
+            touch = mind.touch(torch.cat([code, mark], 1))
+            many = torch.zeros(n, device=dev).index_add(0, who[hand["joint"]], torch.ones(len(hand["joint"]), device=dev)).clamp_min(1).rsqrt()
+        told, gains, fades, one = [], [], [], torch.ones(n, device=dev)
+        for _ in range(DREAMT):
+            lp = mind.lean(mind.finger_core(mind.core(mind.context(s, news, aim))), code, mark, hand)
+            with torch.no_grad():
+                chosen = (lp[0] - torch.log(-torch.log(torch.rand_like(lp[0]).clamp(1e-9, 1 - 1e-7)))).argmax(-1)
+                turned = (lp[1] - torch.log(-torch.log(torch.rand_like(lp[1]).clamp(1e-9, 1 - 1e-7)))).argmax(-1)
+                hit = hand["button"][slot[hand["button"]] == chosen[who[hand["button"]]]]
+                w = torch.zeros(len(rows), 2, device=dev)
+                w[hit] = 1.
+                v, j = mind.values[turned], hand["joint"]
+                w[j] = torch.stack([v, v * v], 1) * many[who[j]].unsqueeze(1)
+                m = torch.zeros(n, TOUCH, device=dev).index_add(0, who, touch[:, :TOUCH] * w[:, :1] + touch[:, TOUCH:] * w[:, 1:])
+            likely = torch.zeros(n, device=dev).index_put((who[hit],), lp[0][who[hit], slot[hit]])
+            told.append(likely.index_add(0, who[j], lp[1].gather(1, turned.unsqueeze(1)).squeeze(1) * many[who[j]]))
+            with torch.no_grad():
+                mu = still.stretch(m.unsqueeze(1).expand(-1, len(TAU), -1), torch.zeros(1, device=dev), one)
+                re, im, h = still.foresee(0, s["re"][0], s["im"][0], mu, still.above(s["re"], s["im"], s["want"])[0], s["read"], links, one, still.quicken(s["q"][0]))
+                gain, cost, end = still.outcome(h).split((still.scale.n, still.scale.n, 1), -1)
+                gain, cost, end = still.scale.value(gain), still.scale.value(cost), torch.sigmoid(end.squeeze(-1))
+                gains.append(torch.stack([gain, cost], -1))
+                fades.append(FADE * (1 - end * (1 - AFTER_END)))
+                s = {**s, "re": torch.cat([re.unsqueeze(0), s["re"][1:]]), "im": torch.cat([im.unsqueeze(0), s["im"][1:]]), "since": s["since"] + 1}
+                news = news_of(gain, cost, torch.zeros_like(gain), torch.zeros_like(gain), one, torch.full_like(gain, 4.), one * 50)
+        with torch.no_grad():
+            back = (still.scale.value(still.values_of(still.core(still.context(s, news, aim)))) * weigh).sum(-1)
+            pulls = []
+            for g, f in zip(reversed(gains), reversed(fades)):
+                back = (g * weigh[:, :2]).sum(-1) + f * back
+                pulls.append(back)
+            pulls = torch.stack(pulls[::-1])
+            pulls = pulls - pulls.mean(1, keepdim=True)
+            pulls = (pulls / (pulls.std() + 1e-3)).clamp(-3, 3)
+        return -.02 * (torch.stack(told) * pulls).mean(), float(back.abs().mean())
+
+    def what_if(self, b: dict, o: dict, lp: tuple, value, reward, fade, weigh, per, wrong):
+        """What came, plus the difference between what the mind foresees for another move and for the one it made."""
+        mind, dev, bodies, free = self.mind, self.device, b["bodies"], b["free"]
+        ok = (b["acts"][:-1] & ~b["jump"][1:] & b["sure"][:-1] & b["sure"][1:]).flatten().cpu().numpy()
+        spots = np.flatnonzero(ok)
+        if len(spots) < 8:
+            return torch.zeros((), device=dev), {"if_gap": 0., "if_trust": 0., "if_moved": 0.}
+        spots = np.sort(self.dice.choice(spots, min(IFS, len(spots)), replace=False))
+        spot = torch.from_numpy(spots).to(dev)
+        n, k = len(spots), OTHERS + 1
+        with torch.no_grad():
+            place = torch.full((T * bodies,), -1, dtype=torch.long, device=dev)
+            place[spot] = torch.arange(n, device=dev)
+            rows = torch.nonzero(place[free["at"]] >= 0).squeeze(-1)                           # their fingers, in the flat list
+            at, f = place[free["at"][rows]], mind.touch(torch.cat([o["code"][rows], o["sign"][rows]], 1))
+            # other moves, as the body would choose them now
+            is_joint = torch.zeros(len(free["at"]), dtype=torch.bool, device=dev)
+            is_joint[free["joint"]] = True
+            joint = is_joint[rows]
+            noise = -torch.log(-torch.log(torch.rand(OTHERS, n, FINGERS, device=dev).clamp(1e-9, 1 - 1e-7)))
+            other = (lp[0][spot] + noise).argmax(-1)                                           # (others, spots): place under the hand
+            chosen = (free["slot"][rows].unsqueeze(0) == other[:, at]) & ~joint
+            chosen = torch.cat([((free["pick"][rows] == 1) & ~joint).unsqueeze(0), chosen])    # the move really made comes first
+            w1 = chosen.float()
+            w2 = w1.clone()
+            order = torch.full((len(free["at"]),), -1, dtype=torch.long, device=dev)
+            order[free["joint"]] = torch.arange(len(free["joint"]), device=dev)
+            jr = rows[joint]
+            turned = None
+            if len(jr):
+                lj = lp[1][order[jr]]
+                turned = (lj + -torch.log(-torch.log(torch.rand(OTHERS, *lj.shape, device=dev).clamp(1e-9, 1 - 1e-7)))).argmax(-1)
+                turned = torch.cat([free["pick"][jr].unsqueeze(0), turned])
+                v, scale = mind.values[turned], per.flatten()[free["at"][jr]]
+                w1[:, joint], w2[:, joint] = v * scale, v * v * scale
+            m = torch.zeros(k, n, TOUCH, device=dev).index_add(1, at, w1.unsqueeze(-1) * f[:, :TOUCH] + w2.unsqueeze(-1) * f[:, TOUCH:])
+            nxt, dt = spot + bodies, b["dt"].flatten()[spot + bodies]
+
+            def flat(x, i, level=0):                                                           # (T, [L,] B, ..) at flat places, on one level
+                return (x if level is None else x[:, level]).flatten(0, 1)[i]
+            re, im = flat(o["re"], spot).expand(k, -1, -1, -1), flat(o["im"], spot).expand(k, -1, -1, -1)
+            above, read = flat(mind.above(o["re"], o["im"], o["want"]), spot).expand(k, -1, -1), flat(o["read"], spot, None).expand(k, -1, -1)
+            mu = mind.stretch(m.unsqueeze(2).expand(-1, -1, len(TAU), -1), torch.zeros(1, device=dev), dt.expand(k, -1))
+            a_re, a_im, h = mind.foresee(0, re, im, mu, above, read, flat(o["links"], spot, None), dt.expand(k, -1), mind.quicken(flat(o["q"], spot)))
+            seen = mind.outcome(h)
+            hope = torch.stack([mind.scale.value(seen[..., :mind.scale.n]), mind.scale.value(seen[..., mind.scale.n:-1])], -1)
+            s = {key: o[key].transpose(1, 2).flatten(0, 1)[nxt].transpose(0, 1) for key in ("re", "im", "q", "want", "since", "clock")}
+            s = {key: v.unsqueeze(0).expand(OTHERS, *v.shape) for key, v in s.items()}
+            s["re"], s["im"] = s["re"].clone(), s["im"].clone()
+            s["re"][:, 0] += a_re[1:] - a_re[:1]
+            s["im"][:, 0] += a_im[1:] - a_im[:1]
+            s.update({key: flat(o[key], nxt, None).expand(OTHERS, -1, -1) for key in ("read", "hint")})
+            v = mind.scale.value(mind.values_of(mind.core(mind.context(s, flat(o["news"], nxt, None).expand(OTHERS, -1, -1), flat(o["aim"], nxt, None).expand(OTHERS, -1, -1)))))
+            v0, r0, g0, weigh = flat(value, nxt, None), flat(reward, spot, None), flat(fade, spot, None), weigh[spot % bodies]
+            gap = g0 * (v - v0)
+            gap[..., :2] += hope[1:] - hope[:1]
+            made = r0 + g0 * v0 - flat(value, spot, None)
+            better = (torch.cat([made.unsqueeze(0), made + gap]) * weigh).sum(-1).clamp(-4, 4)  # (1 + others, spots)
+            trust = (1 - 2 * flat(wrong, nxt) / mind.spread[0]).clamp(0, 1)
+            pull = (better.softmax(0) - 1 / k) * trust
+        # how likely each of these moves is
+        told = torch.zeros(k, n, device=dev)
+        hit = torch.nonzero(chosen)
+        told = told.index_put((hit[:, 0], at[hit[:, 1]]), lp[0][spot][at[hit[:, 1]], free["slot"][rows][hit[:, 1]]])
+        if turned is not None:
+            told = told.index_add(1, at[joint], lp[1][order[jr]].expand(k, -1, -1).gather(-1, turned.unsqueeze(-1)).squeeze(-1))
+        loss = -.5 * (told * per.flatten()[spot] * pull).sum(0).mean()
+        return loss, {"if_gap": float((better[1:] - better[:1]).abs().mean()), "if_trust": float(trust.mean()), "if_moved": float((a_re[1:] - a_re[:1]).square().mean() / mind.spread[0])}

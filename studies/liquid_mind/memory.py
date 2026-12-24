@@ -1,0 +1,211 @@
+"""What was lived, kept as stretches of T moments of one body in one visit, and put together again for learning.
+
+A stretch holds only what came in (the pieces that changed, time, gain, cost), what was done, and the state the body was in when it began. Sights are read again by the present weights.
+"""
+from __future__ import annotations
+
+import zlib
+
+import numpy as np
+import torch
+
+from .mind import CODE, KNOT, LEVELS, N, OFFER, SIGN
+from .worlds import FINGERS, PIECE, WHERE
+
+T = 64                                  # moments in a stretch
+STATE = ("re", "im", "a_re", "a_im", "q", "trace", "a_trace", "since", "clock", "felt", "want", "read", "gate", "links", "way", "hint", "hope")
+PER_LEVEL = {"re", "im", "a_re", "a_im", "q", "a_trace", "since", "clock", "felt", "want"}
+
+
+class Memory:
+    """Stretches by visit, within a bound on their bytes. What gives way is drawn by chance, so that old and new stay mixed."""
+
+    def __init__(self, room: float):
+        self.room, self.used, self.visits, self.order, self.began = room, 0, {}, [], {}
+
+    @staticmethod
+    def size(r: dict) -> int:
+        flat = [v for x in r.values() for v in (x if isinstance(x, tuple) else x.values() if isinstance(x, dict) else [x])]
+        return sum(v.nbytes if isinstance(v, np.ndarray) else len(v) for v in flat if isinstance(v, (np.ndarray, bytes)))
+
+    def add(self, r: dict, dice: np.random.Generator):
+        self.visits.setdefault(r["visit"], {})[r["k"]] = r
+        self.order.append((r["visit"], r["k"]))
+        self.began.setdefault(int(r["round"][0]), set()).add((r["visit"], r["k"]))
+        self.used += self.size(r)
+        while self.used > self.room and len(self.order) > 1:
+            last = len(self.order) * 3 // 4                                                    # the newest quarter stays
+            i = int(dice.integers(last))
+            self.order[i], self.order[last] = self.order[last], self.order[i]
+            self._drop(self.order.pop(last))
+
+    def _drop(self, key: tuple):
+        v, k = key
+        gone = self.visits[v].pop(k)
+        self.used -= self.size(gone)
+        began = int(gone["round"][0])
+        self.began[began].discard(key)
+        if not self.began[began]:
+            del self.began[began]
+        if not self.visits[v]:
+            del self.visits[v]
+
+    def forget(self, before: int):
+        """Stretches from rounds of which it is no longer known what the field was."""
+        old = {key for began, keys in self.began.items() if began <= before for key in keys}
+        if old:
+            self.order = [key for key in self.order if key not in old]
+            for key in sorted(old):
+                self._drop(key)
+
+    @staticmethod
+    def hands(r: dict) -> int:
+        """How many fingers were free in a stretch, over all moments."""
+        return T * r["fingers"] if r["free_t"] is None else len(r["free_t"])
+
+    def draw(self, n: int, dice: np.random.Generator, most: int = 10 ** 9, side_by_side: int = 4) -> list:
+        """n stretches by chance, a few always from bodies that lived side by side; passing over some if there would be too many fingers."""
+        out, taken = [], set()
+        for i in dice.integers(len(self.order), size=4 * n).tolist():
+            if len(out) >= n:
+                break
+            first = self.order[i]
+            peers = sorted(self.began[int(self.visits[first[0]][first[1]]["round"][0])] - {first})
+            peers = [first] + [peers[j] for j in dice.permutation(len(peers))[:side_by_side - 1].tolist()]
+            for v, k in peers:
+                r = self.visits[v][k]
+                if len(out) < n and (v, k) not in taken and self.hands(r) <= most:
+                    most -= self.hands(r)
+                    taken.add((v, k))
+                    out.append(r)
+        return out
+
+    def others(self, r: dict, n: int, dice: np.random.Generator) -> list:
+        """Other stretches of the same visit, near and far."""
+        ks = [k for k in self.visits.get(r["visit"], {}) if k != r["k"] and k > 0]
+        if len(ks) > n:
+            far = np.abs(np.array(ks) - r["k"]).astype(float)
+            ks = dice.choice(ks, n, replace=False, p=(1 / far) / (1 / far).sum())
+        return [self.visits[r["visit"]][int(k)] for k in ks]
+
+
+def fold(x: np.ndarray):
+    """A row of moments in which little changes: when it changes, and to what."""
+    new = np.flatnonzero(np.concatenate([[True], (x[1:] != x[:-1]).reshape(len(x) - 1, -1).any(1)]))
+    return new.astype(np.uint8), x[new].astype(np.float16)
+
+
+def unfold(x) -> np.ndarray:
+    return x if isinstance(x, np.ndarray) else np.repeat(x[1], np.diff(np.append(x[0], T)), 0)
+
+
+def pack(pieces: np.ndarray) -> bytes:
+    return zlib.compress(pieces.tobytes(), 1)
+
+
+def unpack(b: bytes) -> np.ndarray:
+    return np.frombuffer(zlib.decompress(b), np.uint8).reshape(-1, PIECE)
+
+
+def glimpse(r: dict) -> dict:
+    """Only what is needed to see where the visit stood at the beginning of a stretch."""
+    return {k: r[k] for k in ("key_i", "key_b", "where", "sights", "state", "clock0", "lives0")}
+
+
+def put_together(batch: list, glimpses: list, now: int, born: dict, device="cpu") -> dict:
+    """batch: B stretches; glimpses: (which of them, another stretch of the same visit), read only at its beginning. Everything flat, sorted by moment. born: the state of a newborn body, for what
+    the program did not yet keep when a stretch was lived."""
+    bodies, far = len(batch), len(glimpses)
+    one = {k: np.stack([r[k] for r in batch], 1) for k in ("dt", "gain", "cost", "ended", "jump", "sure", "count", "logp", "acts", "err")}
+    out = {k: torch.from_numpy(v).to(device) for k, v in one.items()}
+    # what was wanted, how far thought went, which skill was called, and what the body was after
+    for k, blank in (("deep", np.zeros(T, np.int64)), ("called", np.zeros(T, np.int64)), ("hit", np.zeros(T, bool)), ("begun", np.zeros(T, np.float32)), ("want", np.zeros((T, LEVELS, KNOT), np.float32)), ("aim", np.zeros((T, N), np.float32))):
+        out[k] = torch.from_numpy(np.stack([unfold(r[k]).astype(blank.dtype) if k in r else blank for r in batch], 2 if k == "want" else 1)).to(device)
+    for k, blank in (("offer", np.zeros((OFFER, KNOT), np.float16)), ("offer_lasts", np.ones(OFFER, np.float16))):
+        out[k] = torch.from_numpy(np.stack([r.get(k, blank) for r in batch]).astype(np.float32)).to(device)
+    out["own"], out["world"] = torch.tensor([bool(r.get("own", False)) for r in batch], device=device), np.unique([r["name"] for r in batch], return_inverse=True)[1]
+    out["round"], out["fresh"] = np.stack([r["round"] for r in batch], 1), torch.tensor([r["before"] is None for r in batch], device=device)
+    out["tick"] = torch.from_numpy(np.stack([r["tick"] for r in batch], 2)).to(device)         # (T, L, B)
+    # pieces: what is held at the beginning, then what is new; a piece goes when another takes its place
+    piece, where, on, off, last = [], [], [], [], (T + 1) * bodies + far
+    for b, r in enumerate(batch):
+        place, time = np.concatenate([r["key_i"], r["pi"]]).astype(np.int64), np.concatenate([np.zeros(len(r["key_i"]), np.int64), r["pt"].astype(np.int64) + 1])
+        order = np.lexsort((time, place))
+        nxt = np.full(len(place), -1)
+        same = place[order[1:]] == place[order[:-1]]
+        nxt[order[:-1][same]] = time[order[1:][same]]
+        piece += [unpack(r["key_b"]), unpack(r["pb"])]
+        where.append(r["where"][place])
+        on.append(time * bodies + b)
+        off.append(np.where(nxt >= 0, nxt * bodies + b, last))
+    for g, (_, r) in enumerate(glimpses):
+        piece.append(unpack(r["key_b"]))
+        where.append(r["where"][r["key_i"]])
+        on.append(np.full(len(r["key_i"]), (T + 1) * bodies + g))
+        off.append(np.full(len(r["key_i"]), last))
+    out["piece"], out["where"] = torch.from_numpy(np.concatenate(piece)).to(device), torch.from_numpy(np.concatenate(where)).to(device)
+    out["on"], out["off"] = torch.from_numpy(np.concatenate(on)).to(device), torch.from_numpy(np.concatenate(off)).to(device)
+    out["size"] = torch.tensor([r["sights"] for r in batch] + [r["sights"] for _, r in glimpses], dtype=torch.float32, device=device)
+    # fingers: every body's codes lie one after another in one table
+    many = np.array([r["fingers"] for r in batch])
+    base = np.concatenate([[0], np.cumsum(many)])
+    out["owner"] = torch.from_numpy(np.arange(bodies).repeat(many)).to(device)
+    out["codes"] = torch.from_numpy(np.concatenate([r["codes"] for r in batch]).astype(np.float32)).to(device)
+    out["signs"] = torch.from_numpy(np.concatenate([r["signs"] for r in batch]).astype(np.float32)).to(device)
+    pressed, free = [], []
+    for b, r in enumerate(batch):
+        if r["joints"]:
+            turn = r["turn"].astype(np.int64) if r["before"] is None else np.concatenate([r["before"][None], r["turn"][:-1]]).astype(np.int64)
+            t = np.arange(1, T) if r["before"] is None else np.arange(T)
+            pressed.append(rows_of_joints(turn[:len(t)], t, b, base[b]))
+        else:
+            seq = np.concatenate([np.full(3, -1) if r["before"] is None else r["before"], r["turn"][:-1]]).astype(np.int64)
+            pressed.append(rows_of_buttons(np.stack([seq[2:], seq[1:-1], seq[:-2]], 1), np.arange(T), np.full(T, b), np.full(T, base[b])))
+        if r["free_t"] is None:
+            t, f = np.repeat(np.arange(T), r["fingers"]), np.tile(np.arange(r["fingers"]), T)
+            slot = f
+        else:
+            t, f, slot = r["free_t"].astype(np.int64), r["free_f"].astype(np.int64), r["free_s"].astype(np.int64)
+        pick = r["turn"][t, f] if r["joints"] else (r["turn"][t] == f)
+        free.append((t, np.full(len(t), b), base[b] + f, slot, np.full(len(t), r["joints"] > 0), pick))
+    out.update(sort_pressed(pressed, T, device))
+    t, b, row, slot, joint, pick = (np.concatenate(x) for x in zip(*free))
+    order = np.argsort(t, kind="stable")
+    t, b, row, slot, joint, pick = (x[order] for x in (t, b, row, slot, joint, pick))
+    out["free"] = {"at": t * bodies + b, "row": row, "slot": slot, "joint": np.flatnonzero(joint), "button": np.flatnonzero(~joint), "pick": pick.astype(np.int64)}
+    out["free"] = {k: torch.from_numpy(v).to(device) for k, v in out["free"].items()}
+    out["free_cut"] = np.searchsorted(t, np.arange(T + 1)).tolist()
+    # the state every body was in, and the states at the glimpses
+    for name, rs in (("state", batch), ("far", [r for _, r in glimpses])):
+        out[name] = {k: torch.from_numpy(np.stack([r["state"].get(k, born[k]) for r in rs], 1 if k in PER_LEVEL else 0).astype(np.float32)).to(device) for k in STATE} if rs else None
+        for k in ("clock0", "lives0"):
+            out[name + "_" + k] = torch.tensor([r[k] for r in rs], dtype=torch.float32, device=device)
+    out["far_of"] = torch.tensor([b for b, _ in glimpses], dtype=torch.long, device=device)
+    out["bodies"], out["n_far"], out["old"] = bodies, far, torch.tensor([now - r["chapter"] > 3 for r in batch], device=device)
+    return out
+
+
+def rows_of_buttons(last3: np.ndarray, t: np.ndarray, body: np.ndarray, base: np.ndarray) -> tuple:
+    """last3: the finger just used and the two before it. What was used a moment ago may show its effect only now."""
+    w = np.array([[1, 1, 1], [0, 0, .6], [0, 0, .36]], np.float32)
+    ok = last3 >= 0
+    ok[:, 1] &= last3[:, 1] != last3[:, 0]
+    ok[:, 2] &= (last3[:, 2] != last3[:, 0]) & (last3[:, 2] != last3[:, 1])
+    i, j = np.nonzero(ok)
+    return t[i], body[i], base[i] + last3[i, j], w[j]
+
+
+def rows_of_joints(turn: np.ndarray, t: np.ndarray, body, base) -> tuple:
+    """turn: which of the nine turns every joint made; one row of it for every moment, or for every body."""
+    n, j = turn.shape
+    v = ((turn - 4) / 4).astype(np.float32).reshape(-1)
+    return t.repeat(j), np.broadcast_to(body, n).repeat(j), (np.broadcast_to(base, n)[:, None] + np.arange(j)).reshape(-1), np.stack([v / j ** .5, v * v / j ** .5, np.ones_like(v)], 1)
+
+
+def sort_pressed(parts: list, moments: int, device) -> dict:
+    t, body, row, w = (np.concatenate(x) for x in zip(*parts))
+    order = np.argsort(t, kind="stable")
+    return {"rows": torch.from_numpy(row[order]).to(device), "body": torch.from_numpy(body[order]).to(device), "w": torch.from_numpy(w[order]).to(device), "cut": np.searchsorted(t[order], np.arange(moments + 1)).tolist()}
+
+
+__all__ = ["CODE", "FINGERS", "LEVELS", "Memory", "PIECE", "SIGN", "STATE", "T", "WHERE", "fold", "glimpse", "pack", "put_together", "rows_of_buttons", "rows_of_joints", "sort_pressed"]
