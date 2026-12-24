@@ -98,7 +98,7 @@ class Life:
                                                  ("finger", np.int32))}
         w.update(index=np.zeros((T, b, PIECES), np.int16), piece=np.zeros((T, b, PIECES, PIECE), np.uint8), err=np.zeros((T, b, LEVELS), f), tick=np.zeros((T, b, LEVELS), bool),
                  deep=np.zeros((T, b), np.uint8), called=np.zeros((T, b), np.uint8), hit=np.zeros((T, b), bool), begun=np.zeros((T, b), bool), want=np.zeros((T, b, LEVELS, KNOT), f), aim=np.zeros((T, b, N), f),
-                 turn=np.zeros((T, b, TURNS), np.uint8), free=np.zeros((T, b, FINGERS), bool), hand=np.zeros((T, b, FINGERS), np.int32))
+                 turn=np.zeros((T, b, TURNS), np.uint8), drawn=np.zeros((T, b, TURNS), bool), free=np.zeros((T, b, FINGERS), bool), hand=np.zeros((T, b, FINGERS), np.int32))
         return w
 
     def free_seats(self) -> np.ndarray:
@@ -464,7 +464,8 @@ class Life:
             told["deep"] = self._ponder(mind, h, state, like)
         buttons, turns = mind.lean(mind.finger_core(h), self.codes[row], self.signs[row], free)
         buttons, turns, spent = buttons.cpu().numpy(), turns.cpu().numpy(), x["dt"] * mind.quicken(state["q"][0].mean(1)).cpu().numpy()
-        score = buttons + self._luck("luck", (rows,), spent)
+        luck, new = self._luck("luck", (rows,), spent)
+        score, drawn = buttons + luck, np.repeat(new[:, None], TURNS, 1)
         pick = score.argmax(1)
         again = np.flatnonzero(apart & acts & (joints == 0) & (pick == pick[np.maximum(place[twin], 0)]) & (now["free"][rows].sum(1) > 1))
         score[again, pick[again]] = -np.inf                                                    # here their ways part
@@ -473,15 +474,16 @@ class Life:
         if len(turns):
             jat = at[joint]
             which = now["hand"][rows[jat], slot[joint]]
-            chosen = (turns + self._luck("sway", (rows[jat], which), spent[jat])).argmax(1)
+            luck, drawn[jat, which] = self._luck("sway", (rows[jat], which), spent[jat])
+            chosen = (turns + luck).argmax(1)
             turn[jat, which] = chosen
             likely = np.where(joints > 0, np.bincount(jat, turns[np.arange(len(turns)), chosen], n), likely)
-        finger, turn, likely = finger[like], turn[like], likely[like]
+        finger, turn, likely, drawn = finger[like], turn[like], likely[like], drawn[like]
         if present:
             likely, told["called"] = self._call(mind, h, rows, acts, chance, likely, state, x)
         s["last3"][rows] = np.concatenate([finger[:, None], s["last3"][rows, :2]], 1)
         s["turn"][rows] = turn
-        return {**told, "acts": acts, "finger": finger, "turn": turn, "logp": likely}
+        return {**told, "acts": acts, "finger": finger, "turn": turn, "drawn": drawn, "logp": likely}
 
     def note(self, **signs):
         """Vital signs of the living, summed up over a chapter."""
@@ -489,16 +491,18 @@ class Life:
             a = self.signs_of.setdefault(k, [0., 0])
             a[0], a[1] = a[0] + float(v), a[1] + 1
 
-    def _luck(self, name: str, place: tuple, spent) -> np.ndarray:
+    def _luck(self, name: str, place: tuple, spent) -> tuple:
         """Chance rests upon a hand for a while: what it favours now, it favours in the next moments too, mostly for one or two, sometimes for dozens, by a law that knows no scale; surprise cuts it short.
-        So a body that does not know yet what it wants makes whole movements and no trembling, and sees what they do. One that knows what it wants is not held up by it."""
+        So a body that does not know yet what it wants makes whole movements and no trembling, and sees what they do. One that knows what it wants is not held up by it. Gives back what chance favours, and
+        where it was drawn just now: only there a move is a choice; the moves after it follow from it."""
         luck, rest = self.seat[name], self.seat[name + "_left"]
         left = rest[place] - spent
-        new = np.flatnonzero(left <= 0)
+        drawn = left <= 0
+        new = np.flatnonzero(drawn)
         luck[tuple(i[new] for i in place)] = self.dice.gumbel(size=(len(new), luck.shape[-1]))
         left[new] = np.minimum(np.floor(1 / (1 - self.dice.random(len(new)))), T)
         rest[place] = left
-        return luck[place]
+        return luck[place], drawn
 
     def _steps(self, rows, x: dict, o: dict, tick, since, hit):
         """What came of the steps that the upper levels have just ended: stretches of moves that brought more than was hoped for may become skills."""
@@ -632,6 +636,7 @@ class Life:
             r = {"visit": int(s["visit"][b]), "k": int(s["k"][b]), "chapter": self.count["chapter"], "name": p["name"], "sights": int(s["sights"][b]), "where": p["where"], "fingers": n, "joints": joints,
                  "key_i": np.flatnonzero(f["held"][i]).astype(np.int16), "key_b": pack(f["keys"][i]), "pt": pt.astype(np.int16), "pi": w["index"][pt, b, c], "pb": pack(w["piece"][pt, b, c]),
                  "clock0": float(f["clock"][i]), "lives0": float(f["lives"][i]), "tick": w["tick"][:, b].copy(), "turn": w["turn"][:, b, :joints].copy() if joints else w["finger"][:, b].copy(),
+                 "drawn": np.packbits(w["drawn"][:, b, :joints or 1]),
                  "before": None if f["age"][i] == 0 else (f["turn"][i, :joints].copy() if joints else f["last3"][i].copy()), "free_t": None, "codes": f["codes"][i * n:i * n + n].copy(),
                  "signs": p["signs"][i * n:i * n + n].cpu().numpy().astype(np.int8), "state": {k: (f["state"][k][:, i] if k in PER_LEVEL else f["state"][k][i]).copy() for k in STATE},
                  "own": bool(s["own"][b]), "led": bool(s["led"][b]), "want": fold(w["want"][:, b]), "aim": fold(w["aim"][:, b]), "offer": f["offer"][i].astype(np.float16), "offer_lasts": f["offer_lasts"][i].astype(np.float16)}

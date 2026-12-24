@@ -237,15 +237,17 @@ class Learner:
         seen = [y[0]] + [y[0][(later + k).clamp_max(T - 1)] - y[0] for k in (1, 2, 4)]
         effect = mind.between(torch.cat(seen, -1).flatten(0, 1))
         lean = mind.lean(effect, o["code"], o["sign"], free)
-        told, _ = self.told(lean, free, T * bodies)
+        told, _ = self.told(lean, free, T * bodies, free["drawn"])
         same = (acts | b["led"]) & torch.cat([~jump[1:], torch.zeros_like(jump[:1])]) & b["sure"]    # also those of a hand that somebody else led
-        loss["between"] = -1. * (told.view(T, bodies) * same * per).sum() / same.sum().clamp_min(1)
+        # a move that chance has only let go on says nothing new, and could be told from what was done a moment ago: what counts is where a choice was made
+        chose, chosen = self.chosen(free, T * bodies)
+        loss["between"] = -1. * (told.view(T, bodies) * same * per).sum() / (same * chose).sum().clamp_min(1)
         loss["kin"], sign["alike"] = self.kinship(b, effect.view(T, bodies, -1), same)
         with torch.no_grad():                                                                  # how much better than by chance, on buttons and on joints
             can = torch.zeros(T * bodies, device=dev).index_add(0, free["at"], torch.ones(len(free["at"]), device=dev))
             jointed = torch.zeros(T * bodies, dtype=torch.bool, device=dev).index_fill(0, free["at"][free["joint"]], True)
-            lift = torch.where(jointed, told / can.clamp_min(1) + math.log(len(mind.values)), told + can.clamp_min(1).log())
-            sign["knows"] = [float((lift * same.flatten() * k).sum() / (same.flatten() * k).sum().clamp_min(1)) for k in (~jointed, jointed)]
+            lift, often = torch.where(jointed, told + chosen * math.log(len(mind.values)), told + chose.flatten() * can.clamp_min(1).log()), torch.where(jointed, chosen, chose.flatten())
+            sign["knows"] = [float((lift * same.flatten() * k).sum() / (often * same.flatten() * k).sum().clamp_min(1)) for k in (~jointed, jointed)]
         # what comes of it
         gain, cost, end = mind.outcome(o["h_fore"]).split((mind.scale.n, mind.scale.n, 1), -1)
         loss["outcome"] = .2 * ((mind.scale.loss(gain, b["gain"]) + mind.scale.loss(cost, b["cost"]) + F.binary_cross_entropy_with_logits(end.squeeze(-1), b["ended"].float(), reduction="none")) * ~jump).sum() / (~jump).sum()
@@ -300,13 +302,21 @@ class Learner:
         return joints * j.mean() - buttons * (1 - j).mean(), [float(buttons.detach()), float(1 - joints.detach()) if j.any() else 0.]
 
     @staticmethod
-    def told(lp: tuple, free: dict, n: int):
-        """How likely the moves were that were really made, and how open the choice was (0 to 1)."""
+    def chosen(free: dict, n: int) -> tuple:
+        """At which moments a choice was made: the share of the fingers for which chance was drawn anew, (T, B), and how many they were, flat."""
+        drawn, many = (torch.zeros(n, device=free["drawn"].device).index_add(0, free["at"], v) for v in (free["drawn"], torch.ones_like(free["drawn"])))
+        return (drawn / many.clamp_min(1)).view(T, -1), drawn
+
+    @staticmethod
+    def told(lp: tuple, free: dict, n: int, only=None):
+        """How likely the moves were that were really made, and how open the choice was (0 to 1). only: which fingers count."""
         buttons, joints = lp
         b, j = free["button"], free["joint"]
         hit = b[free["pick"][b] == 1]
-        out = torch.zeros(n, device=buttons.device).index_put((free["at"][hit],), buttons[free["at"][hit], free["slot"][hit]])
-        out = out.index_add(0, free["at"][j], joints.gather(1, free["pick"][j].unsqueeze(1)).squeeze(1))
+        pressed, turned = buttons[free["at"][hit], free["slot"][hit]], joints.gather(1, free["pick"][j].unsqueeze(1)).squeeze(1)
+        if only is not None:
+            pressed, turned = pressed * only[hit], turned * only[j]
+        out = torch.zeros(n, device=buttons.device).index_put((free["at"][hit],), pressed).index_add(0, free["at"][j], turned)
         can = torch.zeros(n, device=out.device).index_add(0, free["at"][b], torch.ones(len(b), device=out.device))
         p = buttons.exp()
         wide = -(p * buttons.clamp_min(-30)).sum(1) / can.clamp_min(2).log()
@@ -344,6 +354,7 @@ class Learner:
         worth, wish = mind.values_of(h), mind.finger_core(h)
         lp = mind.lean(wish.flatten(0, 1), o["code"], o["sign"], free)
         told, wide = (v.view(T, bodies) for v in self.told(lp, free, T * bodies))
+        choice, chose = self.told(lp, free, T * bodies, free["drawn"])[0].view(T, bodies), self.chosen(free, T * bodies)[0]
         # calling skills: those within reach, and the one that thought itself has in mind
         want, lasts = mind.asks(h)
         called = b["called"].clamp_max(OFFER + 1)
@@ -377,7 +388,7 @@ class Learner:
         ok = acts[:-1].float()
         loss = {"worth": .3 * mind.scale.loss(worth[:-1], goal[:-1]).mean((0, 1)).sum()}
         loss["hope"] = .1 * (o["hope"][:-1] - goal[:-1, :, 0]).square().mean()
-        loss["skill"] = -.2 * ((told[:-1] * per[:-1] + called[:-1]) * pull * ok).sum() / ok.sum().clamp_min(1)
+        loss["skill"] = -.2 * ((choice[:-1] * per[:-1] * pull * ok).sum() / (chose[:-1] * ok).sum().clamp_min(1) + (called[:-1] * pull * ok).sum() / ok.sum().clamp_min(1))
         loss["open"] = -.004 * (wide * acts).sum() / acts.sum().clamp_min(1)
         # the first inner step learns to arrive where long thought arrived, and every step to know how far thought would still go
         loss["thought"], more = self.instinct(first, h, wish, value, stood, weigh)
@@ -440,8 +451,8 @@ class Learner:
         aim = torch.where(skill.view(1, -1, 1), o["aim"], aim)
         ok = (torch.where(skill, end >= 0, (then > t) & (o["life"][then, all_] == o["life"])) & (b["acts"] | b["led"])).float()
         h = mind.core(mind.context({**o, "want": want}, o["news"], aim))
-        told, _ = self.told(mind.lean(mind.finger_core(h.flatten(0, 1)), o["code"], o["sign"], free), free, T * bodies)
-        return -.1 * (told.view(T, bodies) * per * ok).sum() / ok.sum().clamp_min(1)
+        told, _ = self.told(mind.lean(mind.finger_core(h.flatten(0, 1)), o["code"], o["sign"], free), free, T * bodies, free["drawn"])    # only choices: to imitate what chance let go on would make a habit of it
+        return -.1 * (told.view(T, bodies) * per * ok).sum() / (ok * self.chosen(free, T * bodies)[0]).sum().clamp_min(1)
 
     def dream(self, b: dict, o: dict) -> tuple:
         """Practice in worlds that do not exist. Some slots, some plastic connections and some fingers come from one body, the others from a body in an unrelated world; foresight, held still, plays on from

@@ -182,12 +182,13 @@ def put_together(batch: list, glimpses: list, now: int, born: dict, device="cpu"
         else:
             t, f, slot = r["free_t"].astype(np.int64), r["free_f"].astype(np.int64), r["free_s"].astype(np.int64)
         pick = r["turn"][t, f] if r["joints"] else (r["turn"][t] == f)
-        free.append((t, np.full(len(t), b), base[b] + f, slot, np.full(len(t), r["joints"] > 0), pick))
+        drawn = np.unpackbits(r["drawn"], count=T * (r["joints"] or 1)).reshape(T, -1)[t, f if r["joints"] else 0] if "drawn" in r and not r.get("led") else np.ones(len(t), np.uint8)
+        free.append((t, np.full(len(t), b), base[b] + f, slot, np.full(len(t), r["joints"] > 0), pick, drawn))
     out.update(sort_pressed(pressed, T, device))
-    t, b, row, slot, joint, pick = (np.concatenate(x) for x in zip(*free))
+    t, b, row, slot, joint, pick, drawn = (np.concatenate(x) for x in zip(*free))
     order = np.argsort(t, kind="stable")
-    t, b, row, slot, joint, pick = (x[order] for x in (t, b, row, slot, joint, pick))
-    out["free"] = {"at": t * bodies + b, "row": row, "slot": slot, "joint": np.flatnonzero(joint), "button": np.flatnonzero(~joint), "pick": pick.astype(np.int64)}
+    t, b, row, slot, joint, pick, drawn = (x[order] for x in (t, b, row, slot, joint, pick, drawn))
+    out["free"] = {"at": t * bodies + b, "row": row, "slot": slot, "joint": np.flatnonzero(joint), "button": np.flatnonzero(~joint), "pick": pick.astype(np.int64), "drawn": drawn.astype(np.float32)}
     out["free"] = {k: torch.from_numpy(v).to(device) for k, v in out["free"].items()}
     out["free_cut"] = np.searchsorted(t, np.arange(T + 1)).tolist()
     # the state every body was in, and the states at the glimpses
