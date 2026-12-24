@@ -1,8 +1,11 @@
 """Ghosts that run ahead.
 
 Before a hand moves, chance is drawn several times over, and every one of these chances sends out a ghost: a body that lives in the world model alone and goes on moving there as this chance would have it. What
-rests upon the hand in the end is the chance whose ghost has come to the best place: nearer to a goal, where more is to be hoped for, or where this body has never stood. So foresight moves the hand long before
-there is any instinct, and instinct learns from it to go there by itself. With skills it is the same: a ghost carries each of them through before one is called.
+rests upon the hand in the end is the chance whose ghost has come to the best place: further on the way to a goal, where more is to be hoped for, or where this body has never stood. So foresight moves the hand
+long before there is any instinct, and instinct learns from it to go there by itself. With skills it is the same: a ghost carries each of them through before one is called.
+
+Goals come from the ghosts as well. A goal is no place but a change: what one ghost has brought about and the others have not. What the body has no hand in, and what comes about by itself, is no part of it.
+It is kept as one row, aim, by which every way on the second level is weighed: (y' - y) @ aim is how much of the change has been brought about on the way from y to y', and all of it is 1.
 
 Shapes: K ghosts, n bodies.
 """
@@ -13,15 +16,15 @@ import torch
 from .mind import N, Mind
 
 GHOSTS, REACH = 8, 8                    # ghosts of a body, the first of which goes on as the hand does now; and how many moments they run ahead
-AWAY = .5                               # a goal is reached at this distance (against what changes within a visit)
-NEARER, FRESH = 2., 1.                  # what it counts to come nearer to a goal by the distance at which it is reached; and to stand where one has never been
+BEYOND = 1.5                            # a goal is this much more than what a ghost has brought about
+NEARER, FRESH = 2., 1.                  # what it counts to bring a goal about; and to stand where one has never been
 
 
 @torch.no_grad()
-def held(mind: Mind, hand, ticks) -> tuple:
+def held(mind: Mind, hand, ticks, moments: int = REACH) -> tuple:
     """What a hand will have done that goes on doing the same. hand: what every ghost does in a moment, as the code of a move, (K, n, TOUCH); ticks: how long a moment lasts, (n,). Gives back one code for all of
     it, and how long it takes."""
-    far = REACH * ticks
+    far = moments * ticks
     run = torch.expm1(-far.unsqueeze(1) / mind.tau) / torch.expm1(-ticks.unsqueeze(1) / mind.tau)
     far = far.expand(hand.shape[:2])
     return mind.stretch(hand.unsqueeze(2) * run.unsqueeze(-1), torch.zeros(1, device=hand.device), far), far
@@ -38,11 +41,20 @@ def go(mind: Mind, state: dict, does, far) -> tuple:
 
 @torch.no_grad()
 def how_good(mind: Mind, state: dict, re, im, news, aim, weigh) -> tuple:
-    """How good it is to be in states whose lower levels are re, im and that are as state says in all else: what may be hoped for there, weighed (n, streams), and how near the goal is. (K, n), and how far it is
-    from the goal there, by the distance at which a goal is reached."""
+    """How good it is to be in states whose lower levels are re, im and that are as state says in all else: what may be hoped for there, weighed (n, streams), and how much of the goal has been brought about on the
+    way there, (K, n). The latter also by itself; it counts from no particular place, so that it only tells ghosts apart."""
     many = lambda x: x.unsqueeze(0).expand(len(re), *x.shape)                                                                                                                                 # noqa: E731
     s = {key: many(state[key]) for key in ("re", "im", "q", "want", "since", "clock", "read", "hint")}
     s["re"], s["im"] = torch.cat([re, s["re"][:, 2:]], 1), torch.cat([im, s["im"][:, 2:]], 1)
     worth = mind.scale.value(mind.values_of(mind.core(mind.context(s, many(news), many(aim)))))
-    away = (re[:, 1].flatten(-2) - aim[:, :N]).square().mean(-1) / (AWAY * mind.spread[1])
-    return (worth * weigh).sum(-1) - NEARER * aim[:, N] * away, away
+    done = (re[:, 1].flatten(-2) * aim[:, :N]).sum(-1) * aim[:, N]
+    return (worth * weigh).sum(-1) + NEARER * done, done
+
+
+@torch.no_grad()
+def changes(re) -> tuple:
+    """What each of several ghosts has brought about on the second level and the others have not, as goals just beyond it. re: (K, 2, n, slots, pairs) -> (K, n, N), and how large each change was, (K, n)."""
+    end = re[:, 1].flatten(-2)
+    way = end - end.mean(0)
+    large = way.square().sum(-1)
+    return way / (BEYOND * large + 1e-4).unsqueeze(-1), large / N

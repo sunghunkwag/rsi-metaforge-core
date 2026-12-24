@@ -252,7 +252,10 @@ class Learner:
         gain, cost, end = mind.outcome(o["h_fore"]).split((mind.scale.n, mind.scale.n, 1), -1)
         loss["outcome"] = .2 * ((mind.scale.loss(gain, b["gain"]) + mind.scale.loss(cost, b["cost"]) + F.binary_cross_entropy_with_logits(end.squeeze(-1), b["ended"].float(), reduction="none")) * ~jump).sum() / (~jump).sum()
         # what it is worth, and what to do
-        o["aim"] = torch.cat([b["aim"], (b["aim"] != 0).any(-1, keepdim=True).float()], -1) * b["own"].view(1, -1, 1)    # in its first moments a body has no goal yet
+        aim, there = b["aim"], (b["aim"] != 0).any(-1, keepdim=True).float()                   # in its first moments a body has no goal yet
+        way = (aim - o["y"][1, 1:].detach()) * there                                           # from before a goal was a change: it was a place
+        aim = torch.where(b["old_goal"].view(1, -1, 1), way / way.square().sum(-1, keepdim=True).clamp_min(1e-6), aim)
+        o["aim"] = torch.cat([aim, there], -1) * b["own"].view(1, -1, 1)
         more, signs, before = self.steer(b, o, mind.core(mind.context(o, o["news"], o["aim"])), raw.detach(), per)
         with torch.no_grad():                                                                  # how much more of a move can be told from what came of it than was known before it was made: buttons, joints
             jointed = torch.zeros(T * bodies, dtype=torch.bool, device=dev).index_fill(0, free["at"][free["joint"]], True)
@@ -376,9 +379,10 @@ class Learner:
         with torch.no_grad():
             value = mind.scale.value(worth)                                                    # (T, B, streams)
             hit = b["hit"][1:].float()
-            reward = torch.stack([b["gain"][1:], b["cost"][1:], drop[:-1], hit], -1)
+            made = torch.where(b["old_goal"], hit, b["brought"][1:].clamp(-1, 1))
+            reward = torch.stack([b["gain"][1:], b["cost"][1:], drop[:-1], made], -1)
             fade = fade_of(b["dt"][1:], b["ended"][1:]).unsqueeze(-1).repeat(1, 1, STREAMS)
-            fade[..., 3] *= 1 - hit                                                            # one goal reached, the next one is another matter
+            fade[..., 3] *= (b["aim"][1:] == b["aim"][:-1]).all(-1)                            # one goal is over, the next one is another matter
             ratio = torch.exp((told + called - b["logp"]).clamp(-20, 0)) * acts + (~acts).float()
             weigh = torch.tensor(WEIGHTS, device=dev)[b["own"].long()] / mind.size             # (B, streams)
             goal, back, whole = value.clone(), torch.zeros(bodies, STREAMS, device=dev), torch.zeros(T, bodies, device=dev)
@@ -452,7 +456,7 @@ class Learner:
         return .2 * near.mean() / scale + .1 * F.smooth_l1_loss(torch.cat(guess), far), {"moved_on": float(far.mean()), "leapt": float(near.detach().mean() / scale), "thought_of": len(went) / n}
 
     def hindsight(self, b: dict, o: dict, per):
-        """The same moves once more, as if what came of them had been wanted: either the stretch of moves that they turned out to be, or the state in which the body found itself later. Whoever led the hand:
+        """The same moves once more, as if what came of them had been wanted: either the stretch of moves that they turned out to be, or the change that was there later. Whoever led the hand:
         what was watched teaches as much as what was done."""
         mind, dev, bodies, free = self.mind, self.device, b["bodies"], b["free"]
         all_, t = torch.arange(bodies, device=dev), torch.arange(T, device=dev).unsqueeze(1)
@@ -462,7 +466,8 @@ class Learner:
         want[:, 1] = torch.where(skill.view(1, -1, 1), o["did"][:, 1].detach()[end.clamp_min(0), all_], want[:, 1])
         cut = torch.from_numpy(self.dice.integers(2, T, bodies)).to(dev)
         then = torch.where(t < cut, cut, T - 1).expand(T, bodies)
-        aim = torch.cat([o["y"][1, 1:].detach()[then, all_], torch.ones(T, bodies, 1, device=dev)], -1)
+        y = o["y"][1, 1:].detach()
+        aim = torch.cat([y[then, all_] - y, torch.ones(T, bodies, 1, device=dev)], -1)
         aim = torch.where(skill.view(1, -1, 1), o["aim"], aim)
         ok = (torch.where(skill, end >= 0, (then > t) & (o["life"][then, all_] == o["life"])) & (b["acts"] | b["led"])).float()
         h = mind.core(mind.context({**o, "want": want}, o["news"], aim))

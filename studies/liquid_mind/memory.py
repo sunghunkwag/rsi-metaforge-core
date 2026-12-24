@@ -122,7 +122,7 @@ def put_together(batch: list, glimpses: list, now: int, born: dict, device="cpu"
     one = {k: np.stack([r[k] for r in batch], 1) for k in ("dt", "gain", "cost", "ended", "jump", "sure", "count", "logp", "acts", "err")}
     out = {k: torch.from_numpy(v).to(device) for k, v in one.items()}
     # what was wanted, how far thought went, which skill was called, and what the body was after
-    for k, blank in (("deep", np.zeros(T, np.int64)), ("keen", np.zeros(T, np.float32)), ("asked", np.ones(T, bool)), ("apt", np.zeros(T, np.float32)), ("called", np.zeros(T, np.int64)), ("hit", np.zeros(T, bool)), ("begun", np.zeros(T, np.float32)), ("want", np.zeros((T, LEVELS, KNOT), np.float32)), ("aim", np.zeros((T, N), np.float32))):
+    for k, blank in (("deep", np.zeros(T, np.int64)), ("keen", np.zeros(T, np.float32)), ("asked", np.ones(T, bool)), ("apt", np.zeros(T, np.float32)), ("called", np.zeros(T, np.int64)), ("hit", np.zeros(T, bool)), ("brought", np.zeros(T, np.float32)), ("begun", np.zeros(T, np.float32)), ("want", np.zeros((T, LEVELS, KNOT), np.float32)), ("aim", np.zeros((T, N), np.float32))):
         out[k] = torch.from_numpy(np.stack([unfold(r[k]).astype(blank.dtype) if k in r else blank for r in batch], 2 if k == "want" else 1)).to(device)
     for k, blank in (("offer", np.zeros((OFFER, KNOT), np.float16)), ("offer_lasts", np.ones(OFFER, np.float16))):
         out[k] = torch.from_numpy(np.stack([r.get(k, blank) for r in batch]).astype(np.float32)).to(device)
@@ -130,6 +130,7 @@ def put_together(batch: list, glimpses: list, now: int, born: dict, device="cpu"
     led[:-1] &= (one["dt"][1:] <= 16) & ~one["jump"][1:]                                       # what was done in a long while is no single move, and none is made while a world begins anew
     led[-1] = False                                                                            # what was done last came to be known only when the stretch was over
     out["own"], out["led"] = torch.tensor([bool(r.get("own", False)) for r in batch], device=device), torch.from_numpy(led).to(device)
+    out["old_goal"] = torch.tensor(["brought" not in r for r in batch], device=device)         # from before a goal was a change: it was a place
     out["world"] = np.unique([r["name"] for r in batch], return_inverse=True)[1]
     out["round"], out["fresh"] = np.stack([r["round"] for r in batch], 1), torch.tensor([r["before"] is None for r in batch], device=device)
     out["tick"] = torch.from_numpy(np.stack([r["tick"] for r in batch], 2)).to(device)         # (T, L, B)

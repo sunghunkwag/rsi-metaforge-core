@@ -329,8 +329,10 @@ class Mind(nn.Module):
 
     # ------------------------------------------------------------------------------------------------------------------------------------------------------- moves and what they are worth
     def context(self, s: dict, news, aim=None):
-        """Everything a move may depend on, in one row for every body: (.., CONTEXT)."""
+        """Everything a move may depend on, in one row for every body: (.., CONTEXT). aim: the change on the second level that is wished for, and whether there is any; only its direction is told."""
         lead = news.shape[:-1]
+        if aim is not None:
+            aim = torch.cat([aim[..., :N] / aim[..., :N].square().mean(-1, keepdim=True).clamp_min(1e-12).sqrt(), aim[..., N:]], -1)
         parts = [torch.cat([s["re"].flatten(-2), s["im"].flatten(-2), s["want"], s["q"], torch.log1p(s["since"]).unsqueeze(-1), s["clock"][..., 2:]], -1).movedim(-3, -2).flatten(-2), news,
                  s["hint"], s["read"], torch.zeros(*lead, N + 1, device=news.device) if aim is None else aim]
         return torch.cat(parts, -1)
