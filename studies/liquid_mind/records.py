@@ -12,11 +12,20 @@ import numpy as np
 
 KINDS = ("weather", "speech", "robot")
 CLOSE = 64                              # points of the picture an eye sees, along each side
+BANDS, RATE = 64, 16000                 # what an ear tells apart, and samples of a sound wave in a second
 
 
 def place() -> str:
     where = os.environ.get("LIQUID_MIND_DATA", "")
     return where and os.path.abspath(where)
+
+
+def ear() -> np.ndarray:
+    """Bands as an ear hears them: narrow below, wide above. (bands, frequencies)"""
+    mel = lambda f: 2595 * np.log10(1 + f / 700)                                                                                                                                                             # noqa: E731
+    edge = 700 * (10 ** (np.linspace(mel(60), mel(7800), BANDS + 2) / 2595) - 1)
+    f = np.arange(257) * (RATE / 512)
+    return np.stack([np.maximum(0, np.minimum((f - a) / (b - a), (c - f) / (c - b))) for a, b, c in zip(edge[:-2], edge[1:-1], edge[2:])]).astype(np.float32)
 
 
 def records() -> dict:

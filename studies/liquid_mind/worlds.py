@@ -16,6 +16,7 @@ import tempfile
 import numpy as np
 
 from .machines import Terminal, machines
+from .music import Room, rooms
 from .plants import Plant, plants
 from .records import record, records
 
@@ -53,8 +54,8 @@ def catalog() -> dict:
 
 
 def beyond() -> dict:
-    """The same for what is no game, as far as it is there by now: records of the real world, machines, and plants."""
-    return {**records(), **machines(), **plants()}
+    """The same for what is no game, as far as it is there by now: records of the real world, machines, plants, and instruments."""
+    return {**records(), **machines(), **plants(), **rooms()}
 
 
 # ------------------------------------------------------------------------------------------------------------------------------------------------------------- from any sight to pieces
@@ -429,7 +430,7 @@ class Dungeon:
 
 
 def engine(name: str, seeds: list, dice: np.random.Generator):
-    beyond_games = {"record": record, "machine": Terminal, "plant": Plant}
+    beyond_games = {"record": record, "machine": Terminal, "plant": Plant, "music": Room}
     return (Dungeon if name.startswith("NetHack") else beyond_games.get(name.partition("/")[0], Pool))(name, seeds, dice)
 
 
@@ -685,6 +686,7 @@ class Pack:
         r.setdefault("root", (r["seed"], r["worlds"]))
         r.setdefault("seeds", cls._seeds(r["seed"], r["worlds"], r["twins"]))
         r.setdefault("road", None)
+        r.setdefault("astray", False)
         self.__dict__.update(r)
         self.engine = self._engine()
         self.engine.start()

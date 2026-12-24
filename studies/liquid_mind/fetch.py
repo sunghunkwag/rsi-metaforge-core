@@ -7,7 +7,7 @@ Every call adds stretches of the records that are not there yet until they fill 
 weather   ERA5 as prepared by WeatherBench 2 (gs://weatherbench2/datasets/era5, Copernicus Climate Change Service): the whole globe every six hours, 1959 to 2023
 speech    LibriSpeech (Hugging Face `openslr/librispeech_asr`, CC BY 4.0): people reading aloud, kept as what an ear would send on: the loudness of 64 bands, fifty times a second
 robot     DROID (Hugging Face `lerobot/droid_1.0.1`): a real robot arm led by people, what two of its cameras saw, where its joints were and what they were told to do, fifteen times a second
-books     what somebody types who knows the machines of `machines.py`: see `books.py`; made once, a few megabytes. Chemistry needs `pip install rdkit`, circuits `apt-get install -y libngspice0`
+books     what somebody types who knows the machines of `machines.py`, and scores for the instruments of `music.py`: see `books.py`; made once, a few megabytes. Chemistry needs `pip install rdkit`, circuits `apt-get install -y libngspice0`
 """
 from __future__ import annotations
 
@@ -23,6 +23,7 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 
 from . import books
+from .records import BANDS, RATE, ear
 
 ERA5 = "https://storage.googleapis.com/weatherbench2/datasets/era5/1959-2023_01_10-6h-240x121_equiangular_with_poles_conservative.zarr"
 HUB = "https://huggingface.co/datasets/{}/resolve/main/{}"
@@ -31,7 +32,6 @@ STEPS, DAYS = 93544, 120
 SKY = (("2m_temperature", None, 215, 320), ("mean_sea_level_pressure", None, 95000, 105000), ("10m_u_component_of_wind", None, -25, 25), ("10m_v_component_of_wind", None, -25, 25),
        ("total_column_water_vapour", None, 0, 70), ("total_cloud_cover", None, 0, 1), ("total_precipitation_6hr", None, 0, .02), ("geopotential", (3, 7, 10), None, None))
 HEIGHTS = {3: (100000, 125000), 7: (46000, 59000), 10: (9000, 16500)}
-BANDS, RATE = 64, 16000
 
 
 def get(url: str, first: int | None = None, last: int | None = None, tries: int = 5) -> bytes:
@@ -84,14 +84,6 @@ def weather(folder: str, dice: np.random.Generator) -> str:
 
 
 # ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- speech
-def ear() -> np.ndarray:
-    """Bands as an ear hears them: narrow below, wide above. (bands, frequencies)"""
-    mel = lambda f: 2595 * np.log10(1 + f / 700)                                                                                                                                                             # noqa: E731
-    edge = 700 * (10 ** (np.linspace(mel(60), mel(7800), BANDS + 2) / 2595) - 1)
-    f = np.arange(257) * (RATE / 512)
-    return np.stack([np.maximum(0, np.minimum((f - a) / (b - a), (c - f) / (c - b))) for a, b, c in zip(edge[:-2], edge[1:-1], edge[2:])]).astype(np.float32)
-
-
 def hear(x: np.ndarray, bands: np.ndarray) -> np.ndarray:
     """A sound wave as the loudness of every band, fifty times a second, in a byte."""
     n = (len(x) - 512) // 160
@@ -244,7 +236,7 @@ def main():
     a = a.parse_args()
     dice, kinds = np.random.default_rng(a.seed), [k for k in a.kinds.split(",") if k in KINDS]
     for kind in books.BOOKS if "books" in a.kinds.split(",") else ():
-        if not os.path.exists(f"{a.data}/{kind}/book.json"):
+        if not glob.glob(f"{glob.escape(a.data)}/{kind}/book.*"):
             began = time.time()
             try:
                 print(json.dumps({"kind": kind, "sessions": books.write(a.data, kind, get), "seconds": round(time.time() - began, 1)}), flush=True)

@@ -15,7 +15,10 @@ OFTEN = 1 / 3                           # of the visits to a family in which the
 
 class Ways:
     def __init__(self):
-        self.ways, self.many = {}, 0                                                           # name of a world -> the way in it; how many there have been
+        self.ways, self.many, self.wild = {}, 0, set()                                         # name of a world -> the way in it; how many there have been; worlds that never take the same course again
+
+    def __setstate__(self, kept: dict):
+        self.__dict__.update({"wild": set(), **kept})
 
     def some(self, family: str, dice: np.random.Generator) -> dict | None:
         """Now and then one of the ways in a family: the one that was gone least often since it last became longer."""
@@ -45,8 +48,9 @@ class Ways:
             if told["astray"] or old["tries"] > PATIENCE or (old["early"] >= len(old["ticks"]) and not old["over"]):    # the world takes another course each time, or nothing more comes of it, or it is mastered
                 old = self.ways.pop(name)
                 signs["mastered"] = old["early"] >= len(old["ticks"])
-                old = None if told["astray"] else old
-        if new is not None and self.farther(new, old):
+                if told["astray"]:
+                    self.wild.add(name)
+        if new is not None and name not in self.wild and self.farther(new, old):
             self.many += 1
             signs["farther"] = old is not None
             self.ways[name] = {**new, "name": name, "family": family, "number": self.many, "tries": 0, "early": FIRST}
