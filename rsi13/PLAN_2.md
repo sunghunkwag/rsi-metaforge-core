@@ -44,4 +44,9 @@ From the first test.
 
 ## Record of the runs
 
-*(To be filled in after them.)*
+* **The run** (2026-12-24, 7:30 to 10:43 KST, commit `13744f0`, workflow run 51453659213): all 57 jobs came to their end. Outputs, reading and re-check: [`results/registered-2/`](results/registered-2/). By the rules of this plan:
+  * **R3 holds in four of eight chains**: 206 (all four rounds), 204 and 207 (rounds 1 to 3), 203 (rounds 2 to 4).
+  * **No gate is void.** R1 passes the change by lot in 2 of 32 cases and "itself under another seed" in none; R2 passes neither of its nulls in 24 cases each.
+  * **So recursive self-improvement is claimed**, as the plan defines it, and there is no third test.
+  * r is 0.47, 0.12, 0.09 and 0.02: no take-off.
+  * All predictions above came true. At level 1 the change by lot passed in all eight chains, by 3 to 7 points.

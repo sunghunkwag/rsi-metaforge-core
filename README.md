@@ -10,8 +10,15 @@ environments are published benchmark families from operations research and predi
 as data and scored against their published references; a third form, formal proof, reads the
 Metamath database `set.mm` and accepts a proof only if the checking rule of the language does.
 
-## Status (2026-12-23)
+## Status (2026-12-24)
 
+* **RSI-13 (2026-12-24, instruction 49): a system that keeps what it finds out. Gate R3 is passed by the rule of its plan, in four of eight chains where two were asked for; growth comes to rest again at 70%, and there is no take-off.** A new package, [`rsi13/`](rsi13/README.md), on RSI-12's system. RSI-12 kept the steps by which it finds things out and forgot what it had found. Here everything that is found out becomes a form, an expression over places instead of
+  variables, that is known again in any later question for a few hundred units; so what the system can do grows with what it has found, from nothing to some twenty thousand forms. The same program without the memory, with the same units, tries and seeds, is the control. In every round of such a chain the improver that the system made of itself had to be better than the one that made
+  it, also when that one got everything on top that the change had cost, and the best mind that it made better than the mind before and than one long generation with the whole budget, on two sealed panels each. Nothing hangs by a hair: the weakest deciding comparison of the four chains has a corrected p of 3 in a million, among 393 tests. **It took two tests.** In the first,
+  five of eight chains passed all comparisons, but the plan's own safeguard failed (a change by lot passed R1 in 9 of 40 cases, a tenth is allowed; seven of the nine at level 1, where a mind that knows no rule gains by any), so its gate was void and nothing was claimed. A second plan with eight new chains counted that null where the gate decides; there it passed in 2 of 32.
+  A run before both was void: a study within a study shared a row of the record, a fault that had spoilt the experience of all chains with a memory without a sign. **What
+  also holds:** the system that remembers is ahead in all eight pairs of chains, 69.7% against 66.5% of 7,994 sealed quantities with 100,000 units each (RSI-12: 62.3%). That is 3 points, where the plan had expected 5 to 14. **What does not:** that it is now the size of its world that holds the
+  system back (two of four seeds, three were asked for); and there is no take-off, the growth rests again after four to five levels. In physics nothing is gained. On a draft pull request, not merged.
 * **RSI-12 (2026-12-23, instruction 48): a system that improves what it improves itself with. Gate R3, the only thing that this repository calls recursive self-improvement, is passed by the rule of the plan, for the first time and by no more than the
   rule asks: in two of eight chains. It comes to rest after four levels; there is no take-off.** A new package, [`rsi12/`](rsi12/README.md). The system is given nothing but the values of a quantity, at points that it chooses, and finds out what the
   quantity is made of; the quantities are the rates of published models of living cells written out in full, with 2 to 300 variables. It finds its own rules for taking a question apart. The improver is the same system turned on itself: it explores, makes a
@@ -437,6 +444,7 @@ later instruction are recorded in [`rsi6/OWNER_DIRECTIVE.md`](rsi6/OWNER_DIRECTI
 | **RSI-9, registered test, 2026-12-22** (repeated with the core repaired; the first run is void) | the programs a learner of byte streams is made of, written and judged by the learner itself (controls: an author that never changes, hand-written variation, random programs) | **passed by its rule** on 22 never-met kinds of real data, 16 of 16 lives each: +9.4% against birth, the last author against the first +5.3% awake and +0.9% asleep, +4.0% against a life whose author never changes, a lead that widens by 0.17% a doubling of age. Not: level with hand-written variation (-0.3%); about +0.5% a doubling of age, no take-off |
 | **RSI-11, registered test, 2026-12-23** (the first run is void) | the tongue and the way of asking of a system that finds laws of nature, both changed by itself (controls: the system as it was born, all the work learnt from once, one of the two alone, a way written by hand, a ready-made rule, Operon) | **passed by its rule** for the leap and for the recursion, 10 of 10 lives each: 78% of 848 sealed rate laws against 20% at birth, 81% of 72 laws of a field never met against 53%, +11.7 points against learning once. Not: take-off (+54 points in five days, +4 in the next five); in physics nothing over learning once (-1.1); level with a way written by hand (-1.3), behind a ready-made rule (-10.7) |
 | **RSI-12, registered test, 2026-12-23** | the improver: a mind that explores, 20 settings by which it explores and learns, and its notes about them, changed by itself (controls: the improver before it, the same with all that the change had cost on top, one long generation with the whole budget; nulls: other seeds, a change by lot) | **passed by its rule**, at the least number it asks for: three rounds of R2 and R1 in a row, which is gate R3, in 2 of 8 chains, one of them with a corrected p of 0.044 at one comparison. Of the 24 rounds 15 hold (5, 7 and 3 of 8). Not: take-off (r 0.54, 0.37, 0.14, 0.04); in physics nothing after the second level |
+| **RSI-13, second registered test, 2026-12-24** (the first one's gate R1 is void by the plan's safeguard; a run before it failed in the code) | the improver, as in RSI-12, in a system that keeps what it finds out as forms and knows it again (controls: the improver before it, the same with all that the change had cost on top, one long generation with the whole budget; the same system without a memory, first test; nulls: other seeds, a change by lot) | **passed by its rule**: gate R3 in 4 of 8 chains (two were asked for), 20 of 32 rounds; largest corrected p in them 3e-6. First test: 5 of 8 pass the comparisons, not claimed; the memory is worth 3.1 points, 8 of 8 pairs. Not: that the size of the world holds it back (2 of 4 seeds); take-off (r 0.47, 0.12, 0.09, 0.02); physics |
 | **RSI-8, registered test, 2026-12-21** | the improver (a search rule of 171 numbers, scored on small jobs of improving solver rules), by itself as the searcher (controls: the frozen starting improver, separable CMA-ES; a ternary arm) | **not passed by its rule**: A1 holds (+0.116 against the starting improver on sealed families, 6 of 6 loops; +0.124 against separable CMA-ES), B1 does not (+0.016 as the maker of the next improver, 6 of 6 loops, exact p 0.069 over 18 cells); every arm ends at +0.116 to +0.124; no gain at RSI-7's full size (+0.0002) |
 
 ## How the claims are checked
@@ -487,7 +495,7 @@ downloads each file from its publisher and pins it by SHA-256 in
 ## Reproduce
 
 Python 3.13 and NumPy 2.5.3; PyTorch (CPU) only for `latent/`; scikit-learn 1.9.1 and a C compiler for `rsi7/` and `rsi8/`;
-a C compiler for `rsi9/`, `rsi11/` and `rsi12/` (pyoperon 0.6.2 only for the outside tool of `rsi11/` and `rsi12/`).
+a C compiler for `rsi9/`, `rsi11/`, `rsi12/` and `rsi13/` (pyoperon 0.6.2 only for the outside tool of `rsi11/` and `rsi12/`).
 
 ```bash
 pip install numpy==2.5.3
@@ -516,6 +524,9 @@ python -m rsi11.read rsi11/results/registered     # every registered reading of 
 python -m unittest rsi12.tests.test_core          # RSI-12: the core in C, learning, the improver, the gates, the world
 RSI12_REGISTERED=1 python -m rsi12.read rsi12/results/registered       # every registered reading of RSI-12, from its raw records
 RSI12_REGISTERED=1 python -m rsi12.recheck rsi12/results/registered    # the same once more by other code, minds examined again, answers as text (5 minutes)
+python -m unittest rsi13.tests.test_core          # RSI-13: the core in C, the memory, learning, the improver, the gates, the world
+RSI13_REGISTERED=1 python -m rsi13.read rsi13/results/registered       # every reading of RSI-13's first registered test, from its raw records; registered-2: of the second
+RSI13_REGISTERED=1 python -m rsi13.recheck rsi13/results/registered    # its decisions and its nulls once more by other code
 python -m rsi6.experiments.independent_check     # every committed proof of the registered tests, checked again
 python -m rsi6.experiments.reread_proof_paired   # the paired second reading of amendments 7 and 8
 python -m rsi6.experiments.report                # every number of the registered rounds, from the ledger
@@ -559,6 +570,7 @@ rsi11/                 RSI-11: a system that finds laws of nature and improves h
                        data/: 2,155 published laws; results/)
 rsi12/                 RSI-12: a system that improves what it improves itself with (README.md; PLAN.md; core/inquire.c; data/: 14,872 quantities of
                        published cell models; results/)
+rsi13/                 RSI-13: a system that keeps what it finds out (README.md; PLAN.md, PLAN_2.md; core/inquire.c, wholes.c, recall.c; results/)
 studies/               development studies outside the rsi6 package (recursive_optimizer/)
 latent/                Track B: latent-space reasoning around one small recursive network without attention
                        (PyTorch, CPU; ARCHITECTURE.md)
@@ -597,6 +609,8 @@ OUTER_LOOP_CONSTITUTION.md
 * RSI-12's registered test passed gate R3 by its rule in two chains of eight, one of them by a hair. That is recursive self-improvement as this repository defines it: three improvers in a row, each made by the one before out of itself and
   each a better one. It is not reliable, it lasts three rounds (at sizes that were chosen so that three rounds fit), and it comes to rest, because what the system changes about itself is a mind and 20 numbers in a frame that the
   working session made. There is no take-off.
+* RSI-13's second registered test passed gate R3 by its rule in four chains of eight; its first had claimed nothing, because a safeguard of the plan had failed. That is recursive self-improvement as this repository defines it, in about half of the lives of this system and for three or four rounds, at sizes that were chosen so that such rounds fit. The memory is the system's own
+  in what it holds, and the working session's in how it works. It is worth 3 points on models that are no close relatives of those it learnt from. Growth comes to rest again, and there is no take-off.
 * Nothing here is evidence about artificial general intelligence.
 
 ## Governance

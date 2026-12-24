@@ -118,6 +118,12 @@ count rests on must be accepted by both Metamath checkers (`rsi6/kernel/metamath
   from that commit. The sealed quantities (`rsi12/data/uncurated.json.xz`) are read by registered tests only (`world.sealed` refuses them unless `RSI12_REGISTERED=1`) and by no person; they have been read once, and a further reading is a further protocol of the family. A chain follows from its seed and plan unit
   for unit, on different machines as well: a change to `core/`, `engine.py`, `learn.py`, `chain.py` or `improver.py` that alters a chain of the registered test goes into a new package or behind an option that is off. What the session made and what the system made is kept apart in the plan. It is on a branch and
   a draft pull request; instructions 16 and 36 hold for it.
+* **RSI-13 (`rsi13/`), opened by instruction 49 (2026-12-23).** RSI-12's system with one place of its frame open: what it finds out is kept as a form and known again. Two registered tests: `rsi13/PLAN.md` (eight chains that remember, eight that do not, four of each in a small world; gates of instruction 35)
+  and `rsi13/PLAN_2.md` (eight new chains, the gates alone). They were read on 2026-12-24 (`rsi13/README.md`). First test: the system with a memory beats the one without in all eight pairs; the hypothesis about the small world does not hold; gate R1 is void
+  by the plan's safeguard, so R3 is not claimed from it, though five of eight chains pass all comparisons. Second test: R3 holds in four chains of eight, no gate is void, and by the plan's rule that is the claim. There is no take-off. By `PLAN_2.md` there is no third test of this system.
+  A gate that passes one of its nulls in more than a tenth of the cases is void, whatever the comparisons say, and `read.py` applies that; a null is counted at the levels at which its gate decides, and the plan names them. The rules of RSI-7 to RSI-12 hold for it: plans are committed before their runs, and the runs are made
+  from that commit. The sealed quantities are RSI-12's (`world.sealed` refuses them unless `RSI13_REGISTERED=1`); they have been read three times by now, by programs and by no person, and a further reading is a further protocol of the family, which has 393 deciding tests. A change to `core/`, `engine.py`, `memory.py`,
+  `learn.py`, `chain.py` or `improver.py` that alters a chain of a registered test goes into a new package or behind an option that is off. What the session made and what the system made is kept apart in the plan. It is on a branch and a draft pull request; instructions 16 and 36 hold for it.
 * **The scheduled runs of Track R were stopped by the Owner on 2026-12-17** (recorded under
   instruction 37). Track R's records, gates and rules below stay as they are; nothing runs it now.
 * The proof form (`set.mm`) was closed as a line of work on 2026-12-01 (instructions 28 and 29)
@@ -192,10 +198,11 @@ runners by `.github/workflows/rsi9-runs.yml` (push a branch `rsi9/run-<name>` th
 `rsi9/runs/<name>.json`). `rsi11/` compiles `rsi11/core/seek.c` in the same way and imports nothing beside NumPy and `rsi7/stats.py`;
 only `rsi11/outside.py` needs an outside tool (pyoperon) and only `rsi11/passive.py` fetches data (those of `rsi6/environments/regression.py`). Its
 long runs are made by `.github/workflows/rsi11-runs.yml` in the same manner. `rsi12/` compiles `rsi12/core/inquire.c` in the same way and imports nothing beside NumPy, `rsi7/stats.py` and `rsi11/`; only `rsi12/data/gather.py` uses the network and only
-`rsi12/beside.py` needs an outside tool (pyoperon). Its long runs are made by `.github/workflows/rsi12-runs.yml` in the same manner.
+`rsi12/beside.py` needs an outside tool (pyoperon). Its long runs are made by `.github/workflows/rsi12-runs.yml` in the same manner. `rsi13/` compiles `rsi13/core/inquire.c` (which includes `wholes.c`, `recall.c` and RSI-12's
+`seek.c`) in the same way and imports nothing beside NumPy, `rsi11/` and `rsi12/`; nothing in it uses the network. Its long runs are made by `.github/workflows/rsi13-runs.yml` in the same manner.
 
 Every test module that is added is registered in `.github/workflows/rsi6-tests.yml` (RSI-7's
-tests are the job `rsi7` there, RSI-8's the job `rsi8`, RSI-9's the job `rsi9`, RSI-11's the job `rsi11`, RSI-12's the job `rsi12`). A
+tests are the job `rsi7` there, RSI-8's the job `rsi8`, RSI-9's the job `rsi9`, RSI-11's the job `rsi11`, RSI-12's the job `rsi12`, RSI-13's the job `rsi13`). A
 `unittest` module without a `__main__` block is run with `python -m unittest <module>`; running it
 with `python -m <module>` would run nothing and still succeed.
 

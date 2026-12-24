@@ -146,3 +146,18 @@ now and then one of *them* was studied as well. The two wrote into the same row.
 
 **It had done harm for a long time without a sign.** In 27 tries of rehearsal c 30% of 134,179 studies were empty rows and at least 26% were mixtures, all in open chains; the closed system opens nothing during a study and was not touched. Everything above that an open mind has learnt from studies, in the labs and in all rehearsals, was learnt from such a table. Now every study has a row of its
 own. Two growths of the open system in the lab ended at 76.9 and 74.6% where the same seeds had ended at 75.8 and 75.8 before: what it learns had stood the damage.
+
+## Beside the registered test: how much the world holds it back (labs, open quantities only)
+
+The open system with the repaired learner, one growth with 482 million units and everything kept, on 800 open quantities with 100,000 units each, three seeds:
+
+| Share of the world of life | 1/16 | 1/4 | 1/2 | 3/4 | all of it |
+| --- | --- | --- | --- | --- | --- |
+| found out, % | 66.0, 63.6, 69.1 | 70.8, 69.2, 63.7 | 72.6, 70.0, 71.2 | 71.9, 73.9, 73.2 | 75.8, 75.8, 74.9 |
+
+That was still with the spoilt studies; with the repair two of the seeds came to 76.9 and 74.6 in the whole world. With more units it goes on for a while and then rests: 79.1% after 1.5 billion units, 78.6 after 3.5 billion, when 4,801 of the 5,173 quantities of the world of life have been found out.
+
+**A wider world.** 1,049 CellML files of the Physiome Model Repository (models.cellml.org), most of them about the electricity of cells, hold 8,725 distinct quantities that are in no curated model. With them beside the world of life the system came to 75.2 and 72.8% with the same 482 million units, less than without, since it meets fewer relatives of what it is asked; and with
+3.5 billion units to 79.6, one point more than without. So a wider world of another kind helps little on this panel.
+
+**What the test then showed** is that these numbers are too kind as well: they are about curated models, the closest relatives that the world of life has. On the sealed quantities the memory brought 3 points, not 10, and the small world cost 4.
