@@ -110,7 +110,7 @@ class Learner:
                 seen = seen + echo[f["of"]] * f["here"][t].view(-1, 1, 1)
             s, codes, o = mind.beat(s, codes, {"rows": b["rows"][i:j], "body": b["body"][i:j], "w": b["w"][i:j], "sign": sign[i:j], "dt": b["dt"][t], "y": y[:, t + 1], "pre": pre[:, t], "gain": b["gain"][t],
                                                "fade": fade[t], "effect": effect[t], "tick": b["tick"][t], "sure": sure[t], "field": seen, "want": b["want"][t], "begun": b["begun"][t],
-                                               "said": places.read(s["a_re"], s["a_im"])})
+                                               "said": places.read(s["a_re"], s["a_im"], mind.late(s, b["dt"][t]))})
             places.write(o["first"], sure[t])
             if f["groups"] and t < T - 1:
                 w = o["write"] * f["here"][t].unsqueeze(-1)
@@ -267,7 +267,7 @@ class Learner:
             sign.update({k: float(v.detach()) for k, v in loss.items()})
             sign.update(signs)
             sign["wrong"], sign["far"], sign["spread"] = by_level.tolist(), far_level.tolist(), mind.spread.tolist()
-            sign["span"] = [float(v) for v in mind.span(o["felt"], .5).mean((0, 2))]
+            sign["span"], sign["ticks"] = mind.lasts(o["felt"].transpose(0, 1)).mean((1, 2)).tolist(), b["tick"].float().mean((0, 2)).tolist()
             e = torch.linalg.eigvalsh(torch.cov(group[0].T.float())).clamp_min(1e-9)
             sign["rank"] = float(torch.exp(-(e / e.sum() * (e / e.sum()).log()).sum()))
             sign["moves"] = moves.mean(1).tolist()

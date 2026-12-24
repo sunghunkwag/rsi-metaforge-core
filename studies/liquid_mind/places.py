@@ -27,9 +27,11 @@ def gates_of(device=None) -> torch.Tensor:
     return torch.from_numpy(np.random.default_rng(6).standard_normal((2 * N, TABLES * (OWN + ALL))).astype(np.float32)).to(device)
 
 
-def stand(gates, re, im) -> tuple:
-    """States (L, n, slots, pairs) -> where the bodies stand in every table of their own field and of that of all, counted from its first place: (n, L, H) each."""
+def stand(gates, re, im, late) -> tuple:
+    """States (L, n, slots, pairs) -> where the bodies stand in every table of their own field and of that of all, counted from its first place: (n, L, H) each. late: whether a step is past its middle, (L, n);
+    this sets one gate of every table of the upper levels, whose steps are long."""
     shut = (torch.cat([re.flatten(-2), im.flatten(-2)], -1) @ gates > 0).unflatten(-1, (TABLES, OWN + ALL)).transpose(0, 1)
+    shut[:, 1:, :, [OWN - 1, OWN + ALL - 1]] = late[1:].T[:, :, None, None]
     table, power = torch.arange(LEVELS * TABLES, device=re.device).view(LEVELS, TABLES), 1 << torch.arange(ALL, device=re.device)
     return (table << OWN) + (shut[..., :OWN] * power[:OWN]).sum(-1), (table << ALL) + (shut[..., OWN:] * power).sum(-1)
 
@@ -76,9 +78,9 @@ class Places:
         self.gates, self.evidence = gates_of(device), Evidence(seats, device)
         self.left, self.met = (torch.zeros(OURS + seats * MINE, *wide, dtype=torch.float16, device=device) for wide in ((N,), ()))    # what lies there, and how often somebody has stood there
 
-    def read(self, seat, re, im) -> tuple:
+    def read(self, seat, re, im, late) -> tuple:
         """What lies where these bodies stand: (L, n, N). And what write() needs to know of it."""
-        mine, ours = stand(self.gates, re, im)
+        mine, ours = stand(self.gates, re, im, late)
         at = torch.stack([OURS + seat.view(-1, 1, 1) * MINE + mine, ours], 1)                  # (n, 2, L, H)
         say = (trust(self.met[at].float()).unsqueeze(3) @ self.left[at.flatten()].view(*at.shape, N).float()).squeeze(3).transpose(1, 2)
         lean = self.evidence.lean(seat)
@@ -146,11 +148,11 @@ class Within:
         rows = 1 + 2 * n * moments * LEVELS * TABLES
         self.share, self.met = torch.zeros(rows, moments * SIDE, dtype=torch.float16, device=device), torch.zeros(rows, device=device)
 
-    def read(self, re, im):
+    def read(self, re, im, late):
         """What lies where the bodies stand: (L, n, N), or None as long as there is nothing."""
         lasts = self.t * SIDE
         with torch.no_grad():
-            self.at = self.base + torch.stack(stand(self.gates, re, im), 1)                    # (n, 2, L, H)
+            self.at = self.base + torch.stack(stand(self.gates, re, im, late), 1)              # (n, 2, L, H)
             self.lean, self.say = self.evidence.lean(slice(None)), torch.zeros(len(self.at), LEVELS, 2, N, device=re.device)
             if not self.t:
                 return None

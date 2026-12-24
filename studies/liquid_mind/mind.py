@@ -190,11 +190,18 @@ class Mind(nn.Module):
         return e[..., 0] + e[..., 1] * -torch.expm1(-dt / (.5 + 8 * e[..., 2]))
 
     @staticmethod
-    def span(clock, half):
-        """How long that stays below half of what changes within a visit."""
-        e = F.softplus(clock)
-        room = ((half - e[..., 0]) / e[..., 1].clamp_min(1e-6)).clamp(0, .9999)
-        return torch.where(e[..., 0] >= half, torch.zeros_like(room), -(.5 + 8 * e[..., 2]) * torch.log1p(-room))
+    def lasts(clock):
+        """How long a step of every level lasts, (L, ..): on the lowest one a moment, on the next until what was known at its beginning has lost half of its worth, and on every further one half of what was left
+        then. So a step has its length also where little can be foreseen at all."""
+        return (.5 + 8 * F.softplus(clock[..., 2])) * math.log(2) * torch.arange(len(clock), device=clock.device).view(-1, *[1] * (clock.dim() - 2))
+
+    def late(self, s: dict, dt):
+        """Whether the steps that the levels are in will be past their middle after dt: (L, n)."""
+        return 2 * (s["since"] + dt) > self.lasts(s["clock"])
+
+    def ceiling(self, clock):
+        """What a level expects to be wrong by in the very end, (L, n). Whoever is still more wrong than that is lost, and a new step begins."""
+        return F.softplus(clock[..., :2]).sum(-1) * self.spread.view(-1, *[1] * (clock.dim() - 2))
 
     def stretch(self, now, then, dt):
         """The moves made between two times, as one code; both traces run from the beginning of the visit."""

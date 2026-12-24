@@ -466,10 +466,11 @@ class Life:
         pressed = sort_pressed(pressed, 1, self.device)
         state = {k: v[:, seat] if k in PER_LEVEL else v[seat] for k, v in self.state.items()}
         since = state["since"] + dt
-        tick = (since + .5 >= mind.span(state["clock"], .5)) | self.put(x["jump"] | (age == 0)) | (since > LONGEST) | self.put(s["lost"][:, rows])
+        tick = (since + .5 >= mind.lasts(state["clock"])) | self.put(x["jump"] | (age == 0)) | (since > LONGEST) | self.put(s["lost"][:, rows])
         tick[0] = True
         pre, effect = mind.ready(sight * size, dx * size, y, y_last, news)
-        said, heard = self.places.read(seat, state["a_re"], state["a_im"])
+        said, heard = self.places.read(seat, state["a_re"], state["a_im"], mind.late(state, dt))
+        most = mind.ceiling(state["clock"])
         state, self.codes, o = mind.beat(state, self.codes, {**pressed, "sign": self.signs[pressed["rows"]], "dt": dt, "y": y, "pre": pre, "effect": effect, "tick": tick, "gain": self.put(x["gain"]),
                                                              "fade": fade_of(dt, ended), "field": self.field.expand(n, -1, -1), "sure": self.put(x["sure"].astype(np.float32)), "want": self.put(want),
                                                              "begun": self.put(begun.astype(np.float32)), "said": said})
@@ -477,7 +478,7 @@ class Life:
         for k, v in state.items():
             self.state[k][(slice(None), seat) if k in PER_LEVEL else seat] = v
         err = o["wrong"].mean(-1)
-        s["lost"][:, rows] = (err > mind.spread[:, None]).cpu().numpy() & x["sure"]
+        s["lost"][:, rows] = (err > most).cpu().numpy() & x["sure"]
         told = {"err": (o["first"].square().mean(-1) / mind.spread[:, None]).cpu().numpy().T, "tick": tick.cpu().numpy().T}    # what slow weights and plastic connections alone did not foresee
         # goals of its own, and what the steps that end now have brought
         own, hit, aim = s["own"][rows], np.zeros(n, bool), None
@@ -564,7 +565,7 @@ class Life:
         s, m = self.seat, len(lost)
         i, k = self.put(lost), self.dice.integers(len(self.done), size=(WISHES, m))
         code = self.put(self.done[k, :KNOT])
-        lasts = 2 * self.put(np.maximum(self.done[k, KNOT], 2)) + 2 * mind.span(state["felt"][1, i], .5).clamp(max=60)
+        lasts = 2 * self.put(np.maximum(self.done[k, KNOT], 2)) + 2 * mind.lasts(state["felt"][:, i])[1].clamp(max=60)
         part = {k: v[:, i] if k in PER_LEVEL else v[i] for k, v in state.items()}
         above = mind.above(part["re"], part["im"], part["want"])[1].expand(WISHES, -1, -1)
         ahead = mind.foresee(1, part["re"][1].expand(WISHES, -1, -1, -1), part["im"][1].expand(WISHES, -1, -1, -1), code, above, part["read"].expand(WISHES, -1, -1), part["links"], lasts, mind.quicken(part["q"][1]))[0].flatten(-2)
