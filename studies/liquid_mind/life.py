@@ -56,6 +56,7 @@ class Life:
         self.times = {}                                                                        # family -> [visits, moments, weighed by what they cost]; name -> visits
         self.known = {}                                                                        # name -> players; family -> seconds a step of one body takes, megabytes a world takes
         self.homes = {}                                                                        # family -> helpers that have its engine
+        self.been = {}                                                                         # name -> family, whether the body had joints, pieces of its sight, fingers: worlds with one body in which it has been
         self.packs, self.fresh, self.workers = [], [], workers
         self._rooms()
 
@@ -116,6 +117,16 @@ class Life:
         names = self.catalog[family]
         return family, names[int(np.argmin([self.times.get(n, 0) + self.dice.random() * 1.5 for n in names]))]
 
+    def crossings(self) -> list:
+        """Two worlds around one body: some pairs of those in which the mind has been, from families that have nothing in common, as far as one kind of hand reaches into both."""
+        out, names = [], sorted(self.been)
+        for _ in range(12 if len(names) > 1 else 0):
+            one, other = (names[i] for i in self.dice.choice(len(names), 2, replace=False))
+            (a, joints, sights, fingers), (b, joints_, sights_, fingers_) = self.been[one], self.been[other]
+            if a != b and joints == joints_ and sights + sights_ <= SIGHTS and (not joints or fingers + fingers_ <= TURNS):
+                out.append(f"both/{one}|{other}")
+        return out
+
     def open(self, room: int) -> int:
         """Sends a helper to open a world, now and then one in which the mind goes back to where it has been farthest; how many bodies it will probably take."""
         family, name = self.choose()
@@ -174,11 +185,17 @@ class Life:
                 mark[c] = mark[a]
         p["signs"] = self.put(mark).reshape(-1, SIGN)
         p.update(t=0, last=self.count["round"], stride=1, steps=0, best=np.array([1e30, -1e30]), stale=0, windows=0, done=False, mark=(1.,))
+        self.remember(self.been, p)
         f, n = self.times.setdefault(p["family"], [0, 0.]), p["name"]
         f[0] += b
         self.times[n] = self.times.get(n, 0) + b
         self.crew.answer(self.crew.ask(p["hand"], "seat", p["id"], at))
         self.packs.append(p)
+
+    @staticmethod
+    def remember(been: dict, p: dict):
+        if p["players"] == 1 and p["family"] != "crossed" and not p["masked"] and not p.get("led"):
+            been[p["name"]] = p["family"], bool(p["joints"]), int(p["sights"]), int(p["fingers"])
 
     def move_on(self):
         """Bodies that are done go; others are sent to unrelated worlds. The doors open while the slow weights learn."""
@@ -194,6 +211,9 @@ class Life:
         self._close(gone)
         self.relieve()
         self.catalog.update(beyond())
+        self.catalog["crossed"] = self.crossings()
+        if not self.catalog["crossed"]:
+            del self.catalog["crossed"]
         room = len(self.free_seats())
         while room >= 4 and len(self.coming) < 60:
             room -= max(self.open(room), 1)
@@ -803,7 +823,7 @@ class Life:
         home = lambda x: {k: v.cpu() if isinstance(v, torch.Tensor) else v for k, v in x.items()}                                                                                            # noqa: E731
         kept = {"cfg": self.cfg, "slow": self.pushers.keep(), "chance": (torch.get_rng_state(), self.dice.bit_generator.state, torch.cuda.get_rng_state(self.device) if self.device.type == "cuda" else None),
                 "count": self.count, "times": self.times, "known": self.known, "homes": self.homes, "seat": self.seat, "state": home(self.state), "field": self.field.cpu(), "past": self._past(), "paper": self.paper,
-                "fresh": self.fresh, "memory": self.memory, "skills": self.skills, "done": self.done, "library": self.library, "ways": self.ways, "beside": self.beside,
+                "fresh": self.fresh, "memory": self.memory, "skills": self.skills, "done": self.done, "library": self.library, "ways": self.ways, "been": self.been, "beside": self.beside,
                 "elders": {k: (e["made"], {n: v.cpu().numpy() for n, v in e["mind"].state_dict().items()}) for k, e in self.elders.items()}}
         kept["packs"] = [(home(p), self.crew.answer(i)) for p, i in [(p, self.crew.ask(p["hand"], "keep", p["id"])) for p in self.packs]]
         kept["packs"] = [(p, place) for p, place in kept["packs"] if place is not Gone and "rest" in place]     # what a helper has taken with it cannot be kept
@@ -843,6 +863,10 @@ class Life:
             grown.append("a sheet of plastic connections for every level")
         kept["seat"].setdefault("lent", kept["seat"].get("led", np.zeros(len(kept["seat"]["visit"]), bool)).copy())    # from before a hand that is led was let go now and then
         kept.setdefault("ways", Ways())
+        if "been" not in kept:
+            kept["been"] = {}
+            for p, _ in kept["packs"]:
+                Life.remember(kept["been"], p)
         kept["count"].setdefault("again", float(kept["cfg"]["again"] or 3))
         if kept["count"].setdefault("form", 0) < 1:                                            # worlds that could not be entered then, or whose helper died of something else
             kept["count"]["form"] = 1
@@ -878,7 +902,7 @@ class Life:
         cls._widen(kept, change.pop("seats", 0) or 0)
         kept["cfg"].update({k: v for k, v in change.items() if v is not None})
         kept["memory"].room = kept["cfg"]["room"]
-        for k in ("cfg", "count", "times", "known", "homes", "seat", "state", "field", "paper", "fresh", "memory", "skills", "done", "library", "ways", "beside"):
+        for k in ("cfg", "count", "times", "known", "homes", "seat", "state", "field", "paper", "fresh", "memory", "skills", "done", "library", "ways", "been", "beside"):
             setattr(self, k, kept[k])
         self.seat, self.paper, self.state, self.field = {**self._blank_seat(), **self.seat}, {**self._blank_paper(), **self.paper}, {k: v.to(self.device) for k, v in self.state.items()}, self.field.to(self.device)
         self.elders = {k: {"made": made, "mind": self._elder(w)} for k, (made, w) in kept["elders"].items()}

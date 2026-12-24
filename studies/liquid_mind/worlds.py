@@ -429,8 +429,37 @@ class Dungeon:
             env.close()
 
 
+class Both:
+    """Two worlds that have nothing in common, around one body. It sees both at once, and both give and take. Joints reach into both of them; with buttons one is pressed in either of them, and in the other
+    stays down what was pressed there last."""
+    players, turns = 1, False
+
+    def __init__(self, name: str, seeds: list, dice: np.random.Generator):
+        self.sides = [engine(x, seeds, dice) for x in name.partition("/")[2].split("|")]
+        self.buttons, self.joints = (sum(getattr(x, k) for x in self.sides) for k in ("buttons", "joints"))
+        self.first, self.down = self.sides[0].buttons or self.sides[0].joints, np.zeros((2, len(seeds)), int)
+
+    @staticmethod
+    def _told(one, other):
+        return {"one": one[0], "other": other[0]}, one[1] + other[1], one[2] + other[2], one[3] | other[3], one[4] | other[4], None
+
+    def start(self):
+        return self._told(*(x.start() for x in self.sides))
+
+    def step(self, moves: np.ndarray):
+        if self.joints:
+            return self._told(self.sides[0].step(moves[:, :self.first]), self.sides[1].step(moves[:, self.first:]))
+        here = moves < self.first
+        self.down = np.where([here, ~here], [moves, moves - self.first], self.down)
+        return self._told(*(x.step(m) for x, m in zip(self.sides, self.down)))
+
+    def close(self):
+        for x in self.sides:
+            x.close()
+
+
 def engine(name: str, seeds: list, dice: np.random.Generator):
-    beyond_games = {"record": record, "machine": Terminal, "plant": Plant, "music": Room}
+    beyond_games = {"record": record, "machine": Terminal, "plant": Plant, "music": Room, "both": Both}
     return (Dungeon if name.startswith("NetHack") else beyond_games.get(name.partition("/")[0], Pool))(name, seeds, dice)
 
 
