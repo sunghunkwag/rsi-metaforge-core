@@ -17,7 +17,7 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-from .ahead import GHOSTS, run_ahead
+from .ahead import GHOSTS, held, run_ahead
 from .course import settle
 from .crew import Crew, Gone, machine, tidy
 from .learn import FADE, WEIGHTS, Learner, fade_of, news_of
@@ -33,7 +33,7 @@ from .worlds import FINGERS, PIECE, TURNS, WHERE, beyond, catalog
 PIECES, SIGHTS = 24, 256                # new pieces a body reads in one moment, and the most a sight may have
 LONGEST = 4096                          # moments after which a level ends its step, whatever it expects; and after which a visit ends
 ROUNDS = 32                             # rounds of a chapter
-STACK = 8                               # skills that may have called one another at the same time
+STACK, PROPOSED = 8, 4                  # skills that may have called one another at the same time; and how many chance proposes before one is called
 DEPTH = 1.5                             # inner steps a moment has time for, on average; thinking has a price that rises and falls until this comes out
 AWAY, WISHES = .5, 8                    # a goal is reached at this distance (against what changes within a visit); how many goals are thought of before one is taken
 COURSES, EVERY = 12, 8                  # bodies for which a whole course is settled at once, every so many rounds
@@ -44,11 +44,11 @@ ASIDE = 60                              # chapters between two checkpoints that 
 
 
 class Life:
-    def __init__(self, seats: int = 224, seed: int = 0, room: float = 1.5e9, batch: int = 64, again: float = 3, workers: int = 4, device: str = "cpu", devices: list | None = None):
+    def __init__(self, seats: int = 224, seed: int = 0, room: float = 1.5e9, batch: int = 64, again: float = 3, workers: int = 4, device: str = "cpu", devices: list | None = None, leave: float = 2200):
         """batch: stretches in one update; again: how often a stretch is learned from once more, on average, after it was new, or 0 for as often as the machine allows; device: where the mind lives;
-        devices: where it learns, one process for each."""
+        devices: where it learns, one process for each; leave: megabytes of memory that new worlds leave to others."""
         torch.manual_seed(seed)
-        self.cfg = {"seats": seats, "seed": seed, "room": room, "batch": batch, "again": again}
+        self.cfg = {"seats": seats, "seed": seed, "room": room, "batch": batch, "again": again, "leave": leave}
         self.device = torch.device(device)
         self.mind = Mind().to(self.device)
         self.pushers = Pushers(self.mind, seed, devices=devices)
@@ -79,7 +79,7 @@ class Life:
             self.seat, self.paper = self._blank_seat(), self._blank_paper()
             self.state, self.field, self.places = self.mind.start(b, self.device), torch.zeros(FIELD_CELLS, FIELD_WIDE, device=self.device), Places(b, self.device)
         self.again, self.ended, self.signs_of = Learner(self.mind, self.cfg["seed"], past=(self.pushers.room["field"], self.pushers.room["wrote"])), [], {}
-        self.leave, self.brink = 2200., 1000.                                                  # megabytes that new worlds leave free; and so few that something has to go at once
+        self.leave, self.brink = self.cfg["leave"], 1000.                                                # megabytes that new worlds leave free; and so few that something has to go at once
         self.ram, self.spare = machine()[1] - self.leave, 600.                                 # megabytes the worlds may take, and what a helper may hold beyond what its worlds need
         at = {"device": self.device}
         self.weigh = torch.tensor(WEIGHTS, **at)
@@ -104,7 +104,7 @@ class Life:
         w = {k: np.zeros((T, b), v) for k, v in (("count", np.int64), ("round", np.int64), ("dt", f), ("gain", f), ("cost", f), ("raw", f), ("ended", bool), ("jump", bool), ("sure", bool), ("acts", bool), ("lent", bool), ("logp", f),
                                                  ("finger", np.int32))}
         w.update(index=np.zeros((T, b, PIECES), np.int16), piece=np.zeros((T, b, PIECES, PIECE), np.uint8), err=np.zeros((T, b, LEVELS), f), tick=np.zeros((T, b, LEVELS), bool),
-                 deep=np.zeros((T, b), np.uint8), keen=np.zeros((T, b), f), called=np.zeros((T, b), np.uint8), hit=np.zeros((T, b), bool), begun=np.zeros((T, b), bool), want=np.zeros((T, b, LEVELS, KNOT), f), aim=np.zeros((T, b, N), f),
+                 deep=np.zeros((T, b), np.uint8), keen=np.zeros((T, b), f), asked=np.zeros((T, b), bool), apt=np.zeros((T, b), f), called=np.zeros((T, b), np.uint8), hit=np.zeros((T, b), bool), begun=np.zeros((T, b), bool), want=np.zeros((T, b, LEVELS, KNOT), f), aim=np.zeros((T, b, N), f),
                  turn=np.zeros((T, b, TURNS), np.uint8), drawn=np.zeros((T, b, TURNS), bool), free=np.zeros((T, b, FINGERS), bool), hand=np.zeros((T, b, FINGERS), np.int32))
         return w
 
@@ -447,10 +447,11 @@ class Life:
         self.y[:, seat] = y
         # the skills that are under way; what was called a moment ago begins now
         high, left, begun = s["high"][rows], s["left"][rows], s["begun"][rows]
-        left -= x["dt"][:, None] * ~begun[:, None]
-        high[x["jump"]] = 0
-        while (over := (high > 0) & (left[all_, np.maximum(high - 1, 0)] <= 0)).any():
-            high -= over
+        left -= x["dt"][:, None]
+        left[all_, np.maximum(high - 1, 0)] += x["dt"] * begun                                 # only for the uppermost; the time of those that called it runs on
+        on = (np.arange(STACK) < high[:, None]) & (left > 0) & ~x["jump"][:, None]             # what has come to its end goes, wherever it lies
+        order, high, done = np.argsort(~on, 1, kind="stable"), on.sum(1), on.sum(1) < high
+        left, s["stack"][rows[done]] = np.take_along_axis(left, order, 1), np.take_along_axis(s["stack"][rows[done]], order[done][..., None], 1)
         begun = begun & (high > 0)
         want = np.zeros((LEVELS, n, KNOT), np.float32)
         for level, below in ((1, 1), (2, 2), (0, 3)):
@@ -513,7 +514,8 @@ class Life:
         was.append(s["sway"][rows[jat], which].copy())
         (luck, new), (sway, moved) = self._luck("luck", (rows,), spent), self._luck("sway", (rows[jat], which), spent[jat])
         if present:
-            told["keen"] = self._ghosts(mind, rows, acts, state, news, aim, free, row, was, (buttons, luck, new), (turns, sway, moved, jat, which))[like]
+            keen, far = self._ghosts(mind, rows, acts, state, news, aim, free, row, was, (buttons, luck, new), (turns, sway, moved, jat, which))
+            told["keen"] = keen[like]
         score, drawn = buttons + luck, np.repeat(new[:, None], TURNS, 1)
         pick = score.argmax(1)
         again = np.flatnonzero(apart & acts & (joints == 0) & (pick == pick[np.maximum(place[twin], 0)]) & (now["free"][rows].sum(1) > 1))
@@ -527,7 +529,7 @@ class Life:
             likely = np.where(joints > 0, np.bincount(jat, turns[np.arange(len(turns)), chosen], n), likely)
         finger, turn, likely, drawn = finger[like], turn[like], likely[like], drawn[like]
         if present:
-            likely, told["called"] = self._call(mind, h, rows, acts, chance, likely, state, x)
+            likely, told["called"], told["asked"], told["apt"] = self._call(mind, h, rows, like, acts & (done | tick[1].cpu().numpy()), chance, likely, state, news, aim, far)
         s["last3"][rows] = np.concatenate([finger[:, None], s["last3"][rows, :2]], 1)
         s["turn"][rows] = turn
         return {**told, "acts": acts, "finger": finger, "turn": turn, "drawn": drawn, "logp": likely}
@@ -557,7 +559,7 @@ class Life:
     def _ghosts(self, mind: Mind, rows, acts, state: dict, news, aim, free: dict, row, was: list, press: tuple, turn: tuple) -> np.ndarray:
         """Chance is drawn several times over, and what rests upon the hand is that whose ghost runs ahead to the best place. The first ghost moves as chance has it now, the second goes on as before, the next
         ones turn some joints another way, and the others do something else altogether. What was chosen is carried through for a while: whole movements and no trembling; only when it turns out to lead somewhere
-        worse than most is something else chosen before its time. Changes luck and sway, here and at the seats. Gives back how much better a chosen place is than where the others came to."""
+        worse than most is something else chosen before its time. Changes luck and sway, here and at the seats. Gives back how much better a chosen place is than where the others came to, and how good it is."""
         s, n, (buttons, luck, new), (turns, sway, moved, jat, which) = self.seat, len(rows), press, turn
         lucks, sways = (self.dice.gumbel(size=(GHOSTS, *x.shape)).astype(np.float32) for x in (luck, sway))
         other = np.ones((GHOSTS, len(jat)), bool)
@@ -574,8 +576,7 @@ class Life:
         feel = mind.touch(torch.cat([self.codes[row], self.signs[row]], 1))
         hand = torch.zeros(GHOSTS, n, TOUCH, device=self.device).index_add(1, free["at"], one.unsqueeze(-1) * feel[:, :TOUCH] + two.unsqueeze(-1) * feel[:, TOUCH:])
         ticks = self.put((s["clock"][rows] / np.maximum(s["age"][rows] + 1, 1)).clip(1, 16).astype(np.float32))
-        weigh = self.weigh[self.put(s["own"][rows].astype(int))] / mind.size
-        good, away = (v.cpu().numpy() for v in run_ahead(mind, self.places, self.put(rows), state, news, aim, weigh, hand, ticks, AWAY * float(mind.spread[1])))
+        good, away = self._ahead(mind, rows, state, news, aim, *held(mind, hand, ticks))
         mean, wide = good.mean(0), good.std(0)
         due = new | (good[1] < mean - wide / 2)
         best = np.where(due, good.argmax(0), 1) * acts
@@ -587,7 +588,11 @@ class Life:
         s["sway_left"][rows[jat[j]], which[j]], moved[j] = for_[jat[j]] + 1, other[best[jat[j]], j]
         keen, aimed = (good.max(0) - mean) / (wide + .05) / 2 * acts, np.flatnonzero(acts & (aim[:, N].cpu().numpy() > 0))
         self.note(ran=(best > 1).sum() / max(acts.sum(), 1), keen=keen.sum() / max(acts.sum(), 1), nearer=(away[0] - away[best, np.arange(n)])[aimed].mean() if len(aimed) else 0., away=away[0][aimed].mean() if len(aimed) else 0.)
-        return keen
+        return keen, good[best, np.arange(n)]
+
+    def _ahead(self, mind: Mind, rows, state: dict, news, aim, does, far) -> tuple:
+        weigh = self.weigh[self.put(self.seat["own"][rows].astype(int))] / mind.size
+        return tuple(v.cpu().numpy() for v in run_ahead(mind, self.places, self.put(rows), state, news, aim, weigh, does, far, AWAY * float(mind.spread[1])))
 
     def _steps(self, rows, x: dict, o: dict, tick, since, hit):
         """What came of the steps that the upper levels have just ended: stretches of moves that brought more than was hoped for may become skills."""
@@ -641,28 +646,39 @@ class Life:
         self.note(depth=deep.mean(), price=self.count["price"])
         return deep
 
-    def _call(self, mind: Mind, h, rows, acts, chance, likely, state: dict, x: dict) -> tuple:
-        """Skills are called like fingers: one of those within reach, or the stretch of moves that thought has in mind. Now and then, for bodies with a goal, a whole course is settled, and its steps are called."""
+    def _call(self, mind: Mind, h, rows, like, may, chance, likely, state: dict, news, aim, far) -> tuple:
+        """Skills are called like fingers: one of those within reach, or the stretch of moves that thought has in mind. One is called where a step of the second level has just begun or a skill has come to its end,
+        and then carried through. Chance proposes a few, and that one is called whose ghost has come to the best place, if that is better than where the hand is going already (far). Now and then, for bodies with
+        a goal, a whole course is settled, and its steps are called."""
         s, n, all_ = self.seat, len(rows), np.arange(len(rows))
         mine, lasts = mind.asks(h)
         codes = np.concatenate([s["offer"][rows], mine.cpu().numpy()[:, None]], 1)
         spans = np.concatenate([s["offer_lasts"][rows], lasts.cpu().numpy()[:, None]], 1)
         lp = mind.calls(h, self.put(codes), self.put(spans)).cpu().numpy()
-        called = np.where(acts, (lp + chance(OFFER + 2)).argmax(1), 0)
-        likely = likely + np.where(acts, lp[all_, called], 0)
+        some, apt, called = np.stack([(lp + chance(OFFER + 2)).argmax(1) for _ in range(PROPOSED)]), np.zeros(n, np.float32), np.zeros(n, int)
+        i = np.flatnonzero(may)
+        if len(i):
+            at = self.put(i)
+            there = {k: v[:, at] if k in PER_LEVEL else v[at] for k, v in state.items()}
+            good, _ = self._ahead(mind, rows[i], there, news[at], aim[at], self.put(codes[i]).transpose(0, 1), self.put(np.maximum(spans[i], 1).astype(np.float32)).T)
+            good = np.take_along_axis(np.concatenate([far[None, i], good]), some[:, i], 0)
+            called[i] = np.take_along_axis(some[:, i], good.argmax(0)[None], 0)[0]
+            apt[i] = (good.max(0) - good.mean(0)) / (good.std(0) + .05) / 2
+            called, apt = called[like], apt[like]
+        likely = likely + np.where(may, lp[all_, called], 0)
         i = np.flatnonzero(called)
         self._push(rows[i], codes[i, called[i] - 1], spans[i, called[i] - 1])
         k = i[called[i] <= OFFER]
         np.add.at(self.skills.called, s["offer_of"][rows[k], called[k] - 1], 1)
-        self.note(calls=len(k) / n, own=(len(i) - len(k)) / n, high=s["high"][rows].mean())
+        self.note(asked=may.mean(), calls=len(k) / n, own=(len(i) - len(k)) / n, high=s["high"][rows].mean())
         if self.count["round"] % EVERY == 0:
-            i = np.flatnonzero(acts & s["own"][rows] & s["aimed"][rows] & (s["high"][rows] == 0) & (s["twin"][rows] < 0) & (s["age"][rows] > 16))
+            i = np.flatnonzero(may & s["own"][rows] & s["aimed"][rows] & (s["high"][rows] == 0) & (s["twin"][rows] < 0) & (s["age"][rows] > 16))
             if len(i):
                 i = np.sort(self.dice.choice(i, min(COURSES, len(i)), replace=False))
                 likely[i] -= lp[all_[i], called[i]]
                 called[i] = np.where(self._settle(mind, rows[i], self.put(i), state, codes[i], spans[i]), OFFER + 2, 0)
                 likely[i] += np.where(called[i] > 0, 0, lp[all_[i], 0])
-        return likely, called
+        return likely, called, may & (called <= OFFER + 1), apt
 
     def _push(self, seats, codes, spans):
         """Skills that have been called, one for each of these bodies, above those that called them."""
@@ -727,7 +743,7 @@ class Life:
                  "before": None if f["age"][i] == 0 else (f["turn"][i, :joints].copy() if joints else f["last3"][i].copy()), "free_t": None, "codes": f["codes"][i * n:i * n + n].copy(),
                  "signs": p["signs"][i * n:i * n + n].cpu().numpy().astype(np.int8), "state": {k: (f["state"][k][:, i] if k in PER_LEVEL else f["state"][k][i]).copy() for k in STATE},
                  "own": bool(s["own"][b]), "led": w["lent"][:, b].copy(), "want": fold(w["want"][:, b]), "aim": fold(w["aim"][:, b]), "offer": f["offer"][i].astype(np.float16), "offer_lasts": f["offer_lasts"][i].astype(np.float16)}
-            r.update({k: w[k][:, b].copy() for k in ("round", "dt", "gain", "cost", "ended", "jump", "sure", "count", "logp", "acts", "err", "deep", "keen", "called", "hit", "begun")})
+            r.update({k: w[k][:, b].copy() for k in ("round", "dt", "gain", "cost", "ended", "jump", "sure", "count", "logp", "acts", "err", "deep", "keen", "called", "asked", "apt", "hit", "begun")})
             if s["masked"][b]:
                 ft, fs = np.nonzero(w["free"][:, b])
                 r["free_t"], r["free_s"], r["free_f"] = ft.astype(np.int16), fs.astype(np.uint8), w["hand"][ft, b, fs]
@@ -962,7 +978,7 @@ class Life:
 
     @classmethod
     def take_up(cls, path: str, workers: int = 4, device: str = "cpu", devices: list | None = None, **change) -> "Life":
-        """change: what is different on this machine (seats, room, batch, again)."""
+        """change: what is different on this machine (seats, room, batch, again, leave)."""
         with open(path, "rb") as f:
             kept = pickle.load(f)                                                              # noqa: S301 - our own checkpoint
         self = cls.__new__(cls)

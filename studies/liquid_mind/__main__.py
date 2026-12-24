@@ -39,6 +39,7 @@ def main():
     a.add_argument("--batch", type=int, default=256 * gpus or 64, help="stretches in one update")
     a.add_argument("--again", type=float, default=0 if gpus else 3, help="how often a stretch is learned from once more; 0: as often as the machine allows")
     a.add_argument("--room", type=float, default=4 if gpus else .8, help="gigabytes of memory for what was lived")
+    a.add_argument("--leave", type=float, default=2.2, help="gigabytes of memory that new worlds leave to others")
     a.add_argument("--threads", type=int, default=2, help="for living; the worlds and the pushers have processes of their own")
     a.add_argument("--workers", type=int, default=os.cpu_count())
     a.add_argument("--data", default=None, help="where the records of the real world lie (see fetch.py); beside the checkpoint, if nothing is said")
@@ -46,7 +47,7 @@ def main():
     os.environ["LIQUID_MIND_DATA"] = os.path.abspath(a.data or os.path.join(os.path.dirname(a.path) or ".", "data"))
     torch.set_num_threads(a.threads)
     os.makedirs(os.path.dirname(a.path) or ".", exist_ok=True)
-    size = {"seats": a.seats, "batch": a.batch, "again": a.again, "room": a.room * 1e9, "workers": a.workers, "device": a.device, "devices": a.devices.split(",")}
+    size = {"seats": a.seats, "batch": a.batch, "again": a.again, "room": a.room * 1e9, "leave": a.leave * 1e3, "workers": a.workers, "device": a.device, "devices": a.devices.split(",")}
     if os.path.exists(a.path):
         life = Life.take_up(a.path, **size)
         print(f"goes on at chapter {life.count['chapter']}", flush=True)
