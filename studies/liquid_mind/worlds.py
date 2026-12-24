@@ -14,6 +14,7 @@ import tempfile
 
 import numpy as np
 
+from .machines import Terminal, machines
 from .records import record, records
 
 EDGE = 8                                # a piece is a little sheet of EDGE x EDGE cells with three layers, whatever it is cut from
@@ -46,7 +47,12 @@ def catalog() -> dict:
         out["nethack"] = [f"NetHack{x}-v0{y}" for x in ("Score", "Scout", "Gold", "Staircase", "Eat", "Oracle") for y in ("", ":keyboard")]
     except ImportError:
         pass
-    return {**{k: sorted(v) for k, v in sorted(out.items())}, **records()}
+    return {**{k: sorted(v) for k, v in sorted(out.items())}, **beyond()}
+
+
+def beyond() -> dict:
+    """The same for what is no game, as far as it is there by now: records of the real world, and machines."""
+    return {**records(), **machines()}
 
 
 # ------------------------------------------------------------------------------------------------------------------------------------------------------------- from any sight to pieces
@@ -195,15 +201,16 @@ class Readings:
 
 
 class Symbols:
-    """A sheet of bytes: the bits of eight neighbouring symbols, of their colours, and where the cursor stands. The alphabet is another one in every visit."""
+    """A sheet of bytes: the bits of eight neighbouring symbols, of their colours, and where the cursor stands. In every second visit the alphabet is another one."""
 
     BITS = np.unpackbits(np.arange(256, dtype=np.uint8)[:, None], axis=1) * 255
 
     def __init__(self, shape, dice: list, sheet: int):
         self.h, self.w = shape
         self.cols = -(-self.w // EDGE)
-        self.table = np.stack([np.concatenate([[0], 1 + d.permutation(255)]) for d in dice]).astype(np.uint8)
-        self.tint = np.stack([d.permutation(16) for d in dice]).astype(np.uint8)
+        new = [d.random() < .5 for d in dice]
+        self.table = np.stack([np.concatenate([[0], 1 + d.permutation(255)]) if x else np.arange(256) for d, x in zip(dice, new)]).astype(np.uint8)
+        self.tint = np.stack([d.permutation(16) if x else np.arange(16) for d, x in zip(dice, new)]).astype(np.uint8)
         self.n = self.h * self.cols
         self.where = where_code(self.h, self.cols, sheet)
 
@@ -420,7 +427,7 @@ class Dungeon:
 
 
 def engine(name: str, seeds: list, dice: np.random.Generator):
-    return (Dungeon if name.startswith("NetHack") else record if name.startswith("record/") else Pool)(name, seeds, dice)
+    return (Dungeon if name.startswith("NetHack") else record if name.startswith("record/") else Terminal if name.startswith("machine/") else Pool)(name, seeds, dice)
 
 
 # ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- a pack
@@ -496,7 +503,7 @@ class Pack:
                 sight, g, c, e, u, can = self.engine.step(raw)
                 self.log.append(raw.astype(np.int16 if self.buttons else np.float32))
                 gain, cost, ended, cut = gain + g, cost + c, ended | e, cut | u
-                did = did + self.engine.did / ticks if self.led else 0.
+                did = 0. if not self.led else did + self.engine.did / ticks if self.joints else self.engine.did if ticks == 1 else np.full(b, -1)
                 if can is not None:                                                            # what may be done has changed; the same move may be forbidden now
                     break
         raws = [sheet.raw(self._part(sheet, path, sight), rows) for path, sheet in self.sheets]
@@ -530,8 +537,11 @@ class Pack:
                 self.together[i] = self.together[j] = False
         out["dt"][at], out["gain"][at], out["cost"][at], out["ended"][at], out["cut"][at] = ticks, gain, cost, ended, cut
         out["led"][at] = 255
-        if self.led and moves is not None:                                                     # somebody else led the hand: what it really did, finger by finger
-            out["led"][at, :self.joints] = np.rint(4 * np.take_along_axis(did, self.perm, 1) * self.turned) + 4
+        if self.led and moves is not None:                                                     # somebody else led the hand: what it really did, joint by joint, or which finger was used
+            if self.joints:
+                out["led"][at, :self.joints] = np.rint(4 * np.take_along_axis(did, self.perm, 1) * self.turned) + 4
+            else:
+                out["led"][at, 0] = np.where(did < 0, 255, (self.perm == did[:, None]).argmax(1))
         self._hand(can, out, at)
         self.age += 1
 

@@ -23,9 +23,8 @@ from .library import AGED, Library
 from .memory import PER_LEVEL, STATE, T, Memory, fold, glimpse, pack, rows_of_buttons, rows_of_joints, sort_pressed
 from .mind import CODE, DEEP, FIELD_CELLS, FIELD_WIDE, GIVE, KEYS, KNOT, LEVELS, N, OFFER, SIGHT, SIGN, SLOTS, Mind
 from .push import RING, Pushers
-from .records import records
 from .skills import Skills
-from .worlds import FINGERS, PIECE, TURNS, WHERE, catalog
+from .worlds import FINGERS, PIECE, TURNS, WHERE, beyond, catalog
 
 PIECES, SIGHTS = 24, 256                # new pieces a body reads in one moment, and the most a sight may have
 LONGEST = 4096                          # moments after which a level ends its step, whatever it expects; and after which a visit ends
@@ -181,7 +180,7 @@ class Life:
             self.seat["visit"][p["at"]] = -1
         self._close([p for p in gone if not p.get("broken")])
         self.relieve()
-        self.catalog.update(records())
+        self.catalog.update(beyond())
         room = len(self.free_seats())
         while room >= 4 and len(self.coming) < 60:
             room -= max(self.open(room), 1)
@@ -329,9 +328,11 @@ class Life:
         n, t = len(rows), s["t"][rows]
         led = rows[s["led"][rows] & (s["age"][rows] > 0)]                                      # what a hand that was led has really done is known only now
         if len(led):
-            s["turn"][led] = np.where(now["led"][led] < 255, now["led"][led], s["turn"][led])
+            joint, last = led[s["joints"][led] > 0], led[s["joints"][led] == 0]
+            s["turn"][joint] = np.where(now["led"][joint] < 255, now["led"][joint], s["turn"][joint])
+            s["last3"][last, 0] = np.where(now["led"][last, 0] < 255, now["led"][last, 0].astype(int), -1)
             led = led[s["t"][led] > 0]
-            w["turn"][s["t"][led] - 1, led] = s["turn"][led]
+            w["turn"][s["t"][led] - 1, led], w["finger"][s["t"][led] - 1, led] = s["turn"][led], s["last3"][led, 0]
         for p in packs:
             if p["t"] == 0:
                 self.begin(p)

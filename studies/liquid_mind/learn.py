@@ -349,7 +349,8 @@ class Learner:
         spans = torch.cat([b["offer_lasts"].expand(T, -1, -1), lasts.detach().unsqueeze(2)], 2).flatten(0, 1)
         call = mind.calls(h.flatten(0, 1), codes, spans)
         called = call.gather(1, called.flatten().unsqueeze(1)).view(T, bodies)
-        drop = F.softplus(mind.learnable(h).squeeze(-1) - 3)
+        # what can still be learned is told from what was met and never from what is wished: otherwise the mind could raise its own reward by wishing
+        drop = F.softplus(mind.learnable(mind.core(mind.context({**o, "want": torch.zeros_like(o["want"])}, o["news"]))).squeeze(-1) - 3)
         with torch.no_grad():
             value = mind.scale.value(worth)                                                    # (T, B, streams)
             hit = b["hit"][1:].float()

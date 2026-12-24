@@ -15,7 +15,8 @@ CLOSE = 64                              # points of the picture an eye sees, alo
 
 
 def place() -> str:
-    return os.environ.get("LIQUID_MIND_DATA", "")
+    where = os.environ.get("LIQUID_MIND_DATA", "")
+    return where and os.path.abspath(where)
 
 
 def records() -> dict:

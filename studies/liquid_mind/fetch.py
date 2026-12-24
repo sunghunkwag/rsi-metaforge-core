@@ -1,4 +1,4 @@
-"""Fetches records of the real world for the mind to live in. The program does this, never the mind.
+"""Fetches records of the real world for the mind to live in, and what people once wrote for machines. The program does this, never the mind.
 
     python -m studies.liquid_mind.fetch --data runs/liquid_mind/data --room 3000
 
@@ -7,6 +7,7 @@ Every call adds stretches of the records that are not there yet until they fill 
 weather   ERA5 as prepared by WeatherBench 2 (gs://weatherbench2/datasets/era5, Copernicus Climate Change Service): the whole globe every six hours, 1959 to 2023
 speech    LibriSpeech (Hugging Face `openslr/librispeech_asr`, CC BY 4.0): people reading aloud, kept as what an ear would send on: the loudness of 64 bands, fifty times a second
 robot     DROID (Hugging Face `lerobot/droid_1.0.1`): a real robot arm led by people, what two of its cameras saw, where its joints were and what they were told to do, fifteen times a second
+books     what somebody types who knows the machines of `machines.py`: see `books.py`; made once, a few megabytes. Chemistry needs `pip install rdkit`, circuits `apt-get install -y libngspice0`
 """
 from __future__ import annotations
 
@@ -20,6 +21,8 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
+
+from . import books
 
 ERA5 = "https://storage.googleapis.com/weatherbench2/datasets/era5/1959-2023_01_10-6h-240x121_equiangular_with_poles_conservative.zarr"
 HUB = "https://huggingface.co/datasets/{}/resolve/main/{}"
@@ -171,7 +174,7 @@ def film(url: str, start: float, frames: int) -> np.ndarray:
     out, n = np.zeros((frames, 48, 96, 3), np.uint8), 0
     with av.open(Far(url)) as f:
         stream = f.streams.video[0]
-        stream.thread_type = "AUTO"
+        stream.codec_context.thread_type = "AUTO"
         f.seek(int(max(start - .01, 0) / stream.time_base), stream=stream)
         for frame in f.decode(stream):
             if float(frame.pts * stream.time_base) < start - .02:
@@ -236,10 +239,17 @@ def main():
     a = argparse.ArgumentParser(description="Records of the real world for the mind to live in.")
     a.add_argument("--data", default="runs/liquid_mind/data")
     a.add_argument("--room", type=float, default=3000, help="megabytes")
-    a.add_argument("--kinds", default="weather,speech,robot")
+    a.add_argument("--kinds", default="books,weather,speech,robot")
     a.add_argument("--seed", type=int, default=None)
     a = a.parse_args()
-    dice, kinds = np.random.default_rng(a.seed), a.kinds.split(",")
+    dice, kinds = np.random.default_rng(a.seed), [k for k in a.kinds.split(",") if k in KINDS]
+    for kind in books.BOOKS if "books" in a.kinds.split(",") else ():
+        if not os.path.exists(f"{a.data}/{kind}/book.json"):
+            began = time.time()
+            try:
+                print(json.dumps({"kind": kind, "sessions": books.write(a.data, kind, get), "seconds": round(time.time() - began, 1)}), flush=True)
+            except Exception as e:                                                             # noqa: BLE001 - what cannot be made now may be made the next time
+                print(f"{kind}: {e!r}"[:300], flush=True)
     for kind in kinds:
         os.makedirs(f"{a.data}/{kind}", exist_ok=True)
     todo = {k: a.room * KINDS[k][1] / sum(KINDS[j][1] for j in kinds) for k in kinds}
