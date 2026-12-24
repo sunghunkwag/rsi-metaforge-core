@@ -1,0 +1,5 @@
+{"note": "fourth rehearsal: the improver looks at its minds with the purse of the exams and wants what the exams want; in rehearsal c it looked with less, and that told it little (a correlation of 0.4 to 0.8 instead of 0.85 to 0.95)",
+ "pool": "open", "open_exam": 505, "kinds": {"open": {"remember": 1, "life": 1.0, "seeds": [31, 32, 33, 34, 35, 36], "gates": 1}, "closed": {"remember": 0, "life": 1.0, "seeds": [31, 32]},
+  "open-small": {"remember": 1, "life": 0.0625, "seeds": [31, 32]}, "closed-small": {"remember": 0, "life": 0.0625, "seeds": [31, 32]}},
+ "units": [2000000, 10000000, 40000000, 150000000, 500000000], "work": 32, "itself": 64, "tries": 96, "arms": ["new", "old", "more"], "arm_levels": [1, 2, 3, 4],
+ "look": [30, 60, 200, 300, 300], "second": [60, 100, 150, 150, 150], "finalists": 8, "judge": 750, "purse": 100000, "purses": [100000, 1000000], "S1": [0, 1], "S2": [2], "rounds": [1, 2, 3, 4]}

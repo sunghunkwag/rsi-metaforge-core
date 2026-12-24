@@ -1,0 +1,4 @@
+{"note": "second rehearsal: the first one once more, with the core mended (a ring of questions filled the stack)",
+ "pool": "open", "open_exam": 800, "kinds": {"open": {"remember": 1, "life": 1.0, "seeds": [11, 12, 13, 14], "gates": 1}, "closed": {"remember": 0, "life": 1.0, "seeds": [11, 12]}},
+ "units": [2000000, 6000000, 15000000, 40000000, 110000000, 300000000], "work": 32, "itself": 64, "tries": 64, "arms": ["new", "old", "more", "by lot"], "arm_levels": [1, 2, 3, 4, 5],
+ "look": 100, "second": 150, "finalists": 8, "look_purse": 50000, "judge": 400, "purse": 100000, "purses": [100000, 1000000], "S1": [0, 1], "S2": [2], "rounds": [1, 2, 3, 4, 5]}

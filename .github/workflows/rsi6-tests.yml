@@ -14,6 +14,7 @@ on:
       - "rsi9/**"
       - "rsi11/**"
       - "rsi12/**"
+      - "rsi13/**"
       - "studies/**"
       - "latent/**"
       - ".github/workflows/rsi6-tests.yml"
@@ -25,6 +26,7 @@ on:
       - "rsi9/**"
       - "rsi11/**"
       - "rsi12/**"
+      - "rsi13/**"
       - "studies/**"
       - "latent/**"
       - ".github/workflows/rsi6-tests.yml"
@@ -476,3 +478,23 @@ jobs:
 
       - name: RSI-12 core, learning, gates and world
         run: python -m unittest rsi12.tests.test_core
+
+  rsi13:
+    name: RSI-13 (a system that remembers what it finds out)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install NumPy
+        run: python -m pip install numpy==2.5.3
+
+      - name: RSI-13 core, memory, learning, gates and world
+        run: python -m unittest rsi13.tests.test_core

@@ -1911,3 +1911,26 @@ transformers, should be merged into `main`.)
 * **The outcome** (2026-12-23, read the same evening; `rsi12/README.md`). By the rule of the plan gate R3 is passed, for the first time in this repository, and by no more than the plan asked for: in two of eight chains three rounds in a row hold, in one of the two by a wide margin everywhere, in the other with one
   comparison at a corrected p of 0.044. The other six chains break off in one of the rounds. **The singularity was not reached and is not in sight here**: the growth comes to rest after four levels (r, which would have to be 1 or more for a take-off, falls from 0.54 to 0.04), because the system changes itself within a frame that the
   session made.
+
+## Instruction 49 (2026-12-23, 10:08 UTC; 19:08 KST), verbatim
+
+> proceed
+
+(It was the answer to the report on RSI-12. The report had ended with why that system comes to rest, namely that it changes itself within a frame that the session made, and with the offer to begin at once with the next experiment, in which the system opens the frame itself.)
+
+**How it is carried out.**
+
+* **What was chosen, and why.** The idea, the design and the faults on the way are the working session's, not the Owner's. RSI-13 (`rsi13/`, branch `rsi13/memory-of-wholes`, on top of RSI-12's) opens the frame at one place: whatever the system finds out becomes, for good, something that it can do, namely see that a question is this again. So the number of things that it can do is no
+  longer the session's. A chain that remembers is compared with the same program without the memory, and both with themselves in a small world, to tell whether the frame held RSI-12 back, and what holds RSI-13 back.
+* **What it does not do.** It does not rewrite its own program. The kinds of things that can be done with a question are still the session's.
+* **The plan** (`rsi13/PLAN.md`), its predictions and all numbers of the run were committed before the registered run. Nothing was merged into `main`.
+
+**Outcome (2026-12-24).** Two registered tests on hosted runners (`rsi13/README.md`).
+
+* The first run failed in the code after 40 minutes and was void: a study within a study shared a row of the record. It was repaired with failing tests first, and the test made again.
+* **First test** (`rsi13/PLAN.md`, commit `ff559a8`). In five of eight chains three rounds in a row pass all comparisons, but gate R1 is void by the plan's own safeguard, so recursive self-improvement is not claimed from it. The system that remembers beats the same system without a memory in all eight pairs, 69.7% against 66.5% of the sealed quantities. That the world's
+  size now holds it back is not shown (two of four seeds).
+* **Second test** (`rsi13/PLAN_2.md`, commit `13744f0`), eight new chains, the system unchanged: **gate R3 holds in four of eight, no gate is void, and by the plan's rule recursive self-improvement is claimed.**
+* **There is no take-off.** The growth rests again after four to five levels, at 70% (RSI-12: 62%).
+* The mistakes on the way, in the core, in the plan's safeguard and in the program that read the first test, are the working session's.
+* Beside the tests the session looked in labs at what could be next: a system that makes its own kinds of acts, on questions for which the published models give no formula (branch `rsi14/wider-world`, `rsi14/lab/README.md`). No claim rests on that. Nothing was merged into `main`.
