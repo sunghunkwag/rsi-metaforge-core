@@ -7,6 +7,7 @@ Everything that decides about the life is drawn from generators that are saved w
 from __future__ import annotations
 
 import collections
+import ctypes
 import json
 import os
 from concurrent.futures import ThreadPoolExecutor
@@ -108,6 +109,14 @@ def hand_over(m, st, old, lay, fresh):
     size = torch.where(lay.has_table, (lay.eff_count - lay.n_moves) * lay.piece_count, 0)
     owner = torch.repeat_interleave(torch.arange(st.n, device=dev), size)
     st.table = take(None if first else st.table, follow(owner, lay.table_off, None if first else old.table_off), none)
+
+
+def trim():
+    """Gives memory that lies idle between two windows back to the machine, which all workers share."""
+    try:
+        ctypes.CDLL("libc.so.6").malloc_trim(0)
+    except (OSError, AttributeError):
+        pass
 
 
 def breadth(x):
@@ -350,6 +359,8 @@ class Life:
         self.changed = self.skills.settle(self.m, [x["skills"] for x in told], self.rule.opt)
         self.remember(told)
         self.windows += 1
+        if self.windows % 4 == 0:
+            trim()
         if self.windows % c.portrait == 0:
             self.selves.append(self.portrait())
             if len(self.selves) > SELVES:                                                            # the first and the latest stay
