@@ -4,8 +4,8 @@ A moment: what the body just did is read off the codes of the fingers it used; e
 sees corrects the state; surprise says how fast. One small liquid cell does all of it, on every level, for one moment or for five hundred. Living and learning call the very same `beat`.
 
 Beside the slow weights every body has thin sheets of plastic connections, one for every level and one for hope. They add to what is foreseen and to what is done, and all of them change at every moment by one
-shared law, itself a small liquid cell that is only told what passed through, what was not foreseen, and how utility moved. And all bodies read from and write to one field, each through gates set by its own
-state.
+shared law, itself a small liquid cell that is only told what passed through, what was not foreseen, and how utility moved. And every body writes notes for itself and for all others at the places it comes
+through (see notes.py), and reads what lies where it stands, through gates set by its own state.
 
 Between two moments the core may run on by itself, as far as it finds that worthwhile, through a bank of nameless inner operations; one of them asks the world model what a stretch of moves would lead to.
 Such a stretch, one code, is also what a skill is: it can be called like a finger, holds for as long as it lasts, and may call others.
@@ -34,7 +34,7 @@ TOUCH, KNOT = 32, 16                    # a move as the levels hear of it, and a
 TAU = (1., 6., 40., 250.)               # how long the traces of moves last
 NEWS = 8
 HAND = 48
-FIELD_CELLS, FIELD_WIDE = 32, 32        # the live field
+NOTE = 32                               # what the mind writes down for itself at a place
 SHEETS, WAYS, KEYS = LEVELS + 1, 16, 16  # plastic connections: a thin sheet for every level and one for hope, each from its keys to its ways out
 PLASTIC, LINKS = 4, SHEETS * WAYS * KEYS  # numbers in the state of a connection, and how many of them a body has
 TOLD = PLASTIC + 6                      # what the law is told of each
@@ -42,7 +42,7 @@ OPS, WAIST, DEEP = 12, 16, 6            # inner operations, how wide each of the
 OFFER = 8                               # skills within reach of a body
 STREAMS = 4                             # utility, cost, what can still be learned, own goals
 VALUES = torch.linspace(-1, 1, 9)       # how far a joint can be turned
-CONTEXT = LEVELS * (2 * N + KNOT + SLOTS + 2) + NEWS + WAYS + FIELD_WIDE + N + 1
+CONTEXT = LEVELS * (2 * N + KNOT + SLOTS + 2) + NEWS + WAYS + NOTE + N + 1
 
 
 class Ajar(torch.autograd.Function):
@@ -68,7 +68,7 @@ class Mind(nn.Module):
         self.stir = Column(2 * PIECE + WHERE, 96, 96, SLOTS + GIVE)                            # and another one for what has moved in a piece since it was last read
         self.encoders = nn.ModuleList([Projector(SIGHT, SLOTS, PAIRS, 48)] + [Projector(N, SLOTS, PAIRS, 32) for _ in range(LEVELS - 1)])
         # the liquid cell and what feeds it
-        self.fore = nn.Linear(2 * N + KNOT + 48 + KNOT + FIELD_WIDE, WIDE)
+        self.fore = nn.Linear(2 * N + KNOT + 48 + KNOT + NOTE, WIDE)
         self.per = nn.Linear(3 * N, WIDE)
         self.from_sight = nn.Linear(2 * SIGHT + NEWS, WIDE)
         self.from_y = nn.Parameter(torch.randn(LEVELS, N, WIDE) / math.sqrt(2 * N))
@@ -100,8 +100,8 @@ class Mind(nn.Module):
         self.born = nn.Parameter(torch.zeros(LINKS, PLASTIC))
         self.law_in, self.law_out = nn.Linear(TOLD, 24), nn.Linear(24, 2 * PLASTIC)
         self.mood = nn.Linear(WIDE, 1)
-        # the field: gates for reading and writing, and what is written
-        self.gates, self.say = nn.Linear(WIDE, 2 * FIELD_CELLS), nn.Linear(WIDE, FIELD_WIDE)
+        # notes that it leaves at the places for itself: gates for listening to its own and to those of all, and for writing; and what is written
+        self.scribe = nn.Linear(WIDE, 3 + NOTE)
         # thought: the inner operations and their gates, which stretch of moves to imagine and for how long, what comes back, and how far thought would still go
         self.op_in, self.op_gate, self.op_out = nn.Linear(WIDE, OPS * WAIST), nn.Linear(WIDE, OPS + 2), nn.Linear(OPS * WAIST, WIDE, bias=False)
         self.ask, self.seen, self.more = nn.Linear(WIDE, KNOT + 1), nn.Linear(N + WIDE, WIDE), nn.Linear(WIDE, 1)
@@ -123,10 +123,9 @@ class Mind(nn.Module):
                 head.bias.zero_()
             self.law_out.weight.zero_()                                                        # the law begins without a word, and finds out for itself what to make of what it is told
             self.law_out.bias.copy_(torch.tensor([0.] * PLASTIC + [-2.] * PLASTIC))
-            self.gates.bias.copy_(torch.tensor([0.] * FIELD_CELLS + [-5.] * FIELD_CELLS))
             # what an engine adds begins at nothing: the ways from it into the rest of the mind are closed until they have learned
-            self.fore.weight[:, -FIELD_WIDE:] = 0
-            self.core_in.weight[:, -(WAYS + FIELD_WIDE + N + 1):] = 0
+            self.fore.weight[:, -NOTE:] = 0
+            self.core_in.weight[:, -(WAYS + NOTE + N + 1):] = 0
             for layer in (self.op_out, self.seen, self.stir.layers[-1]):
                 layer.weight.zero_()
             self.seen.bias.zero_()
@@ -229,7 +228,7 @@ class Mind(nn.Module):
         z, by = torch.zeros(LEVELS, bodies, SLOTS, PAIRS, device=device), {"device": device}
         return {"re": z, "im": z.clone(), "a_re": z.clone(), "a_im": z.clone(), "q": torch.ones(LEVELS, bodies, SLOTS, **by), "trace": torch.zeros(bodies, len(TAU), TOUCH, **by),
                 "a_trace": torch.zeros(LEVELS, bodies, len(TAU), TOUCH, **by), "since": torch.zeros(LEVELS, bodies, **by), "clock": torch.zeros(LEVELS, bodies, 3, **by),
-                "felt": torch.zeros(LEVELS, bodies, 3, **by), "want": torch.zeros(LEVELS, bodies, KNOT, **by), "read": torch.zeros(bodies, FIELD_WIDE, **by), "gate": torch.zeros(bodies, FIELD_CELLS, **by),
+                "felt": torch.zeros(LEVELS, bodies, 3, **by), "want": torch.zeros(LEVELS, bodies, KNOT, **by), "read": torch.zeros(bodies, NOTE, **by), "heed": torch.zeros(bodies, 3, **by),
                 "links": self.born.detach().expand(bodies, -1, -1).clone(), "way": torch.zeros(bodies, KEYS, **by), "hint": torch.zeros(bodies, WAYS, **by), "hope": torch.zeros(bodies, **by)}
 
     @staticmethod
@@ -276,7 +275,7 @@ class Mind(nn.Module):
         trace = s["trace"] * torch.exp(-dt.unsqueeze(-1) / self.tau).unsqueeze(-1) + m.unsqueeze(1)
         since = s["since"] + dt
         mu = self.stretch(trace, s["a_trace"], since)
-        read = (s["gate"].unsqueeze(1) @ now["field"]).squeeze(1) / FIELD_CELLS ** .5
+        read = s["read"]                                                                       # what was written where it stood a moment ago
         # every level foresees from its anchor; what this body has learned in this visit adds to it
         above, anchor = self.above(s["re"], s["im"], now["want"]), torch.cat([s["a_re"].flatten(-2), s["a_im"].flatten(-2)], -1)
         inp = self.fore(torch.cat([anchor, mu, above, read.expand(LEVELS, -1, -1)], -1)) + self.level[0]
@@ -311,21 +310,21 @@ class Mind(nn.Module):
         d = torch.bmm(first.flatten(-2) * sure.view(1, -1, 1), self.tell.transpose(1, 2)).transpose(0, 1)
         told = [v.detach() for v in (k, p, torch.cat([d, (moved.unsqueeze(-1) * self.tell_hope.T).unsqueeze(1)], 1))] + [moved, quick]
         links = checkpoint(self.change, s["links"], *told, use_reentrant=False, preserve_rng_state=False) if torch.is_grad_enabled() else self.change(s["links"], *told)
-        gate, write = self.gates(h).chunk(2, -1)
+        scribe = self.scribe(h)
         new = {"re": re, "im": im, "a_re": torch.where(wide, re, s["a_re"]), "a_im": torch.where(wide, im, s["a_im"]), "q": q, "trace": trace, "a_trace": torch.where(wide, trace, s["a_trace"]),
-               "since": since.masked_fill(now["tick"], 0), "clock": torch.where(tick, clock, s["clock"]), "felt": clock, "want": now["want"], "read": read, "gate": torch.sigmoid(gate), "links": links, "way": way,
+               "since": since.masked_fill(now["tick"], 0), "clock": torch.where(tick, clock, s["clock"]), "felt": clock, "want": now["want"], "read": read, "heed": Ajar.apply(scribe[:, :3]), "links": links, "way": way,
                "hint": self.lean_on(way, self.sheets(links)[:, -1]), "hope": hope}
         # the fingers learn what they have done
         eff = F.silu(now["effect"] + self.effect(first[0].flatten(-2)))
         u = F.silu(self.hand_in(torch.cat([code, now["sign"], now["w"]], 1))) * eff.index_select(0, now["body"])
         goal, rate = self.hand_out(u).chunk(2, -1)                                             # a code is part of what it is told next: without a bound it would grow by itself
         codes = codes.index_add(0, now["rows"], drift(code, 4 * torch.tanh(goal / 4), F.softplus(rate) * now["w"][:, 2:]) - code)
-        return new, codes, {"wrong": wrong, "h_fore": h_fore[0], "write": torch.sigmoid(write), "say": 2 * torch.tanh(.5 * self.say(h)), "moved": moved, "did": mu, "first": first.flatten(-2), "adds": adds.detach()}
+        return new, codes, {"wrong": wrong, "h_fore": h_fore[0], "note": 2 * torch.tanh(.5 * scribe[:, 3:]), "moved": moved, "did": mu, "first": first.flatten(-2), "adds": adds.detach()}
 
     @staticmethod
-    def pour(field, weight, sum_):
-        """The field takes in what all bodies have written in one round: a liquid step whose pace is the sum of their gates."""
-        return field - torch.expm1(-weight).unsqueeze(-1) * (sum_ / (weight.unsqueeze(-1) + 1e-6) - field)
+    def listen(heed, lies):
+        """What a body makes of the notes that lie at a place, its own and those of all, (.., bodies, 2, NOTE)."""
+        return (heed[..., :2].unsqueeze(-1) * lies).sum(-2)
 
     # ------------------------------------------------------------------------------------------------------------------------------------------------------- moves and what they are worth
     def context(self, s: dict, news, aim=None):

@@ -40,12 +40,12 @@ def go(mind: Mind, state: dict, does, far) -> tuple:
 
 
 @torch.no_grad()
-def how_good(mind: Mind, state: dict, re, im, news, aim, weigh) -> tuple:
+def how_good(mind: Mind, state: dict, re, im, news, aim, weigh, look) -> tuple:
     """How good it is to be in states whose lower levels are re, im and that are as state says in all else: what may be hoped for there, weighed (n, streams), and how much of the goal has been brought about on the
-    way there, (K, n). The latter also by itself; it counts from no particular place, so that it only tells ghosts apart."""
+    way there, (K, n). The latter also by itself; it counts from no particular place, so that it only tells ghosts apart. look: what is written at the places where the ghosts come to (see notes.py)."""
     many = lambda x: x.unsqueeze(0).expand(len(re), *x.shape)                                                                                                                                 # noqa: E731
-    s = {key: many(state[key]) for key in ("re", "im", "q", "want", "since", "clock", "read", "hint")}
-    s["re"], s["im"] = torch.cat([re, s["re"][:, 2:]], 1), torch.cat([im, s["im"][:, 2:]], 1)
+    s = {key: many(state[key]) for key in ("re", "im", "q", "want", "since", "clock", "hint")}
+    s["re"], s["im"], s["read"] = torch.cat([re, s["re"][:, 2:]], 1), torch.cat([im, s["im"][:, 2:]], 1), mind.listen(state["heed"], look(re[:, 1], im[:, 1]))
     worth = mind.scale.value(mind.values_of(mind.core(mind.context(s, many(news), many(aim)))))
     done = (re[:, 1].flatten(-2) * aim[:, :N]).sum(-1) * aim[:, N]
     return (worth * weigh).sum(-1) + NEARER * done, done

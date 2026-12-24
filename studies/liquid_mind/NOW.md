@@ -28,6 +28,12 @@ behind it: a fenced Python interpreter, the Metamath checker, a reader of molecu
 * What if the hand had held something else for eight moments? Eight ways of holding it, reckoned from what really came, teach instinct and thought at every update.
 * Practice. Whatever one of these hands would bring about and the others would not is wished for once, so that instinct comes to know which hand it takes to change what.
 * Scent (`scent.py`). What the world was like shortly before something was gained is a goal for the bodies that play the game, believed as far as it has foretold what came.
+* Notes (`notes.py`). At every moment a body writes a note in a code that nobody has chosen, and leaves it at all the places it has just come through. So what lies at a place is what came after it, in the
+  mind's own words. Whoever stands there later reads it, in this body or in another, and so does every ghost that is sent there. They take the place of the old small field, which nobody read any more.
+* The law of learning is taught at a distance. What a body has learned by the end of one stretch is tried at another time of the visit, and by another visitor of the same world, with nothing of what was
+  learned in between.
+* Dreams. Ghosts run ahead in worlds crossed from two unrelated ones, and instinct learns from where they come to. Before every stretch a body dreams once: skills of its own, skills of a stranger and blends
+  of both are carried through such a world, and the one that gets farthest lies within its reach from then on.
 * A step of an upper level goes on until what was known at its beginning has lost half of its worth (three quarters on the level above it), or until something surprises it.
 * Thought can no longer grow without end, and its gates never shut for good.
 
@@ -35,5 +41,5 @@ behind it: a fenced Python interpreter, the Metamath checker, a reader of molecu
 
 **Two T4s.** `kaggle.ipynb` fetches the branch, takes the newest checkpoint up, lives until shortly before the session ends, and saves. Its first cell has the clicks. It has not run on Kaggle yet.
 
-**Next.** Far more learning than four cores give: the notebook. A code of its own that the mind leaves at the places of the field, for its hand and not only for its foresight. A law of learning that is taught by
-what comes hundreds of moments later. Circuits with knobs.
+**Next.** Far more learning than four cores give: the notebook. Circuits with knobs. Several
+bodies in one music room that need one another.

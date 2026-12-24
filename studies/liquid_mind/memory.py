@@ -13,7 +13,7 @@ from .mind import CODE, KNOT, LEVELS, N, OFFER, SIGN
 from .worlds import FINGERS, PIECE, WHERE
 
 T = 64                                  # moments in a stretch
-STATE = ("re", "im", "a_re", "a_im", "q", "trace", "a_trace", "since", "clock", "felt", "want", "read", "gate", "links", "way", "hint", "hope")
+STATE = ("re", "im", "a_re", "a_im", "q", "trace", "a_trace", "since", "clock", "felt", "want", "read", "heed", "links", "way", "hint", "hope")
 PER_LEVEL = {"re", "im", "a_re", "a_im", "q", "a_trace", "since", "clock", "felt", "want"}
 
 
@@ -53,34 +53,43 @@ class Memory:
         if not self.visits[v]:
             del self.visits[v]
 
-    def forget(self, before: int):
-        """Stretches from rounds of which it is no longer known what the field was."""
-        old = {key for began, keys in self.began.items() if began <= before for key in keys}
-        if old:
-            self.order = [key for key in self.order if key not in old]
-            for key in sorted(old):
-                self._drop(key)
-
     @staticmethod
     def hands(r: dict) -> int:
         """How many fingers were free in a stretch, over all moments."""
         return T * r["fingers"] if r["free_t"] is None else len(r["free_t"])
 
-    def draw(self, n: int, dice: np.random.Generator, most: int = 10 ** 9, side_by_side: int = 4) -> list:
-        """n stretches by chance, a few always from bodies that lived side by side; passing over some if there would be too many fingers."""
-        out, taken = [], set()
+    def draw(self, n: int, dice: np.random.Generator, most: int = 10 ** 9, side_by_side: int = 4, begun: tuple | list = ()) -> list:
+        """n stretches by chance, a few always from bodies that lived side by side, and now and then another time of the same visit or another visit to the same world; passing over some if there would be too
+        many fingers. begun: those that are there already."""
+        out, taken, same = [], {(r["visit"], r["k"]) for r in begun}, {}
+        for v, ks in self.visits.items():
+            same.setdefault(next(iter(ks.values()))["name"], []).append(v)
+
+        def add(key: tuple):
+            nonlocal most
+            r = self.visits[key[0]][key[1]]
+            if len(out) < n and key not in taken and self.hands(r) <= most:
+                most -= self.hands(r)
+                taken.add(key)
+                out.append(r)
+
+        def again(visit: int, name: str):
+            chance = dice.random()
+            if chance < .3:
+                visit = same.get(name, [visit])[int(dice.integers(len(same.get(name, [visit]))))]
+            ks = [k for k in self.visits.get(visit, {}) if (visit, k) not in taken]
+            if ks and chance < .6:
+                add((visit, ks[int(dice.integers(len(ks)))]))
+        for r in begun:
+            again(r["visit"], r["name"])
         for i in dice.integers(len(self.order), size=4 * n).tolist():
             if len(out) >= n:
                 break
             first = self.order[i]
             peers = sorted(self.began[int(self.visits[first[0]][first[1]]["round"][0])] - {first})
-            peers = [first] + [peers[j] for j in dice.permutation(len(peers))[:side_by_side - 1].tolist()]
-            for v, k in peers:
-                r = self.visits[v][k]
-                if len(out) < n and (v, k) not in taken and self.hands(r) <= most:
-                    most -= self.hands(r)
-                    taken.add((v, k))
-                    out.append(r)
+            for key in [first] + [peers[j] for j in dice.permutation(len(peers))[:side_by_side - 1].tolist()]:
+                add(key)
+            again(first[0], self.visits[first[0]][first[1]]["name"])
         return out
 
     def others(self, r: dict, n: int, dice: np.random.Generator) -> list:

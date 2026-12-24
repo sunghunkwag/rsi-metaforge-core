@@ -16,10 +16,9 @@ import torch.multiprocessing as mp
 
 from .crew import tidy
 from .learn import Learner
-from .mind import FIELD_CELLS, FIELD_WIDE, Mind
+from .mind import Mind
 
 BETAS, EPS, DECAY, LIMIT = (.9, .98), 1e-8, 1e-3, 3.
-RING = 1 << 15                          # rounds for which it is remembered what the field was
 
 
 def plan_of(mind: Mind) -> tuple:
@@ -75,7 +74,7 @@ def pusher(rank: int, hands: int, orders, answers, room: dict, barrier, seed: in
             p.data = cut(room["weight"], weights[name])
             p.grad = cut(room["grad"][rank], weights[name])
     own = {k: b for k, b in mind.named_buffers() if k in buffers}
-    learner = Learner(mind, seed=seed * 1000 + rank, together=Together(rank, room, barrier), past=(room["field"], room["wrote"]))
+    learner = Learner(mind, seed=seed * 1000 + rank, together=Together(rank, room, barrier))
     a, z = n * rank // hands, n * (rank + 1) // hands
     heavy, owner = torch.zeros(n), torch.zeros(n, dtype=torch.long)
     for i, (at, shape) in enumerate(weights.values()):
@@ -165,8 +164,7 @@ class Pushers:
         self.hands, self.open = len(devices), 0
         self.weights, self.buffers, n, k = plan_of(mind)
         self.room = {"weight": torch.zeros(n), "first": torch.zeros(n), "second": torch.zeros(n), "grad": torch.zeros(self.hands, n), "buffer": torch.zeros(k), "buffers": torch.zeros(self.hands, k),
-                     "norm": torch.zeros(self.hands, 2, len(self.weights), dtype=torch.float64), "steps": torch.zeros((), dtype=torch.int64), "talk": torch.zeros(self.hands, 1 << 16),
-                     "field": torch.zeros(RING, FIELD_CELLS, FIELD_WIDE, dtype=torch.float16), "wrote": torch.zeros(RING, FIELD_CELLS, dtype=torch.float16)}
+                     "norm": torch.zeros(self.hands, 2, len(self.weights), dtype=torch.float64), "steps": torch.zeros((), dtype=torch.int64), "talk": torch.zeros(self.hands, 1 << 16)}
         for v in self.room.values():
             v.share_memory_()
         self.give(mind)
