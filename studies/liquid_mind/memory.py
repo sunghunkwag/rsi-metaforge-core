@@ -131,13 +131,17 @@ def put_together(batch: list, glimpses: list, now: int, born: dict, device="cpu"
     out["round"], out["fresh"] = np.stack([r["round"] for r in batch], 1), torch.tensor([r["before"] is None for r in batch], device=device)
     out["tick"] = torch.from_numpy(np.stack([r["tick"] for r in batch], 2)).to(device)         # (T, L, B)
     # pieces: what is held at the beginning, then what is new; a piece goes when another takes its place
-    piece, where, on, off, last = [], [], [], [], (T + 1) * bodies + far
+    piece, where, on, off, last, was, new, stirs, many = [], [], [], [], (T + 1) * bodies + far, [], [], [], 0
     for b, r in enumerate(batch):
         place, time = np.concatenate([r["key_i"], r["pi"]]).astype(np.int64), np.concatenate([np.zeros(len(r["key_i"]), np.int64), r["pt"].astype(np.int64) + 1])
         order = np.lexsort((time, place))
         nxt = np.full(len(place), -1)
         same = place[order[1:]] == place[order[:-1]]
         nxt[order[:-1][same]] = time[order[1:][same]]
+        was.append(order[:-1][same] + many)                                                    # what lay in a place before, and what took its place
+        new.append(order[1:][same] + many)
+        stirs.append(time[order[1:][same]] * bodies + b)
+        many += len(place)
         piece += [unpack(r["key_b"]), unpack(r["pb"])]
         where.append(r["where"][place])
         on.append(time * bodies + b)
@@ -149,6 +153,13 @@ def put_together(batch: list, glimpses: list, now: int, born: dict, device="cpu"
         off.append(np.full(len(r["key_i"]), last))
     out["piece"], out["where"] = torch.from_numpy(np.concatenate(piece)).to(device), torch.from_numpy(np.concatenate(where)).to(device)
     out["on"], out["off"] = torch.from_numpy(np.concatenate(on)).to(device), torch.from_numpy(np.concatenate(off)).to(device)
+    out["was"], out["new"], out["stirs"] = (torch.from_numpy(np.concatenate(x)).to(device) for x in (was, new, stirs))
+    # the moves of every stretch side by side: how far every joint was turned, or which of the buttons used in it was pressed
+    made = [(r["turn"].astype(np.float32) - 4) / 4 if r["joints"] else (r["turn"][:, None] == np.unique(r["turn"][r["turn"] >= 0])).astype(np.float32) for r in batch]
+    out["made"], out["jointed"] = np.zeros((T, bodies, max(1, max(m.shape[1] for m in made))), np.float32), torch.tensor([r["joints"] > 0 for r in batch], device=device)
+    for b, m in enumerate(made):
+        out["made"][:, b, :m.shape[1]] = m
+    out["made"] = torch.from_numpy(out["made"]).to(device)
     out["size"] = torch.tensor([r["sights"] for r in batch] + [r["sights"] for _, r in glimpses], dtype=torch.float32, device=device)
     # fingers: every body's codes lie one after another in one table
     many = np.array([r["fingers"] for r in batch])

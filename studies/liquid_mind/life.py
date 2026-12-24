@@ -391,12 +391,15 @@ class Life:
         o = mind.look(self.put(piece), self.put(s["where"][rows[b], spot]))
         old = mind.give(self.seen[i, j]) * self.put(s["held"][rows[b], spot].astype(np.float32)).unsqueeze(1)
         dx = torch.zeros(n, SIGHT, device=self.device).index_add(0, self.put(b), mind.give(o) - old)
+        was = np.flatnonzero(s["held"][rows[b], spot])                                         # what has moved in the pieces that were read before
+        stir = mind.give(mind.notice(self.put(piece[was]), self.put(s["piece"][rows[b[was]], spot[was]]), self.put(s["where"][rows[b[was]], spot[was]])))
+        stir = torch.zeros(n, SIGHT, device=self.device).index_add(0, self.put(b[was]), stir)
         self.seen[i, j] = o
         sight = self.x[seat] + dx
         self.x[seat] = sight
         s["piece"][rows[b], spot], s["held"][rows[b], spot] = piece, True
         size = self.size[seat]
-        y, y_last = mind.latents(sight * size), self.y[:, seat]
+        y, y_last = mind.latents(sight * size, stir * size), self.y[:, seat]
         self.y[:, seat] = y
         # the skills that are under way; what was called a moment ago begins now
         high, left, begun = s["high"][rows], s["left"][rows], s["begun"][rows]
@@ -702,7 +705,7 @@ class Life:
 
     def _elder(self, weights: dict) -> Mind:
         mind = Mind()
-        mind.load_state_dict({k: torch.from_numpy(v.astype(np.float32) if v.dtype == np.float16 else v) for k, v in weights.items()})
+        mind.load_state_dict({k: torch.from_numpy(v.astype(np.float32) if v.dtype == np.float16 else v) for k, v in weights.items()}, strict=False)     # what it did not have yet does nothing
         return mind.to(self.device).eval().requires_grad_(False)
 
     # ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- going on

@@ -51,13 +51,15 @@ class Learner:
 
     # ------------------------------------------------------------------------------------------------------------------------------------------------------------- living it once more
     def sights(self, b: dict):
-        """The whole sight at every moment as a sum over pieces, from the moment before the stretch on; and the sights at the glimpses."""
+        """The whole sight at every moment as a sum over pieces, from the moment before the stretch on; how it changed; the sights at the glimpses; and what moved at every moment."""
         many = (T + 1) * b["bodies"]
         f = self.mind.give(self.mind.look(b["piece"], b["where"]))
         d = torch.zeros(many + b["n_far"] + 1, SIGHT, device=f.device).index_add(0, b["on"], f).index_add(0, b["off"], f, alpha=-1)
         size = b["size"].rsqrt().unsqueeze(-1)
         grid = d[:many].view(T + 1, b["bodies"], SIGHT) * size[:b["bodies"]]
-        return grid.cumsum(0), grid[1:], d[many:-1] * size[b["bodies"]:]
+        stir = self.mind.give(self.mind.notice(b["piece"][b["new"]], b["piece"][b["was"]], b["where"][b["new"]]))
+        stir = torch.zeros(many, SIGHT, device=f.device).index_add(0, b["stirs"], stir).view_as(grid) * size[:b["bodies"]]
+        return grid.cumsum(0), grid[1:], d[many:-1] * size[b["bodies"]:], stir
 
     def fields(self, b: dict) -> dict:
         """What the field was before every moment of every stretch; and for bodies that lived at the same time, how it changed in the rounds of the first of them."""
@@ -84,8 +86,8 @@ class Learner:
 
     def live_again(self, b: dict) -> dict:
         mind, bodies = self.mind, b["bodies"]
-        x, dx, x_far = self.sights(b)
-        y = mind.latents(torch.cat([x.flatten(0, 1), x_far]))
+        x, dx, x_far, stir = self.sights(b)
+        y = mind.latents(torch.cat([x.flatten(0, 1), x_far]), torch.cat([stir.flatten(0, 1), torch.zeros_like(x_far)]))
         y, y_far = y[:, :(T + 1) * bodies].view(LEVELS, T + 1, bodies, N), y[:, (T + 1) * bodies:]
         clock = b["state_clock0"] + b["dt"].cumsum(0)
         news = news_of(b["gain"], b["cost"], b["ended"], b["jump"], b["dt"], b["count"], clock)
@@ -170,8 +172,8 @@ class Learner:
         """Stretches lived through once more with other plastic connections, all side by side: links (tries, bodies, ..). How wrong each of them was, against the spread, and what became of the connections."""
         mind, many, b = self.mind, len(links), self._put(batch, [], now)
         n, each = b["bodies"], len(b["codes"])
-        x, dx, _ = self.sights(b)
-        y = mind.latents(x.flatten(0, 1)).view(LEVELS, T + 1, n, N)
+        x, dx, _, stir = self.sights(b)
+        y = mind.latents(x.flatten(0, 1), stir.flatten(0, 1)).view(LEVELS, T + 1, n, N)
         news = news_of(b["gain"], b["cost"], b["ended"], b["jump"], b["dt"], b["count"], b["state_clock0"] + b["dt"].cumsum(0))
         pre, effect = mind.ready(x[1:].flatten(0, 1), dx.flatten(0, 1), y[:, 1:].flatten(1, 2), y[:, :-1].flatten(1, 2), news.flatten(0, 1))
         pre, effect, fade, field = pre.view(LEVELS, T, n, -1), effect.view(T, n, -1), fade_of(b["dt"], b["ended"]), self.fields(b)["seen"]
@@ -230,10 +232,12 @@ class Learner:
         free, acts, per = b["free"], b["acts"], self.per_joint(b)
         later = torch.arange(T, device=dev)
         seen = [y[0]] + [y[0][(later + k).clamp_max(T - 1)] - y[0] for k in (1, 2, 4)]
-        lean = mind.lean(mind.between(torch.cat(seen, -1).flatten(0, 1)), o["code"], o["sign"], free)
+        effect = mind.between(torch.cat(seen, -1).flatten(0, 1))
+        lean = mind.lean(effect, o["code"], o["sign"], free)
         told, _ = self.told(lean, free, T * bodies)
         same = (acts | b["led"]) & torch.cat([~jump[1:], torch.zeros_like(jump[:1])]) & b["sure"]    # also those of a hand that somebody else led
         loss["between"] = -1. * (told.view(T, bodies) * same * per).sum() / same.sum().clamp_min(1)
+        loss["kin"], sign["alike"] = self.kinship(b, effect.view(T, bodies, -1), same)
         with torch.no_grad():                                                                  # how much better than by chance, on buttons and on joints
             can = torch.zeros(T * bodies, device=dev).index_add(0, free["at"], torch.ones(len(free["at"]), device=dev))
             jointed = torch.zeros(T * bodies, dtype=torch.bool, device=dev).index_fill(0, free["at"][free["joint"]], True)
@@ -265,6 +269,31 @@ class Learner:
             sign["hint"] = float(o["hint"].square().mean().sqrt())
             sign["read"] = float(o["read"].square().mean().sqrt())
         return sign
+
+    def kinship(self, b: dict, effect, same) -> tuple:
+        """Like moves bring about like changes, whatever the body. From one half of a stretch it is found, by least squares solved at once, which changes belong to which moves; then the moves of the other
+        half are told from what they changed. No code of any finger has a part in it: this teaches the eye to see what moves do."""
+        half, made, bodies = T // 2, b["made"], b["bodies"]
+        turn = torch.from_numpy(self.dice.random(bodies) < .5).to(self.device).view(1, -1, 1)
+        halves = lambda x: (torch.where(turn, x[:half], x[half:]).transpose(0, 1), torch.where(turn, x[half:], x[:half]).transpose(0, 1))                                                       # noqa: E731
+        (a, a_), (v, v_), (k, k_) = halves(effect), halves(made), halves(same.float().unsqueeze(-1))
+        n = k.sum(1, keepdim=True).clamp_min(1)
+        a0, v0 = (a * k).sum(1, keepdim=True) / n, (v * k).sum(1, keepdim=True) / n
+        a, v = (a - a0) * k, (v - v0) * k
+        like = a @ a.transpose(1, 2)
+        loose = F.softplus(self.mind.kin[1]) * like.diagonal(dim1=1, dim2=2).sum(1) / n[:, 0, 0] + 1e-3
+        guess = ((a_ - a0) @ a.transpose(1, 2)) @ torch.linalg.solve(like + loose.view(-1, 1, 1) * torch.eye(half, device=a.device), v)
+        # joints: what is left of their turns, against what there was. Buttons: how much more likely the one that was pressed has become, against how often it was pressed anyway
+        ok, j = k_.squeeze(-1), b["jointed"].float()
+        left = ((v_ - v0 - guess).square().sum(-1) * ok).sum(1) / ((v_ - v0).square().sum(-1) * ok).sum(1).clamp_min(1e-3)
+        usual = torch.log((v0 * n).clamp_min(0) + .5)
+        known = (usual > math.log(.75)).float()                                                # buttons that were pressed in both halves
+        told = lambda x: (x - 1e9 * (1 - known)).log_softmax(-1)                                                                                                                               # noqa: E731
+        more = ((told(usual + self.mind.kin[0].exp() * guess) - told(usual)) * v_ * known).sum(-1)
+        more = (more * ok).sum(1) / ((v_ * known).sum(-1) * ok).sum(1).clamp_min(1)
+        many = (n.view(-1) >= 8).float()
+        joints, buttons = (left * j * many).sum() / (j * many).sum().clamp_min(1), (more * (1 - j) * many).sum() / ((1 - j) * many).sum().clamp_min(1)
+        return joints * j.mean() - buttons * (1 - j).mean(), [float(buttons.detach()), float(1 - joints.detach()) if j.any() else 0.]
 
     @staticmethod
     def told(lp: tuple, free: dict, n: int):

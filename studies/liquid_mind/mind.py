@@ -47,6 +47,7 @@ class Mind(nn.Module):
         super().__init__()
         # sense
         self.eye = Column(PIECE + WHERE, 160, 160, SLOTS + GIVE)
+        self.stir = Column(2 * PIECE + WHERE, 96, 96, SLOTS + GIVE)                            # and another one for what has moved in a piece since it was last read
         self.encoders = nn.ModuleList([Projector(SIGHT, SLOTS, PAIRS, 48)] + [Projector(N, SLOTS, PAIRS, 32) for _ in range(LEVELS - 1)])
         # the liquid cell and what feeds it
         self.fore = nn.Linear(2 * N + KNOT + 48 + KNOT + FIELD_WIDE, WIDE)
@@ -69,6 +70,7 @@ class Mind(nn.Module):
         self.core_in, self.core_mid = nn.Linear(CONTEXT, WIDE), nn.Linear(WIDE, WIDE)
         self.finger_core, self.finger_code, self.finger_out = nn.Linear(WIDE, HAND), nn.Linear(CODE + SIGN, 2 * HAND), nn.Linear(HAND, 2)
         self.between = Column(4 * N, WIDE, HAND)                                               # from states to the moves that lay between them
+        self.kin = nn.Parameter(torch.tensor([1.5, 0.]))                                       # how sharply moves are told by their likes, and how far the likes are trusted
         self.scale = Scale()
         self.worth = nn.Linear(WIDE, STREAMS * self.scale.n)
         self.outcome = nn.Linear(WIDE, 2 * self.scale.n + 1)                                   # gain, cost and an end, as foreseen
@@ -106,7 +108,7 @@ class Mind(nn.Module):
             # what an engine adds begins at nothing: the ways from it into the rest of the mind are closed until they have learned
             self.fore.weight[:, -FIELD_WIDE:] = 0
             self.core_in.weight[:, -(KEYS + FIELD_WIDE + N + 1):] = 0
-            for layer in (self.op_out, self.seen):
+            for layer in (self.op_out, self.seen, self.stir.layers[-1]):
                 layer.weight.zero_()
             self.seen.bias.zero_()
             self.call_out.weight.mul_(.05)
@@ -120,16 +122,27 @@ class Mind(nn.Module):
             o = self.eye(x)
         return o.float()
 
+    def notice(self, new, old, where):
+        """What has moved in a piece since it was last read."""
+        new, old = new.float(), old.float()
+        x = torch.cat([new * (2 / 255) - 1, (new - old) * (2 / 255), where], 1)
+        with torch.autocast("cpu", dtype=torch.bfloat16, enabled=x.device.type == "cpu"):
+            o = self.stir(x)
+        return o.float()
+
     @staticmethod
     def give(o):
         """What a piece gives to every slot, through a gate for each: (pieces, SIGHT). A sight is the sum over its pieces."""
         return (torch.sigmoid(o[:, :SLOTS, None]) * o[:, SLOTS:].unsqueeze(1)).flatten(1)
 
-    def latents(self, x):
-        """(rows, SIGHT) -> (L, rows, N). From the sight of one moment alone, so that no state can foresee itself."""
-        out = [self.encoders[0](x)]
+    def latents(self, x, v=None):
+        """(rows, SIGHT) -> (L, rows, N). From the sight of one moment alone, so that no state can foresee itself. v: what has just moved; only the lowest level hears of it, the others see the still scene."""
+        first = self.encoders[0](x if v is None else torch.cat([x + v, x]))
+        first, up = (first, first) if v is None else first.chunk(2)
+        out = [first]
         for e in self.encoders[1:]:
-            out.append(e(out[-1]))
+            up = e(up)
+            out.append(up)
         return torch.stack(out)
 
     def ready(self, x, dx, y, y_last, news):
@@ -278,8 +291,8 @@ class Mind(nn.Module):
         # the fingers learn what they have done
         eff = F.silu(now["effect"] + self.effect(e[0].flatten(-2)))
         u = F.silu(self.hand_in(torch.cat([code, now["sign"], now["w"]], 1))) * eff.index_select(0, now["body"])
-        goal, rate = self.hand_out(u).chunk(2, -1)
-        codes = codes.index_add(0, now["rows"], drift(code, goal, F.softplus(rate) * now["w"][:, 2:]) - code)
+        goal, rate = self.hand_out(u).chunk(2, -1)                                             # a code is part of what it is told next: without a bound it would grow by itself
+        codes = codes.index_add(0, now["rows"], drift(code, 4 * torch.tanh(goal / 4), F.softplus(rate) * now["w"][:, 2:]) - code)
         return new, codes, {"wrong": wrong, "h_fore": h_fore[0], "write": torch.sigmoid(write), "say": 2 * torch.tanh(.5 * self.say(h)), "moved": moved, "did": mu}
 
     @staticmethod
