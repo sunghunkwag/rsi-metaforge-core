@@ -17,7 +17,7 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-from .ahead import GHOSTS, held, run_ahead
+from .ahead import AWAY, FRESH, GHOSTS, go, held, how_good
 from .course import settle
 from .crew import Crew, Gone, machine, tidy
 from .learn import FADE, WEIGHTS, Learner, fade_of, news_of
@@ -35,7 +35,7 @@ LONGEST = 4096                          # moments after which a level ends its s
 ROUNDS = 32                             # rounds of a chapter
 STACK, PROPOSED = 8, 4                  # skills that may have called one another at the same time; and how many chance proposes before one is called
 DEPTH = 1.5                             # inner steps a moment has time for, on average; thinking has a price that rises and falls until this comes out
-AWAY, WISHES = .5, 8                    # a goal is reached at this distance (against what changes within a visit); how many goals are thought of before one is taken
+WISHES = 8                              # how many goals are thought of before one is taken
 COURSES, EVERY = 12, 8                  # bodies for which a whole course is settled at once, every so many rounds
 ELDERS, SINCE = 4, 250                  # earlier selves that are kept, and how many updates lie between them
 MOST = 30000                            # free fingers over all moments of a part of an update, for the sake of memory
@@ -591,8 +591,9 @@ class Life:
         return keen, good[best, np.arange(n)]
 
     def _ahead(self, mind: Mind, rows, state: dict, news, aim, does, far) -> tuple:
-        weigh = self.weigh[self.put(self.seat["own"][rows].astype(int))] / mind.size
-        return tuple(v.cpu().numpy() for v in run_ahead(mind, self.places, self.put(rows), state, news, aim, weigh, does, far, AWAY * float(mind.spread[1])))
+        re, im = go(mind, state, does, far)
+        good, away = how_good(mind, state, re, im, news, aim, self.weigh[self.put(self.seat["own"][rows].astype(int))] / mind.size)
+        return (good + FRESH * self.places.fresh(self.put(rows), re.transpose(0, 1), im.transpose(0, 1))).cpu().numpy(), away.cpu().numpy()
 
     def _steps(self, rows, x: dict, o: dict, tick, since, hit):
         """What came of the steps that the upper levels have just ended: stretches of moves that brought more than was hoped for may become skills."""

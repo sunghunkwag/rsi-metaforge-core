@@ -13,6 +13,7 @@ import torch
 from .mind import N, Mind
 
 GHOSTS, REACH = 8, 8                    # ghosts of a body, the first of which goes on as the hand does now; and how many moments they run ahead
+AWAY = .5                               # a goal is reached at this distance (against what changes within a visit)
 NEARER, FRESH = 2., 1.                  # what it counts to come nearer to a goal by the distance at which it is reached; and to stand where one has never been
 
 
@@ -27,16 +28,21 @@ def held(mind: Mind, hand, ticks) -> tuple:
 
 
 @torch.no_grad()
-def run_ahead(mind: Mind, places, seat, state: dict, news, aim, weigh, does, far, reached: float) -> tuple:
-    """does, far: the moves of every ghost as one code, (K, n, KNOT), and how long they last, (K, n); weigh: how worths are weighed, (n, streams); reached: the distance at which a goal counts as reached. Gives
-    back how good the place is to which every ghost has come, (K, n), and how far it is from the goal there, in such distances."""
+def go(mind: Mind, state: dict, does, far) -> tuple:
+    """does, far: the moves of every ghost as one code, (K, n, KNOT), and how long they last, (K, n). Gives back where the ghosts come to on the two lower levels: states and partners, (K, 2, n, slots, pairs)."""
     many = lambda x: x.unsqueeze(0).expand(len(does), *x.shape)                                                                                                                               # noqa: E731
     above = mind.above(state["re"], state["im"], state["want"])
+    ends = [mind.foresee(level, many(state["re"][level]), many(state["im"][level]), does, many(above[level]), many(state["read"]), state["links"], far, mind.quicken(state["q"][level])) for level in (0, 1)]
+    return tuple(torch.stack([e[i] for e in ends], 1) for i in (0, 1))
+
+
+@torch.no_grad()
+def how_good(mind: Mind, state: dict, re, im, news, aim, weigh) -> tuple:
+    """How good it is to be in states whose lower levels are re, im and that are as state says in all else: what may be hoped for there, weighed (n, streams), and how near the goal is. (K, n), and how far it is
+    from the goal there, by the distance at which a goal is reached."""
+    many = lambda x: x.unsqueeze(0).expand(len(re), *x.shape)                                                                                                                                 # noqa: E731
     s = {key: many(state[key]) for key in ("re", "im", "q", "want", "since", "clock", "read", "hint")}
-    s["re"], s["im"] = s["re"].clone(), s["im"].clone()
-    for level in (0, 1):
-        s["re"][:, level], s["im"][:, level], _ = mind.foresee(level, many(state["re"][level]), many(state["im"][level]), does, many(above[level]), s["read"], state["links"], far, mind.quicken(state["q"][level]))
+    s["re"], s["im"] = torch.cat([re, s["re"][:, 2:]], 1), torch.cat([im, s["im"][:, 2:]], 1)
     worth = mind.scale.value(mind.values_of(mind.core(mind.context(s, many(news), many(aim)))))
-    away = (s["re"][:, 1].flatten(-2) - aim[:, :N]).square().mean(-1) / reached
-    fresh = places.fresh(seat, s["re"][:, :2].transpose(0, 1), s["im"][:, :2].transpose(0, 1))
-    return (worth * weigh).sum(-1) - NEARER * aim[:, N] * away + FRESH * fresh, away
+    away = (re[:, 1].flatten(-2) - aim[:, :N]).square().mean(-1) / (AWAY * mind.spread[1])
+    return (worth * weigh).sum(-1) - NEARER * aim[:, N] * away, away
