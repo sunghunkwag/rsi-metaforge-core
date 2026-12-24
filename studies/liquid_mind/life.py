@@ -83,7 +83,7 @@ class Life:
         b, f = self.cfg["seats"], np.float32
         whole = {"visit": -1, "k": 0, "age": 0, "t": 0, "sights": 1, "fingers": 0, "joints": 0, "base": 0, "part": 0, "twin": -1, "who": 0, "high": 0}
         return {**{k: np.full(b, v) for k, v in whole.items()}, "last3": np.full((b, 3), -1), "turn": np.full((b, TURNS), 4, np.uint8), "clock": np.zeros(b, f), "lives": np.zeros(b, f), "dead": np.zeros(b, bool),
-                "masked": np.zeros(b, bool), "led": np.zeros(b, bool), "flow": np.zeros((b, 2)), "square": np.zeros((b, 2)), "met": np.zeros((b, 2)), "lost": np.zeros((LEVELS, b), bool), "piece": np.zeros((b, SIGHTS, PIECE), np.uint8),
+                "masked": np.zeros(b, bool), "led": np.zeros(b, bool), "lent": np.zeros(b, bool), "flow": np.zeros((b, 2)), "square": np.zeros((b, 2)), "met": np.zeros((b, 2)), "lost": np.zeros((LEVELS, b), bool), "piece": np.zeros((b, SIGHTS, PIECE), np.uint8),
                 "held": np.zeros((b, SIGHTS), bool), "where": np.zeros((b, SIGHTS, WHERE), f),
                 # skills that are under way, those within reach, and goals of its own
                 "stack": np.zeros((b, STACK, KNOT), f), "left": np.zeros((b, STACK), f), "begun": np.zeros(b, bool), "offer": np.zeros((b, OFFER, KNOT), f), "offer_lasts": np.ones((b, OFFER), f),
@@ -94,7 +94,7 @@ class Life:
     def _blank_paper(self) -> dict:
         """Where every body writes down the stretch it is in."""
         b, f = self.cfg["seats"], np.float32
-        w = {k: np.zeros((T, b), v) for k, v in (("count", np.int64), ("round", np.int64), ("dt", f), ("gain", f), ("cost", f), ("raw", f), ("ended", bool), ("jump", bool), ("sure", bool), ("acts", bool), ("logp", f),
+        w = {k: np.zeros((T, b), v) for k, v in (("count", np.int64), ("round", np.int64), ("dt", f), ("gain", f), ("cost", f), ("raw", f), ("ended", bool), ("jump", bool), ("sure", bool), ("acts", bool), ("lent", bool), ("logp", f),
                                                  ("finger", np.int32))}
         w.update(index=np.zeros((T, b, PIECES), np.int16), piece=np.zeros((T, b, PIECES, PIECE), np.uint8), err=np.zeros((T, b, LEVELS), f), tick=np.zeros((T, b, LEVELS), bool),
                  deep=np.zeros((T, b), np.uint8), called=np.zeros((T, b), np.uint8), hit=np.zeros((T, b), bool), begun=np.zeros((T, b), bool), want=np.zeros((T, b, LEVELS, KNOT), f), aim=np.zeros((T, b, N), f),
@@ -148,7 +148,7 @@ class Life:
         s["last3"][at], s["turn"][at], s["lost"][:, at], s["run"][:, at] = -1, 4, False, 0
         s["where"][at, :p["sights"]] = p["where"]
         s["part"][at] = self.dice.integers(4, 160)                                             # when twins go separate ways
-        s["led"][at] = p.get("led", False)                                                     # here somebody else moves the hand, and the mind watches
+        s["led"][at] = p.get("led", False)                                                     # here somebody else moves the hand, at least now and then, and the mind watches
         s["own"][at] = (self.dice.random(b) < .5) & ~s["led"][at]                              # half of the bodies have goals of their own
         players = np.arange(b) % p["players"]
         if p["players"] > 1 and self.elders and self.dice.random() < .5:                       # some of the players are what the mind was some time ago
@@ -328,13 +328,15 @@ class Life:
                     print(f"  {p['name']} takes {p['cost']:.2f} s for one moment; it is left", flush=True)
         rows = np.concatenate([p["at"] for p in packs])
         n, t = len(rows), s["t"][rows]
-        led = rows[s["led"][rows] & (s["age"][rows] > 0)]                                      # what a hand that was led has really done is known only now
+        led = rows[s["lent"][rows] & (s["age"][rows] > 0)]                                     # what a hand that was led has really done is known only now
         if len(led):
             joint, last = led[s["joints"][led] > 0], led[s["joints"][led] == 0]
             s["turn"][joint] = np.where(now["led"][joint] < 255, now["led"][joint], s["turn"][joint])
             s["last3"][last, 0] = np.where(now["led"][last, 0] < 255, now["led"][last, 0].astype(int), -1)
             led = led[s["t"][led] > 0]
             w["turn"][s["t"][led] - 1, led], w["finger"][s["t"][led] - 1, led] = s["turn"][led], s["last3"][led, 0]
+        alone, s["lent"][rows] = s["led"][rows] & ~s["lent"][rows] & (now["gain"][rows] > 0), now["lent"][rows]    # whose hand somebody else will move next
+        self.note(alone=ROUNDS * alone.sum())                                                  # how often a hand that was let go has by itself brought to its end what was begun, in a chapter
         for p in packs:
             if p["t"] == 0:
                 self.begin(p)
@@ -359,7 +361,7 @@ class Life:
         for who in np.unique(s["who"][rows]).tolist():
             i = np.flatnonzero(s["who"][rows] == who)
             told = self.meet(self.elders[who]["mind"] if who else self.mind, who == 0, {k: v[i] for k, v in x.items()})
-            for k, v in {**told, **{k: x[k][i] for k in ("count", "dt", "gain", "cost", "ended", "jump", "sure")}, "raw": raw[i, 0], "index": now["index"][rows[i]], "piece": now["piece"][rows[i]]}.items():
+            for k, v in {**told, **{k: x[k][i] for k in ("count", "dt", "gain", "cost", "ended", "jump", "sure")}, "raw": raw[i, 0], "lent": s["lent"][rows[i]], "index": now["index"][rows[i]], "piece": now["piece"][rows[i]]}.items():
                 w[k][t[i], rows[i]] = v
         w["round"][t, rows] = self.count["round"]
         if self.wrote is not None:
@@ -458,7 +460,7 @@ class Life:
         row = self.put(s["base"][rows[at]] + now["hand"][rows[at], slot])
         acts = np.zeros(n, bool)
         acts[at] = True
-        acts &= ~x["dead"] & ~s["led"][rows]
+        acts &= ~x["dead"] & ~s["lent"][rows]
         h = mind.core(mind.context(state, news, aim))
         if present:
             told["deep"] = self._ponder(mind, h, state, like)
@@ -639,7 +641,7 @@ class Life:
                  "drawn": np.packbits(w["drawn"][:, b, :joints or 1]),
                  "before": None if f["age"][i] == 0 else (f["turn"][i, :joints].copy() if joints else f["last3"][i].copy()), "free_t": None, "codes": f["codes"][i * n:i * n + n].copy(),
                  "signs": p["signs"][i * n:i * n + n].cpu().numpy().astype(np.int8), "state": {k: (f["state"][k][:, i] if k in PER_LEVEL else f["state"][k][i]).copy() for k in STATE},
-                 "own": bool(s["own"][b]), "led": bool(s["led"][b]), "want": fold(w["want"][:, b]), "aim": fold(w["aim"][:, b]), "offer": f["offer"][i].astype(np.float16), "offer_lasts": f["offer_lasts"][i].astype(np.float16)}
+                 "own": bool(s["own"][b]), "led": w["lent"][:, b].copy(), "want": fold(w["want"][:, b]), "aim": fold(w["aim"][:, b]), "offer": f["offer"][i].astype(np.float16), "offer_lasts": f["offer_lasts"][i].astype(np.float16)}
             r.update({k: w[k][:, b].copy() for k in ("round", "dt", "gain", "cost", "ended", "jump", "sure", "count", "logp", "acts", "err", "deep", "called", "hit", "begun")})
             if s["masked"][b]:
                 ft, fs = np.nonzero(w["free"][:, b])
@@ -819,6 +821,7 @@ class Life:
                 e.update(links=np.zeros((LINKS, PLASTIC), np.float16), made=-10 ** 9, tried=0, helped={})
             kept["beside"] = {}
             grown.append("a sheet of plastic connections for every level")
+        kept["seat"].setdefault("lent", kept["seat"].get("led", np.zeros(len(kept["seat"]["visit"]), bool)).copy())    # from before a hand that is led was let go now and then
         kept["count"].setdefault("again", float(kept["cfg"]["again"] or 3))
         if kept["count"].setdefault("form", 0) < 1:                                            # worlds that could not be entered then, or whose helper died of something else
             kept["count"]["form"] = 1

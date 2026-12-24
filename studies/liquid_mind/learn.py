@@ -390,6 +390,10 @@ class Learner:
         loss["hope"] = .1 * (o["hope"][:-1] - goal[:-1, :, 0]).square().mean()
         loss["skill"] = -.2 * ((choice[:-1] * per[:-1] * pull * ok).sum() / (chose[:-1] * ok).sum().clamp_min(1) + (called[:-1] * pull * ok).sum() / ok.sum().clamp_min(1))
         loss["open"] = -.004 * (wide * acts).sum() / acts.sum().clamp_min(1)
+        # where somebody else led the hand, it learns to go there by itself
+        buttons, joints = (torch.zeros(T * bodies, device=dev).index_add(0, free["at"][i], v) for i, v in ((free["button"], free["pick"][free["button"]].float()), (free["joint"], torch.ones(len(free["joint"]), device=dev))))
+        led = b["led"] & ((buttons > 0) | (joints > 0)).view(T, bodies)
+        loss["led"] = -.1 * (told * per * led).sum() / led.sum().clamp_min(1)
         # the first inner step learns to arrive where long thought arrived, and every step to know how far thought would still go
         loss["thought"], more = self.instinct(first, h, wish, value, stood, weigh)
         # stretches of moves that did more than was hoped for are what thought should have in mind; and what a settled course begins with
@@ -407,7 +411,9 @@ class Learner:
         # the moves that were not made
         loss["what_if"], also = self.what_if(b, o, lp, value, reward, fade, weigh, per, wrong)
         with torch.no_grad():
-            sign = {"open_": float((wide * acts).sum() / acts.sum().clamp_min(1)), "value": value.mean((0, 1)).tolist(), "size": mind.size.tolist(), "gone": float((gone * aged).sum() / aged.sum().clamp_min(1)),
+            can, joints = (torch.zeros(T * bodies, device=dev).index_add(0, free["at"], torch.ones(len(free["at"]), device=dev)).view(T, bodies).clamp_min(1), joints.view(T, bodies))
+            lift = torch.where(joints > 0, told / can + math.log(len(mind.values)), told + can.log())
+            sign = {"follows": [float((lift * led * k).sum() / (led * k).sum().clamp_min(1)) for k in (joints == 0, joints > 0)], "open_": float((wide * acts).sum() / acts.sum().clamp_min(1)), "value": value.mean((0, 1)).tolist(), "size": mind.size.tolist(), "gone": float((gone * aged).sum() / aged.sum().clamp_min(1)),
                     "deep": float(b["deep"].float().mean()), "calls": float((b["called"] > 0).float().mean()), "hit": float(b["hit"][:, b["own"]].float().mean()) if b["own"].any() else 0., **more, **also}
         return loss, sign
 

@@ -467,6 +467,10 @@ class Pack:
         self.dice = np.random.default_rng([seed, 1])                                           # time has dice of its own
         self.pace, self.age, self.met = 1, 0, met
 
+    def lent(self) -> np.ndarray:
+        """Bodies whose hand somebody else will move in the coming step."""
+        return np.broadcast_to(np.asarray(getattr(self.engine, "lent", self.led)), self.n)
+
     # -- time
     def _ticks(self) -> int:
         """How many ticks of the world pass until the next moment: the pace changes within a visit, and now and then moments are dropped."""
@@ -497,6 +501,8 @@ class Pack:
                 np.put_along_axis(raw, self.perm, moves * self.turned, 1)
             self.queue = np.concatenate([raw[:, None], self.queue[:, :-1]], 1)
             raw = self.queue[rows, self.delay]
+            if self.led and self.buttons:
+                raw = np.where(self.lent(), -1, raw)
             ticks = self._ticks()
             gain, cost, ended, cut, did = np.zeros(b, np.float32), np.zeros(b, np.float32), np.zeros(b, bool), np.zeros(b, bool), 0.
             for _ in range(ticks):
@@ -536,7 +542,7 @@ class Pack:
             if self.together[i] and not (gain[i] == gain[j] and ended[i] == ended[j] and all(np.array_equal(x[i], x[j]) for x in raws)):
                 self.together[i] = self.together[j] = False
         out["dt"][at], out["gain"][at], out["cost"][at], out["ended"][at], out["cut"][at] = ticks, gain, cost, ended, cut
-        out["led"][at] = 255
+        out["led"][at], out["lent"][at] = 255, self.lent()
         if self.led and moves is not None:                                                     # somebody else led the hand: what it really did, joint by joint, or which finger was used
             if self.joints:
                 out["led"][at, :self.joints] = np.rint(4 * np.take_along_axis(did, self.perm, 1) * self.turned) + 4
@@ -607,4 +613,5 @@ def blank(bodies: int, pieces: int) -> dict:
     """The arrays all packs write into, one row for every body."""
     return {"count": np.zeros(bodies, np.int64), "index": np.zeros((bodies, pieces), np.int64), "piece": np.zeros((bodies, pieces, PIECE), np.uint8), "dt": np.ones(bodies, np.float32),
             "gain": np.zeros(bodies, np.float32), "cost": np.zeros(bodies, np.float32), "ended": np.zeros(bodies, bool), "cut": np.zeros(bodies, bool),
-            "hand": np.full((bodies, FINGERS), -1, np.int64), "free": np.zeros((bodies, FINGERS), bool), "led": np.full((bodies, TURNS), 255, np.uint8)}
+            "hand": np.full((bodies, FINGERS), -1, np.int64), "free": np.zeros((bodies, FINGERS), bool), "led": np.full((bodies, TURNS), 255, np.uint8),
+            "lent": np.zeros(bodies, bool)}

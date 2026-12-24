@@ -126,7 +126,8 @@ def put_together(batch: list, glimpses: list, now: int, born: dict, device="cpu"
         out[k] = torch.from_numpy(np.stack([unfold(r[k]).astype(blank.dtype) if k in r else blank for r in batch], 2 if k == "want" else 1)).to(device)
     for k, blank in (("offer", np.zeros((OFFER, KNOT), np.float16)), ("offer_lasts", np.ones(OFFER, np.float16))):
         out[k] = torch.from_numpy(np.stack([r.get(k, blank) for r in batch]).astype(np.float32)).to(device)
-    out["own"], out["led"] = (torch.tensor([bool(r.get(k, False)) for r in batch], device=device) for k in ("own", "led"))
+    led = np.stack([np.broadcast_to(r.get("led", False), T) for r in batch], 1)                # (T, B): where somebody else moved the hand
+    out["own"], out["led"] = torch.tensor([bool(r.get("own", False)) for r in batch], device=device), torch.from_numpy(led).to(device)
     out["world"] = np.unique([r["name"] for r in batch], return_inverse=True)[1]
     out["round"], out["fresh"] = np.stack([r["round"] for r in batch], 1), torch.tensor([r["before"] is None for r in batch], device=device)
     out["tick"] = torch.from_numpy(np.stack([r["tick"] for r in batch], 2)).to(device)         # (T, L, B)
@@ -182,7 +183,7 @@ def put_together(batch: list, glimpses: list, now: int, born: dict, device="cpu"
         else:
             t, f, slot = r["free_t"].astype(np.int64), r["free_f"].astype(np.int64), r["free_s"].astype(np.int64)
         pick = r["turn"][t, f] if r["joints"] else (r["turn"][t] == f)
-        drawn = np.unpackbits(r["drawn"], count=T * (r["joints"] or 1)).reshape(T, -1)[t, f if r["joints"] else 0] if "drawn" in r and not r.get("led") else np.ones(len(t), np.uint8)
+        drawn = np.unpackbits(r["drawn"], count=T * (r["joints"] or 1)).reshape(T, -1)[t, f if r["joints"] else 0] | led[t, b] if "drawn" in r else np.ones(len(t), np.uint8)
         free.append((t, np.full(len(t), b), base[b] + f, slot, np.full(len(t), r["joints"] > 0), pick, drawn))
     out.update(sort_pressed(pressed, T, device))
     t, b, row, slot, joint, pick, drawn = (np.concatenate(x) for x in zip(*free))

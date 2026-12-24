@@ -1,8 +1,9 @@
 """Machines that are read and written as bytes. In front stands always the same terminal, a sheet of symbols and a keyboard; behind it a real machine that takes a line and answers it: the Python
 interpreter, the checking machine of Metamath, a program that knows molecules, a simulator of electric circuits. Each runs in a process of its own behind a fence (see `fenced.py`).
 
-A keyboard is free, or somebody who knows the machine sits at it and types what people once wrote for it; then the hand of the mind is led, as with the robot arm. Nothing is to be gained, except where
-the machine itself has a word for success: a proof that it accepts.
+A keyboard is free, or somebody who knows the machine sits at it and types what people once wrote for it; then the hand of the mind is led, as with the robot arm. But before a session is over the hand is
+let go, mostly for its last key or two, sometimes long before its end, and what was begun has to be brought to its end alone. Nothing is to be gained, except where the machine itself has a word for success:
+a proof that it accepts.
 """
 from __future__ import annotations
 
@@ -129,6 +130,12 @@ class Terminal:
         self.used, self.done, self.did = [False] * len(self.jobs), np.zeros(self.n, bool), np.full(self.n, -1)
         self.chars, self.colours, self.cursor = np.full((self.n, ROWS, COLS), 32, np.uint8), np.zeros((self.n, ROWS, COLS), np.uint8), np.zeros((self.n, 2), int)
         self.line, self.todo = [""] * self.n, [""] * self.n
+        self.last, self.time = np.zeros(self.n, int), np.zeros(self.n, int)                    # with how many keys to go the hand is let go, and how many keys it may use from there on
+
+    @property
+    def lent(self) -> np.ndarray:
+        """Whose next key somebody else will press."""
+        return np.array([self.led and (bool(over) or len(todo) > last) for over, todo, last in zip(self.done, self.todo, self.last)])
 
     # -- the sheet
     def write(self, i: int, text: str, colour: int):
@@ -175,6 +182,9 @@ class Terminal:
         if self.book:
             about, lines = self.book[self.dice[i].integers(len(self.book))]
             self.todo[i] = "".join(x + "\n" for x in lines) if self.led else ""
+            if self.led:
+                self.last[i] = min(int(1 / (1 - self.dice[i].random())), len(self.todo[i]))
+                self.time[i] = 4 * self.last[i] + 4
         self.tell(i, "b", about)
 
     def press(self, i: int, key: str) -> tuple:
@@ -208,11 +218,16 @@ class Terminal:
                 self.done[i] = False
                 self.begin(i)
                 continue
-            if self.led:
-                self.did[i] = KEYS.index(self.todo[i][0])
-                self.todo[i] = self.todo[i][1:]
-            gain[i], ended[i] = self.press(i, KEYS[self.did[i] if self.led else int(moves[i])])
-            cut[i] = self.led and not self.todo[i]
+            if self.led and len(self.todo[i]) > self.last[i]:
+                key, self.todo[i] = self.todo[i][0], self.todo[i][1:]
+                self.did[i] = KEYS.index(key)
+            elif moves[i] < 0:                                                                 # the hand has been let go just now, and has not yet moved by itself
+                continue
+            else:
+                key = KEYS[int(moves[i])]
+                self.time[i] -= 1
+            gain[i], ended[i] = self.press(i, key)
+            cut[i] = self.led and self.time[i] <= 0
         self.done |= ended | cut
         return self.sight(), gain, np.zeros(self.n, np.float32), ended, cut, None
 
