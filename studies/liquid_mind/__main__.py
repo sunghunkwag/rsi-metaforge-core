@@ -24,7 +24,7 @@ def line(life: Life, signs: list, spent: dict) -> str:
     c = life.count
     return (f"ch{c['chapter']} up{life.pushers.steps} {c['moments'] / 1e6:.3f}M moments {c['visits']} visits {len(life.packs)} packs {int((life.seat['visit'] >= 0).sum())} bodies {c['seconds'] / 60:.1f} min | "
             + " ".join(f"{k} {v:.2f}s" for k, v in spent.items()) + " | " + " ".join(f"{k} {a / n:.3g}" for k, (a, n) in life.signs_of.items())
-            + f" skills {int((life.skills.seen >= 3).sum())} entries {len(life.library.entries)} beside {len(life.beside)} elders {len(life.elders)}/{int((life.seat['who'][life.seat['visit'] >= 0] > 0).sum())} | " + " ".join(f"{k} {show(v)}" for k, v in mean.items()))
+            + f" skills {int((life.skills.seen >= 3).sum())} entries {len(life.library.entries)} ways {len(life.ways.ways)} beside {len(life.beside)} elders {len(life.elders)}/{int((life.seat['who'][life.seat['visit'] >= 0] > 0).sum())} | " + " ".join(f"{k} {show(v)}" for k, v in mean.items()))
 
 
 def main():

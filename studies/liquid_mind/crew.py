@@ -127,9 +127,9 @@ def helper(pipe, name: str, seats: int, pieces: int, hand: int):
             if what == "seat":
                 seats_of[rest[0]] = rest[1]
             elif what == "open":
-                i, name_, worlds, twins, seed, most, sights = rest
+                i, name_, worlds, twins, seed, most, sights, way, quick = rest
                 now["busy"][hand], before = i, holds()
-                pack = Pack(name_, worlds, twins, seed, pieces)
+                pack = Pack(name_, worlds, twins, seed, pieces, way, quick)
                 if pack.n > most or pack.sights > sights or pack.joints > TURNS:
                     answer = {"n": 0, "players": pack.engine.players, "sights": pack.sights, "joints": pack.joints}
                     pack.close()
@@ -141,6 +141,8 @@ def helper(pipe, name: str, seats: int, pieces: int, hand: int):
                 packs.pop(rest[0]).close()
                 gc.collect()
                 answer = holds()
+            elif what == "way":
+                answer = packs[rest[0]].way(rest[1])
             elif what == "keep":
                 answer = packs[rest[0]].keep()
             elif what == "take":

@@ -4,7 +4,8 @@ A pack is one engine with a few bodies in it. Whatever the world is, a body gets
 that has passed, what it gained and what it cost, whether its world ended, and which fingers it can use now. And it gives back the same kind of move. Adapters convert formats and nothing else: no
 rule tables, no shaped rewards, no settings per world. Every visit is wired anew, and nobody tells the mind how.
 
-The engine side of a pack is a function of its name, its seed and the moves it was given, so its place is saved as exactly that and found again by making the same moves.
+The engine side of a pack is a function of its name, its seed and the moves it was given, so its place is saved as exactly that and found again by making the same moves. In the same way bodies are led
+again to where one of them has been before (see ways.py).
 """
 from __future__ import annotations
 
@@ -438,15 +439,15 @@ def engine(name: str, seeds: list, dice: np.random.Generator):
 class Pack:
     """Bodies that live in one world. `step` takes their moves and writes what each of them meets into the rows `at` of the shared arrays `out`."""
 
-    def __init__(self, name: str, worlds: int, twins: int, seed: int, pieces: int):
+    def __init__(self, name: str, worlds: int, twins: int, seed: int, pieces: int, way: dict | None = None, quick: int = 16):
+        """way: what was once done in a world of this name. All worlds of the pack are that one then, and the hands are led along it; quick: how many of its moments pass in one until its end is near."""
         self.name, self.worlds, self.twins, self.seed, self.pieces = name, worlds, twins, seed, pieces
-        dice = np.random.default_rng(seed)
-        seeds = dice.integers(1, 2 ** 31 - 1, worlds)
-        seeds[1:2 * twins:2] = seeds[0:2 * twins:2]                                            # twins: the same seed, the same wiring, the same accidents
-        self.engine = engine(name, seeds.tolist(), dice)
-        p, self.log = self.engine.players, []
+        self.root, self.seeds = ((seed, worlds), self._seeds(seed, worlds, twins)) if way is None else (way["root"], [way["seed"]] * worlds)
+        self.engine = self._engine()
+        p = self.engine.players
+        self.log, self.beats, self.sums, self.stands = [], [], [], []                          # the moves of every tick; ticks and steps of the engine in every moment, what had been gained in this life after it; and how many moments every body had behind it when it looked
         self.n = b = worlds * p
-        own = dice.integers(2 ** 62, size=(worlds, p))
+        own = np.random.default_rng([seed, 2]).integers(2 ** 62, size=(worlds, p))
         own[1:2 * twins:2] = own[0:2 * twins:2]
         self.twin = np.full(b, -1)
         for t in range(twins):
@@ -468,9 +469,33 @@ class Pack:
         self.queue = np.zeros((b, 4), np.int64) if self.buttons else np.zeros((b, 4, count), np.float32)
         self.dice = np.random.default_rng([seed, 1])                                           # time has dice of its own
         self.pace, self.age, self.met = 1, 0, met
+        self.total, self.best, self.when, self.over = np.zeros(b), np.zeros(b), np.zeros(b, int), np.zeros(b, bool)    # gained in this life; the most in any life, after how many moments, and whether time was up then
+        self.road, self.astray = None, False
+        if way is not None:
+            d, many = np.random.default_rng([seed, 3]), len(way["ticks"])
+            back = d.integers(1, many + 1) if way["over"] else way["early"] / (1 - d.random())  # how long before the end the hands are let go: by a law that knows no scale; or anywhere, where the end is that of all time
+            self.last = np.clip(min(back, many) * d.uniform(.7, 1, worlds), min(4, many), many).astype(int)
+            self.last[1:2 * twins:2] = self.last[0:2 * twins:2]
+            self.road = {"log": way["log"].astype(np.int64) if self.buttons else way["log"].astype(np.float32) / 4, **{k: way[k] for k in ("ticks", "sums", "best", "body")}}
+            self.loose, self.again = (many - self.last).repeat(p), np.zeros(worlds, bool)      # after how many moments every hand is let go; whether it has then come to the end by itself
+            self.look, self.quick = max(0, many - int(self.last.max()) - int(d.integers(64, 129))), quick
+
+    @staticmethod
+    def _seeds(seed: int, worlds: int, twins: int) -> list:
+        seeds = np.random.default_rng(seed).integers(1, 2 ** 31 - 1, worlds)
+        seeds[1:2 * twins:2] = seeds[0:2 * twins:2]                                            # twins: the same seed, the same wiring, the same accidents
+        return seeds.tolist()
+
+    def _engine(self):
+        seed, many = self.root
+        dice = np.random.default_rng(seed)
+        dice.integers(1, 2 ** 31 - 1, many)
+        return engine(self.name, self.seeds, dice)
 
     def lent(self) -> np.ndarray:
         """Bodies whose hand somebody else will move in the coming step."""
+        if self.road is not None:
+            return len(self.beats) < self.loose
         return np.broadcast_to(np.asarray(getattr(self.engine, "lent", self.led)), self.n)
 
     # -- time
@@ -484,36 +509,76 @@ class Pack:
             ticks += d.integers(1, 5)
         return 1 if self.engine.turns else int(ticks)
 
+    def _moment(self, raw: np.ndarray, ticks: int) -> tuple:
+        """The world goes on by some ticks, with the same moves in all of them. What it gave in this life is summed up, and where that was most is remembered."""
+        b, did, steps = self.n, 0., 0
+        gain, cost, ended, cut = np.zeros(b, np.float32), np.zeros(b, np.float32), np.zeros(b, bool), np.zeros(b, bool)
+        for _ in range(ticks):
+            sight, g, c, e, u, can = self.engine.step(raw)
+            self.log.append(raw.astype(np.int16 if self.buttons else np.float32))
+            gain, cost, ended, cut, steps = gain + g, cost + c, ended | e, cut | u, steps + 1
+            did = 0. if not self.led else did + self.engine.did / ticks if self.joints else self.engine.did if ticks == 1 else np.full(b, -1)
+            if can is not None:                                                                # what may be done has changed; the same move may be forbidden now
+                break
+        if self.beats is not None:
+            self.beats.append((ticks, steps))
+            self.total = self.total + gain
+            more = self.total > self.best + 1e-4 * np.abs(self.best) + 1e-9
+            self.best[more], self.when[more], self.over[more] = self.total[more], len(self.beats), cut[more]
+            self.sums.append(self.total.astype(np.float32))
+            if self.road is not None:
+                self._check(len(self.beats) - 1)
+            self.total[ended | cut] = 0
+        return sight, gain, cost, ended, cut, can, did
+
+    def _check(self, t: int):
+        """Does the world take the same course again? And has a hand that was let go come by itself to where the way ends?"""
+        r, p = self.road, self.engine.players
+        mine, loose, late = self.total[r["body"]::p], self.loose[r["body"]::p], self.delay.reshape(-1, p).max(1)
+        if t < len(r["sums"]):
+            self.astray |= bool((np.abs(mine - r["sums"][t]) > 1e-3 * (1 + abs(r["sums"][t])))[t < loose].any())
+        self.again |= (t >= loose + late) & (mine >= r["best"] - 1e-3 * abs(r["best"])) & (r["best"] > 0)
+
     def step(self, moves, out: dict, at: np.ndarray):
         """moves: finger of every body, or a number in -1..1 for every joint; None right after arriving."""
-        b, d, rows = self.n, self.dice, np.arange(self.n)
-        ticks = 1
+        b, d, rows, road, lent = self.n, self.dice, np.arange(self.n), self.road, self.lent()
+        ticks, here = 1, 0 if self.beats is None else len(self.beats)
         if moves is None:
             sight, gain, cost, ended, cut, can = self.met
             self.met = None
+        elif road is not None and here < self.look:                                            # the way is still long: its moments fly past, and only where they lead is seen
+            who, did, ticks = rows % self.engine.players, 0., 0
+            gain, cost, ended, cut = np.zeros(b, np.float32), np.zeros(b, np.float32), np.zeros(b, bool), np.zeros(b, bool)
+            for t in range(here, min(here + self.quick, self.look)):
+                sight, g, c, e, u, can, _ = self._moment(road["log"][t, who], int(road["ticks"][t]))
+                gain, cost, ended, cut, ticks = gain + g, cost + c, ended | e, cut | u, ticks + int(road["ticks"][t])
+                did = did + road["log"][t, who]
+            did = np.full(b, -1) if self.buttons else did / (t + 1 - here)
         else:
-            for i in np.flatnonzero(self.twin > rows):
-                j = self.twin[i]
-                if self.together[i] and not np.array_equal(moves[i], moves[j]):                # here their ways part
-                    self.together[i] = self.together[j] = False
             if self.buttons:
                 raw = self.perm[rows, moves]
             else:
                 raw = np.empty_like(moves, np.float32)
                 np.put_along_axis(raw, self.perm, moves * self.turned, 1)
-            self.queue = np.concatenate([raw[:, None], self.queue[:, :-1]], 1)
+            if road is not None and lent.any():                                                # what the hand that is led does now is what the world will hear of when its delay is over
+                i = np.flatnonzero(lent)
+                raw[i] = road["log"][np.minimum(here + self.delay[i], len(road["log"]) - 1), i % self.engine.players]
+            for i in np.flatnonzero(self.twin > rows):
+                j = self.twin[i]
+                if self.together[i] and not (lent[i] and lent[j]) and not np.array_equal(raw[i], raw[j]):    # here their ways part
+                    self.together[i] = self.together[j] = False
+            made, self.queue = raw, np.concatenate([raw[:, None], self.queue[:, :-1]], 1)
             raw = self.queue[rows, self.delay]
+            if road is not None and here < len(road["log"]):
+                i = np.flatnonzero(here < self.loose + self.delay)
+                raw[i] = road["log"][here, i % self.engine.players]
             if self.led and self.buttons:
-                raw = np.where(self.lent(), -1, raw)
-            ticks = self._ticks()
-            gain, cost, ended, cut, did = np.zeros(b, np.float32), np.zeros(b, np.float32), np.zeros(b, bool), np.zeros(b, bool), 0.
-            for _ in range(ticks):
-                sight, g, c, e, u, can = self.engine.step(raw)
-                self.log.append(raw.astype(np.int16 if self.buttons else np.float32))
-                gain, cost, ended, cut = gain + g, cost + c, ended | e, cut | u
-                did = 0. if not self.led else did + self.engine.did / ticks if self.joints else self.engine.did if ticks == 1 else np.full(b, -1)
-                if can is not None:                                                            # what may be done has changed; the same move may be forbidden now
-                    break
+                raw = np.where(lent, -1, raw)
+            ticks = int(road["ticks"][here]) if road is not None and here < len(road["log"]) else self._ticks()
+            sight, gain, cost, ended, cut, can, did = self._moment(raw, ticks)
+            did = did if self.led else made
+        if moves is not None and self.beats is not None:
+            self.stands.append(len(self.beats))
         raws = [sheet.raw(self._part(sheet, path, sight), rows) for path, sheet in self.sheets]
         late = d.random((self.worlds, self.engine.players)) < .06                              # or nothing new, where the sight comes late
         late[1:2 * self.twins:2] = late[0:2 * self.twins:2]
@@ -544,12 +609,12 @@ class Pack:
             if self.together[i] and not (gain[i] == gain[j] and ended[i] == ended[j] and all(np.array_equal(x[i], x[j]) for x in raws)):
                 self.together[i] = self.together[j] = False
         out["dt"][at], out["gain"][at], out["cost"][at], out["ended"][at], out["cut"][at] = ticks, gain, cost, ended, cut
-        out["led"][at], out["lent"][at] = 255, self.lent()
-        if self.led and moves is not None:                                                     # somebody else led the hand: what it really did, joint by joint, or which finger was used
+        out["led"][at], out["did"][at], out["lent"][at] = 255, -1, self.lent()
+        if moves is not None and (self.led or lent.any()):                                     # somebody else led the hand: what it really did, joint by joint, or which finger was used
             if self.joints:
                 out["led"][at, :self.joints] = np.rint(4 * np.take_along_axis(did, self.perm, 1) * self.turned) + 4
             else:
-                out["led"][at, 0] = np.where(did < 0, 255, (self.perm == did[:, None]).argmax(1))
+                out["did"][at] = np.where(did < 0, -1, (self.perm == did[:, None]).argmax(1))
         self._hand(can, out, at)
         self.age += 1
 
@@ -586,25 +651,49 @@ class Pack:
                 hand[i, :len(usable)], free[i, :len(usable)] = usable, True
         out["hand"][at], out["free"][at] = hand, free
 
+    def way(self, mark: tuple | None = None) -> dict:
+        """What this visit brings home: the way to where most was gained in one life, or, where nothing was, to the moment `mark` (a body, and how many moments it had behind it) at which the mind was most
+        surprised; and what has come of the way it went itself."""
+        told, p = {"way": None, "back": None if self.road is None else list(zip(self.last.tolist(), self.again.tolist())), "astray": self.astray}, self.engine.players
+        if self.led or not self.beats:
+            return told
+        i, over = int(np.argmax(self.best)), False
+        if self.best[i] > 0:
+            end, over = int(self.when[i]), bool(self.over[i])
+        elif mark is not None:
+            i, end = mark[0], self.stands[mark[1] - 1]
+        else:
+            return told
+        w, body = divmod(i, p)
+        ticks, steps = np.array(self.beats[:end]).T
+        log = np.stack([self.log[k].reshape((self.worlds, p) + self.log[k].shape[1:])[w] for k in np.cumsum(steps) - steps])     # one row for every moment: in all its ticks the moves are the same
+        told["way"] = {"root": self.root, "seed": self.seeds[w], "players": p, "body": body, "log": log if self.buttons else np.rint(4 * log).astype(np.int8), "ticks": ticks.astype(np.uint8),
+                       "sums": np.array([s[i] for s in self.sums[:end]], np.float32), "best": float(self.best[i]), "over": over}
+        return told
+
     # -- the place in the world
+    LISTS = ("log", "beats", "sums", "stands")
+
     def keep(self) -> dict:
-        rest = {k: v for k, v in self.__dict__.items() if k not in ("engine", "log")}
-        return {"rest": rest, "log": np.stack(self.log) if self.log else None, "turn": getattr(self.engine, "turn", None)}
+        rest = {k: v for k, v in self.__dict__.items() if k != "engine" and k not in self.LISTS}
+        return {"rest": rest, **{k: np.array(v) if v else None for k, v in ((k, getattr(self, k)) for k in self.LISTS)}, "turn": getattr(self.engine, "turn", None)}
 
     @classmethod
     def take_up(cls, kept: dict) -> "Pack":
         """The same engine again, brought to the same place by the same moves."""
         self, r = cls.__new__(cls), kept["rest"]
-        dice = np.random.default_rng(r["seed"])
-        seeds = dice.integers(1, 2 ** 31 - 1, r["worlds"])
-        seeds[1:2 * r["twins"]:2] = seeds[0:2 * r["twins"]:2]
-        self.engine = engine(r["name"], seeds.tolist(), dice)
+        r.setdefault("root", (r["seed"], r["worlds"]))
+        r.setdefault("seeds", cls._seeds(r["seed"], r["worlds"], r["twins"]))
+        r.setdefault("road", None)
+        self.__dict__.update(r)
+        self.engine = self._engine()
         self.engine.start()
-        self.led = False
-        self.log = [] if kept["log"] is None else list(kept["log"])
+        for k in self.LISTS:
+            setattr(self, k, [] if kept.get(k) is None else list(kept[k]))
         for raw in self.log:
             self.engine.step(raw)
-        self.__dict__.update(r)
+        if "total" not in r:                                                                   # from before ways were kept: this one was not written down from its beginning
+            self.beats = self.sums = self.stands = None
         return self
 
     def close(self):
@@ -615,5 +704,5 @@ def blank(bodies: int, pieces: int) -> dict:
     """The arrays all packs write into, one row for every body."""
     return {"count": np.zeros(bodies, np.int64), "index": np.zeros((bodies, pieces), np.int64), "piece": np.zeros((bodies, pieces, PIECE), np.uint8), "dt": np.ones(bodies, np.float32),
             "gain": np.zeros(bodies, np.float32), "cost": np.zeros(bodies, np.float32), "ended": np.zeros(bodies, bool), "cut": np.zeros(bodies, bool),
-            "hand": np.full((bodies, FINGERS), -1, np.int64), "free": np.zeros((bodies, FINGERS), bool), "led": np.full((bodies, TURNS), 255, np.uint8),
+            "hand": np.full((bodies, FINGERS), -1, np.int64), "free": np.zeros((bodies, FINGERS), bool), "led": np.full((bodies, TURNS), 255, np.uint8), "did": np.full(bodies, -1, np.int32),
             "lent": np.zeros(bodies, bool)}

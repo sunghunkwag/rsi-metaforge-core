@@ -126,7 +126,8 @@ def put_together(batch: list, glimpses: list, now: int, born: dict, device="cpu"
         out[k] = torch.from_numpy(np.stack([unfold(r[k]).astype(blank.dtype) if k in r else blank for r in batch], 2 if k == "want" else 1)).to(device)
     for k, blank in (("offer", np.zeros((OFFER, KNOT), np.float16)), ("offer_lasts", np.ones(OFFER, np.float16))):
         out[k] = torch.from_numpy(np.stack([r.get(k, blank) for r in batch]).astype(np.float32)).to(device)
-    led = np.stack([np.broadcast_to(r.get("led", False), T) for r in batch], 1)                # (T, B): where somebody else moved the hand
+    led = np.stack([np.broadcast_to(r.get("led", False), T) for r in batch], 1).copy()         # (T, B): where somebody else moved the hand
+    led[:-1] &= one["dt"][1:] <= 16                                                            # what was done in a long while is no single move
     out["own"], out["led"] = torch.tensor([bool(r.get("own", False)) for r in batch], device=device), torch.from_numpy(led).to(device)
     out["world"] = np.unique([r["name"] for r in batch], return_inverse=True)[1]
     out["round"], out["fresh"] = np.stack([r["round"] for r in batch], 1), torch.tensor([r["before"] is None for r in batch], device=device)

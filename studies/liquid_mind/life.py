@@ -24,6 +24,7 @@ from .memory import PER_LEVEL, STATE, T, Memory, fold, glimpse, pack, rows_of_bu
 from .mind import CODE, DEEP, FIELD_CELLS, FIELD_WIDE, GIVE, KNOT, LEVELS, LINKS, N, OFFER, PLASTIC, SIGHT, SIGN, SLOTS, VALUES, WAYS, Mind
 from .push import RING, Pushers
 from .skills import Skills
+from .ways import Ways
 from .worlds import FINGERS, PIECE, TURNS, WHERE, beyond, catalog
 
 PIECES, SIGHTS = 24, 256                # new pieces a body reads in one moment, and the most a sight may have
@@ -50,7 +51,7 @@ class Life:
         self.memory = Memory(room)
         self.dice = np.random.default_rng([seed, 11])
         self.count = {"chapter": 0, "round": 0, "moments": 0, "visits": 0, "seconds": 0., "packs": 0, "price": .02, "elders": 0, "again": float(again or 3), "form": 1}
-        self.skills, self.library, self.elders, self.beside = Skills(), Library(), {}, {}      # beside: seat -> plastic connections from the library that are kept going beside those the body uses
+        self.skills, self.library, self.ways, self.elders, self.beside = Skills(), Library(), Ways(), {}, {}    # beside: seat -> plastic connections from the library that are kept going beside those the body uses
         self.done = np.zeros((256, KNOT + 1), np.float32)                                      # stretches of moves that were lately made somewhere, and how long they took
         self.times = {}                                                                        # family -> [visits, moments, weighed by what they cost]; name -> visits
         self.known = {}                                                                        # name -> players; family -> seconds a step of one body takes, megabytes a world takes
@@ -116,9 +117,12 @@ class Life:
         return family, names[int(np.argmin([self.times.get(n, 0) + self.dice.random() * 1.5 for n in names]))]
 
     def open(self, room: int) -> int:
-        """Sends a helper to open a world; how many bodies it will probably take."""
+        """Sends a helper to open a world, now and then one in which the mind goes back to where it has been farthest; how many bodies it will probably take."""
         family, name = self.choose()
-        players, (slow, ram) = self.known.get(name, 1), self.known.get(family, (.001, 30.))
+        way = self.ways.some(family, self.dice)
+        if way is not None:
+            name = way["name"]
+        players, (slow, ram) = way["players"] if way else self.known.get(name, 1), self.known.get(family, (.001, 30.))
         most = min(room, 32)
         if players > most:
             return 0
@@ -128,9 +132,11 @@ class Life:
         homes, idle = self.homes.setdefault(family, []), int(np.argmin(np.array(load) + 1e-6 * np.array([sum(h in v for v in self.homes.values()) for h in range(self.hands)])))
         if not homes or (len(homes) < 2 and load[homes[0]] > 1.5 * load[idle] + .01):
             homes.append(idle)
-        p = {"family": family, "name": name, "id": self.count["packs"], "hand": min(homes, key=lambda h: load[h]), "n": worlds * players, "cost": slow * worlds * players, "ram": ram * worlds}
+        p = {"family": family, "name": name, "id": self.count["packs"], "hand": min(homes, key=lambda h: load[h]), "n": worlds * players, "cost": slow * worlds * players, "ram": ram * worlds,
+             "back": way and way["number"]}
         self.count["packs"] += 1
-        p["term"], p["asked"] = self.crew.term[p["hand"]], self.crew.ask(p["hand"], "open", p["id"], name, worlds, min(worlds // 2, 1), int(self.dice.integers(2 ** 31)), most, SIGHTS)
+        p["term"], p["asked"] = self.crew.term[p["hand"]], self.crew.ask(p["hand"], "open", p["id"], name, worlds, min(worlds // 2, 1), int(self.dice.integers(2 ** 31)), most, SIGHTS, way,
+                                                                       int(np.clip(.03 / max(p["cost"], 1e-6), 4, 64)))
         self.coming.append(p)
         return p["n"]
 
@@ -167,7 +173,7 @@ class Life:
             if c > a:
                 mark[c] = mark[a]
         p["signs"] = self.put(mark).reshape(-1, SIGN)
-        p.update(t=0, last=self.count["round"], stride=1, steps=0, best=np.array([1e30, -1e30]), stale=0, windows=0, done=False)
+        p.update(t=0, last=self.count["round"], stride=1, steps=0, best=np.array([1e30, -1e30]), stale=0, windows=0, done=False, mark=(1.,))
         f, n = self.times.setdefault(p["family"], [0, 0.]), p["name"]
         f[0] += b
         self.times[n] = self.times.get(n, 0) + b
@@ -180,7 +186,12 @@ class Life:
         self.packs = [p for p in self.packs if not p["done"]]
         for p in gone:
             self.seat["visit"][p["at"]] = -1
-        self._close([p for p in gone if not p.get("broken")])
+        gone = [p for p in gone if not p.get("broken")]
+        for p, i in [(p, self.crew.ask(p["hand"], "way", p["id"], p.get("mark", (0.,))[1:] or None)) for p in gone if not p.get("led")]:
+            told = self.crew.answer(i)
+            if isinstance(told, dict) and "way" in told:
+                self.note(**self.ways.meet(p["name"], p["family"], p.get("back"), told))
+        self._close(gone)
         self.relieve()
         self.catalog.update(beyond())
         room = len(self.free_seats())
@@ -332,11 +343,11 @@ class Life:
         if len(led):
             joint, last = led[s["joints"][led] > 0], led[s["joints"][led] == 0]
             s["turn"][joint] = np.where(now["led"][joint] < 255, now["led"][joint], s["turn"][joint])
-            s["last3"][last, 0] = np.where(now["led"][last, 0] < 255, now["led"][last, 0].astype(int), -1)
+            s["last3"][last, 0] = now["did"][last]
             led = led[s["t"][led] > 0]
             w["turn"][s["t"][led] - 1, led], w["finger"][s["t"][led] - 1, led] = s["turn"][led], s["last3"][led, 0]
         alone, s["lent"][rows] = s["led"][rows] & ~s["lent"][rows] & (now["gain"][rows] > 0), now["lent"][rows]    # whose hand somebody else will move next
-        self.note(alone=ROUNDS * alone.sum())                                                  # how often a hand that was let go has by itself brought to its end what was begun, in a chapter
+        self.note(alone=ROUNDS * alone.sum(), lent=s["lent"][rows].mean())                     # how often a hand that was let go has by itself brought to its end what was begun, in a chapter
         for p in packs:
             if p["t"] == 0:
                 self.begin(p)
@@ -650,14 +661,23 @@ class Life:
             self.ended.append((int(b), p["family"], r))
             self.memory.add(r, self.dice)
         s["k"][p["at"]] += 1
+        self.times[p["family"]][1] += T * p["n"] * p["stride"]
+        p["t"], at = 0, p["at"][mine]
+        if p.get("back") is not None and s["lent"][at].any():                                  # these are still led to where one has been before; for them the visit begins when their hands are let go
+            p["best"], p["stale"], p["windows"], p["mark"] = np.array([1e30, -1e30]), 0, 0, (1.,)
+            return
         # where nothing more is learned, the pack gets ready to leave: neither foresight nor gain has been better than ever before for a while
-        at = p["at"][mine]
         sure = w["sure"][:, at]
         err, gain = (w["err"][:, at, :2].mean(-1) * sure).sum() / max(sure.sum(), 1), w["raw"][:, at].sum() / w["dt"][:, at].sum()
         better = err < .95 * p["best"][0] or gain > p["best"][1] + .1 * abs(p["best"][1]) + 1e-6
         p["best"] = np.array([min(p["best"][0], err), max(p["best"][1], gain)])
-        p["t"], p["stale"], p["windows"] = 0, 0 if better else p["stale"] + 1, p["windows"] + 1
-        self.times[p["family"]][1] += T * p["n"] * p["stride"]
+        p["stale"], p["windows"] = 0 if better else p["stale"] + 1, p["windows"] + 1
+        if len(at):                                                                            # where the uppermost level was most surprised, once the place was known
+            age = s["age"][at] - T + np.arange(T)[:, None]
+            top = w["err"][:, at, -1] * sure * (age >= T // 2)
+            t, i = np.unravel_index(int(top.argmax()), top.shape)
+            if top[t, i] > p.get("mark", (1.,))[0]:
+                p["mark"] = (float(top[t, i]), int(mine[i]), int(age[t, i]))
         here = np.array([p["cost"] / p["n"], p["ram"] / p["worlds"]])
         self.known[p["family"]] = tuple((.7 * np.array(self.known.get(p["family"], here)) + .3 * here).tolist())
         p["done"] = p["windows"] >= 2 and (p["stale"] >= 3 or p["windows"] * T >= LONGEST)
@@ -783,7 +803,7 @@ class Life:
         home = lambda x: {k: v.cpu() if isinstance(v, torch.Tensor) else v for k, v in x.items()}                                                                                            # noqa: E731
         kept = {"cfg": self.cfg, "slow": self.pushers.keep(), "chance": (torch.get_rng_state(), self.dice.bit_generator.state, torch.cuda.get_rng_state(self.device) if self.device.type == "cuda" else None),
                 "count": self.count, "times": self.times, "known": self.known, "homes": self.homes, "seat": self.seat, "state": home(self.state), "field": self.field.cpu(), "past": self._past(), "paper": self.paper,
-                "fresh": self.fresh, "memory": self.memory, "skills": self.skills, "done": self.done, "library": self.library, "beside": self.beside,
+                "fresh": self.fresh, "memory": self.memory, "skills": self.skills, "done": self.done, "library": self.library, "ways": self.ways, "beside": self.beside,
                 "elders": {k: (e["made"], {n: v.cpu().numpy() for n, v in e["mind"].state_dict().items()}) for k, e in self.elders.items()}}
         kept["packs"] = [(home(p), self.crew.answer(i)) for p, i in [(p, self.crew.ask(p["hand"], "keep", p["id"])) for p in self.packs]]
         kept["packs"] = [(p, place) for p, place in kept["packs"] if place is not Gone and "rest" in place]     # what a helper has taken with it cannot be kept
@@ -822,6 +842,7 @@ class Life:
             kept["beside"] = {}
             grown.append("a sheet of plastic connections for every level")
         kept["seat"].setdefault("lent", kept["seat"].get("led", np.zeros(len(kept["seat"]["visit"]), bool)).copy())    # from before a hand that is led was let go now and then
+        kept.setdefault("ways", Ways())
         kept["count"].setdefault("again", float(kept["cfg"]["again"] or 3))
         if kept["count"].setdefault("form", 0) < 1:                                            # worlds that could not be entered then, or whose helper died of something else
             kept["count"]["form"] = 1
@@ -857,7 +878,7 @@ class Life:
         cls._widen(kept, change.pop("seats", 0) or 0)
         kept["cfg"].update({k: v for k, v in change.items() if v is not None})
         kept["memory"].room = kept["cfg"]["room"]
-        for k in ("cfg", "count", "times", "known", "homes", "seat", "state", "field", "paper", "fresh", "memory", "skills", "done", "library", "beside"):
+        for k in ("cfg", "count", "times", "known", "homes", "seat", "state", "field", "paper", "fresh", "memory", "skills", "done", "library", "ways", "beside"):
             setattr(self, k, kept[k])
         self.seat, self.paper, self.state, self.field = {**self._blank_seat(), **self.seat}, {**self._blank_paper(), **self.paper}, {k: v.to(self.device) for k, v in self.state.items()}, self.field.to(self.device)
         self.elders = {k: {"made": made, "mind": self._elder(w)} for k, (made, w) in kept["elders"].items()}
