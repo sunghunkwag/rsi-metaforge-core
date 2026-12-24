@@ -79,10 +79,11 @@ class Bodies:
 
 
 class Tape:
-    """What a window leaves behind for the gradient rule."""
+    """What a window leaves behind for the gradient rule. What does not matter for acting is only collected here and worked out at the end, for all moments in one sweep."""
 
     def __init__(self):
         self.r, self.v, self.logp, self.ent, self.awake, self.at = [], [], [], [], [], []
+        self.asked, self.turned, self.seen = [], [], []
         self.thought, self.ends, self.closed, self.drawn, self.tried = [], [], [], [], []
         self.loss, self.count = {}, {}
 
@@ -105,8 +106,9 @@ def steer(c, st: Bodies, u, cost, reached_for, dev):
 
 
 def moment(m: Mind, st: Bodies, lay: Layout, field, see, world, tape: Tape | None, gen: torch.Generator):
-    """`see`: places, contents and sizes of change of the pieces that changed. `world`: utility, cost, ended, started, awake per body; legal per effector."""
+    """`see`: places, contents and sizes of change of the pieces that changed. `world`: utility, cost, ended, started, awake per body; legal per effector. Returns what is said to the field and what every body does."""
     c, n, dev = m.c, lay.n, st.device
+    here = lay.eff_count > 0
     every = torch.arange(n, device=dev)
     rand = lambda k: torch.rand(k, generator=gen, device=dev)                                       # noqa: E731
     u, cost, ended, started, awake, legal = (world[k] for k in ("u", "cost", "ended", "started", "awake", "legal"))
@@ -114,7 +116,7 @@ def moment(m: Mind, st: Bodies, lay: Layout, field, see, world, tape: Tape | Non
 
     # -- sense, and what of it was foreseen wrongly
     st.col, st.total, s = m.sense(st.col, st.total, before, lay, see)
-    known = (st.age > 0).float()
+    known = ((st.age > 0) & here).float()
     err = (s - st.shat) * known[:, None]
     wrong = err.detach().square().mean(-1)
     phi = ln(m.phi(s))
@@ -139,10 +141,8 @@ def moment(m: Mind, st: Bodies, lay: Layout, field, see, world, tape: Tape | Non
     # -- buttons, joints and moves are known by what they do
     felt_change = torch.tanh(m.effect(torch.cat([(s - st.s) * known[:, None], err, feel], -1)))
     if tape is not None:
-        undo(m, st, lay, phi, felt_change, known, tape)
-        tape.add("fore", ((st.shat - s.detach()).square().mean(-1)), known)
-        tape.add("rest", F.smooth_l1_loss(st.rest[:, :2], torch.stack([u, cost], -1), reduction="none").sum(-1) + 0.2 * F.binary_cross_entropy_with_logits(st.rest[:, 2], ended.float(), reduction="none"), known)
-        shown(m, st, lay, s, see, known, tape, gen)
+        collect(st, lay, phi, felt_change, known, see, tape, gen)
+        foreseen = dict(shat=st.shat, rest=st.rest[:, :3], true=torch.stack([u, cost, ended.float()], -1), known=known)
     with torch.no_grad():
         where_it_acts(st, lay, see)
     used = (st.trace != 0).any(-1).nonzero()[:, 0]
@@ -286,10 +286,10 @@ def moment(m: Mind, st: Bodies, lay: Layout, field, see, world, tape: Tape | Non
 
     # -- foresee what comes, speak to the field, go on
     shat, rest = m.foresee(i, w, y, s, code, torch.zeros(n, device=dev))
-    field, mouths = m.speak(field, torch.cat([i, w], -1), torch.ones(n, device=dev))
+    said, mouths = m.speak(torch.cat([i, w], -1), here)
     if tape is not None:
         tape.r.append(r), tape.v.append(v), tape.logp.append(logp), tape.ent.append(ent), tape.awake.append(acting)
-        tape.at.append(dict(i=i, w=w, y=y, s=s, heard=heard, top=top, goal=goal, code=code, u=u, c=cost))
+        tape.at.append(dict(i=i, w=w, y=y, s=s, heard=heard, top=top, goal=goal, code=code, **foreseen))
         if th is not None:
             lp1 = seg_logp(lc1, b_c, n) if nc else lc1
             mine = thinking[b_c]
@@ -302,45 +302,31 @@ def moment(m: Mind, st: Bodies, lay: Layout, field, see, world, tape: Tape | Non
                 tape.add("arrive", 0.3 * (p2.exp() * (p2 - torch.log_softmax(ld1, -1)[md])).sum(-1))
             who = th["who"]
             changed = torch.where(first_choice >= 0, (lpc.detach() - lp1.detach())[pick.clamp(min=0)] if nc else logp, torch.zeros(n, device=dev))[who]
-            tape.thought.append(dict(t=len(tape.v) - 1, who=who, v=m.value(i[who], w[who], y[who], top0[who], goal[who]), changed=changed, worth=th["worth"], steps=steps[who]))
+            tape.thought.append(dict(t=len(tape.v) - 1, who=who, at=torch.cat([i, w, y, top0, goal], -1)[who], changed=changed, worth=th["worth"], steps=steps[who]))
     with torch.no_grad():
         st.dval = (v[:, MID] - st.val[:, MID]) * known
-        st.pulse = dict(ears=ears.mean(), ears_wide=(ears > 0.5).float().mean(), mouths=mouths.sum(0).mean(), steps=steps[awake].mean() if awake.any() else steps.mean(), on=on.float().mean(), depth=st.depth.float().mean(), deepest=st.depth.max(),
-                        news=rms(heard).mean(), law=(z - st.z).abs().mean(), turned=turned)
+        st.pulse = dict(wrong=wrong[here].mean(), ears=ears[here].mean(), ears_wide=(ears[here] > 0.5).float().mean(), mouths=mouths.sum(0).mean(), steps=steps[awake].mean() if awake.any() else steps.mean(), on=on[here].float().mean(), depth=st.depth[here].float().mean(), deepest=st.depth.max(),
+                        news=rms(heard)[here].mean(), law=(z - st.z)[:, here].abs().mean(), turned=turned)
     st.f, st.w, st.s, st.shat, st.rest, st.code, st.px, st.py, st.z, st.phi, st.val = i, w, s, shat, rest, code, x, y, z, phi.detach(), v.detach()
     st.steer, st.last, st.was_awake, st.age, st.asked = r, torch.where(pressing, chosen, -1), acting, st.age + 1, ok & ~lay.is_move
     local = torch.where(pressing, chosen - lay.eff_off - lay.n_moves, -1)
-    return field, local, rows_d, bins
+    return said, local, rows_d, bins
 
 
-def undo(m, st, lay, phi, change, known, tape):
-    """Which button was it? Told from the change alone and the codes: this is what makes codes say something, and goals speak of what the body can bring about."""
-    ctx = m.undo_goal(torch.cat([phi, phi - st.phi, change], -1))
-    if (st.last >= 0).any():
-        ask = (st.last >= 0) & (known > 0)
-        rows = (st.asked & ask[lay.eff_body]).nonzero()[:, 0]
-        b = lay.eff_body[rows]
-        x = m.undo_out(F.gelu(m.undo_code(st.codes[rows]) * (1 + ctx[b]) + ctx[b]))[:, 0]
-        lp = seg_logp(x, b, lay.n)
-        tape.add("undo", -lp[rows == st.last[b]])
-    rows = (lay.is_dial & (st.trace[:, 0].abs() > 0) & (known > 0)[lay.eff_body]).nonzero()[:, 0]
-    if len(rows):
-        b = lay.eff_body[rows]
-        x = m.undo_dial(F.gelu(m.undo_code(st.codes[rows]) * (1 + ctx[b]) + ctx[b]))
-        true = (m.dial_values(torch.arange(m.c.dial, device=x.device))[None] - st.trace[rows, :1]).abs().argmin(-1)
-        tape.add("undo", 0.5 * F.cross_entropy(x, true, reduction="none"))
-
-
-def shown(m, st, lay, s, see, known, tape, gen):
-    """Pieces drawn out of the whole sight, as it is and as it was foreseen."""
+def collect(st, lay, phi, change, known, see, tape, gen):
+    """Notes for the end of the window: which button was it, told from the change alone, and what do the pieces look like, told from the whole sight."""
+    n, at = lay.n, len(tape.v) * lay.n
+    ask = (st.last >= 0) & (known > 0)
+    rows = (st.asked & ask[lay.eff_body]).nonzero()[:, 0]
+    b = lay.eff_body[rows]
+    dials = (lay.is_dial & (st.trace[:, 0] != 0) & (known > 0)[lay.eff_body]).nonzero()[:, 0]
+    tape.asked.append((st.codes[rows], at + b, rows == st.last[b]))
+    tape.turned.append((st.codes[dials], at + lay.eff_body[dials], st.trace[dials, 0], torch.cat([phi, phi - st.phi, change], -1)))
     idx, x = see[0], see[1]
-    if len(idx) == 0:
-        return
-    few = torch.randint(0, len(idx), (min(len(idx), 4 * lay.n),), generator=gen, device=idx.device)
-    p, x = idx[few], x[few]
-    b, pos, kind = lay.piece_body[p], lay.piece_pos[p], lay.piece_kind[p]
-    tape.add("show", (m.show(s[b], pos, kind) - x).square().mean(-1))
-    tape.add("show", (m.show(st.shat[b], pos, kind) - x).square().mean(-1), known[b])
+    few = torch.randint(0, max(1, len(idx)), (min(len(idx), 4 * n),), generator=gen, device=st.device)
+    p = idx[few]
+    b = lay.piece_body[p]
+    tape.seen.append((at + b, lay.piece_pos[p], lay.piece_kind[p], x[few], known[b]))
 
 
 def where_it_acts(st, lay, see):

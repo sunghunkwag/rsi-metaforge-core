@@ -7,33 +7,37 @@ from .mind import rms
 
 
 class Skills:
-    """Candidates that wait for their next success, and an account of what every move in the library was worth. The codes themselves are weights of the mind (`Mind.library`)."""
+    """Candidates that wait for their next success, and an account of what every move in the library was worth. The codes themselves are weights of the mind (`Mind.library`). All workers keep the same account, because all hear the same notes in the
+    same order."""
 
-    def __init__(self, c, device):
+    def __init__(self, c):
         k, n = 512, c.library
-        z = lambda *s, t=torch.float32: torch.zeros(*s, dtype=t, device=device)                      # noqa: E731
-        self.code, self.good, self.times, self.level, self.seen = z(k, c.code), z(k), z(k), z(k, t=torch.long), z(k)
-        self.worth, self.used, self.born, self.near = z(n), z(n), z(n), 0.3
+        self.code, self.good, self.times, self.level, self.seen = torch.zeros(k, c.code), torch.zeros(k), torch.zeros(k), torch.zeros(k, dtype=torch.long), torch.zeros(k)
+        self.worth, self.used, self.born, self.taken, self.near = torch.zeros(n), torch.zeros(n), torch.zeros(n), torch.zeros(n, dtype=torch.long), 0.3
         self.now, self.births, self.deepest = 0, 0, 0
 
-    def settle(self, m, tape, born, opt):
-        """After a window: moves that ended are weighed, courses that worked are compared with the candidates, and what worked three times is born. Returns the places in the library that changed."""
+    @staticmethod
+    def notes(tape, born):
+        """What a worker tells the others after a window: courses that worked, among them those that a dream found and that were good in a real world as well; and what the moves were worth that ended."""
+        cpu = lambda *x: tuple(y.detach().cpu() for y in x)                                          # noqa: E731
+        tries, ended = [] if born is None else [cpu(born["code"], born["worth"], born["level"])], []
+        for e in tape.ends:
+            own = e["lib"] >= 0
+            ended.append(cpu(e["lib"][own], e["worth"][own]))
+            dreamt = ~own & (e["worth"] > 0)
+            if dreamt.any():
+                tries.append(cpu(e["code"][dreamt], e["worth"][dreamt], e["level"][dreamt]))
+        return dict(tries=tries, ended=ended)
+
+    def settle(self, m, notes, opt):
+        """Moves that ended are weighed, courses that worked are compared with the candidates, and what worked three times is born. Returns the places in the library that changed."""
         self.now += 1
         with torch.no_grad():
-            tries = [(born["code"], born["worth"], born["level"])] if born is not None else []
-            for e in tape.ends:
-                own = e["lib"] >= 0
-                lib, w = e["lib"][own], e["worth"][own].clamp(-2, 2)
+            for lib, w in (e for x in notes for e in x["ended"]):
+                w = w.clamp(-2, 2)
                 self.used.index_add_(0, lib, torch.ones_like(w))
-                rate = 1 / self.used[lib].clamp(4, 50)
-                self.worth.index_add_(0, lib, rate * (w - self.worth[lib]))
-                dreamt = ~own & (e["worth"] > 0)                                                     # a course found in a dream and good in a real world as well
-                if dreamt.any():
-                    tries.append((e["code"][dreamt], e["worth"][dreamt], e["level"][dreamt]))
-            if not tries:
-                return []
-            code, worth, level = (torch.cat(x) for x in zip(*tries))
-            changed = [self.offer(m, *x, opt) for x in zip(code, worth.tolist(), level.tolist())]
+                self.worth.index_add_(0, lib, (w - self.worth[lib]) / self.used[lib].clamp(4, 50))
+            changed = [self.offer(m, *y, opt) for x in notes for z in x["tries"] for y in zip(z[0], z[1].tolist(), z[2].tolist())]
         return sorted({x for x in changed if x is not None})
 
     def offer(self, m, code, worth, level, opt):
@@ -51,11 +55,12 @@ class Skills:
         self.seen[j] = self.now
         if self.times[j] < 3 or self.good[j] <= 0:
             return None
-        price = self.worth + 1e6 * ((self.now - self.born < 100) & (m.level > 0)) - 1e6 * (m.level == 0)
+        price = self.worth + 1e6 * ((self.now - self.born < 100) & (self.taken > 0)) - 1e6 * (self.taken == 0)
         k = int(price.argmin())                                                                      # a free place, or that of the weakest grown move
-        if m.level[k] > 0 and float(price[k]) > 1e5:
+        if self.taken[k] > 0 and float(price[k]) > 1e5:
             return None
-        m.library[k], m.level[k] = self.code[j], self.level[j]
+        self.taken[k] = self.level[j]
+        m.library[k], m.level[k] = self.code[j].to(m.library.device), int(self.level[j])
         self.worth[k], self.used[k], self.born[k] = 0.0, 0.0, self.now
         if m.library in opt.state:
             for x in opt.state[m.library].values():
@@ -76,7 +81,7 @@ def arm(m, st, lay, skills, fresh, changed, gen):
     row = torch.where(here, lay.eff_off, 0)[:, None] + torch.arange(c.quiver, device=dev)[None]
     fresh = fresh & here
     with torch.no_grad():
-        want = (skills.worth[have] * 4 + 2 * (skills.used[have] < 20)).clamp(-4, 4)
+        want = (skills.worth * 4 + 2 * (skills.used < 20)).clamp(-4, 4).to(dev)[have]
         who = fresh.nonzero()[:, 0]
         if len(who):
             g = want[None] - torch.log(-torch.log(torch.rand(len(who), len(have), generator=gen, device=dev).clamp(1e-9, 1 - 1e-7)))

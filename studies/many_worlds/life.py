@@ -1,15 +1,14 @@
 """One life: hundreds of bodies in many worlds at the same moment, one mind in all of them, and all six engines at once.
 
+The life may be spread over several workers (`link.py`). Each of them holds its own bodies and worlds; the mind, the library of moves, the live field and the memory of where it has been are one.
+
 Everything that decides about the life is drawn from generators that are saved with it and never from a clock, so that a life that is taken up again goes on exactly as it would have gone on.
 """
 from __future__ import annotations
 
 import collections
-import copy
 import json
-import math
 import os
-import time
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
@@ -19,6 +18,7 @@ from .catalogue import FILE
 from .config import Size
 from .dream import dream
 from .learn import Rule
+from .link import Alone
 from .mind import Layout, Mind, use_half
 from .moment import ACT, BUTTON, DIAL, MOVE, Bodies, Tape, moment
 from .skills import Skills, arm
@@ -33,7 +33,7 @@ class Side:
     def __init__(self, m: Mind, n: int, device):
         self.m, self.n = m, n
         self.st = Bodies(m, n, device)
-        self.field = torch.zeros(m.c.slots, m.c.word, device=device)
+        self.field, self.said = torch.zeros(m.c.slots, m.c.word, device=device), None    # the live field, and what was written last and is not yet in it
         self.lay, self.body, self.fresh = None, [None] * n, np.ones(n, bool)       # body: (party, row) that sits here
 
     def free(self):
@@ -106,55 +106,62 @@ def hand_over(m, st, old, lay, fresh):
 
 
 class Life:
-    def __init__(self, c: Size, device: str, folder: str, seed: int = 0, say=print):
-        self.c, self.device, self.folder, self.say = c, device, folder, say
+    def __init__(self, c: Size, device: str, folder: str, seed: int = 0, link=None, say=print, worlds: str = ""):
+        self.c, self.device, self.folder, self.say, self.link, self.seed = c, device, folder, say, link or Alone(), seed
         os.makedirs(folder, exist_ok=True)
         use_half(c.half, device)
-        torch.manual_seed(seed)
-        self.gen, self.rng = torch.Generator(device).manual_seed(seed), np.random.default_rng(seed)
+        torch.manual_seed(seed)                                                                      # all workers are born with the same weights
         self.m, self.old = Mind(c).to(device), Mind(c).to(device).requires_grad_(False)
-        self.old.load_state_dict(self.m.state_dict())
-        self.rule, self.skills = Rule(self.m, c), Skills(c, device)
-        self.sides = [Side(self.m, c.seats, device), Side(self.old, c.elders, device)]
+        self.gen, self.rng = torch.Generator(device).manual_seed(seed * 1000 + self.link.rank + 1), np.random.default_rng([seed, self.link.rank])
+        self.rule, self.skills = Rule(self.m, c, self.link), Skills(c)
+        self.sides, self.own = [Side(self.m, c.seats, device), Side(self.old, c.elders, device)], Alone()
         self.selves = [self.portrait()]
+        self.old.load_state_dict(self.selves[0])
         self.parties, self.queue = [], collections.deque()
         self.moments = self.windows = self.visits = 0
-        self.past, self.been, self.strange, self.firsts, self.changed = {}, collections.Counter(), {}, {}, []
+        self.past, self.been, self.strange, self.firsts, self.changed, self.news = {}, collections.Counter(), {}, {}, [], self.nothing()
         self.pulse, self.beat = collections.defaultdict(float), 0
-        self.worlds = [w for w in json.load(open(FILE)) if w["pieces"] <= c.pieces_most and w["n"] <= c.buttons_most and w["k"] <= c.dials_most and w["players"] <= c.crowd and w["ms"] < c.load / 4]
-        self.by = collections.defaultdict(list)
+        self.worlds = [w for w in json.load(open(worlds or FILE)) if w["pieces"] <= c.pieces_most and w["n"] <= c.buttons_most and w["k"] <= c.dials_most and w["players"] <= c.crowd and w["ms"] < c.load / 6 and w["mb"] < c.memory / 6]
+        self.by, self.known = collections.defaultdict(list), {w["id"] for w in self.worlds}
         for w in self.worlds:
             self.by[w["family"]].append(w)
         self.kin = {f: i for i, f in enumerate(sorted(self.by))}
-        self.openers, self.eyes = ThreadPoolExecutor(1), ThreadPoolExecutor(max(1, min(4, (os.cpu_count() or 2) - 1)))
+        self.openers, self.eyes = ThreadPoolExecutor(1), ThreadPoolExecutor(c.eyes)
+
+    @staticmethod
+    def nothing():
+        """What a worker has to tell the others about its worlds."""
+        return dict(been=collections.Counter(), past={}, strange={}, firsts=[], moments=0, visits=0)
 
     def portrait(self):
-        return {k: v.detach().to("cpu", copy=True) for k, v in self.m.state_dict().items()}
+        """The present self as it will be met again later; half as fine as the original."""
+        return {k: v.detach().to("cpu", torch.bfloat16 if v.is_floating_point() else v.dtype, copy=True) for k, v in self.m.state_dict().items()}
 
     # ------------------------------------------------------------ who enters which world
     def plan(self):
         """The next world: every family equally often, never one of those just chosen, places nobody has been to first. One in four goes where something strange and strong has happened."""
         rng, c = self.rng, self.c
         late = {q["family"] for q in self.queue}
-        if self.strange and rng.random() < 0.25:
-            ids = sorted(self.strange)
+        been = self.been + self.news["been"]
+        ids = sorted(i for i in self.strange if i in self.known)
+        if ids and rng.random() < 0.25:
             w = np.array([self.strange[i] for i in ids]) + 1e-6
             there = ids[rng.choice(len(ids), p=w / w.sum())]
             world = next(x for x in self.worlds if x["id"] == there)
         else:
             fams = [f for f in sorted(self.by) if f not in late] or sorted(self.by)
             here = self.by[fams[rng.integers(len(fams))]]
-            new = min(self.been[x["id"]] for x in here)
-            here = [x for x in here if self.been[x["id"]] == new] if rng.random() < 0.7 else here
+            new = min(been[x["id"]] for x in here)
+            here = [x for x in here if been[x["id"]] == new] if rng.random() < 0.7 else here
             world = here[rng.integers(len(here))]
         envs = max(1, round(c.party / world["players"])) if world["players"] > 1 else int(rng.integers(max(1, c.party // 2), c.party + 1))
-        envs = max(1, min(envs, int(c.load / 6 / max(1e-3, world["ms"]))))
-        self.been[world["id"]] += envs * world["players"]
-        return dict(id=world["id"], family=world["family"], seed=int(rng.integers(1 << 40)), envs=envs, rows=envs * world["players"], ms=world["ms"] * envs, players=world["players"], past=self.past.get(world["id"]),
-                    cap=min(1 << 20, 1024 << int(rng.geometric(0.5) - 1)))
+        envs = max(1, min(envs, int(c.load / 8 / max(1e-3, world["ms"])), int(c.memory / 8 / max(1e-3, world["mb"]))))
+        self.news["been"][world["id"]] += envs * world["players"]
+        return dict(id=world["id"], family=world["family"], seed=int(rng.integers(1 << 40)), envs=envs, rows=envs * world["players"], ms=world["ms"] * envs, mb=world["mb"] * envs, players=world["players"], past=self.past.get(world["id"]),
+                    apart="lost" in world, cap=min(1 << 20, 1024 << int(rng.geometric(0.5) - 1)))
 
     def order(self, q):
-        q["party"] = self.openers.submit(Party, q["id"], q["seed"], q["envs"], os.path.join(self.folder, "cache"), q["past"])
+        q["party"] = self.openers.submit(Party, q["id"], q["seed"], q["envs"], os.path.join(self.folder, "cache"), q["past"], q["apart"])
         return q
 
     def reseat(self):
@@ -167,8 +174,8 @@ class Life:
         while True:
             while len(self.queue) < c.ahead:
                 self.queue.append(self.order(self.plan()))
-            room, elders, load = self.sides[0].free(), self.sides[1].free(), sum(p.ms for p in self.parties)
-            q = next((q for q in self.queue if q["rows"] <= len(room) + (min(len(elders), q["envs"] * (q["players"] // 2)) if q["players"] > 1 else 0) and load + q["ms"] <= c.load), None)
+            room, elders, load, mb = self.sides[0].free(), self.sides[1].free(), sum(p.ms for p in self.parties), sum(p.mb for p in self.parties)
+            q = next((q for q in self.queue if q["rows"] <= len(room) + (min(len(elders), q["envs"] * (q["players"] // 2)) if q["players"] > 1 else 0) and load + q["ms"] <= c.load and mb + q["mb"] <= c.memory), None)
             if q is None:
                 break
             self.queue.remove(q)
@@ -197,7 +204,7 @@ class Life:
 
     def enter(self, p, q, room, elders):
         rng = self.rng
-        p.family, p.ms, p.cap, p.age, p.players = q["family"], q["ms"], q["cap"], 0, q["players"]
+        p.family, p.ms, p.mb, p.cap, p.age, p.players = q["family"], q["ms"], q["mb"], q["cap"], 0, q["players"]
         p.old, p.base, p.hold = np.zeros(p.rows, bool), np.zeros(p.rows, int), np.zeros(p.rows, int)
         p.fast, p.slow, p.good = np.zeros(p.rows), np.zeros(p.rows), np.zeros(p.rows)
         if p.players > 1:                                                                            # half of the tables have one side played by an earlier self
@@ -222,7 +229,7 @@ class Life:
             side = self.sides[int(p.old[r])]
             side.body[p.seat[r]], side.fresh[p.seat[r]] = (p, r), True
         self.parties.append(p)
-        self.visits += int((~p.old).sum())
+        self.news["visits"] += int((~p.old).sum())
 
     def done(self, p):
         """Leave when learning stops: the world is foreseen no better than long before, and utility rises no more."""
@@ -231,7 +238,7 @@ class Life:
         return p.age >= p.cap or not p.learning
 
     def leave(self, p):
-        self.past[p.id] = [float(x) for x in np.maximum(np.median(p.most, 0), 1e-6)]
+        self.news["past"][p.id] = [float(x) for x in np.maximum(np.median(p.most, 0), 1e-6)]
         for r in range(p.rows):
             side = self.sides[int(p.old[r])]
             side.body[p.seat[r]], side.fresh[p.seat[r]] = None, True
@@ -260,15 +267,23 @@ class Life:
         put = lambda a: torch.from_numpy(a).to(dev, non_blocking=True)                               # noqa: E731
         return (put(np.concatenate(idx)), put(np.concatenate(x)), put(np.concatenate(much))), dict({n: put(a) for n, a in flat.items()}, legal=put(legal))
 
+    def hear(self, side, link):
+        """What everybody wrote at the last moment goes into the field. The gradient follows what the own bodies wrote."""
+        if side.said is not None:
+            whole = link.collect()
+            side.field, side.said = side.m.stir(side.field, whole if whole is side.said else whole + (side.said - side.said.detach())), None
+
     def step(self, tape):
-        c, did = self.c, []
-        for k, side in enumerate(self.sides):
+        did = []
+        for k, (side, link) in enumerate(zip(self.sides, (self.link, self.own))):
             if k and all(b is None for b in side.body):
                 did.append(None)
                 continue
             see, world = self.gather(k)
             with torch.set_grad_enabled(k == 0 and tape is not None):
-                side.field, local, rows, bins = moment(side.m, side.st, side.lay, side.field, see, world, tape if k == 0 else None, self.gen)
+                self.hear(side, link)
+                side.said, local, rows, bins = moment(side.m, side.st, side.lay, side.field, see, world, tape if k == 0 else None, self.gen)
+            link.post(side.said)
             full = torch.full((side.lay.n_eff,), 3, dtype=torch.long, device=self.device)
             full[rows] = bins
             did.append((local.cpu().numpy(), full.cpu().numpy()))
@@ -281,13 +296,14 @@ class Life:
                         d[mine] = did[k][1][p.hold[mine][:, None] + 1 + np.arange(p.k)]
             p.send(b, d)
         list(self.eyes.map(Party.recv, self.parties))
-        self.moments += sum(int((~p.old).sum()) for p in self.parties)
+        self.news["moments"] += sum(int((~p.old).sum()) for p in self.parties)
         for k, v in self.sides[0].st.pulse.items():
             self.pulse[k] = max(self.pulse[k], float(v)) if k == "deepest" else self.pulse[k] + float(v)
         self.beat += 1
 
     # ------------------------------------------------------------ one window
-    def window(self):
+    def window(self, orders=None):
+        """Some moments, one step of the gradient rule, and what the workers have to tell each other. `orders`, given by the first worker, reach all of them; returns the ones that hold."""
         c, live = self.c, self.sides[0]
         self.reseat()
         for side in self.sides:
@@ -300,22 +316,39 @@ class Life:
         kin = torch.tensor([-1 if b is None else self.kin[b[0].family] for b in live.body], device=self.device)
         night, gift, note = dream(self.m, live.st, live.lay, live.field.detach(), kin, self.rule, self.gen)
         born = self.rule(self.m, live.st, live.lay, tape, night, self.gen)
-        self.changed = self.skills.settle(self.m, tape, born, self.rule.opt)
-        for side in self.sides:
+        for side, link in zip(self.sides, (self.link, self.own)):
             side.st.let_go()
-            side.field = side.field.detach()
+            with torch.no_grad():
+                side.m.ready()
+                self.hear(side, link)
         if gift is not None and len(gift[0]):                                                        # what a dream found is tried in the real world at once
             live.st.wish_code[gift[0]], live.st.wish[gift[0]] = gift[1], True
-        self.windows += 1
         self.look_back(tape, note)
+        told = self.link.tell(dict(self.news, skills=self.skills.notes(tape, born), orders=orders))
+        self.changed = self.skills.settle(self.m, [x["skills"] for x in told], self.rule.opt)
+        self.remember(told)
+        self.windows += 1
         if self.windows % c.portrait == 0:
             self.selves.append(self.portrait())
-            if len(self.selves) > SELVES:
-                self.selves.pop(int(self.rng.integers(1, SELVES - 1)))                                # the first and the latest stay
+            if len(self.selves) > SELVES:                                                            # the first and the latest stay
+                self.selves.pop(int(np.random.default_rng([self.seed, self.windows]).integers(1, SELVES - 1)))
         if self.windows % 16 == 0:
             self.old.load_state_dict(self.selves[self.rng.integers(len(self.selves))])
             side = self.sides[1]
             side.st.quiver = torch.where(self.old.level[side.st.quiver.clamp(min=0)] > 0, side.st.quiver, -1)
+        return told[0]["orders"]
+
+    def remember(self, told):
+        for x in told:
+            self.been.update(x["been"])
+            self.past.update(x["past"])
+            self.moments, self.visits = self.moments + x["moments"], self.visits + x["visits"]
+            for i, v in x["strange"].items():
+                self.strange[i] = max(v, self.strange.get(i, 0.0))
+            for i in x["firsts"]:
+                self.firsts.setdefault(i, self.moments)
+        self.strange = dict(sorted(((k, v * 0.997) for k, v in self.strange.items()), key=lambda x: (-x[1], x[0]))[:40])
+        self.news = self.nothing()
 
     def look_back(self, tape, note):
         """Is there still something to learn for these bodies, and has something strange and strong happened?"""
@@ -333,32 +366,28 @@ class Life:
                 clearer = ((slow[s] - fast[s]) / (slow[s] + 1e-6)).mean()
                 better = ((p.fast - p.slow) / (np.abs(p.slow) + 1e-3))[mine].mean()
                 p.learning = clearer > 0.03 or better > 0.1
-                now = float(surprise[s].max())
-                self.strange[p.id] = max(now, self.strange.get(p.id, 0.0))
+                self.news["strange"][p.id] = max(float(surprise[s].max()), self.news["strange"].get(p.id, 0.0))
             else:
                 p.learning = True
             if (p.fast > 0).any() and p.id not in self.firsts:
-                self.firsts[p.id] = self.moments
-        self.strange = dict(sorted(((k, v * 0.997) for k, v in self.strange.items()), key=lambda x: -x[1])[:40])
+                self.news["firsts"].append(p.id)
         for k, v in dict(note, ends=sum(len(e["who"]) for e in tape.ends), courses=sum(len(e["who"]) for e in tape.closed), goals=sum(len(x[2]) for x in tape.tried), reached=sum(float(x[2].sum()) for x in tape.tried)).items():
             self.pulse["w_" + k] += v
 
     def report(self, seconds):
-        """Signs of life, to notice an engine that has gone dead."""
-        n, w = max(1, self.beat), max(1, self.beat / self.c.window)
-        g = lambda k: self.pulse[k] / n                                                              # noqa: E731
-        q = lambda k: self.pulse["w_" + k] / w                                                       # noqa: E731
-        fams = {p.family for p in self.parties}
-        here = sum(b is not None for b in self.sides[0].body)
-        want = sum(b is not None and b[0].wants[b[1]] for b in self.sides[0].body)
-        old = sum(b is not None for b in self.sides[1].body)
-        alive = int((self.m.level > 0).sum())
-        text = (f"window {self.windows} | visits {self.visits} in {len(self.been)} worlds | {here} bodies in {len(self.parties)} parties, {len(fams)} families | {self.moments / 1e6:.2f} M moments, {here * n / max(seconds, 1e-9):.0f} a second"
-                f" | field ears {g('ears'):.3f} open {g('ears_wide'):.3f} mouths {g('mouths'):.1f} news {g('news'):.3f} | law {g('law'):.3f} | thought {g('steps'):.2f} steps, turned {g('turned'):.2f} | goals {want} bodies, {q('goals'):.0f} ended {q('reached'):.0f} reached"
-                f" | dreams {q('dreams'):.0f} | moves {alive} (level {int(self.m.level.max())}, {self.skills.births} born), on {g('on'):.2f}, ended {q('ends'):.0f}, deepest {self.pulse['deepest']:.0f}, courses {q('courses'):.0f} | elders {old}, selves {len(self.selves)} | skipped {self.rule.skipped}")
+        """Signs of life, to notice an engine that has gone dead. Asked of all workers at the same window; the first one gets the line."""
+        body = [b for b in self.sides[0].body if b is not None]
+        mine = dict(self.pulse, n=self.beat, bodies=len(body), parties=len(self.parties), fams={p.family for p in self.parties}, own=sum(bool(b[0].wants[b[1]]) for b in body), elders=sum(b is not None for b in self.sides[1].body), skipped=self.rule.skipped)
         self.pulse.clear()
-        self.beat = 0
-        return text
+        self.beat, told = 0, self.link.tell(mine)
+        n, many = max(1, told[0]["n"]), len(told)
+        g = lambda k: sum(x.get(k, 0.0) for x in told) / n / many                                    # noqa: E731
+        q = lambda k: sum(x.get("w_" + k, 0.0) for x in told) / n * self.c.window                    # noqa: E731
+        s = lambda k: sum(x[k] for x in told)                                                        # noqa: E731
+        return (f"window {self.windows} | visits {self.visits} in {len(self.been)} worlds, something won in {len(self.firsts)} | {s('bodies')} bodies, {s('parties')} parties, {len(set().union(*(x['fams'] for x in told)))} families | {self.moments / 1e6:.2f} M moments,"
+                f" {s('bodies') * n / max(seconds, 1e-9):.0f} a second | foresight {g('wrong'):.3f} | field ears {g('ears'):.3f} open {g('ears_wide'):.3f} mouths {g('mouths'):.1f} news {g('news'):.3f} | law {g('law'):.3f} | thought {g('steps'):.2f} steps, turned"
+                f" {g('turned'):.2f} | own goals {s('own')} bodies, {q('goals'):.0f} ended {q('reached'):.0f} reached | dreams {q('dreams'):.0f} | moves {int((self.m.level > 0).sum())} (level {int(self.m.level.max())}, {self.skills.births} born), on {g('on'):.2f},"
+                f" ended {q('ends'):.0f}, deepest {max(x.get('deepest', 0.0) for x in told):.0f}, courses {q('courses'):.0f} | elders {s('elders')}, selves {len(self.selves)} | pull {self.rule.pull:.2f} skipped {self.rule.skipped}")
 
     def close(self):
         for p in self.parties:

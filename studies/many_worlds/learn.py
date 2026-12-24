@@ -6,6 +6,7 @@ import math
 import torch
 import torch.nn.functional as F
 
+from .link import Alone
 from .mind import held, seg_logp
 from .moment import ACT, MID
 
@@ -13,8 +14,8 @@ WEIGH = dict(fore=1.0, far=0.5, rest=0.5, show=1.5, undo=0.15, arrive=0.3, act=1
 
 
 class Rule:
-    def __init__(self, m, c):
-        self.c = c
+    def __init__(self, m, c, link=None):
+        self.c, self.link, self.weights = c, link or Alone(), list(m.parameters())
         self.opt = torch.optim.Adam(m.parameters(), lr=c.lr, betas=(0.9, 0.99), eps=1e-5)
         self.spread = torch.ones(len(c.gammas), device=next(m.parameters()).device)
         self.usual_gain = 0.0
@@ -36,12 +37,15 @@ class Rule:
         return ((a / self.spread) * w).sum(-1).clamp(-4, 4)
 
     def __call__(self, m, st, lay, tape, dreamt, gen):
-        """One step of the rule on one window. Returns the courses that were swallowed, for the library."""
+        """One step of the rule on one window, the same step for all workers. Returns the courses that were swallowed, for the library."""
         c, w = self.c, WEIGH
         v, r = torch.stack(tape.v), torch.stack(tape.r)
         with torch.no_grad():
             a = self.later(r, v)
-            self.spread = torch.lerp(self.spread, a.square().mean((0, 1)).sqrt().clamp(min=0.02), 0.02 if self.steps > 50 else 0.2)
+            here = lay.eff_count > 0
+            usual = a[:, here].square().mean((0, 1)).sqrt().clamp(min=0.02)
+            self.link.mean([usual])
+            self.spread = torch.lerp(self.spread, usual, 0.02 if self.steps > 50 else 0.2)
             score, true = self.mix(a), a + v[:-1]
             self.last = a[..., MID]
         awake = torch.stack(tape.awake)[:-1].float()
@@ -49,8 +53,9 @@ class Rule:
         tape.add("act", -(score * torch.stack(tape.logp)[:-1] * awake).sum()[None] / few)
         tape.add("act", -c.entropy * (torch.stack(tape.ent)[:-1] * awake).sum()[None] / few)
         tape.count["act"] = 1.0
-        tape.add("value", F.smooth_l1_loss(v[:-1], true, reduction="none").sum(-1))
-        self.thought(tape, score, true, v)
+        tape.add("value", F.smooth_l1_loss(v[:-1], true, reduction="none").sum(-1)[:, here])
+        self.known(m, tape)
+        self.thought(m, tape, score, true, v)
         self.far(m, tape, gen)
         self.jumps(m, tape)
         self.goals(m, tape)
@@ -61,23 +66,51 @@ class Rule:
         self.opt.zero_grad(set_to_none=True)
         loss.backward()
         m.settle()
-        if bool(torch.isfinite(torch.nn.utils.clip_grad_norm_(m.parameters(), c.clip))):
+        with torch.no_grad():
+            for p in self.weights:
+                if p.grad is None:
+                    p.grad = torch.zeros_like(p)
+            self.link.mean([p.grad for p in self.weights])
+        self.pull = float(torch.nn.utils.clip_grad_norm_(self.weights, c.clip))
+        if math.isfinite(self.pull):
             self.opt.step()
         else:
             self.skipped += 1
         self.steps += 1
         return born
 
-    def thought(self, tape, score, true, v):
+    def known(self, m, tape):
+        """What was foreseen for the next moment; what the pieces look like, told from the whole sight as it is and as it was foreseen; and which button it was, told from the change alone. The last is what makes codes say something, and goals speak
+        of what a body can bring about."""
+        s, shat, rest, true, known = (torch.cat([x[k] for x in tape.at]) for k in ("s", "shat", "rest", "true", "known"))
+        tape.add("fore", (shat - s.detach()).square().mean(-1), known)
+        tape.add("rest", F.smooth_l1_loss(rest[:, :2], true[:, :2], reduction="none").sum(-1) + 0.2 * F.binary_cross_entropy_with_logits(rest[:, 2], true[:, 2], reduction="none"), known)
+        b, pos, kind, x, sure = (torch.cat(z) for z in zip(*tape.seen))
+        tape.add("show", (m.show(s[b], pos, kind) - x).square().mean(-1))
+        tape.add("show", (m.show(shat[b], pos, kind) - x).square().mean(-1), sure)
+        ctx = m.undo_goal(torch.cat([x[3] for x in tape.turned]))
+        codes, b, hit = (torch.cat(z) for z in zip(*tape.asked))
+        if len(b):
+            lp = seg_logp(m.undo_out(F.gelu(m.undo_code(codes) * (1 + ctx[b]) + ctx[b]))[:, 0], b, len(ctx))
+            tape.add("undo", -lp[hit])
+        codes, b, turned = (torch.cat([x[k] for x in tape.turned]) for k in range(3))
+        if len(b):
+            which = (m.dial_values(torch.arange(self.c.dial, device=b.device))[None] - turned[:, None]).abs().argmin(-1)
+            tape.add("undo", 0.5 * F.cross_entropy(m.undo_dial(F.gelu(m.undo_code(codes) * (1 + ctx[b]) + ctx[b])), which, reduction="none"))
+
+    def thought(self, m, tape, score, true, v):
         """Was going on worth it? It was as far as it made the choice better or the outlook truer. This is what the mind learns to expect of its next inner step."""
-        for x in tape.thought:
+        if not tape.thought:
+            return
+        after = m.value(torch.cat([x["at"] for x in tape.thought])).split([len(x["who"]) for x in tape.thought])
+        for x, new in zip(tape.thought, after):
             t, who = x["t"], x["who"]
             if t >= len(true):
                 continue
-            tape.add("value", F.smooth_l1_loss(x["v"], true[t, who], reduction="none").sum(-1))
+            tape.add("value", F.smooth_l1_loss(new, true[t, who], reduction="none").sum(-1))
             with torch.no_grad():
                 goal = true[t, who, MID]
-                gain = (score[t, who] * x["changed"]).clamp(-1, 1) + (v[t, who, MID] - goal).abs() - (x["v"][:, MID] - goal).abs()
+                gain = (score[t, who] * x["changed"]).clamp(-1, 1) + (v[t, who, MID] - goal).abs() - (new[:, MID] - goal).abs()
                 each = (gain / (x["steps"] - 1).clamp(min=1)).clamp(-1, 1)
             for rows, said in x["worth"]:
                 tape.add("worth", F.smooth_l1_loss(said, each[rows], reduction="none", beta=0.1))
@@ -88,18 +121,17 @@ class Rule:
         long = min(5, t - 2)
         if long < 2:
             return
-        for t0 in {int(torch.randint(0, t - long, (1,), generator=gen, device=gen.device)) for _ in range(2)}:
-            x = tape.at[t0]
-            i, w, y, s, heard, top, goal = (x[k] for k in ("i", "w", "y", "s", "heard", "top", "goal"))
-            for h in range(long):
-                code = tape.at[t0 + h]["code"]
-                s, rest = m.foresee(i, w, y, s, code, torch.zeros(len(i), device=i.device))
-                then = tape.at[t0 + h + 1]
-                if h:
-                    tape.add("far", (s - then["s"].detach()).square().mean(-1) + 0.5 * F.smooth_l1_loss(rest[:, :2], torch.stack([then["u"], then["c"]], -1), reduction="none").sum(-1))
-                feel = torch.cat([rest[:, :2], torch.zeros(len(i), m.c.feel - 2, device=i.device)], -1)
-                i, w = m.core(i, w, s, torch.zeros_like(s), code, top, feel, heard, y, goal)
-                i = m.first_step(i, y)
+        first = torch.randperm(t - long, generator=gen, device=gen.device)[:2].tolist()
+        both = lambda k, h=0: torch.cat([tape.at[t0 + h][k] for t0 in first])                        # noqa: E731
+        i, w, y, s, heard, top, goal = (both(k) for k in ("i", "w", "y", "s", "heard", "top", "goal"))
+        for h in range(long):
+            code = both("code", h)
+            s, rest = m.foresee(i, w, y, s, code, torch.zeros(len(i), device=i.device))
+            if h:
+                tape.add("far", (s - both("s", h + 1).detach()).square().mean(-1) + 0.5 * F.smooth_l1_loss(rest[:, :2], both("true", h + 1)[:, :2], reduction="none").sum(-1), both("known", h + 1))
+            feel = torch.cat([rest[:, :2], torch.zeros(len(i), m.c.feel - 2, device=i.device)], -1)
+            i, w = m.core(i, w, s, torch.zeros_like(s), code, top, feel, heard, y, goal)
+            i = m.first_step(i, y)
 
     def jumps(self, m, tape):
         """Where a whole move led, foreseen in one step, so that thought reaches as far as its moves do."""
@@ -162,6 +194,6 @@ class Rule:
             ld = F.cross_entropy(m.hand_dial(h[d_rows]), set_to, reduction="none") * chose_act[jd]
             nll = nll + torch.zeros(len(k), device=k.device).index_add(0, jd, ld) / count.float().sqrt()
         tape.add("swallow", nll + ends)
-        self.usual_gain = 0.98 * self.usual_gain + 0.02 * float(gain.mean())
+        self.usual_gain = 0.98 * self.usual_gain + 0.02 * float(gain.mean())                         # each worker's own
         tape.add("border", -(gain - self.usual_gain).clamp(-1, 1) * x["border"])
         return dict(code=code.detach(), worth=x["worth"], level=x["level"] + 1, who=body)

@@ -8,8 +8,8 @@ from dataclasses import dataclass
 @dataclass
 class Size:
     # how many live at once
-    seats: int = 224            # bodies the present mind wears at the same moment
-    elders: int = 32            # seats of an earlier self, only in worlds with several players
+    seats: int = 128            # bodies the present mind wears at the same moment, in each worker
+    elders: int = 12            # seats of an earlier self, only in worlds with several players
     window: int = 16            # moments between two steps of the gradient rule
     # one sense
     piece: int = 192            # numbers in a piece of any sight: 8x8 pixels in 3 colours, 16 readings, 24 symbols
@@ -64,7 +64,9 @@ class Size:
     crowd: int = 20             # most players at one table
     ahead: int = 6              # worlds that are opened before they are needed
     portrait: int = 200         # windows between two pictures of the present self, the opponents of later
-    load: float = 45.0          # milliseconds of one core that all worlds together may take per moment
+    load: float = 150.0         # milliseconds of one core that all worlds of a worker together may take per moment, as `worlds.json` has it
+    memory: float = 2000.0      # megabytes that they may take
+    eyes: int = 2               # threads that look at the worlds
     stay: int = 256             # a visit lasts at least this long
     half: str = "bfloat16"      # matrix products in half precision where the processor has them ("" = never)
 
@@ -74,9 +76,9 @@ class Size:
 
 PRESETS = {
     "cpu": Size(),
-    "gpu": Size(seats=640, elders=96, window=24, read=128, col=64, bind=256, sight=256, fast=512, slow=128, pre=48, post=48, slots=512, word=64, code=48, hand=96, thoughts=8, options=8, goal=48, quiver=12,
-                library=512, course=16, lr=4e-4, dreams=512, dream_long=12, load=110.0, half=""),
+    # the same mind on a graphics card, where it wears more bodies: a life can move between the two
+    "gpu": Size(seats=512, elders=64, dreams=384, load=200.0, memory=3500.0, ahead=10, half=""),
     # the same program with everything narrow, for the tests
     "small": Size(seats=24, elders=8, window=6, read=24, col=12, bind=24, sight=24, fast=32, slow=16, pre=8, post=8, slots=16, word=8, ears=2, code=8, hand=16, thoughts=3, options=3, goal=8, quiver=3, library=12, course=5,
-                  dreams=8, dream_long=3, party=3, crowd=8, ahead=3, portrait=4, load=12.0, stay=12),
+                  dreams=8, dream_long=3, party=3, crowd=8, ahead=3, portrait=4, load=60.0, stay=12),
 }

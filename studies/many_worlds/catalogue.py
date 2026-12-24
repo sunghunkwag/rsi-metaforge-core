@@ -1,12 +1,15 @@
-"""Which worlds there are. Opens every world that this mind may live in through the same adapter as life does and writes down its size and what a moment of it costs, so that a life can plan ahead without looking at a clock.
+"""Which worlds there are. Opens every world that this mind may live in through the same adapter as life does and writes down its size, what a moment of it costs, how much memory it takes and whether it gives that back, so that a life can
+plan ahead without looking at a clock.
 
     python -m studies.many_worlds.catalogue [part of a name]
+    python -m studies.many_worlds.catalogue --memory
 
-A world that crashes takes only its own process with it and is left out.
+A world that crashes takes only its own process with it and is left out. A busy computer makes a world look dearer than it is, never cheaper, so of all times that were ever taken here the shortest is kept.
 """
 from __future__ import annotations
 
 import collections
+import ctypes
 import json
 import os
 import re
@@ -37,6 +40,21 @@ def families():
     return out
 
 
+def memory():
+    """Megabytes of this process and the ones it started, after what is free has been given back."""
+    ctypes.CDLL("libc.so.6").malloc_trim(0)
+    mine, total = {os.getpid()}, 0
+    for d in sorted((d for d in os.listdir("/proc") if d.isdigit()), key=int):
+        try:
+            state = open(f"/proc/{d}/stat").read().rsplit(")", 1)[1].split()
+            if int(d) in mine or int(state[1]) in mine:
+                mine.add(int(d))
+                total += int(open(f"/proc/{d}/statm").read().split()[1])
+        except (OSError, IndexError):
+            pass
+    return total * os.sysconf("SC_PAGE_SIZE") / 1e6
+
+
 def visit(i, cache):
     import numpy as np
 
@@ -54,8 +72,35 @@ def visit(i, cache):
         p.now = p.show(x)
         engine, sight = engine + b - a, sight + time.perf_counter() - b
         assert np.isfinite(p.now["x"]).all() and np.isfinite(p.now["u"]).all()
+    size = dict(players=p.rows // 2, pieces=p.pieces, n=p.n, k=p.k)
     p.close()
-    return dict(ms=round(engine / k / 2 * 1e3, 3), look=round(sight / k / p.rows * 1e3, 3), open=round(opened, 2), players=p.rows // 2, pieces=p.pieces, n=p.n, k=p.k)
+    return dict(ms=round(engine / k / 2 * 1e3, 3), look=round(sight / k / (size["players"] * 2) * 1e3, 3), open=round(opened, 2), **size)
+
+
+def weigh(ids):
+    """What a further world of an engine takes on the average, and what it never gives back. The first world brings the engine itself with it and is not counted; and since engines keep pictures and shapes for the next time, only what a second round
+    over the same worlds leaves behind is lost."""
+    import numpy as np
+
+    from .worlds import Party
+    took, after = [], []
+    with tempfile.TemporaryDirectory() as room:
+        os.chdir(room)
+        for i in ids + ids:
+            before = memory()
+            try:
+                p = Party(i, 1, 2, os.path.join(room, "cache"))
+                for _ in range(4):
+                    p.send(np.zeros(p.rows, int) if p.n else np.full(p.rows, -1), np.full((p.rows, p.k), 3))
+                    p.recv()
+                took.append(memory() - before)
+                p.close()
+                del p
+            except Exception as e:                                                                   # noqa: BLE001
+                print(i, repr(e)[:200], flush=True)
+            after.append(memory())
+            if len(took) > 1:
+                print("@" + json.dumps(dict(mb=round(max(0.0, sum(took[1:]) / (len(took) - 1) / 2), 1), lost=round((after[-1] - after[len(ids) - 1]) / 2 / len(ids), 1) if len(after) == 2 * len(ids) else 0.0)), flush=True)
 
 
 def work(fam, ids):
@@ -69,28 +114,42 @@ def work(fam, ids):
             print("@" + json.dumps(dict(id=i, family=fam, **d)), flush=True)
 
 
+def child(*a, wait):
+    try:
+        out = subprocess.run([sys.executable, "-m", "studies.many_worlds.catalogue", *a], capture_output=True, text=True, timeout=wait, cwd=os.path.dirname(os.path.dirname(HERE))).stdout
+    except subprocess.TimeoutExpired as e:
+        out = e.stdout.decode() if isinstance(e.stdout, bytes) else e.stdout or ""
+    return [json.loads(x[1:]) for x in out.splitlines() if x.startswith("@{")]
+
+
 def main():
     part = sys.argv[1] if len(sys.argv) > 1 else ""
-    jobs = [(f, v[j:j + 8]) for f, ids in families().items() for v in [[i for i in ids if part in i]] for j in range(0, len(v), 8)]
-    found = [] if not os.path.exists(FILE) else [w for w in json.load(open(FILE)) if part and part not in w["id"]]
+    known = json.load(open(FILE)) if os.path.exists(FILE) else []
+    found = known if part == "--memory" else [w for w in known if part and part not in w["id"]]
+    old = {w["id"]: w for w in known}
+    jobs = [] if part == "--memory" else [(f, v[j:j + 8]) for f, ids in families().items() for v in [[i for i in ids if part in i]] for j in range(0, len(v), 8)]
 
     def run(job):
         fam, left = job
         while left:
-            try:
-                p = subprocess.run([sys.executable, "-m", "studies.many_worlds.catalogue", "--work", fam, *left], capture_output=True, text=True, timeout=60 + 20 * len(left), cwd=os.path.dirname(os.path.dirname(HERE)))
-                out = p.stdout
-            except subprocess.TimeoutExpired as e:
-                out = e.stdout.decode() if isinstance(e.stdout, bytes) else e.stdout or ""
-            got = [json.loads(x[1:]) for x in out.splitlines() if x.startswith("@{")]
+            got = child("--work", fam, *left, wait=60 + 20 * len(left))
             for d in got:
                 print(d["id"], d.get("error", "ok"), flush=True)
-            found.extend(d for d in got if "error" not in d)
+            found.extend({**d, "ms": min(d["ms"], old.get(d["id"], d)["ms"])} for d in got if "error" not in d)
             if len(got) < len(left):
                 print(left[len(got)], "crashed", flush=True)
             left = left[len(got) + 1:]
-    with ThreadPoolExecutor(os.cpu_count() or 1) as ex:
+
+    def heavy(f):
+        here = sorted((w for w in found if w["family"] == f), key=lambda w: w["id"])
+        got = (child("--weigh", *[here[int(j * len(here) / 9)]["id"] for j in range(9)], wait=300) or [dict(mb=0.0, lost=0.0)])[-1]
+        for w in here:
+            w.pop("lost", None)
+            w.update(mb=got["mb"], **(dict(lost=got["lost"]) if got["lost"] > 10 else {}))
+        print(f, got, flush=True)
+    with ThreadPoolExecutor(max(1, (os.cpu_count() or 2) - 1)) as ex:
         list(ex.map(run, jobs))
+        list(ex.map(heavy, sorted({w["family"] for w in found})))
     found.sort(key=lambda w: (w["family"], w["id"]))
     with open(FILE, "w") as f:
         f.write("[\n" + ",\n".join(json.dumps(w) for w in found) + "\n]\n")
@@ -98,4 +157,4 @@ def main():
 
 
 if __name__ == "__main__":
-    work(sys.argv[2], sys.argv[3:]) if sys.argv[1:2] == ["--work"] else main()
+    work(sys.argv[2], sys.argv[3:]) if sys.argv[1:2] == ["--work"] else weigh(sys.argv[2:]) if sys.argv[1:2] == ["--weigh"] else main()

@@ -18,6 +18,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
+from . import fused
 from .config import Size
 
 POS = 20                                                         # numbers that say where in a sight a piece lies
@@ -217,7 +218,7 @@ class Mind(nn.Module):
         self.fore_in, self.fore_sight, self.fore_rest = Lin(state + c.post + c.sight + c.code + 1, 2 * c.sight), Lin(2 * c.sight, c.sight), Lin(2 * c.sight, 4)
         self.critic_in, self.critic = Lin(state + c.post + c.code + c.goal, c.sight), Lin(c.sight, len(c.gammas))
         # thought
-        self.inner_in, self.inner_rec = Lin(c.fast + c.code + c.post + 10, 2 * c.fast), Lin(c.fast, 2 * c.fast, bias=False)
+        self.inner_in, self.inner_rec, self.first_in = Lin(c.fast + c.code + c.post + 10, 2 * c.fast), Lin(c.fast, 2 * c.fast, bias=False), Lin(c.post, 2 * c.fast)
         self.restart, self.worth, self.bend = Lin(c.fast, 1), Lin(c.fast, 1), Lin(c.fast, c.code)
         # goals
         self.phi = Lin(c.sight, c.goal)
@@ -233,7 +234,9 @@ class Mind(nn.Module):
             self.stop.bias.fill_(-2.0)
             self.border.bias.fill_(-1.5)
             self.worth.bias.fill_(2 * c.price)
-            self.ear.bias.fill_(-2.0)
+            for x, by in ((self.ear_in, 4.0), (self.mouth_in, 4.0), (self.ear, 6.0), (self.mouth, 6.0)):       # ears and mouths are choosy from the beginning, each body in its own way
+                x.weight.mul_(by)
+            self.ear.bias.fill_(-2.5)
             self.mouth.bias.copy_(torch.linspace(-3.5, -9.0, c.slots).repeat(c.mouths))       # some places are written over at every moment, others hardly ever
             pace = torch.logspace(math.log10(1 / 6), math.log10(1 / 600), c.slow)              # slow states of many speeds
             self.slow_in.bias[: c.slow] = torch.log(pace / (1 - pace))
@@ -257,7 +260,7 @@ class Mind(nn.Module):
         b, pos = lay.piece_body[idx], lay.piece_pos[idx]
         e = F.gelu(self.read_in(x) * (1 + self.read_kind(lay.piece_kind[idx])) + self.read_pos(pos))
         old = col[idx]
-        near = col[lay.side[idx].reshape(-1)].view(len(idx), 4, col.shape[1]).mean(1)
+        near = col.detach()[lay.side[idx].reshape(-1)].view(len(idx), 4, col.shape[1]).mean(1)
         new = drift(old, self.col_in(e) + self.col_rec(old) + self.col_side(near) + self.col_top(state)[b])
         total = total.index_add(0, b, self.con(new - old) * self.con_pos(pos))
         return col.index_copy(0, idx, new), total, ln(self.sight(total * lay.scale))
@@ -272,17 +275,20 @@ class Mind(nn.Module):
         heard = torch.einsum("nes,sw->new", gates, field) / gates.square().sum(-1, keepdim=True).add(1e-3).sqrt()
         return heard.flatten(1), gates
 
-    def speak(self, field, state, awake):
-        """All write at once; then the field stirs by itself. That costs next to nothing for each body, because there is only one field."""
+    def speak(self, state, here):
+        """What all bodies write at this moment, added up: how much at every place, and what."""
         c = self.c
-        gates = (torch.sigmoid(self.mouth(torch.tanh(self.mouth_in(state)))) * awake[:, None]).view(-1, c.slots)
+        gates = (torch.sigmoid(self.mouth(torch.tanh(self.mouth_in(state)))) * here[:, None]).view(-1, c.slots)
         words = torch.tanh(self.say(state)).view(-1, c.word)
-        much = gates.sum(0)[:, None]
-        new = (gates.t() @ words) / (much + 1e-4)
-        field = torch.lerp(field, new, 1 - torch.exp(-much))
+        return torch.cat([gates.sum(0)[:, None], gates.t() @ words], 1), gates
+
+    def stir(self, field, said):
+        """All write at once; then the field moves by itself. That costs next to nothing for each body, because there is only one field."""
+        much = said[:, :1]
+        field = torch.lerp(field, said[:, 1:] / (much + 1e-4), 1 - torch.exp(-much))
         mixed = field + self.stir_a(field.t()).t()
         mixed = torch.tanh(mixed + self.stir_c(F.gelu(self.stir_b(mixed))))
-        return torch.lerp(field, mixed, torch.sigmoid(self.stir_gate)), gates
+        return torch.lerp(field, mixed, torch.sigmoid(self.stir_gate))
 
     # -- core
     def core(self, f, w, s, err, code, top, feel, heard, y, goal):
@@ -294,8 +300,11 @@ class Mind(nn.Module):
     def law(self, z, x, y, e, mood):
         """One step in the life of every plastic connection. It is told what came in, what went out, what was foreseen wrongly and how utility moved."""
         k, n, i, j = z.shape
+        told = self.law_y[:, None, None] * y + self.law_e[:, None, None] * e + self.law_mood(mood).t()[:, :, None]
+        if z.device.type == "cpu" and (k, len(told), j % 16) == (4, 8, 0) and fused.code():
+            return fused.Law.apply(z, x, told, self.law_z, self.law_x, self.law_o, self.law_b)
         a = (self.law_z @ z.reshape(k, -1)).view(-1, n, i, j)
-        a = torch.tanh(a + self.law_x[:, None, None, None] * x[None, :, None, :] + (self.law_y[:, None, None] * y + self.law_e[:, None, None] * e + self.law_mood(mood).t()[:, :, None])[..., None])
+        a = torch.tanh(a + self.law_x[:, None, None, None] * x[None, :, None, :] + told[..., None])
         gate, new = (self.law_o @ a.reshape(a.shape[0], -1) + self.law_b[:, None]).view(2 * k, n, i, j).chunk(2, 0)
         return torch.lerp(z, torch.tanh(new), torch.sigmoid(gate))
 
@@ -309,24 +318,26 @@ class Mind(nn.Module):
         z = F.gelu(self.fore_in(torch.cat([i, w, y, s, code, jump[:, None]], -1)))
         return ln(s + self.fore_sight(z)), self.fore_rest(z)                      # the next sight; utility, cost, an end, how long it takes
 
-    def value(self, i, w, y, top, goal):
-        return self.critic(F.gelu(self.critic_in(torch.cat([i, w, y, top, goal], -1))))
+    def value(self, *state):
+        """Of (i, w, y, top, goal), one by one or already joined."""
+        return self.critic(F.gelu(self.critic_in(torch.cat(state, -1) if len(state) > 1 else state[0])))
 
     def inner(self, i, note):
         return drift(i, self.inner_in(note) + self.inner_rec(ln(i)), -1.0)
 
     def first_step(self, i, y):
         """Trained to arrive at once where long thought arrived."""
-        note = torch.zeros(len(i), self.inner_in.in_features, device=i.device)
-        return self.inner(i, torch.cat([note[:, : -10 - y.shape[1]], y, note[:, :9], note[:, :1] + 1], -1))
+        return drift(i, self.first_in(y) + self.inner_rec(ln(i)), -1.0)
 
     # -- hand
     def touch(self, st, lay, rows):
         """Every button, joint or move as it feels at this moment: what it has done so far, and what is now at the place where it mostly acts."""
         kind = F.one_hot(lay.eff_kind[rows], 4).float()
         used = torch.log1p(st.presses[rows])[:, None] / 4
-        rest = torch.cat([kind, used, (used == 0).float(), st.level[rows, None].float() / 4, (st.place[rows] >= 0).float()[:, None]], -1)
-        at = st.col[st.place[rows].clamp(min=0)] * rest[:, -1:]
+        place = st.place[rows]
+        rest = torch.cat([kind, used, (used == 0).float(), st.level[rows, None].float() / 4, (place >= 0).float()[:, None]], -1)
+        known = (place >= 0).nonzero()[:, 0]
+        at = torch.zeros(len(rows), self.c.col, device=rest.device).index_copy(0, known, st.col[place[known]])
         return self.touch_in(torch.cat([st.codes[rows], at, rest], -1))
 
     def weigh(self, felt, ctx, b):

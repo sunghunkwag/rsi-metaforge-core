@@ -7,7 +7,10 @@ Any sight becomes pieces of 192 numbers: 8x8 pixels in 3 colours, one cell of a 
 """
 from __future__ import annotations
 
+import os
 import re
+import subprocess
+import sys
 
 import numpy as np
 
@@ -75,7 +78,7 @@ class Picture:
             at = at.reshape(SIDE // 8, 8, SIDE // 8, 8, -1).transpose(0, 2, 1, 3, 4).reshape(64, 64, 1, -1)
             lens.append(at * per_pixel + (np.arange(ch) * per_colour)[None, None, :, None] + r * size)
         t = max(x.shape[-1] for x in lens)
-        self.lens = np.stack([np.broadcast_to(x, (64, 64, ch, t)) if x.shape[-1] in (1, t) else x.repeat(2, -1) for x in lens]).transpose(4, 0, 1, 2, 3).astype(np.intp)
+        self.lens = np.ascontiguousarray(np.stack([np.broadcast_to(x, (64, 64, ch, t)) if x.shape[-1] in (1, t) else x.repeat(2, -1) for x in lens]).transpose(4, 0, 1, 2, 3).astype(np.intp))
         if ch == 3:
             mix = np.stack([np.eye(3)[rng.permutation(3)] * np.where(rng.random(3) < 0.25, -1, 1) * rng.uniform(0.7, 1.2, 3) + rng.normal(size=(3, 3)) * 0.15 for _ in range(rows)])
         else:
@@ -83,6 +86,12 @@ class Picture:
             mix /= np.linalg.norm(mix, axis=(1, 2), keepdims=True) / np.sqrt(3)
         self.mix, self.last = mix.astype(np.float32), None
         self.pos, self.side = grid(rng, rows, SIDE // 8, SIDE // 8)
+
+    def __getstate__(self):
+        return dict(self.__dict__, lens=self.lens.astype(np.int32))
+
+    def __setstate__(self, d):
+        self.__dict__.update(d, lens=d["lens"].astype(np.intp))
 
     def look(self, a):
         x = np.take(a, self.lens)                                                                    # [taps, rows, 64 pieces, 64 points, colours]
@@ -385,6 +394,47 @@ class Pool:
         self.env.close()
 
 
+def serve(ears: int, mouth: int):
+    """The other end of `Apart`: a process that holds one pool and nothing else."""
+    from multiprocessing.connection import Connection
+    ears, mouth = Connection(ears, writable=False), Connection(mouth, readable=False)
+    try:
+        pool = Pool(*ears.recv())
+        mouth.send({k: getattr(pool, k) for k in ("form", "owner", "seat", "bots", "table", "first")})
+        while (asked := ears.recv()) is not None:
+            pool.send(*asked)
+            mouth.send(pool.recv())
+    except (EOFError, BrokenPipeError):                          # the mind is gone
+        pass
+
+
+class Apart:
+    """The same as `Pool`, in a process of its own. For engines that never give back the memory they took: here it goes with the process."""
+
+    def __init__(self, id, envs, seed, pace, body, cache):
+        from multiprocessing.connection import Connection
+        a, b = os.pipe(), os.pipe()
+        self.child = subprocess.Popen([sys.executable, "-c", f"from {__name__} import serve; serve({a[0]}, {b[1]})"], pass_fds=(a[0], b[1]), env={**os.environ, "PYTHONPATH": os.pathsep.join(x for x in sys.path if x)})
+        os.close(a[0]), os.close(b[1])
+        self.mouth, self.ears = Connection(a[1], readable=False), Connection(b[0], writable=False)
+        self.mouth.send((id, envs, seed, pace, body, cache))
+        self.__dict__.update(self.ears.recv())
+
+    def send(self, a, awake):
+        self.mouth.send((a, awake))
+
+    def recv(self):
+        return self.ears.recv()
+
+    def close(self):
+        try:
+            self.mouth.send(None)
+        except OSError:
+            pass
+        self.mouth.close(), self.ears.close()
+        self.child.wait()
+
+
 class Dungeon:
     """NetHack as one more pool."""
 
@@ -417,9 +467,9 @@ class Dungeon:
 class Party:
     """Bodies that enter one world together. Everything but the engine is plain arrays and can be saved; the engine is opened again and gets the same moves once more."""
 
-    def __init__(self, id, seed, envs, cache, past=None):
+    def __init__(self, id, seed, envs, cache, past=None, apart=False):
         rng = np.random.default_rng(seed)
-        self.id, self.seed, self.envs, self.cache = id, seed, envs, cache
+        self.id, self.seed, self.envs, self.cache, self.apart = id, seed, envs, cache, apart
         self.start = dict(seed=int(rng.integers(1 << 30)), pace=float(np.exp(rng.uniform(np.log(0.7), np.log(1.5)))), body=int(rng.integers(1 << 20)) if rng.random() < 0.85 else None)
         self.log = []
         self.open()
@@ -434,7 +484,7 @@ class Party:
         self.now = self.show(now)
 
     def open(self):
-        self.engine = (Dungeon if self.id == "NetHack" else Pool)(self.id, self.envs, cache=self.cache, **self.start)
+        self.engine = (Dungeon if self.id == "NetHack" else Apart if self.apart else Pool)(self.id, self.envs, cache=self.cache, **self.start)
         self.awake, self.mask = self.engine.first["awake"], self.engine.first["legal"]
 
     def show(self, now):
@@ -463,6 +513,7 @@ class Party:
 
     # -- exact resuming
     def __getstate__(self):
+        """Everything but the engine; and with it the moves that lead the engine back to this moment."""
         d = {k: v for k, v in self.__dict__.items() if k not in ("engine", "log", "cache")}
         d["log"] = np.stack(self.log) if self.log else None
         return d
