@@ -243,17 +243,16 @@ class Learner:
         chose, chosen = self.chosen(free, T * bodies)
         loss["between"] = -1. * (told.view(T, bodies) * same * per).sum() / (same * chose).sum().clamp_min(1)
         loss["kin"], sign["alike"] = self.kinship(b, effect.view(T, bodies, -1), same)
-        with torch.no_grad():                                                                  # how much better than by chance, on buttons and on joints
-            can = torch.zeros(T * bodies, device=dev).index_add(0, free["at"], torch.ones(len(free["at"]), device=dev))
-            jointed = torch.zeros(T * bodies, dtype=torch.bool, device=dev).index_fill(0, free["at"][free["joint"]], True)
-            lift, often = torch.where(jointed, told + chosen * math.log(len(mind.values)), told + chose.flatten() * can.clamp_min(1).log()), torch.where(jointed, chosen, chose.flatten())
-            sign["knows"] = [float((lift * same.flatten() * k).sum() / (often * same.flatten() * k).sum().clamp_min(1)) for k in (~jointed, jointed)]
         # what comes of it
         gain, cost, end = mind.outcome(o["h_fore"]).split((mind.scale.n, mind.scale.n, 1), -1)
         loss["outcome"] = .2 * ((mind.scale.loss(gain, b["gain"]) + mind.scale.loss(cost, b["cost"]) + F.binary_cross_entropy_with_logits(end.squeeze(-1), b["ended"].float(), reduction="none")) * ~jump).sum() / (~jump).sum()
         # what it is worth, and what to do
         o["aim"] = torch.cat([b["aim"], b["own"].float().view(1, -1, 1).expand(T, -1, 1)], -1) * b["own"].view(1, -1, 1)
-        more, signs = self.steer(b, o, mind.core(mind.context(o, o["news"], o["aim"])), wrong.detach(), per)
+        more, signs, before = self.steer(b, o, mind.core(mind.context(o, o["news"], o["aim"])), wrong.detach(), per)
+        with torch.no_grad():                                                                  # how much more of a move can be told from what came of it than was known before it was made: buttons, joints
+            jointed = torch.zeros(T * bodies, dtype=torch.bool, device=dev).index_fill(0, free["at"][free["joint"]], True)
+            lift, often = (told - before.flatten()) * same.flatten(), torch.where(jointed, chosen, chose.flatten()) * same.flatten()
+            sign["knows"] = [float((lift * k).sum() / (often * k).sum().clamp_min(1)) for k in (~jointed, jointed)]
         loss["again"] = self.hindsight(b, o, per)
         loss["dream"], sign["dreamt"] = self.dream(b, o)
         # what kept helping in worlds that have nothing in common becomes what every body is born with
@@ -415,7 +414,7 @@ class Learner:
             lift = torch.where(joints > 0, told / can + math.log(len(mind.values)), told + can.log())
             sign = {"follows": [float((lift * led * k).sum() / (led * k).sum().clamp_min(1)) for k in (joints == 0, joints > 0)], "open_": float((wide * acts).sum() / acts.sum().clamp_min(1)), "value": value.mean((0, 1)).tolist(), "size": mind.size.tolist(), "gone": float((gone * aged).sum() / aged.sum().clamp_min(1)),
                     "deep": float(b["deep"].float().mean()), "calls": float((b["called"] > 0).float().mean()), "hit": float(b["hit"][:, b["own"]].float().mean()) if b["own"].any() else 0., **more, **also}
-        return loss, sign
+        return loss, sign, choice.detach()
 
     @staticmethod
     def next_tick(tick):
