@@ -16,7 +16,7 @@ import torch.nn.functional as F
 
 from .cells import SIGReg
 from .memory import PER_LEVEL, T, put_together
-from .mind import FIELD_CELLS, FIELD_WIDE, HALF, KEYS, LEVELS, N, OFFER, PAIRS, RANK, SIGHT, SLOTS, STREAMS, TAU, TOUCH, Mind
+from .mind import FIELD_CELLS, FIELD_WIDE, KEYS, LEVELS, N, OFFER, PAIRS, SHEETS, SIGHT, SLOTS, STREAMS, TAU, TOUCH, WAYS, Mind
 from .worlds import FINGERS
 
 FADE, CHAIN = math.exp(-1 / 100), .95                                                          # how much a tick of waiting costs, and how far credit is handed back
@@ -96,7 +96,7 @@ class Learner:
         fresh = b["fresh"].view(-1, 1, 1)                                                      # bodies that had just arrived: how they were born can still be changed
         s, signs = {**b["state"], "links": torch.where(fresh, mind.born, b["state"]["links"])}, b["signs"]
         codes = torch.where(b["fresh"][b["owner"]].unsqueeze(1), mind.newborn, b["codes"])
-        sign, sure, kept = signs[b["rows"]], b["sure"].float(), {k: [] for k in KEPT + ("wrong", "h_fore", "held", "went", "code", "did")}
+        sign, sure, kept = signs[b["rows"]], b["sure"].float(), {k: [] for k in KEPT + ("wrong", "h_fore", "off", "adds", "held", "went", "code", "did")}
         f = self.fields(b)
         echo = torch.zeros(f["groups"], FIELD_CELLS, FIELD_WIDE, device=y.device)              # always nought; it only carries back what others made of what was written
         for t in range(T):
@@ -116,9 +116,8 @@ class Learner:
                 echo = (echo - echo.detach()) * f["lasts"][t]
             for k in KEPT:
                 kept[k].append(s[k])
-            kept["wrong"].append(o["wrong"])
-            kept["h_fore"].append(o["h_fore"])
-            kept["did"].append(o["did"])
+            for k in ("wrong", "h_fore", "off", "adds", "did"):
+                kept[k].append(o[k])
             kept["code"].append(codes.index_select(0, b["free"]["row"][b["free_cut"][t]:b["free_cut"][t + 1]]))
         code = torch.cat(kept.pop("code"))
         out = {k: torch.stack(v) for k, v in kept.items()}
@@ -213,6 +212,10 @@ class Learner:
         near = ((rel / near + near.log()) * weight).sum() / weight.sum().clamp_min(1)
         rel, expect = torch.cat([x.detach() / mind.spread[i] for i, x in enumerate(far)]).clamp(.003, 20), torch.cat(expect).clamp_min(1e-3)
         loss["clock"] = .1 * (near + (rel / expect + expect.log()).sum() / max(sum(count), 1))
+        # the ways out of the plastic sheets turn to where most is left unforeseen
+        off = o["off"] * sure.view(T, 1, -1, 1)                                                # (T, L, B, N)
+        ways = mind.tell.unsqueeze(0)
+        loss["ways"] = .1 * ((off - (off @ ways.transpose(2, 3)) @ ways).square().sum((0, 2, 3)) / off.square().sum((0, 2, 3)).clamp_min(1e-6)).sum()
         # against collapse, seen only in what changes within a visit
         y = o["y"][:, 1:]
         share = torch.ones(bodies, device=dev).index_add(0, b["far_of"], torch.ones(b["n_far"], device=dev))
@@ -265,7 +268,8 @@ class Learner:
             sign["moves"] = moves.mean(1).tolist()
             sign["still"] = float((moves[0] < .2).float().mean())
             sign["share"] = float(off.square().mean() / (off.square().mean() + (centre - centre.mean(1, keepdim=True)).square().mean()))
-            sign["links"] = float((o["links"][-1, ..., 0] - b["state"]["links"][..., 0]).square().mean().sqrt())
+            sign["within"] = (1 - (o["off"].square().sum(-1) * sure.unsqueeze(1)).sum((0, 2)) / ((o["off"] + o["adds"]).square().sum(-1) * sure.unsqueeze(1)).sum((0, 2)).clamp_min(1e-6)).tolist()    # what was learned in the visit saves this share of the error
+            sign["links"] = float(o["links"][-1, ..., 0].square().mean().sqrt())
             sign["hint"] = float(o["hint"].square().mean().sqrt())
             sign["read"] = float(o["read"].square().mean().sqrt())
         return sign
@@ -459,8 +463,8 @@ class Learner:
                 s[k] = torch.where(half.view(1, n, SLOTS, *[1] * (x.ndim - 3)), x, y) if k in ("re", "im", "q") else x
             for k in ("read", "hint"):
                 s[k] = o[k].flatten(0, 1)[at_a]
-            thin = torch.from_numpy(np.argsort(dice.random((n, RANK)), 1) < RANK // 2).to(dev)  # which threads of the plastic layer
-            thin = torch.cat([thin.unsqueeze(1).expand(-1, KEYS, -1).reshape(n, HALF), thin.unsqueeze(2).expand(-1, -1, KEYS).reshape(n, HALF)], 1).unsqueeze(-1) | (at_a == at_z).view(-1, 1, 1)
+            thin = torch.from_numpy(np.argsort(dice.random((n, KEYS)), 1) < KEYS // 2).to(dev)  # which threads of the plastic sheets
+            thin = thin.repeat(1, SHEETS * WAYS).unsqueeze(-1) | (at_a == at_z).view(-1, 1, 1)
             links = o["links"].flatten(0, 1)
             links = torch.where(thin, links[at_a], links[at_z])
             news, aim = o["news"].flatten(0, 1)[at_a], o["aim"].flatten(0, 1)[at_a]

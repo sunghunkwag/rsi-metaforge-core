@@ -3,8 +3,9 @@
 A moment: what the body just did is read off the codes of the fingers it used; every level foresees its own latent from its last anchor, over the time that has passed and the moves made since; what it
 sees corrects the state; surprise says how fast. One small liquid cell does all of it, on every level, for one moment or for five hundred. Living and learning call the very same `beat`.
 
-Beside the slow weights every body has a thin layer of plastic connections. They add to what is foreseen and to what is done, and all of them change at every moment by one shared law, itself a small liquid
-cell that is only told what passed through, what was not foreseen, and how utility moved. And all bodies read from and write to one field, each through gates set by its own state.
+Beside the slow weights every body has thin sheets of plastic connections, one for every level and one for hope. They add to what is foreseen and to what is done, and all of them change at every moment by one
+shared law, itself a small liquid cell that is only told what passed through, what was not foreseen, and how utility moved. And all bodies read from and write to one field, each through gates set by its own
+state.
 
 Between two moments the core may run on by itself, as far as it finds that worthwhile, through a bank of nameless inner operations; one of them asks the world model what a stretch of moves would lead to.
 Such a stretch, one code, is also what a skill is: it can be called like a finger, holds for as long as it lasts, and may call others.
@@ -18,6 +19,7 @@ import math
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+from torch.utils.checkpoint import checkpoint
 
 from .cells import Column, Projector, Scale, drift, flow
 from .worlds import FINGERS, PIECE, WHERE
@@ -33,13 +35,14 @@ TAU = (1., 6., 40., 250.)               # how long the traces of moves last
 NEWS = 8
 HAND = 48
 FIELD_CELLS, FIELD_WIDE = 32, 32        # the live field
-KEYS, RANK, PLASTIC = 32, 4, 4          # plastic layer: width, rank, numbers in the state of a connection
-HALF, TOLD = KEYS * RANK, 12            # connections on either side of its waist, and what the law is told of each
+SHEETS, WAYS, KEYS = LEVELS + 1, 16, 16  # plastic connections: a thin sheet for every level and one for hope, each from its keys to its ways out
+PLASTIC, LINKS = 4, SHEETS * WAYS * KEYS  # numbers in the state of a connection, and how many of them a body has
+TOLD = PLASTIC + 6                      # what the law is told of each
 OPS, WAIST, DEEP = 12, 16, 6            # inner operations, how wide each of them is, and the most inner steps between two moments
 OFFER = 8                               # skills within reach of a body
 STREAMS = 4                             # utility, cost, what can still be learned, own goals
 VALUES = torch.linspace(-1, 1, 9)       # how far a joint can be turned
-CONTEXT = LEVELS * (2 * N + KNOT + SLOTS + 2) + NEWS + KEYS + FIELD_WIDE + N + 1
+CONTEXT = LEVELS * (2 * N + KNOT + SLOTS + 2) + NEWS + WAYS + FIELD_WIDE + N + 1
 
 
 class Mind(nn.Module):
@@ -75,10 +78,11 @@ class Mind(nn.Module):
         self.worth = nn.Linear(WIDE, STREAMS * self.scale.n)
         self.outcome = nn.Linear(WIDE, 2 * self.scale.n + 1)                                   # gain, cost and an end, as foreseen
         self.learnable = nn.Linear(WIDE, 1)
-        # the plastic layer: ways in, what it adds to every level and to hope, how its connections are born, and the law by which they change
-        self.key, self.key_now = nn.Linear(2 * N + KNOT, KEYS), nn.Linear(WIDE, KEYS)
-        self.tell, self.tell_hope = nn.Parameter(torch.randn(LEVELS, KEYS, N) / math.sqrt(KEYS)), nn.Parameter(torch.randn(KEYS, 1) / math.sqrt(KEYS))
-        self.born = nn.Parameter(torch.cat([torch.zeros(HALF, PLASTIC), F.pad(torch.randn(HALF, 1) / math.sqrt(KEYS), (0, PLASTIC - 1))]))
+        # the plastic sheets: keys, what the ways out add to every level and to hope, how the connections are born, and the law by which they change
+        self.key, self.key_off = nn.Parameter(2 * torch.randn(LEVELS, 2 * N + KNOT, KEYS) / math.sqrt(2 * N + KNOT)), nn.Parameter(torch.zeros(LEVELS, 1, KEYS))
+        self.key_now = nn.Linear(WIDE, KEYS)
+        self.tell, self.tell_hope = nn.Parameter(torch.linalg.qr(torch.randn(LEVELS, N, WAYS))[0].transpose(1, 2).contiguous()), nn.Parameter(torch.randn(WAYS, 1) / math.sqrt(WAYS))
+        self.born = nn.Parameter(torch.zeros(LINKS, PLASTIC))
         self.law_in, self.law_out = nn.Linear(TOLD, 24), nn.Linear(24, 2 * PLASTIC)
         self.mood = nn.Linear(WIDE, 1)
         # the field: gates for reading and writing, and what is written
@@ -102,12 +106,12 @@ class Mind(nn.Module):
             for head in (self.finger_out, self.worth, self.outcome, self.learnable, self.mood):
                 head.weight.mul_(.05)
                 head.bias.zero_()
-            self.law_out.weight.mul_(.3)
+            self.law_out.weight.zero_()                                                        # the law begins without a word, and finds out for itself what to make of what it is told
             self.law_out.bias.copy_(torch.tensor([0.] * PLASTIC + [-2.] * PLASTIC))
             self.gates.bias.copy_(torch.tensor([0.] * FIELD_CELLS + [-5.] * FIELD_CELLS))
             # what an engine adds begins at nothing: the ways from it into the rest of the mind are closed until they have learned
             self.fore.weight[:, -FIELD_WIDE:] = 0
-            self.core_in.weight[:, -(KEYS + FIELD_WIDE + N + 1):] = 0
+            self.core_in.weight[:, -(WAYS + FIELD_WIDE + N + 1):] = 0
             for layer in (self.op_out, self.seen, self.stir.layers[-1]):
                 layer.weight.zero_()
             self.seen.bias.zero_()
@@ -204,45 +208,40 @@ class Mind(nn.Module):
         return {"re": z, "im": z.clone(), "a_re": z.clone(), "a_im": z.clone(), "q": torch.ones(LEVELS, bodies, SLOTS, **by), "trace": torch.zeros(bodies, len(TAU), TOUCH, **by),
                 "a_trace": torch.zeros(LEVELS, bodies, len(TAU), TOUCH, **by), "since": torch.zeros(LEVELS, bodies, **by), "clock": torch.zeros(LEVELS, bodies, 3, **by),
                 "felt": torch.zeros(LEVELS, bodies, 3, **by), "want": torch.zeros(LEVELS, bodies, KNOT, **by), "read": torch.zeros(bodies, FIELD_WIDE, **by), "gate": torch.zeros(bodies, FIELD_CELLS, **by),
-                "links": self.born.detach().expand(bodies, -1, -1).clone(), "way": torch.zeros(bodies, KEYS, **by), "hint": torch.zeros(bodies, KEYS, **by), "hope": torch.zeros(bodies, **by)}
+                "links": self.born.detach().expand(bodies, -1, -1).clone(), "way": torch.zeros(bodies, KEYS, **by), "hint": torch.zeros(bodies, WAYS, **by), "hope": torch.zeros(bodies, **by)}
 
     @staticmethod
-    def sides(links):
-        """The two thin matrices the plastic layer is made of: into its waist and out of it."""
-        n = len(links)
-        return links[:, :HALF, 0].view(n, KEYS, RANK), links[:, HALF:, 0].view(n, RANK, KEYS)
+    def sheets(links):
+        """The plastic connections as they lie between keys and ways out: (bodies, SHEETS, WAYS, KEYS)."""
+        return links[..., 0].unflatten(1, (SHEETS, WAYS, KEYS))
 
-    def lean_on(self, k, links):
-        """What the plastic connections make of keys (bodies, any, KEYS): what is in the waist, and what comes out, which never gets louder than 3."""
-        out, into = self.sides(links)
-        z = torch.bmm(k, into.transpose(1, 2))
-        return z, 3 * torch.tanh(torch.bmm(z, out.transpose(1, 2)) / 3)
+    @staticmethod
+    def turn_to(x):
+        """Keys are always of the same length, so that a step of the law means the same in every world."""
+        return F.normalize(torch.tanh(x), dim=-1)
+
+    @staticmethod
+    def lean_on(k, sheet):
+        """What plastic connections (bodies, .., WAYS, KEYS) make of keys (bodies, .., KEYS); it never gets louder than 3."""
+        return 3 * torch.tanh((sheet @ k.unsqueeze(-1)).squeeze(-1) / 3)
 
     def foresee(self, level: int, re, im, mu, above, read, links, dt, quick):
         """Rows of bodies, one level, any distance: where its latent will be, and the hidden layer that knows what will come of it. Leading dimensions before the rows are other moves for the same rows."""
         anchor = torch.cat([re.flatten(-2), im.flatten(-2)], -1)
         inp = self.fore(torch.cat([anchor, mu, above, read], -1)) + self.level[0, level]
-        ahead, side, h, _, c, _ = self.cell(inp, re, im, re, dt, quick, self.pace[0, level])
-        k = torch.tanh(self.key(torch.cat([anchor, mu], -1)))
-        k = k.movedim(0, 1) if k.ndim == 3 else k.unsqueeze(1)
-        p = self.lean_on(k, links)[1]
-        p = p.movedim(1, 0) if inp.ndim == 3 else p.squeeze(1)
-        return ahead + (1 - c) * (p @ self.tell[level]).view_as(ahead), side, h
+        ahead, side, h, _, _, _ = self.cell(inp, re, im, re, dt, quick, self.pace[0, level])
+        k = self.turn_to(torch.cat([anchor, mu], -1) @ self.key[level] + self.key_off[level])
+        return ahead + (self.lean_on(k, self.sheets(links)[:, level]) @ self.tell[level]).view_as(ahead), side, h
 
-    def change(self, links, k, z, p, d, moved, q):
-        """The law. It is told what passed through every connection (for foresight and for hope), the gradient of what was just not foreseen, how utility moved, the surprise, and its own state.
-        What it is told is taken as it comes: the slow weights learn from what its changes lead to, not from how they might have changed what it is told."""
-        n, (out, _) = len(links), self.sides(links.detach())
-        k, z, p, d = k.detach(), z.detach(), p.detach(), d.detach()
-        d = d * (1 - (p / 3).square())
-        g_out, g_in = torch.bmm(d.transpose(1, 2), z), torch.bmm(torch.bmm(d, out).transpose(1, 2), k)
-        wide = (n, KEYS, RANK)
-        o = torch.stack([z[:, None, 0].expand(wide), p[:, 0, :, None].expand(wide), z[:, None, -1].expand(wide), p[:, -1, :, None].expand(wide), torch.asinh(8 * g_out)], -1).flatten(1, 2)
-        wide = (n, RANK, KEYS)
-        i = torch.stack([k[:, None, 0].expand(wide), z[:, 0, :, None].expand(wide), k[:, None, -1].expand(wide), z[:, -1, :, None].expand(wide), torch.asinh(8 * g_in)], -1).flatten(1, 2)
-        side = torch.ones(2, device=links.device)
-        side[1] = -1
-        x = torch.cat([links, torch.cat([o, i], 1), torch.stack([moved, q], -1).unsqueeze(1).expand(-1, 2 * HALF, -1), side.repeat_interleave(HALF).view(1, -1, 1).expand(n, -1, -1)], -1)
+    def change(self, links, k, p, d, moved, q):
+        """The law. It is told what passed through every connection, the gradient of what was just not foreseen (and for the last sheet, of what was not hoped for), how utility moved, the surprise, which
+        kind of sheet it is, and the connection's own state. What it is told is taken as it comes: the slow weights learn from what its changes lead to, not from how they might have changed what it is told."""
+        wide = (len(links), SHEETS, WAYS, KEYS)
+        side = torch.ones(SHEETS, device=links.device)
+        side[-1] = -1
+        k, p, d = k.unsqueeze(2), p.unsqueeze(3), (d * (1 - (p / 3).square())).unsqueeze(3)
+        told = [k, p, torch.asinh(8 * d * k), moved.view(-1, 1, 1, 1), q.view(-1, 1, 1, 1), side.view(1, -1, 1, 1)]
+        x = torch.cat([links, torch.stack([v.expand(wide) for v in told], -1).flatten(1, 3)], -1)
         goal, rate = self.law_out(F.silu(self.law_in(x))).chunk(2, -1)
         return drift(links, 3 * torch.tanh(links / 3 + goal), F.softplus(rate) * q.view(-1, 1, 1))
 
@@ -259,10 +258,11 @@ class Mind(nn.Module):
         # every level foresees from its anchor; what this body has learned in this visit adds to it
         above, anchor = self.above(s["re"], s["im"], now["want"]), torch.cat([s["a_re"].flatten(-2), s["a_im"].flatten(-2)], -1)
         inp = self.fore(torch.cat([anchor, mu, above, read.expand(LEVELS, -1, -1)], -1)) + self.level[0]
-        re, im, h_fore, _, c, _ = self.cell(inp, s["a_re"], s["a_im"], s["a_re"], since, self.quicken(s["q"]), self.pace[0])
-        k = torch.cat([torch.tanh(self.key(torch.cat([anchor, mu], -1))).transpose(0, 1), s["way"].unsqueeze(1)], 1)     # the last row: the way by which the last moment's hope came
-        z, p = self.lean_on(k, s["links"])
-        re = re + (1 - c) * torch.bmm(p[:, :LEVELS].transpose(0, 1), self.tell).view_as(re)
+        re, im, h_fore, _, _, _ = self.cell(inp, s["a_re"], s["a_im"], s["a_re"], since, self.quicken(s["q"]), self.pace[0])
+        k = torch.cat([self.turn_to(torch.baddbmm(self.key_off, torch.cat([anchor, mu], -1), self.key)).transpose(0, 1), s["way"].unsqueeze(1)], 1)     # the last: the way by which the last moment's hope came
+        p = self.lean_on(k, self.sheets(s["links"]))
+        adds = torch.bmm(p[:, :LEVELS].transpose(0, 1), self.tell)
+        re = re + adds.view_as(re)
         # and is surprised
         y = now["y"].view_as(re)
         e = y - re
@@ -279,21 +279,22 @@ class Mind(nn.Module):
         wide = tick.unsqueeze(-1)
         h = h_per.mean(0)
         # how utility moved, and what the connections make of all this
-        way = torch.tanh(self.key_now(h))
-        hope = (self.mood(h) + self.lean_on(way.unsqueeze(1), s["links"])[1].squeeze(1) @ self.tell_hope).squeeze(-1)
+        way = self.turn_to(self.key_now(h))
+        hope = (self.mood(h) + self.lean_on(way, self.sheets(s["links"])[:, -1]) @ self.tell_hope).squeeze(-1)
         moved = (now["gain"] + now["fade"] * hope - s["hope"]).detach().clamp(-4, 4)
-        d = torch.bmm((e * (1 - c)).flatten(-2) * sure.view(1, -1, 1), self.tell.transpose(1, 2) / (LEVELS * self.spread.view(-1, 1, 1))).transpose(0, 1)
-        links = self.change(s["links"], k, z, p, torch.cat([d, (moved.unsqueeze(-1) * self.tell_hope.T).unsqueeze(1)], 1), moved, quick)
+        d = torch.bmm(e.flatten(-2) * sure.view(1, -1, 1), self.tell.transpose(1, 2)).transpose(0, 1)
+        told = [v.detach() for v in (k, p, torch.cat([d, (moved.unsqueeze(-1) * self.tell_hope.T).unsqueeze(1)], 1))] + [moved, quick]
+        links = checkpoint(self.change, s["links"], *told, use_reentrant=False, preserve_rng_state=False) if torch.is_grad_enabled() else self.change(s["links"], *told)
         gate, write = self.gates(h).chunk(2, -1)
         new = {"re": re, "im": im, "a_re": torch.where(wide, re, s["a_re"]), "a_im": torch.where(wide, im, s["a_im"]), "q": q, "trace": trace, "a_trace": torch.where(wide, trace, s["a_trace"]),
                "since": since.masked_fill(now["tick"], 0), "clock": torch.where(tick, clock, s["clock"]), "felt": clock, "want": now["want"], "read": read, "gate": torch.sigmoid(gate), "links": links, "way": way,
-               "hint": self.lean_on(way.unsqueeze(1), links)[1].squeeze(1), "hope": hope}
+               "hint": self.lean_on(way, self.sheets(links)[:, -1]), "hope": hope}
         # the fingers learn what they have done
         eff = F.silu(now["effect"] + self.effect(e[0].flatten(-2)))
         u = F.silu(self.hand_in(torch.cat([code, now["sign"], now["w"]], 1))) * eff.index_select(0, now["body"])
         goal, rate = self.hand_out(u).chunk(2, -1)                                             # a code is part of what it is told next: without a bound it would grow by itself
         codes = codes.index_add(0, now["rows"], drift(code, 4 * torch.tanh(goal / 4), F.softplus(rate) * now["w"][:, 2:]) - code)
-        return new, codes, {"wrong": wrong, "h_fore": h_fore[0], "write": torch.sigmoid(write), "say": 2 * torch.tanh(.5 * self.say(h)), "moved": moved, "did": mu}
+        return new, codes, {"wrong": wrong, "h_fore": h_fore[0], "write": torch.sigmoid(write), "say": 2 * torch.tanh(.5 * self.say(h)), "moved": moved, "did": mu, "off": e.flatten(-2).detach(), "adds": adds.detach()}
 
     @staticmethod
     def pour(field, weight, sum_):

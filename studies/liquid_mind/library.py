@@ -5,6 +5,8 @@ What has helped in unrelated worlds is handed to the slow weights, as what every
 """
 from __future__ import annotations
 
+from collections import Counter
+
 import numpy as np
 import torch
 
@@ -19,8 +21,10 @@ class Library:
         """links: the plastic connections at the end of a visit; fragment: a stretch of it, as it lies in memory."""
         self.entries[self.count] = {"links": links.astype(np.float16), "fragment": fragment, "family": family, "made": now, "tried": 0, "helped": {}}
         self.count += 1
-        if len(self.entries) > MOST:                                                           # what was tried often and never helped goes first, then what is oldest
-            self.entries.pop(min(self.entries, key=lambda i: (sum(self.entries[i]["helped"].values()) * 20 - self.entries[i]["tried"], i)))
+        if len(self.entries) > MOST:                                                           # where there are most of a kind, what was tried often and never helped goes first, then what is oldest
+            many = Counter(e["family"] for e in self.entries.values())
+            crowd = max(many.values())
+            self.entries.pop(min((i for i, e in self.entries.items() if many[e["family"]] == crowd), key=lambda i: (sum(self.entries[i]["helped"].values()) * 20 - self.entries[i]["tried"], i)))
 
     def some(self, dice: np.random.Generator, n: int = TRY) -> list:
         """Entries to try: by chance, those that have helped before more often."""

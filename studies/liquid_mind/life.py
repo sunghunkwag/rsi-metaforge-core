@@ -21,7 +21,7 @@ from .crew import Crew, Gone, machine, tidy
 from .learn import FADE, Learner, fade_of, news_of
 from .library import AGED, Library
 from .memory import PER_LEVEL, STATE, T, Memory, fold, glimpse, pack, rows_of_buttons, rows_of_joints, sort_pressed
-from .mind import CODE, DEEP, FIELD_CELLS, FIELD_WIDE, GIVE, KEYS, KNOT, LEVELS, N, OFFER, SIGHT, SIGN, SLOTS, Mind
+from .mind import CODE, DEEP, FIELD_CELLS, FIELD_WIDE, GIVE, KNOT, LEVELS, LINKS, N, OFFER, PLASTIC, SIGHT, SIGN, SLOTS, VALUES, WAYS, Mind
 from .push import RING, Pushers
 from .skills import Skills
 from .worlds import FINGERS, PIECE, TURNS, WHERE, beyond, catalog
@@ -87,7 +87,9 @@ class Life:
                 "held": np.zeros((b, SIGHTS), bool), "where": np.zeros((b, SIGHTS, WHERE), f),
                 # skills that are under way, those within reach, and goals of its own
                 "stack": np.zeros((b, STACK, KNOT), f), "left": np.zeros((b, STACK), f), "begun": np.zeros(b, bool), "offer": np.zeros((b, OFFER, KNOT), f), "offer_lasts": np.ones((b, OFFER), f),
-                "offer_of": np.full((b, OFFER), -1), "run": np.zeros((LEVELS, b), f), "own": np.zeros(b, bool), "aim": np.zeros((b, N), f), "aim_left": np.zeros(b, f), "aimed": np.zeros(b, bool)}
+                "offer_of": np.full((b, OFFER), -1), "run": np.zeros((LEVELS, b), f), "own": np.zeros(b, bool), "aim": np.zeros((b, N), f), "aim_left": np.zeros(b, f), "aimed": np.zeros(b, bool),
+                # what chance favours, of the buttons and of the turns of every joint, and for how much longer
+                "luck": np.zeros((b, FINGERS), f), "luck_left": np.zeros(b, f), "sway": np.zeros((b, TURNS, len(VALUES)), f), "sway_left": np.zeros((b, TURNS), f)}
 
     def _blank_paper(self) -> dict:
         """Where every body writes down the stretch it is in."""
@@ -108,7 +110,7 @@ class Life:
         present = {f: sum(p["n"] for p in self.packs + self.coming if p["family"] == f) for f in self.catalog}
         total = sum(v[1] for f, v in self.times.items() if f in self.catalog) + 1
         left = self.ram - self.crew.held.sum() - sum(p["ram"] for p in self.coming)
-        fits = [f for f in self.catalog if 2 * self.known.get(f, (0, 0.))[1] < left] or sorted(self.catalog, key=lambda f: self.known.get(f, (0, 0.))[1])[:3]
+        fits = [f for f in self.catalog if 2 * self.known.get(f, (0, 0.))[1] < left] or sorted(self.catalog, key=lambda f: self.known.get(f, (0, 0.))[1])[:len(self.catalog) // 2]
         family = min(fits, key=lambda f: present[f] + 60 * self.times.get(f, (0, 0))[1] / total + self.dice.random())
         names = self.catalog[family]
         return family, names[int(np.argmin([self.times.get(n, 0) + self.dice.random() * 1.5 for n in names]))]
@@ -137,7 +139,7 @@ class Life:
         at = p["at"] = self.free_seats()[:b]
         s["visit"][at] = np.arange(self.count["visits"], self.count["visits"] + b)
         self.count["visits"] += b
-        for k in ("k", "age", "t", "clock", "lives", "dead", "flow", "square", "met", "held", "piece", "where", "high", "left", "stack", "begun", "who", "aim", "aimed", "aim_left"):
+        for k in ("k", "age", "t", "clock", "lives", "dead", "flow", "square", "met", "held", "piece", "where", "high", "left", "stack", "begun", "who", "aim", "aimed", "aim_left", "luck_left", "sway_left"):
             s[k][at] = 0
         for seat in at.tolist():
             self.beside.pop(seat, None)
@@ -461,8 +463,8 @@ class Life:
         if present:
             told["deep"] = self._ponder(mind, h, state, like)
         buttons, turns = mind.lean(mind.finger_core(h), self.codes[row], self.signs[row], free)
-        buttons, turns = buttons.cpu().numpy(), turns.cpu().numpy()
-        score = buttons + chance(FINGERS)
+        buttons, turns, spent = buttons.cpu().numpy(), turns.cpu().numpy(), x["dt"] * mind.quicken(state["q"][0].mean(1)).cpu().numpy()
+        score = buttons + self._luck("luck", (rows,), spent)
         pick = score.argmax(1)
         again = np.flatnonzero(apart & acts & (joints == 0) & (pick == pick[np.maximum(place[twin], 0)]) & (now["free"][rows].sum(1) > 1))
         score[again, pick[again]] = -np.inf                                                    # here their ways part
@@ -470,9 +472,9 @@ class Life:
         finger, likely, turn = np.where(acts & (joints == 0), now["hand"][rows, pick], -1), np.where(acts, buttons[all_, pick], 0), s["turn"][rows]
         if len(turns):
             jat = at[joint]
-            noise = dice.gumbel(size=turns.shape).astype(np.float32)
-            chosen = (turns + noise).argmax(1)
-            turn[jat, now["hand"][rows[jat], slot[joint]]] = chosen
+            which = now["hand"][rows[jat], slot[joint]]
+            chosen = (turns + self._luck("sway", (rows[jat], which), spent[jat])).argmax(1)
+            turn[jat, which] = chosen
             likely = np.where(joints > 0, np.bincount(jat, turns[np.arange(len(turns)), chosen], n), likely)
         finger, turn, likely = finger[like], turn[like], likely[like]
         if present:
@@ -486,6 +488,17 @@ class Life:
         for k, v in signs.items():
             a = self.signs_of.setdefault(k, [0., 0])
             a[0], a[1] = a[0] + float(v), a[1] + 1
+
+    def _luck(self, name: str, place: tuple, spent) -> np.ndarray:
+        """Chance rests upon a hand for a while: what it favours now, it favours in the next moments too, mostly for one or two, sometimes for dozens, by a law that knows no scale; surprise cuts it short.
+        So a body that does not know yet what it wants makes whole movements and no trembling, and sees what they do. One that knows what it wants is not held up by it."""
+        luck, rest = self.seat[name], self.seat[name + "_left"]
+        left = rest[place] - spent
+        new = np.flatnonzero(left <= 0)
+        luck[tuple(i[new] for i in place)] = self.dice.gumbel(size=(len(new), luck.shape[-1]))
+        left[new] = np.minimum(np.floor(1 / (1 - self.dice.random(len(new)))), T)
+        rest[place] = left
+        return luck[place]
 
     def _steps(self, rows, x: dict, o: dict, tick, since, hit):
         """What came of the steps that the upper levels have just ended: stretches of moves that brought more than was hoped for may become skills."""
@@ -784,20 +797,23 @@ class Life:
     def _carry(kept: dict) -> list:
         """What a checkpoint of an earlier program lacks is added, so that the same life goes on in the grown one. Gives back what was added."""
         grown = []
-        if "field" not in kept:                                                                # from before the field and the law of learning
-            for name, width in (("fore.weight", FIELD_WIDE), ("core_in.weight", KEYS + FIELD_WIDE + N + 1)):
-                for row in ("weight", "first", "second"):
-                    kept["slow"][row][name][:, -width:] = 0                                    # nothing has come in there yet
-            memory = kept["memory"]
-            memory.began = {}
-            for v, k in memory.order:
-                memory.began.setdefault(int(memory.visits[v][k]["round"][0]), set()).add((v, k))
-            kept.update(field=torch.zeros(FIELD_CELLS, FIELD_WIDE), homes={}, past={"at": np.zeros(0, int), "field": np.zeros((0, FIELD_CELLS, FIELD_WIDE), np.float16), "wrote": np.zeros((0, FIELD_CELLS), np.float16)})
-            grown.append("the field")
-        if "skills" not in kept:                                                               # from before thought, skills, goals, the library and earlier selves
-            kept.update(skills=Skills(), done=np.zeros((256, KNOT + 1), np.float32), library=Library(), beside={}, elders={})
-            kept["count"].update(price=.02, elders=0)
-            grown.append("thought, skills, goals, the library, earlier selves")
+        old = kept["slow"]["weight"].get("key_now.weight")
+        if old is not None and "key_off" not in kept["slow"]["weight"]:                        # from before every level had a sheet of plastic connections of its own
+            hints, tail = len(old), FIELD_WIDE + N + 1
+            for w in [kept["slow"][row] for row in ("weight", "first", "second")] + [w for _, w in kept["elders"].values()]:
+                for name in ("key.weight", "key.bias", "key_now.weight", "key_now.bias", "tell", "tell_hope", "born", "law_in.weight", "law_in.bias", "law_out.weight", "law_out.bias"):
+                    w.pop(name, None)
+                x = w["core_in.weight"]
+                w["core_in.weight"] = np.concatenate([x[:, :-(hints + tail)], np.zeros((len(x), WAYS), x.dtype), x[:, -tail:]], 1)
+            memory, entries = kept["memory"], kept["library"].entries.values()
+            for s in [kept["state"]] + [p["first"]["state"] for p, _ in kept["packs"] if "first" in p] + [r["state"] for ks in memory.visits.values() for r in ks.values()] + [e["fragment"]["state"] for e in entries]:
+                for name in ("links", "way", "hint"):
+                    s.pop(name, None)
+            memory.used = sum(memory.size(r) for ks in memory.visits.values() for r in ks.values())
+            for e in entries:                                                                  # what happened is still there, and is learned from again
+                e.update(links=np.zeros((LINKS, PLASTIC), np.float16), made=-10 ** 9, tried=0, helped={})
+            kept["beside"] = {}
+            grown.append("a sheet of plastic connections for every level")
         kept["count"].setdefault("again", float(kept["cfg"]["again"] or 3))
         if kept["count"].setdefault("form", 0) < 1:                                            # worlds that could not be entered then, or whose helper died of something else
             kept["count"]["form"] = 1
