@@ -39,7 +39,8 @@ class Ways:
         old, new, signs = self.ways.get(name), told["way"], {}
         if old is not None and number == old["number"]:
             old["tries"] += 1
-            signs["regained"] = np.mean([again for _, again in told["back"]])
+            if told["back"]:
+                signs["regained"] = np.mean([again for _, again in told["back"]])
             for last, again in told["back"]:
                 if again and last >= old["early"]:
                     old["early"] = 2. * last

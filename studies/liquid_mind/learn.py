@@ -222,7 +222,7 @@ class Learner:
         centre = (y * sure.unsqueeze(-1)).sum(1).index_add(1, b["far_of"], o["y_far"]) / (sure.sum(0) + share - 1).clamp_min(1).unsqueeze(-1)
         off, off_far = (y - centre.unsqueeze(1)).flatten(1, 2), o["y_far"] - centre[:, b["far_of"]]
         good = torch.nonzero(b["sure"].flatten()).squeeze(-1)
-        pick = good[torch.from_numpy(self.dice.integers(0, max(len(good), 1), (LEVELS, SAMPLES - b["n_far"]))).to(dev)]
+        pick = good[torch.from_numpy(self.dice.integers(0, max(len(good), 1), (LEVELS, max(SAMPLES // 3, SAMPLES - b["n_far"])))).to(dev)]
         group = torch.cat([off.gather(1, pick.unsqueeze(-1).expand(-1, -1, N)), off_far], 1)
         loss["whole"] = 12. * LEVELS * self.sig(group, self.together) + 1e-3 * centre.square().mean()
         # and no visit may hide behind the others: a latent that hardly moves in one of them is pushed apart there, however little it moves
@@ -247,7 +247,7 @@ class Learner:
         gain, cost, end = mind.outcome(o["h_fore"]).split((mind.scale.n, mind.scale.n, 1), -1)
         loss["outcome"] = .2 * ((mind.scale.loss(gain, b["gain"]) + mind.scale.loss(cost, b["cost"]) + F.binary_cross_entropy_with_logits(end.squeeze(-1), b["ended"].float(), reduction="none")) * ~jump).sum() / (~jump).sum()
         # what it is worth, and what to do
-        o["aim"] = torch.cat([b["aim"], b["own"].float().view(1, -1, 1).expand(T, -1, 1)], -1) * b["own"].view(1, -1, 1)
+        o["aim"] = torch.cat([b["aim"], (b["aim"] != 0).any(-1, keepdim=True).float()], -1) * b["own"].view(1, -1, 1)    # in its first moments a body has no goal yet
         more, signs, before = self.steer(b, o, mind.core(mind.context(o, o["news"], o["aim"])), wrong.detach(), per)
         with torch.no_grad():                                                                  # how much more of a move can be told from what came of it than was known before it was made: buttons, joints
             jointed = torch.zeros(T * bodies, dtype=torch.bool, device=dev).index_fill(0, free["at"][free["joint"]], True)
@@ -358,6 +358,7 @@ class Learner:
         want, lasts = mind.asks(h)
         called = b["called"].clamp_max(OFFER + 1)
         lived = torch.cat([b["want"][1:, 1], want[-1:].detach()])
+        lived = torch.where((lived == 0).all(-1, keepdim=True), want.detach(), lived)          # where the world ended at once, nothing was left of what was called
         mine = torch.where((called == OFFER + 1).unsqueeze(-1), lived, want.detach())
         codes = torch.cat([b["offer"].expand(T, -1, -1, -1), mine.unsqueeze(2)], 2).flatten(0, 1)
         spans = torch.cat([b["offer_lasts"].expand(T, -1, -1), lasts.detach().unsqueeze(2)], 2).flatten(0, 1)
@@ -397,7 +398,7 @@ class Learner:
         loss["thought"], more = self.instinct(first, h, wish, value, stood, weigh)
         # stretches of moves that did more than was hoped for are what thought should have in mind; and what a settled course begins with
         end = self.next_tick(b["tick"][:, 1])
-        starts = b["tick"][:, 1] & (end >= 0)
+        starts = b["tick"][:, 1] & (end >= 0) & (acts | b["led"])                              # where it is known what was done
         did = o["did"][:, 1].detach()[end.clamp_min(0), torch.arange(bodies, device=dev)]
         good = whole.clamp(0, 3) * starts
         course = torch.cat([b["called"][:-1] == OFFER + 2, torch.zeros_like(acts[:1])]).float()
@@ -581,14 +582,14 @@ class Learner:
             seen = mind.outcome(h)
             hope = torch.stack([mind.scale.value(seen[..., :mind.scale.n]), mind.scale.value(seen[..., mind.scale.n:-1])], -1)
             s = {key: o[key].transpose(1, 2).flatten(0, 1)[nxt].transpose(0, 1) for key in ("re", "im", "q", "want", "since", "clock")}
-            s = {key: v.unsqueeze(0).expand(OTHERS, *v.shape) for key, v in s.items()}
+            s = {key: v.unsqueeze(0).expand(k, *v.shape) for key, v in s.items()}
             s["re"], s["im"] = s["re"].clone(), s["im"].clone()
-            s["re"][:, 0] += a_re[1:] - a_re[:1]
-            s["im"][:, 0] += a_im[1:] - a_im[:1]
-            s.update({key: flat(o[key], nxt, None).expand(OTHERS, -1, -1) for key in ("read", "hint")})
-            v = mind.scale.value(mind.values_of(mind.core(mind.context(s, flat(o["news"], nxt, None).expand(OTHERS, -1, -1), flat(o["aim"], nxt, None).expand(OTHERS, -1, -1)))))
+            s["re"][:, 0] += a_re - a_re[:1]
+            s["im"][:, 0] += a_im - a_im[:1]
+            s.update({key: flat(o[key], nxt, None).expand(k, -1, -1) for key in ("read", "hint")})
+            v = mind.scale.value(mind.values_of(mind.core(mind.context(s, flat(o["news"], nxt, None).expand(k, -1, -1), flat(o["aim"], nxt, None).expand(k, -1, -1)))))
             v0, r0, g0, weigh = flat(value, nxt, None), flat(reward, spot, None), flat(fade, spot, None), weigh[spot % bodies]
-            gap = g0 * (v - v0)
+            gap = g0 * (v[1:] - v[:1])                                                         # both at first sight, before any thought
             gap[..., :2] += hope[1:] - hope[:1]
             made = r0 + g0 * v0 - flat(value, spot, None)
             better = (torch.cat([made.unsqueeze(0), made + gap]) * weigh).sum(-1).clamp(-4, 4)  # (1 + others, spots)

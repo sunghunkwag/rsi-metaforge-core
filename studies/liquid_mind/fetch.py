@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import glob
+import http.client
 import io
 import json
 import os
@@ -40,7 +41,7 @@ def get(url: str, first: int | None = None, last: int | None = None, tries: int 
             ask = urllib.request.Request(url, headers={"User-Agent": "liquid-mind", **({} if first is None else {"Range": f"bytes={first}-{last}"})})
             with urllib.request.urlopen(ask, timeout=60) as f:
                 return f.read()
-        except OSError:
+        except (OSError, http.client.HTTPException):                                           # the second: broken off in the middle
             if i == tries - 1:
                 raise
             time.sleep(2 ** i)
@@ -124,8 +125,15 @@ class Far(io.RawIOBase):
     """A large file far away, of which only the parts that are read are fetched."""
 
     def __init__(self, url: str, block: int = 4 << 20):
-        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "liquid-mind", "Range": "bytes=0-0"}), timeout=60) as f:
-            self.url, self.size = f.url, int(f.headers["Content-Range"].split("/")[1])
+        for i in range(5):
+            try:
+                with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "liquid-mind", "Range": "bytes=0-0"}), timeout=60) as f:
+                    self.url, self.size = f.url, int(f.headers["Content-Range"].split("/")[1])
+                break
+            except (OSError, http.client.HTTPException):
+                if i == 4:
+                    raise
+                time.sleep(2 ** i)
         self.block, self.at, self.blocks = block, 0, {}
 
     def readable(self):

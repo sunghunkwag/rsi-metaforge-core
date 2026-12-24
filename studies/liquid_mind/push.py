@@ -4,8 +4,10 @@ The weights, their gradients and what the optimizer remembers are plain rows of 
 """
 from __future__ import annotations
 
+import ctypes
 import os
 import signal
+import sys
 import traceback
 
 import numpy as np
@@ -56,12 +58,16 @@ class Together:
 
 def pusher(rank: int, hands: int, orders, answers, room: dict, barrier, seed: int, rate: float, device: str, threads: int, nice: int):
     signal.signal(signal.SIGINT, signal.SIG_IGN)
+    if sys.platform == "linux":
+        ctypes.CDLL(None).prctl(1, signal.SIGKILL, 0, 0, 0)                                    # it ends with the mind, however that ends
     os.nice(nice)
     torch.set_num_threads(threads)
     torch.manual_seed(seed * 1000 + rank)
     mind = Mind()
     weights, buffers, n, _ = plan_of(mind)
     here = device == "cpu"
+    if not here:
+        torch.cuda.set_device(device)
     if not here:
         mind.to(device)
     for name, p in mind.named_parameters():
@@ -134,10 +140,15 @@ def pusher(rank: int, hands: int, orders, answers, room: dict, barrier, seed: in
                 fetch()
                 answers.put((rank, None))
             elif what == "keep":
-                answers.put((rank, {"dice": learner.dice.bit_generator.state, "torch": torch.get_rng_state()}))
+                answers.put((rank, {"dice": learner.dice.bit_generator.state, "torch": torch.get_rng_state(), "cuda": None if here else torch.cuda.get_rng_state(device)}))
             elif what == "take":
                 learner.dice.bit_generator.state = rest[0]["dice"]
                 torch.set_rng_state(rest[0]["torch"])
+                if not here:                                                                   # a GPU has chances of its own
+                    if rest[0].get("cuda") is None:
+                        torch.cuda.manual_seed(int(torch.randint(2 ** 31, ())))
+                    else:
+                        torch.cuda.set_rng_state(rest[0]["cuda"], device)
                 fetch()
                 answers.put((rank, None))
             else:

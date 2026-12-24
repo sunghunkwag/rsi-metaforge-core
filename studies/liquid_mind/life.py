@@ -274,6 +274,7 @@ class Life:
                 surplus.append(p)
             elif "why" in told or told["players"] > 32 or told["sights"] > SIGHTS or told["joints"] > TURNS:
                 self.times[p["name"]] = 10 ** 6
+                self.ways.ways.pop(p["name"], None)
                 print("  passed over", p["name"], told, flush=True)
         self.coming = []
         self._close(surplus)
@@ -382,7 +383,8 @@ class Life:
         unit = np.sqrt(square) + 1e-8
         gain, cost = np.clip(np.where(met > 0, raw / unit, 0), -5, 5).astype(np.float32).T
         ended = now["ended"][rows]
-        jump = s["dead"][rows] | (ended & (dt > 1))
+        # the life that ended may not have ended in the last of these ticks: then this is already another one. And whoever was carried along a way in flight does not know what was done
+        jump = s["dead"][rows] | ((ended | now["cut"][rows]) & (dt > 1)) | now["flew"][rows]
         dead = s["dead"][rows] = ended | now["cut"][rows]
         s["clock"][rows] += dt
         s["lives"][rows] += jump
@@ -644,6 +646,8 @@ class Life:
             if p["id"] == culprit:                                                             # it may have been an accident; the third time it is none
                 often = self.times["! " + p["name"]] = self.times.get("! " + p["name"], 0) + 1
                 self.times[p["name"]] = 10 ** 6 if often > 2 else self.times.get(p["name"], 0) + 30
+                if often > 2:
+                    self.ways.ways.pop(p["name"], None)
                 print("  a helper broke down in", p["name"], flush=True)
         self.crews[hand] = []
 
@@ -902,6 +906,8 @@ class Life:
         cls._widen(kept, change.pop("seats", 0) or 0)
         kept["cfg"].update({k: v for k, v in change.items() if v is not None})
         kept["memory"].room = kept["cfg"]["room"]
+        if kept["cfg"]["again"]:                                                               # what another machine had time for is no measure for this one
+            kept["count"]["again"] = float(kept["cfg"]["again"])
         for k in ("cfg", "count", "times", "known", "homes", "seat", "state", "field", "paper", "fresh", "memory", "skills", "done", "library", "ways", "been", "beside"):
             setattr(self, k, kept[k])
         self.seat, self.paper, self.state, self.field = {**self._blank_seat(), **self.seat}, {**self._blank_paper(), **self.paper}, {k: v.to(self.device) for k, v in self.state.items()}, self.field.to(self.device)
