@@ -1,0 +1,588 @@
+"""Worlds in one common form.
+
+A pack is one engine with a few bodies in it. Whatever the world is, a body gets the same kind of moment: up to K pieces of its sight (those that changed most since it last read them), the time
+that has passed, what it gained and what it cost, whether its world ended, and which fingers it can use now. And it gives back the same kind of move. Adapters convert formats and nothing else: no
+rule tables, no shaped rewards, no settings per world. Every visit is wired anew, and nobody tells the mind how.
+
+The engine side of a pack is a function of its name, its seed and the moves it was given, so its place is saved as exactly that and found again by making the same moves.
+"""
+from __future__ import annotations
+
+import os
+import re
+import tempfile
+
+import numpy as np
+
+EDGE = 8                                # a piece is a little sheet of EDGE x EDGE cells with three layers, whatever it is cut from
+PIECE = EDGE * EDGE * 3
+FIELD = 12                              # a picture fills at most FIELD x FIELD pieces
+WHERE = 20                              # numbers that say where a piece lies
+FINGERS = 128                           # fingers a body can choose from in one moment
+
+LEFT_OUT = {"toy_text", "classic_control", "gymnax", "minigrid", "xminigrid", "marlgrid", "mpe2", "mo_gymnasium", "jumanji", "box2d"}
+# Within the other families: poles, pendulums, point masses and what is at toy level; twins of a name; worlds that need a file from elsewhere or a sight that another entry shows already.
+SKIP = re.compile(r"(?i)cartpole|pendulum|acrobot|pointmass|lqr|safetypoint|ballincup|tictactoe|rps|kuhn|2048|connectfour|connect_four|switch_riddle|coin_game|storm|jaxnav|tracking-flat|no-state|"
+                  r"mjlab-cartpole|vizdoomcustom|autoreset|symbolic|basicaudio|basicnotifications|simplerbasic|debug|random-road|lane-keeping|lanekeeping|vision|^mo-|pointmaze")
+ALIAS = re.compile(r"^(MuJoCoPlayground/|MyoSuite/|PettingZoo/|Craftax/|JaxMARL/MPE|dm_control/|Crafter/)|^(Highway|Exit|Intersection|IntersectionMultiAgent|Merge|MergeGeneric|Racetrack|RacetrackLarge|"
+                   r"RacetrackOval|Roundabout|RoundaboutGeneric|UTurn|Parking|ParkingActionRepeat|ParkingParked|TwoWay|HighwayFast|RandomRoad|LaneKeeping)-v|Gymnasium-v")
+
+
+def catalog() -> dict:
+    """Family -> names of all worlds the mind may be put into."""
+    import envpool
+    from envpool.registration import registry
+    out = {}
+    for name in envpool.list_all_envs():
+        module = str(registry.specs[name][0]).replace("envpool.", "")
+        if module.split(".")[0] in LEFT_OUT or SKIP.search(name) or ALIAS.search(name):
+            continue
+        out.setdefault(module.split(".")[-1], []).append(name)
+    try:
+        import nle  # noqa: F401
+        out["nethack"] = [f"NetHack{x}-v0{y}" for x in ("Score", "Scout", "Gold", "Staircase", "Eat", "Oracle") for y in ("", ":keyboard")]
+    except ImportError:
+        pass
+    return {k: sorted(v) for k, v in sorted(out.items())}
+
+
+# ------------------------------------------------------------------------------------------------------------------------------------------------------------- from any sight to pieces
+
+
+def where_code(n_rows: int, n_cols: int, sheet: int) -> np.ndarray:
+    """Where the pieces of a sheet lie: waves over both directions, and which sheet it is."""
+    y, x = np.meshgrid((np.arange(n_rows) + .5) / max(n_rows, 1), (np.arange(n_cols) + .5) / max(n_cols, 1), indexing="ij")
+    parts = [f(np.pi * 2 ** k * a.ravel()) for a in (x, y) for k in range(4) for f in (np.sin, np.cos)]
+    mark = np.random.default_rng(77 + sheet).choice([-1.0, 1.0], 4)
+    return np.concatenate([np.stack(parts, 1), np.tile(mark, (n_rows * n_cols, 1))], 1).astype(np.float32)
+
+
+class Picture:
+    """uint8 or 0..1 pictures: turned, mirrored, rescaled and recoloured per body, then cut into patches."""
+
+    def __init__(self, shape, last: bool, dice: list, sheet: int):
+        self.last = last
+        h, w, c = (shape if last else (shape[1], shape[2], shape[0]))
+        self.halve = (2 if h > 144 else 1, 2 if w > 144 else 1)
+        h, w = h // self.halve[0], w // self.halve[1]
+        self.h, self.w, self.c, self.maps, self.mix, self.off = h, w, c, [], [], []
+        size = FIELD * EDGE
+        for d in dice:
+            zoom = int(d.integers(FIELD * 2 // 3, FIELD + 1)) * EDGE                          # how large the picture is drawn
+            flip_y, flip_x, turn = d.random() < .5, d.random() < .5, int(d.integers(4))
+            ys, xs = np.meshgrid(np.arange(size), np.arange(size), indexing="ij")
+            for _ in range(turn):
+                ys, xs = xs, size - 1 - ys
+            top = left = (size - zoom) // 2
+            sy, sx = np.floor((ys - top + .5) * h / zoom).astype(int), np.floor((xs - left + .5) * w / zoom).astype(int)
+            inside = (sy >= 0) & (sy < h) & (sx >= 0) & (sx < w)
+            sy, sx = (h - 1 - sy if flip_y else sy), (w - 1 - sx if flip_x else sx)
+            flat = np.where(inside, sy * w + sx, h * w)                                       # one more place for "outside"
+            self.maps.append(flat.reshape(FIELD, EDGE, FIELD, EDGE).transpose(0, 2, 1, 3).reshape(FIELD * FIELD, EDGE * EDGE))
+            if c == 1:
+                mix = d.uniform(-1, 1, (3, 1))
+                mix = np.sign(mix) * (.4 + .6 * np.abs(mix))
+            else:
+                a, _ = np.linalg.qr(d.normal(size=(max(c, 3), max(c, 3))))
+                mix = (.7 * np.eye(max(c, 3))[d.permutation(max(c, 3))] * d.choice([-1., 1.], (max(c, 3), 1)) + .5 * a)[:3, :c]
+            low = np.minimum(mix, 0).sum(1) * 255
+            high = np.maximum(mix, 0).sum(1) * 255
+            gain = 255 / np.maximum(high - low, 1)
+            self.mix.append(mix * gain[:, None])
+            self.off.append(-low * gain)
+        self.maps, self.mix = np.stack(self.maps), np.stack(self.mix).astype(np.float32).transpose(0, 2, 1)
+        self.off = np.stack(self.off).astype(np.float32)[:, None]
+        self.n = FIELD * FIELD
+        self.where = where_code(FIELD, FIELD, sheet)
+
+    def raw(self, x: np.ndarray, rows) -> np.ndarray:
+        """The picture as every body has it before its eye, colours still those of the engine: four bytes for every point."""
+        if x.dtype != np.uint8:
+            x = (np.clip(x, 0, 1) * 255).astype(np.uint8)
+        hy, hx = self.halve
+        if hy > 1 or hx > 1:
+            y = x if self.last else x.transpose(0, 2, 3, 1)
+            y = y[:, :self.h * hy, :self.w * hx]
+            x = np.maximum.reduce([y[:, i::hy, j::hx] for i in range(hy) for j in range(hx)])                 # small bright things stay
+        b = len(x)
+        full = np.zeros((b, self.h * self.w + 1, 4), np.uint8)
+        for k in range(self.c):
+            full[:, :-1, k] = (x[..., k] if self.last or hy > 1 or hx > 1 else x[:, k]).reshape(b, -1)
+        full = full.view(np.uint32)[..., 0]
+        return np.stack([full[i][self.maps[i]] for i in range(b)]).view(np.uint8).reshape(b, self.n, -1)
+
+    def show(self, raw: np.ndarray, row: np.ndarray, which) -> np.ndarray:
+        """Pieces out of what `raw` gave, one row for each, for the bodies `row`: in this visit's own colours."""
+        x = raw.reshape(len(raw), EDGE * EDGE, 4)[..., :self.c].astype(np.float32)
+        return np.clip(np.matmul(x, self.mix[row]) + self.off[row], 0, 255).astype(np.uint8).reshape(len(raw), PIECE)
+
+
+class Planes:
+    """Boards whose cells carry many small marks: cells are mirrored and turned, marks shuffled; a piece is eight cells with twenty-four marks each."""
+
+    def __init__(self, shape, last: bool, dice: list, sheet: int, top: float):
+        self.last, self.top = last, top
+        h, w, c = shape if last else (shape[1], shape[2], shape[0])
+        self.cells, self.c = h * w, c
+        self.rows = -(-self.cells // EDGE)
+        self.chunks = -(-c // (3 * EDGE))
+        self.order = []
+        for d in dice:
+            grid = np.arange(h * w).reshape(h, w)
+            if d.random() < .5:
+                grid = grid[::-1]
+            if d.random() < .5:
+                grid = grid[:, ::-1]
+            grid = np.rot90(grid, int(d.integers(4)))
+            pad = np.full(self.rows * EDGE - self.cells, self.cells)
+            marks = np.concatenate([d.permutation(c), np.full(self.chunks * 3 * EDGE - c, c)])
+            self.order.append((np.concatenate([grid.reshape(-1), pad]), marks))
+        self.n = self.rows * self.chunks
+        self.where = where_code(self.rows, self.chunks, sheet)
+
+    def raw(self, x: np.ndarray, rows) -> np.ndarray:
+        b = len(x)
+        x = x if self.last else x.transpose(0, 2, 3, 1)
+        x = x.reshape(b, self.cells, self.c)
+        x = x.astype(np.uint8) * 255 if x.dtype == bool else np.clip(x.astype(np.float32) * (255 / self.top), 0, 255).astype(np.uint8)
+        x = np.pad(x, ((0, 0), (0, 1), (0, 1)))
+        out = np.stack([x[i][self.order[i][0]][:, self.order[i][1]] for i in range(b)])
+        return out.reshape(b, self.rows, EDGE, self.chunks, 3 * EDGE).transpose(0, 1, 3, 2, 4).reshape(b, self.n, PIECE)
+
+    def show(self, raw, row, which):
+        return raw
+
+
+class Readings:
+    """Numbers of any unit: shuffled, turned over and rescaled per body; then each is shown against its own past in this visit, as a small gauge."""
+
+    MARKS = np.linspace(-2.2, 2.2, 16, dtype=np.float32)
+    SWAY = np.linspace(-2.0, 2.0, 8, dtype=np.float32)
+
+    def __init__(self, count: int, dice: list, sheet: int):
+        self.count = count
+        self.order = np.stack([d.permutation(count) for d in dice])
+        self.unit = np.stack([d.choice([-1., 1.], count) * np.exp(d.uniform(-2.3, 2.3, count)) for d in dice]).astype(np.float32)
+        b = len(dice)
+        self.mean, self.var, self.seen = np.zeros((b, count), np.float32), np.zeros((b, count), np.float32), np.zeros((b, 1), np.float32)
+        self.last, self.sway = np.zeros((b, count), np.float32), np.zeros((b, count), np.float32)
+        self.n = -(-count // EDGE)
+        self.where = where_code(1, self.n, sheet)
+
+    def raw(self, x: np.ndarray, rows) -> np.ndarray:
+        x = np.nan_to_num(np.take_along_axis(x.astype(np.float32), self.order, 1), nan=0., posinf=1e6, neginf=-1e6) * self.unit
+        n = self.seen = self.seen + 1
+        rate = np.maximum(1 / n, .003)                                                         # the visit's own mean and spread, slowly forgetting
+        off = x - self.mean
+        self.mean = self.mean + rate * off
+        self.var = (1 - rate) * (self.var + rate * off * off)
+        step = np.where(n > 1, x - self.last, 0)
+        self.sway, self.last = (1 - rate) * self.sway + rate * step * step, x
+        tiny = 1e-5 * (1 + np.abs(self.mean))
+        z, s = (x - self.mean) / (np.sqrt(self.var) + tiny), step / (np.sqrt(self.sway) + tiny)
+        show = np.concatenate([z[..., None] - self.MARKS, s[..., None] - self.SWAY], -1)
+        show = (255 / (1 + np.exp(np.clip(-4 * show, -30, 30)))).astype(np.uint8)
+        b, pad = len(x), self.n * EDGE - self.count
+        if pad:
+            show = np.concatenate([show, np.zeros((b, pad, 24), np.uint8)], 1)
+        return show.reshape(b, self.n, EDGE, 3, EDGE).transpose(0, 1, 2, 4, 3).reshape(b, self.n, PIECE)
+
+    def show(self, raw, row, which):
+        return raw
+
+
+class Symbols:
+    """A sheet of bytes: the bits of eight neighbouring symbols, of their colours, and where the cursor stands. The alphabet is another one in every visit."""
+
+    BITS = np.unpackbits(np.arange(256, dtype=np.uint8)[:, None], axis=1) * 255
+
+    def __init__(self, shape, dice: list, sheet: int):
+        self.h, self.w = shape
+        self.cols = -(-self.w // EDGE)
+        self.table = np.stack([np.concatenate([[0], 1 + d.permutation(255)]) for d in dice]).astype(np.uint8)
+        self.tint = np.stack([d.permutation(16) for d in dice]).astype(np.uint8)
+        self.n = self.h * self.cols
+        self.where = where_code(self.h, self.cols, sheet)
+
+    def raw(self, x, rows) -> np.ndarray:
+        chars, colours, cursor = x
+        b = len(chars)
+        blank = (chars == 32) | (chars == 0)
+        cells = np.zeros((b, self.h, self.cols * EDGE, 3), np.uint8)
+        cells[:, :, :self.w, 0], cells[:, :, :self.w, 1] = np.where(blank, 0, chars), np.where(blank, 0, colours & 15)
+        cells[np.arange(b), np.clip(cursor[:, 0], 0, self.h - 1), np.clip(cursor[:, 1], 0, self.w - 1), 2] = 255
+        return cells.reshape(b, self.n, 3 * EDGE)
+
+    def show(self, raw: np.ndarray, row: np.ndarray, which) -> np.ndarray:
+        x = raw.reshape(len(raw), EDGE, 3)
+        chars, colours = self.table[row[:, None], x[..., 0]], np.where(x[..., 0] > 0, self.tint[row[:, None], x[..., 1]], 0)
+        return np.stack([self.BITS[chars], self.BITS[colours], x[..., 2:].repeat(8, -1)], -1).reshape(len(raw), PIECE)
+
+
+def sheets_for(sight, dice: list) -> list:
+    """Looks once at a sight and says how each part of it is to be cut: [(path, sheet)]."""
+    parts, loose = [], []
+
+    def walk(x, path):
+        if isinstance(x, dict):
+            for k, v in x.items():
+                walk(v, path + (k,))
+            return
+        if isinstance(x, tuple):
+            parts.append((path, Symbols(x[0].shape[1:], dice, len(parts))))
+            return
+        shape = x.shape[1:]
+        while len(shape) > 1 and shape[0] == 1:
+            shape = shape[1:]
+        if len(shape) == 3:
+            small = x.dtype == np.uint8 or (x.dtype.kind == "f" and x.min() >= 0 and x.max() <= 1)
+            for last in (True, False):
+                h, w, c = shape if last else (shape[1], shape[2], shape[0])
+                if small and min(h, w) >= 32 and c <= 4:
+                    parts.append((path, Picture(shape, last, dice, len(parts))))
+                    return
+            if x.dtype.kind in "biu" or x.min() >= 0:
+                last = not (shape[0] < shape[1] and shape[0] < shape[2])
+                parts.append((path, Planes(shape, last, dice, len(parts), 1. if x.dtype == bool else float(max(1, min(8, x.max()))))))
+                return
+        count = int(np.prod(shape)) if shape else 1
+        if count:
+            loose.append((path, count))
+    walk(sight, ())
+    if loose:
+        parts.append((tuple(p for p, _ in loose), Readings(sum(c for _, c in loose), dice, len(parts))))
+    return parts
+
+
+def reach(x, path):
+    for k in path:
+        x = x[k]
+    return x
+
+
+# ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- engines
+
+
+def other_physics(name: str, dice: np.random.Generator) -> dict:
+    """Where an engine takes the description of a body from a file: another gravity, other masses, another friction, another pace. A copy lies beside the original only until the engine has read it."""
+    import envpool
+    config = envpool.make_spec(name).config
+    has = config._asdict() if hasattr(config, "_asdict") else {}
+    out, trash = {}, None
+    if isinstance(has.get("frame_skip"), int) and has["frame_skip"] > 1 and dice.random() < .5:
+        out["frame_skip"] = int(np.clip(round(has["frame_skip"] * np.exp(dice.uniform(-.7, .5))), 1, 2 * has["frame_skip"]))
+    if isinstance(has.get("xml_file"), str) and has["xml_file"].endswith(".xml") and dice.random() < .7:
+        import envpool_assets
+        root = os.path.join(os.path.dirname(envpool_assets.__file__), "mujoco")
+        found = [p for p in (os.path.join(root, d, has["xml_file"]) for d in sorted(os.listdir(root))) if os.path.exists(p)]
+        if found:
+            text = open(found[0], encoding="utf-8").read()
+            heavy, rough, pull = np.exp(dice.uniform(-.6, .6)), np.exp(dice.uniform(-.9, .7)), dice.uniform(3., 14.)
+            scale = lambda k: lambda m: m.group(1) + " ".join(f"{float(v) * k:.6g}" for v in m.group(2).split()) + '"'                                                                # noqa: E731
+            text = re.sub(r'((?:\bmass|\bdensity)=")([-\d.eE+ ]+)"', scale(heavy), text)
+            text = re.sub(r'(\bfriction=")([-\d.eE+ ]+)"', scale(rough), text)
+            text = re.sub(r'\bgravity="[^"]*"', "", text)
+            text = re.sub(r"<option\b", f'<option gravity="0 0 {-pull:.4g}"', text, count=1) if "<option" in text else re.sub(r"(<mujoco[^>]*>)", rf'\1<option gravity="0 0 {-pull:.4g}"/>', text, count=1)
+            handle, trash = tempfile.mkstemp(prefix="lm_", suffix=".xml", dir=os.path.dirname(found[0]))
+            with os.fdopen(handle, "w", encoding="utf-8") as f:
+                f.write(text)
+            out["xml_file"] = os.path.join(os.path.dirname(has["xml_file"]), os.path.basename(trash))
+    return {"set": out, "trash": trash}
+
+
+class Pool:
+    """An envpool engine: n worlds of one name, every one with one or several players, all of them bodies of the mind."""
+
+    def __init__(self, name: str, seeds: list, dice: np.random.Generator):
+        import envpool
+        from envpool.registration import registry
+        module = str(registry.specs[name][0])
+        more = {}
+        if "vizdoom" in module:
+            more.update(use_combined_action=True, stack_num=1)
+        if module.endswith(".atari"):
+            more.update(stack_num=1, gray_scale=False)
+        state = dice.bit_generator.state
+        for attempt in (True, False):                                                          # a body the engine refuses is taken as it was
+            dice.bit_generator.state = state
+            physics = other_physics(name, dice)
+            try:
+                self.env = envpool.make(name, env_type="gymnasium", num_envs=len(seeds), batch_size=len(seeds), num_threads=1, seed=[int(s) for s in seeds], **more, **(physics["set"] if attempt else {}))
+                self.first = self.env.reset()
+                break
+            except Exception:                                                                  # noqa: BLE001
+                if not attempt:
+                    raise
+            finally:
+                if physics["trash"]:
+                    os.unlink(physics["trash"])
+        self.n = len(seeds)
+        info = self.first[1]
+        self.per_player = "players.action" in self.env.spec.action_array_spec
+        self.players = len(info["players"]["env_id"]) // self.n
+        self.turns = "current_player" in info
+        space = self.env.action_space
+        self.buttons = int(space.n) if hasattr(space, "n") else 0
+        self.joints = 0 if self.buttons else int(np.prod(space.shape))
+        self.space = space
+        if not self.buttons:
+            low, high = np.broadcast_to(space.low, space.shape).reshape(-1), np.broadcast_to(space.high, space.shape).reshape(-1)
+            self.low, self.high = np.where(np.isfinite(low), low, -1.).astype(np.float64), np.where(np.isfinite(high), high, 1.).astype(np.float64)
+        self.per_env = not self.per_player and (self.turns or self.players == 1)
+
+    def _told(self, sight, info, gain, ended, cut):
+        n, p = self.n, self.players
+        b = n * p
+        gain = np.zeros(b, np.float32) if gain is None else np.asarray(gain, np.float32).reshape(-1)
+        if len(gain) != b:
+            gain = gain.repeat(p)
+        spread = lambda x: np.zeros(b, bool) if x is None else (x if len(x) == b else x.repeat(p))                                                                                   # noqa: E731
+        can = None
+        mask = info.get("legal_action_mask", info["players"].get("action_mask"))
+        if mask is not None:
+            mask = np.asarray(mask).astype(bool)
+            can = mask if len(mask) == b else mask.repeat(p, 0)
+        if self.turns:                                                                         # whose turn it is not can do nothing
+            self.turn = np.asarray(info["current_player"]).astype(int)
+            mine = np.tile(np.arange(p), n) == self.turn.repeat(p)
+            can = (np.ones((b, self.buttons), bool) if can is None else can) & mine[:, None]
+        cost = info.get("cost")
+        cost = np.zeros(b, np.float32) if cost is None else spread(np.asarray(cost, np.float32).reshape(n, -1).sum(1))
+        return sight, gain, cost, spread(ended), spread(cut), can
+
+    def start(self):
+        sight, info = self.first
+        self.first = None
+        return self._told(sight, info, None, None, None)
+
+    def step(self, moves: np.ndarray):
+        if self.buttons:
+            a = moves.astype(np.int32)
+        else:
+            a = (self.low + (np.clip(moves, -1, 1) + 1) / 2 * (self.high - self.low)).astype(self.space.dtype).reshape((-1,) + self.space.shape)
+        if self.turns:                                                                         # one move for every world, by whoever's turn it is
+            a = a.reshape((self.n, self.players) + a.shape[1:])[np.arange(self.n), self.turn]
+        if self.per_player:
+            a = {"players.action": a, "players.env_id": np.arange(self.n, dtype=np.int32).repeat(self.players), "env_id": np.arange(self.n, dtype=np.int32)}
+        sight, gain, ended, cut, info = self.env.step(a)
+        return self._told(sight, info, gain, np.asarray(ended), np.asarray(cut))
+
+    def close(self):
+        self.env.close()
+
+
+class Dungeon:
+    """NetHack: the whole screen as a player sees it, another hero in every life, every world stepped in turn."""
+
+    def __init__(self, name: str, seeds: list, dice: np.random.Generator):
+        import gymnasium as gym
+        from nle import nethack
+        name, _, keys = name.partition(":")
+        more = {"actions": nethack.ACTIONS} if keys else {}                                    # the task's own keys, or the whole keyboard
+        self.envs = [gym.make(name, character="@", max_episode_steps=10 ** 6, **more).unwrapped for _ in seeds]
+        self.n, self.players, self.turns, self.joints = len(seeds), 1, False, 0
+        self.buttons = len(self.envs[0].actions)
+        self.seeds, self.lives = [int(s) for s in seeds], np.zeros(len(seeds), int)
+        self.done = np.zeros(self.n, bool)
+
+    def _begin(self, i: int):
+        core = (self.seeds[i] * 1000003 + int(self.lives[i]) * 7919) % (2 ** 31)
+        self.envs[i].seed(core, (core ^ 0x5bd1e995) & 0x7fffffff, False)
+        self.lives[i] += 1
+        return self.envs[i].reset()[0]
+
+    @staticmethod
+    def _screen(all_):
+        return {"tty": (np.stack([o["tty_chars"] for o in all_]), np.stack([o["tty_colors"] for o in all_]).astype(np.uint8), np.stack([o["tty_cursor"] for o in all_]).astype(int))}
+
+    def start(self):
+        z = np.zeros(self.n, np.float32)
+        return self._screen([self._begin(i) for i in range(self.n)]), z, z.copy(), z.astype(bool), z.astype(bool), None
+
+    def step(self, moves: np.ndarray):
+        seen, gain, ended, cut = [], np.zeros(self.n, np.float32), np.zeros(self.n, bool), np.zeros(self.n, bool)
+        for i, env in enumerate(self.envs):
+            if self.done[i]:
+                seen.append(self._begin(i))
+                self.done[i] = False
+                continue
+            o, gain[i], ended[i], cut[i], _ = env.step(int(moves[i]))
+            self.done[i] = ended[i] or cut[i]
+            seen.append(o)
+        return self._screen(seen), gain, np.zeros(self.n, np.float32), ended, cut, None
+
+    def close(self):
+        for env in self.envs:
+            env.close()
+
+
+# ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- a pack
+
+
+class Pack:
+    """Bodies that live in one world. `step` takes their moves and writes what each of them meets into the rows `at` of the shared arrays `out`."""
+
+    def __init__(self, name: str, worlds: int, twins: int, seed: int, pieces: int):
+        self.name, self.worlds, self.twins, self.seed, self.pieces = name, worlds, twins, seed, pieces
+        dice = np.random.default_rng(seed)
+        seeds = dice.integers(1, 2 ** 31 - 1, worlds)
+        seeds[1:2 * twins:2] = seeds[0:2 * twins:2]                                            # twins: the same seed, the same wiring, the same accidents
+        self.engine = (Dungeon if name.startswith("NetHack") else Pool)(name, seeds.tolist(), dice)
+        p, self.log = self.engine.players, []
+        self.n = b = worlds * p
+        own = dice.integers(2 ** 62, size=(worlds, p))
+        own[1:2 * twins:2] = own[0:2 * twins:2]
+        self.twin = np.full(b, -1)
+        for t in range(twins):
+            i, j = np.arange(p) + 2 * t * p, np.arange(p) + (2 * t + 1) * p
+            self.twin[i], self.twin[j] = j, i
+        self.together = self.twin >= 0                                                         # so far they have met the very same thing
+        wire = [np.random.default_rng(int(s)) for s in own.reshape(-1)]
+        met = self.engine.start()
+        self.sheets = sheets_for(met[0], wire)
+        self.where = np.concatenate([s.where for _, s in self.sheets]).astype(np.float32)
+        self.sights = len(self.where)
+        self.held = None                                                                       # what every body last read of every piece
+        self.buttons, self.joints = self.engine.buttons, self.engine.joints
+        count = self.fingers = self.buttons or self.joints
+        self.perm = np.stack([w.permutation(count) for w in wire])                             # finger -> button
+        self.turned = np.stack([w.choice([-1., 1.], count) for w in wire]) if self.joints else None
+        waits = met[5] is None and not self.engine.turns
+        self.delay = np.array([w.choice(4, p=(.55, .2, .15, .1)) for w in wire]) if waits else np.zeros(b, int)
+        self.queue = np.zeros((b, 4), np.int64) if self.buttons else np.zeros((b, 4, count), np.float32)
+        self.dice = np.random.default_rng([seed, 1])                                           # time has dice of its own
+        self.pace, self.age, self.met = 1, 0, met
+
+    # -- time
+    def _ticks(self) -> int:
+        """How many ticks of the world pass until the next moment: the pace changes within a visit, and now and then moments are dropped."""
+        d = self.dice
+        if d.random() < .01:
+            self.pace = int(d.choice([1, 1, 1, 2, 3, 4]))
+        ticks = self.pace if self.pace == 1 else 1 + d.poisson(self.pace - 1)
+        if d.random() < .04:
+            ticks += d.integers(1, 5)
+        return 1 if self.engine.turns else int(ticks)
+
+    def step(self, moves, out: dict, at: np.ndarray):
+        """moves: finger of every body, or a number in -1..1 for every joint; None right after arriving."""
+        b, d, rows = self.n, self.dice, np.arange(self.n)
+        ticks = 1
+        if moves is None:
+            sight, gain, cost, ended, cut, can = self.met
+            self.met = None
+        else:
+            for i in np.flatnonzero(self.twin > rows):
+                j = self.twin[i]
+                if self.together[i] and not np.array_equal(moves[i], moves[j]):                # here their ways part
+                    self.together[i] = self.together[j] = False
+            if self.buttons:
+                raw = self.perm[rows, moves]
+            else:
+                raw = np.empty_like(moves, np.float32)
+                np.put_along_axis(raw, self.perm, moves * self.turned, 1)
+            self.queue = np.concatenate([raw[:, None], self.queue[:, :-1]], 1)
+            raw = self.queue[rows, self.delay]
+            ticks = self._ticks()
+            gain, cost, ended, cut = np.zeros(b, np.float32), np.zeros(b, np.float32), np.zeros(b, bool), np.zeros(b, bool)
+            for _ in range(ticks):
+                sight, g, c, e, u, can = self.engine.step(raw)
+                self.log.append(raw.astype(np.int16 if self.buttons else np.float32))
+                gain, cost, ended, cut = gain + g, cost + c, ended | e, cut | u
+                if can is not None:                                                            # what may be done has changed; the same move may be forbidden now
+                    break
+        raws = [sheet.raw(self._part(sheet, path, sight), rows) for path, sheet in self.sheets]
+        late = d.random((self.worlds, self.engine.players)) < .06                              # or nothing new, where the sight comes late
+        late[1:2 * self.twins:2] = late[0:2 * self.twins:2]
+        late = late.reshape(-1) & (self.age > 0)
+        if self.held is None:
+            self.held = [np.zeros_like(x) for x in raws]
+        change = np.concatenate([(np.maximum(x, y) - np.minimum(x, y)).mean(-1, dtype=np.float32) for x, y in zip(raws, self.held)], 1)
+        change[late] = 0
+        k = min(self.pieces, self.sights)
+        pick = np.sort(np.argpartition(-change, k - 1, 1)[:, :k], 1) if k < self.sights else np.tile(np.arange(k), (b, 1))
+        news = np.take_along_axis(change, pick, 1) > .3
+        order = np.argsort(~news, 1, kind="stable")                                            # what is new comes first
+        pick, news = np.take_along_axis(pick, order, 1), np.take_along_axis(news, order, 1)
+        r, c = np.nonzero(news)
+        piece, start = np.zeros((len(r), PIECE), np.uint8), 0
+        for (_, sheet), x, y in zip(self.sheets, raws, self.held):
+            i = np.flatnonzero((pick[r, c] >= start) & (pick[r, c] < start + sheet.n))
+            which = pick[r[i], c[i]] - start
+            y[r[i], which] = x[r[i], which]
+            piece[i] = sheet.show(x[r[i], which], r[i], which)
+            start += sheet.n
+        out["count"][at] = news.sum(1)
+        out["index"][at[:, None], np.arange(k)] = pick * news
+        out["piece"][at] = 0
+        out["piece"][at[r], c] = piece
+        for i in np.flatnonzero(self.twin > rows):                                             # twins the world itself does not keep alike are none
+            j = self.twin[i]
+            if self.together[i] and not (gain[i] == gain[j] and ended[i] == ended[j] and all(np.array_equal(x[i], x[j]) for x in raws)):
+                self.together[i] = self.together[j] = False
+        out["dt"][at], out["gain"][at], out["cost"][at], out["ended"][at], out["cut"][at] = ticks, gain, cost, ended, cut
+        self._hand(can, out, at)
+        self.age += 1
+
+    def _part(self, sheet, path, sight):
+        if isinstance(sheet, Readings):
+            return np.concatenate([np.asarray(reach(sight, q)).reshape(self.n, -1) for q in path], 1)
+        x = reach(sight, path)
+        if isinstance(sheet, Symbols):
+            return x
+        x = np.asarray(x)
+        while x.ndim > 4 and x.shape[1] == 1:
+            x = x[:, 0]
+        return x
+
+    def whole(self, body: int) -> np.ndarray:
+        """All pieces as this body last read them."""
+        out = []
+        for (_, sheet), y in zip(self.sheets, self.held):
+            out.append(sheet.show(y[body], np.full(sheet.n, body), np.arange(sheet.n)))
+        return np.concatenate(out)
+
+    def _hand(self, can, out, at):
+        """Which buttons lie under the fingers now. Where there are more than fingers, the ones that can be used, by chance if even these are too many."""
+        hand, free, f = np.full((self.n, FINGERS), -1, np.int64), np.zeros((self.n, FINGERS), bool), self.fingers
+        mine = None if can is None else np.take_along_axis(can, self.perm, 1)
+        if f <= FINGERS:
+            hand[:, :f] = np.arange(f)
+            free[:, :f] = True if mine is None else mine
+        else:
+            for i in range(self.n):
+                usable = np.flatnonzero(mine[i]) if mine is not None else np.arange(f)
+                if len(usable) > FINGERS:
+                    usable = np.sort(np.random.default_rng([self.seed, self.age, i if self.twin[i] < 0 else min(i, self.twin[i])]).choice(usable, FINGERS, replace=False))
+                hand[i, :len(usable)], free[i, :len(usable)] = usable, True
+        out["hand"][at], out["free"][at] = hand, free
+
+    # -- the place in the world
+    def keep(self) -> dict:
+        rest = {k: v for k, v in self.__dict__.items() if k not in ("engine", "log")}
+        return {"rest": rest, "log": np.stack(self.log) if self.log else None, "turn": getattr(self.engine, "turn", None)}
+
+    @classmethod
+    def take_up(cls, kept: dict) -> "Pack":
+        """The same engine again, brought to the same place by the same moves."""
+        self, r = cls.__new__(cls), kept["rest"]
+        dice = np.random.default_rng(r["seed"])
+        seeds = dice.integers(1, 2 ** 31 - 1, r["worlds"])
+        seeds[1:2 * r["twins"]:2] = seeds[0:2 * r["twins"]:2]
+        self.engine = (Dungeon if r["name"].startswith("NetHack") else Pool)(r["name"], seeds.tolist(), dice)
+        self.engine.start()
+        self.log = [] if kept["log"] is None else list(kept["log"])
+        for raw in self.log:
+            self.engine.step(raw)
+        self.__dict__.update(r)
+        return self
+
+    def close(self):
+        self.engine.close()
+
+
+def blank(bodies: int, pieces: int) -> dict:
+    """The arrays all packs write into, one row for every body."""
+    return {"count": np.zeros(bodies, np.int64), "index": np.zeros((bodies, pieces), np.int64), "piece": np.zeros((bodies, pieces, PIECE), np.uint8), "dt": np.ones(bodies, np.float32),
+            "gain": np.zeros(bodies, np.float32), "cost": np.zeros(bodies, np.float32), "ended": np.zeros(bodies, bool), "cut": np.zeros(bodies, bool),
+            "hand": np.full((bodies, FINGERS), -1, np.int64), "free": np.zeros((bodies, FINGERS), bool)}
