@@ -6,21 +6,24 @@ One command begins the life, or goes on exactly where the newest checkpoint stop
 python -m studies.liquid_mind
 ```
 
-It needs `pip install torch numpy "envpool==1.3.0" "nle==1.3.0" rdkit cantera` and `apt-get install -y libopengl0 libgl1 libegl1 libglu1-mesa libosmesa6 libngspice0`.
+It needs `pip install torch numpy "envpool==1.3.0" "nle==1.3.0" rdkit cantera libroadrunner` and `apt-get install -y libopengl0 libgl1 libegl1 libglu1-mesa libosmesa6 libngspice0`.
 
-What is no game comes in with a second command, before or while the mind lives (`pip install numcodecs pyarrow soundfile av`): weather, speech, a real robot arm, and what people wrote for machines.
+What is no game comes in with a second command, before or while the mind lives (`pip install numcodecs pyarrow soundfile av`): weather, speech, a real robot arm, living cells, and what people wrote for machines.
 
 ```bash
 python -m studies.liquid_mind.fetch --data runs/liquid_mind/data --room 3000
 ```
 
-**Running.** One mind in about 220 bodies in 30 families of worlds at once, 1546 worlds and those it makes itself by letting two worlds share one body, on four CPU cores without a GPU. The heart beats and all
+**Running.** One mind in about 220 bodies in 31 families of worlds at once, 2121 worlds and those it makes itself by letting two worlds share one body, on four CPU cores without a GPU. The heart beats and all
 seven engines are coupled to it: the field, the law of learning, thought, goals of its own and dreams, skills that are called, the library, earlier selves in worlds with several players. Beside the games it
-lives in the weather of the whole globe, among people reading aloud, in a real robot arm that others lead, in rooms where it makes music, in chemical reactors that it runs, and at one terminal with machines
+lives in the weather of the whole globe, among people reading aloud, in a real robot arm that others lead, in rooms where it makes music, in chemical reactors that it runs, in 575 living things that biologists have written down (the clock of a cell, a virus in a body, an epidemic) and that it tends, and at one terminal with machines
 behind it: a fenced Python interpreter, the Metamath checker, a reader of molecules, a circuit simulator.
 
 **What came last.**
 
+* Living cells (`living.py`): the curated models of BioModels as worlds. Some of their rates lie under the hands.
+* Every kind of plastic sheet has a share of its own in the law of learning. Held against the plainest rule there is on the same connections, the law had been the weaker one on every level.
+* The library answers sheet by sheet: a body may go on with the quick things of one world and the slow things of another. An entry goes on where it was better beyond doubt over the moments just lived.
 * The field has places. At every place lies what was not foreseen there; every body has a field of its own and there is one of all. Slow weights and plastic connections do not have to learn what is known to lie there.
 * Ghosts run ahead (`ahead.py`). Before a hand moves, chance is drawn eight times over, and each of these chances sends a ghost through the world model; the one that gets to the best place moves the hand. The
   same decides which skill is called, and a skill that was called is carried through.

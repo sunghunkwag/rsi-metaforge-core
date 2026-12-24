@@ -21,7 +21,7 @@ from .ahead import FRESH, GHOSTS, REACH, changes, go, held, how_good
 from .course import settle
 from .crew import Crew, Gone, machine, tidy
 from .learn import FADE, WEIGHTS, Learner, fade_of, news_of
-from .library import AGED, Library
+from .library import AGED, DOUBT, Library, lead
 from .memory import PER_LEVEL, STATE, T, Memory, fold, glimpse, pack, rows_of_buttons, rows_of_joints, sort_pressed
 from .mind import CODE, DEEP, GIVE, KEYS, KNOT, LEVELS, LINKS, N, NOTE, OFFER, PLASTIC, SHEETS, SIGHT, SIGN, SLOTS, TOUCH, VALUES, WAYS, Mind
 from .push import Pushers
@@ -827,7 +827,7 @@ class Life:
 
     # --------------------------------------------------------------------------------------------------------------------------------------------------------------- what was learned before
     def look_up(self):
-        """Where the present is foreseen badly, what was learned in other worlds is tried on the moments just lived. What foresees them best goes on; others that fit are kept going beside it."""
+        """Where the present is foreseen badly, what was learned in other worlds is tried on the moments just lived. Every sheet goes on from what does best for it; others that fit are kept going beside it."""
         ended, self.ended = [(b, f, r) for b, f, r in self.ended if self.seat["visit"][b] == r["visit"]], []
         wrong = lambda r: float((r["err"][:, :2].mean(1) * r["sure"]).sum() / max(r["sure"].sum(), 1))                                                                                       # noqa: E731
         ended = {b: (b, f, r) for b, f, r in ended}                                            # the last stretch of every body
@@ -847,18 +847,22 @@ class Life:
             links.append((rows + [rows[0]] * 20)[:16])
         links = self.put(np.stack(links, 1).astype(np.float32))                                # (tries, bodies, ..)
         err, last = self.again.relive([r for _, _, r in ended], links, self.count["chapter"])
+        size = LINKS // SHEETS
         for j, (b, family, _) in enumerate(ended):
-            e, order = err[:, j].numpy(), np.argsort(err[:, j].numpy(), kind="stable")
-            best = int(order[0])
+            all_ = 0.
             for i in {i for i in ids[j] if i in self.library.entries}:
                 self.library.entries[i]["tried"] += 1
-            if e[best] < .9 * e[0]:
-                self.state["links"][b].copy_(last[best, j])
-                self.library.helped(ids[j][best], family)
-            keep = [k for k in order.tolist() if ids[j][k] is not None and k != best and e[k] < 1.05 * e[best]][:2]
+            for q in range(SHEETS):
+                e, sure = lead(err[:, :, j, q].numpy().astype(np.float64))
+                all_, best = all_ + e, int(e.argmin())
+                if sure[best] > DOUBT:
+                    self.state["links"][b, q * size:(q + 1) * size].copy_(last[best, j, q * size:(q + 1) * size])
+                    self.library.helped(ids[j][best], family, q)
+                self.note(adopted=sure[best] > DOUBT, fits=e[best], **({"saves": 1 - e[best]} if sure[best] > DOUBT else {}))
+            keep = [k for k in np.argsort(all_, kind="stable").tolist() if ids[j][k] is not None and all_[k] < 1.05 * all_.min()][:2]
             if keep:
                 self.beside[b] = [(ids[j][k], last[k, j].numpy().copy()) for k in keep]
-            self.note(tried=1, adopted=e[best] < .9 * e[0], fits=e[best] / max(e[0], 1e-6))
+            self.note(tried=1)
 
     def _renew_entries(self):
         """The slow weights have moved on: the entries that wait longest are learned again from their fragments, from birth or from what they were, whichever then foresees better."""
@@ -867,8 +871,9 @@ class Life:
         if old:
             links = torch.stack([self.mind.born.detach().expand(len(old), -1, -1), self.put(np.stack([e["links"] for e in old]).astype(np.float32))])
             err, last = self.again.relive([e["fragment"] for e in old], links, self.count["chapter"])
+            again = np.repeat(err.sum(0).argmin(0).numpy(), LINKS // SHEETS, 1)[..., None]     # for every sheet
             for j, e in enumerate(old):
-                e["links"], e["made"] = last[int(err[:, j].argmin()), j].numpy().astype(np.float16), now
+                e["links"], e["made"] = np.where(again[j], last[1, j], last[0, j]).astype(np.float16), now
             self.note(renewed=len(old))
 
     def grow_older(self):

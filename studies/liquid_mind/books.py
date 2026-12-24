@@ -6,11 +6,13 @@ proofs     the propositional calculus of set.mm, the proof library of Metamath (
 chemistry  molecules whose solubility was measured (ESOL, Delaney 2004), and those that open the NCI collection as it comes with rdkit
 circuits   the example circuits that come with ngspice 43 (BSD licence)
 music      the notes of 330 pieces for one to eight players, from Bach to Ravel, as they come with MusicNet (Thickstun, Harchaoui and Kakade 2016, CC BY 4.0)
+cell       what biologists wrote down of living things: see `living.py`
 """
 from __future__ import annotations
 
 import csv
 import doctest
+import importlib.util
 import io
 import json
 import os
@@ -20,6 +22,7 @@ import tarfile
 
 import numpy as np
 
+from .living import bring
 from .machines import HERE, Fenced, needs
 
 CPYTHON = "https://codeload.github.com/python/cpython/tar.gz/refs/tags/v3.13.1"
@@ -208,13 +211,13 @@ def music(folder: str, get) -> np.ndarray:
     return np.concatenate(rows).astype(np.int32)
 
 
-BOOKS = {"python": python, "proofs": proofs, "chemistry": chemistry, "circuits": circuits, "music": music}
+BOOKS = {"python": python, "proofs": proofs, "chemistry": chemistry, "circuits": circuits, "music": music, "cell": bring}
 
 
 def write(folder: str, kind: str, get) -> int:
-    """Makes the book for a machine, if the machine is there, or for the instruments. Gives back how many sessions it holds, or how many notes."""
+    """Makes the book for a machine, if the machine is there, or for the instruments, or the living things. Gives back how many sessions it holds, how many notes, or how many of them live."""
     os.makedirs(f"{folder}/{kind}", exist_ok=True)
-    if kind not in ("proofs", "music") and needs(kind) is None:
+    if importlib.util.find_spec("roadrunner") is None if kind == "cell" else kind not in ("proofs", "music") and needs(kind) is None:
         return 0
     pages = BOOKS[kind](folder, get)
     path = f"{folder}/{kind}/book." + ("npy" if kind == "music" else "json")

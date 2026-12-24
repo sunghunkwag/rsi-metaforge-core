@@ -99,6 +99,7 @@ class Mind(nn.Module):
         self.tell, self.tell_hope = nn.Parameter(torch.linalg.qr(torch.randn(LEVELS, N, WAYS))[0].transpose(1, 2).contiguous()), nn.Parameter(torch.randn(WAYS, 1) / math.sqrt(WAYS))
         self.born = nn.Parameter(torch.zeros(LINKS, PLASTIC))
         self.law_in, self.law_out = nn.Linear(TOLD, 24), nn.Linear(24, 2 * PLASTIC)
+        self.law_own = nn.Parameter(torch.zeros(SHEETS, TOLD + 2, 2 * PLASTIC))                # and what every kind of sheet makes of it by itself, in a straight line
         self.mood = nn.Linear(WIDE, 1)
         # notes that it leaves at the places for itself: gates for listening to its own and to those of all, and for writing; and what is written
         self.scribe = nn.Linear(WIDE, 3 + NOTE)
@@ -263,7 +264,8 @@ class Mind(nn.Module):
         k, p, d = k.unsqueeze(2), p.unsqueeze(3), (d * (1 - (p / 3).square())).unsqueeze(3)
         told = [k, p, torch.asinh(8 * d * k), moved.view(-1, 1, 1, 1), q.view(-1, 1, 1, 1), side.view(1, -1, 1, 1)]
         x = torch.cat([links, torch.stack([v.expand(wide) for v in told], -1).flatten(1, 3)], -1)
-        goal, rate = self.law_out(F.silu(self.law_in(x))).chunk(2, -1)
+        own = torch.cat([x, (d * k).clamp(-1, 1).flatten(1).unsqueeze(-1), torch.ones_like(x[..., :1])], -1).unflatten(1, (SHEETS, WAYS * KEYS)) @ (8 * self.law_own)
+        goal, rate = (self.law_out(F.silu(self.law_in(x))) + own.flatten(1, 2)).chunk(2, -1)
         return drift(links, 3 * torch.tanh(links / 3 + goal), F.softplus(rate) * q.view(-1, 1, 1))
 
     def beat(self, s: dict, codes, now: dict):

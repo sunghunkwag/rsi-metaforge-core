@@ -7,7 +7,7 @@ Every call adds stretches of the records that are not there yet until they fill 
 weather   ERA5 as prepared by WeatherBench 2 (gs://weatherbench2/datasets/era5, Copernicus Climate Change Service): the whole globe every six hours, 1959 to 2023
 speech    LibriSpeech (Hugging Face `openslr/librispeech_asr`, CC BY 4.0): people reading aloud, kept as what an ear would send on: the loudness of 64 bands, fifty times a second
 robot     DROID (Hugging Face `lerobot/droid_1.0.1`): a real robot arm led by people, what two of its cameras saw, where its joints were and what they were told to do, fifteen times a second
-books     what somebody types who knows the machines of `machines.py`, and scores for the instruments of `music.py`: see `books.py`; made once, a few megabytes. Chemistry needs `pip install rdkit`, circuits `apt-get install -y libngspice0`
+books     what somebody types who knows the machines of `machines.py`, and scores for the instruments of `music.py`: see `books.py`; made once, a few megabytes. Chemistry needs `pip install rdkit`, living cells `pip install libroadrunner`, circuits `apt-get install -y libngspice0`
 """
 from __future__ import annotations
 

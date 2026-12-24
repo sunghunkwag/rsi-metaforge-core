@@ -144,7 +144,8 @@ class Learner:
 
     @torch.no_grad()
     def relive(self, batch: list, links, now: int) -> tuple:
-        """Stretches lived through once more with other plastic connections, all side by side: links (tries, bodies, ..). How wrong each of them was, against the spread, and what became of the connections."""
+        """Stretches lived through once more with other plastic connections, all side by side: links (tries, bodies, ..). How wrong every sheet of each of them was, against the spread, and the last one in its
+        hopes, over every four moments of the last three quarters: (parts, tries, bodies, SHEETS). And what became of the connections."""
         mind, many, b = self.mind, len(links), self._put(batch, [], now)
         n, each = b["bodies"], len(b["codes"])
         x, dx, _, stir = self.sights(b)
@@ -156,16 +157,15 @@ class Learner:
         def side(v, d=0):                                                                      # the same for every try
             return v.repeat(*[many if i == d else 1 for i in range(v.ndim)])
         s = {**{k: side(v, 1 if k in PER_LEVEL else 0) for k, v in b["state"].items()}, "links": links.flatten(0, 1).to(self.device)}
-        codes, shift, err, total = side(b["codes"]), torch.arange(many, device=self.device).unsqueeze(1), 0., 0.
+        codes, shift, err = side(b["codes"]), torch.arange(many, device=self.device).unsqueeze(1), torch.zeros(T // 4, many, n, SHEETS, device=self.device)
         for t in range(T):
             i, j = b["cut"][t], b["cut"][t + 1]
             rows, sure = b["rows"][i:j], b["sure"][t].float()
             s, codes, o = mind.beat(s, codes, {"rows": (rows + shift * each).flatten(), "body": (b["body"][i:j] + shift * n).flatten(), "w": side(b["w"][i:j]), "sign": side(b["signs"][rows]), "dt": side(b["dt"][t]),
                                                "y": side(y[:, t + 1], 1), "pre": side(pre[:, t], 1), "gain": side(b["gain"][t]), "fade": side(fade[t]), "effect": side(effect[t]), "tick": side(b["tick"][t], 1), "sure": side(sure),
                                                "want": side(b["want"][t], 1), "begun": side(b["begun"][t])})
-            if t >= T // 4:
-                err, total = err + (o["wrong"][:2].mean(-1) / mind.spread[:2, None]).mean(0).view(many, n) * sure, total + sure
-        return (err / total.clamp_min(1)).cpu(), s["links"].view(links.shape).cpu()
+            err[t // 4] += torch.cat([(o["wrong"].mean(-1) / mind.spread[:, None]), o["moved"].square().unsqueeze(0)]).view(SHEETS, many, n).movedim(0, -1) * sure.unsqueeze(-1)
+        return err[T // 16:].cpu(), s["links"].view(links.shape).cpu()
 
     def gradient(self, batch: list, glimpses: list, now: int, taught: tuple | None = None) -> dict:
         """What these stretches want of the slow weights is added to their gradients. taught: what has helped in unrelated worlds. Gives back the vital signs."""
@@ -237,7 +237,7 @@ class Learner:
         loss["again"] = self.hindsight(b, o, per)
         loss["dream"], sign["dreamt"] = self.dream(b, o)
         # what kept helping in worlds that have nothing in common becomes what every body is born with
-        loss["born"] = .5 * taught[1] * (mind.born - taught[0].to(dev)).square().sum() / LEVELS if taught is not None else torch.zeros((), device=dev)
+        loss["born"] = .5 * (taught[1].to(dev) * (mind.born - taught[0].to(dev)).square()).sum() / LEVELS if taught is not None else torch.zeros((), device=dev)
         loss.update(more)
         sum(loss.values()).backward()
         with torch.no_grad():
