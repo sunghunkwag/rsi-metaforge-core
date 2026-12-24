@@ -127,6 +127,8 @@ class Life:
         self.past, self.been, self.strange, self.firsts, self.changed, self.news = {}, collections.Counter(), {}, {}, [], self.nothing()
         self.pulse, self.beat = collections.defaultdict(float), 0
         self.worlds = [w for w in json.load(open(worlds or FILE)) if w["pieces"] <= c.pieces_most and w["n"] <= c.buttons_most and w["k"] <= c.dials_most and w["players"] <= c.crowd and w["ms"] < c.load / 8 and w["mb"] < c.memory / 8]
+        fams, r = sorted({w["family"] for w in self.worlds}), self.link.rank                         # every engine lives in every second worker: it needs room for itself, whoever uses it
+        self.worlds = [w for w in self.worlds if self.link.ranks == 1 or (fams.index(w["family"]) + r) % 2 == 0]
         self.by, self.known = collections.defaultdict(list), {w["id"] for w in self.worlds}
         for w in self.worlds:
             self.by[w["family"]].append(w)

@@ -2,7 +2,7 @@
 plan ahead without looking at a clock.
 
     python -m studies.many_worlds.catalogue [part of a name]
-    python -m studies.many_worlds.catalogue --memory
+    python -m studies.many_worlds.catalogue --memory [family]
 
 A world that crashes takes only its own process with it and is left out. A busy computer makes a world look dearer than it is, never cheaper, so of all times that were ever taken here the shortest is kept.
 """
@@ -78,8 +78,8 @@ def visit(i, cache):
 
 
 def weigh(ids):
-    """What a further world of an engine takes on the average, and what it never gives back. The first world brings the engine itself with it and is not counted; and since engines keep pictures and shapes for the next time, only what a second round
-    over the same worlds leaves behind is lost."""
+    """What a further world of an engine takes, and what it never gives back. Engines keep themselves and many pictures and shapes in memory for the next time, so only what a second round over the same worlds takes is counted, and only what it leaves
+    behind is lost."""
     import numpy as np
 
     from .worlds import Party
@@ -99,8 +99,8 @@ def weigh(ids):
             except Exception as e:                                                                   # noqa: BLE001
                 print(i, repr(e)[:200], flush=True)
             after.append(memory())
-            if len(took) > 1:
-                print("@" + json.dumps(dict(mb=round(max(0.0, sum(took[1:]) / (len(took) - 1) / 2), 1), lost=round((after[-1] - after[len(ids) - 1]) / 2 / len(ids), 1) if len(after) == 2 * len(ids) else 0.0)), flush=True)
+            if len(after) > len(ids):
+                print("@" + json.dumps(dict(id=i, mb=round(max(0.0, took[-1]) / 2, 1), all=round(max(0.0, after[-2] + took[-1] - after[len(ids) - 1]) / 2, 1), lost=round((after[-1] - after[len(ids) - 1]) / 2 / len(ids), 1) if len(after) == 2 * len(ids) else 0.0)), flush=True)
 
 
 def work(fam, ids):
@@ -141,15 +141,20 @@ def main():
             left = left[len(got) + 1:]
 
     def heavy(f):
+        """In a small family every world is weighed, in a large one a few speak for all."""
         here = sorted((w for w in found if w["family"] == f), key=lambda w: w["id"])
-        got = (child("--weigh", *[here[int(j * len(here) / 9)]["id"] for j in range(9)], wait=300) or [dict(mb=0.0, lost=0.0)])[-1]
+        some = here if len(here) <= 40 else [here[int(j * len(here) / 12)] for j in range(12)]
+        got = [x for k in range(0, len(some), 10) for x in child("--weigh", *[w["id"] for w in some[k:k + 10]], wait=300)]
+        lost = max([x["lost"] for x in got], default=0.0)
+        each = {x["id"]: x["mb"] if lost > 10 else max(x["mb"], x["all"]) for x in got}
+        usual = sum(each.values()) / max(1, len(each))
         for w in here:
             w.pop("lost", None)
-            w.update(mb=got["mb"], **(dict(lost=got["lost"]) if got["lost"] > 10 else {}))
-        print(f, got, flush=True)
+            w.update(mb=round(each.get(w["id"], usual), 1), **(dict(lost=lost) if lost > 10 else {}))
+        print(f, round(usual, 1), "at most", max(w["mb"] for w in here), "lost", lost, flush=True)
     with ThreadPoolExecutor(max(1, (os.cpu_count() or 2) - 1)) as ex:
         list(ex.map(run, jobs))
-        list(ex.map(heavy, sorted({w["family"] for w in found})))
+        list(ex.map(heavy, sorted({w["family"] for w in found if part != "--memory" or sys.argv[2:] in ([], [w["family"]])})))
     found.sort(key=lambda w: (w["family"], w["id"]))
     with open(FILE, "w") as f:
         f.write("[\n" + ",\n".join(json.dumps(w) for w in found) + "\n]\n")

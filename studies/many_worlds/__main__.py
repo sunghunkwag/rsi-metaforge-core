@@ -90,6 +90,29 @@ def live(a):
     life.close()
 
 
+def sweep(folder):
+    """When a worker falls, the processes of the Doom engine that it had started live on, and their common memory stays. Ends the ones without a parent that ran in the folder of this life, and removes what belongs to nobody alive."""
+    alive = set()
+    for d in filter(str.isdigit, os.listdir("/proc")):
+        try:
+            c = open(f"/proc/{d}/cmdline").read().split("\0")
+            if not c[0].endswith("/vizdoom/bin/vizdoom"):
+                continue
+            if open(f"/proc/{d}/stat").read().rsplit(") ", 1)[1].split()[1] == "1" and os.readlink(f"/proc/{d}/cwd").startswith(folder):
+                os.kill(int(d), signal.SIGKILL)
+            else:
+                alive.add(c[c.index("+viz_instance_id") + 1])
+        except (OSError, ValueError, IndexError):
+            pass
+    for f in os.listdir("/dev/shm") if os.path.isdir("/dev/shm") else ():
+        path = os.path.join("/dev/shm", f)
+        try:
+            if f.startswith("ViZDoom") and not any(f.endswith(i) for i in alive) and time.time() - os.path.getmtime(path) > 60 and os.stat(path).st_uid == os.getuid():
+                os.remove(path)
+        except OSError:
+            pass
+
+
 def main():
     a = wishes()
     if a.worker:
@@ -110,6 +133,7 @@ def main():
     env = {"MALLOC_ARENA_MAX": "2", "ONEDNN_PRIMITIVE_CACHE_CAPACITY": "8192", "PYTHONUNBUFFERED": "1", **os.environ, "PYTHONPATH": os.pathsep.join(x for x in (ROOT, os.environ.get("PYTHONPATH")) if x)}
     fresh, falls, pushed = a.new_visits, 0, time.time()
     while True:
+        sweep(folder)
         fd = 0
         if ranks > 1:
             import torch
@@ -134,10 +158,12 @@ def main():
                 break
             time.sleep(1)
         codes = [p.poll() for p in crew]
-        for p in crew:
-            if p.poll() is None:
+        for p in crew:                                           # and with every worker goes what it had started
+            try:
                 os.killpg(p.pid, signal.SIGKILL)
-                p.wait()
+            except ProcessLookupError:
+                pass
+            p.wait()
         if not any(codes):
             break
         after = keep.newest(folder) and os.path.getmtime(os.path.join(keep.newest(folder), "now.json"))
