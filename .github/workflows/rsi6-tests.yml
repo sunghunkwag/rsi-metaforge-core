@@ -403,3 +403,31 @@ jobs:
 
       - name: Mechanisms of the continual learner
         run: python -m unittest studies.continual_mind.tests.test_life
+
+  # One mind in many worlds (studies/many_worlds/): PyTorch and the engines of real worlds, which no other job installs.
+  # No data and no GPU: the tests check mechanisms (exact resuming, several workers that are one mind, fused kernels,
+  # postponed gradients, worlds that repeat themselves), never merit.
+  many-worlds:
+    name: One mind in many worlds (PyTorch, CPU)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install PyTorch (CPU build) and the engines of the worlds
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q libopengl0 libgl1 libegl1 libglu1-mesa libosmesa6
+          python -m pip install torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install envpool==1.3.0
+          python -m pip install --no-deps nle==1.3.0
+
+      - name: Mechanisms of the mind in many worlds
+        run: python -m unittest studies.many_worlds.tests.test_life
