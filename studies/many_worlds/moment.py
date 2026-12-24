@@ -316,7 +316,8 @@ def moment(m: Mind, st: Bodies, lay: Layout, field, see, world, tape: Tape | Non
     values = m.dial_values(bins)
     codes_d = st.codes[rows_d]
     dials = torch.zeros(n, device=dev).index_add(0, b_d, torch.ones_like(values)).clamp(min=1)
-    logp = logp + torch.zeros(n, device=dev).index_add(0, b_d, lpd.gather(-1, bins[:, None])[:, 0]) / dials.sqrt()      # a body with eighty muscles pulls no harder than one with a single button
+    set_so = torch.zeros(n, device=dev).index_add(0, b_d, lpd.gather(-1, bins[:, None])[:, 0]) / dials.sqrt()            # a body with eighty muscles pulls no harder than one with a single button
+    logp = logp + set_so
     ent = ent + torch.zeros(n, device=dev).index_add(0, b_d, -(lpd.exp() * lpd).sum(-1) / math.log(c.dial)) / dials
     pressing = acting & ~lay.has_dials
     code = torch.where(lay.has_dials[:, None], m.joined(codes_d, values, b_d, n), torch.where(pressing[:, None], st.codes[chosen.clamp(min=0)], torch.zeros_like(st.code)))
@@ -331,7 +332,7 @@ def moment(m: Mind, st: Bodies, lay: Layout, field, see, world, tape: Tape | Non
     st.presses = st.presses + now.abs()
 
     # -- courses: what was decided at the root, one after the other, until the mind draws a border
-    record(m, st, lay, tape, root & ~wish, ended, first_choice, first_logp, code.detach(), rows_d, b_d, bins, torch.cat([i, w, y], -1).detach(), i1, w, v_mid, r, rand)
+    record(m, st, lay, tape, root & ~wish, ended, first_choice, first_logp + set_so.detach() * ~lay.is_move[first_choice.clamp(min=0)], code.detach(), rows_d, b_d, bins, torch.cat([i, w, y], -1).detach(), i1, w, v_mid, r, rand)
 
     # -- foresee what comes, speak to the field, go on
     shat, rest = m.foresee(i, w, y, s, fit, code, torch.zeros(n, device=dev))

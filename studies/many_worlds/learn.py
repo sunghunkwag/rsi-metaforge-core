@@ -186,7 +186,7 @@ class Rule:
             tape.add("draw", (sure - math.log(0.35 / 0.65)).clamp(-4, 4).square() + (m.trace_back(goal) - chance).square().mean(-1))        # just beyond what it can reach, and never always the same
 
     def swallow(self, m, st, lay, tape, gen):
-        """Courses that worked become single codes. The code has to bring back the whole course through the same hand that made it, and the border gate learns where a code says most."""
+        """Courses that worked become single codes. The code has to bring back the whole course through the same hand that made it, better than the code of any other course, and the border gate learns where a code says most."""
         c = self.c
         if not tape.closed:
             return None
@@ -204,26 +204,35 @@ class Rule:
         i, w, y = x["states"][k, at].split([c.fast, c.slow, c.post], -1)
         stop = m.stop(torch.cat([i, w, noisy[k]], -1))[:, 0]
         ends = F.binary_cross_entropy_with_logits(stop, (at == many[k] - 1).float(), reduction="none")
-        ctx = m.context(i, w, y, noisy[k], x["goal"][k])
+        chose = lay.eff_off[body[k]] + x["effs"][k, at]
         count = lay.eff_count[body[k]]
         j = torch.repeat_interleave(torch.arange(len(k), device=k.device), count)
         rows = lay.eff_off[body[k]][j] + torch.arange(len(j), device=k.device) - torch.repeat_interleave(torch.cumsum(count, 0) - count, count)
         keep = ~lay.is_move[rows] | (st.level[rows] > 0)
         j, rows = j[keep], rows[keep]
-        h = m.weigh(m.touch(st, lay, rows), ctx, j)
+        felt = m.touch(st, lay, rows)
         c_rows, d_rows = (~lay.is_dial[rows]).nonzero()[:, 0], lay.is_dial[rows].nonzero()[:, 0]
-        lp = seg_logp(m.hand_out(h[c_rows])[:, 0] - 2.0 * lay.is_move[rows[c_rows]], j[c_rows], len(k))
-        hit = rows[c_rows] == (lay.eff_off[body[k]] + x["effs"][k, at])[j[c_rows]]
-        nll = torch.zeros(len(k), device=k.device).index_add(0, j[c_rows[hit]], -lp[hit])
-        with torch.no_grad():
-            gain = (torch.zeros(len(body), device=k.device).index_add(0, k, -nll) - x["said"]) / many
-        if len(d_rows):
-            jd, rd = j[d_rows], rows[d_rows]
-            chose_act = lay.eff_kind[(lay.eff_off[body[k]] + x["effs"][k, at])] == ACT
+        jc, jd, rd = j[c_rows], j[d_rows], rows[d_rows]
+        hit = (rows[c_rows] == chose[jc]).nonzero()[:, 0]
+        if len(rd):
             set_to = x["bins"][k[jd], at[jd], lay.dial_at[rd]].long()
-            ld = F.cross_entropy(m.hand_dial(h[d_rows]), set_to, reduction="none") * chose_act[jd]
-            nll = nll + torch.zeros(len(k), device=k.device).index_add(0, jd, ld) / count.float().sqrt()
-        tape.add("swallow", nll + ends)
+            joints = torch.zeros(len(k), device=k.device).index_add(0, jd, torch.ones(len(jd), device=k.device)).clamp(min=1)
+
+        def surely(codes):
+            """How surely the hand makes every decision of the courses when these codes run."""
+            h = m.weigh(felt, m.context(i, w, y, codes[k], x["goal"][k]), j)
+            lp = seg_logp(m.hand_out(h[c_rows])[:, 0] - 2.0 * lay.is_move[rows[c_rows]], jc, len(k))
+            out = torch.zeros(len(k), device=k.device).index_add(0, jc[hit], lp[hit])
+            if len(rd):
+                ld = -F.cross_entropy(m.hand_dial(h[d_rows]), set_to, reduction="none") * (lay.eff_kind[chose] == ACT)[jd]
+                out = out + torch.zeros(len(k), device=k.device).index_add(0, jd, ld) / joints.sqrt()
+            return out
+        whole = lambda a: torch.zeros(len(body), device=k.device).index_add(0, k, a)                 # noqa: E731
+        own, other = surely(noisy), surely(noisy.roll(1, 0))
+        tape.add("swallow", ends - own)
+        tape.add("swallow", many * F.softplus(whole(other - own)))                                   # its own code brings a course back, and the code of another course does not
+        with torch.no_grad():
+            says, gain = whole(own - other) / many, (whole(own) - x["said"]) / many
         self.usual_gain = 0.98 * self.usual_gain + 0.02 * float(gain.mean())                         # each worker's own
         tape.add("border", -(gain - self.usual_gain).clamp(-1, 1) * x["border"])
-        return dict(code=code.detach(), worth=x["worth"], level=x["level"] + 1, who=body)
+        return dict(code=code.detach(), worth=x["worth"], level=x["level"] + 1, says=says, who=body)

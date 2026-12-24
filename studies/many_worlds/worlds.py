@@ -15,6 +15,7 @@ import sys
 import numpy as np
 
 from . import nethack, physics
+from .streams import Stream
 
 PIECE, SIDE, POS = 192, 64, 20
 PICTURE, READINGS, SYMBOLS = 0, 1, 2
@@ -484,7 +485,7 @@ class Party:
         self.now = self.show(now)
 
     def open(self):
-        self.engine = (Dungeon if self.id == "NetHack" else Apart if self.apart else Pool)(self.id, self.envs, cache=self.cache, **self.start)
+        self.engine = (Dungeon if self.id == "NetHack" else Stream if self.id.startswith("Stream/") else Apart if self.apart else Pool)(self.id, self.envs, cache=self.cache, **self.start)
         self.awake, self.mask = self.engine.first["awake"], self.engine.first["legal"]
 
     def show(self, now):

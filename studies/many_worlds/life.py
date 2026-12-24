@@ -15,6 +15,7 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 import torch
 
+from . import streams
 from .catalogue import FILE
 from .config import Size
 from .dream import dream
@@ -144,6 +145,8 @@ class Life:
         self.past, self.been, self.strange, self.firsts, self.changed, self.news = {}, collections.Counter(), {}, {}, [], self.nothing()
         self.pulse, self.beat = collections.defaultdict(float), 0
         self.worlds = [w for w in json.load(open(worlds or FILE)) if w["pieces"] <= c.pieces_most and w["n"] <= c.buttons_most and w["k"] <= c.dials_most and w["players"] <= c.crowd and w["ms"] < c.load / 8 and w["mb"] < c.memory / 8]
+        have = streams.there(os.path.join(folder, "cache"))
+        self.worlds = [w for w in self.worlds if not w["id"].startswith("Stream/") or w["id"].split("/")[1] in have]
         fams, r = sorted({w["family"] for w in self.worlds}), self.link.rank                         # every engine lives in every second worker: it needs room for itself, whoever uses it
         self.worlds = [w for w in self.worlds if self.link.ranks == 1 or (fams.index(w["family"]) + r) % 2 == 0]
         self.by, self.known = collections.defaultdict(list), {w["id"] for w in self.worlds}
@@ -354,7 +357,7 @@ class Life:
                 self.hear(side, link)
         if gift is not None and len(gift[0]):                                                        # what a dream found is tried in the real world at once
             live.st.wish_code[gift[0]], live.st.wish[gift[0]] = gift[1], True
-        self.look_back(tape, note)
+        self.look_back(tape, note, born)
         told = self.link.tell(dict(self.news, skills=self.skills.notes(tape, born), orders=orders))
         self.changed = self.skills.settle(self.m, [x["skills"] for x in told], self.rule.opt)
         self.remember(told)
@@ -383,7 +386,7 @@ class Life:
         self.strange = dict(sorted(((k, v * 0.997) for k, v in self.strange.items()), key=lambda x: (-x[1], x[0]))[:40])
         self.news = self.nothing()
 
-    def look_back(self, tape, note):
+    def look_back(self, tape, note, born):
         """Is there still something to learn for these bodies, and has something strange and strong happened?"""
         st = self.sides[0].st
         with torch.no_grad():
@@ -404,14 +407,17 @@ class Life:
                 p.learning = True
             if (p.fast > 0).any() and p.id not in self.firsts:
                 self.news["firsts"].append(p.id)
-        for k, v in dict(note, ends=sum(len(e["who"]) for e in tape.ends), courses=sum(len(e["who"]) for e in tape.closed), goals=sum(len(x[2]) for x in tape.tried), reached=sum(float(x[2].sum()) for x in tape.tried)).items():
+        if born is not None:
+            note = dict(note, tries=len(born["says"]), enough=float((born["says"] > 0.1).sum()), says=float(born["says"].sum()))
+        for k, v in dict(note, ends=sum(len(e["who"]) for e in tape.ends), courses=sum(len(e["who"]) for e in tape.closed), goals=sum(len(x[3]) for x in tape.tried), reached=sum(float(x[3].sum()) for x in tape.tried)).items():
             self.pulse["w_" + k] += v
 
     def report(self, seconds):
         """Signs of life, to notice an engine that has gone dead. Asked of all workers at the same window; the first one gets the line."""
         body = [b for b in self.sides[0].body if b is not None]
         st, here = self.sides[0].st, [k for k, b in enumerate(self.sides[0].body) if b is not None]
-        self.pulse.update({"d_" + k: self.beat * breadth(x) for k, x in dict(core=st.f[here], code=st.codes.kept[st.presses > 0], plastic=st.py[here], goal=st.phi[here], field=self.sides[0].field).items()})
+        lib = self.m.library.detach()[self.m.level > 0]
+        self.pulse.update({"d_" + k: self.beat * breadth(x) for k, x in dict(core=st.f[here], code=st.codes.kept[(st.presses > 0) & (self.sides[0].lay.eff_kind == BUTTON)], plastic=st.py[here], goal=st.phi[here], field=self.sides[0].field, moves=lib).items()})
         mine = dict(self.pulse, n=self.beat, bodies=len(body), parties=len(self.parties), fams={p.family for p in self.parties}, own=sum(bool(b[0].wants[b[1]]) for b in body), elders=sum(b is not None for b in self.sides[1].body), skipped=self.rule.skipped)
         self.pulse.clear()
         self.beat, told = 0, self.link.tell(mine)
@@ -420,9 +426,9 @@ class Life:
         q = lambda k: sum(x.get("w_" + k, 0.0) for x in told) / n * self.c.window                    # noqa: E731
         s = lambda k: sum(x[k] for x in told)                                                        # noqa: E731
         return (f"window {self.windows} | visits {self.visits} in {len(self.been)} worlds, something won in {len(self.firsts)} | {s('bodies')} bodies, {s('parties')} parties, {len(set().union(*(x['fams'] for x in told)))} families | {self.moments / 1e6:.2f} M moments,"
-                f" {s('bodies') * n / max(seconds, 1e-9):.0f} a second | foresight {g('wrong'):.3f} | breadth of cores {g('d_core'):.1f} codes {g('d_code'):.1f} plastic {g('d_plastic'):.1f} goals {g('d_goal'):.1f} field {g('d_field'):.1f} | field ears {g('ears'):.3f} open {g('ears_wide'):.3f} mouths {g('mouths'):.1f} news {g('news'):.3f} | law {g('law'):.3f} | thought {g('steps'):.2f} steps, turned"
+                f" {s('bodies') * n / max(seconds, 1e-9):.0f} a second | foresight {g('wrong'):.3f} | breadth of cores {g('d_core'):.1f} codes {g('d_code'):.1f} plastic {g('d_plastic'):.1f} goals {g('d_goal'):.1f} field {g('d_field'):.1f} moves {g('d_moves'):.1f} | field ears {g('ears'):.3f} open {g('ears_wide'):.3f} mouths {g('mouths'):.1f} news {g('news'):.3f} | law {g('law'):.3f} | thought {g('steps'):.2f} steps, turned"
                 f" {g('turned'):.2f} | own goals {s('own')} bodies, {q('goals'):.0f} ended {q('reached'):.0f} reached | dreams {q('dreams'):.0f} | moves {int((self.m.level > 0).sum())} (level {int(self.m.level.max())}, {self.skills.births} born), on {g('on'):.2f},"
-                f" ended {q('ends'):.0f}, deepest {max(x.get('deepest', 0.0) for x in told):.0f}, courses {q('courses'):.0f} | elders {s('elders')}, selves {len(self.selves)} | pull {self.rule.pull:.2f} skipped {self.rule.skipped}")
+                f" ended {q('ends'):.0f}, deepest {max(x.get('deepest', 0.0) for x in told):.0f}, courses {q('courses'):.0f}, a code says {q('says') / max(1e-9, q('tries')):.2f}, enough in {q('enough') / max(1e-9, q('tries')):.2f}, joined {self.skills.joined} | elders {s('elders')}, selves {len(self.selves)} | pull {self.rule.pull:.2f} skipped {self.rule.skipped}")
 
     def close(self):
         for p in self.parties:

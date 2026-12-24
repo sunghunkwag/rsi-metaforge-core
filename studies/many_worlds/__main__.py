@@ -131,6 +131,13 @@ def main():
     signal.signal(signal.SIGTERM, lambda *_: open(os.path.join(folder, "stop"), "w").close())
     signal.signal(signal.SIGINT, lambda *_: open(os.path.join(folder, "stop"), "w").close())
     env = {"MALLOC_ARENA_MAX": "2", "ONEDNN_PRIMITIVE_CACHE_CAPACITY": "8192", "PYTHONUNBUFFERED": "1", **os.environ, "PYTHONPATH": os.pathsep.join(x for x in (ROOT, os.environ.get("PYTHONPATH")) if x)}
+    from . import streams
+    if len(streams.there(os.path.join(folder, "cache"))) < len(streams.KINDS) and not a.worlds:
+        print("fetches the recordings of weather, speech and a robot arm", flush=True)
+        try:
+            subprocess.run([sys.executable, "-m", "studies.many_worlds.streams", streams.home(os.path.join(folder, "cache"))], cwd=ROOT, env=env, timeout=600)
+        except subprocess.TimeoutExpired:
+            print("that took too long; the mind lives in the other worlds", flush=True)
     fresh, falls, pushed = a.new_visits, 0, time.time()
     while True:
         sweep(folder)

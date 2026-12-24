@@ -1,4 +1,6 @@
-"""Moves made of moves. A course of action that worked again and again becomes one single move with a code of its own; bodies carry a few of them among their buttons, and the next course may be made of these. There is no limit to the depth."""
+"""Moves made of moves. A course of action that worked again and again becomes one single move with a code of its own; bodies carry a few of them among their buttons, and the next course may be made of these. There is no limit to the depth.
+
+A move is born only if its code says something: with it the hand has to bring back the course more surely than with the code of another course, and it must be unlike the moves that are there already. Two moves that have become alike are one."""
 from __future__ import annotations
 
 import torch
@@ -14,19 +16,20 @@ class Skills:
         k, n = 512, c.library
         self.code, self.good, self.hits, self.times, self.level, self.seen = torch.zeros(k, c.code), torch.zeros(k), torch.zeros(k), torch.zeros(k), torch.zeros(k, dtype=torch.long), torch.zeros(k)
         self.worth, self.used, self.born, self.taken, self.near = torch.zeros(n), torch.zeros(n), torch.zeros(n), torch.zeros(n, dtype=torch.long), 0.3
-        self.now, self.births, self.deepest = 0, 0, 0
+        self.now, self.births, self.deepest, self.joined = 0, 0, 0, 0
+        self.middle, self.wide, self.heard = torch.zeros(c.code), 0.0, 0         # where the codes of courses that worked lie, and how far they lie apart
 
     @staticmethod
     def notes(tape, born):
         """What a worker tells the others after a window: courses that worked, among them those that a dream found and that were good in a real world as well; and what the moves were worth that ended."""
         cpu = lambda *x: tuple(y.detach().cpu() for y in x)                                          # noqa: E731
-        tries, ended = [] if born is None else [cpu(born["code"], born["worth"], born["level"])], []
+        tries, ended = [] if born is None else [cpu(born["code"], born["worth"], born["level"], born["says"])], []
         for e in tape.ends:
             own = e["lib"] >= 0
             ended.append(cpu(e["lib"][own], e["worth"][own]))
             dreamt = ~own & (e["worth"] > 0)
             if dreamt.any():
-                tries.append(cpu(e["code"][dreamt], e["worth"][dreamt], e["level"][dreamt]))
+                tries.append(cpu(e["code"][dreamt], e["worth"][dreamt], e["level"][dreamt], torch.ones_like(e["worth"][dreamt])))
         return dict(tries=tries, ended=ended)
 
     def settle(self, m, notes, opt):
@@ -37,10 +40,36 @@ class Skills:
                 w = w.clamp(-2, 2)
                 self.used.index_add_(0, lib, torch.ones_like(w))
                 self.worth.index_add_(0, lib, (w - self.worth[lib]) / self.used[lib].clamp(4, 50))
-            changed = [self.offer(m, *y, opt) for x in notes for z in x["tries"] for y in zip(z[0], z[1].tolist(), z[2].tolist())]
+            tries = [z for x in notes for z in x["tries"]]
+            if tries:
+                codes = torch.cat([z[0] for z in tries])
+                self.heard += len(codes)
+                rate = max(0.02, len(codes) / self.heard)
+                self.middle = torch.lerp(self.middle, codes.mean(0), rate)
+                self.wide += (float(rms(codes - self.middle).mean()) - self.wide) * rate
+            changed = [self.offer(m, *y, opt) for z in tries for y in zip(z[0], z[1].tolist(), z[2].tolist(), z[3].tolist()) if y[3] > 0.1]
+            changed += self.join(m)
         return sorted({x for x in changed if x is not None})
 
-    def offer(self, m, code, worth, level, opt):
+    def join(self, m):
+        """Of two moves that say the same the one that was worth less makes room."""
+        have = (self.taken > 0).nonzero()[:, 0]
+        out = []
+        if len(have) > 1:
+            code = m.library[have].cpu()
+            d = torch.cdist(code, code) / code.shape[1] ** 0.5 + 1e6 * torch.eye(len(have))
+            for k in d.min(1).values.argsort()[:4].tolist():
+                j = int(d[k].argmin())
+                if float(d[k, j]) < 0.35 * self.wide:
+                    k = k if self.worth[have[k]] <= self.worth[have[j]] else j
+                    d[k], d[:, k] = 1e6, 1e6
+                    at = int(have[k])
+                    m.library[at], m.level[at], self.taken[at], self.worth[at], self.used[at] = 0.0, 0, 0, 0.0, 0.0
+                    self.joined += 1
+                    out.append(at)
+        return out
+
+    def offer(self, m, code, worth, level, gain, opt):
         d = rms(self.code - code) + 1e6 * (self.times == 0)
         j = int(d.argmin())
         met = float(d[j]) < self.near
@@ -55,6 +84,9 @@ class Skills:
         self.level[j] = max(int(self.level[j]), level)
         self.seen[j] = self.now
         if self.times[j] < 4 or self.good[j] <= 0:
+            return None
+        if (self.taken > 0).any() and float(rms(m.library[self.taken > 0].cpu() - self.code[j]).min()) < 0.7 * self.wide:
+            self.times[j] = 0.0                                                                      # there is a move for this
             return None
         price = self.worth + 1e6 * ((self.now - self.born < 100) & (self.taken > 0)) - 1e6 * (self.taken == 0)
         k = int(price.argmin())                                                                      # a free place, or that of the weakest grown move
@@ -93,7 +125,7 @@ def arm(m, st, lay, skills, fresh, changed, gen):
         st.quiver[gone] = -1
         new |= gone & here[:, None]
         busy = st.depth > 0
-        for x in changed:
+        for x in (x for x in changed if m.level[x] > 0):
             has = (st.quiver == x)
             new |= has & here[:, None]                                                                               # its place in the library was given to another move
             free = (here & ~has.any(-1) & ~fresh & ~busy).nonzero()[:, 0]

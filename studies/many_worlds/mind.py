@@ -280,10 +280,10 @@ class Mind(nn.Module):
             self.stop.bias.fill_(-2.0)
             self.border.bias.fill_(-1.5)
             self.worth.bias.fill_(2 * c.price)
-            for x, by in ((self.ear_in, 2.5), (self.mouth_in, 2.5), (self.ear, 3.5), (self.mouth, 3.5)):       # ears and mouths are choosy from the beginning, each body in its own way
+            for x, by in ((self.ear_in, 2.5), (self.mouth_in, 2.5), (self.ear, 5.0), (self.mouth, 5.0)):       # ears and mouths are choosy from the beginning, each body in its own way
                 x.weight.mul_(by)
-            self.ear.bias.fill_(-2.5)
-            self.mouth.bias.copy_(torch.linspace(-3.5, -9.0, c.slots).repeat(c.mouths))       # some places are written over at every moment, others hardly ever
+            self.ear.bias.fill_(-5.0)
+            self.mouth.bias.copy_(torch.linspace(-8.0, -14.0, c.slots).repeat(c.mouths))       # some places are written over at every moment, others hardly ever
             pace = torch.logspace(math.log10(1 / 6), math.log10(1 / 600), c.slow)              # slow states of many speeds
             self.slow_in.bias[: c.slow] = torch.log(pace / (1 - pace))
 

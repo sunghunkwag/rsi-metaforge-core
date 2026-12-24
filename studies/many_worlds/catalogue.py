@@ -19,6 +19,8 @@ import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor
 
+from . import streams
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 FILE = os.path.join(HERE, "worlds.json")
 SKIP = {"toy_text", "classic_control", "gymnax", "minigrid", "xminigrid", "marlgrid", "mpe2", "mo_gymnasium", "jumanji", "box2d"}
@@ -37,6 +39,7 @@ def families():
         seen.add(key)
         out.setdefault(part[-1], []).append(i)
     out["nethack"] = ["NetHack"]
+    out.update(streams.names())
     return out
 
 
@@ -124,6 +127,9 @@ def child(*a, wait):
 
 def main():
     part = sys.argv[1] if len(sys.argv) > 1 else ""
+    os.environ.setdefault("MANY_WORLDS_STREAMS", os.path.join(HERE, "_build", "streams"))
+    if not part or part != "--memory" and "Stream/".startswith(part[:7]):
+        subprocess.run([sys.executable, "-m", "studies.many_worlds.streams", os.environ["MANY_WORLDS_STREAMS"]], cwd=os.path.dirname(os.path.dirname(HERE)))
     known = json.load(open(FILE)) if os.path.exists(FILE) else []
     found = known if part == "--memory" else [w for w in known if part and part not in w["id"]]
     old = {w["id"]: w for w in known}
@@ -154,7 +160,7 @@ def main():
         print(f, round(usual, 1), "at most", max(w["mb"] for w in here), "lost", lost, flush=True)
     with ThreadPoolExecutor(max(1, (os.cpu_count() or 2) - 1)) as ex:
         list(ex.map(run, jobs))
-        list(ex.map(heavy, sorted({w["family"] for w in found if part != "--memory" or sys.argv[2:] in ([], [w["family"]])})))
+        list(ex.map(heavy, sorted({w["family"] for w in found if (sys.argv[2:] in ([], [w["family"]]) if part == "--memory" else w["family"] in {f for f, _ in jobs})})))
     found.sort(key=lambda w: (w["family"], w["id"]))
     with open(FILE, "w") as f:
         f.write("[\n" + ",\n".join(json.dumps(w) for w in found) + "\n]\n")
