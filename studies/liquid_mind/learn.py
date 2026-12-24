@@ -17,6 +17,7 @@ import torch.nn.functional as F
 from .cells import SIGReg
 from .memory import PER_LEVEL, T, put_together
 from .mind import FIELD_CELLS, FIELD_WIDE, KEYS, LEVELS, N, OFFER, PAIRS, SHEETS, SIGHT, SLOTS, STREAMS, TAU, TOUCH, WAYS, Mind
+from .places import Within
 from .worlds import FINGERS
 
 FADE, CHAIN = math.exp(-1 / 100), .95                                                          # how much a tick of waiting costs, and how far credit is handed back
@@ -96,7 +97,8 @@ class Learner:
         fresh = b["fresh"].view(-1, 1, 1)                                                      # bodies that had just arrived: how they were born can still be changed
         s, signs = {**b["state"], "links": torch.where(fresh, mind.born, b["state"]["links"])}, b["signs"]
         codes = torch.where(b["fresh"][b["owner"]].unsqueeze(1), mind.newborn, b["codes"])
-        sign, sure, kept = signs[b["rows"]], b["sure"].float(), {k: [] for k in KEPT + ("wrong", "h_fore", "off", "adds", "held", "went", "code", "did")}
+        sign, sure, kept = signs[b["rows"]], b["sure"].float(), {k: [] for k in KEPT + ("wrong", "h_fore", "first", "adds", "held", "went", "code", "did")}
+        places = Within(b["round"][0], T, y.device)
         f = self.fields(b)
         echo = torch.zeros(f["groups"], FIELD_CELLS, FIELD_WIDE, device=y.device)              # always nought; it only carries back what others made of what was written
         for t in range(T):
@@ -107,7 +109,9 @@ class Learner:
             if f["groups"]:
                 seen = seen + echo[f["of"]] * f["here"][t].view(-1, 1, 1)
             s, codes, o = mind.beat(s, codes, {"rows": b["rows"][i:j], "body": b["body"][i:j], "w": b["w"][i:j], "sign": sign[i:j], "dt": b["dt"][t], "y": y[:, t + 1], "pre": pre[:, t], "gain": b["gain"][t],
-                                               "fade": fade[t], "effect": effect[t], "tick": b["tick"][t], "sure": sure[t], "field": seen, "want": b["want"][t], "begun": b["begun"][t]})
+                                               "fade": fade[t], "effect": effect[t], "tick": b["tick"][t], "sure": sure[t], "field": seen, "want": b["want"][t], "begun": b["begun"][t],
+                                               "said": places.read(s["a_re"], s["a_im"])})
+            places.write(o["first"], sure[t])
             if f["groups"] and t < T - 1:
                 w = o["write"] * f["here"][t].unsqueeze(-1)
                 dw = torch.zeros(f["groups"], FIELD_CELLS, device=y.device).index_add(0, f["of"], w)
@@ -116,7 +120,7 @@ class Learner:
                 echo = (echo - echo.detach()) * f["lasts"][t]
             for k in KEPT:
                 kept[k].append(s[k])
-            for k in ("wrong", "h_fore", "off", "adds", "did"):
+            for k in ("wrong", "h_fore", "first", "adds", "did"):
                 kept[k].append(o[k])
             kept["code"].append(codes.index_select(0, b["free"]["row"][b["free_cut"][t]:b["free_cut"][t + 1]]))
         code = torch.cat(kept.pop("code"))
@@ -199,13 +203,13 @@ class Learner:
         o = self.live_again(b)
         bodies, sure, jump = b["bodies"], b["sure"].float(), b["jump"]
         loss, sign = {}, {}
-        # foresight, step by step and at every distance
-        wrong = o["wrong"].mean(-1)                                                            # (T, L, B)
+        # foresight, step by step and at every distance; what slow weights and plastic connections foresee alone, and what is foreseen with the field, count the same
+        wrong, raw = o["wrong"].mean(-1), o["first"].square().mean(-1)                         # (T, L, B)
         weight = torch.where(b["tick"], 1., .1) * sure.unsqueeze(1)
-        by_level = (wrong * weight).sum((0, 2)) / weight.sum((0, 2)).clamp_min(1)
+        by_level, by_field = ((x * weight).sum((0, 2)) / weight.sum((0, 2)).clamp_min(1) for x in (raw, wrong))
         far, expect, count = self.pairs(b, o)
         far_level = torch.stack([x.sum() / max(n, 1) for x, n in zip(far, count)])
-        loss["foresight"] = by_level.sum() + far_level.sum()
+        loss["foresight"] = .5 * (by_level + by_field).sum() + far_level.sum()
         # every level learns to expect its own error
         rel = (wrong.detach() / mind.spread[:, None]).clamp(.003, 20)
         near = mind.expected(o["held"], o["went"]).clamp_min(1e-3)
@@ -213,7 +217,7 @@ class Learner:
         rel, expect = torch.cat([x.detach() / mind.spread[i] for i, x in enumerate(far)]).clamp(.003, 20), torch.cat(expect).clamp_min(1e-3)
         loss["clock"] = .1 * (near + (rel / expect + expect.log()).sum() / max(sum(count), 1))
         # the ways out of the plastic sheets turn to where most is left unforeseen
-        off = o["off"] * sure.view(T, 1, -1, 1)                                                # (T, L, B, N)
+        off = o["first"].detach() * sure.view(T, 1, -1, 1)                                     # (T, L, B, N)
         ways = mind.tell.unsqueeze(0)
         loss["ways"] = .1 * ((off - (off @ ways.transpose(2, 3)) @ ways).square().sum((0, 2, 3)) / off.square().sum((0, 2, 3)).clamp_min(1e-6)).sum()
         # against collapse, seen only in what changes within a visit
@@ -248,7 +252,7 @@ class Learner:
         loss["outcome"] = .2 * ((mind.scale.loss(gain, b["gain"]) + mind.scale.loss(cost, b["cost"]) + F.binary_cross_entropy_with_logits(end.squeeze(-1), b["ended"].float(), reduction="none")) * ~jump).sum() / (~jump).sum()
         # what it is worth, and what to do
         o["aim"] = torch.cat([b["aim"], (b["aim"] != 0).any(-1, keepdim=True).float()], -1) * b["own"].view(1, -1, 1)    # in its first moments a body has no goal yet
-        more, signs, before = self.steer(b, o, mind.core(mind.context(o, o["news"], o["aim"])), wrong.detach(), per)
+        more, signs, before = self.steer(b, o, mind.core(mind.context(o, o["news"], o["aim"])), raw.detach(), per)
         with torch.no_grad():                                                                  # how much more of a move can be told from what came of it than was known before it was made: buttons, joints
             jointed = torch.zeros(T * bodies, dtype=torch.bool, device=dev).index_fill(0, free["at"][free["joint"]], True)
             lift, often = (told - before.flatten()) * same.flatten(), torch.where(jointed, chosen, chose.flatten()) * same.flatten()
@@ -269,7 +273,8 @@ class Learner:
             sign["moves"] = moves.mean(1).tolist()
             sign["still"] = float((moves[0] < .2).float().mean())
             sign["share"] = float(off.square().mean() / (off.square().mean() + (centre - centre.mean(1, keepdim=True)).square().mean()))
-            sign["within"] = (1 - (o["off"].square().sum(-1) * sure.unsqueeze(1)).sum((0, 2)) / ((o["off"] + o["adds"]).square().sum(-1) * sure.unsqueeze(1)).sum((0, 2)).clamp_min(1e-6)).tolist()    # what was learned in the visit saves this share of the error
+            sign["within"] = (1 - (raw * N * sure.unsqueeze(1)).sum((0, 2)) / ((o["first"] + o["adds"]).square().sum(-1) * sure.unsqueeze(1)).sum((0, 2)).clamp_min(1e-6)).tolist()    # what was learned in the visit saves this share of the error
+            sign["places"] = (1 - (wrong * sure.unsqueeze(1)).sum((0, 2)) / (raw * sure.unsqueeze(1)).sum((0, 2)).clamp_min(1e-6)).tolist()    # and what was left at the places of the stretch this share of the rest
             sign["links"] = float(o["links"][-1, ..., 0].square().mean().sqrt())
             sign["hint"] = float(o["hint"].square().mean().sqrt())
             sign["read"] = float(o["read"].square().mean().sqrt())

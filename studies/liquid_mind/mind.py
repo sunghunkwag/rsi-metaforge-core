@@ -246,7 +246,7 @@ class Mind(nn.Module):
         return drift(links, 3 * torch.tanh(links / 3 + goal), F.softplus(rate) * q.view(-1, 1, 1))
 
     def beat(self, s: dict, codes, now: dict):
-        """state, codes of all fingers, and what came -> state and codes afterwards, and what else is worth keeping of this moment."""
+        """state, codes of all fingers, and what came -> state and codes afterwards, and what else is worth keeping of this moment. first: what slow weights and plastic connections alone did not foresee."""
         bodies = s["trace"].shape[0]
         code = codes.index_select(0, now["rows"])
         m = self.move(code, now["sign"], now["w"], now["body"], bodies) + self.call_move(now["want"][1] * now["begun"].unsqueeze(-1))
@@ -263,8 +263,12 @@ class Mind(nn.Module):
         p = self.lean_on(k, self.sheets(s["links"]))
         adds = torch.bmm(p[:, :LEVELS].transpose(0, 1), self.tell)
         re = re + adds.view_as(re)
-        # and is surprised
+        # and what the field says of the place where it stands
         y = now["y"].view_as(re)
+        first = y - re
+        if now.get("said") is not None:
+            re = re + now["said"].view_as(re)
+        # and is surprised
         e = y - re
         wrong = e.square().mean(-1)
         sure = now["sure"]
@@ -282,7 +286,7 @@ class Mind(nn.Module):
         way = self.turn_to(self.key_now(h))
         hope = (self.mood(h) + self.lean_on(way, self.sheets(s["links"])[:, -1]) @ self.tell_hope).squeeze(-1)
         moved = (now["gain"] + now["fade"] * hope - s["hope"]).detach().clamp(-4, 4)
-        d = torch.bmm(e.flatten(-2) * sure.view(1, -1, 1), self.tell.transpose(1, 2)).transpose(0, 1)
+        d = torch.bmm(first.flatten(-2) * sure.view(1, -1, 1), self.tell.transpose(1, 2)).transpose(0, 1)
         told = [v.detach() for v in (k, p, torch.cat([d, (moved.unsqueeze(-1) * self.tell_hope.T).unsqueeze(1)], 1))] + [moved, quick]
         links = checkpoint(self.change, s["links"], *told, use_reentrant=False, preserve_rng_state=False) if torch.is_grad_enabled() else self.change(s["links"], *told)
         gate, write = self.gates(h).chunk(2, -1)
@@ -290,11 +294,11 @@ class Mind(nn.Module):
                "since": since.masked_fill(now["tick"], 0), "clock": torch.where(tick, clock, s["clock"]), "felt": clock, "want": now["want"], "read": read, "gate": torch.sigmoid(gate), "links": links, "way": way,
                "hint": self.lean_on(way, self.sheets(links)[:, -1]), "hope": hope}
         # the fingers learn what they have done
-        eff = F.silu(now["effect"] + self.effect(e[0].flatten(-2)))
+        eff = F.silu(now["effect"] + self.effect(first[0].flatten(-2)))
         u = F.silu(self.hand_in(torch.cat([code, now["sign"], now["w"]], 1))) * eff.index_select(0, now["body"])
         goal, rate = self.hand_out(u).chunk(2, -1)                                             # a code is part of what it is told next: without a bound it would grow by itself
         codes = codes.index_add(0, now["rows"], drift(code, 4 * torch.tanh(goal / 4), F.softplus(rate) * now["w"][:, 2:]) - code)
-        return new, codes, {"wrong": wrong, "h_fore": h_fore[0], "write": torch.sigmoid(write), "say": 2 * torch.tanh(.5 * self.say(h)), "moved": moved, "did": mu, "off": e.flatten(-2).detach(), "adds": adds.detach()}
+        return new, codes, {"wrong": wrong, "h_fore": h_fore[0], "write": torch.sigmoid(write), "say": 2 * torch.tanh(.5 * self.say(h)), "moved": moved, "did": mu, "first": first.flatten(-2), "adds": adds.detach()}
 
     @staticmethod
     def pour(field, weight, sum_):

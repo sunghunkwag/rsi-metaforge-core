@@ -25,6 +25,7 @@ from .mind import CODE, DEEP, FIELD_CELLS, FIELD_WIDE, GIVE, KNOT, LEVELS, LINKS
 from .push import RING, Pushers
 from .skills import Skills
 from .ways import Ways
+from .places import Places
 from .worlds import FINGERS, PIECE, TURNS, WHERE, beyond, catalog
 
 PIECES, SIGHTS = 24, 256                # new pieces a body reads in one moment, and the most a sight may have
@@ -73,7 +74,7 @@ class Life:
         self.now = self.crew.now
         if not hasattr(self, "seat"):
             self.seat, self.paper = self._blank_seat(), self._blank_paper()
-            self.state, self.field = self.mind.start(b, self.device), torch.zeros(FIELD_CELLS, FIELD_WIDE, device=self.device)
+            self.state, self.field, self.places = self.mind.start(b, self.device), torch.zeros(FIELD_CELLS, FIELD_WIDE, device=self.device), Places(b, self.device)
         self.again, self.ended, self.signs_of = Learner(self.mind, self.cfg["seed"], past=(self.pushers.room["field"], self.pushers.room["wrote"])), [], {}
         self.leave, self.brink = 2200., 1000.                                                  # megabytes that new worlds leave free; and so few that something has to go at once
         self.ram, self.spare = machine()[1] - self.leave, 600.                                 # megabytes the worlds may take, and what a helper may hold beyond what its worlds need
@@ -178,6 +179,7 @@ class Life:
         i = self.put(at)
         for k, v in self.mind.start(b, self.device).items():
             self.state[k][(slice(None), i) if k in PER_LEVEL else i] = v
+        self.places.enter(i)
         p["codes"] = self.mind.newborn.detach().expand(b * p["fingers"], CODE).clone()
         mark = self.dice.choice([-1., 1.], (b, p["fingers"], SIGN)).astype(np.float32)
         for a, c in enumerate(p["twin"]):
@@ -465,14 +467,16 @@ class Life:
         tick = (since + .5 >= mind.span(state["clock"], .5)) | self.put(x["jump"] | (age == 0)) | (since > LONGEST) | self.put(s["lost"][:, rows])
         tick[0] = True
         pre, effect = mind.ready(sight * size, dx * size, y, y_last, news)
+        said, heard = self.places.read(seat, state["a_re"], state["a_im"])
         state, self.codes, o = mind.beat(state, self.codes, {**pressed, "sign": self.signs[pressed["rows"]], "dt": dt, "y": y, "pre": pre, "effect": effect, "tick": tick, "gain": self.put(x["gain"]),
                                                              "fade": fade_of(dt, ended), "field": self.field.expand(n, -1, -1), "sure": self.put(x["sure"].astype(np.float32)), "want": self.put(want),
-                                                             "begun": self.put(begun.astype(np.float32))})
+                                                             "begun": self.put(begun.astype(np.float32)), "said": said})
+        self.note(**self.places.write(seat, heard, o["first"], self.put(x["sure"]), present))
         for k, v in state.items():
             self.state[k][(slice(None), seat) if k in PER_LEVEL else seat] = v
         err = o["wrong"].mean(-1)
         s["lost"][:, rows] = (err > mind.spread[:, None]).cpu().numpy() & x["sure"]
-        told = {"err": (err / mind.spread[:, None]).cpu().numpy().T, "tick": tick.cpu().numpy().T}
+        told = {"err": (o["first"].square().mean(-1) / mind.spread[:, None]).cpu().numpy().T, "tick": tick.cpu().numpy().T}    # what slow weights and plastic connections alone did not foresee
         # goals of its own, and what the steps that end now have brought
         own, hit, aim = s["own"][rows], np.zeros(n, bool), None
         if present:
@@ -809,6 +813,7 @@ class Life:
         self.move_on()
         signs = self.pushers.collect()
         self.pushers.take(self.mind)
+        self.places.fade()
         self.grow_older()
         self.skills.fade()
         b = time.perf_counter()
@@ -827,7 +832,7 @@ class Life:
         home = lambda x: {k: v.cpu() if isinstance(v, torch.Tensor) else v for k, v in x.items()}                                                                                            # noqa: E731
         kept = {"cfg": self.cfg, "slow": self.pushers.keep(), "chance": (torch.get_rng_state(), self.dice.bit_generator.state, torch.cuda.get_rng_state(self.device) if self.device.type == "cuda" else None),
                 "count": self.count, "times": self.times, "known": self.known, "homes": self.homes, "seat": self.seat, "state": home(self.state), "field": self.field.cpu(), "past": self._past(), "paper": self.paper,
-                "fresh": self.fresh, "memory": self.memory, "skills": self.skills, "done": self.done, "library": self.library, "ways": self.ways, "been": self.been, "beside": self.beside,
+                "fresh": self.fresh, "memory": self.memory, "skills": self.skills, "done": self.done, "library": self.library, "ways": self.ways, "been": self.been, "beside": self.beside, "places": self.places.keep(),
                 "elders": {k: (e["made"], {n: v.cpu().numpy() for n, v in e["mind"].state_dict().items()}) for k, e in self.elders.items()}}
         kept["packs"] = [(home(p), self.crew.answer(i)) for p, i in [(p, self.crew.ask(p["hand"], "keep", p["id"])) for p in self.packs]]
         kept["packs"] = [(p, place) for p, place in kept["packs"] if place is not Gone and "rest" in place]     # what a helper has taken with it cannot be kept
@@ -912,6 +917,7 @@ class Life:
             setattr(self, k, kept[k])
         self.seat, self.paper, self.state, self.field = {**self._blank_seat(), **self.seat}, {**self._blank_paper(), **self.paper}, {k: v.to(self.device) for k, v in self.state.items()}, self.field.to(self.device)
         self.elders = {k: {"made": made, "mind": self._elder(w)} for k, (made, w) in kept["elders"].items()}
+        self.places = Places.take_up(kept.get("places"), self.cfg["seats"], self.device)
         self.workers, self.mind, self.dice = workers, Mind().to(self.device), np.random.default_rng()
         self.pushers = Pushers(self.mind, self.cfg["seed"], devices=devices)
         self.new = self.pushers.take_up(kept["slow"])
