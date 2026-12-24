@@ -54,7 +54,7 @@ class Size:
     clip: float = 1.0
     entropy: float = 0.01
     wonder: float = 0.04        # weight of what can still be learned in the fixed steering function
-    dreams: int = 96            # dreams at the end of every window
+    dreams: int = 96            # dreams at the end of every second window
     dream_long: int = 8
     # worlds
     pieces_most: int = 400      # a body with more pieces, buttons or joints than this finds no seat

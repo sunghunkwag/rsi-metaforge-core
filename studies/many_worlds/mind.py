@@ -47,6 +47,8 @@ def room(n: int) -> int:
 
 
 def wide(x):
+    if HALF is None:
+        return x
     n = len(x)
     m = room(n)
     if m == n:
@@ -57,12 +59,14 @@ def wide(x):
 
 
 class Times(torch.autograd.Function):
-    """x W + b in half precision. What the weights are owed is only noted down on the way back and paid in one big product at the end (`Lin.settle`)."""
+    """x W + b, in half precision where that is faster. What the weights are owed is only noted down on the way back and paid in one big product at the end (`Lin.settle`): most lists are short, and the weights are large."""
 
     @staticmethod
     def forward(ctx, x, w, b, lin):
         h = wide(x)
         ctx.lin, ctx.x = lin, h if ctx.needs_input_grad[1] else None
+        if HALF is None:
+            return F.linear(x, w, b)
         y = torch.mm(h, lin.half.t())[: len(x)].float()
         return y if b is None else y.add_(b)
 
@@ -81,15 +85,18 @@ class Lin(nn.Linear):
     half, owed, owed_b = None, (), 0.0
 
     def ready(self):
-        """Before a window: the weights in half precision."""
-        self.half, self.owed, self.owed_b = None if HALF is None else self.weight.detach().to(HALF), [], 0.0
+        """Before a window: the weights as they are multiplied with."""
+        self.half, self.owed, self.owed_b = self.weight.detach() if HALF is None else self.weight.detach().to(HALF), [], 0.0
 
     def settle(self):
         """After the way back: the gradient of the weights."""
         if self.owed:
-            many = sum(len(x) for x, _ in self.owed)
-            x, g = (torch.zeros(room(many), k, dtype=HALF) for k in (self.in_features, self.out_features))
-            torch.cat([o[0] for o in self.owed], out=x[:many]), torch.cat([o[1] for o in self.owed], out=g[:many])
+            if HALF is None:
+                x, g = (torch.cat([o[k] for o in self.owed]) for k in (0, 1))
+            else:
+                many = sum(len(x) for x, _ in self.owed)
+                x, g = (torch.zeros(room(many), k, dtype=HALF) for k in (self.in_features, self.out_features))
+                torch.cat([o[0] for o in self.owed], out=x[:many]), torch.cat([o[1] for o in self.owed], out=g[:many])
             self.weight.grad = torch.mm(g.t(), x).float()
             if self.bias is not None:
                 self.bias.grad = self.owed_b
@@ -99,7 +106,7 @@ class Lin(nn.Linear):
         w, b = self.weight, self.bias
         if Lin.held:
             w, b = w.detach(), None if b is None else b.detach()
-        if self.half is None:
+        if self.half is None or not torch.is_grad_enabled() and HALF is None:
             return F.linear(x, w, b)
         flat = x if x.ndim == 2 else x.reshape(-1, x.shape[-1])
         if len(flat) == 0:
@@ -122,6 +129,9 @@ def drift(state, a, bias: float = 0.0):
     """The one recurrent step used everywhere: every number moves as far towards something new as its own gate lets it."""
     gate, new = a.chunk(2, -1)
     return torch.lerp(state, torch.tanh(new), torch.sigmoid(gate + bias))
+
+
+bump = F.hardswish                                               # the one bend between two products; cheap in both directions
 
 
 def ln(x):
@@ -260,7 +270,7 @@ class Mind(nn.Module):
     def sense(self, col, total, state, lay, see):
         idx, x = see[0], see[1]
         b, pos = lay.piece_body[idx], lay.piece_pos[idx]
-        e = F.gelu(self.read_in(x) * (1 + self.read_kind(lay.piece_kind[idx])) + self.read_pos(pos))
+        e = bump(self.read_in(x) * (1 + self.read_kind(lay.piece_kind[idx])) + self.read_pos(pos))
         old = col[idx]
         near = col.detach()[lay.side[idx].reshape(-1)].view(len(idx), 4, col.shape[1]).mean(1)
         new = drift(old, self.col_in(e) + self.col_rec(old) + self.col_side(near) + self.col_top(state)[b])
@@ -274,7 +284,7 @@ class Mind(nn.Module):
 
     def show(self, s, fit, pos, kind):
         """What a piece at this place would look like, out of a whole sight."""
-        return self.show_out(F.gelu(self.show_in(torch.cat([s, self.apart(s, fit)], -1)) * (1 + self.show_pos(pos)) + self.show_kind(kind)))
+        return self.show_out(bump(self.show_in(torch.cat([s, self.apart(s, fit)], -1)) * (1 + self.show_pos(pos)) + self.show_kind(kind)))
 
     # -- field
     def listen(self, field, state):
@@ -294,7 +304,7 @@ class Mind(nn.Module):
         much = said[:, :1]
         field = torch.lerp(field, said[:, 1:] / (much + 1e-4), 1 - torch.exp(-much))
         mixed = field + self.stir_a(field.t()).t()
-        mixed = torch.tanh(mixed + self.stir_c(F.gelu(self.stir_b(mixed))))
+        mixed = torch.tanh(mixed + self.stir_c(bump(self.stir_b(mixed))))
         return torch.lerp(field, mixed, torch.sigmoid(self.stir_gate))
 
     # -- core
@@ -322,12 +332,12 @@ class Mind(nn.Module):
 
     # -- what follows from what
     def foresee(self, i, w, y, s, fit, code, jump):
-        z = F.gelu(self.fore_in(torch.cat([i, w, y, s, self.apart(s, fit), code, jump[:, None]], -1)))
+        z = bump(self.fore_in(torch.cat([i, w, y, s, self.apart(s, fit), code, jump[:, None]], -1)))
         return ln(s + self.fore_sight(z) / fit[2]), self.fore_rest(z)             # the next sight; utility, cost, an end, how long it takes
 
     def value(self, *state):
         """Of (i, w, y, top, goal), one by one or already joined."""
-        return self.critic(F.gelu(self.critic_in(torch.cat(state, -1) if len(state) > 1 else state[0])))
+        return self.critic(bump(self.critic_in(torch.cat(state, -1) if len(state) > 1 else state[0])))
 
     def inner(self, i, note):
         return drift(i, self.inner_in(note) + self.inner_rec(ln(i)), -1.0)
@@ -349,8 +359,8 @@ class Mind(nn.Module):
 
     def weigh(self, felt, ctx, b):
         mul, add = ctx.chunk(2, -1)
-        h = F.gelu(felt * (1 + mul[b]) + add[b])
-        return F.gelu(self.hand_mid(h)) + h
+        h = bump(felt * (1 + mul[b]) + add[b])
+        return bump(self.hand_mid(h)) + h
 
     def context(self, i, w, y, top, goal):
         return self.mean(torch.cat([i, w, y, top, goal], -1))
@@ -382,9 +392,9 @@ class Mind(nn.Module):
         return ln(self.phi(self.apart(s, fit)))
 
     def draw_goal(self, phi, i, z):
-        a = self.draw_out(F.gelu(self.draw_in(torch.cat([phi, i, z], -1))))
+        a = self.draw_out(bump(self.draw_in(torch.cat([phi, i, z], -1))))
         way = a[:, :-1]
         return ln(phi + way / rms(way)[:, None] * F.softplus(a[:, -1:]))
 
     def can_reach(self, phi, goal, i):
-        return self.reach(F.gelu(self.reach_in(torch.cat([phi, goal, i], -1))))[:, 0]
+        return self.reach(bump(self.reach_in(torch.cat([phi, goal, i], -1))))[:, 0]

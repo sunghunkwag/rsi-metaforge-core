@@ -7,7 +7,7 @@ import torch
 import torch.nn.functional as F
 
 from .link import Alone
-from .mind import held, seg_logp
+from .mind import bump, held, seg_logp
 from .moment import ACT, MID
 
 WEIGH = dict(fore=0.5, far=0.25, rest=0.5, show=1.5, undo=0.15, arrive=0.3, act=1.0, value=0.5, worth=0.3, jump=0.3, swallow=0.15, border=0.02, reach=0.1, draw=0.03, dream=0.3)
@@ -92,12 +92,12 @@ class Rule:
         ctx = m.undo_goal(torch.cat([x[3] for x in tape.turned]))
         codes, b, hit = (torch.cat(z) for z in zip(*tape.asked))
         if len(b):
-            lp = seg_logp(m.undo_out(F.gelu(m.undo_code(codes) * (1 + ctx[b]) + ctx[b]))[:, 0], b, len(ctx))
+            lp = seg_logp(m.undo_out(bump(m.undo_code(codes) * (1 + ctx[b]) + ctx[b]))[:, 0], b, len(ctx))
             tape.add("undo", -lp[hit])
         codes, b, turned = (torch.cat([x[k] for x in tape.turned]) for k in range(3))
         if len(b):
             which = (m.dial_values(torch.arange(self.c.dial, device=b.device))[None] - turned[:, None]).abs().argmin(-1)
-            tape.add("undo", 0.5 * F.cross_entropy(m.undo_dial(F.gelu(m.undo_code(codes) * (1 + ctx[b]) + ctx[b])), which, reduction="none"))
+            tape.add("undo", 0.5 * F.cross_entropy(m.undo_dial(bump(m.undo_code(codes) * (1 + ctx[b]) + ctx[b])), which, reduction="none"))
 
     def thought(self, m, tape, score, true, v):
         """Was going on worth it? It was as far as it made the choice better or the outlook truer. This is what the mind learns to expect of its next inner step."""
@@ -122,8 +122,8 @@ class Rule:
         long = min(5, t - 2)
         if long < 2:
             return
-        first = torch.randperm(t - long, generator=gen, device=gen.device)[:2].tolist()
-        both = lambda k, h=0: torch.cat([tape.at[t0 + h][k] for t0 in first])                        # noqa: E731
+        t0 = int(torch.randint(0, t - long, (1,), generator=gen, device=gen.device))
+        both = lambda k, h=0: tape.at[t0 + h][k]                                                     # noqa: E731
         i, w, y, s, mid, gain, loud, heard, top, goal = (both(k) for k in ("i", "w", "y", "s", "mid", "gain", "loud", "heard", "top", "goal"))
         fit = mid, gain, loud
         for h in range(long):

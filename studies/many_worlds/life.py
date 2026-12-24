@@ -325,8 +325,10 @@ class Life:
         tape = Tape()
         for _ in range(c.window):
             self.step(tape)
-        kin = torch.tensor([-1 if b is None else self.kin[b[0].family] for b in live.body], device=self.device)
-        night, gift, note = dream(self.m, live.st, live.lay, live.field.detach(), kin, self.rule, self.gen)
+        night, gift, note = None, None, {}
+        if self.windows % 2:
+            kin = torch.tensor([-1 if b is None else self.kin[b[0].family] for b in live.body], device=self.device)
+            night, gift, note = dream(self.m, live.st, live.lay, live.field.detach(), kin, self.rule, self.gen)
         born = self.rule(self.m, live.st, live.lay, tape, night, self.gen)
         for side, link in zip(self.sides, (self.link, self.own)):
             side.st.let_go()

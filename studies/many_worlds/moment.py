@@ -6,7 +6,7 @@ import math
 import torch
 import torch.nn.functional as F
 
-from .mind import Layout, Mind, drift, gumbel, held, ln, rms, seg_logp, seg_max, seg_pick
+from .mind import Layout, Mind, bump, drift, gumbel, held, ln, rms, seg_logp, seg_max, seg_pick
 
 BUTTON, DIAL, MOVE, ACT = 0, 1, 2, 3
 MID = 1                                                          # the horizon by which courses, moves and thoughts are weighed
@@ -379,7 +379,7 @@ def collect(st, lay, phi, change, known, see, tape, gen):
     tape.asked.append((st.codes[rows], at + b, rows == st.last[b]))
     tape.turned.append((st.codes[dials], at + lay.eff_body[dials], st.trace[dials, 0], torch.cat([phi, phi - st.phi, change], -1)))
     idx, x = see[0], see[1]
-    few = torch.randint(0, max(1, len(idx)), (min(len(idx), 4 * n),), generator=gen, device=st.device)
+    few = torch.randint(0, max(1, len(idx)), (min(len(idx), 2 * n),), generator=gen, device=st.device)
     p = idx[few]
     b = lay.piece_body[p]
     tape.seen.append((at + b, lay.piece_pos[p], lay.piece_kind[p], x[few], known[b]))
