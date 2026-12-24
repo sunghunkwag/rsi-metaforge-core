@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import torch
 import torch.nn.functional as F
 
-from .mind import gumbel, ln, rms, seg_logp, seg_pick
+from .mind import gumbel, rms, seg_logp, seg_pick
 from .moment import ACT, BUTTON, DIAL, MID, MOVE, think
 
 
@@ -28,6 +28,7 @@ def cross(m, st, lay, field, kin, gen):
     half = lambda *s: torch.rand(*s, generator=gen, device=dev) < 0.5                                # noqa: E731
     d = SimpleNamespace(k=k, a=a, b=b)
     d.f, d.s, d.code, d.px, d.py = st.f[a], st.s[a], st.code[a], st.px[a], st.py[a]
+    d.fit = st.mid[a], (st.span[a] + 1e-4).rsqrt()[:, None], (st.pace[a] + 1e-5).rsqrt()[:, None]
     d.w = torch.where(half(k, c.slow), st.w[a], st.w[b])
     d.z = torch.where(half(1, k, c.post, 1), st.z[:, a], st.z[:, b])
     # hands: everything of the first; of the second some buttons it has tried
@@ -50,7 +51,7 @@ def cross(m, st, lay, field, kin, gen):
     d.level = st.level[d.r]
     d.felt = m.touch(st, lay, d.r)
     with torch.no_grad():
-        phi = ln(m.phi(d.s))
+        phi = m.gist(d.s, d.fit)
         d.goal = m.draw_goal(phi, d.f, torch.randn(k, 8, generator=gen, device=dev))
         d.st.goal_d0 = rms(phi - d.goal).clamp(min=0.2)
         d.goal = d.goal * d.st.wants[:, None]
@@ -82,7 +83,7 @@ def dream(m, st, lay, field, kin, rule, gen):
             nothing = torch.zeros(k, c.sight, device=dev)
             d.z = m.law(d.z, d.px, d.py, torch.tanh(m.law_err(torch.cat([nothing, d.code], -1))), mood)
             feel = torch.cat([u[:, None], cost[:, None], zero[:, None], r[:, None], torch.zeros(k, c.feel - 4, device=dev)], -1)
-            d.f, d.w = m.core(d.f, d.w, d.s, nothing, d.code, d.top, feel, d.heard, d.py, d.goal)
+            d.f, d.w = m.core(d.f, d.w, d.s, d.fit, nothing, d.code, d.top, feel, d.heard, d.py, d.goal)
             d.px, d.py = m.plastic(d.z, d.f, d.w)
         i1 = m.first_step(d.f, d.py)                                                                 # the mind in it
         val = m.value(i1, d.w, d.py, d.top, d.goal)
@@ -91,7 +92,7 @@ def dream(m, st, lay, field, kin, rule, gen):
             break
         h = m.weigh(d.felt, m.context(i1, d.w, d.py, d.top, d.goal), dl.eff_body)
         lc, ld = m.hand_out(h[rows_c])[:, 0] - 2.0 * dl.is_move[rows_c], m.hand_dial(h[rows_d])
-        th = think(m, d.st, dl, dict(i=i1, w=d.w, y=d.py, s=d.s, heard=d.heard, top=d.top, goal=d.goal, v=val), (rows_c, b_c, lc), (rows_d, b_d, ld), awake, gen)
+        th = think(m, d.st, dl, dict(i=i1, w=d.w, y=d.py, s=d.s, mid=d.fit[0], gain=d.fit[1], loud=d.fit[2], heard=d.heard, top=d.top, goal=d.goal, v=val), (rows_c, b_c, lc), (rows_d, b_d, ld), awake, gen)
         i = i1
         if th is not None:
             i, lc1 = th["i"], lc
@@ -115,9 +116,9 @@ def dream(m, st, lay, field, kin, rule, gen):
             lib = d.st.quiver[torch.arange(k, device=dev), (chose - dl.eff_off).clamp(0, q - 1)]
             code = torch.where(move[:, None], m.library[lib.clamp(min=0)], torch.where(act[:, None], m.joined(d.st.codes[rows_d], m.dial_values(bins), b_d, k), d.st.codes[chose]))
             states.append(torch.cat([i, d.w, d.py], -1).detach()), codes.append(code)
-            s2, rest = m.foresee(i, d.w, d.py, d.s, code, move.float())
+            s2, rest = m.foresee(i, d.w, d.py, d.s, d.fit, code, move.float())
             u, cost = rest[:, 0].clamp(-1, 1), rest[:, 1].clamp(-1, 1)
-            nearer = (rms(ln(m.phi(d.s)) - d.goal) - rms(ln(m.phi(s2)) - d.goal)) / d.st.goal_d0
+            nearer = (rms(m.gist(d.s, d.fit) - d.goal) - rms(m.gist(s2, d.fit) - d.goal)) / d.st.goal_d0
             r = torch.where(d.st.wants, nearer, u - cost)
             rs.append(r)
             d.f, d.s, d.code = i.detach(), s2, code

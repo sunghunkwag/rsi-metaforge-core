@@ -12,7 +12,7 @@ class Skills:
 
     def __init__(self, c):
         k, n = 512, c.library
-        self.code, self.good, self.times, self.level, self.seen = torch.zeros(k, c.code), torch.zeros(k), torch.zeros(k), torch.zeros(k, dtype=torch.long), torch.zeros(k)
+        self.code, self.good, self.hits, self.times, self.level, self.seen = torch.zeros(k, c.code), torch.zeros(k), torch.zeros(k), torch.zeros(k), torch.zeros(k, dtype=torch.long), torch.zeros(k)
         self.worth, self.used, self.born, self.taken, self.near = torch.zeros(n), torch.zeros(n), torch.zeros(n), torch.zeros(n, dtype=torch.long), 0.3
         self.now, self.births, self.deepest = 0, 0, 0
 
@@ -30,7 +30,7 @@ class Skills:
         return dict(tries=tries, ended=ended)
 
     def settle(self, m, notes, opt):
-        """Moves that ended are weighed, courses that worked are compared with the candidates, and what worked three times is born. Returns the places in the library that changed."""
+        """Moves that ended are weighed, courses that worked are compared with the candidates, and what worked in four different windows is born. Returns the places in the library that changed."""
         self.now += 1
         with torch.no_grad():
             for lib, w in (e for x in notes for e in x["ended"]):
@@ -47,13 +47,14 @@ class Skills:
         self.near = min(max(self.near * (0.98 if met else 1.01), 0.03), 0.8)                          # about one course in three meets one of its kind
         if not met:
             j = int((self.seen + 1e6 * (self.times > 0) + 20 * self.times).argmin())
-            self.code[j], self.good[j], self.times[j], self.level[j] = code, 0.0, 0.0, 0
-        self.times[j] += 1
-        self.code[j] += (code - self.code[j]) / self.times[j]
-        self.good[j] += (worth - self.good[j]) / self.times[j]
+            self.code[j], self.good[j], self.hits[j], self.times[j], self.level[j] = code, 0.0, 0.0, 0.0, 0
+        self.hits[j] += 1
+        self.times[j] += self.times[j] == 0 or self.seen[j] < self.now                                # again and again: what many bodies do at once counts once
+        self.code[j] += (code - self.code[j]) / self.hits[j]
+        self.good[j] += (worth - self.good[j]) / self.hits[j]
         self.level[j] = max(int(self.level[j]), level)
         self.seen[j] = self.now
-        if self.times[j] < 3 or self.good[j] <= 0:
+        if self.times[j] < 4 or self.good[j] <= 0:
             return None
         price = self.worth + 1e6 * ((self.now - self.born < 100) & (self.taken > 0)) - 1e6 * (self.taken == 0)
         k = int(price.argmin())                                                                      # a free place, or that of the weakest grown move
@@ -109,7 +110,7 @@ def arm(m, st, lay, skills, fresh, changed, gen):
     at, lib = row[new], st.quiver[new]
     if len(at) == 0:
         return
-    st.codes = st.codes.index_copy(0, at, torch.where((lib >= 0)[:, None], m.library[lib.clamp(min=0)], m.code0[2]))
+    st.codes.put(at, torch.where((lib >= 0)[:, None], m.library[lib.clamp(min=0)], m.code0[2]))
     with torch.no_grad():
         st.level[at] = torch.where(lib >= 0, m.level[lib.clamp(min=0)], 0).float()
         st.presses[at], st.trace[at], st.place[at] = 0.0, 0.0, -1

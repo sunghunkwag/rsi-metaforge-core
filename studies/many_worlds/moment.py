@@ -12,10 +12,38 @@ BUTTON, DIAL, MOVE, ACT = 0, 1, 2, 3
 MID = 1                                                          # the horizon by which courses, moves and thoughts are weighed
 
 
+class Codes:
+    """What every button, joint and move has done so far. Some worlds have thousands of buttons, and a body presses one at a time: only codes that changed in this window live in a graph, all others lie still."""
+
+    def __init__(self, kept):
+        self.kept, self.live, self.at = kept, None, None         # at[row]: its place among the living, or -1
+
+    def __getitem__(self, rows):
+        if self.live is None:
+            return self.kept[rows]
+        at = self.at[rows]
+        return torch.where((at >= 0)[..., None], self.live[at.clamp(min=0)], self.kept[rows])
+
+    def put(self, rows, codes):
+        if self.live is None:
+            self.live, self.at = self.kept[:0], torch.full((len(self.kept),), -1, device=rows.device)
+        new = rows[self.at[rows] < 0]
+        if len(new):
+            self.at[new] = torch.arange(len(self.live), len(self.live) + len(new), device=rows.device)
+            self.live = torch.cat([self.live, self.kept[new]])
+        self.live = self.live.index_copy(0, self.at[rows], codes)
+
+    def settle(self):
+        if self.live is not None:
+            rows = (self.at >= 0).nonzero()[:, 0]
+            self.kept = self.kept.index_copy(0, rows, self.live.detach()[self.at[rows]])
+            self.live = self.at = None
+
+
 class Bodies:
-    """Everything that belongs to a body and not to the mind. `SEAT`, `PIECE` and `EFFECTOR` say along what a tensor is laid out, so that seats can be given to others."""
+    """Everything that belongs to a body and not to the mind. `SEAT` and `STACK` are what every seat has; what belongs to pieces, buttons and joints is laid out in flat lists (`life.hand_over`)."""
     SEAT = {}                                                    # name: (shape after the seat, how it begins)
-    for _k, _s in dict(f="F", w="W", s="S", shat="S", rest="4", code="C", px="J", py="I", phi="G", val="H", goal="G", seed="G+F", wish_code="C").items():
+    for _k, _s in dict(f="F", w="W", s="S", shat="S", rest="4", code="C", px="J", py="I", phi="G", val="H", goal="G", seed="G+F", wish_code="C", mid="S", span="", pace="").items():
         SEAT[_k] = (_s, 0.0)
     for _k in ("dval", "goal_d0", "goal_d", "goal_age", "age", "err_fast", "err_slow", "rho", "steer", "learn"):
         SEAT[_k] = ("", 0.0)
@@ -24,8 +52,6 @@ class Bodies:
     SEAT.update(last=("", -1), depth=("", 0), quiver=("Q", -1), rc_len=("", 0), rc_ret=("", 0.0), rc_disc=("", 1.0), rc_v0=("", 0.0), rc_level=("", 0), rc_said=("", 0.0),
                 rc_state=("R,F+W+I", 0.0), rc_code=("R,C", 0.0), rc_eff=("R", -1), rc_bins=("R,X", 0))
     STACK = dict(sk_code=("C", 0.0), sk_level=("", 0), sk_lib=("", -1), sk_eff=("", -1), sk_ret=("", 0.0), sk_disc=("", 1.0), sk_u=("", 0.0), sk_c=("", 0.0), sk_age=("", 0.0), sk_v0=("", 0.0), sk_from=("F+W+I+S", 0.0))
-    PIECE = ("col", "usual")
-    EFFECTOR = ("codes", "trace", "presses", "place", "level", "noise", "asked")
 
     def __init__(self, m: Mind, n: int, device):
         c = m.c
@@ -51,13 +77,19 @@ class Bodies:
             setattr(self, k, torch.cat([getattr(self, k), x[:, old:]], 1))
 
     def tensors(self) -> dict:
-        return {k: v for k, v in self.__dict__.items() if torch.is_tensor(v)}
+        """Everything there is to keep between two windows."""
+        return {k: v for k, v in self.__dict__.items() if torch.is_tensor(v)} | dict(codes=self.codes.kept)
+
+    def load(self, x: dict):
+        for k, v in x.items():
+            setattr(self, k, Codes(v.to(self.device)) if k == "codes" else v.to(self.device))
 
     def let_go(self):
         """The graph ends here; what the bodies know goes on."""
-        for k, v in self.tensors().items():
-            if v.requires_grad or v.grad_fn is not None:
+        for k, v in self.__dict__.items():
+            if torch.is_tensor(v) and (v.requires_grad or v.grad_fn is not None):
                 setattr(self, k, v.detach())
+        self.codes.settle()
 
     # -- moves in progress
     def top(self, m: Mind):
@@ -117,9 +149,15 @@ def moment(m: Mind, st: Bodies, lay: Layout, field, see, world, tape: Tape | Non
     # -- sense, and what of it was foreseen wrongly
     st.col, st.total, s = m.sense(st.col, st.total, before, lay, see)
     known = ((st.age > 0) & here).float()
-    err = (s - st.shat) * known[:, None]
+    with torch.no_grad():
+        rate = (1 / st.age.clamp(min=1)).clamp(min=1 / 128)                                          # what is usual in this visit: the sight itself, how far sights are from it, how much they change in a moment
+        st.span = torch.where(st.age > 0, torch.lerp(st.span, (s - st.mid).square().mean(-1), rate), 0.0)
+        st.pace = torch.where(st.age > 0, torch.lerp(st.pace, (s - st.s).square().mean(-1), rate), 0.0)
+        st.mid = torch.where(st.age[:, None] > 0, torch.lerp(st.mid, s, (rate / 2)[:, None]), s)
+        fit = st.mid, (st.span + 1e-4).rsqrt()[:, None], (st.pace + 1e-5).rsqrt()[:, None]
+    err = (s - st.shat) * known[:, None] * fit[2]
     wrong = err.detach().square().mean(-1)
-    phi = ln(m.phi(s))
+    phi = m.gist(s, fit)
 
     # -- goals of its own: how far, reached, given up
     with torch.no_grad():
@@ -139,24 +177,24 @@ def moment(m: Mind, st: Bodies, lay: Layout, field, see, world, tape: Tape | Non
         mood = torch.stack([u, cost, u - st.rest[:, 0], cost - st.rest[:, 1], st.dval, r], -1).clamp(-3, 3)
 
     # -- buttons, joints and moves are known by what they do
-    felt_change = torch.tanh(m.effect(torch.cat([(s - st.s) * known[:, None], err, feel], -1)))
+    felt_change = torch.tanh(m.effect(torch.cat([(s - st.s) * known[:, None] * fit[2], err, feel], -1)))
     if tape is not None:
         collect(st, lay, phi, felt_change, known, see, tape, gen)
-        foreseen = dict(shat=st.shat, rest=st.rest[:, :3], true=torch.stack([u, cost, ended.float()], -1), known=known)
+        foreseen = dict(mid=fit[0], gain=fit[1], loud=fit[2], phi=phi, shat=st.shat, rest=st.rest[:, :3], true=torch.stack([u, cost, ended.float()], -1), known=known)
     with torch.no_grad():
         where_it_acts(st, lay, see)
     used = (st.trace != 0).any(-1).nonzero()[:, 0]
     if len(used):
         b, t = lay.eff_body[used], st.trace[used]
         old = st.codes[used]
-        st.codes = st.codes.index_copy(0, used, drift(old, m.rule_in(torch.cat([old, felt_change[b] * m.rule_trace(torch.cat([t, t.abs()], -1))], -1))))
+        st.codes.put(used, drift(old, m.rule_in(torch.cat([old, felt_change[b] * m.rule_trace(torch.cat([t, t.abs()], -1))], -1))))
 
     # -- the law of learning, then the field, then the core
     z = m.law(st.z, st.px, st.py, torch.tanh(m.law_err(torch.cat([err, st.code], -1))), mood)
     heard, ears = m.listen(field, before)
     top, level, on = st.top(m)
     goal = st.goal * st.wants[:, None]
-    f, w = m.core(st.f, st.w, s, err, st.code, top, feel, heard, st.py, goal)
+    f, w = m.core(st.f, st.w, s, fit, err, st.code, top, feel, heard, st.py, goal)
     x, y = m.plastic(z, f, w)
     with torch.no_grad():
         begin = st.wants & (over | ~st.has_goal) & (st.age > 0)
@@ -190,24 +228,26 @@ def moment(m: Mind, st: Bodies, lay: Layout, field, see, world, tape: Tape | Non
         k = st.depth[who] - 1
         worth = st.sk_ret[who, k] + st.sk_disc[who, k] * v[who, MID].detach() - st.sk_v0[who, k]
         if tape is not None:
-            tape.ends.append(dict(state=st.sk_from[who, k], code=st.sk_code[who, k].detach(), s=s[who].detach(), u=st.sk_u[who, k], c=st.sk_c[who, k], long=st.sk_age[who, k], end=ended[who].float(), worth=worth,
+            tape.ends.append(dict(state=st.sk_from[who, k], code=st.sk_code[who, k].detach(), s=s[who].detach(), mid=fit[0][who], gain=fit[1][who], loud=fit[2][who], u=st.sk_u[who, k], c=st.sk_c[who, k], long=st.sk_age[who, k], end=ended[who].float(), worth=worth,
                                   lib=st.sk_lib[who, k], level=st.sk_level[who, k], who=who))
         st.depth = st.depth.index_add(0, who, -torch.ones_like(who))
         top, level, on = st.top(m)
 
     # -- what every button, joint and move seems good for now
     ok = legal & awake[lay.eff_body] & ~lay.is_dial & (~lay.is_move | ((st.level > 0) & (st.level < level[lay.eff_body])))
+    ok, alike = one_for_all(lay, ok, ok & (st.presses == 0) & (lay.eff_kind == BUTTON), gen)
     rows_c, rows_d = ok.nonzero()[:, 0], (lay.is_dial & awake[lay.eff_body]).nonzero()[:, 0]
     b_c, b_d, nc = lay.eff_body[rows_c], lay.eff_body[rows_d], len(rows_c)
     rows, b = torch.cat([rows_c, rows_d]), torch.cat([b_c, b_d])
     felt = m.touch(st, lay, rows)
     h = m.weigh(felt, m.context(i1, w, y, top, goal), b)
-    lc, ld = m.hand_out(h[:nc])[:, 0] - 2.0 * lay.is_move[rows_c], m.hand_dial(h[nc:])
+    plus = alike[rows_c] - 2.0 * lay.is_move[rows_c]
+    lc, ld = m.hand_out(h[:nc])[:, 0] + plus, m.hand_dial(h[nc:])
 
     # -- thought, for as long as it seems worth it
     i, steps, turned = i1, torch.ones(n, device=dev), torch.zeros((), device=dev)
     lc1, ld1 = lc, ld
-    th = think(m, st, lay, dict(i=i1, w=w, y=y, s=s, heard=heard, top=top, goal=goal, v=v), (rows_c, b_c, lc), (rows_d, b_d, ld), awake, gen)
+    th = think(m, st, lay, dict(i=i1, w=w, y=y, s=s, mid=fit[0], gain=fit[1], loud=fit[2], heard=heard, top=top, goal=goal, v=v), (rows_c, b_c, lc), (rows_d, b_d, ld), awake, gen)
     if th is not None:
         i, steps = th["i"], th["steps"]
         thinking = torch.zeros(n, dtype=torch.bool, device=dev)
@@ -215,14 +255,16 @@ def moment(m: Mind, st: Bodies, lay: Layout, field, see, world, tape: Tape | Non
         again = thinking[b].nonzero()[:, 0]
         h2 = m.weigh(felt[again] + m.hint(th["hint"][rows[again]]), m.context(i, w, y, top, goal), b[again])
         first_d = int((again < nc).sum())
-        lc = lc.index_copy(0, again[:first_d], m.hand_out(h2[:first_d])[:, 0] - 2.0 * lay.is_move[rows_c[again[:first_d]]])
+        lc = lc.index_copy(0, again[:first_d], m.hand_out(h2[:first_d])[:, 0] + plus[again[:first_d]])
         ld = ld.index_copy(0, again[first_d:] - nc, m.hand_dial(h2[first_d:]))
         turned = (seg_pick(lc.detach(), b_c, n) != seg_pick(lc1.detach(), b_c, n))[th["who"]].float().mean() if nc else turned
 
     # -- choose; if a move is chosen it is begun, and it chooses in its turn
-    st.noise = st.rho[lay.eff_body][:, None] * st.noise + (1 - st.rho[lay.eff_body].square()).sqrt()[:, None] * torch.randn(st.noise.shape, generator=gen, device=dev)
+    keep, stir = st.rho, (1 - st.rho.square()).sqrt()
+    st.noise = keep[lay.eff_body] * st.noise + stir[lay.eff_body] * torch.randn(st.noise.shape, generator=gen, device=dev)
+    st.shake = keep[lay.dial_body][:, None] * st.shake + stir[lay.dial_body][:, None] * torch.randn(st.shake.shape, generator=gen, device=dev)
     lpc = seg_logp(lc, b_c, n) if nc else lc
-    pick = seg_pick(lc.detach() + gumbel(st.noise[rows_c, 0]), b_c, n)
+    pick = seg_pick(lc.detach() + gumbel(st.noise[rows_c]), b_c, n)
     acting = pick >= 0
     root = acting & (st.depth == 0)
     state = torch.cat([i, w, y, s], -1).detach()
@@ -252,7 +294,7 @@ def moment(m: Mind, st: Bodies, lay: Layout, field, see, world, tape: Tape | Non
         rc, rd = sub_c.nonzero()[:, 0], inside[b_d].nonzero()[:, 0]
         place = torch.cat([rc, rd + nc])
         hh = m.weigh(felt[place], m.context(ctx_i, w, y, top, goal), b[place])
-        l2 = m.hand_out(hh[: len(rc)])[:, 0] - 2.0 * lay.is_move[rows_c[rc]]
+        l2 = m.hand_out(hh[: len(rc)])[:, 0] + plus[rc]
         lp2 = seg_logp(l2, b_c[rc], n)
         pk = seg_pick(l2.detach() + gumbel(torch.randn(len(rc), generator=gen, device=dev)), b_c[rc], n)[begun]
         logp = logp.index_add(0, begun, lp2[pk])
@@ -263,7 +305,7 @@ def moment(m: Mind, st: Bodies, lay: Layout, field, see, world, tape: Tape | Non
 
     # -- press
     lpd = torch.log_softmax(ld_now, -1)
-    bins = (ld_now.detach() + gumbel(st.noise[rows_d])).argmax(-1)
+    bins = (ld_now.detach() + gumbel(st.shake[lay.dial_no[rows_d]])).argmax(-1)
     values = m.dial_values(bins)
     codes_d = st.codes[rows_d]
     dials = torch.zeros(n, device=dev).index_add(0, b_d, torch.ones_like(values)).clamp(min=1)
@@ -285,7 +327,7 @@ def moment(m: Mind, st: Bodies, lay: Layout, field, see, world, tape: Tape | Non
     record(m, st, lay, tape, root & ~wish, ended, first_choice, first_logp, code.detach(), rows_d, b_d, bins, torch.cat([i, w, y], -1).detach(), i1, w, v_mid, r, rand)
 
     # -- foresee what comes, speak to the field, go on
-    shat, rest = m.foresee(i, w, y, s, code, torch.zeros(n, device=dev))
+    shat, rest = m.foresee(i, w, y, s, fit, code, torch.zeros(n, device=dev))
     said, mouths = m.speak(torch.cat([i, w], -1), here)
     if tape is not None:
         tape.r.append(r), tape.v.append(v), tape.logp.append(logp), tape.ent.append(ent), tape.awake.append(acting)
@@ -311,6 +353,20 @@ def moment(m: Mind, st: Bodies, lay: Layout, field, see, world, tape: Tape | Non
     st.steer, st.last, st.was_awake, st.age, st.asked = r, torch.where(pressing, chosen, -1), acting, st.age + 1, ok & ~lay.is_move
     local = torch.where(pressing, chosen - lay.eff_off - lay.n_moves, -1)
     return said, local, rows_d, bins
+
+
+def one_for_all(lay, ok, new, gen):
+    """Buttons that were never pressed in this visit are all alike to the mind. One of them, whichever it is this time, stands for all, with the weight of all: nothing changes but the work, and there are bodies with thousands of buttons."""
+    rows = new.nonzero()[:, 0]
+    alike = torch.zeros(lay.n_eff, device=ok.device)
+    if len(rows):
+        b = lay.eff_body[rows]
+        many = torch.zeros(lay.n, device=ok.device).index_add(0, b, torch.ones(len(rows), device=ok.device))
+        one = seg_pick(torch.rand(len(rows), generator=gen, device=ok.device), b, lay.n)
+        one = rows[one[one >= 0]]
+        ok = (ok & ~new).index_fill(0, one, True)
+        alike[one] = many[lay.eff_body[one]].log()
+    return ok, alike
 
 
 def collect(st, lay, phi, change, known, see, tape, gen):
@@ -431,7 +487,7 @@ def think(m, st, lay, now, choice, joints, awake, gen):
     k = len(who)
     with torch.no_grad():
         codes, jump, eff = options(m, st, lay, who, choice, joints, gen)
-    w, y, s, heard, top, goal, v0 = (now[x][who].detach() for x in ("w", "y", "s", "heard", "top", "goal", "v"))
+    w, y, s, mid, gain_, loud, heard, top, goal, v0 = (now[x][who].detach() for x in ("w", "y", "s", "mid", "gain", "loud", "heard", "top", "goal", "v"))
     wants, d0 = st.wants[who], st.goal_d0[who].clamp(min=0.2)
     out, im = i1[who], [i1[who].detach(), w.clone(), s.clone()]
     ret, disc, tries, lead, steps = torch.zeros(k, device=dev), torch.ones(k, device=dev), torch.zeros(k, dtype=torch.long, device=dev), torch.zeros(k, dtype=torch.long, device=dev), torch.ones(k, device=dev)
@@ -448,13 +504,14 @@ def think(m, st, lay, now, choice, joints, awake, gen):
         code, jumps = codes[a, pick] + 0.5 * torch.tanh(m.bend(inner)), jump[a, pick]               # thought may bend what it tries into something that no button does
         xi, xw, xs = (torch.lerp(old[a], real, gate) for old, real in zip(im, (inner, w[a], s[a])))
         with held():
-            s2, rest = m.foresee(xi, xw, y[a], xs, code, jumps)
+            fit = mid[a], gain_[a], loud[a]
+            s2, rest = m.foresee(xi, xw, y[a], xs, fit, code, jumps)
             u, cost, _, long = rest.unbind(-1)
             feel = torch.cat([u[:, None], cost[:, None], torch.zeros(len(a), c.feel - 2, device=dev)], -1)
-            f2, w2 = m.core(xi, xw, s2, torch.zeros_like(s2), code, top[a], feel, heard[a], y[a], goal[a])
+            f2, w2 = m.core(xi, xw, s2, fit, torch.zeros_like(s2), code, top[a], feel, heard[a], y[a], goal[a])
             f2 = m.first_step(f2, y[a])
             v2 = m.value(f2, w2, y[a], top[a], goal[a])
-            nearer = (rms(ln(m.phi(xs)) - goal[a]) - rms(ln(m.phi(s2)) - goal[a])) / d0[a]
+            nearer = (rms(m.gist(xs, fit) - goal[a]) - rms(m.gist(s2, fit) - goal[a])) / d0[a]
         with torch.no_grad():
             fade = c.gammas[MID] ** torch.where(jumps > 0, long.clamp(0, 7).exp(), torch.ones_like(long))
             before, left = torch.where(new, 0.0, ret[a]), torch.where(new, 1.0, disc[a])

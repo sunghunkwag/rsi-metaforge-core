@@ -62,10 +62,10 @@ class Size:
     dials_most: int = 80
     party: int = 6              # bodies that enter a world together
     crowd: int = 20             # most players at one table
-    ahead: int = 6              # worlds that are opened before they are needed
+    ahead: int = 4              # worlds that are opened before they are needed
     portrait: int = 200         # windows between two pictures of the present self, the opponents of later
     load: float = 150.0         # milliseconds of one core that all worlds of a worker together may take per moment, as `worlds.json` has it
-    memory: float = 2000.0      # megabytes that they may take
+    memory: float = 1400.0      # megabytes that they may take
     eyes: int = 2               # threads that look at the worlds
     stay: int = 256             # a visit lasts at least this long
     half: str = "bfloat16"      # matrix products in half precision where the processor has them ("" = never)

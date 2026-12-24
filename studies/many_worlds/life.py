@@ -20,7 +20,7 @@ from .dream import dream
 from .learn import Rule
 from .link import Alone
 from .mind import Layout, Mind, use_half
-from .moment import ACT, BUTTON, DIAL, MOVE, Bodies, Tape, moment
+from .moment import ACT, BUTTON, DIAL, MOVE, Bodies, Codes, Tape, moment
 from .skills import Skills, arm
 from .worlds import Party
 
@@ -91,10 +91,15 @@ def hand_over(m, st, old, lay, fresh):
     st.col = take(None if first else st.col, p, m.col0[None])
     st.usual = take(None if first else st.usual, p, none)
     e = follow(lay.eff_body, lay.eff_off, None if first else old.eff_off)
-    st.codes = take(None if first else st.codes, e, m.code0[lay.eff_kind])
+    st.codes = Codes(take(None if first else st.codes.kept, e, m.code0.detach()[lay.eff_kind]))
+    new = ((e < 0) & (lay.eff_count[lay.eff_body] <= 200)).nonzero()[:, 0]
+    if len(new):
+        st.codes.put(new, m.code0[lay.eff_kind[new]])
     st.trace, st.presses, st.level = take(None if first else st.trace, e, none[None].expand(1, 3)), take(None if first else st.presses, e, none), take(None if first else st.level, e, none)
     st.asked = take(None if first else st.asked, e, none.bool())
-    st.noise = take(None if first else st.noise, e, none[None].expand(1, m.c.dial))
+    st.noise = take(None if first else st.noise, e, none)
+    was = None if first else torch.where(e[lay.dial_row] >= 0, old.dial_no[e[lay.dial_row].clamp(min=0)], -1)
+    st.shake = take(None if first else st.shake, torch.full_like(lay.dial_row, -1) if first else was, none[None].expand(1, m.c.dial))
     place = take(None if first else st.place, e, torch.full((1,), -1, device=dev))
     if not first:
         place = torch.where(place >= 0, place - old.piece_off[lay.eff_body] + lay.piece_off[lay.eff_body], place)
@@ -121,7 +126,7 @@ class Life:
         self.moments = self.windows = self.visits = 0
         self.past, self.been, self.strange, self.firsts, self.changed, self.news = {}, collections.Counter(), {}, {}, [], self.nothing()
         self.pulse, self.beat = collections.defaultdict(float), 0
-        self.worlds = [w for w in json.load(open(worlds or FILE)) if w["pieces"] <= c.pieces_most and w["n"] <= c.buttons_most and w["k"] <= c.dials_most and w["players"] <= c.crowd and w["ms"] < c.load / 6 and w["mb"] < c.memory / 6]
+        self.worlds = [w for w in json.load(open(worlds or FILE)) if w["pieces"] <= c.pieces_most and w["n"] <= c.buttons_most and w["k"] <= c.dials_most and w["players"] <= c.crowd and w["ms"] < c.load / 8 and w["mb"] < c.memory / 8]
         self.by, self.known = collections.defaultdict(list), {w["id"] for w in self.worlds}
         for w in self.worlds:
             self.by[w["family"]].append(w)
@@ -139,8 +144,10 @@ class Life:
 
     # ------------------------------------------------------------ who enters which world
     def plan(self):
-        """The next world: every family equally often, never one of those just chosen, places nobody has been to first. One in four goes where something strange and strong has happened."""
+        """The next world: every family equally often, never one of those just chosen, places nobody has been to first. One in four goes where something strange and strong has happened. None if what was drawn finds no room in the time and
+        memory that are left; the worlds that wait open at the door take their share of both."""
         rng, c = self.rng, self.c
+        time, memory = (c_ - sum(getattr(p, k) for p in self.parties) - sum(q[k] for q in self.queue) for c_, k in ((c.load, "ms"), (c.memory, "mb")))
         late = {q["family"] for q in self.queue}
         been = self.been + self.news["been"]
         ids = sorted(i for i in self.strange if i in self.known)
@@ -155,7 +162,9 @@ class Life:
             here = [x for x in here if been[x["id"]] == new] if rng.random() < 0.7 else here
             world = here[rng.integers(len(here))]
         envs = max(1, round(c.party / world["players"])) if world["players"] > 1 else int(rng.integers(max(1, c.party // 2), c.party + 1))
-        envs = max(1, min(envs, int(c.load / 8 / max(1e-3, world["ms"])), int(c.memory / 8 / max(1e-3, world["mb"]))))
+        envs = min(envs, int(min(c.load / 8, time) / max(1e-3, world["ms"])), int(min(c.memory / 8, memory) / max(1e-3, world["mb"])))
+        if envs < 1:
+            return None
         self.news["been"][world["id"]] += envs * world["players"]
         return dict(id=world["id"], family=world["family"], seed=int(rng.integers(1 << 40)), envs=envs, rows=envs * world["players"], ms=world["ms"] * envs, mb=world["mb"] * envs, players=world["players"], past=self.past.get(world["id"]),
                     apart="lost" in world, cap=min(1 << 20, 1024 << int(rng.geometric(0.5) - 1)))
@@ -172,10 +181,11 @@ class Life:
             self.leave(p)
             moved = True
         while True:
-            while len(self.queue) < c.ahead:
-                self.queue.append(self.order(self.plan()))
-            room, elders, load, mb = self.sides[0].free(), self.sides[1].free(), sum(p.ms for p in self.parties), sum(p.mb for p in self.parties)
-            q = next((q for q in self.queue if q["rows"] <= len(room) + (min(len(elders), q["envs"] * (q["players"] // 2)) if q["players"] > 1 else 0) and load + q["ms"] <= c.load and mb + q["mb"] <= c.memory), None)
+            for _ in range(50):
+                if len(self.queue) < c.ahead and (q := self.plan()):
+                    self.queue.append(self.order(q))
+            room, elders = self.sides[0].free(), self.sides[1].free()
+            q = next((q for q in self.queue if q["rows"] <= len(room) + (min(len(elders), q["envs"] * (q["players"] // 2)) if q["players"] > 1 else 0)), None)
             if q is None:
                 break
             self.queue.remove(q)

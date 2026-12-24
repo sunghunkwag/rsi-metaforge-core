@@ -138,8 +138,7 @@ def take_up(life, folder, visits=True) -> str:
     life.old.load_state_dict(y["old"])
     for side, z in zip(life.sides, y["sides"]):
         side.st.room = z["room"]
-        for k, v in z["st"].items():
-            setattr(side.st, k, v.to(dev))
+        side.st.load(z["st"])
         side.body, side.fresh, side.field = [b and (life.parties[b[0]], b[1]) for b in z["body"]], z["fresh"], z["field"].to(dev)
     with ThreadPoolExecutor(4) as ex:
         same = list(ex.map(lambda p: p.again(os.path.join(life.folder, "cache")), life.parties))

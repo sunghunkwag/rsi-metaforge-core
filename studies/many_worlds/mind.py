@@ -168,6 +168,8 @@ class Layout:
             setattr(self, k, v if isinstance(v, int) else torch.as_tensor(v, device=device))
         self.scale = self.piece_count.clamp(min=1).float().rsqrt()[:, None]
         self.is_dial, self.is_move = self.eff_kind == 1, self.eff_kind == 2
+        self.dial_row = self.is_dial.nonzero()[:, 0]                                                 # the joints among all effectors, their bodies, and back again
+        self.dial_body, self.dial_no = self.eff_body[self.dial_row], torch.cumsum(self.is_dial, 0) - 1
 
 
 class Mind(nn.Module):
@@ -180,7 +182,7 @@ class Mind(nn.Module):
         self.col_in, self.col_rec, self.col_side = Lin(c.read, 2 * c.col), Lin(c.col, 2 * c.col, bias=False), Lin(c.col, 2 * c.col, bias=False)
         self.col_top = Lin(state, 2 * c.col, bias=False)
         self.con, self.con_pos, self.sight = Lin(c.col, c.bind, bias=False), Lin(POS, c.bind), Lin(c.bind, c.sight)
-        self.show_in, self.show_pos, self.show_out = Lin(c.sight, c.read), Lin(POS, c.read), Lin(c.read, c.piece)
+        self.show_in, self.show_pos, self.show_out = Lin(2 * c.sight, c.read), Lin(POS, c.read), Lin(c.read, c.piece)
         self.show_kind = nn.Embedding(3, c.read)
         # field
         self.ear_in, self.ear = Lin(state, 64), Lin(64, c.ears * c.slots)
@@ -189,16 +191,16 @@ class Mind(nn.Module):
         self.stir_gate = nn.Parameter(torch.full((c.slots, 1), -4.0))
         # core
         heard = c.ears * c.word
-        self.core_in = Lin(2 * c.sight + 2 * c.code + c.feel + heard + c.post + c.goal, 2 * c.fast)
+        self.core_in = Lin(3 * c.sight + 2 * c.code + c.feel + heard + c.post + c.goal, 2 * c.fast)
         self.core_rec = Lin(c.fast, 2 * c.fast, bias=False)
         self.slow_in = Lin(state, 2 * c.slow)
         # law
         h = c.cell
         self.plastic_in, self.plastic_bias = Lin(state, c.pre), nn.Parameter(torch.zeros(c.post))
-        self.law_z, self.law_o, self.law_b = nn.Parameter(torch.randn(h, c.trace) * 0.5), nn.Parameter(torch.randn(2 * c.trace, h) * 0.4), nn.Parameter(torch.cat([torch.full((c.trace,), -2.0), torch.zeros(c.trace)]))
+        self.law_z, self.law_o, self.law_b = nn.Parameter(torch.randn(h, c.trace) * 0.5), nn.Parameter(torch.randn(2 * c.trace, h) * 0.4), nn.Parameter(torch.cat([torch.linspace(-1.0, -5.5, c.trace), torch.zeros(c.trace)]))       # some traces are gone after three moments, others after hundreds
         self.law_x, self.law_y, self.law_e = (nn.Parameter(torch.randn(h) * 0.7) for _ in range(3))
         self.law_mood, self.law_err = Lin(6, h), Lin(c.sight + c.code, c.post)
-        self.law_read = nn.Parameter(torch.tensor([1.5] + [0.0] * (c.trace - 1)))
+        self.law_read = nn.Parameter(torch.full((c.trace,), 0.8))
         # hand
         self.effect = Lin(2 * c.sight + c.feel, c.read)
         self.rule_in, self.rule_trace = Lin(c.code + c.read, 2 * c.code), Lin(6, c.read)
@@ -215,7 +217,7 @@ class Mind(nn.Module):
         self.library = nn.Parameter(torch.zeros(c.library, c.code))
         self.register_buffer("level", torch.zeros(c.library, dtype=torch.long))                    # 0: no move there yet; 1: made of buttons; 2: made of moves of level 1 ...
         # what follows from what, and what it is worth
-        self.fore_in, self.fore_sight, self.fore_rest = Lin(state + c.post + c.sight + c.code + 1, 2 * c.sight), Lin(2 * c.sight, c.sight), Lin(2 * c.sight, 4)
+        self.fore_in, self.fore_sight, self.fore_rest = Lin(state + c.post + 2 * c.sight + c.code + 1, 2 * c.sight), Lin(2 * c.sight, c.sight), Lin(2 * c.sight, 4)
         self.critic_in, self.critic = Lin(state + c.post + c.code + c.goal, c.sight), Lin(c.sight, len(c.gammas))
         # thought
         self.inner_in, self.inner_rec, self.first_in = Lin(c.fast + c.code + c.post + 10, 2 * c.fast), Lin(c.fast, 2 * c.fast, bias=False), Lin(c.post, 2 * c.fast)
@@ -265,9 +267,14 @@ class Mind(nn.Module):
         total = total.index_add(0, b, self.con(new - old) * self.con_pos(pos))
         return col.index_copy(0, idx, new), total, ln(self.sight(total * lay.scale))
 
-    def show(self, s, pos, kind):
+    @staticmethod
+    def apart(s, fit):
+        """Senses get used to what never changes: how far a sight is from the usual one of this visit, measured by how far sights usually are. A ball on a still field is as loud as a whole landscape that goes by."""
+        return (s - fit[0]) * fit[1]
+
+    def show(self, s, fit, pos, kind):
         """What a piece at this place would look like, out of a whole sight."""
-        return self.show_out(F.gelu(self.show_in(s) * (1 + self.show_pos(pos)) + self.show_kind(kind)))
+        return self.show_out(F.gelu(self.show_in(torch.cat([s, self.apart(s, fit)], -1)) * (1 + self.show_pos(pos)) + self.show_kind(kind)))
 
     # -- field
     def listen(self, field, state):
@@ -291,8 +298,8 @@ class Mind(nn.Module):
         return torch.lerp(field, mixed, torch.sigmoid(self.stir_gate))
 
     # -- core
-    def core(self, f, w, s, err, code, top, feel, heard, y, goal):
-        f = drift(f, self.core_in(torch.cat([s, err, code, top, feel, heard, y, goal], -1)) + self.core_rec(ln(f)), -1.0)
+    def core(self, f, w, s, fit, err, code, top, feel, heard, y, goal):
+        f = drift(f, self.core_in(torch.cat([s, self.apart(s, fit), err, code, top, feel, heard, y, goal], -1)) + self.core_rec(ln(f)), -1.0)
         gate, new = self.slow_in(torch.cat([f, w], -1)).chunk(2, -1)
         return f, torch.lerp(w, torch.tanh(new), torch.sigmoid(gate))
 
@@ -314,9 +321,9 @@ class Mind(nn.Module):
         return x, torch.tanh(torch.bmm(weights, x[:, :, None])[:, :, 0] * (4 / self.c.pre ** 0.5) + self.plastic_bias)
 
     # -- what follows from what
-    def foresee(self, i, w, y, s, code, jump):
-        z = F.gelu(self.fore_in(torch.cat([i, w, y, s, code, jump[:, None]], -1)))
-        return ln(s + self.fore_sight(z)), self.fore_rest(z)                      # the next sight; utility, cost, an end, how long it takes
+    def foresee(self, i, w, y, s, fit, code, jump):
+        z = F.gelu(self.fore_in(torch.cat([i, w, y, s, self.apart(s, fit), code, jump[:, None]], -1)))
+        return ln(s + self.fore_sight(z) / fit[2]), self.fore_rest(z)             # the next sight; utility, cost, an end, how long it takes
 
     def value(self, *state):
         """Of (i, w, y, top, goal), one by one or already joined."""
@@ -370,6 +377,10 @@ class Mind(nn.Module):
         return torch.tanh(self.swallow_out(h))
 
     # -- goals
+    def gist(self, s, fit):
+        """The space goals are drawn in: of a sight only what changes in this visit."""
+        return ln(self.phi(self.apart(s, fit)))
+
     def draw_goal(self, phi, i, z):
         a = self.draw_out(F.gelu(self.draw_in(torch.cat([phi, i, z], -1))))
         way = a[:, :-1]

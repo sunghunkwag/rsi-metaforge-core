@@ -10,7 +10,7 @@ from .link import Alone
 from .mind import held, seg_logp
 from .moment import ACT, MID
 
-WEIGH = dict(fore=1.0, far=0.5, rest=0.5, show=1.5, undo=0.15, arrive=0.3, act=1.0, value=0.5, worth=0.3, jump=0.3, swallow=0.15, border=0.02, reach=0.1, draw=0.03, dream=0.3)
+WEIGH = dict(fore=0.5, far=0.25, rest=0.5, show=1.5, undo=0.15, arrive=0.3, act=1.0, value=0.5, worth=0.3, jump=0.3, swallow=0.15, border=0.02, reach=0.1, draw=0.03, dream=0.3)
 
 
 class Rule:
@@ -58,7 +58,7 @@ class Rule:
         self.thought(m, tape, score, true, v)
         self.far(m, tape, gen)
         self.jumps(m, tape)
-        self.goals(m, tape)
+        self.goals(m, tape, gen)
         born = self.swallow(m, st, lay, tape, gen)
         if dreamt is not None:
             tape.loss["dream"], tape.count["dream"] = dreamt, 1.0
@@ -82,12 +82,13 @@ class Rule:
     def known(self, m, tape):
         """What was foreseen for the next moment; what the pieces look like, told from the whole sight as it is and as it was foreseen; and which button it was, told from the change alone. The last is what makes codes say something, and goals speak
         of what a body can bring about."""
-        s, shat, rest, true, known = (torch.cat([x[k] for x in tape.at]) for k in ("s", "shat", "rest", "true", "known"))
-        tape.add("fore", (shat - s.detach()).square().mean(-1), known)
+        s, shat, rest, true, known, mid, gain, loud = (torch.cat([x[k] for x in tape.at]) for k in ("s", "shat", "rest", "true", "known", "mid", "gain", "loud"))
+        tape.add("fore", ((shat - s.detach()) * loud).square().mean(-1).clamp(max=20), known)
         tape.add("rest", F.smooth_l1_loss(rest[:, :2], true[:, :2], reduction="none").sum(-1) + 0.2 * F.binary_cross_entropy_with_logits(rest[:, 2], true[:, 2], reduction="none"), known)
         b, pos, kind, x, sure = (torch.cat(z) for z in zip(*tape.seen))
-        tape.add("show", (m.show(s[b], pos, kind) - x).square().mean(-1))
-        tape.add("show", (m.show(shat[b], pos, kind) - x).square().mean(-1), sure)
+        fit = mid[b], gain[b]
+        tape.add("show", (m.show(s[b], fit, pos, kind) - x).square().mean(-1))
+        tape.add("show", (m.show(shat[b], fit, pos, kind) - x).square().mean(-1), sure)
         ctx = m.undo_goal(torch.cat([x[3] for x in tape.turned]))
         codes, b, hit = (torch.cat(z) for z in zip(*tape.asked))
         if len(b):
@@ -123,27 +124,41 @@ class Rule:
             return
         first = torch.randperm(t - long, generator=gen, device=gen.device)[:2].tolist()
         both = lambda k, h=0: torch.cat([tape.at[t0 + h][k] for t0 in first])                        # noqa: E731
-        i, w, y, s, heard, top, goal = (both(k) for k in ("i", "w", "y", "s", "heard", "top", "goal"))
+        i, w, y, s, mid, gain, loud, heard, top, goal = (both(k) for k in ("i", "w", "y", "s", "mid", "gain", "loud", "heard", "top", "goal"))
+        fit = mid, gain, loud
         for h in range(long):
             code = both("code", h)
-            s, rest = m.foresee(i, w, y, s, code, torch.zeros(len(i), device=i.device))
+            s, rest = m.foresee(i, w, y, s, fit, code, torch.zeros(len(i), device=i.device))
             if h:
-                tape.add("far", (s - both("s", h + 1).detach()).square().mean(-1) + 0.5 * F.smooth_l1_loss(rest[:, :2], both("true", h + 1)[:, :2], reduction="none").sum(-1), both("known", h + 1))
+                tape.add("far", ((s - both("s", h + 1).detach()) * gain).square().mean(-1).clamp(max=20) + 0.5 * F.smooth_l1_loss(rest[:, :2], both("true", h + 1)[:, :2], reduction="none").sum(-1), both("known", h + 1))
             feel = torch.cat([rest[:, :2], torch.zeros(len(i), m.c.feel - 2, device=i.device)], -1)
-            i, w = m.core(i, w, s, torch.zeros_like(s), code, top, feel, heard, y, goal)
+            i, w = m.core(i, w, s, fit, torch.zeros_like(s), code, top, feel, heard, y, goal)
             i = m.first_step(i, y)
 
     def jumps(self, m, tape):
         """Where a whole move led, foreseen in one step, so that thought reaches as far as its moves do."""
         if not tape.ends:
             return
-        c, x = self.c, {k: torch.cat([e[k] for e in tape.ends])[:256] for k in ("state", "code", "s", "u", "c", "long", "end")}
+        c, x = self.c, {k: torch.cat([e[k] for e in tape.ends])[:256] for k in ("state", "code", "s", "mid", "gain", "loud", "u", "c", "long", "end")}
         i, w, y, s = x["state"].split([c.fast, c.slow, c.post, c.sight], -1)
-        s2, rest = m.foresee(i, w, y, s, x["code"], torch.ones(len(i), device=i.device))
-        tape.add("jump", (s2 - x["s"]).square().mean(-1) + F.smooth_l1_loss(rest[:, :2], torch.stack([x["u"], x["c"]], -1), reduction="none").sum(-1)
+        s2, rest = m.foresee(i, w, y, s, (x["mid"], x["gain"], x["loud"]), x["code"], torch.ones(len(i), device=i.device))
+        tape.add("jump", ((s2 - x["s"]) * x["gain"]).square().mean(-1).clamp(max=20) * 0.5 + F.smooth_l1_loss(rest[:, :2], torch.stack([x["u"], x["c"]], -1), reduction="none").sum(-1)
                  + F.smooth_l1_loss(rest[:, 3], x["long"].clamp(min=1).log(), reduction="none") + 0.2 * F.binary_cross_entropy_with_logits(rest[:, 2], x["end"], reduction="none"))
 
-    def goals(self, m, tape):
+    def goals(self, m, tape, gen):
+        """What can be reached from here is told by what was reached, whether it was wanted or not, against where others went and what was tried in vain. Goals are drawn like places that were reached, and pushed just beyond them."""
+        t, n = len(tape.at), len(tape.at[0]["phi"])
+        begin = torch.randint(0, t - 1, (n,), generator=gen, device=gen.device)
+        end = begin + 1 + (torch.rand(n, generator=gen, device=gen.device) * (t - 1 - begin)).long()
+        every = torch.arange(n, device=gen.device)
+        phis, sure = torch.stack([x["phi"] for x in tape.at]), torch.stack([x["known"] for x in tape.at]) > 0
+        ok = (sure[begin, every] & sure[end, every]).nonzero()[:, 0]
+        if len(ok) > 1:
+            a, b, i = phis[begin[ok], ok], phis[end[ok], ok], torch.stack([x["i"] for x in tape.at])[begin[ok], ok].detach()
+            tape.add("reach", F.softplus(-m.can_reach(a, b, i)) + F.softplus(m.can_reach(a, b.roll(1, 0), i)))
+            k = 4
+            drawn = m.draw_goal(a.detach().repeat(k, 1), i.repeat(k, 1), torch.randn(k * len(ok), 8, generator=gen, device=gen.device)).view(k, len(ok), -1)
+            tape.add("draw", 10 * (drawn - b.detach()).square().mean(-1).min(0).values)
         if tape.tried:
             seed, goal, there = (torch.cat(x) for x in zip(*tape.tried))
             phi, i = seed.split([self.c.goal, self.c.fast], -1)
