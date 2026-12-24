@@ -7,6 +7,7 @@ Half of the bodies have goals of their own, latents just beyond what they can re
 """
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import pickle
@@ -38,6 +39,7 @@ COURSES, EVERY = 12, 8                  # bodies for which a whole course is set
 ELDERS, SINCE = 4, 250                  # earlier selves that are kept, and how many updates lie between them
 MOST = 30000                            # free fingers over all moments of a part of an update, for the sake of memory
 SLOW = .25                              # seconds one moment of a pack may take
+ASIDE = 60                              # chapters between two checkpoints that are laid aside
 
 
 class Life:
@@ -51,7 +53,7 @@ class Life:
         self.pushers = Pushers(self.mind, seed, devices=devices)
         self.memory = Memory(room)
         self.dice = np.random.default_rng([seed, 11])
-        self.count = {"chapter": 0, "round": 0, "moments": 0, "visits": 0, "seconds": 0., "packs": 0, "price": .02, "elders": 0, "again": float(again or 3), "form": 1}
+        self.count = {"chapter": 0, "round": 0, "moments": 0, "visits": 0, "seconds": 0., "packs": 0, "price": .02, "elders": 0, "again": float(again or 3), "form": 2, "aside": 0}
         self.skills, self.library, self.ways, self.elders, self.beside = Skills(), Library(), Ways(), {}, {}    # beside: seat -> plastic connections from the library that are kept going beside those the body uses
         self.done = np.zeros((256, KNOT + 1), np.float32)                                      # stretches of moves that were lately made somewhere, and how long they took
         self.times = {}                                                                        # family -> [visits, moments, weighed by what they cost]; name -> visits
@@ -828,7 +830,11 @@ class Life:
 
     # ------------------------------------------------------------------------------------------------------------------------------------------------------------------- saving, resuming
     def keep(self, path: str):
-        """Everything, so that the same life goes on: weights, optimizer, chances, states, codes, clocks, memories, and the place in every world."""
+        """Everything, so that the same life goes on: weights, optimizer, chances, states, codes, clocks, memories, and the place in every world. Now and then what was kept before is laid aside: should
+        something in the mind run away, it can go back to where all was well."""
+        aside = os.path.exists(path) and self.count["chapter"] - self.count.get("aside", -SINCE) >= ASIDE
+        if aside:
+            self.count["aside"] = self.count["chapter"]
         home = lambda x: {k: v.cpu() if isinstance(v, torch.Tensor) else v for k, v in x.items()}                                                                                            # noqa: E731
         kept = {"cfg": self.cfg, "slow": self.pushers.keep(), "chance": (torch.get_rng_state(), self.dice.bit_generator.state, torch.cuda.get_rng_state(self.device) if self.device.type == "cuda" else None),
                 "count": self.count, "times": self.times, "known": self.known, "homes": self.homes, "seat": self.seat, "state": home(self.state), "field": self.field.cpu(), "past": self._past(), "paper": self.paper,
@@ -838,6 +844,10 @@ class Life:
         kept["packs"] = [(p, place) for p, place in kept["packs"] if place is not Gone and "rest" in place]     # what a helper has taken with it cannot be kept
         with open(path + ".new", "wb") as f:
             pickle.dump(kept, f, 5)
+        if aside:
+            with contextlib.suppress(OSError):                                                 # not every disk can give a file two names
+                os.link(path, path + ".aside")
+                os.replace(path + ".aside", path + ".old")
         os.replace(path + ".new", path)
         with open(path + ".json", "w") as f:                                                   # so that the newest of several can be found without opening them
             json.dump({**{k: self.count[k] for k in ("chapter", "moments", "visits", "seconds")}, "updates": self.pushers.steps, "families": len({p["family"] for p in self.packs}), "bodies": sum(p["n"] for p in self.packs)}, f)
@@ -882,6 +892,12 @@ class Life:
             for name in [n for n, v in kept["times"].items() if v == 10 ** 6]:
                 del kept["times"][name]
                 grown.append(name)
+        if kept["count"]["form"] < 2:                                                          # thought grew without end in some states, and in all others its gates had shut for good: it begins once more
+            kept["count"]["form"] = 2
+            for row in ("weight", "first", "second"):
+                for name in ("op_gate.weight", "op_gate.bias", "op_out.weight", "seen.weight", "seen.bias"):
+                    kept["slow"][row].pop(name, None)
+            grown.append("thought")
         return grown
 
     @staticmethod

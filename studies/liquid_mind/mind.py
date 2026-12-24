@@ -45,6 +45,21 @@ VALUES = torch.linspace(-1, 1, 9)       # how far a joint can be turned
 CONTEXT = LEVELS * (2 * N + KNOT + SLOTS + 2) + NEWS + WAYS + FIELD_WIDE + N + 1
 
 
+class Ajar(torch.autograd.Function):
+    """A gate that is never quite shut and never quite open, and so always feels which way it should go. An ordinary one that has once shut tightly stays shut for good."""
+
+    @staticmethod
+    def forward(ctx, x):
+        gate = torch.sigmoid(x.clamp(-3, 3))
+        ctx.save_for_backward(x, gate)
+        return gate
+
+    @staticmethod
+    def backward(ctx, g):
+        x, gate = ctx.saved_tensors
+        return g * gate * (1 - gate) * ~(((x > 3) & (g < 0)) | ((x < -3) & (g > 0)))          # but nothing pushes it any further beyond the end
+
+
 class Mind(nn.Module):
     def __init__(self):
         super().__init__()
@@ -325,15 +340,18 @@ class Mind(nn.Module):
 
     def think(self, h, stand: tuple, ground: tuple, world: "Mind"):
         """One inner step. The operations string themselves together through their gates. One of them asks `world`, the world model as it is, what the stretch in mind would lead to; thought then stands
-        there, as far as another gate lets it. h: (rows, WIDE); stand: where thought stands, a latent and its partner; ground: what stays as it is meanwhile."""
-        gate = torch.sigmoid(self.op_gate(h))
+        there, as far as another gate lets it. It may turn wherever it likes, but it grows no larger: the first step learns to arrive where long thought arrived, and what only grew would grow without end.
+        h: (rows, WIDE); stand: where thought stands, a latent and its partner; ground: what stays as it is meanwhile."""
+        gate = Ajar.apply(self.op_gate(h))
         want, lasts = self.asks(h)
         above, read, links = ground
         ahead, side, deep = world.foresee(0, *stand, want, above, read, links, lasts, torch.ones(len(h), SLOTS, device=h.device))
         go = gate[:, OPS:OPS + 1].unsqueeze(-1)
         stand = (torch.lerp(stand[0], ahead, go), torch.lerp(stand[1], side, go))
         ops = F.silu(self.op_in(h)).unflatten(1, (OPS, WAIST)) * gate[:, :OPS].unsqueeze(-1)
-        return h + self.op_out(ops.flatten(1)) + gate[:, OPS + 1:] * self.seen(torch.cat([ahead.flatten(1), deep], 1)), stand
+        new = h + self.op_out(ops.flatten(1)) + gate[:, OPS + 1:] * self.seen(torch.cat([ahead.flatten(1), deep], 1))
+        was, size = (x.square().mean(1, keepdim=True) + 1e-6 for x in (h, new))
+        return new * (was / size).clamp_max(1).sqrt(), stand
 
     def further(self, h):
         """How far thought would still go from here, as it has learned."""
