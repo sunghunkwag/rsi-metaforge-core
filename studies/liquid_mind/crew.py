@@ -39,11 +39,30 @@ def share(seats: int, pieces: int, name: str | None = None):
     return room, now
 
 
-def tidy() -> float:
-    """Gives memory nobody uses back to the machine. How much this process holds for itself, in megabytes."""
+def weight(leader: int) -> float:
+    """How many megabytes a helper holds for itself, together with the programs its engines have started."""
+    total = 0
+    for pid in filter(str.isdigit, os.listdir("/proc")):
+        try:
+            with open(f"/proc/{pid}/stat") as f:
+                session = int(f.read().rsplit(")", 1)[1].split()[3])
+            if session == leader:
+                with open(f"/proc/{pid}/smaps_rollup") as f:
+                    total += sum(int(line.split()[1]) for line in f if line.startswith(("Private_Dirty", "Private_Clean")))
+        except (OSError, ValueError, IndexError):                                              # it has just ended
+            pass
+    return total / 1024
+
+
+def tidy():
+    """Gives memory nobody uses back to the machine."""
     ctypes.CDLL("libc.so.6").malloc_trim(0)
-    with open("/proc/self/smaps_rollup") as f:
-        return sum(int(line.split()[1]) for line in f if line.startswith(("Private_Dirty", "Private_Clean"))) / 1024
+
+
+def holds() -> float:
+    """Tidies up, and says how much a helper still holds."""
+    tidy()
+    return weight(os.getsid(0))
 
 
 def machine() -> tuple:
@@ -108,19 +127,19 @@ def helper(pipe, name: str, seats: int, pieces: int, hand: int):
                 seats_of[rest[0]] = rest[1]
             elif what == "open":
                 i, name_, worlds, twins, seed, most, sights = rest
-                now["busy"][hand], before = i, tidy()
+                now["busy"][hand], before = i, holds()
                 pack = Pack(name_, worlds, twins, seed, pieces)
                 if pack.n > most or pack.sights > sights or pack.joints > TURNS:
                     answer = {"n": 0, "players": pack.engine.players, "sights": pack.sights, "joints": pack.joints}
                     pack.close()
                 else:
                     packs[i] = pack
-                    held = tidy()
+                    held = holds()
                     answer = {**tell(pack), "ram": max(held - before, 1.), "held": held}
             elif what == "close":
                 packs.pop(rest[0]).close()
                 gc.collect()
-                answer = tidy()
+                answer = holds()
             elif what == "keep":
                 answer = packs[rest[0]].keep()
             elif what == "take":
@@ -195,11 +214,7 @@ class Crew:
 
     def weigh(self, hand: int) -> float:
         """Megabytes a helper holds at this moment, as the system counts them."""
-        try:
-            with open(f"/proc/{self.jobs[hand].pid}/smaps_rollup") as f:
-                return sum(int(line.split()[1]) for line in f if line.startswith(("Private_Dirty", "Private_Clean"))) / 1024
-        except OSError:
-            return 0.
+        return weight(self.jobs[hand].pid)
 
     @staticmethod
     def _sweep(job):

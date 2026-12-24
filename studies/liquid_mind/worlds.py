@@ -233,7 +233,7 @@ def sheets_for(sight, dice: list) -> list:
             parts.append((path, Symbols(x[0].shape[1:], dice, len(parts))))
             return
         shape = x.shape[1:]
-        while len(shape) > 1 and shape[0] == 1:
+        while len(shape) > 3 and shape[0] == 1:
             shape = shape[1:]
         if len(shape) == 3:
             small = x.dtype == np.uint8 or (x.dtype.kind == "f" and x.min() >= 0 and x.max() <= 1)

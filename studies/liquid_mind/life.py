@@ -48,7 +48,7 @@ class Life:
         self.pushers = Pushers(self.mind, seed, devices=devices)
         self.memory = Memory(room)
         self.dice = np.random.default_rng([seed, 11])
-        self.count = {"chapter": 0, "round": 0, "moments": 0, "visits": 0, "seconds": 0., "packs": 0, "price": .02, "elders": 0, "again": float(again or 3)}
+        self.count = {"chapter": 0, "round": 0, "moments": 0, "visits": 0, "seconds": 0., "packs": 0, "price": .02, "elders": 0, "again": float(again or 3), "form": 1}
         self.skills, self.library, self.elders, self.beside = Skills(), Library(), {}, {}      # beside: seat -> plastic connections from the library that are kept going beside those the body uses
         self.done = np.zeros((256, KNOT + 1), np.float32)                                      # stretches of moves that were lately made somewhere, and how long they took
         self.times = {}                                                                        # family -> [visits, moments, weighed by what they cost]; name -> visits
@@ -72,8 +72,8 @@ class Life:
             self.seat, self.paper = self._blank_seat(), self._blank_paper()
             self.state, self.field = self.mind.start(b, self.device), torch.zeros(FIELD_CELLS, FIELD_WIDE, device=self.device)
         self.again, self.ended, self.signs_of = Learner(self.mind, self.cfg["seed"], past=(self.pushers.room["field"], self.pushers.room["wrote"])), [], {}
-        self.ram = .32 * machine()[0]                                                          # megabytes the worlds may take
-        self.spare, self.brink = 600., 1000.                                                   # megabytes a helper may hold beyond what its worlds need; and so few left that something has to go at once
+        self.leave, self.brink = 2200., 1000.                                                  # megabytes that new worlds leave free; and so few that something has to go at once
+        self.ram, self.spare = machine()[1] - self.leave, 600.                                 # megabytes the worlds may take, and what a helper may hold beyond what its worlds need
         at = {"device": self.device}
         self.codes, self.signs = torch.zeros(0, CODE, **at), torch.zeros(0, SIGN, **at)
         self.seen, self.x, self.y = torch.zeros(b, SIGHTS, SLOTS + GIVE, **at), torch.zeros(b, SIGHT, **at), torch.zeros(LEVELS, b, N, **at)
@@ -107,7 +107,8 @@ class Life:
         present = {f: sum(p["n"] for p in self.packs + self.coming if p["family"] == f) for f in self.catalog}
         total = sum(v[1] for f, v in self.times.items() if f in self.catalog) + 1
         left = self.ram - self.crew.held.sum() - sum(p["ram"] for p in self.coming)
-        family = min([f for f in self.catalog if 2 * self.known.get(f, (0, 0.))[1] < left] or self.catalog, key=lambda f: present[f] + 60 * self.times.get(f, (0, 0))[1] / total + self.dice.random())
+        fits = [f for f in self.catalog if 2 * self.known.get(f, (0, 0.))[1] < left] or sorted(self.catalog, key=lambda f: self.known.get(f, (0, 0.))[1])[:3]
+        family = min(fits, key=lambda f: present[f] + 60 * self.times.get(f, (0, 0))[1] / total + self.dice.random())
         names = self.catalog[family]
         return family, names[int(np.argmin([self.times.get(n, 0) + self.dice.random() * 1.5 for n in names]))]
 
@@ -126,7 +127,7 @@ class Life:
             homes.append(idle)
         p = {"family": family, "name": name, "id": self.count["packs"], "hand": min(homes, key=lambda h: load[h]), "n": worlds * players, "cost": slow * worlds * players, "ram": ram * worlds}
         self.count["packs"] += 1
-        p["asked"] = self.crew.ask(p["hand"], "open", p["id"], name, worlds, min(worlds // 2, 1), int(self.dice.integers(2 ** 31)), most, SIGHTS)
+        p["term"], p["asked"] = self.crew.term[p["hand"]], self.crew.ask(p["hand"], "open", p["id"], name, worlds, min(worlds // 2, 1), int(self.dice.integers(2 ** 31)), most, SIGHTS)
         self.coming.append(p)
         return p["n"]
 
@@ -167,7 +168,6 @@ class Life:
         f[0] += b
         self.times[n] = self.times.get(n, 0) + b
         self.crew.answer(self.crew.ask(p["hand"], "seat", p["id"], at))
-        p["term"] = self.crew.term[p["hand"]]
         self.packs.append(p)
 
     def move_on(self):
@@ -195,8 +195,9 @@ class Life:
             self.sealed = None
         free = machine()[1]
         self.crew.held[:] = [self.crew.weigh(h) for h in range(self.hands)]
+        self.ram = self.crew.held.sum() + free - self.leave
         idle = self.crew.held - [sum(p["ram"] for p in self.packs if p["hand"] == h) for h in range(self.hands)]
-        short = free < 1000 or self.crew.held.sum() > 1.3 * self.ram
+        short = free < self.brink
         if self.sealed is None and (idle.max() > self.spare or short):
             self.sealed = int(np.argmax(self.crew.held if short else idle))
             for homes in self.homes.values():
@@ -225,8 +226,8 @@ class Life:
         """Those that came through a door take their seats. Where a world turned out to have more players than thought, it is known next time."""
         surplus = []
         for p, told in [(p, self.crew.answer(p["asked"])) for p in self.coming]:
-            if told is Gone:
-                print("  a helper broke down while opening worlds, one of them", p["name"], flush=True)
+            if told is Gone or p["term"] != self.crew.term[p["hand"]]:                         # whoever opened it is no longer there
+                print("  a helper has gone and taken with it", p["name"], flush=True)
                 continue
             self.crew.held[p["hand"]] = told.get("held", self.crew.held[p["hand"]])
             if "players" in told:
@@ -571,11 +572,12 @@ class Life:
         return holds
 
     def broken(self, hand: int, culprit: int):
-        """An engine has taken its helper with it. The bodies there are gone; the world that did it is not entered again."""
+        """An engine has taken its helper with it. The bodies there are gone; the world that did it is avoided."""
         for p in self.crews[hand]:
             p["done"] = p["broken"] = True
-            if p["id"] == culprit:
-                self.times[p["name"]] = 10 ** 6
+            if p["id"] == culprit:                                                             # it may have been an accident; the third time it is none
+                often = self.times["! " + p["name"]] = self.times.get("! " + p["name"], 0) + 1
+                self.times[p["name"]] = 10 ** 6 if often > 2 else self.times.get(p["name"], 0) + 30
                 print("  a helper broke down in", p["name"], flush=True)
         self.crews[hand] = []
 
@@ -781,6 +783,11 @@ class Life:
             kept["count"].update(price=.02, elders=0)
             grown.append("thought, skills, goals, the library, earlier selves")
         kept["count"].setdefault("again", float(kept["cfg"]["again"] or 3))
+        if kept["count"].setdefault("form", 0) < 1:                                            # worlds that could not be entered then, or whose helper died of something else
+            kept["count"]["form"] = 1
+            for name in [n for n, v in kept["times"].items() if v == 10 ** 6]:
+                del kept["times"][name]
+                grown.append(name)
         return grown
 
     @staticmethod
