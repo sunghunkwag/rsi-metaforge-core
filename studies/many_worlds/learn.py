@@ -7,19 +7,28 @@ import torch
 import torch.nn.functional as F
 
 from .link import Alone
-from .mind import bump, held, seg_logp
+from .mind import bump, held, rms, seg_logp
 from .moment import ACT, MID
 
-WEIGH = dict(fore=0.5, far=0.25, rest=0.5, show=1.5, undo=0.15, arrive=0.3, act=1.0, value=0.5, worth=0.3, jump=0.3, swallow=0.15, border=0.02, reach=0.1, draw=0.03, dream=0.3)
+WEIGH = dict(fore=0.5, far=0.25, rest=0.5, show=1.5, undo=0.15, arrive=0.3, act=1.0, value=0.5, worth=0.3, jump=0.3, swallow=0.15, border=0.02, near=0.2, reach=0.3, draw=0.03, dream=0.3)
 
 
 class Rule:
     def __init__(self, m, c, link=None):
         self.c, self.link, self.weights = c, link or Alone(), list(m.parameters())
-        self.opt = torch.optim.Adam(m.parameters(), lr=c.lr, betas=(0.9, 0.99), eps=1e-5)
+        self.opt = torch.optim.Adam(self.shares(m, c.lr), betas=(0.9, 0.99), eps=1e-6)
         self.spread = torch.ones(len(c.gammas), device=next(m.parameters()).device)
         self.usual_gain = 0.0
         self.steps, self.skipped, self.last = 0, 0, None
+
+    @staticmethod
+    def shares(m, lr):
+        """No weight moves by more than a small share of what weights of its kind measure at birth."""
+        size = {id(x.weight): x.in_features ** -0.5 for x in m.lins}
+        group = {}
+        for p in m.parameters():
+            group.setdefault(size.get(id(p), 0.1), []).append(p)
+        return [dict(params=p, lr=lr * s) for s, p in sorted(group.items())]
 
     def later(self, r, v):
         """What came of every moment compared with what was expected of it, at several horizons at once. Visits go on across the ends of episodes."""
@@ -70,7 +79,9 @@ class Rule:
             for p in self.weights:
                 if p.grad is None:
                     p.grad = torch.zeros_like(p)
-            self.link.mean([p.grad for p in self.weights])
+            came = [x.clone() for x in m.came()]
+            self.link.mean([p.grad for p in self.weights] + came)
+            m.follow(came, max(0.01, 1 / (self.steps + 1)))
         self.pull = float(torch.nn.utils.clip_grad_norm_(self.weights, c.clip))
         if math.isfinite(self.pull):
             self.opt.step()
@@ -146,29 +157,33 @@ class Rule:
                  + F.smooth_l1_loss(rest[:, 3], x["long"].clamp(min=1).log(), reduction="none") + 0.2 * F.binary_cross_entropy_with_logits(rest[:, 2], x["end"], reduction="none"))
 
     def goals(self, m, tape, gen):
-        """What can be reached from here is told by what was reached, whether it was wanted or not, against where others went and what was tried in vain. Goals are drawn like places that were reached, and pushed just beyond them."""
+        """The space of goals learns that near means soon: what comes within a few moments is near, what comes much later and what others see is far. Goals point where bodies went, whether that was wanted or not, and reach just beyond what was
+        reached."""
         t, n = len(tape.at), len(tape.at[0]["phi"])
-        begin = torch.randint(0, t - 1, (n,), generator=gen, device=gen.device)
-        end = begin + 1 + (torch.rand(n, generator=gen, device=gen.device) * (t - 1 - begin)).long()
+        some = lambda a, b: torch.randint(a, max(a + 1, b), (n,), generator=gen, device=gen.device)  # noqa: E731
+        near, late = max(1, t // 4), t // 2
+        begin = some(0, t - late)
+        end, later = begin + 1 + some(0, near), (begin + some(late, t)).clamp(max=t - 1)
         every = torch.arange(n, device=gen.device)
         phis, sure = torch.stack([x["phi"] for x in tape.at]), torch.stack([x["known"] for x in tape.at]) > 0
-        ok = (sure[begin, every] & sure[end, every]).nonzero()[:, 0]
+        ok = (sure[begin, every] & sure[end, every] & sure[later, every]).nonzero()[:, 0]
         if len(ok) > 1:
-            a, b, i = phis[begin[ok], ok], phis[end[ok], ok], torch.stack([x["i"] for x in tape.at])[begin[ok], ok].detach()
-            tape.add("reach", F.softplus(-m.can_reach(a, b, i)) + F.softplus(m.can_reach(a, b.roll(1, 0), i)))
-            k = 4
-            drawn = m.draw_goal(a.detach().repeat(k, 1), i.repeat(k, 1), torch.randn(k * len(ok), 8, generator=gen, device=gen.device)).view(k, len(ok), -1)
-            tape.add("draw", 10 * (drawn - b.detach()).square().mean(-1).min(0).values)
+            a, b, far = (phis[x[ok], ok] for x in (begin, end, later))
+            i, range_ = (torch.stack([x[k] for x in tape.at])[begin[ok], ok].detach() for k in ("i", "range_"))
+            tape.add("near", F.softplus(-m.soon(a, b, range_)) + 0.5 * F.softplus(m.soon(a, far, range_)) + 0.5 * F.softplus(m.soon(a, b.roll(1, 0), range_)))
+            k, went = 4, (far - a).detach()
+            goal, _ = m.draw_goal(a.detach().repeat(k, 1), i.repeat(k, 1), torch.randn(k * len(ok), 8, generator=gen, device=gen.device), range_.repeat(k, 1))
+            tape.add("draw", 10 * (1 - (goal.view(k, len(ok), -1) * (went / rms(went)[:, None])).mean(-1)).min(0).values)
         if tape.tried:
-            seed, goal, there = (torch.cat(x) for x in zip(*tape.tried))
+            seed, goal, far, there, range_ = (torch.cat(x) for x in zip(*tape.tried))
             phi, i = seed.split([self.c.goal, self.c.fast], -1)
-            tape.add("reach", F.binary_cross_entropy_with_logits(m.can_reach(phi, goal, i), there, reduction="none"))
+            tape.add("reach", F.binary_cross_entropy_with_logits(m.can_reach(phi, goal, far, i, range_), there, reduction="none"))
         if tape.drawn:
-            phi, i, chance = (torch.cat(x) for x in zip(*tape.drawn))
-            goal = m.draw_goal(phi, i, chance)
+            phi, i, chance, range_ = (torch.cat(x) for x in zip(*tape.drawn))
+            goal, far = m.draw_goal(phi, i, chance, range_)
             with held():
-                sure = m.can_reach(phi, goal, i)
-            tape.add("draw", (sure - math.log(0.35 / 0.65)).clamp(-4, 4).square() + (m.trace_back(goal - phi) - chance).square().mean(-1))        # just beyond what it can reach, and never always the same
+                sure = m.can_reach(phi, goal, far, i, range_)
+            tape.add("draw", (sure - math.log(0.35 / 0.65)).clamp(-4, 4).square() + (m.trace_back(goal) - chance).square().mean(-1))        # just beyond what it can reach, and never always the same
 
     def swallow(self, m, st, lay, tape, gen):
         """Courses that worked become single codes. The code has to bring back the whole course through the same hand that made it, and the border gate learns where a code says most."""

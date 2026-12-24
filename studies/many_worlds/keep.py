@@ -111,8 +111,8 @@ def take_up(life, folder, visits=True) -> str:
     r, s = life.rule, life.skills
     if same:
         r.opt.load_state_dict(x["opt"])
-        for g in r.opt.param_groups:
-            g["lr"] = life.c.lr
+        for g, new in zip(r.opt.param_groups, r.shares(life.m, life.c.lr)):
+            g["lr"] = new["lr"]
         s.__dict__.update(x["skills"])
         r.spread, r.steps, r.skipped = x["rule"]["spread"].to(dev), x["rule"]["steps"], x["rule"]["skipped"]
         if x["field"].shape == life.sides[0].field.shape:

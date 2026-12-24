@@ -8,8 +8,8 @@ from types import SimpleNamespace
 import torch
 import torch.nn.functional as F
 
-from .mind import gumbel, rms, seg_logp, seg_pick
-from .moment import ACT, BUTTON, DIAL, MID, MOVE, think
+from .mind import gumbel, seg_logp, seg_pick
+from .moment import ACT, BUTTON, DIAL, MID, MOVE, think, usual_range
 
 
 def cross(m, st, lay, field, kin, gen):
@@ -52,9 +52,8 @@ def cross(m, st, lay, field, kin, gen):
     d.felt = m.touch(st, lay, d.r)
     with torch.no_grad():
         phi = m.gist(d.s, d.fit)
-        d.goal = m.draw_goal(phi, d.f, torch.randn(k, 8, generator=gen, device=dev))
-        d.st.goal_d0 = rms(phi - d.goal).clamp(min=0.2)
-        d.goal = d.goal * d.st.wants[:, None]
+        d.goal, far = m.draw_goal(phi, d.f, torch.randn(k, 8, generator=gen, device=dev), usual_range(st.stray[a]))
+        d.st.goal_d0, d.goal = far[:, 0], d.goal * d.st.wants[:, None]
         d.heard = m.listen(field, torch.cat([d.f, d.w], -1))[0]
         d.top = torch.zeros(k, c.code, device=dev)
     return d
@@ -118,7 +117,7 @@ def dream(m, st, lay, field, kin, rule, gen):
             states.append(torch.cat([i, d.w, d.py], -1).detach()), codes.append(code)
             s2, rest = m.foresee(i, d.w, d.py, d.s, d.fit, code, move.float())
             u, cost = rest[:, 0].clamp(-1, 1), rest[:, 1].clamp(-1, 1)
-            nearer = (rms(m.gist(d.s, d.fit) - d.goal) - rms(m.gist(s2, d.fit) - d.goal)) / d.st.goal_d0
+            nearer = (m.along(m.gist(s2, d.fit) - m.gist(d.s, d.fit), d.goal) / d.st.goal_d0.clamp(min=0.01)).clamp(-1, 1)
             r = torch.where(d.st.wants, nearer, u - cost)
             rs.append(r)
             d.f, d.s, d.code = i.detach(), s2, code

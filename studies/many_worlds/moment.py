@@ -6,7 +6,7 @@ import math
 import torch
 import torch.nn.functional as F
 
-from .mind import Layout, Mind, bump, drift, gumbel, held, ln, rms, seg_logp, seg_max, seg_pick
+from .mind import Layout, Mind, drift, gumbel, held, ln, louder, rms, seg_logp, seg_max, seg_pick
 
 BUTTON, DIAL, MOVE, ACT = 0, 1, 2, 3
 MID = 1                                                          # the horizon by which courses, moves and thoughts are weighed
@@ -43,7 +43,7 @@ class Codes:
 class Bodies:
     """Everything that belongs to a body and not to the mind. `SEAT` and `STACK` are what every seat has; what belongs to pieces, buttons and joints is laid out in flat lists (`life.hand_over`)."""
     SEAT = {}                                                    # name: (shape after the seat, how it begins)
-    for _k, _s in dict(f="F", w="W", s="S", shat="S", rest="4", code="C", px="J", py="I", phi="G", val="H", goal="G", seed="G+F", wish_code="C", mid="S", span="", pace="").items():
+    for _k, _s in dict(f="F", w="W", s="S", shat="S", rest="4", code="C", px="J", py="I", phi="G", val="H", goal="G", seed="G+F", wish_code="C", mid="S", span="", pace="", stray="").items():
         SEAT[_k] = (_s, 0.0)
     for _k in ("dval", "goal_d0", "goal_d", "goal_age", "age", "err_fast", "err_slow", "rho", "steer", "learn"):
         SEAT[_k] = ("", 0.0)
@@ -127,6 +127,11 @@ class Tape:
             self.count[name] = self.count.get(name, 0.0) + much
 
 
+def usual_range(stray):
+    """How far a body usually comes in any one direction of the space of goals in a few moments."""
+    return 2 * (stray + 1e-4).sqrt()[:, None]
+
+
 def steer(c, st: Bodies, u, cost, reached_for, dev):
     """The fixed steering function: utility against cost, or the way to a goal of one's own, and what can still be learned. Nothing in it is trained."""
     first = st.age == 1
@@ -155,32 +160,35 @@ def moment(m: Mind, st: Bodies, lay: Layout, field, see, world, tape: Tape | Non
         st.pace = torch.where(st.age > 0, torch.lerp(st.pace, (s - st.s).square().mean(-1), rate), 0.0)
         st.mid = torch.where(st.age[:, None] > 0, torch.lerp(st.mid, s, (rate / 2)[:, None]), s)
         fit = st.mid, (st.span + 1e-4).rsqrt()[:, None], (st.pace + 1e-5).rsqrt()[:, None]
-    err = (s - st.shat) * known[:, None] * fit[2]
-    wrong = err.detach().square().mean(-1)
+    err = (s - st.shat).detach() * known[:, None] * fit[2]
+    wrong = err.square().mean(-1)
     phi = m.gist(s, fit)
+    with torch.no_grad():
+        st.stray = torch.where(st.age > 0, torch.lerp(st.stray, (phi - st.phi).square().mean(-1), rate), 0.0)
+        range_ = usual_range(st.stray)
 
     # -- goals of its own: how far, reached, given up
     with torch.no_grad():
-        d = rms(phi - st.goal)
-        there = st.has_goal & (d < 0.35 * st.goal_d0)
+        left = torch.where(st.has_goal, 1 - m.along(phi - st.seed[:, : c.goal], st.goal) / st.goal_d0.clamp(min=0.01), 0.0)          # 1 where it set out, 0 where it wants to be
+        there = st.has_goal & (left <= 0)
         over = st.has_goal & (there | (st.goal_age >= 64))
-        way = torch.where(st.has_goal, (st.goal_d - d) / st.goal_d0.clamp(min=0.2) + there.float(), torch.zeros_like(d))
+        way = torch.where(st.has_goal, st.goal_d - left + there.float(), 0.0)
         r = steer(c, st, u, cost, way, wrong)
-        st.goal_age, st.goal_d = st.goal_age + 1, d
+        st.goal_age, st.goal_d = st.goal_age + 1, left
         running = torch.arange(st.room, device=dev)[None] < st.depth[:, None]
         for k, x in dict(sk_ret=r, sk_u=u, sk_c=cost).items():
             setattr(st, k, getattr(st, k) + st.sk_disc * x[:, None] * running)
         st.sk_disc, st.sk_age = torch.where(running, st.sk_disc * c.gammas[MID], st.sk_disc), st.sk_age + running
         st.rc_ret, st.rc_disc = st.rc_ret + st.rc_disc * r, torch.where(st.rc_len > 0, st.rc_disc * c.gammas[MID], st.rc_disc)
-        feel = torch.stack([u, cost, st.learn, r, ended.float(), started.float(), (~st.was_awake).float(), torch.log1p(st.age) / 8, st.wants.float(), d / st.goal_d0.clamp(min=0.2) * st.has_goal,
+        feel = torch.stack([u, cost, st.learn, r, ended.float(), started.float(), (~st.was_awake).float(), torch.log1p(st.age) / 8, st.wants.float(), left,
                             (st.depth > 0).float(), over.float()], -1)
         mood = torch.stack([u, cost, u - st.rest[:, 0], cost - st.rest[:, 1], st.dval, r], -1).clamp(-3, 3)
 
     # -- buttons, joints and moves are known by what they do
-    felt_change = torch.tanh(m.effect(torch.cat([(s - st.s) * known[:, None] * fit[2], err, feel], -1)))
+    felt_change = torch.tanh(m.effect(torch.cat([louder(s - st.s, known[:, None] * fit[2]), err, feel], -1)))
     if tape is not None:
         collect(st, lay, phi, felt_change, known, see, tape, gen)
-        foreseen = dict(mid=fit[0], gain=fit[1], loud=fit[2], phi=phi, shat=st.shat, rest=st.rest[:, :3], true=torch.stack([u, cost, ended.float()], -1), known=known)
+        foreseen = dict(range_=range_, mid=fit[0], gain=fit[1], loud=fit[2], phi=phi, shat=st.shat, rest=st.rest[:, :3], true=torch.stack([u, cost, ended.float()], -1), known=known)
     with torch.no_grad():
         where_it_acts(st, lay, see)
     used = (st.trace != 0).any(-1).nonzero()[:, 0]
@@ -199,17 +207,16 @@ def moment(m: Mind, st: Bodies, lay: Layout, field, see, world, tape: Tape | Non
     with torch.no_grad():
         begin = st.wants & (over | ~st.has_goal) & (st.age > 0)
         if tape is not None and over.any():
-            tape.tried.append((st.seed[over], st.goal[over], there[over].float()))
+            tape.tried.append((st.seed[over], st.goal[over], st.goal_d0[over, None], there[over].float(), range_[over]))
         if begin.any():
             who = begin.nonzero()[:, 0]
             chance = torch.randn(len(who), 8, generator=gen, device=dev)
-            new = m.draw_goal(phi[who], f[who], chance)
+            new, far = m.draw_goal(phi[who], f[who], chance, range_[who])
             st.goal, st.seed = st.goal.index_copy(0, who, new), st.seed.index_copy(0, who, torch.cat([phi[who], f[who]], -1))
-            far = rms(phi[who] - new)
-            st.goal_d0, st.goal_d, st.goal_age = st.goal_d0.index_copy(0, who, far), st.goal_d.index_copy(0, who, far), st.goal_age.index_fill(0, who, 0.0)
+            st.goal_d0, st.goal_d, st.goal_age = st.goal_d0.index_copy(0, who, far[:, 0]), st.goal_d.index_fill(0, who, 1.0), st.goal_age.index_fill(0, who, 0.0)
             st.has_goal = st.has_goal | begin
             if tape is not None:
-                tape.drawn.append((phi[who], f[who].detach(), chance))
+                tape.drawn.append((phi[who], f[who].detach(), chance, range_[who]))
         goal = st.goal * st.wants[:, None]
 
     # -- the first inner step; what all this is worth; do running moves end here?
@@ -488,7 +495,7 @@ def think(m, st, lay, now, choice, joints, awake, gen):
     with torch.no_grad():
         codes, jump, eff = options(m, st, lay, who, choice, joints, gen)
     w, y, s, mid, gain_, loud, heard, top, goal, v0 = (now[x][who].detach() for x in ("w", "y", "s", "mid", "gain", "loud", "heard", "top", "goal", "v"))
-    wants, d0 = st.wants[who], st.goal_d0[who].clamp(min=0.2)
+    wants, d0 = st.wants[who], st.goal_d0[who].clamp(min=0.01)
     out, im = i1[who], [i1[who].detach(), w.clone(), s.clone()]
     ret, disc, tries, lead, steps = torch.zeros(k, device=dev), torch.ones(k, device=dev), torch.zeros(k, dtype=torch.long, device=dev), torch.zeros(k, dtype=torch.long, device=dev), torch.ones(k, device=dev)
     hint, said = torch.zeros(lay.n_eff, 2, device=dev), [(torch.arange(k, device=dev), worth[who])]
@@ -511,7 +518,7 @@ def think(m, st, lay, now, choice, joints, awake, gen):
             f2, w2 = m.core(xi, xw, s2, fit, torch.zeros_like(s2), code, top[a], feel, heard[a], y[a], goal[a])
             f2 = m.first_step(f2, y[a])
             v2 = m.value(f2, w2, y[a], top[a], goal[a])
-            nearer = (rms(m.gist(xs, fit) - goal[a]) - rms(m.gist(s2, fit) - goal[a])) / d0[a]
+            nearer = (m.along(m.gist(s2, fit) - m.gist(xs, fit), goal[a]) / d0[a]).clamp(-3, 3)
         with torch.no_grad():
             fade = c.gammas[MID] ** torch.where(jumps > 0, long.clamp(0, 7).exp(), torch.ones_like(long))
             before, left = torch.where(new, 0.0, ret[a]), torch.where(new, 1.0, disc[a])

@@ -66,7 +66,7 @@ def live(a):
     os.makedirs(room, exist_ok=True)
     os.chdir(room)
     say = lambda x: print(x, flush=True)                                                             # noqa: E731
-    link = Alone() if ranks == 1 else Link(fd, rank, ranks, c.slots * (c.word + 1), sum(p.numel() for p in Mind(c).parameters()))
+    link = Alone() if ranks == 1 else Link(fd, rank, ranks, c.slots * (c.word + 1), Mind.weight_of(c))
     life = Life(c, device, folder, a.seed, link, say, a.worlds)
     how = keep.take_up(life, folder, not a.new_visits)
     if rank == 0:
@@ -139,7 +139,7 @@ def main():
             import torch
             from .mind import Mind
             c = size(a, torch.cuda.device_count())
-            fd = Link.open(ranks, c.slots * (c.word + 1), sum(p.numel() for p in Mind(c).parameters()))
+            fd = Link.open(ranks, c.slots * (c.word + 1), Mind.weight_of(c))
         given = [x for x in sys.argv[1:] if x != "--new-visits"] + ["--until", str(until)] + (["--new-visits"] if fresh else [])
         crew = [subprocess.Popen([sys.executable, "-m", "studies.many_worlds", *given, "--worker", str(k), str(ranks), str(fd)], cwd=ROOT, env=env, pass_fds=(fd,) if fd else (), start_new_session=True) for k in range(ranks)]
         if fd:

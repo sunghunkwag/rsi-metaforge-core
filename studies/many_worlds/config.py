@@ -50,7 +50,7 @@ class Size:
     weights: tuple = (0.3, 0.5, 0.2)
     lam: float = 0.95
     # the one gradient rule
-    lr: float = 6e-4
+    lr: float = 0.006           # largest step of a weight, as a share of what weights of its kind measure at birth
     clip: float = 1.0
     entropy: float = 0.01
     wonder: float = 0.04        # weight of what can still be learned in the fixed steering function

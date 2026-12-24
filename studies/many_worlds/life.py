@@ -110,6 +110,14 @@ def hand_over(m, st, old, lay, fresh):
     st.table = take(None if first else st.table, follow(owner, lay.table_off, None if first else old.table_off), none)
 
 
+def breadth(x):
+    """In how many directions these vectors really differ."""
+    if len(x) < 3:
+        return 0.0
+    v = torch.linalg.eigvalsh(torch.cov(x.float().t())).clamp(min=0)
+    return float(v.sum() ** 2 / v.square().sum().clamp(min=1e-12))
+
+
 class Life:
     def __init__(self, c: Size, device: str, folder: str, seed: int = 0, link=None, say=print, worlds: str = ""):
         self.c, self.device, self.folder, self.say, self.link, self.seed = c, device, folder, say, link or Alone(), seed
@@ -391,6 +399,8 @@ class Life:
     def report(self, seconds):
         """Signs of life, to notice an engine that has gone dead. Asked of all workers at the same window; the first one gets the line."""
         body = [b for b in self.sides[0].body if b is not None]
+        st, here = self.sides[0].st, [k for k, b in enumerate(self.sides[0].body) if b is not None]
+        self.pulse.update({"d_" + k: self.beat * breadth(x) for k, x in dict(core=st.f[here], code=st.codes.kept[st.presses > 0], plastic=st.py[here], goal=st.phi[here], field=self.sides[0].field).items()})
         mine = dict(self.pulse, n=self.beat, bodies=len(body), parties=len(self.parties), fams={p.family for p in self.parties}, own=sum(bool(b[0].wants[b[1]]) for b in body), elders=sum(b is not None for b in self.sides[1].body), skipped=self.rule.skipped)
         self.pulse.clear()
         self.beat, told = 0, self.link.tell(mine)
@@ -399,7 +409,7 @@ class Life:
         q = lambda k: sum(x.get("w_" + k, 0.0) for x in told) / n * self.c.window                    # noqa: E731
         s = lambda k: sum(x[k] for x in told)                                                        # noqa: E731
         return (f"window {self.windows} | visits {self.visits} in {len(self.been)} worlds, something won in {len(self.firsts)} | {s('bodies')} bodies, {s('parties')} parties, {len(set().union(*(x['fams'] for x in told)))} families | {self.moments / 1e6:.2f} M moments,"
-                f" {s('bodies') * n / max(seconds, 1e-9):.0f} a second | foresight {g('wrong'):.3f} | field ears {g('ears'):.3f} open {g('ears_wide'):.3f} mouths {g('mouths'):.1f} news {g('news'):.3f} | law {g('law'):.3f} | thought {g('steps'):.2f} steps, turned"
+                f" {s('bodies') * n / max(seconds, 1e-9):.0f} a second | foresight {g('wrong'):.3f} | breadth of cores {g('d_core'):.1f} codes {g('d_code'):.1f} plastic {g('d_plastic'):.1f} goals {g('d_goal'):.1f} field {g('d_field'):.1f} | field ears {g('ears'):.3f} open {g('ears_wide'):.3f} mouths {g('mouths'):.1f} news {g('news'):.3f} | law {g('law'):.3f} | thought {g('steps'):.2f} steps, turned"
                 f" {g('turned'):.2f} | own goals {s('own')} bodies, {q('goals'):.0f} ended {q('reached'):.0f} reached | dreams {q('dreams'):.0f} | moves {int((self.m.level > 0).sum())} (level {int(self.m.level.max())}, {self.skills.births} born), on {g('on'):.2f},"
                 f" ended {q('ends'):.0f}, deepest {max(x.get('deepest', 0.0) for x in told):.0f}, courses {q('courses'):.0f} | elders {s('elders')}, selves {len(self.selves)} | pull {self.rule.pull:.2f} skipped {self.rule.skipped}")
 

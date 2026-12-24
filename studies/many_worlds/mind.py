@@ -62,34 +62,53 @@ class Times(torch.autograd.Function):
     """x W + b, in half precision where that is faster. What the weights are owed is only noted down on the way back and paid in one big product at the end (`Lin.settle`): most lists are short, and the weights are large."""
 
     @staticmethod
-    def forward(ctx, x, w, b, lin):
+    def forward(ctx, x, w, lin):
         h = wide(x)
         ctx.lin, ctx.x = lin, h if ctx.needs_input_grad[1] else None
         if HALF is None:
-            return F.linear(x, w, b)
-        y = torch.mm(h, lin.half.t())[: len(x)].float()
-        return y if b is None else y.add_(b)
+            return F.linear(x, lin.now, lin.shift)
+        y = torch.mm(h, lin.now.t())[: len(x)].float()
+        return y if lin.shift is None else y.add_(lin.shift)
 
     @staticmethod
     def backward(ctx, g):
         h = wide(g)
         if ctx.x is not None:
             ctx.lin.owed.append((ctx.x, h))
-            if ctx.lin.bias is not None:
-                ctx.lin.owed_b = ctx.lin.owed_b + g.sum(0)
-        return torch.mm(h, ctx.lin.half)[: len(g)].float() if ctx.needs_input_grad[0] else None, None, None, None
+            ctx.lin.many += len(g)
+            ctx.lin.owed_b = ctx.lin.owed_b + g.sum(0)
+        return torch.mm(h, ctx.lin.now)[: len(g)].float() if ctx.needs_input_grad[0] else None, None, None
 
 
-class Lin(nn.Linear):
+class Lin(nn.Module):
+    """y = (x - usual) W + b. `usual` is the mean of all that ever came in, so that what is common to all bodies is met by the bias alone and a step of the gradient rule cannot push hundreds of bodies into the same corner. When `usual` moves, the bias
+    makes up for it: nothing changes but the geometry in which the weights learn. Where several things come in side by side, `a` is the list of their widths, and each of them has the same say, however narrow it is."""
     held = False                                                 # inside `held()` the weights take no gradient, what flows through them does
-    half, owed, owed_b = None, (), 0.0
+
+    def __init__(self, a, b: int, bias: bool = True, usual: bool = True):
+        super().__init__()
+        many = a if isinstance(a, (tuple, list)) else [a]
+        a = sum(many)
+        self.in_features, self.out_features = a, b
+        self.weight = nn.Parameter((torch.rand(b, a) * 2 - 1) * (3 / a) ** 0.5)
+        self.bias = nn.Parameter((torch.rand(b) * 2 - 1) * 0.3) if bias else None
+        self.register_buffer("usual", torch.zeros(a) if usual else None)
+        self.register_buffer("say", torch.cat([torch.full((k,), (a / len(many) / k) ** 0.5) for k in many]) if len(many) > 1 else None, persistent=False)
+        self.now = self.shift = self.came = None
+        self.owed, self.owed_b, self.many = [], 0.0, 0
 
     def ready(self):
-        """Before a window: the weights as they are multiplied with."""
-        self.half, self.owed, self.owed_b = self.weight.detach() if HALF is None else self.weight.detach().to(HALF), [], 0.0
+        """Before a window: weights and bias as they are used in it."""
+        w = self.weight.detach() if self.say is None else self.weight.detach() * self.say
+        self.now = w if HALF is None else w.to(HALF)
+        self.shift = None if self.bias is None else self.bias.detach()
+        if self.usual is not None:
+            self.shift = -(w @ self.usual) if self.shift is None else self.shift - w @ self.usual
+        self.owed, self.owed_b, self.many = [], 0.0, 0
 
     def settle(self):
-        """After the way back: the gradient of the weights."""
+        """After the way back: the gradient of the weights, and the mean of what came in."""
+        self.came = self.usual
         if self.owed:
             if HALF is None:
                 x, g = (torch.cat([o[k] for o in self.owed]) for k in (0, 1))
@@ -98,20 +117,28 @@ class Lin(nn.Linear):
                 x, g = (torch.zeros(room(many), k, dtype=HALF) for k in (self.in_features, self.out_features))
                 torch.cat([o[0] for o in self.owed], out=x[:many]), torch.cat([o[1] for o in self.owed], out=g[:many])
             self.weight.grad = torch.mm(g.t(), x).float()
+            if self.usual is not None:
+                self.weight.grad -= torch.outer(self.owed_b, self.usual)
+                self.came = x.sum(0, dtype=torch.float32) / self.many
+            if self.say is not None:
+                self.weight.grad *= self.say
             if self.bias is not None:
                 self.bias.grad = self.owed_b
-        self.owed, self.owed_b = [], 0.0
+        self.owed, self.owed_b, self.many = [], 0.0, 0
+
+    def follow(self, rate: float):
+        step = (self.came - self.usual) * rate
+        self.usual += step
+        if self.bias is not None:
+            self.bias.data += self.weight.detach() @ (step if self.say is None else step * self.say)
 
     def forward(self, x):
-        w, b = self.weight, self.bias
-        if Lin.held:
-            w, b = w.detach(), None if b is None else b.detach()
-        if self.half is None or not torch.is_grad_enabled() and HALF is None:
-            return F.linear(x, w, b)
+        if not torch.is_grad_enabled() and HALF is None:
+            return F.linear(x, self.now, self.shift)
         flat = x if x.ndim == 2 else x.reshape(-1, x.shape[-1])
         if len(flat) == 0:
-            return F.linear(x, w, b)
-        y = Times.apply(flat, w, b, self)
+            return x.new_zeros(*x.shape[:-1], self.out_features)
+        y = Times.apply(flat, self.weight.detach() if Lin.held else self.weight, self)
         return y if x.ndim == 2 else y.view(*x.shape[:-1], -1)
 
 
@@ -136,6 +163,12 @@ bump = F.hardswish                                               # the one bend 
 
 def ln(x):
     return F.layer_norm(x, x.shape[-1:])
+
+
+def louder(x, much):
+    """What hardly ever changes is loud to the senses when it does, but not to the gradient rule: there the same would be multiplied again at every moment."""
+    y = x.detach()
+    return y * much + (x - y) * much.clamp(max=8.0)
 
 
 def rms(x):
@@ -191,7 +224,7 @@ class Mind(nn.Module):
         self.read_in, self.read_pos, self.read_kind = Lin(c.piece, c.read), Lin(POS, c.read), nn.Embedding(3, c.read)
         self.col_in, self.col_rec, self.col_side = Lin(c.read, 2 * c.col), Lin(c.col, 2 * c.col, bias=False), Lin(c.col, 2 * c.col, bias=False)
         self.col_top = Lin(state, 2 * c.col, bias=False)
-        self.con, self.con_pos, self.sight = Lin(c.col, c.bind, bias=False), Lin(POS, c.bind), Lin(c.bind, c.sight)
+        self.con, self.con_pos, self.sight = Lin(c.col, c.bind, bias=False, usual=False), Lin(POS, c.bind), Lin(c.bind, c.sight)
         self.show_in, self.show_pos, self.show_out = Lin(2 * c.sight, c.read), Lin(POS, c.read), Lin(c.read, c.piece)
         self.show_kind = nn.Embedding(3, c.read)
         # field
@@ -201,41 +234,42 @@ class Mind(nn.Module):
         self.stir_gate = nn.Parameter(torch.full((c.slots, 1), -4.0))
         # core
         heard = c.ears * c.word
-        self.core_in = Lin(3 * c.sight + 2 * c.code + c.feel + heard + c.post + c.goal, 2 * c.fast)
+        self.core_in = Lin([c.sight, c.sight, c.sight, c.code, c.code, c.feel, heard, c.post, c.goal], 2 * c.fast)
         self.core_rec = Lin(c.fast, 2 * c.fast, bias=False)
-        self.slow_in = Lin(state, 2 * c.slow)
+        self.slow_in = Lin([c.fast, c.slow], 2 * c.slow)
         # law
         h = c.cell
-        self.plastic_in, self.plastic_bias = Lin(state, c.pre), nn.Parameter(torch.zeros(c.post))
+        self.plastic_in, self.plastic_bias = Lin([c.fast, c.slow], c.pre, bias=False), nn.Parameter(torch.zeros(c.post))
         self.law_z, self.law_o, self.law_b = nn.Parameter(torch.randn(h, c.trace) * 0.5), nn.Parameter(torch.randn(2 * c.trace, h) * 0.4), nn.Parameter(torch.cat([torch.linspace(-1.0, -5.5, c.trace), torch.zeros(c.trace)]))       # some traces are gone after three moments, others after hundreds
         self.law_x, self.law_y, self.law_e = (nn.Parameter(torch.randn(h) * 0.7) for _ in range(3))
-        self.law_mood, self.law_err = Lin(6, h), Lin(c.sight + c.code, c.post)
+        self.law_mood, self.law_err = Lin(6, h), Lin([c.sight, c.code], c.post)
         self.law_read = nn.Parameter(torch.full((c.trace,), 0.8))
         # hand
-        self.effect = Lin(2 * c.sight + c.feel, c.read)
-        self.rule_in, self.rule_trace = Lin(c.code + c.read, 2 * c.code), Lin(6, c.read)
-        self.dial_code = Lin(2 * c.code + 2, c.code)
-        self.touch_in = Lin(c.code + c.col + 8, c.hand)
-        self.mean = Lin(state + c.post + c.code + c.goal, 2 * c.hand)            # what this moment makes of every button
+        self.effect = Lin([c.sight, c.sight, c.feel], c.read)
+        self.rule_in, self.rule_trace = Lin([c.code, c.read], 2 * c.code), Lin(6, c.read)
+        self.dial_code = Lin([c.code, c.code, 2], c.code)
+        self.touch_in = Lin([c.code, c.col, 8], c.hand)
+        self.mean = Lin([c.fast, c.slow, c.post, c.code, c.goal], 2 * c.hand)            # what this moment makes of every button
         self.hand_mid, self.hand_out, self.hand_dial = Lin(c.hand, c.hand), Lin(c.hand, 1), Lin(c.hand, c.dial)
-        self.hint = Lin(2, c.hand, bias=False)
-        self.undo_goal, self.undo_code, self.undo_out, self.undo_dial = Lin(2 * c.goal + c.read, c.hand), Lin(c.code, c.hand), Lin(c.hand, 1), Lin(c.hand, c.dial)
+        self.hint = Lin(2, c.hand, bias=False, usual=False)
+        self.undo_goal, self.undo_code, self.undo_out, self.undo_dial = Lin([c.goal, c.goal, c.read], c.hand), Lin(c.code, c.hand), Lin(c.hand, 1), Lin(c.hand, c.dial)
         # moves
-        self.stop, self.border = Lin(state + c.code, 1), Lin(state, 1)
-        self.swallow_in, self.swallow_rec, self.swallow_out = Lin(c.code + 64, 2 * c.hand), Lin(c.hand, 2 * c.hand, bias=False), Lin(c.hand, c.code)
+        self.stop, self.border = Lin([c.fast, c.slow, c.code], 1), Lin([c.fast, c.slow], 1)
+        self.swallow_in, self.swallow_rec, self.swallow_out = Lin([c.code, 64], 2 * c.hand), Lin(c.hand, 2 * c.hand, bias=False), Lin(c.hand, c.code)
         self.swallow_state = Lin(state, 64)
         self.library = nn.Parameter(torch.zeros(c.library, c.code))
         self.register_buffer("level", torch.zeros(c.library, dtype=torch.long))                    # 0: no move there yet; 1: made of buttons; 2: made of moves of level 1 ...
         # what follows from what, and what it is worth
-        self.fore_in, self.fore_sight, self.fore_rest = Lin(state + c.post + 2 * c.sight + c.code + 1, 2 * c.sight), Lin(2 * c.sight, c.sight), Lin(2 * c.sight, 4)
-        self.critic_in, self.critic = Lin(state + c.post + c.code + c.goal, c.sight), Lin(c.sight, len(c.gammas))
+        self.fore_in, self.fore_sight, self.fore_rest = Lin([c.fast, c.slow, c.post, c.sight, c.sight, c.code, 1], 2 * c.sight), Lin(2 * c.sight, c.sight), Lin(2 * c.sight, 4)
+        self.critic_in, self.critic = Lin([c.fast, c.slow, c.post, c.code, c.goal], c.sight), Lin(c.sight, len(c.gammas))
         # thought
-        self.inner_in, self.inner_rec, self.first_in = Lin(c.fast + c.code + c.post + 10, 2 * c.fast), Lin(c.fast, 2 * c.fast, bias=False), Lin(c.post, 2 * c.fast)
+        self.inner_in, self.inner_rec, self.first_in = Lin([c.fast, c.code, c.post, 10], 2 * c.fast), Lin(c.fast, 2 * c.fast, bias=False), Lin(c.post, 2 * c.fast)
         self.restart, self.worth, self.bend = Lin(c.fast, 1), Lin(c.fast, 1), Lin(c.fast, c.code)
         # goals
         self.phi = Lin(c.sight, c.goal)
-        self.draw_in, self.draw_out = Lin(c.goal + c.fast + 8, c.hand), Lin(c.hand, c.goal + 1)
-        self.reach_in, self.reach, self.trace_back = Lin(2 * c.goal + c.fast, c.hand), Lin(c.hand, 1), Lin(c.goal, 8)
+        self.draw_in, self.draw_out = Lin([c.goal, c.fast, 8], c.hand), Lin(c.hand, c.goal + 1)
+        self.reach_in, self.reach, self.trace_back = Lin([c.goal, c.goal, c.fast], c.hand), Lin(c.hand, 1), Lin(c.goal, 8)
+        self.reach_far, self.near = nn.Parameter(torch.zeros(())), nn.Parameter(torch.zeros(()))
         # where a visit begins
         self.f0, self.w0, self.col0 = (nn.Parameter(torch.zeros(k)) for k in (c.fast, c.slow, c.col))
         self.z0 = nn.Parameter(torch.randn(c.trace, 1, c.post, c.pre) * 0.3)
@@ -246,7 +280,7 @@ class Mind(nn.Module):
             self.stop.bias.fill_(-2.0)
             self.border.bias.fill_(-1.5)
             self.worth.bias.fill_(2 * c.price)
-            for x, by in ((self.ear_in, 4.0), (self.mouth_in, 4.0), (self.ear, 6.0), (self.mouth, 6.0)):       # ears and mouths are choosy from the beginning, each body in its own way
+            for x, by in ((self.ear_in, 2.5), (self.mouth_in, 2.5), (self.ear, 3.5), (self.mouth, 3.5)):       # ears and mouths are choosy from the beginning, each body in its own way
                 x.weight.mul_(by)
             self.ear.bias.fill_(-2.5)
             self.mouth.bias.copy_(torch.linspace(-3.5, -9.0, c.slots).repeat(c.mouths))       # some places are written over at every moment, others hardly ever
@@ -255,6 +289,13 @@ class Mind(nn.Module):
 
         self.lins = [x for x in self.modules() if isinstance(x, Lin)]
 
+    @staticmethod
+    def weight_of(c: Size) -> int:
+        """How many numbers the workers have to agree on after every window."""
+        with torch.device("meta"):
+            m = Mind(c)
+        return sum(p.numel() for p in m.parameters()) + sum(x.in_features for x in m.lins if x.usual is not None)
+
     def ready(self):
         for x in self.lins:
             x.ready()
@@ -262,6 +303,16 @@ class Mind(nn.Module):
     def settle(self):
         for x in self.lins:
             x.settle()
+
+    def came(self):
+        """The means of what came into every product in this window."""
+        return [x.came for x in self.lins if x.usual is not None]
+
+    @torch.no_grad()
+    def follow(self, came, rate: float):
+        for x, y in zip((x for x in self.lins if x.usual is not None), came):
+            x.came = y
+            x.follow(rate)
 
     # -- sense
     def bind_all(self, col, lay):
@@ -280,7 +331,7 @@ class Mind(nn.Module):
     @staticmethod
     def apart(s, fit):
         """Senses get used to what never changes: how far a sight is from the usual one of this visit, measured by how far sights usually are. A ball on a still field is as loud as a whole landscape that goes by."""
-        return (s - fit[0]) * fit[1]
+        return louder(s - fit[0], fit[1])
 
     def show(self, s, fit, pos, kind):
         """What a piece at this place would look like, out of a whole sight."""
@@ -289,7 +340,8 @@ class Mind(nn.Module):
     # -- field
     def listen(self, field, state):
         gates = torch.sigmoid(self.ear(torch.tanh(self.ear_in(state)))).view(-1, self.c.ears, self.c.slots)
-        heard = torch.einsum("nes,sw->new", gates, field) / gates.square().sum(-1, keepdim=True).add(1e-3).sqrt()
+        clear = field - field.mean(0)                                                                # what is the same at every place says nothing
+        heard = torch.einsum("nes,sw->new", gates, clear / (clear.square().mean() + 1e-6).sqrt()) / gates.square().sum(-1, keepdim=True).add(1e-3).sqrt()
         return heard.flatten(1), gates
 
     def speak(self, state, here):
@@ -300,9 +352,9 @@ class Mind(nn.Module):
         return torch.cat([gates.sum(0)[:, None], gates.t() @ words], 1), gates
 
     def stir(self, field, said):
-        """All write at once; then the field moves by itself. That costs next to nothing for each body, because there is only one field."""
-        much = said[:, :1]
-        field = torch.lerp(field, said[:, 1:] / (much + 1e-4), 1 - torch.exp(-much))
+        """All write at once, and what all say alike is left out; then the field moves by itself. That costs next to nothing for each body, because there is only one field."""
+        much, words = said[:, :1], said[:, 1:]
+        field = torch.lerp(field, words / (much + 1e-4) - words.sum(0) / (much.sum() + 1e-4), 1 - torch.exp(-much))
         mixed = field + self.stir_a(field.t()).t()
         mixed = torch.tanh(mixed + self.stir_c(bump(self.stir_b(mixed))))
         return torch.lerp(field, mixed, torch.sigmoid(self.stir_gate))
@@ -326,9 +378,14 @@ class Mind(nn.Module):
         return torch.lerp(z, torch.tanh(new), torch.sigmoid(gate))
 
     def plastic(self, z, f, w):
-        x = torch.tanh(self.plastic_in(torch.cat([f, w], -1)))
-        weights = torch.einsum("k,knij->nij", self.law_read, z)
-        return x, torch.tanh(torch.bmm(weights, x[:, :, None])[:, :, 0] * (4 / self.c.pre ** 0.5) + self.plastic_bias)
+        """What the connections make of this moment. What all connections of one input or of one output have in common is left out, or every body would say the same through all of them; what comes out is the larger, the better the connections fit what
+        comes in."""
+        x = torch.tanh(ln(self.plastic_in(torch.cat([f, w], -1))))
+        a = torch.einsum("k,knij->nij", self.law_read, z)
+        a = a - a.mean(1, keepdim=True) - a.mean(2, keepdim=True) + a.mean((1, 2), keepdim=True)
+        out = torch.bmm(a, x[:, :, None])[:, :, 0]
+        size = out.square().mean(-1) + a.square().mean((1, 2)) * x.square().sum(-1)
+        return x, torch.tanh(1.5 * out * (size[:, None] + 1e-4).rsqrt() + self.plastic_bias)
 
     # -- what follows from what
     def foresee(self, i, w, y, s, fit, code, jump):
@@ -391,10 +448,20 @@ class Mind(nn.Module):
         """The space goals are drawn in: of a sight only what changes in this visit."""
         return ln(self.phi(self.apart(s, fit)))
 
-    def draw_goal(self, phi, i, z):
+    def draw_goal(self, phi, i, z, range_):
+        """A goal is a way to go in this space, and how far; what else happens meanwhile is free. `range_`: how far the body usually comes in any one direction in a few moments."""
         a = self.draw_out(bump(self.draw_in(torch.cat([phi, i, z], -1))))
         way = a[:, :-1]
-        return ln(phi + way / rms(way)[:, None] * F.softplus(a[:, -1:]))
+        return way / rms(way)[:, None], range_ * (0.7 + F.softplus(a[:, -1:]))
 
-    def can_reach(self, phi, goal, i):
-        return self.reach(bump(self.reach_in(torch.cat([phi, goal, i], -1))))[:, 0]
+    def along(self, step, goal):
+        """How far a step in this space leads along the way of a goal."""
+        return (step * goal).sum(-1) / self.c.goal ** 0.5
+
+    def can_reach(self, phi, goal, far, i, range_):
+        """Whether a body gets there: that depends on where it is and where it wants to go, and the farther the less."""
+        return self.reach(bump(self.reach_in(torch.cat([phi, goal, i], -1))))[:, 0] + 2.0 - F.softplus(self.reach_far) * (far / range_)[:, 0]
+
+    def soon(self, a, b, range_):
+        """In this space near means soon."""
+        return 2.0 - 4 * F.softplus(self.near) * torch.log1p(((a - b) / range_).square().mean(-1))
