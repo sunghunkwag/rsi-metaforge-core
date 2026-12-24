@@ -6,7 +6,7 @@ One command begins the life, or goes on exactly where the newest checkpoint stop
 python -m studies.liquid_mind
 ```
 
-It needs `pip install torch numpy "envpool==1.3.0" "nle==1.3.0" rdkit` and `apt-get install -y libopengl0 libgl1 libegl1 libglu1-mesa libosmesa6 libngspice0`.
+It needs `pip install torch numpy "envpool==1.3.0" "nle==1.3.0" rdkit cantera` and `apt-get install -y libopengl0 libgl1 libegl1 libglu1-mesa libosmesa6 libngspice0`.
 
 What is no game comes in with a second command, before or while the mind lives (`pip install numcodecs pyarrow soundfile av`): weather, speech, a real robot arm, and what people wrote for machines.
 

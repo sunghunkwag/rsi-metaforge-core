@@ -15,6 +15,7 @@ import tempfile
 import numpy as np
 
 from .machines import Terminal, machines
+from .plants import Plant, plants
 from .records import record, records
 
 EDGE = 8                                # a piece is a little sheet of EDGE x EDGE cells with three layers, whatever it is cut from
@@ -51,8 +52,8 @@ def catalog() -> dict:
 
 
 def beyond() -> dict:
-    """The same for what is no game, as far as it is there by now: records of the real world, and machines."""
-    return {**records(), **machines()}
+    """The same for what is no game, as far as it is there by now: records of the real world, machines, and plants."""
+    return {**records(), **machines(), **plants()}
 
 
 # ------------------------------------------------------------------------------------------------------------------------------------------------------------- from any sight to pieces
@@ -427,7 +428,8 @@ class Dungeon:
 
 
 def engine(name: str, seeds: list, dice: np.random.Generator):
-    return (Dungeon if name.startswith("NetHack") else record if name.startswith("record/") else Terminal if name.startswith("machine/") else Pool)(name, seeds, dice)
+    beyond_games = {"record": record, "machine": Terminal, "plant": Plant}
+    return (Dungeon if name.startswith("NetHack") else beyond_games.get(name.partition("/")[0], Pool))(name, seeds, dice)
 
 
 # ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- a pack
