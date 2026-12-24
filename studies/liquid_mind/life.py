@@ -7,6 +7,7 @@ Half of the bodies have goals of their own, latents just beyond what they can re
 """
 from __future__ import annotations
 
+import json
 import os
 import pickle
 import time
@@ -72,7 +73,7 @@ class Life:
             self.state, self.field = self.mind.start(b, self.device), torch.zeros(FIELD_CELLS, FIELD_WIDE, device=self.device)
         self.again, self.ended, self.signs_of = Learner(self.mind, self.cfg["seed"], past=(self.pushers.room["field"], self.pushers.room["wrote"])), [], {}
         self.ram = .32 * machine()[0]                                                          # megabytes the worlds may take
-        self.spare, self.brink = 600., 700.                                                    # megabytes a helper may hold beyond what its worlds need; and so few left that something has to go at once
+        self.spare, self.brink = 600., 1000.                                                   # megabytes a helper may hold beyond what its worlds need; and so few left that something has to go at once
         at = {"device": self.device}
         self.codes, self.signs = torch.zeros(0, CODE, **at), torch.zeros(0, SIGN, **at)
         self.seen, self.x, self.y = torch.zeros(b, SIGHTS, SLOTS + GIVE, **at), torch.zeros(b, SIGHT, **at), torch.zeros(LEVELS, b, N, **at)
@@ -193,13 +194,15 @@ class Life:
             self.crew.renew(self.sealed)
             self.sealed = None
         free = machine()[1]
+        self.crew.held[:] = [self.crew.weigh(h) for h in range(self.hands)]
         idle = self.crew.held - [sum(p["ram"] for p in self.packs if p["hand"] == h) for h in range(self.hands)]
-        if self.sealed is None and (idle.max() > self.spare or free < 1000):
-            self.sealed = int(np.argmax(idle if free >= 1000 else self.crew.held))
+        short = free < 1000 or self.crew.held.sum() > 1.3 * self.ram
+        if self.sealed is None and (idle.max() > self.spare or short):
+            self.sealed = int(np.argmax(self.crew.held if short else idle))
             for homes in self.homes.values():
                 homes[:] = [h for h in homes if h != self.sealed]
-        if free < 1000:                                                                        # before the machine ends the life, those worlds are left at once
-            print(f"  only {free:.0f} MB left; the worlds of one helper are left", flush=True)
+        if short:                                                                              # before the machine ends the life, those worlds are left at once
+            print(f"  the worlds hold {self.crew.held.sum():.0f} MB, {free:.0f} are left; the worlds of one helper are left", flush=True)
             for p in self.packs:
                 p["done"] = p["done"] or p["hand"] == self.sealed
 
@@ -251,7 +254,7 @@ class Life:
         self.codes, self.signs = torch.cat([p["codes"] for p in self.packs]), torch.cat([p["signs"] for p in self.packs])
         self.count_heads()
         self.quota = 1.1 * max(sum(p["cost"] / p["stride"] for p in packs) for packs in self.crews)
-        self.size = self.put(1 / np.sqrt(self.seat["sights"]).astype(np.float32)).unsqueeze(1)
+        self.size = self.put(1 / np.sqrt(np.maximum(self.seat["sights"], 1)).astype(np.float32)).unsqueeze(1)
 
     @torch.no_grad()
     def reread(self):
@@ -749,6 +752,8 @@ class Life:
         with open(path + ".new", "wb") as f:
             pickle.dump(kept, f, 5)
         os.replace(path + ".new", path)
+        with open(path + ".json", "w") as f:                                                   # so that the newest of several can be found without opening them
+            json.dump({**{k: self.count[k] for k in ("chapter", "moments", "visits", "seconds")}, "updates": self.pushers.steps, "families": len({p["family"] for p in self.packs}), "bodies": sum(p["n"] for p in self.packs)}, f)
 
     def _past(self) -> dict:
         """What the field was in the rounds that are still remembered in some stretch."""

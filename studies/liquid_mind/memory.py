@@ -33,6 +33,9 @@ class Memory:
         self.order.append((r["visit"], r["k"]))
         self.began.setdefault(int(r["round"][0]), set()).add((r["visit"], r["k"]))
         self.used += self.size(r)
+        self.shrink(dice)
+
+    def shrink(self, dice: np.random.Generator):
         while self.used > self.room and len(self.order) > 1:
             last = len(self.order) * 3 // 4                                                    # the newest quarter stays
             i = int(dice.integers(last))
