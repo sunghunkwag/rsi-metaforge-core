@@ -41,7 +41,9 @@ def main():
     a.add_argument("--room", type=float, default=4 if gpus else .8, help="gigabytes of memory for what was lived")
     a.add_argument("--threads", type=int, default=2, help="for living; the worlds and the pushers have processes of their own")
     a.add_argument("--workers", type=int, default=os.cpu_count())
+    a.add_argument("--data", default=None, help="where the records of the real world lie (see fetch.py); beside the checkpoint, if nothing is said")
     a = a.parse_args()
+    os.environ["LIQUID_MIND_DATA"] = os.path.abspath(a.data or os.path.join(os.path.dirname(a.path) or ".", "data"))
     torch.set_num_threads(a.threads)
     os.makedirs(os.path.dirname(a.path) or ".", exist_ok=True)
     size = {"seats": a.seats, "batch": a.batch, "again": a.again, "room": a.room * 1e9, "workers": a.workers, "device": a.device, "devices": a.devices.split(",")}

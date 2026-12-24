@@ -23,6 +23,7 @@ from .library import AGED, Library
 from .memory import PER_LEVEL, STATE, T, Memory, fold, glimpse, pack, rows_of_buttons, rows_of_joints, sort_pressed
 from .mind import CODE, DEEP, FIELD_CELLS, FIELD_WIDE, GIVE, KEYS, KNOT, LEVELS, N, OFFER, SIGHT, SIGN, SLOTS, Mind
 from .push import RING, Pushers
+from .records import records
 from .skills import Skills
 from .worlds import FINGERS, PIECE, TURNS, WHERE, catalog
 
@@ -35,6 +36,7 @@ AWAY, WISHES = .5, 8                    # a goal is reached at this distance (ag
 COURSES, EVERY = 12, 8                  # bodies for which a whole course is settled at once, every so many rounds
 ELDERS, SINCE = 4, 250                  # earlier selves that are kept, and how many updates lie between them
 MOST = 30000                            # free fingers over all moments of a part of an update, for the sake of memory
+SLOW = .25                              # seconds one moment of a pack may take
 
 
 class Life:
@@ -82,7 +84,7 @@ class Life:
         b, f = self.cfg["seats"], np.float32
         whole = {"visit": -1, "k": 0, "age": 0, "t": 0, "sights": 1, "fingers": 0, "joints": 0, "base": 0, "part": 0, "twin": -1, "who": 0, "high": 0}
         return {**{k: np.full(b, v) for k, v in whole.items()}, "last3": np.full((b, 3), -1), "turn": np.full((b, TURNS), 4, np.uint8), "clock": np.zeros(b, f), "lives": np.zeros(b, f), "dead": np.zeros(b, bool),
-                "masked": np.zeros(b, bool), "flow": np.zeros((b, 2)), "square": np.zeros((b, 2)), "met": np.zeros((b, 2)), "lost": np.zeros((LEVELS, b), bool), "piece": np.zeros((b, SIGHTS, PIECE), np.uint8),
+                "masked": np.zeros(b, bool), "led": np.zeros(b, bool), "flow": np.zeros((b, 2)), "square": np.zeros((b, 2)), "met": np.zeros((b, 2)), "lost": np.zeros((LEVELS, b), bool), "piece": np.zeros((b, SIGHTS, PIECE), np.uint8),
                 "held": np.zeros((b, SIGHTS), bool), "where": np.zeros((b, SIGHTS, WHERE), f),
                 # skills that are under way, those within reach, and goals of its own
                 "stack": np.zeros((b, STACK, KNOT), f), "left": np.zeros((b, STACK), f), "begun": np.zeros(b, bool), "offer": np.zeros((b, OFFER, KNOT), f), "offer_lasts": np.ones((b, OFFER), f),
@@ -145,7 +147,8 @@ class Life:
         s["last3"][at], s["turn"][at], s["lost"][:, at], s["run"][:, at] = -1, 4, False, 0
         s["where"][at, :p["sights"]] = p["where"]
         s["part"][at] = self.dice.integers(4, 160)                                             # when twins go separate ways
-        s["own"][at] = self.dice.random(b) < .5                                                # half of the bodies have goals of their own
+        s["led"][at] = p.get("led", False)                                                     # here somebody else moves the hand, and the mind watches
+        s["own"][at] = (self.dice.random(b) < .5) & ~s["led"][at]                              # half of the bodies have goals of their own
         players = np.arange(b) % p["players"]
         if p["players"] > 1 and self.elders and self.dice.random() < .5:                       # some of the players are what the mind was some time ago
             old = self.dice.permutation(p["players"])[:self.dice.integers(1, p["players"] // 2 + 1)]
@@ -178,6 +181,7 @@ class Life:
             self.seat["visit"][p["at"]] = -1
         self._close([p for p in gone if not p.get("broken")])
         self.relieve()
+        self.catalog.update(records())
         room = len(self.free_seats())
         while room >= 4 and len(self.coming) < 60:
             room -= max(self.open(room), 1)
@@ -318,8 +322,16 @@ class Life:
                 p["steps"], p["last"] = p["steps"] + 1, self.count["round"]
                 if p["steps"] > 2:                                                             # the first steps of an engine say little
                     p["cost"] += max(1 / (p["steps"] - 2), .05) * (x - p["cost"])
+                if p["steps"] > 8 and p["cost"] > SLOW and not p["done"]:                      # all the others would wait for it in every round
+                    p["done"], self.times[p["name"]] = True, self.times.get(p["name"], 0) + 100
+                    print(f"  {p['name']} takes {p['cost']:.2f} s for one moment; it is left", flush=True)
         rows = np.concatenate([p["at"] for p in packs])
         n, t = len(rows), s["t"][rows]
+        led = rows[s["led"][rows] & (s["age"][rows] > 0)]                                      # what a hand that was led has really done is known only now
+        if len(led):
+            s["turn"][led] = np.where(now["led"][led] < 255, now["led"][led], s["turn"][led])
+            led = led[s["t"][led] > 0]
+            w["turn"][s["t"][led] - 1, led] = s["turn"][led]
         for p in packs:
             if p["t"] == 0:
                 self.begin(p)
@@ -440,7 +452,7 @@ class Life:
         row = self.put(s["base"][rows[at]] + now["hand"][rows[at], slot])
         acts = np.zeros(n, bool)
         acts[at] = True
-        acts &= ~x["dead"]
+        acts &= ~x["dead"] & ~s["led"][rows]
         h = mind.core(mind.context(state, news, aim))
         if present:
             told["deep"] = self._ponder(mind, h, state, like)
@@ -605,7 +617,7 @@ class Life:
                  "clock0": float(f["clock"][i]), "lives0": float(f["lives"][i]), "tick": w["tick"][:, b].copy(), "turn": w["turn"][:, b, :joints].copy() if joints else w["finger"][:, b].copy(),
                  "before": None if f["age"][i] == 0 else (f["turn"][i, :joints].copy() if joints else f["last3"][i].copy()), "free_t": None, "codes": f["codes"][i * n:i * n + n].copy(),
                  "signs": p["signs"][i * n:i * n + n].cpu().numpy().astype(np.int8), "state": {k: (f["state"][k][:, i] if k in PER_LEVEL else f["state"][k][i]).copy() for k in STATE},
-                 "own": bool(s["own"][b]), "want": fold(w["want"][:, b]), "aim": fold(w["aim"][:, b]), "offer": f["offer"][i].astype(np.float16), "offer_lasts": f["offer_lasts"][i].astype(np.float16)}
+                 "own": bool(s["own"][b]), "led": bool(s["led"][b]), "want": fold(w["want"][:, b]), "aim": fold(w["aim"][:, b]), "offer": f["offer"][i].astype(np.float16), "offer_lasts": f["offer_lasts"][i].astype(np.float16)}
             r.update({k: w[k][:, b].copy() for k in ("round", "dt", "gain", "cost", "ended", "jump", "sure", "count", "logp", "acts", "err", "deep", "called", "hit", "begun")})
             if s["masked"][b]:
                 ft, fs = np.nonzero(w["free"][:, b])
@@ -750,7 +762,7 @@ class Life:
                 "fresh": self.fresh, "memory": self.memory, "skills": self.skills, "done": self.done, "library": self.library, "beside": self.beside,
                 "elders": {k: (e["made"], {n: v.cpu().numpy() for n, v in e["mind"].state_dict().items()}) for k, e in self.elders.items()}}
         kept["packs"] = [(home(p), self.crew.answer(i)) for p, i in [(p, self.crew.ask(p["hand"], "keep", p["id"])) for p in self.packs]]
-        kept["packs"] = [(p, place) for p, place in kept["packs"] if place is not Gone]        # what a helper has taken with it cannot be kept
+        kept["packs"] = [(p, place) for p, place in kept["packs"] if place is not Gone and "rest" in place]     # what a helper has taken with it cannot be kept
         with open(path + ".new", "wb") as f:
             pickle.dump(kept, f, 5)
         os.replace(path + ".new", path)

@@ -232,7 +232,7 @@ class Learner:
         seen = [y[0]] + [y[0][(later + k).clamp_max(T - 1)] - y[0] for k in (1, 2, 4)]
         lean = mind.lean(mind.between(torch.cat(seen, -1).flatten(0, 1)), o["code"], o["sign"], free)
         told, _ = self.told(lean, free, T * bodies)
-        same = acts & torch.cat([~jump[1:], torch.zeros_like(jump[:1])]) & b["sure"]
+        same = (acts | b["led"]) & torch.cat([~jump[1:], torch.zeros_like(jump[:1])]) & b["sure"]    # also those of a hand that somebody else led
         loss["between"] = -1. * (told.view(T, bodies) * same * per).sum() / same.sum().clamp_min(1)
         with torch.no_grad():                                                                  # how much better than by chance, on buttons and on joints
             can = torch.zeros(T * bodies, device=dev).index_add(0, free["at"], torch.ones(len(free["at"]), device=dev))
@@ -392,7 +392,8 @@ class Learner:
         return .2 * near.mean() / scale + .1 * F.smooth_l1_loss(torch.cat(guess), far), {"moved_on": float(far.mean()), "leapt": float(near.detach().mean() / scale), "thought_of": len(went) / n}
 
     def hindsight(self, b: dict, o: dict, per):
-        """The same moves once more, as if what came of them had been wanted: either the stretch of moves that they turned out to be, or the state in which the body found itself later."""
+        """The same moves once more, as if what came of them had been wanted: either the stretch of moves that they turned out to be, or the state in which the body found itself later. Whoever led the hand:
+        what was watched teaches as much as what was done."""
         mind, dev, bodies, free = self.mind, self.device, b["bodies"], b["free"]
         all_, t = torch.arange(bodies, device=dev), torch.arange(T, device=dev).unsqueeze(1)
         skill = torch.from_numpy(self.dice.random(bodies) < .5).to(dev)
@@ -403,7 +404,7 @@ class Learner:
         then = torch.where(t < cut, cut, T - 1).expand(T, bodies)
         aim = torch.cat([o["y"][1, 1:].detach()[then, all_], torch.ones(T, bodies, 1, device=dev)], -1)
         aim = torch.where(skill.view(1, -1, 1), o["aim"], aim)
-        ok = (torch.where(skill, end >= 0, (then > t) & (o["life"][then, all_] == o["life"])) & b["acts"]).float()
+        ok = (torch.where(skill, end >= 0, (then > t) & (o["life"][then, all_] == o["life"])) & (b["acts"] | b["led"])).float()
         h = mind.core(mind.context({**o, "want": want}, o["news"], aim))
         told, _ = self.told(mind.lean(mind.finger_core(h.flatten(0, 1)), o["code"], o["sign"], free), free, T * bodies)
         return -.1 * (told.view(T, bodies) * per * ok).sum() / ok.sum().clamp_min(1)

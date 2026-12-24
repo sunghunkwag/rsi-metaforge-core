@@ -104,7 +104,8 @@ def helper(pipe, name: str, seats: int, pieces: int, hand: int):
     def tell(pack: Pack) -> dict:
         e = pack.engine
         return {"n": pack.n, "players": e.players, "worlds": pack.worlds, "fingers": pack.fingers, "buttons": pack.buttons, "joints": pack.joints, "sights": pack.sights, "where": pack.where, "twin": pack.twin,
-                "masked": bool(pack.fingers > FINGERS or e.turns or pack.masks)}
+                "masked": bool(pack.fingers > FINGERS or e.turns or pack.masks), "led": pack.led}
+
     def work():
         order = pipe.recv_bytes()
         if order[:1] == b"s":                                                                  # one moment in the packs that are named

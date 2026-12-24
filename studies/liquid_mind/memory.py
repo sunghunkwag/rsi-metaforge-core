@@ -126,7 +126,8 @@ def put_together(batch: list, glimpses: list, now: int, born: dict, device="cpu"
         out[k] = torch.from_numpy(np.stack([unfold(r[k]).astype(blank.dtype) if k in r else blank for r in batch], 2 if k == "want" else 1)).to(device)
     for k, blank in (("offer", np.zeros((OFFER, KNOT), np.float16)), ("offer_lasts", np.ones(OFFER, np.float16))):
         out[k] = torch.from_numpy(np.stack([r.get(k, blank) for r in batch]).astype(np.float32)).to(device)
-    out["own"], out["world"] = torch.tensor([bool(r.get("own", False)) for r in batch], device=device), np.unique([r["name"] for r in batch], return_inverse=True)[1]
+    out["own"], out["led"] = (torch.tensor([bool(r.get(k, False)) for r in batch], device=device) for k in ("own", "led"))
+    out["world"] = np.unique([r["name"] for r in batch], return_inverse=True)[1]
     out["round"], out["fresh"] = np.stack([r["round"] for r in batch], 1), torch.tensor([r["before"] is None for r in batch], device=device)
     out["tick"] = torch.from_numpy(np.stack([r["tick"] for r in batch], 2)).to(device)         # (T, L, B)
     # pieces: what is held at the beginning, then what is new; a piece goes when another takes its place

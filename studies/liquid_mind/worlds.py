@@ -14,6 +14,8 @@ import tempfile
 
 import numpy as np
 
+from .records import record, records
+
 EDGE = 8                                # a piece is a little sheet of EDGE x EDGE cells with three layers, whatever it is cut from
 PIECE = EDGE * EDGE * 3
 FIELD = 12                              # a picture fills at most FIELD x FIELD pieces
@@ -44,7 +46,7 @@ def catalog() -> dict:
         out["nethack"] = [f"NetHack{x}-v0{y}" for x in ("Score", "Scout", "Gold", "Staircase", "Eat", "Oracle") for y in ("", ":keyboard")]
     except ImportError:
         pass
-    return {k: sorted(v) for k, v in sorted(out.items())}
+    return {**{k: sorted(v) for k, v in sorted(out.items())}, **records()}
 
 
 # ------------------------------------------------------------------------------------------------------------------------------------------------------------- from any sight to pieces
@@ -417,6 +419,10 @@ class Dungeon:
             env.close()
 
 
+def engine(name: str, seeds: list, dice: np.random.Generator):
+    return (Dungeon if name.startswith("NetHack") else record if name.startswith("record/") else Pool)(name, seeds, dice)
+
+
 # ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- a pack
 
 
@@ -428,7 +434,7 @@ class Pack:
         dice = np.random.default_rng(seed)
         seeds = dice.integers(1, 2 ** 31 - 1, worlds)
         seeds[1:2 * twins:2] = seeds[0:2 * twins:2]                                            # twins: the same seed, the same wiring, the same accidents
-        self.engine = (Dungeon if name.startswith("NetHack") else Pool)(name, seeds.tolist(), dice)
+        self.engine = engine(name, seeds.tolist(), dice)
         p, self.log = self.engine.players, []
         self.n = b = worlds * p
         own = dice.integers(2 ** 62, size=(worlds, p))
@@ -444,11 +450,11 @@ class Pack:
         self.where = np.concatenate([s.where for _, s in self.sheets]).astype(np.float32)
         self.sights = len(self.where)
         self.held = None                                                                       # what every body last read of every piece
-        self.buttons, self.joints, self.masks = self.engine.buttons, self.engine.joints, met[5] is not None
+        self.buttons, self.joints, self.masks, self.led = self.engine.buttons, self.engine.joints, met[5] is not None, getattr(self.engine, "led", False)
         count = self.fingers = self.buttons or self.joints
         self.perm = np.stack([w.permutation(count) for w in wire])                             # finger -> button
         self.turned = np.stack([w.choice([-1., 1.], count) for w in wire]) if self.joints else None
-        waits = met[5] is None and not self.engine.turns
+        waits = met[5] is None and not self.engine.turns and not self.led
         self.delay = np.array([w.choice(4, p=(.55, .2, .15, .1)) for w in wire]) if waits else np.zeros(b, int)
         self.queue = np.zeros((b, 4), np.int64) if self.buttons else np.zeros((b, 4, count), np.float32)
         self.dice = np.random.default_rng([seed, 1])                                           # time has dice of its own
@@ -485,11 +491,12 @@ class Pack:
             self.queue = np.concatenate([raw[:, None], self.queue[:, :-1]], 1)
             raw = self.queue[rows, self.delay]
             ticks = self._ticks()
-            gain, cost, ended, cut = np.zeros(b, np.float32), np.zeros(b, np.float32), np.zeros(b, bool), np.zeros(b, bool)
+            gain, cost, ended, cut, did = np.zeros(b, np.float32), np.zeros(b, np.float32), np.zeros(b, bool), np.zeros(b, bool), 0.
             for _ in range(ticks):
                 sight, g, c, e, u, can = self.engine.step(raw)
                 self.log.append(raw.astype(np.int16 if self.buttons else np.float32))
                 gain, cost, ended, cut = gain + g, cost + c, ended | e, cut | u
+                did = did + self.engine.did / ticks if self.led else 0.
                 if can is not None:                                                            # what may be done has changed; the same move may be forbidden now
                     break
         raws = [sheet.raw(self._part(sheet, path, sight), rows) for path, sheet in self.sheets]
@@ -522,6 +529,9 @@ class Pack:
             if self.together[i] and not (gain[i] == gain[j] and ended[i] == ended[j] and all(np.array_equal(x[i], x[j]) for x in raws)):
                 self.together[i] = self.together[j] = False
         out["dt"][at], out["gain"][at], out["cost"][at], out["ended"][at], out["cut"][at] = ticks, gain, cost, ended, cut
+        out["led"][at] = 255
+        if self.led and moves is not None:                                                     # somebody else led the hand: what it really did, finger by finger
+            out["led"][at, :self.joints] = np.rint(4 * np.take_along_axis(did, self.perm, 1) * self.turned) + 4
         self._hand(can, out, at)
         self.age += 1
 
@@ -570,8 +580,9 @@ class Pack:
         dice = np.random.default_rng(r["seed"])
         seeds = dice.integers(1, 2 ** 31 - 1, r["worlds"])
         seeds[1:2 * r["twins"]:2] = seeds[0:2 * r["twins"]:2]
-        self.engine = (Dungeon if r["name"].startswith("NetHack") else Pool)(r["name"], seeds.tolist(), dice)
+        self.engine = engine(r["name"], seeds.tolist(), dice)
         self.engine.start()
+        self.led = False
         self.log = [] if kept["log"] is None else list(kept["log"])
         for raw in self.log:
             self.engine.step(raw)
@@ -586,4 +597,4 @@ def blank(bodies: int, pieces: int) -> dict:
     """The arrays all packs write into, one row for every body."""
     return {"count": np.zeros(bodies, np.int64), "index": np.zeros((bodies, pieces), np.int64), "piece": np.zeros((bodies, pieces, PIECE), np.uint8), "dt": np.ones(bodies, np.float32),
             "gain": np.zeros(bodies, np.float32), "cost": np.zeros(bodies, np.float32), "ended": np.zeros(bodies, bool), "cut": np.zeros(bodies, bool),
-            "hand": np.full((bodies, FINGERS), -1, np.int64), "free": np.zeros((bodies, FINGERS), bool)}
+            "hand": np.full((bodies, FINGERS), -1, np.int64), "free": np.zeros((bodies, FINGERS), bool), "led": np.full((bodies, TURNS), 255, np.uint8)}
