@@ -395,6 +395,8 @@ class Learner:
         loss["hope"] = .1 * (o["hope"][:-1] - goal[:-1, :, 0]).square().mean()
         loss["skill"] = -.2 * ((choice[:-1] * per[:-1] * pull * ok).sum() / (chose[:-1] * ok).sum().clamp_min(1) + (called[:-1] * pull * ok).sum() / ok.sum().clamp_min(1))
         loss["open"] = -.004 * (wide * acts).sum() / acts.sum().clamp_min(1)
+        # where the hand followed a ghost that had run ahead to a better place, instinct learns to go there by itself
+        loss["ahead"] = -.1 * (choice * per * b["keen"].clamp(0, 2) * acts).sum() / (chose * acts).sum().clamp_min(1)
         # where somebody else led the hand, it learns to go there by itself
         buttons, joints = (torch.zeros(T * bodies, device=dev).index_add(0, free["at"][i], v) for i, v in ((free["button"], free["pick"][free["button"]].float()), (free["joint"], torch.ones(len(free["joint"]), device=dev))))
         led = b["led"] & ((buttons > 0) | (joints > 0)).view(T, bodies)

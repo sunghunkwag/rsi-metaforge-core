@@ -102,6 +102,14 @@ class Places:
         whole, alone, both = torch.stack([x.square().sum() for x in (first, first - lean[:, :, :1] * say[:, :, 0], first - (lean.unsqueeze(2) @ say).squeeze(2))]).tolist()
         return {"places": 1 - both / max(whole, 1e-6), "others": (alone - both) / max(whole, 1e-6)}
 
+    def fresh(self, seat, re, im) -> torch.Tensor:
+        """How new the places would be to these bodies at which they would stand in states of the lower levels, (levels, K, n, slots, pairs): 1 where they have never been, and less with every time. (K, n)"""
+        shut = (torch.cat([re.flatten(-2), im.flatten(-2)], -1) @ self.gates > 0).unflatten(-1, (TABLES, OWN + ALL))[..., :OWN]
+        shut[1:, ..., OWN - 1] = False                                                         # a step would just begin there
+        place = (shut * (1 << torch.arange(OWN, device=re.device))).sum(-1)
+        table = torch.arange(len(re) * TABLES, device=re.device).view(-1, 1, 1, TABLES) << OWN
+        return (1 / (1 + self.met[OURS + seat.view(1, 1, -1, 1) * MINE + table + place].float())).mean((0, -1))
+
     def enter(self, seats):
         """These bodies begin with nothing at any place of their own."""
         for x in (self.left, self.met):

@@ -122,7 +122,7 @@ def put_together(batch: list, glimpses: list, now: int, born: dict, device="cpu"
     one = {k: np.stack([r[k] for r in batch], 1) for k in ("dt", "gain", "cost", "ended", "jump", "sure", "count", "logp", "acts", "err")}
     out = {k: torch.from_numpy(v).to(device) for k, v in one.items()}
     # what was wanted, how far thought went, which skill was called, and what the body was after
-    for k, blank in (("deep", np.zeros(T, np.int64)), ("called", np.zeros(T, np.int64)), ("hit", np.zeros(T, bool)), ("begun", np.zeros(T, np.float32)), ("want", np.zeros((T, LEVELS, KNOT), np.float32)), ("aim", np.zeros((T, N), np.float32))):
+    for k, blank in (("deep", np.zeros(T, np.int64)), ("keen", np.zeros(T, np.float32)), ("called", np.zeros(T, np.int64)), ("hit", np.zeros(T, bool)), ("begun", np.zeros(T, np.float32)), ("want", np.zeros((T, LEVELS, KNOT), np.float32)), ("aim", np.zeros((T, N), np.float32))):
         out[k] = torch.from_numpy(np.stack([unfold(r[k]).astype(blank.dtype) if k in r else blank for r in batch], 2 if k == "want" else 1)).to(device)
     for k, blank in (("offer", np.zeros((OFFER, KNOT), np.float16)), ("offer_lasts", np.ones(OFFER, np.float16))):
         out[k] = torch.from_numpy(np.stack([r.get(k, blank) for r in batch]).astype(np.float32)).to(device)

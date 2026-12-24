@@ -17,12 +17,13 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
+from .ahead import GHOSTS, run_ahead
 from .course import settle
 from .crew import Crew, Gone, machine, tidy
-from .learn import FADE, Learner, fade_of, news_of
+from .learn import FADE, WEIGHTS, Learner, fade_of, news_of
 from .library import AGED, Library
 from .memory import PER_LEVEL, STATE, T, Memory, fold, glimpse, pack, rows_of_buttons, rows_of_joints, sort_pressed
-from .mind import CODE, DEEP, FIELD_CELLS, FIELD_WIDE, GIVE, KNOT, LEVELS, LINKS, N, OFFER, PLASTIC, SIGHT, SIGN, SLOTS, VALUES, WAYS, Mind
+from .mind import CODE, DEEP, FIELD_CELLS, FIELD_WIDE, GIVE, KNOT, LEVELS, LINKS, N, OFFER, PLASTIC, SIGHT, SIGN, SLOTS, TOUCH, VALUES, WAYS, Mind
 from .push import RING, Pushers
 from .skills import Skills
 from .ways import Ways
@@ -81,6 +82,7 @@ class Life:
         self.leave, self.brink = 2200., 1000.                                                  # megabytes that new worlds leave free; and so few that something has to go at once
         self.ram, self.spare = machine()[1] - self.leave, 600.                                 # megabytes the worlds may take, and what a helper may hold beyond what its worlds need
         at = {"device": self.device}
+        self.weigh = torch.tensor(WEIGHTS, **at)
         self.codes, self.signs = torch.zeros(0, CODE, **at), torch.zeros(0, SIGN, **at)
         self.seen, self.x, self.y = torch.zeros(b, SIGHTS, SLOTS + GIVE, **at), torch.zeros(b, SIGHT, **at), torch.zeros(LEVELS, b, N, **at)
 
@@ -102,7 +104,7 @@ class Life:
         w = {k: np.zeros((T, b), v) for k, v in (("count", np.int64), ("round", np.int64), ("dt", f), ("gain", f), ("cost", f), ("raw", f), ("ended", bool), ("jump", bool), ("sure", bool), ("acts", bool), ("lent", bool), ("logp", f),
                                                  ("finger", np.int32))}
         w.update(index=np.zeros((T, b, PIECES), np.int16), piece=np.zeros((T, b, PIECES, PIECE), np.uint8), err=np.zeros((T, b, LEVELS), f), tick=np.zeros((T, b, LEVELS), bool),
-                 deep=np.zeros((T, b), np.uint8), called=np.zeros((T, b), np.uint8), hit=np.zeros((T, b), bool), begun=np.zeros((T, b), bool), want=np.zeros((T, b, LEVELS, KNOT), f), aim=np.zeros((T, b, N), f),
+                 deep=np.zeros((T, b), np.uint8), keen=np.zeros((T, b), f), called=np.zeros((T, b), np.uint8), hit=np.zeros((T, b), bool), begun=np.zeros((T, b), bool), want=np.zeros((T, b, LEVELS, KNOT), f), aim=np.zeros((T, b, N), f),
                  turn=np.zeros((T, b, TURNS), np.uint8), drawn=np.zeros((T, b, TURNS), bool), free=np.zeros((T, b, FINGERS), bool), hand=np.zeros((T, b, FINGERS), np.int32))
         return w
 
@@ -506,7 +508,12 @@ class Life:
             told["deep"] = self._ponder(mind, h, state, like)
         buttons, turns = mind.lean(mind.finger_core(h), self.codes[row], self.signs[row], free)
         buttons, turns, spent = buttons.cpu().numpy(), turns.cpu().numpy(), x["dt"] * mind.quicken(state["q"][0].mean(1)).cpu().numpy()
-        luck, new = self._luck("luck", (rows,), spent)
+        jat, was = at[joint], [s["luck"][rows].copy()]
+        which = now["hand"][rows[jat], slot[joint]]
+        was.append(s["sway"][rows[jat], which].copy())
+        (luck, new), (sway, moved) = self._luck("luck", (rows,), spent), self._luck("sway", (rows[jat], which), spent[jat])
+        if present:
+            told["keen"] = self._ghosts(mind, rows, acts, state, news, aim, free, row, was, (buttons, luck, new), (turns, sway, moved, jat, which))[like]
         score, drawn = buttons + luck, np.repeat(new[:, None], TURNS, 1)
         pick = score.argmax(1)
         again = np.flatnonzero(apart & acts & (joints == 0) & (pick == pick[np.maximum(place[twin], 0)]) & (now["free"][rows].sum(1) > 1))
@@ -514,10 +521,8 @@ class Life:
         pick = score.argmax(1)
         finger, likely, turn = np.where(acts & (joints == 0), now["hand"][rows, pick], -1), np.where(acts, buttons[all_, pick], 0), s["turn"][rows]
         if len(turns):
-            jat = at[joint]
-            which = now["hand"][rows[jat], slot[joint]]
-            luck, drawn[jat, which] = self._luck("sway", (rows[jat], which), spent[jat])
-            chosen = (turns + luck).argmax(1)
+            drawn[jat, which] = moved
+            chosen = (turns + sway).argmax(1)
             turn[jat, which] = chosen
             likely = np.where(joints > 0, np.bincount(jat, turns[np.arange(len(turns)), chosen], n), likely)
         finger, turn, likely, drawn = finger[like], turn[like], likely[like], drawn[like]
@@ -542,9 +547,47 @@ class Life:
         drawn = left <= 0
         new = np.flatnonzero(drawn)
         luck[tuple(i[new] for i in place)] = self.dice.gumbel(size=(len(new), luck.shape[-1]))
-        left[new] = np.minimum(np.floor(1 / (1 - self.dice.random(len(new)))), T)
+        left[new] = self._while(len(new))
         rest[place] = left
         return luck[place], drawn
+
+    def _while(self, n: int) -> np.ndarray:
+        return np.minimum(np.floor(1 / (1 - self.dice.random(n))), T)
+
+    def _ghosts(self, mind: Mind, rows, acts, state: dict, news, aim, free: dict, row, was: list, press: tuple, turn: tuple) -> np.ndarray:
+        """Chance is drawn several times over, and what rests upon the hand is that whose ghost runs ahead to the best place. The first ghost moves as chance has it now, the second goes on as before, the next
+        ones turn some joints another way, and the others do something else altogether. What was chosen is carried through for a while: whole movements and no trembling; only when it turns out to lead somewhere
+        worse than most is something else chosen before its time. Changes luck and sway, here and at the seats. Gives back how much better a chosen place is than where the others came to."""
+        s, n, (buttons, luck, new), (turns, sway, moved, jat, which) = self.seat, len(rows), press, turn
+        lucks, sways = (self.dice.gumbel(size=(GHOSTS, *x.shape)).astype(np.float32) for x in (luck, sway))
+        other = np.ones((GHOSTS, len(jat)), bool)
+        other[2:5] = self.dice.random((3, len(jat))) < .25
+        other[0], other[1] = moved, False
+        lucks[0], lucks[1], sways[0] = luck, was[0], sway
+        sways[1:] = np.where(other[1:, :, None], sways[1:], was[1])
+        picks, one = self.put((buttons + lucks).argmax(-1)), torch.zeros(GHOSTS, len(row), device=self.device)
+        one[:, free["button"]] = (free["slot"][free["button"]] == picks[:, free["at"][free["button"]]]).float()
+        two = one.clone()
+        if len(turns):
+            v, scale = mind.values[self.put((turns + sways).argmax(-1))], self.put(1 / np.sqrt(s["joints"][rows[jat]]).astype(np.float32))
+            one[:, free["joint"]], two[:, free["joint"]] = v * scale, v * v * scale
+        feel = mind.touch(torch.cat([self.codes[row], self.signs[row]], 1))
+        hand = torch.zeros(GHOSTS, n, TOUCH, device=self.device).index_add(1, free["at"], one.unsqueeze(-1) * feel[:, :TOUCH] + two.unsqueeze(-1) * feel[:, TOUCH:])
+        ticks = self.put((s["clock"][rows] / np.maximum(s["age"][rows] + 1, 1)).clip(1, 16).astype(np.float32))
+        weigh = self.weigh[self.put(s["own"][rows].astype(int))] / mind.size
+        good, away = (v.cpu().numpy() for v in run_ahead(mind, self.places, self.put(rows), state, news, aim, weigh, hand, ticks, AWAY * float(mind.spread[1])))
+        mean, wide = good.mean(0), good.std(0)
+        due = new | (good[1] < mean - wide / 2)
+        best = np.where(due, good.argmax(0), 1) * acts
+        i, j = np.flatnonzero(best), np.flatnonzero(best[jat])
+        for_ = np.where(due, 2 * self._while(n), s["luck_left"][rows]).astype(np.float32)
+        luck[i] = s["luck"][rows[i]] = lucks[best[i], i]
+        s["luck_left"][rows[i]], new[i] = for_[i], best[i] > 1
+        sway[j] = s["sway"][rows[jat[j]], which[j]] = sways[best[jat[j]], j]
+        s["sway_left"][rows[jat[j]], which[j]], moved[j] = for_[jat[j]] + 1, other[best[jat[j]], j]
+        keen, aimed = (good.max(0) - mean) / (wide + .05) / 2 * acts, np.flatnonzero(acts & (aim[:, N].cpu().numpy() > 0))
+        self.note(ran=(best > 1).sum() / max(acts.sum(), 1), keen=keen.sum() / max(acts.sum(), 1), nearer=(away[0] - away[best, np.arange(n)])[aimed].mean() if len(aimed) else 0., away=away[0][aimed].mean() if len(aimed) else 0.)
+        return keen
 
     def _steps(self, rows, x: dict, o: dict, tick, since, hit):
         """What came of the steps that the upper levels have just ended: stretches of moves that brought more than was hoped for may become skills."""
@@ -684,7 +727,7 @@ class Life:
                  "before": None if f["age"][i] == 0 else (f["turn"][i, :joints].copy() if joints else f["last3"][i].copy()), "free_t": None, "codes": f["codes"][i * n:i * n + n].copy(),
                  "signs": p["signs"][i * n:i * n + n].cpu().numpy().astype(np.int8), "state": {k: (f["state"][k][:, i] if k in PER_LEVEL else f["state"][k][i]).copy() for k in STATE},
                  "own": bool(s["own"][b]), "led": w["lent"][:, b].copy(), "want": fold(w["want"][:, b]), "aim": fold(w["aim"][:, b]), "offer": f["offer"][i].astype(np.float16), "offer_lasts": f["offer_lasts"][i].astype(np.float16)}
-            r.update({k: w[k][:, b].copy() for k in ("round", "dt", "gain", "cost", "ended", "jump", "sure", "count", "logp", "acts", "err", "deep", "called", "hit", "begun")})
+            r.update({k: w[k][:, b].copy() for k in ("round", "dt", "gain", "cost", "ended", "jump", "sure", "count", "logp", "acts", "err", "deep", "keen", "called", "hit", "begun")})
             if s["masked"][b]:
                 ft, fs = np.nonzero(w["free"][:, b])
                 r["free_t"], r["free_s"], r["free_f"] = ft.astype(np.int16), fs.astype(np.uint8), w["hand"][ft, b, fs]
