@@ -95,7 +95,7 @@ class Mind(nn.Module):
         self.learnable = nn.Linear(WIDE, 1)
         # the plastic sheets: keys, what the ways out add to every level and to hope, how the connections are born, and the law by which they change
         self.key, self.key_off = nn.Parameter(2 * torch.randn(LEVELS, 2 * N + KNOT, KEYS) / math.sqrt(2 * N + KNOT)), nn.Parameter(torch.zeros(LEVELS, 1, KEYS))
-        self.key_now = nn.Linear(WIDE, KEYS)
+        self.key_here = nn.Linear(4 * N, KEYS)                                                 # the keys of the sheet of hope: from the two lower states, which ghosts have as well
         self.tell, self.tell_hope = nn.Parameter(torch.linalg.qr(torch.randn(LEVELS, N, WAYS))[0].transpose(1, 2).contiguous()), nn.Parameter(torch.randn(WAYS, 1) / math.sqrt(WAYS))
         self.born = nn.Parameter(torch.zeros(LINKS, PLASTIC))
         self.law_in, self.law_out = nn.Linear(TOLD, 24), nn.Linear(24, 2 * PLASTIC)
@@ -106,6 +106,7 @@ class Mind(nn.Module):
         # thought: the inner operations and their gates, which stretch of moves to imagine and for how long, what comes back, and how far thought would still go
         self.op_in, self.op_gate, self.op_out = nn.Linear(WIDE, OPS * WAIST), nn.Linear(WIDE, OPS + 2), nn.Linear(OPS * WAIST, WIDE, bias=False)
         self.ask, self.seen, self.more = nn.Linear(WIDE, KNOT + 1), nn.Linear(N + WIDE, WIDE), nn.Linear(WIDE, 1)
+        self.recall = nn.Linear(N + NOTE + WAYS, WIDE)                                         # and what the mind remembers of the place where it would then stand
         # calling a skill
         self.call_core, self.call_code, self.call_out = nn.Linear(WIDE, HAND), nn.Linear(KNOT + 1, 2 * HAND), nn.Linear(HAND, 1)
         self.call_move = nn.Linear(KNOT, TOUCH, bias=False)                                    # a call leaves its trace like any other move, so that skills can be made of skills
@@ -122,14 +123,16 @@ class Mind(nn.Module):
             for head in (self.finger_out, self.worth, self.outcome, self.learnable, self.mood):
                 head.weight.mul_(.05)
                 head.bias.zero_()
+            nn.init.normal_(self.key_here.weight, std=1 / math.sqrt(N))
             self.law_out.weight.zero_()                                                        # the law begins without a word, and finds out for itself what to make of what it is told
-            self.law_out.bias.copy_(torch.tensor([0.] * PLASTIC + [-2.] * PLASTIC))
+            self.law_out.bias.copy_(torch.tensor([0.] * PLASTIC + [-2.] * (PLASTIC - 1) + [-3.]))
             # what an engine adds begins at nothing: the ways from it into the rest of the mind are closed until they have learned
             self.fore.weight[:, -NOTE:] = 0
             self.core_in.weight[:, -(WAYS + NOTE + N + 1):] = 0
-            for layer in (self.op_out, self.seen, self.stir.layers[-1]):
+            for layer in (self.op_out, self.seen, self.recall, self.stir.layers[-1]):
                 layer.weight.zero_()
             self.seen.bias.zero_()
+            self.recall.bias.zero_()
             self.call_out.weight.mul_(.05)
             self.call_out.bias.fill_(-6)
 
@@ -234,8 +237,8 @@ class Mind(nn.Module):
 
     @staticmethod
     def sheets(links):
-        """The plastic connections as they lie between keys and ways out: (bodies, SHEETS, WAYS, KEYS)."""
-        return links[..., 0].unflatten(1, (SHEETS, WAYS, KEYS))
+        """The plastic connections as they lie between keys and ways out: (bodies, SHEETS, WAYS, KEYS). Of the numbers in the state of a connection two act: one that is quick, and one that lasts."""
+        return (links[..., 0] + links[..., -1]).unflatten(1, (SHEETS, WAYS, KEYS))
 
     @staticmethod
     def turn_to(x):
@@ -246,6 +249,11 @@ class Mind(nn.Module):
     def lean_on(k, sheet):
         """What plastic connections (bodies, .., WAYS, KEYS) make of keys (bodies, .., KEYS); it never gets louder than 3."""
         return 3 * torch.tanh((sheet @ k.unsqueeze(-1)).squeeze(-1) / 3)
+
+    def here(self, re, im):
+        """The keys by which hope is asked for in a state, whether it is lived or a ghost has come to it: (.., L, n, slots, pairs) -> (.., n, KEYS)."""
+        x = torch.cat([re[..., :2, :, :, :].flatten(-2), im[..., :2, :, :, :].flatten(-2)], -1)
+        return self.turn_to(self.key_here(x.movedim(-3, -2).flatten(-2)))
 
     def foresee(self, level: int, re, im, mu, above, read, links, dt, quick):
         """Rows of bodies, one level, any distance: where its latent will be, and the hidden layer that knows what will come of it. Leading dimensions before the rows are other moves for the same rows."""
@@ -306,7 +314,7 @@ class Mind(nn.Module):
         wide = tick.unsqueeze(-1)
         h = h_per.mean(0)
         # how utility moved, and what the connections make of all this
-        way = self.turn_to(self.key_now(h))
+        way = self.here(re, im)
         hope = (self.mood(h) + self.lean_on(way, self.sheets(s["links"])[:, -1]) @ self.tell_hope).squeeze(-1)
         moved = (now["gain"] + now["fade"] * hope - s["hope"]).detach().clamp(-4, 4)
         d = torch.bmm(first.flatten(-2) * sure.view(1, -1, 1), self.tell.transpose(1, 2)).transpose(0, 1)
@@ -348,18 +356,21 @@ class Mind(nn.Module):
         x = self.ask(h)
         return F.layer_norm(x[..., :KNOT], (KNOT,)), 1 + 4 * F.softplus(x[..., KNOT])
 
-    def think(self, h, stand: tuple, ground: tuple, world: "Mind"):
-        """One inner step. The operations string themselves together through their gates. One of them asks `world`, the world model as it is, what the stretch in mind would lead to; thought then stands
-        there, as far as another gate lets it. It may turn wherever it likes, but it grows no larger: the first step learns to arrive where long thought arrived, and what only grew would grow without end.
-        h: (rows, WIDE); stand: where thought stands, a latent and its partner; ground: what stays as it is meanwhile."""
+    def think(self, h, stand: tuple, ground: tuple, world: "Mind", look):
+        """One inner step. The operations string themselves together through their gates. One of them asks `world`, the world model as it is, what the stretch in mind would lead to, and remembers what is written
+        there and what this visit has taught of such a place; thought then stands there, as far as another gate lets it, and may go on from there: so it walks through places where the body is not. It may turn
+        wherever it likes, but it grows no larger: the first step learns to arrive where long thought arrived, and what only grew would grow without end.
+        h: (rows, WIDE); stand: where thought stands on the two lower levels, latents and their partners, (2, rows, slots, pairs); ground: what stays as it is meanwhile; look: see notes.py."""
         gate = Ajar.apply(self.op_gate(h))
         want, lasts = self.asks(h)
-        above, read, links = ground
-        ahead, side, deep = world.foresee(0, *stand, want, above, read, links, lasts, torch.ones(len(h), SLOTS, device=h.device))
+        above, read, heed, links = ground
+        ends = [world.foresee(level, stand[0][level], stand[1][level], want, above[level], read, links, lasts, torch.ones(len(h), SLOTS, device=h.device)) for level in (0, 1)]
+        ahead, side = (torch.stack([e[i] for e in ends]) for i in (0, 1))
+        told = [self.listen(heed, look(ahead[1], side[1]).detach()), self.lean_on(world.here(ahead, side), self.sheets(links)[:, -1])]
         go = gate[:, OPS:OPS + 1].unsqueeze(-1)
         stand = (torch.lerp(stand[0], ahead, go), torch.lerp(stand[1], side, go))
         ops = F.silu(self.op_in(h)).unflatten(1, (OPS, WAIST)) * gate[:, :OPS].unsqueeze(-1)
-        new = h + self.op_out(ops.flatten(1)) + gate[:, OPS + 1:] * self.seen(torch.cat([ahead.flatten(1), deep], 1))
+        new = h + self.op_out(ops.flatten(1)) + gate[:, OPS + 1:] * (self.seen(torch.cat([ahead[0].flatten(1), ends[0][2]], 1)) + self.recall(torch.cat([ahead[1].flatten(1), *told], 1)))
         was, size = (x.square().mean(1, keepdim=True) + 1e-6 for x in (h, new))
         return new * (was / size).clamp_max(1).sqrt(), stand
 

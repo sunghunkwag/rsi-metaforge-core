@@ -252,7 +252,7 @@ class Learner:
             sign["share"] = float(off.square().mean() / (off.square().mean() + (centre - centre.mean(1, keepdim=True)).square().mean()))
             sign["within"] = (1 - (raw * N * sure.unsqueeze(1)).sum((0, 2)) / ((o["first"] + o["adds"]).square().sum(-1) * sure.unsqueeze(1)).sum((0, 2)).clamp_min(1e-6)).tolist()    # what was learned in the visit saves this share of the error
             sign["places"] = (1 - (wrong * sure.unsqueeze(1)).sum((0, 2)) / (raw * sure.unsqueeze(1)).sum((0, 2)).clamp_min(1e-6)).tolist()    # and what was left at the places of the stretch this share of the rest
-            sign["links"] = float(o["links"][-1, ..., 0].square().mean().sqrt())
+            sign["links"] = [float(o["links"][-1, ..., k].square().mean().sqrt()) for k in (0, -1)]      # what is quick in them, and what lasts
             sign["hint"] = float(o["hint"].square().mean().sqrt())
             sign["read"] = float(o["read"].square().mean().sqrt())
         return sign
@@ -318,15 +318,16 @@ class Learner:
         rows = torch.nonzero(deep > 0).squeeze(-1)
         if not len(rows):
             return h, stood
-        ground = [v[rows] for v in (mind.above(o["re"], o["im"], o["want"])[:, 0].flatten(0, 1).detach(), o["read"].flatten(0, 1).detach(), o["links"].flatten(0, 1).detach())]
-        x, stand, out, left = flat[rows], [o[k][:, 0].flatten(0, 1).detach()[rows] for k in ("re", "im")], flat, deep[rows]
+        above, *rest = (v.flatten(0, 1).detach() for v in (mind.above(o["re"], o["im"], o["want"]).transpose(1, 2), o["read"], o["heed"], o["links"]))
+        x, stand, out, left = flat[rows], [o[k][:, :2].transpose(1, 2).flatten(0, 1).detach()[rows].transpose(0, 1) for k in ("re", "im")], flat, deep[rows]
         while len(rows):
             stood.append((rows, x))
-            x, stand = mind.think(x, stand, ground, self.still)
+            ground = (above[rows].transpose(0, 1), *(v[rows] for v in rest))
+            x, stand = mind.think(x, stand, ground, self.still, lambda x, y: o["notes"].read(where(o["notes"].gates, x, y), rows % b["bodies"], rows // b["bodies"] + 1))     # noqa: B023
             left = left - 1
             on, end = torch.nonzero(left > 0).squeeze(-1), torch.nonzero(left == 0).squeeze(-1)
             out = out.index_put((rows[end],), x[end])
-            rows, x, stand, ground, left = rows[on], x[on], [v[on] for v in stand], [v[on] for v in ground], left[on]
+            rows, x, stand, left = rows[on], x[on], [v[:, on] for v in stand], left[on]
         return out.view_as(h), stood
 
     def steer(self, b: dict, o: dict, h, wrong, per):
@@ -513,12 +514,13 @@ class Learner:
                 v = o[k].transpose(1, 2).flatten(0, 1)
                 x, y = v[at_a].transpose(0, 1), v[at_z].transpose(0, 1)
                 s[k] = torch.where(half.view(1, n, SLOTS, *[1] * (x.ndim - 3)), x, y) if k in ("re", "im", "q") else x
-            for k in ("read", "heed", "hint"):
+            for k in ("read", "heed"):
                 s[k] = o[k].flatten(0, 1)[at_a]
             thin = torch.from_numpy(np.argsort(dice.random((n, KEYS)), 1) < KEYS // 2).to(dev)  # which threads of the plastic sheets
             thin = thin.repeat(1, SHEETS * WAYS).unsqueeze(-1) | (at_a == at_z).view(-1, 1, 1)
             links = o["links"].flatten(0, 1)
-            links = torch.where(thin, links[at_a], links[at_z])
+            s["links"] = torch.where(thin, links[at_a], links[at_z])
+            s["hint"] = still.lean_on(still.here(s["re"], s["im"]), still.sheets(s["links"])[:, -1])
             news, aim = o["news"].flatten(0, 1)[at_a], o["aim"].flatten(0, 1)[at_a]
             weigh = (torch.tensor(WEIGHTS, device=dev)[b["own"].long()] / mind.size)[torch.from_numpy(a).to(dev)]
             # the hand: fingers of both, at most half of the places under it for each
@@ -538,8 +540,8 @@ class Learner:
         lp = mind.lean(mind.finger_core(mind.core(mind.context(s, news, aim))), code, mark, hand)
         hands, told = self.hold(lp, hand, mind.touch(torch.cat([code, mark], 1)).detach(), many[who[hand["joint"]]])
         with torch.no_grad():
-            re, im = go(still, {**s, "links": links}, *held(still, hands, b["dt"].flatten()[at_a].clamp(1, 16)))
-            good, _ = how_good(still, s, re, im, news, aim, weigh, lambda x, y: o["notes"].read(where(o["notes"].gates, x, y), torch.from_numpy(a).to(dev), torch.from_numpy(ta).to(dev)))
+            re, im = go(still, s, *held(still, hands, b["dt"].flatten()[at_a].clamp(1, 16)))
+            good, _ = how_good(still, s, re, im, news, aim, weigh, lambda x, y: o["notes"].read(where(o["notes"].gates, x, y), torch.from_numpy(a).to(dev), torch.from_numpy(ta + 1).to(dev)))
             pull = (2 * (good - good.mean(0)) / (good.std(0) + .05)).softmax(0) - 1 / GHOSTS
         return -.1 * (told(lp) * many * pull).sum(0).mean(), float(good.std(0).mean())
 
@@ -588,13 +590,13 @@ class Learner:
         with torch.no_grad():
             def flat(name, i):                                                                 # (T, [levels,] bodies, ..) at flat places
                 return o[name].transpose(1, 2).flatten(0, 1)[i].transpose(0, 1) if name in PER_LEVEL else o[name].flatten(0, 1)[i]
-            here, there = ({key: flat(key, i) for key in ("re", "im", "q", "want", "since", "clock", "read", "heed", "hint")} for i in (spot, end))
+            here, there = ({key: flat(key, i) for key in ("re", "im", "q", "want", "since", "clock", "read", "heed", "hint", "links")} for i in (spot, end))
             long = o["time"].flatten()[end] - o["time"].flatten()[spot]
             does, far = held(mind, hands, long / REACH)
             did = mind.stretch(flat("trace", end), flat("trace", spot), long)
-            re, im = go(mind, {**here, "links": flat("links", spot)}, torch.cat([did.unsqueeze(0), does]), torch.cat([long.unsqueeze(0), far]))
+            re, im = go(mind, here, torch.cat([did.unsqueeze(0), does]), torch.cat([long.unsqueeze(0), far]))
             good, _ = how_good(mind, there, there["re"][:2] + re[1:] - re[:1], there["im"][:2] + im[1:] - im[:1], flat("news", end), flat("aim", spot), weigh[spot % bodies],
-                               lambda x, y: o["notes"].read(where(o["notes"].gates, x, y), spot % bodies, end // bodies))
+                               lambda x, y: o["notes"].read(where(o["notes"].gates, x, y), spot % bodies, end // bodies + 1))
             off = (o["y"][:2, 1:].flatten(1, 2)[:, end] - re[0].flatten(-2)).square().mean(-1) / mind.spread[:2, None]
             trust, wide = (1 - off.mean(0)).clamp(0, 1), good.std(0)
             pull = ((2 * (good - good.mean(0)) / (wide + .05)).softmax(0) - 1 / GHOSTS) * trust

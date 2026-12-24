@@ -21,24 +21,22 @@ behind it: a fenced Python interpreter, the Metamath checker, a reader of molecu
 
 **What came last.**
 
+* Thought walks through its memory. Where a stretch of moves that it has in mind would lead, it reads the notes that lie there and what this visit has taught of such a place, and goes on from there.
+* Hope is asked where a ghost has come to: its plastic sheet takes its keys from the lower states, which ghosts have as well. So what a visit has taught of what pays moves the hand at once.
+* Of the numbers in the state of a plastic connection two act, one that is quick and one that lasts. Before, what the first minutes of a visit had taught was gone after some dozen moments.
+* Goals grow. What is reached lies farther away the next time, what is not reached in time lies nearer, in every family by itself: a body gets there in about half of its tries.
 * Living cells (`living.py`): the curated models of BioModels as worlds. Some of their rates lie under the hands.
-* Every kind of plastic sheet has a share of its own in the law of learning. Held against the plainest rule there is on the same connections, the law had been the weaker one on every level.
+* Every kind of plastic sheet has a share of its own in the law of learning, and the law is taught at a distance: what a body has learned by the end of one stretch is tried at another time of the visit, and by
+  another visitor of the same world, with nothing of what was learned in between.
 * The library answers sheet by sheet: a body may go on with the quick things of one world and the slow things of another. An entry goes on where it was better beyond doubt over the moments just lived.
-* The field has places. At every place lies what was not foreseen there; every body has a field of its own and there is one of all. Slow weights and plastic connections do not have to learn what is known to lie there.
-* Ghosts run ahead (`ahead.py`). Before a hand moves, chance is drawn eight times over, and each of these chances sends a ghost through the world model; the one that gets to the best place moves the hand. The
-  same decides which skill is called, and a skill that was called is carried through.
-* A goal is no place but a change: what one ghost has brought about and the others have not. How much of it is done is felt at every moment. Before that, bodies drifted away from their goals; now they get on.
-* What if the hand had held something else for eight moments? Eight ways of holding it, reckoned from what really came, teach instinct and thought at every update.
-* Practice. Whatever one of these hands would bring about and the others would not is wished for once, so that instinct comes to know which hand it takes to change what.
-* Scent (`scent.py`). What the world was like shortly before something was gained is a goal for the bodies that play the game, believed as far as it has foretold what came.
 * Notes (`notes.py`). At every moment a body writes a note in a code that nobody has chosen, and leaves it at all the places it has just come through. So what lies at a place is what came after it, in the
-  mind's own words. Whoever stands there later reads it, in this body or in another, and so does every ghost that is sent there. They take the place of the old small field, which nobody read any more.
-* The law of learning is taught at a distance. What a body has learned by the end of one stretch is tried at another time of the visit, and by another visitor of the same world, with nothing of what was
-  learned in between.
-* Dreams. Ghosts run ahead in worlds crossed from two unrelated ones, and instinct learns from where they come to. Before every stretch a body dreams once: skills of its own, skills of a stranger and blends
-  of both are carried through such a world, and the one that gets farthest lies within its reach from then on.
-* A step of an upper level goes on until what was known at its beginning has lost half of its worth (three quarters on the level above it), or until something surprises it.
-* Thought can no longer grow without end, and its gates never shut for good.
+  mind's own words, for whoever stands there later, in this body or in another, and for every ghost that is sent there.
+* Dreams. Ghosts run ahead in worlds crossed from two unrelated ones, and instinct learns from where they come to. Before every stretch a body dreams once: the skill that gets farthest in such a world, its own, a
+  stranger's or a blend of both, lies within its reach from then on.
+
+**What it stands on.** The field has places, and at each lies what was not foreseen there (`places.py`). Ghosts run ahead before a hand moves, one for each of eight chances, and the one that gets to the best
+place moves it (`ahead.py`). A goal is no place but a change: what one ghost has brought about and the others have not. What if the hand had held something else, and practice of whatever that would have brought about,
+teach instinct at every update. Scent (`scent.py`): what the world was like shortly before something was gained is a goal for the bodies that play the game.
 
 **Newest checkpoint.** On the branch `liquid-mind/life`, in parts; its README says how to put it together. On the machine where it lives: `runs/liquid_mind/mind.pkl`, and the one laid aside before it `mind.pkl.old`.
 
