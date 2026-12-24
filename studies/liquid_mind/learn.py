@@ -14,7 +14,7 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-from .ahead import GHOSTS, REACH, go, held, how_good
+from .ahead import GHOSTS, REACH, changes, go, held, how_good
 from .cells import SIGReg
 from .memory import PER_LEVEL, T, put_together
 from .mind import FIELD_CELLS, FIELD_WIDE, KEYS, LEVELS, N, OFFER, PAIRS, SHEETS, SIGHT, SLOTS, STREAMS, TAU, TOUCH, WAYS, Mind
@@ -255,7 +255,7 @@ class Learner:
         aim, there = b["aim"], (b["aim"] != 0).any(-1, keepdim=True).float()                   # in its first moments a body has no goal yet
         way = (aim - o["y"][1, 1:].detach()) * there                                           # from before a goal was a change: it was a place
         aim = torch.where(b["old_goal"].view(1, -1, 1), way / way.square().sum(-1, keepdim=True).clamp_min(1e-6), aim)
-        o["aim"] = torch.cat([aim, there], -1) * b["own"].view(1, -1, 1)
+        o["aim"] = torch.cat([aim, there], -1) * (b["own"] | ~b["old_goal"]).view(1, -1, 1)    # and a body that plays the game follows a scent
         more, signs, before = self.steer(b, o, mind.core(mind.context(o, o["news"], o["aim"])), raw.detach(), per)
         with torch.no_grad():                                                                  # how much more of a move can be told from what came of it than was known before it was made: buttons, joints
             jointed = torch.zeros(T * bodies, dtype=torch.bool, device=dev).index_fill(0, free["at"][free["joint"]], True)
@@ -397,7 +397,9 @@ class Learner:
             mind.size.lerp_((adv.square() * whose).sum((0, 1)).div((T - 1) * whose.sum(0).clamp_min(1)).sqrt().clamp_min(.1), .05)
             pull = ((adv * weigh).sum(-1) * ratio[:-1]).clamp(-4, 4)
         ok = acts[:-1].float()
-        loss = {"worth": .3 * mind.scale.loss(worth[:-1], goal[:-1]).mean((0, 1)).sum()}
+        each = mind.scale.loss(worth[:-1], goal[:-1])                                          # what may be hoped for of a goal is learned by those that have one of their own
+        only = b["own"].view(1, -1, 1) * (bodies / b["own"].sum().clamp_min(1))
+        loss = {"worth": .3 * torch.cat([each[..., :3], each[..., 3:] * only], -1).mean((0, 1)).sum()}
         loss["hope"] = .1 * (o["hope"][:-1] - goal[:-1, :, 0]).square().mean()
         loss["skill"] = -.2 * ((choice[:-1] * per[:-1] * pull * ok).sum() / (chose[:-1] * ok).sum().clamp_min(1) + (called[:-1] * pull * ok).sum() / (asked[:-1] * ok).sum().clamp_min(1))
         loss["open"] = -.004 * (wide * acts).sum() / acts.sum().clamp_min(1)
@@ -422,7 +424,7 @@ class Learner:
         gone = (old - lived).clamp(0, 2)
         loss["learnable"] = .1 * (F.smooth_l1_loss(drop[:-1], gone, reduction="none") * aged).sum() / aged.sum().clamp_min(1)
         # the moves that were not made
-        loss["what_if"], also = self.what_if(b, o, lp, weigh, per)
+        loss["what_if"], loss["practice"], also = self.what_if(b, o, lp, weigh, per)
         with torch.no_grad():
             can, joints = (torch.zeros(T * bodies, device=dev).index_add(0, free["at"], torch.ones(len(free["at"]), device=dev)).view(T, bodies).clamp_min(1), joints.view(T, bodies))
             lift = torch.where(joints > 0, told / can + math.log(len(mind.values)), told + can.log())
@@ -551,12 +553,12 @@ class Learner:
 
     def what_if(self, b: dict, o: dict, lp: tuple, weigh, per):
         """What if the hand had held something else for a while? What really came in those moments, plus the difference between what the mind foresees for a hand that holds this or that and for the moves that were
-        really made."""
+        really made. And practice: whatever one of these hands would bring about and the others would not is wished for once, so that instinct comes to know which hand it takes to change what."""
         mind, dev, bodies, free = self.mind, self.device, b["bodies"], b["free"]
         amiss = (b["jump"] | ~b["sure"]).int().cumsum(0)
         spots = np.flatnonzero((b["acts"][:-REACH] & b["sure"][:-REACH] & (amiss[REACH:] == amiss[:-REACH])).flatten().cpu().numpy())
         if len(spots) < 8:
-            return torch.zeros((), device=dev), {"if_gap": 0., "if_trust": 0., "if_moved": 0.}
+            return torch.zeros((), device=dev), torch.zeros((), device=dev), {"if_gap": 0., "if_trust": 0., "if_moved": 0., "knack": 0.}
         spots = np.sort(self.dice.choice(spots, min(IFS, len(spots)), replace=False))
         spot = torch.from_numpy(spots).to(dev)
         end, n = spot + REACH * bodies, len(spots)
@@ -565,14 +567,13 @@ class Learner:
             place[spot] = torch.arange(n, device=dev)
             rows = torch.nonzero(place[free["at"]] >= 0).squeeze(-1)                           # their fingers, in the flat list
             at, f = place[free["at"][rows]], mind.touch(torch.cat([o["code"][rows], o["sign"][rows]], 1))
-            # other moves, as the body would choose them now
+            # moves as the body would choose them now, and none that it would no longer make: what is held against those would have no end
             is_joint = torch.zeros(len(free["at"]), dtype=torch.bool, device=dev)
             is_joint[free["joint"]] = True
             joint = is_joint[rows]
-            noise = -torch.log(-torch.log(torch.rand(GHOSTS - 1, n, FINGERS, device=dev).clamp(1e-9, 1 - 1e-7)))
-            other = (lp[0][spot] + noise).argmax(-1)                                           # (others, spots): place under the hand
-            chosen = (free["slot"][rows].unsqueeze(0) == other[:, at]) & ~joint
-            chosen = torch.cat([((free["pick"][rows] == 1) & ~joint).unsqueeze(0), chosen])    # the move really made comes first
+            noise = -torch.log(-torch.log(torch.rand(GHOSTS, n, FINGERS, device=dev).clamp(1e-9, 1 - 1e-7)))
+            pressed = (lp[0][spot] + noise).argmax(-1)                                         # (ghosts, spots): place under the hand
+            chosen = (free["slot"][rows].unsqueeze(0) == pressed[:, at]) & ~joint
             w1 = chosen.float()
             w2 = w1.clone()
             order = torch.full((len(free["at"]),), -1, dtype=torch.long, device=dev)
@@ -581,8 +582,7 @@ class Learner:
             turned = None
             if len(jr):
                 lj = lp[1][order[jr]]
-                turned = (lj + -torch.log(-torch.log(torch.rand(GHOSTS - 1, *lj.shape, device=dev).clamp(1e-9, 1 - 1e-7)))).argmax(-1)
-                turned = torch.cat([free["pick"][jr].unsqueeze(0), turned])
+                turned = (lj + -torch.log(-torch.log(torch.rand(GHOSTS, *lj.shape, device=dev).clamp(1e-9, 1 - 1e-7)))).argmax(-1)
                 v, scale = mind.values[turned], per.flatten()[free["at"][jr]]
                 w1[:, joint], w2[:, joint] = v * scale, v * v * scale
             hand = torch.zeros(GHOSTS, n, TOUCH, device=dev).index_add(1, at, w1.unsqueeze(-1) * f[:, :TOUCH] + w2.unsqueeze(-1) * f[:, TOUCH:])
@@ -598,11 +598,21 @@ class Learner:
             off = (o["y"][:2, 1:].flatten(1, 2)[:, end] - re[0].flatten(-2)).square().mean(-1) / mind.spread[:2, None]
             trust, wide = (1 - off.mean(0)).clamp(0, 1), good.std(0)
             pull = ((2 * (good - good.mean(0)) / (wide + .05)).softmax(0) - 1 / GHOSTS) * trust
-        # how likely each of these moves is
-        told = torch.zeros(GHOSTS, n, device=dev)
-        hit = torch.nonzero(chosen)
-        told = told.index_put((hit[:, 0], at[hit[:, 1]]), lp[0][spot][at[hit[:, 1]], free["slot"][rows][hit[:, 1]]])
-        if turned is not None:
-            told = told.index_add(1, at[joint], lp[1][order[jr]].expand(GHOSTS, -1, -1).gather(-1, turned.unsqueeze(-1)).squeeze(-1))
-        loss = -.2 * (told * per.flatten()[spot] * pull).sum(0).mean()
-        return loss, {"if_gap": float(wide.mean()), "if_trust": float(trust.mean()), "if_moved": float((re[1:, 1] - re[1:, 1].mean(0)).square().mean() / mind.spread[1])}
+            wish, large = changes(re[1:])
+            which, all_ = torch.multinomial(large.T + 1e-9, 1).squeeze(1), torch.arange(n, device=dev)    # the larger changes more often
+            wish = torch.cat([wish[which, all_], torch.ones(n, 1, device=dev)], 1)
+            got = (re[1:, 1].flatten(-2) * wish[:, :N]).sum(-1)
+            aimed = (2 * (got - got.mean(0)) / (got.std(0) + .05)).softmax(0) * trust * (large[which, all_] > 1e-3 * mind.spread[1])
+
+        def told(buttons, joints):
+            """How likely each of these moves is."""
+            out, hit = torch.zeros(GHOSTS, n, device=dev), torch.nonzero(chosen)
+            out = out.index_put((hit[:, 0], at[hit[:, 1]]), buttons[at[hit[:, 1]], free["slot"][rows][hit[:, 1]]])
+            return out if turned is None else out.index_add(1, at[joint], joints.expand(GHOSTS, -1, -1).gather(-1, turned.unsqueeze(-1)).squeeze(-1))
+        own = per.flatten()[spot]
+        loss = -.2 * (told(lp[0][spot], lp[1][order[jr]]) * own * pull).sum(0).mean()
+        hand = {"at": at, "slot": free["slot"][rows], "joint": torch.nonzero(joint).squeeze(-1), "button": torch.nonzero(~joint).squeeze(-1)}
+        likely = told(*mind.lean(mind.finger_core(mind.core(mind.context(here, flat("news", spot), wish))), o["code"][rows], o["sign"][rows], hand)) * own
+        practice = -.2 * (likely * aimed).sum(0).mean()
+        return loss, practice, {"if_gap": float(wide.mean()), "if_trust": float(trust.mean()), "if_moved": float((re[1:, 1] - re[1:, 1].mean(0)).square().mean() / mind.spread[1]),
+                                "knack": float(((likely[which, all_] - likely.mean(0)).detach() * trust).sum() / trust.sum().clamp_min(1e-6))}

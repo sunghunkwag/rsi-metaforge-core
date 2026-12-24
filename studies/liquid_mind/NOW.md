@@ -26,6 +26,8 @@ behind it: a fenced Python interpreter, the Metamath checker, a reader of molecu
   same decides which skill is called, and a skill that was called is carried through.
 * A goal is no place but a change: what one ghost has brought about and the others have not. How much of it is done is felt at every moment. Before that, bodies drifted away from their goals; now they get on.
 * What if the hand had held something else for eight moments? Eight ways of holding it, reckoned from what really came, teach instinct and thought at every update.
+* Practice. Whatever one of these hands would bring about and the others would not is wished for once, so that instinct comes to know which hand it takes to change what.
+* Scent (`scent.py`). What the world was like shortly before something was gained is a goal for the bodies that play the game, believed as far as it has foretold what came.
 * A step of an upper level goes on until what was known at its beginning has lost half of its worth (three quarters on the level above it), or until something surprises it.
 * Thought can no longer grow without end, and its gates never shut for good.
 

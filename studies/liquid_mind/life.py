@@ -25,6 +25,7 @@ from .library import AGED, Library
 from .memory import PER_LEVEL, STATE, T, Memory, fold, glimpse, pack, rows_of_buttons, rows_of_joints, sort_pressed
 from .mind import CODE, DEEP, FIELD_CELLS, FIELD_WIDE, GIVE, KNOT, LEVELS, LINKS, N, OFFER, PLASTIC, SIGHT, SIGN, SLOTS, TOUCH, VALUES, WAYS, Mind
 from .push import RING, Pushers
+from .scent import HOLDS, blank, smell
 from .skills import Skills
 from .ways import Ways
 from .places import Places
@@ -94,7 +95,7 @@ class Life:
                 "held": np.zeros((b, SIGHTS), bool), "where": np.zeros((b, SIGHTS, WHERE), f),
                 # skills that are under way, those within reach, and goals of its own
                 "stack": np.zeros((b, STACK, KNOT), f), "left": np.zeros((b, STACK), f), "begun": np.zeros(b, bool), "offer": np.zeros((b, OFFER, KNOT), f), "offer_lasts": np.ones((b, OFFER), f),
-                "offer_of": np.full((b, OFFER), -1), "run": np.zeros((LEVELS, b), f), "own": np.zeros(b, bool), "aim": np.zeros((b, N), f), "aim_left": np.zeros(b, f), "aimed": np.zeros(b, bool), "along": np.zeros(b, f),
+                "offer_of": np.full((b, OFFER), -1), "run": np.zeros((LEVELS, b), f), "own": np.zeros(b, bool), "aim": np.zeros((b, N), f), "aim_left": np.zeros(b, f), "aimed": np.zeros(b, bool), "along": np.zeros(b, f), **blank(b),
                 # what chance favours, of the buttons and of the turns of every joint, and for how much longer
                 "luck": np.zeros((b, FINGERS), f), "luck_left": np.zeros(b, f), "sway": np.zeros((b, TURNS, len(VALUES)), f), "sway_left": np.zeros((b, TURNS), f)}
 
@@ -161,7 +162,7 @@ class Life:
         at = p["at"] = self.free_seats()[:b]
         s["visit"][at] = np.arange(self.count["visits"], self.count["visits"] + b)
         self.count["visits"] += b
-        for k in ("k", "age", "t", "clock", "lives", "dead", "flow", "square", "met", "held", "piece", "where", "high", "left", "stack", "begun", "who", "aim", "aimed", "aim_left", "along", "luck_left", "sway_left"):
+        for k in ("k", "age", "t", "clock", "lives", "dead", "flow", "square", "met", "held", "piece", "where", "high", "left", "stack", "begun", "who", "aim", "aimed", "aim_left", "along", "usual", "trail", "scent", "foretold", "luck_left", "sway_left"):
             s[k][at] = 0
         for seat in at.tolist():
             self.beside.pop(seat, None)
@@ -500,7 +501,13 @@ class Life:
             s["along"][rows] += made
             hit = aimed & (s["along"][rows] >= 1)
             s["aim_left"][rows] -= x["dt"]
-            s["aimed"][rows] = aimed & ~hit & (s["aim_left"][rows] > 0)
+            s["aimed"][rows] = np.where(own, aimed & ~hit & (s["aim_left"][rows] > 0), s["aimed"][rows])
+            # those that play the game follow a scent
+            change, trust = smell(s, rows, y[1].cpu().numpy(), x["gain"], x["cost"], x["jump"], x["sure"], float(mind.spread[1]))
+            due = np.flatnonzero(~own & (s["aim_left"][rows] <= 0))
+            s["aim"][rows[due]], s["aim_left"][rows[due]], s["aimed"][rows[due]] = change[due], HOLDS * x["dt"][due], trust[due] > .05
+            if (~own).any():
+                self.note(scent=trust[~own].mean(), foretold=(s["foretold"][rows, 4] * (s["foretold"][rows, 0] > 100))[~own].mean())
             self._steps(rows, x, o, tick.cpu().numpy(), since.cpu().numpy(), made.clip(-1, 1))
             lost = np.flatnonzero(own & ~s["aimed"][rows] & (age > 8) & acts)
             if len(lost):
@@ -571,6 +578,10 @@ class Life:
         other[2:5] = self.dice.random((3, len(jat))) < .25
         other[0], other[1] = moved, False
         lucks[0], lucks[1], sways[0] = luck, was[0], sway
+        some, all_ = np.argsort(-(buttons + self.dice.gumbel(size=buttons.shape)), 1), np.arange(n)
+        for k in range(2, min(GHOSTS, FINGERS)):                                               # no two of them press the same, as long as there is something else to press
+            pick = some[:, k - 2]
+            lucks[k, all_, pick] = np.where(buttons[all_, pick] > -1e6, (buttons + lucks[k]).max(1) - buttons[all_, pick] + 1, lucks[k, all_, pick])
         sways[1:] = np.where(other[1:, :, None], sways[1:], was[1])
         hand = self._hands(mind, rows, free, row, jat, (buttons + lucks).argmax(-1), (turns + sways).argmax(-1))
         good, done = self._ahead(mind, rows, state, news, aim, *held(mind, hand, self._ticks(rows)))
@@ -583,7 +594,7 @@ class Life:
         s["luck_left"][rows[i]], new[i] = for_[i], best[i] > 1
         sway[j] = s["sway"][rows[jat[j]], which[j]] = sways[best[jat[j]], j]
         s["sway_left"][rows[jat[j]], which[j]], moved[j] = for_[jat[j]] + 1, other[best[jat[j]], j]
-        keen, aimed = (good.max(0) - mean) / (wide + .05) / 2 * acts, np.flatnonzero(acts & (aim[:, N].cpu().numpy() > 0))
+        keen, aimed = (good.max(0) - mean) / (wide + .05) / 2 * acts, np.flatnonzero(acts & s["own"][rows] & s["aimed"][rows])
         self.note(ran=(best > 1).sum() / max(acts.sum(), 1), keen=keen.sum() / max(acts.sum(), 1), nearer=(done[best, np.arange(n)] - done.mean(0))[aimed].mean() / REACH if len(aimed) else 0.)
         return keen, good[best, np.arange(n)]
 
