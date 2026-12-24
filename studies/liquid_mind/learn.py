@@ -61,7 +61,7 @@ class Learner:
 
     def fields(self, b: dict) -> dict:
         """What the field was before every moment of every stretch; and for bodies that lived at the same time, how it changed in the rounds of the first of them."""
-        dev, bodies = self.device, b["bodies"]
+        dev = self.device
         if self.past is None:
             return {"seen": torch.zeros(T, 1, FIELD_CELLS, FIELD_WIDE, device=dev), "groups": 0}
         field, wrote = self.past
@@ -337,7 +337,8 @@ class Learner:
                 goal[t] = value[t] + back
                 whole[t] = (jumps[t] * weigh).sum(-1) + fade[t, :, 0] * whole[t + 1] * ~b["tick"][t + 1, 1]    # what this step of the second level brought, from here to its end
             adv = reward + fade * goal[1:] - value[:-1]
-            mind.size.lerp_((adv.square() * torch.stack([~b["own"], ~b["own"] | b["own"], ~b["own"] | b["own"], b["own"]], -1)).sum((0, 1)).div((T - 1) * torch.stack([(~b["own"]).sum(), *[b["own"].new_tensor(bodies, dtype=torch.long)] * 2, b["own"].sum()]).clamp_min(1)).sqrt().clamp_min(.1), .05)
+            whose = torch.stack([~b["own"], torch.ones_like(b["own"]), torch.ones_like(b["own"]), b["own"]], -1)    # which bodies each stream is for
+            mind.size.lerp_((adv.square() * whose).sum((0, 1)).div((T - 1) * whose.sum(0).clamp_min(1)).sqrt().clamp_min(.1), .05)
             pull = ((adv * weigh).sum(-1) * ratio[:-1]).clamp(-4, 4)
         ok = acts[:-1].float()
         loss = {"worth": .3 * mind.scale.loss(worth[:-1], goal[:-1]).mean((0, 1)).sum()}
@@ -376,7 +377,7 @@ class Learner:
 
     def instinct(self, first, h, wish, value, stood: list, weigh) -> tuple:
         if not stood:
-            return torch.zeros((), device=h.device), {"moved_on": 0.}
+            return torch.zeros((), device=h.device), {"moved_on": 0., "leapt": 0., "thought_of": 0.}
         mind, n = self.mind, len(h.flatten(0, 1))
         with torch.no_grad():
             end, wish, value, weigh = h.flatten(0, 1), wish.flatten(0, 1), value.flatten(0, 1), weigh.expand(T, -1, -1).flatten(0, 1)

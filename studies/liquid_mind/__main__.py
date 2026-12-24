@@ -1,4 +1,6 @@
-"""One command for the whole life: `python -m studies.liquid_mind`. It begins the life, or goes on exactly where the newest checkpoint stopped."""
+"""One command for the whole life: `python -m studies.liquid_mind`. It begins the life, or goes on exactly where the newest checkpoint stopped. Where there are GPUs, the mind lives on the first and
+learns on all of them, in more bodies and with more stretches at once; a life may go from one kind of machine to the other and back.
+"""
 from __future__ import annotations
 
 import argparse
@@ -7,6 +9,7 @@ import signal
 import time
 
 os.environ.setdefault("OMP_WAIT_POLICY", "PASSIVE")                                            # threads that wait must not take the machine from the worlds and the pushers
+import numpy as np                                                                             # noqa: E402
 import torch                                                                                   # noqa: E402
 
 from .life import Life                                                                         # noqa: E402
@@ -16,7 +19,7 @@ def line(life: Life, signs: list, spent: dict) -> str:
     """The vital signs of one window, to find what is dead; nothing here says how good the mind is."""
     if not signs:
         return f"ch{life.count['chapter']} {life.count['moments']} moments, nothing to learn from yet"
-    mean = {k: (sum(s[k] for s in signs) / len(signs) if not isinstance(signs[0][k], list) else [sum(s[k][i] for s in signs) / len(signs) for i in range(len(signs[0][k]))]) for k in signs[0]}
+    mean = {k: np.mean([s[k] for s in signs if k in s], 0).tolist() for k in {k: 0 for s in signs for k in s}}
     show = lambda v: "/".join(f"{x:.2f}" for x in v) if isinstance(v, list) else f"{v:.3g}"                                                                                                 # noqa: E731
     c = life.count
     return (f"ch{c['chapter']} up{life.pushers.steps} {c['moments'] / 1e6:.3f}M moments {c['visits']} visits {len(life.packs)} packs {int((life.seat['visit'] >= 0).sum())} bodies {c['seconds'] / 60:.1f} min | "
@@ -29,20 +32,24 @@ def main():
     a.add_argument("--path", default="runs/liquid_mind/mind.pkl")
     a.add_argument("--minutes", type=float, default=1e9)
     a.add_argument("--save", type=float, default=10, help="minutes between checkpoints")
-    a.add_argument("--seats", type=int, default=224)
-    a.add_argument("--batch", type=int, default=64)
-    a.add_argument("--again", type=int, default=3, help="how often a stretch is learned from once more")
-    a.add_argument("--room", type=float, default=.8, help="gigabytes of memory for what was lived")
+    gpus = torch.cuda.device_count()
+    a.add_argument("--device", default="cuda:0" if gpus else "cpu", help="where the mind lives")
+    a.add_argument("--devices", default=",".join(f"cuda:{i}" for i in range(gpus)) or "cpu,cpu,cpu,cpu", help="where it learns, one process for each")
+    a.add_argument("--seats", type=int, default=384 if gpus else 224)
+    a.add_argument("--batch", type=int, default=256 * gpus or 64, help="stretches in one update")
+    a.add_argument("--again", type=float, default=0 if gpus else 3, help="how often a stretch is learned from once more; 0: as often as the machine allows")
+    a.add_argument("--room", type=float, default=4 if gpus else .8, help="gigabytes of memory for what was lived")
     a.add_argument("--threads", type=int, default=2, help="for living; the worlds and the pushers have processes of their own")
     a.add_argument("--workers", type=int, default=os.cpu_count())
     a = a.parse_args()
     torch.set_num_threads(a.threads)
     os.makedirs(os.path.dirname(a.path) or ".", exist_ok=True)
+    size = {"seats": a.seats, "batch": a.batch, "again": a.again, "room": a.room * 1e9, "workers": a.workers, "device": a.device, "devices": a.devices.split(",")}
     if os.path.exists(a.path):
-        life = Life.take_up(a.path, a.workers)
+        life = Life.take_up(a.path, **size)
         print(f"goes on at chapter {life.count['chapter']}", flush=True)
     else:
-        life = Life(a.seats, batch=a.batch, again=a.again, room=a.room * 1e9, workers=a.workers)
+        life = Life(**size)
         print("begins with", sum(p.numel() for p in life.mind.parameters()), "slow weights", flush=True)
     stop = []
     signal.signal(signal.SIGTERM, lambda *_: stop.append(1))

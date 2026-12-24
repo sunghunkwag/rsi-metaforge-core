@@ -10,6 +10,7 @@ import multiprocessing as mp
 import os
 import shutil
 import signal
+import sys
 import tempfile
 import time
 import traceback
@@ -30,7 +31,7 @@ def share(seats: int, pieces: int, name: str | None = None):
     for k, v in plan.items():
         offsets[k] = total
         total += -(-int(np.prod(sizes[k])) * v.dtype.itemsize // 64) * 64
-    room = shared_memory.SharedMemory(name=name, create=name is None, size=total, track=name is None)
+    room = shared_memory.SharedMemory(name=name, create=name is None, size=total, **({"track": name is None} if sys.version_info >= (3, 13) else {}))
     now = {k: np.ndarray(sizes[k], v.dtype, room.buf, offsets[k]) for k, v in plan.items()}
     if name is None:
         for k in now:
@@ -43,6 +44,34 @@ def tidy() -> float:
     ctypes.CDLL("libc.so.6").malloc_trim(0)
     with open("/proc/self/smaps_rollup") as f:
         return sum(int(line.split()[1]) for line in f if line.startswith(("Private_Dirty", "Private_Clean"))) / 1024
+
+
+def machine() -> tuple:
+    """How many megabytes the mind and its worlds may take here, and how many of them are free: what the system says or the fence around this program, whichever is tighter."""
+    with open("/proc/meminfo") as f:
+        told = {line.split(":")[0]: int(line.split()[1]) / 1024 for line in f}
+    total, free = told["MemTotal"], told["MemAvailable"]
+    with open("/proc/self/cgroup") as f:
+        fences = [line.strip().split(":", 2)[1:] for line in f]
+    for kinds, path in fences:
+        if kinds and "memory" not in kinds.split(","):
+            continue
+        root, most, names = ("/sys/fs/cgroup/memory", "memory.limit_in_bytes", ("total_rss", "total_shmem")) if kinds else ("/sys/fs/cgroup", "memory.max", ("anon", "shmem"))
+        path = path.strip("/")
+        while True:                                                                            # every fence up to the outermost
+            try:
+                with open(os.path.join(root, path, most)) as f:
+                    most_ = float(f.read()) / 2 ** 20                                          # "max", where there is no fence, is no number
+                with open(os.path.join(root, path, "memory.stat")) as f:
+                    stat = dict(line.split() for line in f)
+                if most_ < told["MemTotal"]:
+                    total, free = min(total, most_), min(free, most_ - sum(int(stat[k]) for k in names) / 2 ** 20)
+            except (OSError, ValueError, KeyError):
+                pass
+            if not path:
+                break
+            path = os.path.dirname(path)
+    return total, free
 
 
 def helper(pipe, name: str, seats: int, pieces: int, hand: int):
@@ -60,7 +89,7 @@ def helper(pipe, name: str, seats: int, pieces: int, hand: int):
     def work():
         order = pipe.recv_bytes()
         if order[:1] == b"s":                                                                  # one moment in the packs that are named
-            spent = []
+            spent, i = [], -1
             try:
                 for i in np.frombuffer(order, np.int32, offset=4).tolist():
                     now["busy"][hand] = i                                                      # should this be the last thing the helper does, the mind knows where not to go
@@ -69,7 +98,7 @@ def helper(pipe, name: str, seats: int, pieces: int, hand: int):
                     pack.step(moves, now, at)
                     spent.append(time.perf_counter() - began)
             except Exception:                                                                  # noqa: BLE001 - told to the mind, which stops
-                spent = f"{pack.name}: {traceback.format_exc()}"
+                spent = f"{packs[i].name if i in packs else i}: {traceback.format_exc()}"
             pipe.send(spent)
             return True
         what, *rest = pipe.recv()
@@ -126,13 +155,14 @@ class Crew:
     def __init__(self, hands: int, seats: int, pieces: int):
         self.seats, self.pieces, self.context = seats, pieces, mp.get_context("spawn")
         self.room, self.now = share(seats, pieces)
-        self.pipes, self.jobs = [None] * hands, [None] * hands
+        self.pipes, self.jobs, self.term = [None] * hands, [None] * hands, [0] * hands         # term: how often a new helper has taken this place; what the last one held is gone with it
         self.order = [deque() for _ in range(hands)]                                           # what still has to be sent to every helper; one thing at a time, or both sides wait for each other
         self.busy, self.answers, self.asked, self.held = [None] * hands, {}, 0, np.zeros(hands)     # held: megabytes in the hands of every helper
         for hand in range(hands):
             self._hire(hand)
 
     def _hire(self, hand: int):
+        self.term[hand] += 1
         self.pipes[hand], theirs = self.context.Pipe()
         self.jobs[hand] = self.context.Process(target=helper, args=(theirs, self.room.name, self.seats, self.pieces, hand), daemon=True)
         self.jobs[hand].start()
@@ -153,15 +183,23 @@ class Crew:
         self.held[hand] = 0
         return culprit
 
-    def renew(self, hand: int):
-        """A helper without packs goes, with all that engines have left in its memory, and a new one comes."""
+    def renew(self, hand: int, patience: float = 10.):
+        """A helper goes, with all that engines have left in its memory, and a new one comes."""
         try:
             self.pipes[hand].send_bytes(b"o")
             self.pipes[hand].send(("end",))
         except OSError:
             pass
-        self.jobs[hand].join(10)
+        self.jobs[hand].join(patience)
         self._bury(hand)
+
+    def weigh(self, hand: int) -> float:
+        """Megabytes a helper holds at this moment, as the system counts them."""
+        try:
+            with open(f"/proc/{self.jobs[hand].pid}/smaps_rollup") as f:
+                return sum(int(line.split()[1]) for line in f if line.startswith(("Private_Dirty", "Private_Clean"))) / 1024
+        except OSError:
+            return 0.
 
     @staticmethod
     def _sweep(job):

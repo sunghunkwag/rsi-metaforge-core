@@ -198,7 +198,7 @@ class Pushers:
         for _ in range(self.open * self.hands):
             rank, x = self._hear()
             per[rank].append(x)
-        out = [{k: (np.mean([s[k] for s in same], 0).tolist()) for k in same[0]} for same in zip(*per)]
+        out = [{k: np.mean([s[k] for s in same if k in s], 0).tolist() for k in {k: 0 for s in same for k in s}} for same in zip(*per)]
         self.open = 0
         return out
 

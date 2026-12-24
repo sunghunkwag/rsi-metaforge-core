@@ -116,7 +116,7 @@ class Mind(nn.Module):
     def look(self, piece, where):
         """The same small column reads every piece, whatever it is cut from."""
         x = torch.cat([piece.float().mul_(2 / 255).sub_(1), where], 1)
-        with torch.autocast(x.device.type, dtype=torch.bfloat16 if x.device.type == "cpu" else torch.float16):
+        with torch.autocast("cpu", dtype=torch.bfloat16, enabled=x.device.type == "cpu"):
             o = self.eye(x)
         return o.float()
 
