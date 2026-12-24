@@ -1,0 +1,368 @@
+"""The mind: one set of slow weights that hundreds of bodies wear at the same moment.
+
+sense    the same small recurrent column reads every piece of any sight; what is where is bound together for a whole body
+field    one live field of vectors; every body writes to it and reads from it through gates set by its own state, and the field stirs by itself between two moments
+core     a fast and a slow state; together with the plastic connections it is the world model that thought consults
+law      every plastic connection has a state of its own, changed at every moment by one small recurrent cell that all of them share; no learning formula is written into it
+thought  inner steps between two moments, as many as seem worth it; the first one is trained to arrive at once where long thought arrived
+hand     buttons, joints and whole moves, each known only by what it has done so far in this visit, in a code kept up by one shared rule
+
+Everything a body does at one moment happens in `moment.py`. With gradients on, sixteen or so moments in a row are one graph, through which `learn.py` sends one fixed gradient rule.
+"""
+from __future__ import annotations
+
+import math
+from contextlib import contextmanager
+
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+from .config import Size
+
+POS = 20                                                         # numbers that say where in a sight a piece lies
+HALF = None                                                      # matrix products in half precision (set by `use_half`)
+
+
+def use_half(name: str, device: str):
+    """Half precision for matrix products, where the processor multiplies such matrices in hardware."""
+    global HALF
+    HALF = None
+    if name and device == "cpu":
+        try:
+            flags = open("/proc/cpuinfo").read(20000)
+        except OSError:
+            flags = ""
+        if "amx_bf16" in flags or "avx512_bf16" in flags:
+            HALF = getattr(torch, name)
+
+
+def room(n: int) -> int:
+    """The processor's matrix kernels are made to measure for every shape. So that a few shapes do for all, lists are rounded up."""
+    if n <= 16:
+        return 16
+    k = 1 << ((n - 1).bit_length() - 1)
+    return next(x for x in (k * 5 // 4, k * 3 // 2, k * 7 // 4, 2 * k) if x >= n)
+
+
+def wide(x):
+    n = len(x)
+    m = room(n)
+    if m == n:
+        return x.to(HALF)
+    out = torch.zeros(m, x.shape[1], dtype=HALF)
+    out[:n] = x
+    return out
+
+
+class Times(torch.autograd.Function):
+    """x W + b in half precision. What the weights are owed is only noted down on the way back and paid in one big product at the end (`Lin.settle`)."""
+
+    @staticmethod
+    def forward(ctx, x, w, b, lin):
+        h = wide(x)
+        ctx.lin, ctx.x = lin, h if ctx.needs_input_grad[1] else None
+        y = torch.mm(h, lin.half.t())[: len(x)].float()
+        return y if b is None else y.add_(b)
+
+    @staticmethod
+    def backward(ctx, g):
+        h = wide(g)
+        if ctx.x is not None:
+            ctx.lin.owed.append((ctx.x, h))
+            if ctx.lin.bias is not None:
+                ctx.lin.owed_b = ctx.lin.owed_b + g.sum(0)
+        return torch.mm(h, ctx.lin.half)[: len(g)].float() if ctx.needs_input_grad[0] else None, None, None, None
+
+
+class Lin(nn.Linear):
+    held = False                                                 # inside `held()` the weights take no gradient, what flows through them does
+    half, owed, owed_b = None, (), 0.0
+
+    def ready(self):
+        """Before a window: the weights in half precision."""
+        self.half, self.owed, self.owed_b = None if HALF is None else self.weight.detach().to(HALF), [], 0.0
+
+    def settle(self):
+        """After the way back: the gradient of the weights."""
+        if self.owed:
+            many = sum(len(x) for x, _ in self.owed)
+            x, g = (torch.zeros(room(many), k, dtype=HALF) for k in (self.in_features, self.out_features))
+            torch.cat([o[0] for o in self.owed], out=x[:many]), torch.cat([o[1] for o in self.owed], out=g[:many])
+            self.weight.grad = torch.mm(g.t(), x).float()
+            if self.bias is not None:
+                self.bias.grad = self.owed_b
+        self.owed, self.owed_b = [], 0.0
+
+    def forward(self, x):
+        w, b = self.weight, self.bias
+        if Lin.held:
+            w, b = w.detach(), None if b is None else b.detach()
+        if self.half is None:
+            return F.linear(x, w, b)
+        flat = x if x.ndim == 2 else x.reshape(-1, x.shape[-1])
+        if len(flat) == 0:
+            return F.linear(x, w, b)
+        y = Times.apply(flat, w, b, self)
+        return y if x.ndim == 2 else y.view(*x.shape[:-1], -1)
+
+
+@contextmanager
+def held():
+    """Thought and dreams use the world model as it is; they never change it."""
+    before, Lin.held = Lin.held, True
+    try:
+        yield
+    finally:
+        Lin.held = before
+
+
+def drift(state, a, bias: float = 0.0):
+    """The one recurrent step used everywhere: every number moves as far towards something new as its own gate lets it."""
+    gate, new = a.chunk(2, -1)
+    return torch.lerp(state, torch.tanh(new), torch.sigmoid(gate + bias))
+
+
+def ln(x):
+    return F.layer_norm(x, x.shape[-1:])
+
+
+def rms(x):
+    return x.square().mean(-1).add(1e-8).sqrt()
+
+
+# -- lists that belong to bodies: row i belongs to body b[i]
+def seg_max(x, b, n: int):
+    return torch.full((n,), -torch.inf, device=x.device, dtype=x.dtype).scatter_reduce(0, b, x, "amax")
+
+
+def seg_logp(x, b, n: int):
+    top = seg_max(x.detach(), b, n)[b]
+    e = torch.exp(x - top)
+    return x - top - torch.log(torch.zeros(n, device=x.device).index_add(0, b, e)[b])
+
+
+def seg_pick(x, b, n: int):
+    """For every body the place of its largest row, or -1."""
+    hit = (x == seg_max(x, b, n)[b]).nonzero()[:, 0]
+    out = torch.full((n,), -1, dtype=torch.long, device=x.device)
+    out[b[hit]] = hit
+    return out
+
+
+def gumbel(z):
+    """Noise that decides, made of normal numbers, so that it can hang together over time without changing how often what is chosen."""
+    u = (0.5 * (1 + torch.erf(z / math.sqrt(2)))).clamp(1e-6, 1 - 1e-6)
+    return -torch.log(-torch.log(u))
+
+
+class Layout:
+    """Which pieces and which buttons, joints and moves belong to which body: flat lists over all seats. Made by `life.py` whenever somebody enters or leaves a world.
+
+    The effectors of a body stand in this order: its moves, then its buttons (or, for a body with joints, one entry `act`), then its joints."""
+
+    def __init__(self, n: int, device, **lists):
+        self.n = n
+        for k, v in lists.items():
+            setattr(self, k, v if isinstance(v, int) else torch.as_tensor(v, device=device))
+        self.scale = self.piece_count.clamp(min=1).float().rsqrt()[:, None]
+        self.is_dial, self.is_move = self.eff_kind == 1, self.eff_kind == 2
+
+
+class Mind(nn.Module):
+    def __init__(self, c: Size):
+        super().__init__()
+        self.c = c
+        state = c.fast + c.slow
+        # sense
+        self.read_in, self.read_pos, self.read_kind = Lin(c.piece, c.read), Lin(POS, c.read), nn.Embedding(3, c.read)
+        self.col_in, self.col_rec, self.col_side = Lin(c.read, 2 * c.col), Lin(c.col, 2 * c.col, bias=False), Lin(c.col, 2 * c.col, bias=False)
+        self.col_top = Lin(state, 2 * c.col, bias=False)
+        self.con, self.con_pos, self.sight = Lin(c.col, c.bind, bias=False), Lin(POS, c.bind), Lin(c.bind, c.sight)
+        self.show_in, self.show_pos, self.show_out = Lin(c.sight, c.read), Lin(POS, c.read), Lin(c.read, c.piece)
+        self.show_kind = nn.Embedding(3, c.read)
+        # field
+        self.ear_in, self.ear = Lin(state, 64), Lin(64, c.ears * c.slots)
+        self.mouth_in, self.mouth, self.say = Lin(state, 64), Lin(64, c.mouths * c.slots), Lin(state, c.mouths * c.word)
+        self.stir_a, self.stir_b, self.stir_c = Lin(c.slots, c.slots), Lin(c.word, 2 * c.word), Lin(2 * c.word, c.word)
+        self.stir_gate = nn.Parameter(torch.full((c.slots, 1), -4.0))
+        # core
+        heard = c.ears * c.word
+        self.core_in = Lin(2 * c.sight + 2 * c.code + c.feel + heard + c.post + c.goal, 2 * c.fast)
+        self.core_rec = Lin(c.fast, 2 * c.fast, bias=False)
+        self.slow_in = Lin(state, 2 * c.slow)
+        # law
+        h = c.cell
+        self.plastic_in, self.plastic_bias = Lin(state, c.pre), nn.Parameter(torch.zeros(c.post))
+        self.law_z, self.law_o, self.law_b = nn.Parameter(torch.randn(h, c.trace) * 0.5), nn.Parameter(torch.randn(2 * c.trace, h) * 0.4), nn.Parameter(torch.cat([torch.full((c.trace,), -2.0), torch.zeros(c.trace)]))
+        self.law_x, self.law_y, self.law_e = (nn.Parameter(torch.randn(h) * 0.7) for _ in range(3))
+        self.law_mood, self.law_err = Lin(6, h), Lin(c.sight + c.code, c.post)
+        self.law_read = nn.Parameter(torch.tensor([1.5] + [0.0] * (c.trace - 1)))
+        # hand
+        self.effect = Lin(2 * c.sight + c.feel, c.read)
+        self.rule_in, self.rule_trace = Lin(c.code + c.read, 2 * c.code), Lin(6, c.read)
+        self.dial_code = Lin(2 * c.code + 2, c.code)
+        self.touch_in = Lin(c.code + c.col + 8, c.hand)
+        self.mean = Lin(state + c.post + c.code + c.goal, 2 * c.hand)            # what this moment makes of every button
+        self.hand_mid, self.hand_out, self.hand_dial = Lin(c.hand, c.hand), Lin(c.hand, 1), Lin(c.hand, c.dial)
+        self.hint = Lin(2, c.hand, bias=False)
+        self.undo_goal, self.undo_code, self.undo_out, self.undo_dial = Lin(2 * c.goal + c.read, c.hand), Lin(c.code, c.hand), Lin(c.hand, 1), Lin(c.hand, c.dial)
+        # moves
+        self.stop, self.border = Lin(state + c.code, 1), Lin(state, 1)
+        self.swallow_in, self.swallow_rec, self.swallow_out = Lin(c.code + 64, 2 * c.hand), Lin(c.hand, 2 * c.hand, bias=False), Lin(c.hand, c.code)
+        self.swallow_state = Lin(state, 64)
+        self.library = nn.Parameter(torch.zeros(c.library, c.code))
+        self.register_buffer("level", torch.zeros(c.library, dtype=torch.long))                    # 0: no move there yet; 1: made of buttons; 2: made of moves of level 1 ...
+        # what follows from what, and what it is worth
+        self.fore_in, self.fore_sight, self.fore_rest = Lin(state + c.post + c.sight + c.code + 1, 2 * c.sight), Lin(2 * c.sight, c.sight), Lin(2 * c.sight, 4)
+        self.critic_in, self.critic = Lin(state + c.post + c.code + c.goal, c.sight), Lin(c.sight, len(c.gammas))
+        # thought
+        self.inner_in, self.inner_rec = Lin(c.fast + c.code + c.post + 10, 2 * c.fast), Lin(c.fast, 2 * c.fast, bias=False)
+        self.restart, self.worth, self.bend = Lin(c.fast, 1), Lin(c.fast, 1), Lin(c.fast, c.code)
+        # goals
+        self.phi = Lin(c.sight, c.goal)
+        self.draw_in, self.draw_out = Lin(c.goal + c.fast + 8, c.hand), Lin(c.hand, c.goal + 1)
+        self.reach_in, self.reach, self.trace_back = Lin(2 * c.goal + c.fast, c.hand), Lin(c.hand, 1), Lin(c.goal, 8)
+        # where a visit begins
+        self.f0, self.w0, self.col0 = (nn.Parameter(torch.zeros(k)) for k in (c.fast, c.slow, c.col))
+        self.z0 = nn.Parameter(torch.randn(c.trace, 1, c.post, c.pre) * 0.3)
+        self.code0 = nn.Parameter(torch.randn(4, c.code) * 0.1)                   # a button, a joint, a move, `act`: nothing known yet
+        with torch.no_grad():
+            for m in (self.hand_out, self.hand_dial, self.critic, self.fore_sight, self.fore_rest, self.bend, self.worth, self.stop, self.border, self.restart, self.hint, self.reach):
+                m.weight.mul_(0.1)
+            self.stop.bias.fill_(-2.0)
+            self.border.bias.fill_(-1.5)
+            self.worth.bias.fill_(2 * c.price)
+            self.ear.bias.fill_(-2.0)
+            self.mouth.bias.copy_(torch.linspace(-3.5, -9.0, c.slots).repeat(c.mouths))       # some places are written over at every moment, others hardly ever
+            pace = torch.logspace(math.log10(1 / 6), math.log10(1 / 600), c.slow)              # slow states of many speeds
+            self.slow_in.bias[: c.slow] = torch.log(pace / (1 - pace))
+
+        self.lins = [x for x in self.modules() if isinstance(x, Lin)]
+
+    def ready(self):
+        for x in self.lins:
+            x.ready()
+
+    def settle(self):
+        for x in self.lins:
+            x.settle()
+
+    # -- sense
+    def bind_all(self, col, lay):
+        return torch.zeros(lay.n, self.c.bind, device=col.device).index_add(0, lay.piece_body, self.con(col) * self.con_pos(lay.piece_pos))
+
+    def sense(self, col, total, state, lay, see):
+        idx, x = see[0], see[1]
+        b, pos = lay.piece_body[idx], lay.piece_pos[idx]
+        e = F.gelu(self.read_in(x) * (1 + self.read_kind(lay.piece_kind[idx])) + self.read_pos(pos))
+        old = col[idx]
+        near = col[lay.side[idx].reshape(-1)].view(len(idx), 4, col.shape[1]).mean(1)
+        new = drift(old, self.col_in(e) + self.col_rec(old) + self.col_side(near) + self.col_top(state)[b])
+        total = total.index_add(0, b, self.con(new - old) * self.con_pos(pos))
+        return col.index_copy(0, idx, new), total, ln(self.sight(total * lay.scale))
+
+    def show(self, s, pos, kind):
+        """What a piece at this place would look like, out of a whole sight."""
+        return self.show_out(F.gelu(self.show_in(s) * (1 + self.show_pos(pos)) + self.show_kind(kind)))
+
+    # -- field
+    def listen(self, field, state):
+        gates = torch.sigmoid(self.ear(torch.tanh(self.ear_in(state)))).view(-1, self.c.ears, self.c.slots)
+        heard = torch.einsum("nes,sw->new", gates, field) / gates.square().sum(-1, keepdim=True).add(1e-3).sqrt()
+        return heard.flatten(1), gates
+
+    def speak(self, field, state, awake):
+        """All write at once; then the field stirs by itself. That costs next to nothing for each body, because there is only one field."""
+        c = self.c
+        gates = (torch.sigmoid(self.mouth(torch.tanh(self.mouth_in(state)))) * awake[:, None]).view(-1, c.slots)
+        words = torch.tanh(self.say(state)).view(-1, c.word)
+        much = gates.sum(0)[:, None]
+        new = (gates.t() @ words) / (much + 1e-4)
+        field = torch.lerp(field, new, 1 - torch.exp(-much))
+        mixed = field + self.stir_a(field.t()).t()
+        mixed = torch.tanh(mixed + self.stir_c(F.gelu(self.stir_b(mixed))))
+        return torch.lerp(field, mixed, torch.sigmoid(self.stir_gate)), gates
+
+    # -- core
+    def core(self, f, w, s, err, code, top, feel, heard, y, goal):
+        f = drift(f, self.core_in(torch.cat([s, err, code, top, feel, heard, y, goal], -1)) + self.core_rec(ln(f)), -1.0)
+        gate, new = self.slow_in(torch.cat([f, w], -1)).chunk(2, -1)
+        return f, torch.lerp(w, torch.tanh(new), torch.sigmoid(gate))
+
+    # -- law
+    def law(self, z, x, y, e, mood):
+        """One step in the life of every plastic connection. It is told what came in, what went out, what was foreseen wrongly and how utility moved."""
+        k, n, i, j = z.shape
+        a = (self.law_z @ z.reshape(k, -1)).view(-1, n, i, j)
+        a = torch.tanh(a + self.law_x[:, None, None, None] * x[None, :, None, :] + (self.law_y[:, None, None] * y + self.law_e[:, None, None] * e + self.law_mood(mood).t()[:, :, None])[..., None])
+        gate, new = (self.law_o @ a.reshape(a.shape[0], -1) + self.law_b[:, None]).view(2 * k, n, i, j).chunk(2, 0)
+        return torch.lerp(z, torch.tanh(new), torch.sigmoid(gate))
+
+    def plastic(self, z, f, w):
+        x = torch.tanh(self.plastic_in(torch.cat([f, w], -1)))
+        weights = torch.einsum("k,knij->nij", self.law_read, z)
+        return x, torch.tanh(torch.bmm(weights, x[:, :, None])[:, :, 0] * (4 / self.c.pre ** 0.5) + self.plastic_bias)
+
+    # -- what follows from what
+    def foresee(self, i, w, y, s, code, jump):
+        z = F.gelu(self.fore_in(torch.cat([i, w, y, s, code, jump[:, None]], -1)))
+        return ln(s + self.fore_sight(z)), self.fore_rest(z)                      # the next sight; utility, cost, an end, how long it takes
+
+    def value(self, i, w, y, top, goal):
+        return self.critic(F.gelu(self.critic_in(torch.cat([i, w, y, top, goal], -1))))
+
+    def inner(self, i, note):
+        return drift(i, self.inner_in(note) + self.inner_rec(ln(i)), -1.0)
+
+    def first_step(self, i, y):
+        """Trained to arrive at once where long thought arrived."""
+        note = torch.zeros(len(i), self.inner_in.in_features, device=i.device)
+        return self.inner(i, torch.cat([note[:, : -10 - y.shape[1]], y, note[:, :9], note[:, :1] + 1], -1))
+
+    # -- hand
+    def touch(self, st, lay, rows):
+        """Every button, joint or move as it feels at this moment: what it has done so far, and what is now at the place where it mostly acts."""
+        kind = F.one_hot(lay.eff_kind[rows], 4).float()
+        used = torch.log1p(st.presses[rows])[:, None] / 4
+        rest = torch.cat([kind, used, (used == 0).float(), st.level[rows, None].float() / 4, (st.place[rows] >= 0).float()[:, None]], -1)
+        at = st.col[st.place[rows].clamp(min=0)] * rest[:, -1:]
+        return self.touch_in(torch.cat([st.codes[rows], at, rest], -1))
+
+    def weigh(self, felt, ctx, b):
+        mul, add = ctx.chunk(2, -1)
+        h = F.gelu(felt * (1 + mul[b]) + add[b])
+        return F.gelu(self.hand_mid(h)) + h
+
+    def context(self, i, w, y, top, goal):
+        return self.mean(torch.cat([i, w, y, top, goal], -1))
+
+    def dial_values(self, bins):
+        """Positions of a joint, closer together in the middle."""
+        x = bins.float() * (2 / (self.c.dial - 1)) - 1
+        return x.sign() * x.abs() ** 1.4
+
+    def joined(self, codes, values, b, n: int):
+        """What setting all joints at once amounts to, from what each of them has done so far."""
+        v = values[:, None]
+        rows = self.dial_code(torch.cat([codes * v, codes * v.abs(), v, v.abs()], -1))
+        many = torch.zeros(n, device=v.device).index_add(0, b, torch.ones_like(values))
+        return torch.tanh(torch.zeros(n, self.c.code, device=v.device).index_add(0, b, rows) / many.clamp(min=1).sqrt()[:, None])
+
+    # -- moves
+    def swallow(self, states, codes, many):
+        """A whole course becomes one code."""
+        h = torch.zeros(len(codes), self.c.hand, device=codes.device)
+        a = self.swallow_in(torch.cat([codes, torch.tanh(self.swallow_state(states))], -1))
+        for t in range(codes.shape[1]):
+            h = torch.where((t < many)[:, None], drift(h, a[:, t] + self.swallow_rec(h)), h)
+        return torch.tanh(self.swallow_out(h))
+
+    # -- goals
+    def draw_goal(self, phi, i, z):
+        a = self.draw_out(F.gelu(self.draw_in(torch.cat([phi, i, z], -1))))
+        way = a[:, :-1]
+        return ln(phi + way / rms(way)[:, None] * F.softplus(a[:, -1:]))
+
+    def can_reach(self, phi, goal, i):
+        return self.reach(F.gelu(self.reach_in(torch.cat([phi, goal, i], -1))))[:, 0]
