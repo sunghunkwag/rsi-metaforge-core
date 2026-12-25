@@ -42,6 +42,7 @@ TOLD = PLASTIC + 6                      # what the law is told of each
 OPS, WAIST, DEEP = 12, 16, 6            # inner operations, how wide each of them is, and the most inner steps between two moments
 OFFER = 8                               # skills within reach of a body
 STREAMS = 4                             # utility, cost, what can still be learned, own goals
+SWIFT = 30.                             # by how much faster than one weight among many a number learns that stands alone
 VALUES = torch.linspace(-1, 1, 9)       # how far a joint can be turned
 CONTEXT = LEVELS * (2 * N + KNOT + SLOTS + 2) + NEWS + WAYS + READ + N + 1
 
@@ -103,6 +104,7 @@ class Mind(nn.Module):
         self.law_in, self.law_out = nn.Linear(TOLD, 24), nn.Linear(24, 2 * PLASTIC)
         self.law_own = nn.Parameter(torch.zeros(SHEETS, TOLD + 2, 2 * PLASTIC))                # and what every kind of sheet makes of it by itself, in a straight line
         self.mood = nn.Linear(WIDE, 1)
+        self.loud = nn.Parameter(torch.zeros(2, LEVELS))                                       # how loud every level hears itself: its own state, and what its connections say
         # notes that it leaves at the places for itself: gates for listening to its own and to those of all, and for writing; and what is written
         self.scribe = nn.Linear(WIDE, 3 + NOTE)
         # thought: the inner operations and their gates, which stretch of moves to imagine and for how long, what comes back, and how far thought would still go
@@ -230,6 +232,11 @@ class Mind(nn.Module):
     def quicken(q):
         return .5 + .5 * q
 
+    def hears(self):
+        """How loud every level hears its own state, and what its connections say, when it takes in what has come: (2, L, 1, 1). A thousand weights that all tremble a little make a loop louder than it should be, and
+        none of them can tell; one number for all of them can."""
+        return 2 * Ajar.apply(SWIFT * self.loud).view(2, LEVELS, 1, 1)
+
     # -------------------------------------------------------------------------------------------------------------------------------------------------------------------- one moment
     def start(self, bodies: int, device=None) -> dict:
         """The state of a body that has just arrived. Codes and marks of its fingers are kept apart, because bodies have different numbers of them."""
@@ -297,21 +304,20 @@ class Mind(nn.Module):
         k = torch.cat([self.turn_to(torch.baddbmm(self.key_off, torch.cat([anchor, mu], -1), self.key)).transpose(0, 1), s["way"].unsqueeze(1)], 1)     # the last: the way by which the last moment's hope came
         p = self.lean_on(k, self.sheets(s["links"]))
         adds = torch.bmm(p[:, :LEVELS].transpose(0, 1), self.tell)
-        re = re + adds.view_as(re)
         # and what the field says of the place where it stands
-        y = now["y"].view_as(re)
-        first = y - re
-        if now.get("said") is not None:
-            re = re + now["said"].view_as(re)
-        # and is surprised
-        e = y - re
-        wrong = e.square().mean(-1)
+        y, said = now["y"].view_as(re), 0. if now.get("said") is None else now["said"].view_as(re)
+        first = y - (re + adds.view_as(re))
+        # and is surprised, by all that it knows
+        wrong = (first - said).square().mean(-1)
         sure = now["sure"]
         with torch.no_grad():
             expect = self.expected(s["clock"], since)
             q = torch.log2(1 + wrong / (expect * self.spread[:, None] + .02).unsqueeze(-1)) * sure.unsqueeze(-1) + (1 - sure.unsqueeze(-1))
             quick = q[0].mean(-1)
-        inp = self.per(torch.cat([re.flatten(-2), im.flatten(-2), e.flatten(-2)], -1)) + now["pre"] + self.level[1]
+        # it takes in what has come, and hears itself as loud as it has learned to
+        own, says = self.hears()
+        re = re + (says * adds).view_as(re) + said
+        inp = self.per(torch.cat([own * re.flatten(-2), own * im.flatten(-2), (y - re).flatten(-2)], -1)) + now["pre"] + self.level[1]
         re, im, h_per, clock, _, _ = self.cell(inp, re, im, y, torch.ones_like(since), self.quicken(q), self.pace[1])
         # a step ends, an anchor moves
         tick = now["tick"].unsqueeze(-1)

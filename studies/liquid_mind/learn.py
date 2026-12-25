@@ -404,6 +404,7 @@ class Learner:
             sign["places"] = (1 - (wrong * sure.unsqueeze(1)).sum((0, 2)) / (raw * sure.unsqueeze(1)).sum((0, 2)).clamp_min(1e-6)).tolist()    # and what was left at the places of the stretch this share of the rest
             sign["links"] = [float(o["links"][-1, ..., k].square().mean().sqrt()) for k in (0, -1)]      # what is quick in them, and what lasts
             sign["hint"] = float(o["hint"].square().mean().sqrt())
+            sign["loud"], sign["says"] = mind.hears().view(2, LEVELS).tolist()                 # how loud every level hears its own state, and what its connections say
             sign["read"] = [float(x.square().mean().sqrt()) for x in o["read"].split((NOTE, READ - NOTE), -1)]
         return sign
 

@@ -19,9 +19,12 @@ seven engines are coupled to it: the field, the law of learning, thought, goals 
 lives in the weather of the whole globe, among people reading aloud, in a real robot arm that others lead, in rooms where it makes music, in chemical reactors that it runs, in 575 living things that biologists have written down (the clock of a cell, a virus in a body, an epidemic) and that it tends, and at one terminal with machines
 behind it: a fenced Python interpreter, the Metamath checker, a reader of molecules, a circuit simulator.
 
-**What came last.**
+**What came last.** (`DIRECTIVE_ADDED.md` holds what was added to the directive since it was given.)
 
-* The latents had flattened, and nobody saw it. One slot of sixteen held most of what moved in them, and the others hardly stirred: the guard against collapse looked only along directions that lead through all
+* Every level learns how loud it hears itself when it takes in what has come: its own state, and what its plastic connections say (`loud`, `says`: 1 is as loud as it was). The loop was somewhat too loud, and no
+  single weight could tell. This is the first step towards a drive that goes quiet while surprise rewrites the connections: without it that quiet would be praised for what an even one does as well.
+* The latents are alive again: since chapter 690 about 15 of the 16 slots on every level, and they have stayed so. They had flattened, and nobody saw it. One slot of sixteen held most of what moved in them, and the
+  others hardly stirred: the guard against collapse looked only along directions that lead through all
   coordinates at once, and those see little more than the mean size. Now some lead through all, some through a few, some along a single one, and beside them it looks along the very axes on which the latents have been
   moving lately: foresight would rather give up a direction than fail in it, and that can only be seen there (`slots`: how many of the sixteen are alive on each level; `rank`: how many directions share what the
   latents do).
@@ -67,5 +70,6 @@ teach instinct at every update. Scent (`scent.py`): what the world was like shor
 
 **Two T4s.** `kaggle.ipynb` fetches the branch, takes the newest checkpoint up, lives until shortly before the session ends, and saves. Its first cell has the clicks. It has not run on Kaggle yet.
 
-**Next.** What came of every kind of move at a place lies there as well, so that a hand knows after one try what it brought. Ghosts that choose again where they have come to. Far more learning than four cores give: the notebook. Circuits with
+**Next.** The drive of the loop goes quiet at the moment surprise rewrites the plastic connections, and comes back within the next moments; every level learns how far and how fast. If the mind lives worse with it, it
+comes out again. What came of every kind of move at a place lies there as well, so that a hand knows after one try what it brought. Ghosts that choose again where they have come to. Far more learning than four cores give: the notebook. Circuits with
 knobs. Several bodies in one music room that need one another.
