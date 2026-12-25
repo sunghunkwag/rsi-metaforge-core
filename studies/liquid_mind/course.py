@@ -34,7 +34,7 @@ def settle(still, re, im, above, read, links, aim, left, codes, lasts, lived, di
     push = torch.optim.Adam([{"params": [z], "lr": .06}, {"params": [mix], "lr": .3}, {"params": [long], "lr": .1}], betas=(.8, .95))
     hold = torch.zeros_like(line)
     first = lambda x: torch.cat([now.unsqueeze(2), x[:, :, :-1]], 2)                                                                                                                     # noqa: E731
-    read_, links_, quick = read.repeat(STEPS, 1), links.repeat(STEPS, 1, 1), torch.ones(STEPS * n, SLOTS, device=dev)
+    read_, links_ = read.repeat(STEPS, 1), links.repeat(STEPS, 1, 1)
 
     def gaps():
         a = first(z).flatten(2, 3)                                                             # (partner, level, STEPS * n, S, D)
@@ -43,7 +43,7 @@ def settle(still, re, im, above, read, links, aim, left, codes, lasts, lived, di
         up = still.above(torch.stack([a[0, 0], a[0, 0], a[0, 1]]), torch.stack([a[1, 0], a[1, 0], a[1, 1]]), torch.stack([torch.zeros_like(code), code, torch.zeros_like(code)]))[1]
         out = []
         for i, u in enumerate((up, above.repeat(STEPS, 1))):
-            r, s, _ = still.foresee(i + 1, a[0, i], a[1, i], code, u, read_, links_, dt, quick)
+            r, s, _ = still.foresee(i + 1, a[0, i], a[1, i], code, u, read_, links_, dt)
             out.append(torch.stack([r, s]))
         return z - torch.stack(out, 1).view_as(z), dt
     with torch.enable_grad():

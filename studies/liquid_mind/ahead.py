@@ -39,7 +39,7 @@ def go(mind: Mind, state: dict, does, far) -> tuple:
     they fare on the way there, as the mind tells it, (K, n, ..), and for how long, (K, n)."""
     many = lambda x: x.unsqueeze(0).expand(len(does), *x.shape)                                                                                                                               # noqa: E731
     above = mind.above(state["re"], state["im"], state["want"])
-    ends = [mind.foresee(level, many(state["re"][level]), many(state["im"][level]), does, many(above[level]), many(state["read"]), state["links"], far, mind.quicken(state["q"][level])) for level in (0, 1)]
+    ends = [mind.foresee(level, many(state["re"][level]), many(state["im"][level]), does, many(above[level]), many(state["read"]), state["links"], far, mind.drive(state["still"][level], far, level)) for level in (0, 1)]
     return *(torch.stack([e[i] for e in ends], 1) for i in (0, 1)), (mind.fares(torch.cat([e[2] for e in ends], -1)), far)
 
 

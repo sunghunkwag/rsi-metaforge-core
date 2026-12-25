@@ -4,9 +4,9 @@ A moment: what the body just did is read off the codes of the fingers it used; e
 sees corrects the state; surprise says how fast. One small liquid cell does all of it, on every level, for one moment or for five hundred. Living and learning call the very same `beat`.
 
 Beside the slow weights every body has thin sheets of plastic connections, one for every level and one for hope. They add to what is foreseen and to what is done, and all of them change at every moment by one
-shared law, itself a small liquid cell that is only told what passed through, what was not foreseen, and how utility moved. While surprise rewrites them, what a level hears from itself goes quiet, and comes
-back in the moments after that: so a wrong lesson does not echo through the loop while it is still being learned. And every body writes notes for itself and for all others at the places it comes through (see
-notes.py), and reads what lies where it stands, through gates set by its own state.
+shared law, itself a small liquid cell that is only told what passed through, what was not foreseen, and how utility moved. While surprise rewrites them, what goes on by itself in a level goes quiet where it was
+surprised, and comes back in the moments after that: what comes in is taken in all the faster, but a wrong lesson does not run on through the loop while it is still being learned. And every body writes notes
+for itself and for all others at the places it comes through (see notes.py), and reads what lies where it stands, through gates set by its own state.
 
 Between two moments the core may run on by itself, as far as it finds that worthwhile, through a bank of nameless inner operations; one of them asks the world model what a stretch of moves would lead to.
 Such a stretch, one code, is also what a skill is: it can be called like a finger, holds for as long as it lasts, and may call others.
@@ -106,7 +106,7 @@ class Mind(nn.Module):
         self.law_own = nn.Parameter(torch.zeros(SHEETS, TOLD + 2, 2 * PLASTIC))                # and what every kind of sheet makes of it by itself, in a straight line
         self.mood = nn.Linear(WIDE, 1)
         self.loud = nn.Parameter(torch.zeros(2, LEVELS))                                       # how loud every level hears itself: its own state, and what its connections say
-        self.hush = nn.Parameter(torch.zeros(2, LEVELS))                                       # how far it goes quiet while surprise rewrites the connections, and how fast it comes back
+        self.rest = nn.Parameter(torch.zeros(3, LEVELS))                                       # how strongly it drives itself, how far this goes quiet where it was surprised, and how fast it comes back
         # notes that it leaves at the places for itself: gates for listening to its own and to those of all, and for writing; and what is written
         self.scribe = nn.Linear(WIDE, 3 + NOTE)
         # thought: the inner operations and their gates, which stretch of moves to imagine and for how long, what comes back, and how far thought would still go
@@ -239,9 +239,18 @@ class Mind(nn.Module):
         none of them can tell; one number for all of them can."""
         return 2 * Ajar.apply(SWIFT * self.loud).view(2, LEVELS, 1, 1)
 
-    def hushes(self) -> tuple:
-        """How far every level goes quiet when surprise is great, as a share of how loud it is otherwise, and at which rate it comes back: (L, 1) each."""
-        return Ajar.apply(SWIFT * self.hush[0] - 1).unsqueeze(-1), .05 + F.softplus(SWIFT * self.hush[1] - .7).unsqueeze(-1)
+    def rests(self) -> tuple:
+        """How strongly every level drives itself when nothing has surprised it, how far this goes quiet in great surprise, as a share of it, and at which rate it comes back: (L, 1, 1) each."""
+        return tuple(x.view(LEVELS, 1, 1) for x in (2 * Ajar.apply(SWIFT * self.rest[0] - .3), Ajar.apply(SWIFT * self.rest[1] - 1), .05 + F.softplus(SWIFT * self.rest[2] - .7)))
+
+    def stands(self, still, dt, level=slice(None)):
+        """For how much of the next dt moments a level will stand still: its drive is as quiet as the last surprises have left it, and comes back on the way. still: (.., SLOTS), of all levels or of one."""
+        way = self.rests()[2][level] * dt.unsqueeze(-1).clamp_min(1e-3)
+        return still * -torch.expm1(-way) / way
+
+    def drive(self, still, dt, level):
+        """How fast a level goes on by itself from a state in which its drive is that quiet."""
+        return self.rests()[0][level] * (1 - self.stands(still, dt, level))
 
     # -------------------------------------------------------------------------------------------------------------------------------------------------------------------- one moment
     def start(self, bodies: int, device=None) -> dict:
@@ -249,7 +258,7 @@ class Mind(nn.Module):
         z, by = torch.zeros(LEVELS, bodies, SLOTS, PAIRS, device=device), {"device": device}
         return {"re": z, "im": z.clone(), "a_re": z.clone(), "a_im": z.clone(), "q": torch.ones(LEVELS, bodies, SLOTS, **by), "trace": torch.zeros(bodies, len(TAU), TOUCH, **by),
                 "a_trace": torch.zeros(LEVELS, bodies, len(TAU), TOUCH, **by), "since": torch.zeros(LEVELS, bodies, **by), "clock": torch.zeros(LEVELS, bodies, 3, **by),
-                "felt": torch.zeros(LEVELS, bodies, 3, **by), "quiet": torch.zeros(LEVELS, bodies, **by), "want": torch.zeros(LEVELS, bodies, KNOT, **by), "read": torch.zeros(bodies, READ, **by),
+                "felt": torch.zeros(LEVELS, bodies, 3, **by), "still": torch.zeros(LEVELS, bodies, SLOTS, **by), "stood": torch.zeros(LEVELS, bodies, SLOTS, **by), "want": torch.zeros(LEVELS, bodies, KNOT, **by), "read": torch.zeros(bodies, READ, **by),
                 "heed": torch.zeros(bodies, 3, **by),
                 "links": self.born.detach().expand(bodies, -1, -1).clone(), "way": torch.zeros(bodies, KEYS, **by), "hint": torch.zeros(bodies, WAYS, **by), "hope": torch.zeros(bodies, **by)}
 
@@ -273,11 +282,12 @@ class Mind(nn.Module):
         x = torch.cat([re[..., :2, :, :, :].flatten(-2), im[..., :2, :, :, :].flatten(-2)], -1)
         return self.turn_to(self.key_here(x.movedim(-3, -2).flatten(-2)))
 
-    def foresee(self, level: int, re, im, mu, above, read, links, dt, quick):
-        """Rows of bodies, one level, any distance: where its latent will be, and the hidden layer that knows what will come of it. Leading dimensions before the rows are other moves for the same rows."""
+    def foresee(self, level: int, re, im, mu, above, read, links, dt, drive=None):
+        """Rows of bodies, one level, any distance: where its latent will be, and the hidden layer that knows what will come of it. Leading dimensions before the rows are other moves for the same rows.
+        drive: how fast it goes on by itself on the way; if nothing is said, as when nothing has surprised it."""
         anchor = torch.cat([re.flatten(-2), im.flatten(-2)], -1)
         inp = self.fore(torch.cat([anchor, mu, above, read[..., :NOTE]], -1)) + self.level[0, level]
-        ahead, side, h, _, _, _ = self.cell(inp, re, im, re, dt, quick, self.pace[0, level])
+        ahead, side, h, _, _, _ = self.cell(inp, re, im, re, dt, self.rests()[0][level] if drive is None else drive, self.pace[0, level])
         k = self.turn_to(torch.cat([anchor, mu], -1) @ self.key[level] + self.key_off[level])
         return ahead + (self.lean_on(k, self.sheets(links)[:, level]) @ self.tell[level]).view_as(ahead), side, h
 
@@ -307,7 +317,9 @@ class Mind(nn.Module):
         # every level foresees from its anchor; what this body has learned in this visit adds to it
         above, anchor = self.above(s["re"], s["im"], now["want"]), torch.cat([s["a_re"].flatten(-2), s["a_im"].flatten(-2)], -1)
         inp = self.fore(torch.cat([anchor, mu, above, read[:, :NOTE].expand(LEVELS, -1, -1)], -1)) + self.level[0]
-        re, im, h_fore, _, _, _ = self.cell(inp, s["a_re"], s["a_im"], s["a_re"], since, self.quicken(s["q"]), self.pace[0])
+        strong, deep, back = self.rests()
+        stood = s["stood"] + self.stands(s["still"], dt) * dt.unsqueeze(-1)                    # how long, all in all, it has stood still since then
+        re, im, h_fore, _, _, _ = self.cell(inp, s["a_re"], s["a_im"], s["a_re"], since, strong * (1 - stood / since.unsqueeze(-1).clamp_min(1e-3)), self.pace[0])
         k = torch.cat([self.turn_to(torch.baddbmm(self.key_off, torch.cat([anchor, mu], -1), self.key)).transpose(0, 1), s["way"].unsqueeze(1)], 1)     # the last: the way by which the last moment's hope came
         p = self.lean_on(k, self.sheets(s["links"]))
         adds = torch.bmm(p[:, :LEVELS].transpose(0, 1), self.tell)
@@ -321,11 +333,10 @@ class Mind(nn.Module):
             expect = self.expected(s["clock"], since)
             q = torch.log2(1 + wrong / (expect * self.spread[:, None] + .02).unsqueeze(-1)) * sure.unsqueeze(-1) + (1 - sure.unsqueeze(-1))
             quick = q[0].mean(-1)
-        # it takes in what has come, and hears itself as loud as it has learned to; but the same surprise rewrites the connections now, and meanwhile it goes quiet. As long as things go as expected it does not,
-        # and what it failed to foresee it hears at full voice at any time
-        deep, back = self.hushes()
-        quiet = 1 - (1 - s["quiet"] * torch.exp(-back * dt)) * (1 + deep * torch.expm1(-(quick - 1).clamp_min(0)))
-        own, says = self.hears() * (1 - quiet).unsqueeze(-1)
+        # where it was surprised its own drive goes quiet, while the same surprise rewrites the connections; a new life does not begin with the quiet of the last
+        still = 1 - (1 - s["still"] * torch.exp(-back * dt.unsqueeze(-1)) * sure.unsqueeze(-1)) * (1 + deep * torch.expm1(-(q - 1).clamp_min(0)))
+        # it takes in what has come, all the faster the more that surprised it, and hears itself as loud as it has learned to
+        own, says = self.hears()
         re = re + (says * adds).view_as(re) + said
         inp = self.per(torch.cat([own * re.flatten(-2), own * im.flatten(-2), (y - re).flatten(-2)], -1)) + now["pre"] + self.level[1]
         re, im, h_per, clock, _, _ = self.cell(inp, re, im, y, torch.ones_like(since), self.quicken(q), self.pace[1])
@@ -342,7 +353,8 @@ class Mind(nn.Module):
         links = checkpoint(self.change, s["links"], *told, use_reentrant=False, preserve_rng_state=False) if torch.is_grad_enabled() else self.change(s["links"], *told)
         scribe = self.scribe(h)
         new = {"re": re, "im": im, "a_re": torch.where(wide, re, s["a_re"]), "a_im": torch.where(wide, im, s["a_im"]), "q": q, "trace": trace, "a_trace": torch.where(wide, trace, s["a_trace"]),
-               "since": since.masked_fill(now["tick"], 0), "clock": torch.where(tick, clock, s["clock"]), "felt": clock, "quiet": quiet, "want": now["want"], "read": read,
+               "since": since.masked_fill(now["tick"], 0), "clock": torch.where(tick, clock, s["clock"]), "felt": clock, "still": still, "stood": stood.masked_fill(tick, 0), "want": now["want"],
+               "read": read,
                "heed": Ajar.apply(scribe[:, :3]), "links": links, "way": way, "hint": self.lean_on(way, self.sheets(links)[:, -1]), "hope": hope}
         # the fingers learn what they have done
         eff = F.silu(now["effect"] + self.effect(first[0].flatten(-2)))
@@ -384,7 +396,7 @@ class Mind(nn.Module):
         gate = Ajar.apply(self.op_gate(h))
         want, lasts = self.asks(h)
         above, read, heed, links = ground
-        ends = [world.foresee(level, stand[0][level], stand[1][level], want, above[level], read, links, lasts, torch.ones(len(h), SLOTS, device=h.device)) for level in (0, 1)]
+        ends = [world.foresee(level, stand[0][level], stand[1][level], want, above[level], read, links, lasts) for level in (0, 1)]
         ahead, side = (torch.stack([e[i] for e in ends]) for i in (0, 1))
         lies = self.listen(heed, look(ahead, side).detach())
         told = [lies[:, :NOTE], self.lean_on(world.here(ahead, side), self.sheets(links)[:, -1]), lies[:, NOTE:]]

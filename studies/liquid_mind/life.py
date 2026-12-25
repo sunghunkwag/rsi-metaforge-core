@@ -865,7 +865,7 @@ class Life:
         state, here, there = {}, self.put(at), self.put(other)
         for k, v in self.state.items():
             x, y = (v[:, i] if k in PER_LEVEL else v[i] for i in (here, there))
-            state[k] = torch.where(half.view(1, n, SLOTS, *[1] * (x.ndim - 3)), x, y) if k in ("re", "im", "q") else torch.where(thin.repeat(1, SHEETS * WAYS).unsqueeze(-1), x, y) if k == "links" else x
+            state[k] = torch.where(half.view(1, n, SLOTS, *[1] * (x.ndim - 3)), x, y) if k in ("re", "im", "q", "still") else torch.where(thin.repeat(1, SHEETS * WAYS).unsqueeze(-1), x, y) if k == "links" else x
         codes, spans, of = (np.stack([s[k][i, j] for i in (at, other) for j in (0, 1)]) for k in ("offer", "offer_lasts", "offer_of"))
         both = np.stack([codes[i] + codes[j] for i in (0, 1) for j in (2, 3)])
         known = np.concatenate([of >= 0, np.stack([(of[i] >= 0) & (of[j] >= 0) for i in (0, 1) for j in (2, 3)])])
@@ -1015,7 +1015,7 @@ class Life:
 
     def _elder(self, weights: dict) -> Mind:
         mind = Mind()
-        weights = {"hush": np.array([[-1.] * LEVELS, [1.] * LEVELS], np.float32), **weights}   # one that never went quiet goes on as it was
+        weights = {"rest": np.array([[0.] * LEVELS, [-1.] * LEVELS, [1.] * LEVELS], np.float32), **weights}    # one whose drive never went quiet does not begin to
         mind.load_state_dict({k: torch.from_numpy(v.astype(np.float32) if v.dtype == np.float16 else v) for k, v in weights.items()}, strict=False)     # what it did not have yet does nothing
         return mind.to(self.device).eval().requires_grad_(False)
 
@@ -1159,6 +1159,7 @@ class Life:
             kept = pickle.load(f)                                                              # noqa: S301 - our own checkpoint
         self = cls.__new__(cls)
         self.device = torch.device(device)
+        kept["state"] = {k: v for k, v in kept["state"].items() if k in STATE}                 # what the program has ceased to keep is gone
         grown = cls._carry(kept)
         cls._widen(kept, change.pop("seats", 0) or 0)
         kept["cfg"].update({k: v for k, v in change.items() if v is not None})

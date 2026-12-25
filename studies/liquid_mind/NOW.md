@@ -21,10 +21,12 @@ behind it: a fenced Python interpreter, the Metamath checker, a reader of molecu
 
 **What came last.** (`DIRECTIVE_ADDED.md` holds what was added to the directive since it was given.)
 
-* On trial since chapter 735: at the moment surprise rewrites the plastic connections, what a level hears from itself goes quiet, its own state and what the connections say, and comes back within the next moments.
-  Every level learns how far (`hush`) and how fast (`back`: after how many moments half of it has come back); `quiet`: how quiet it is on the whole. Foresight, surprise and the law that rewrites the connections
-  hear everything at full voice. If the mind lives worse with it, it comes out again. What decides is no before and after, because the latents are still growing richer and so harder to foresee, but the same
-  stretches with the same weights, lived with the quiet and without.
+* On trial since chapter 798: where a level was surprised its own drive goes quiet, while the same surprise rewrites the plastic connections, and comes back within the next moments. The drive is the pace at which a
+  level goes on by itself from what it last knew; until now surprise quickened that as well. What comes in is still taken in all the faster. Every level learns how strongly it drives itself (`drive`), how far that
+  goes quiet (`hush`) and how fast it comes back (`back`: after how many moments half of it is there again); `quiet`: how quiet it is on the whole. If the mind lives worse with it, it comes out again. What decides is
+  no before and after, because the latents are still growing richer and so harder to foresee, but the same stretches with the same weights, lived with the quiet and without.
+* A first form of it was in the life from chapter 735 to 798 and has come out again. There the loudness went quiet with which a level hears itself when it takes in what has come. On the same stretches hope was a little
+  worse with it (.10 % +- .04), all else as good as the same (.04 % +- .01 better), and the same amount of quiet spread evenly over all moments did just as well: the moment made no difference.
 * Every level learns how loud it hears itself at rest when it takes in what has come: its own state, and what its plastic connections say (`loud`, `says`: 1 is as loud as it was). The loop was too loud, and no
   single weight could tell. The mind has settled at .7/.8/1 for its own state and .2/.1/.1 for the connections: they serve foresight as before, but on the upper levels hardly enter the state any more.
 * The latents are alive again: since chapter 690 about 15 of the 16 slots on every level, and they have stayed so. They had flattened, and nobody saw it. One slot of sixteen held most of what moved in them, and the
@@ -74,5 +76,5 @@ teach instinct at every update. Scent (`scent.py`): what the world was like shor
 
 **Two T4s.** `kaggle.ipynb` fetches the branch, takes the newest checkpoint up, lives until shortly before the session ends, and saves. Its first cell has the clicks. It has not run on Kaggle yet.
 
-**Next.** The quiet stays or comes out. What came of every kind of move at a place lies there as well, so that a hand knows after one try what it brought. Ghosts that choose again where they have come to. Far more learning than four cores give: the notebook. Circuits with
+**Next.** The quiet of the drive stays or comes out. What came of every kind of move at a place lies there as well, so that a hand knows after one try what it brought. Ghosts that choose again where they have come to. Far more learning than four cores give: the notebook. Circuits with
 knobs. Several bodies in one music room that need one another.
