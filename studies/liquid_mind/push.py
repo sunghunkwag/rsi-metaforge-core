@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import ctypes
 import os
+import shutil
 import signal
 import sys
 import traceback
@@ -55,6 +56,22 @@ class Together:
         return all_ + (x - x.detach())
 
 
+def melted(beat):
+    """The same moment with its many small steps melted into few by a C++ compiler, if this machine has one that works. On a processor most of the time went by between the steps, not in them. What it says is the
+    same, and so is the gradient, but for the last digits. A moment in which hardly anybody does anything goes the plain way, or everything would be melted once more for so few."""
+    quick = [torch.compile(beat, dynamic=True)] if shutil.which(os.environ.get("CXX", "g++")) else []
+
+    def one(s, codes, now):
+        if quick and min(len(now["rows"]), len(now["dt"])) > 1:
+            try:
+                return quick[0](s, codes, now)
+            except Exception as wrong:                                                         # noqa: BLE001 if it was not the compiler's fault, the plain way will say so
+                quick.clear()
+                print("learning goes the plain way:", str(wrong)[:300], flush=True)
+        return beat(s, codes, now)
+    return one
+
+
 def pusher(rank: int, hands: int, orders, answers, room: dict, barrier, seed: int, rate: float, device: str, threads: int, nice: int):
     signal.signal(signal.SIGINT, signal.SIG_IGN)
     if sys.platform == "linux":
@@ -69,6 +86,8 @@ def pusher(rank: int, hands: int, orders, answers, room: dict, barrier, seed: in
         torch.cuda.set_device(device)
     if not here:
         mind.to(device)
+    else:
+        mind.beat = melted(mind.beat)
     for name, p in mind.named_parameters():
         if here:
             p.data = cut(room["weight"], weights[name])

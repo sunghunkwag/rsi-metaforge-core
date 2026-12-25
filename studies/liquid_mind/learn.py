@@ -30,7 +30,7 @@ SAMPLES, IFS, TWO, LATER, SPANS = 384, 256, 8, 24, 8
 ASKED = 16                                                                                     # so often a body is asked what may be hoped for where it was foreseen to come to
 SHARP = 1.                                                                                     # how surely it is told from an error of usual size whose it is
 DREAMS = 48                                                                                    # dreamed bodies in a part
-KEPT = ("re", "im", "q", "trace", "want", "since", "clock", "felt", "still", "read", "heed", "links", "way", "hint", "hope")
+KEPT = ("re", "im", "q", "trace", "want", "since", "clock", "felt", "read", "heed", "links", "way", "hint", "hope")
 RECKONED = ("what_if", "practice", "dream", "ahead", "thought", "invent")                                # what ghosts, dreams and inner steps have to say, and the weights it is for
 SKILL = ("core_", "finger_", "op_", "seen.", "recall.", "ask.", "more.", "call_core.", "call_code.", "call_out.")
 
@@ -89,9 +89,10 @@ class Learner:
             i, j = b["cut"][t], b["cut"][t + 1]
             kept["held"].append(s["clock"])
             kept["went"].append(s["since"] + b["dt"][t])
+            said = places.read(s["a_re"], s["a_im"], mind.late(s, b["dt"][t]))
             s, codes, o = mind.beat(s, codes, {"rows": b["rows"][i:j], "body": b["body"][i:j], "w": b["w"][i:j], "sign": sign[i:j], "dt": b["dt"][t], "y": y[:, t + 1], "pre": pre[:, t], "gain": b["gain"][t],
                                                "fade": fade[t], "effect": effect[t], "tick": b["tick"][t], "sure": sure[t], "want": b["want"][t], "begun": b["begun"][t],
-                                               "said": places.read(s["a_re"], s["a_im"], mind.late(s, b["dt"][t]))})
+                                               "said": torch.zeros_like(s["a_re"]) if said is None else said})
             places.write(o["first"], sure[t])
             at = [x.at(s["re"].detach(), s["im"].detach()) for x in lies]
             s["read"] = mind.listen(s["heed"], torch.cat([x.read(i) for x, i in zip(lies, at)], -1))
@@ -146,7 +147,7 @@ class Learner:
                 return x[place]
             y, dt = torch.cat([o["y"][level, 1:].flatten(0, 1), o["y_far"][level]])[dst].view(-1, SLOTS, PAIRS), time[dst] - time[src]
             mu = mind.stretch(at("trace", False, dst), at("trace", False), dt)
-            ahead, side, _ = mind.foresee(level, at("re"), at("im"), mu, at("above"), at("read", False), at("links", False), dt, mind.drive(at("still"), dt, level))
+            ahead, side, _ = mind.foresee(level, at("re"), at("im"), mu, at("above"), at("read", False), at("links", False), dt)
             wrong.append((y - ahead).square().mean((-1, -2)))
             beside = beside + (at("im", True, dst).detach() - side).square().mean((-1, -2)).sum() / max(len(src), 1)
             # and on from there, as thought goes
@@ -172,7 +173,7 @@ class Learner:
         t0 = self.dice.integers(0, T - 2, n)
         t1 = np.minimum(t0 + np.exp(self.dice.uniform(0, math.log(T), n)).astype(int), T - 2)
         t0, t1, who = (torch.from_numpy(x).to(dev) for x in (t0, t1, np.tile(np.arange(b["bodies"]), ASKED)))
-        s = {k: o[k][t0, :, who].transpose(0, 1) if k in PER_LEVEL else o[k][t0, who] for k in ("re", "im", "q", "still", "want", "since", "clock", "read", "heed", "links")}
+        s = {k: o[k][t0, :, who].transpose(0, 1) if k in PER_LEVEL else o[k][t0, who] for k in ("re", "im", "q", "want", "since", "clock", "read", "heed", "links")}
         far = o["time"][t1, who] - o["time"][t0, who]
         re, im, (told, _) = go(mind, s, mind.stretch(o["trace"][t1, who], o["trace"][t0, who], far).unsqueeze(0), far.unsqueeze(0))
         # how it fared, until it came there or life was over
@@ -222,7 +223,7 @@ class Learner:
                 now, then = ({x: o[x][t][:, who].transpose(0, 1) for x in ("time", "trace")} for t in (t1, t0))
                 dt, every = now["time"] - then["time"], lambda x: x.unsqueeze(0).expand(k, *x.shape)     # noqa: B023
                 ahead, _, _ = mind.foresee(level, *(every(o[x][t0, level, one]) for x in ("re", "im")), mind.stretch(now["trace"], then["trace"], dt), every(above[t0, level]), every(o["read"][t0, one]),
-                                           o["links"][t0, one], dt, mind.drive(every(o["still"][t0, level, one]), dt, level))
+                                           o["links"][t0, one], dt)
                 y, ahead = o["y"][level, 1:][t1][:, who], ahead.flatten(-2).transpose(0, 1)    # (spans, k, N)
                 off = (y.unsqueeze(2) - ahead.unsqueeze(1)).square().sum(-1)                   # where each has come to, against where the hand of each leads
                 own = off.diagonal(dim1=1, dim2=2)
@@ -263,7 +264,7 @@ class Learner:
             t1 = torch.from_numpy(np.minimum(u + np.exp(self.dice.uniform(math.log(2), math.log(LATER * 2), SPANS)).astype(int), T - 2)).to(dev)
             one, who = who[0], torch.tensor(who, device=dev)
             s = {k: (o[k][u, :, one].unsqueeze(1) if k in PER_LEVEL else o[k][u, one].unsqueeze(0)).expand(*([LEVELS] if k in PER_LEVEL else []), SPANS, *o[k].shape[3 if k in PER_LEVEL else 2:])
-                 for k in ("re", "im", "q", "still", "want", "since", "clock", "read", "heed", "links")}
+                 for k in ("re", "im", "q", "want", "since", "clock", "read", "heed", "links")}
             far = (o["time"][t1][:, who] - o["time"][u, one]).T                                # (copies, spans)
             re, im, way = go(mind, s, mind.stretch(o["trace"][t1][:, who].transpose(0, 1), o["trace"][u, one], far), far)
             ground = (x[u, one].unsqueeze(0).expand(SPANS, -1) for x in (o["news"], o["aim"]))
@@ -405,8 +406,7 @@ class Learner:
             sign["links"] = [float(o["links"][-1, ..., k].square().mean().sqrt()) for k in (0, -1)]      # what is quick in them, and what lasts
             sign["hint"] = float(o["hint"].square().mean().sqrt())
             sign["loud"], sign["says"] = mind.hears().view(2, LEVELS).tolist()                 # how loud every level hears its own state, and what its connections say
-            strong, deep, back = (x.flatten() for x in mind.rests())                           # how strongly it drives itself, how far this goes quiet in great surprise, after how many moments half of it is back,
-            sign["drive"], sign["hush"], sign["back"], sign["quiet"] = strong.tolist(), deep.tolist(), (math.log(2) / back).tolist(), o["still"].mean((0, 2, 3)).tolist()    # and how quiet it is on the whole
+            sign["drive"] = mind.drives().flatten().tolist()                                   # and how strongly it drives itself
             sign["read"] = [float(x.square().mean().sqrt()) for x in o["read"].split((NOTE, READ - NOTE), -1)]
         return sign
 
@@ -577,7 +577,7 @@ class Learner:
         if not b["two"]:
             return torch.zeros((), device=dev), {}
         early, late, same = (torch.tensor(x, device=dev).repeat(LATER) for x in zip(*b["two"]))
-        n, rest, given = len(late), {k: o[k].detach() for k in ("re", "im", "still", "trace", "want", "read", "way", "hint", "hope", "time")}, o["links"][-1][early]
+        n, rest, given = len(late), {k: o[k].detach() for k in ("re", "im", "trace", "want", "read", "way", "hint", "hope", "time")}, o["links"][-1][early]
         loss, saved = torch.zeros((), device=dev), torch.zeros(2, 2, device=dev)               # what it leaves unforeseen, and what is unforeseen as one is born: in another visit, and in the same
         for level, (lo, hi) in enumerate(FAR):
             t0 = dice.integers(0, T - 1, n)
@@ -587,11 +587,11 @@ class Learner:
             if not len(ok):
                 continue
             t0, t1, who = t0[ok], t1[ok], late[ok]
-            now = {k: rest[k][t0, :, who] if k in PER_LEVEL else rest[k][t0, who] for k in ("re", "im", "still", "want", "trace", "read")}
+            now = {k: rest[k][t0, :, who] if k in PER_LEVEL else rest[k][t0, who] for k in ("re", "im", "want", "trace", "read")}
             dt = rest["time"][t1, who] - rest["time"][t0, who]
             above = mind.above(*(now[k].transpose(0, 1) for k in ("re", "im", "want")))[level]
             mu = mind.stretch(rest["trace"][t1, who], now["trace"], dt)
-            ahead = [mind.foresee(level, now["re"][:, level], now["im"][:, level], mu, above, now["read"], links, dt, mind.drive(now["still"][:, level], dt, level))[0] for links in (given[ok], mind.born.detach().expand(len(ok), -1, -1))]
+            ahead = [mind.foresee(level, now["re"][:, level], now["im"][:, level], mu, above, now["read"], links, dt)[0] for links in (given[ok], mind.born.detach().expand(len(ok), -1, -1))]
             y = o["y"][level, 1:].detach()[t1, who].view_as(ahead[0])
             off = torch.stack([(y - x).square().mean((-1, -2)) for x in ahead])
             loss = loss + off[0].mean()
@@ -653,7 +653,7 @@ class Learner:
             return torch.zeros((), device=dev), {"invents": 0., "strange": 0.}
         spot = torch.from_numpy(np.sort(self.dice.choice(spots, min(IFS // 2, len(spots)), replace=False))).to(dev)
         who, look = spot % bodies, self.look(o, spot % bodies, spot // bodies + 1)
-        s = {k: (o[k].transpose(1, 2).flatten(0, 1)[spot].transpose(0, 1) if k in PER_LEVEL else o[k].flatten(0, 1)[spot]).detach() for k in ("re", "im", "q", "still", "want", "since", "clock", "read", "heed", "hint", "links")}
+        s = {k: (o[k].transpose(1, 2).flatten(0, 1)[spot].transpose(0, 1) if k in PER_LEVEL else o[k].flatten(0, 1)[spot]).detach() for k in ("re", "im", "q", "want", "since", "clock", "read", "heed", "hint", "links")}
         ground = o["news"].flatten(0, 1)[spot], o["aim"].flatten(0, 1)[spot], weigh[who], lambda re, im: look(re, im).detach()
         mine, long, offer = want.flatten(0, 1)[spot], lasts.flatten()[spot], b["offer"][who].transpose(0, 1)
         re, im, way = go(still, s, mine.unsqueeze(0), long.unsqueeze(0))
@@ -702,10 +702,10 @@ class Learner:
         with torch.no_grad():
             half = torch.from_numpy(np.argsort(dice.random((n, SLOTS)), 1) < SLOTS // 2).to(dev) | torch.from_numpy(~ok).to(dev).unsqueeze(1)
             s = {}
-            for k in ("re", "im", "q", "still", "want", "since", "clock"):
+            for k in ("re", "im", "q", "want", "since", "clock"):
                 v = o[k].transpose(1, 2).flatten(0, 1)
                 x, y = v[at_a].transpose(0, 1), v[at_z].transpose(0, 1)
-                s[k] = torch.where(half.view(1, n, SLOTS, *[1] * (x.ndim - 3)), x, y) if k in ("re", "im", "q", "still") else x
+                s[k] = torch.where(half.view(1, n, SLOTS, *[1] * (x.ndim - 3)), x, y) if k in ("re", "im", "q") else x
             for k in ("read", "heed"):
                 s[k] = o[k].flatten(0, 1)[at_a]
             thin = torch.from_numpy(np.argsort(dice.random((n, KEYS)), 1) < KEYS // 2).to(dev)  # which threads of the plastic sheets
@@ -782,7 +782,7 @@ class Learner:
         with torch.no_grad():
             def flat(name, i):                                                                 # (T, [levels,] bodies, ..) at flat places
                 return o[name].transpose(1, 2).flatten(0, 1)[i].transpose(0, 1) if name in PER_LEVEL else o[name].flatten(0, 1)[i]
-            here, there = ({key: flat(key, i) for key in ("re", "im", "q", "still", "want", "since", "clock", "read", "heed", "hint", "links")} for i in (spot, end))
+            here, there = ({key: flat(key, i) for key in ("re", "im", "q", "want", "since", "clock", "read", "heed", "hint", "links")} for i in (spot, end))
             long = o["time"].flatten()[end] - o["time"].flatten()[spot]
             does, far = held(mind, hands, long / REACH)
             did = mind.stretch(flat("trace", end), flat("trace", spot), long)

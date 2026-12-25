@@ -122,26 +122,28 @@ class Rewritten:
 
     def read(self, at, body=None, upto=None) -> torch.Tensor:
         """at: places (.., m, 2, H), of these bodies (m,), of whom every one knows what was written in so many moments (m,): (.., m, 2, wide)."""
-        m, now = at.shape[-3], len(self.notes)
+        many, now = at.shape[:-1], len(self.notes)
         if not now:
-            return torch.zeros(*at.shape[:-1], self.wide, device=at.device)
+            return torch.zeros(*many, self.wide, device=at.device)
+        at = at.flatten(0, -4).transpose(0, 1) if at.ndim > 3 else at.unsqueeze(1)             # (m, K, 2, H): the ghosts of a body read side by side what lies there once
+        m = len(at)
         chair = self.side * SIDE + self.chair if body is None else (self.side * SIDE + self.chair)[body]
         notes, group = torch.stack(self.notes, 1), (self.side if body is None else self.side[body]).view(-1, 1) * SIDE + torch.arange(SIDE, device=at.device)
         known = None if upto is None else (torch.arange(now, device=at.device) < upto.view(-1, 1)).view(m, 1, now, 1)
         out = []
         for field, who in ((0, chair.view(-1, 1)), (1, group)):                                # (m, chairs)
             with torch.no_grad():
-                same = (self.here[:, :now, field][who] == at[..., field, :].unsqueeze(-2).unsqueeze(-2)).float()    # (.., m, chairs, v, H)
+                here = self.here[:, :now, field][who]
                 if known is not None:
-                    same = same * known
-                since = same.sum(-3, keepdim=True).cumsum(-2)
-                share = self.laid[:, :now, :now][who] @ same * STAYS ** (since[..., -1:, :] - since)
-                if known is not None:
-                    share = share * known
-                share = share.flatten(-3, -2).transpose(-1, -2)                                # (.., m, H, chairs x t)
+                    here = here.masked_fill(~known, -1)
+                same = (here.unsqueeze(3) == at[:, None, None, :, field]).float().flatten(-2)  # (m, chairs, v, K x H)
+                since = same.sum(1, keepdim=True).cumsum(2)
+                stays = STAYS ** (since[:, :, -1:] - since)
+                share = self.laid[:, :now, :now][who] @ same * (stays if known is None else stays * known)
+                share = share.flatten(1, 2).transpose(1, 2)                                    # (m, K x H, chairs x t)
             x = share @ notes[who].flatten(1, 2)
-            out.append((x[..., :-1] / (1 + x[..., -1:])).mean(-2))
-        return torch.stack(out, -2)
+            out.append((x[..., :-1] / (1 + x[..., -1:])).unflatten(1, (-1, TABLES)).mean(2))
+        return torch.stack(out, 2).transpose(0, 1).reshape(*many, self.wide)
 
     def write(self, at, note, weight, told):
         """told: whether a note was written at all, (n,)"""

@@ -865,7 +865,7 @@ class Life:
         state, here, there = {}, self.put(at), self.put(other)
         for k, v in self.state.items():
             x, y = (v[:, i] if k in PER_LEVEL else v[i] for i in (here, there))
-            state[k] = torch.where(half.view(1, n, SLOTS, *[1] * (x.ndim - 3)), x, y) if k in ("re", "im", "q", "still") else torch.where(thin.repeat(1, SHEETS * WAYS).unsqueeze(-1), x, y) if k == "links" else x
+            state[k] = torch.where(half.view(1, n, SLOTS, *[1] * (x.ndim - 3)), x, y) if k in ("re", "im", "q") else torch.where(thin.repeat(1, SHEETS * WAYS).unsqueeze(-1), x, y) if k == "links" else x
         codes, spans, of = (np.stack([s[k][i, j] for i in (at, other) for j in (0, 1)]) for k in ("offer", "offer_lasts", "offer_of"))
         both = np.stack([codes[i] + codes[j] for i in (0, 1) for j in (2, 3)])
         known = np.concatenate([of >= 0, np.stack([(of[i] >= 0) & (of[j] >= 0) for i in (0, 1) for j in (2, 3)])])
@@ -1015,7 +1015,6 @@ class Life:
 
     def _elder(self, weights: dict) -> Mind:
         mind = Mind()
-        weights = {"rest": np.array([[0.] * LEVELS, [-1.] * LEVELS, [1.] * LEVELS], np.float32), **weights}    # one whose drive never went quiet does not begin to
         mind.load_state_dict({k: torch.from_numpy(v.astype(np.float32) if v.dtype == np.float16 else v) for k, v in weights.items()}, strict=False)     # what it did not have yet does nothing
         return mind.to(self.device).eval().requires_grad_(False)
 
@@ -1134,6 +1133,9 @@ class Life:
                 if "read" in s and s["read"].shape[-1] < READ:                                 # an entry of the library may share its fragment with memory
                     s["read"] = np.pad(s["read"], [(0, 0)] * (s["read"].ndim - 1) + [(0, 2 * GIVEN)])
             grown.append("what was given at the places")
+        for w in [kept["slow"][k] for k in ("weight", "first", "second")] + [w for _, w in kept["elders"].values()]:
+            if "rest" in w:                                                                    # for a while the drive of a level went quiet where it was surprised: of that only stays how strong it is
+                w["drive"] = w.pop("rest")[0]
         return grown
 
     @staticmethod
