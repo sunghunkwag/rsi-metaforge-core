@@ -263,7 +263,8 @@ class Learner:
             died = (over >= 0) & (over <= t1)
             stop = torch.where(died, over, t1)
             fine = (b["sure"][t0, who] & ((away < 0) | (away > stop) | (died & (away == stop)))).float()
-            count = FADE ** (o["time"] - o["time"][:1])                                        # what a moment counts, seen from the first one
+            time = (b["dt"] * ~b["jump"]).cumsum(0)                                            # no span that counts holds a flight; and with one in it the sums below would run out of digits
+            count = FADE ** (time - time[:1])                                                  # what a moment counts, seen from the first one
             since = torch.cat([count[:1], count[:-1]])
             came = [((x * since).cumsum(0)[stop, who] - (x * since).cumsum(0)[t0, who]) / count[t0, who] for x in (b["gain"], b["cost"])]
         gain, cost, end = told[0].split((mind.scale.n, mind.scale.n, 1), -1)
@@ -345,9 +346,11 @@ class Learner:
 
     def daily(self, b: dict, o: dict) -> tuple:
         """A finger does the same each time: the eye is to see the world in such a way that this is so, and every moment of every visit teaches it. What each finger has brought about in one part of a visit is read off in a
-        straight line, and must tell in a straight line what hands bring about in another part of it. What was done and what came of it count only as far as the situation does not tell them: which stretch it was, and what
-        the slots kept for the hand showed just before; for what would have come anyway, and only happened while the hand did what it does in such a place, is not its work. What is not told is measured against all that there
-        was to tell, above a floor that lies under both: so an eye that sees nothing of the hands has told nothing. Gives back how much is told on every level, 1 for all of it and 0 for nothing."""
+        straight line, and must tell in a straight line what hands bring about in another part of it: at another time, for copies of one body live through the same time much alike. What was done and what came of it count
+        only as far as the situation does not tell them: which stretch it was, and what the slots kept for the hand showed just before; for what would have come anyway, and only happened while the hand did what it does in
+        such a place, is not its work. Either part is freed of that by itself: taken off both together, what one owes to chance would be found again in the other, and an eye that sees nothing but noise would seem to see
+        hands. What is not told is measured against all that there was to tell, above a floor that lies under both: so an eye that sees nothing of the hands has told nothing. Gives back how far what was told goes with
+        what came, on every level: 1 where it is the same, and 0 where only chance can bring them together."""
         dev, base, doubt, loss, known = self.device, torch.tensor(b["base"], device=self.device), self.mind.doubts(), [], [[] for _ in range(LEVELS)]
         when, half = torch.arange(T, device=dev).repeat_interleave(torch.tensor(b["cut"], device=dev).diff()), torch.arange(T, device=dev) // (T // 2)
         good = b["sure"] & ~b["jump"]
@@ -357,7 +360,7 @@ class Learner:
             mine = torch.nonzero(torch.isin(b["body"], at)).squeeze(-1)
             row = torch.zeros(b["bodies"], dtype=torch.long, device=dev).index_put((at,), torch.arange(many, device=dev))[b["body"][mine]]
             use = torch.zeros(T, many, int(base[who[0] + 1] - base[who[0]]), device=dev).index_put((when[mine], row, b["rows"][mine] - base[b["body"][mine]]), b["w"][mine, 0], accumulate=True)
-            part = half.unsqueeze(1) * many + torch.arange(many, device=dev)                   # (T, stretches): half stretches, and from one half of them something is learned that is asked of the others
+            part = half.unsqueeze(1) * many + torch.arange(many, device=dev)                   # (T, stretches): half stretches, and from one half of the times something is learned that is asked of the others
             first = torch.zeros(2 * many, dtype=torch.bool, device=dev).index_fill(0, torch.from_numpy(self.dice.permutation(2 * many)[:many]).to(dev), True)
             for level, span in enumerate(WHILE):
                 n = T - span + 1
@@ -377,13 +380,14 @@ class Learner:
                 if size < 1e-6:
                     continue
                 for i, j in ((one, two), (two, one)):
-                    left = came[j] - like[j][:, i] / size @ torch.linalg.solve(like[i][:, i] / size + doubt[level] * torch.eye(len(i), device=dev), came[i])
+                    guess, most = like[j][:, i] / size @ torch.linalg.solve(like[i][:, i] / size + doubt[level] * torch.eye(len(i), device=dev), came[i]), came[j].square().sum()
                     least = .01 * MINE * self.mind.spread[level] * len(j)
-                    loss.append((left.square().sum() + least) / (came[j].square().sum() + least))
-                    known[level].append(1 - float(loss[-1].detach()))
+                    loss.append(((came[j] - guess).square().sum() + least) / (most + least))
+                    known[level].append([float(x.detach()) for x in ((guess * came[j]).sum(), guess.square().sum(), most + least)])
         if not loss:
             return torch.zeros((), device=dev), []
-        return STEADY * torch.stack(loss).mean(), [float(np.mean(x)) if x else 0. for x in known]
+        both = [np.sum(x, 0) if x else np.zeros(3) for x in known]
+        return STEADY * torch.stack(loss).mean(), [float(x[0] / max(np.sqrt(x[1] * x[2]), 1e-9)) for x in both]
 
     def lessons(self, b: dict, o: dict) -> list:
         """What bodies have found out about their fingers by the end of one stretch, all copies together, is tried where they part a later time, with nothing of what was learned in between. A finger learns only after
@@ -418,7 +422,8 @@ class Learner:
     def told_apart(guess: list, came: list) -> tuple:
         """(.., copies) each: how much better or worse than its siblings a copy was thought to fare, against how it really fared."""
         guess, came = (torch.cat([(x - x.mean(-1, keepdim=True)).flatten() for x in v]) for v in (guess, came))
-        return .3 * (guess - came).square().sum() / (came.square().sum() + .01 * len(came)), float(F.cosine_similarity(guess.detach(), came, 0))
+        most = torch.maximum(came.square().sum(), guess.detach().square().sum())               # who thinks copies far apart that fared alike is not told so louder than anybody else
+        return .3 * (guess - came).square().sum() / (most + .01 * len(came)), float(F.cosine_similarity(guess.detach(), came, 0))
 
     def ghosts(self, *more) -> tuple:
         told, true = self.sent(*more)
@@ -480,7 +485,9 @@ class Learner:
         mind.train()
         b = self._put(batch, glimpses, now)
         apart = lambda r, q: "fork" not in r or "fork" not in q or r["fork"] != q["fork"]                                                                                                       # noqa: E731
-        b["two"] = [(i, j, r["visit"] == q["visit"]) for i, r in enumerate(batch) for j, q in enumerate(batch) if i != j and r["name"] == q["name"] and r["round"][0] <= q["round"][0] and apart(r, q)]    # an earlier and a later time
+        litter = {r["visit"]: r["fork"][0] for r in batch if "fork" in r}                      # copies of one body share its wires: what one of them leaves to another is not passed on, it lasts
+        body = [litter.get(r["visit"], r["visit"]) for r in batch]
+        b["two"] = [(i, j, body[i] == body[j]) for i, r in enumerate(batch) for j, q in enumerate(batch) if i != j and r["name"] == q["name"] and r["round"][0] <= q["round"][0] and apart(r, q)]    # an earlier and a later time
         b["two"] = [b["two"][i] for i in sorted(self.dice.permutation(len(b["two"]))[:TWO].tolist())]
         o = self.live_again(b)
         bodies, sure, jump = b["bodies"], b["sure"].float(), b["jump"]
@@ -526,6 +533,10 @@ class Learner:
         moves = ((y.square().mean(-1) * sure).sum(1) + torch.zeros(LEVELS, bodies, device=dev).index_add(1, b["far_of"], o["y_far"].square().mean(-1))) / (sure.sum(0) + share - 1).clamp_min(1)
         moves = (moves - centre.square().mean(-1)).clamp_min(0).add(1e-6).sqrt()              # (L, B): how far it strays from its mean in every visit
         loss["apart"] = 2. * (1 - moves).clamp_min(0).square().mean(1).sum()
+        # nor may the hidden partners outgrow what they accompany. No world holds them, and foresight, which learns to foresee them with the same weights by which they come about, follows wherever they go: so they would
+        # grow and grow, until a level hears nothing but itself
+        size = ((o["im"].square().mean((-1, -2)) * sure.unsqueeze(1)).sum(0) / sure.sum(0).clamp_min(1)).add(1e-6).sqrt()    # (L, B)
+        loss["partners"] = 2. * (size - 2).clamp_min(0).square().mean(1).sum()
         with torch.no_grad():
             mind.spread.lerp_(group.square().mean((1, 2)), .05)
             mind.common.lerp_(group.transpose(1, 2) @ group / group.shape[1], .05)
@@ -594,9 +605,10 @@ class Learner:
         n = k.sum(1, keepdim=True).clamp_min(1)
         a0, v0 = (a * k).sum(1, keepdim=True) / n, (v * k).sum(1, keepdim=True) / n
         a, v = (a - a0) * k, (v - v0) * k
-        like = a @ a.transpose(1, 2)
-        loose = F.softplus(self.mind.kin[1]) * like.diagonal(dim1=1, dim2=2).sum(1) / n[:, 0, 0] + 1e-3
-        guess = ((a_ - a0) @ a.transpose(1, 2)) @ torch.linalg.solve(like + loose.view(-1, 1, 1) * torch.eye(half, device=a.device), v)
+        like, a_ = a @ a.transpose(1, 2), a_ - a0
+        most = torch.maximum(like.diagonal(dim1=1, dim2=2).sum(1), (a_ * k_).square().sum((1, 2)))    # where one half stood nearly still, next to nothing in it would tell of all that came in the other
+        loose = F.softplus(self.mind.kin[1]) * most / n[:, 0, 0] + 1e-3
+        guess = (a_ @ a.transpose(1, 2)) @ torch.linalg.solve(like + loose.view(-1, 1, 1) * torch.eye(half, device=a.device), v)
         # joints: what is left of their turns, against what there was. Buttons: how much more likely the one that was pressed has become, against how often it was pressed anyway
         ok, j = k_.squeeze(-1), b["jointed"].float()
         left = ((v_ - v0 - guess).square().sum(-1) * ok).sum(1) / ((v_ - v0).square().sum(-1) * ok).sum(1).clamp_min(1e-3)
@@ -980,7 +992,7 @@ class Learner:
             trust, wide = (1 - off.mean(0)).clamp(0, 1), good.std(0)
             pull = ((2 * (good - good.mean(0)) / (wide + .05)).softmax(0) - 1 / GHOSTS) * trust
             wish, large = changes(re[1:])
-            which, all_ = torch.multinomial(large.T + 1e-9, 1).squeeze(1), torch.arange(n, device=dev)    # the larger changes more often
+            which, all_ = torch.multinomial(large.T.nan_to_num(0.) + 1e-9, 1).squeeze(1), torch.arange(n, device=dev)    # the larger changes more often
             wish = torch.cat([wish[which, all_], torch.ones(n, 1, device=dev)], 1)
             got = (re[1:, 1].flatten(-2) * wish[:, :N]).sum(-1)
             aimed = (2 * (got - got.mean(0)) / (got.std(0) + .05)).softmax(0) * trust * (large[which, all_] > 1e-3 * mind.spread[1])

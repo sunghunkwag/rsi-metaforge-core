@@ -151,6 +151,7 @@ def pusher(rank: int, hands: int, orders, answers, room: dict, barrier, seed: in
             barrier.wait()
             size, usual = room["norm"].sum(0).sqrt()
             norm = float(size.square().sum().sqrt())
+            calm = np.isfinite(norm) and (step < 100 or norm < 100 * float(usual.square().sum().sqrt())) and bool(room["buffers"].isfinite().all())    # what is usual is not to be learned from what is quite out of the ordinary
             if np.isfinite(norm):
                 lr = rate * min(1., step / 100)
                 # no weight is pushed much harder than it usually is; what was never pushed takes the push as it comes
@@ -164,13 +165,16 @@ def pusher(rank: int, hands: int, orders, answers, room: dict, barrier, seed: in
             barrier.wait()
             if rank == 0:
                 room["steps"] += int(np.isfinite(norm))
-                room["buffer"].copy_(room["buffers"].mean(0))
+                if calm:
+                    room["buffer"].copy_(room["buffers"].mean(0))
             barrier.wait()
             fetch()
         if int(room["steps"]) % 8 == 0:
             tidy()
         if not np.isfinite(norm) and (bad := [k for k, x in weights.items() if not cut(room["grad"][rank], x).isfinite().all()]):
             print(f"an update was thrown away: what is asked of {len(bad)} weights is no number, {bad[0]} the first of them", flush=True)
+        if rank == 0 and np.isfinite(norm) and not calm:
+            print(f"an update asks for {norm:.3g}, which is quite out of the ordinary", flush=True)
         sign.update(push=norm, held=float((hold < 1).float().mean()), lost=0.) if np.isfinite(norm) else sign.update(lost=1.)
         return sign
     while True:

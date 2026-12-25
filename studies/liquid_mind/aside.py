@@ -6,7 +6,7 @@
                                                                      stretches in the same order
     python -m studies.liquid_mind.aside read CHECKPOINT PART OUT     all visits of a part are gone through once more from their first moment with the slow weights of a checkpoint or of such a copy: what a visit has to
                                                                      teach is taught by it once more, with nothing left over from the weights with which it was lived. The vital signs of that, stretch by stretch
-    python -m studies.liquid_mind.aside beside ONE OTHER             two such readings, stretch by stretch: how far the other one is ahead, and how sure that is. The stretches of one pack do not bear witness
+    python -m studies.liquid_mind.aside beside ONE OTHER             two such readings, stretch by stretch: how far the other one is ahead, and how sure that is. The stretches of one world do not bear witness
                                                                      independently of one another
 """
 from __future__ import annotations
@@ -24,7 +24,7 @@ import torch                                                                    
 
 from .learn import WEIGHTS, Learner                                                            # noqa: E402
 from .life import MOST, Life                                                                   # noqa: E402
-from .memory import PER_LEVEL, STATE, T, Memory, glimpse                                       # noqa: E402
+from .memory import PER_LEVEL, STATE, T, Memory, glimpse                                               # noqa: E402
 from .mind import CODE, LEVELS, MINE, N, SLOTS, WORDS, Mind                                    # noqa: E402
 from .push import Pushers                                                                      # noqa: E402
 from .ways import Ways                                                                         # noqa: E402
@@ -97,8 +97,8 @@ class Witness(Life):
 
     def meet_pack(self, p: dict):
         visits, at, name = self.seat["visit"], p["at"], p["name"]
-        self.part.setdefault(name, self.share_out(name, p["family"]))
-        self.told_of[p["id"]] = {"name": name, "family": p["family"], "part": self.part[name], "litter": bool(p["one"]), "stays": bool(p.get("stays"))}
+        self.part.setdefault(kind_of(name), self.share_out(kind_of(name), p["family"]))
+        self.told_of[p["id"]] = {"name": name, "family": p["family"], "part": self.part[kind_of(name)], "litter": bool(p["one"]), "stays": bool(p.get("stays"))}
         self.pack_of.update({v: p["id"] for v in visits[at].tolist()})
         self.first.update({visits[b].item(): visits[self.seat["twin"][b]].item() for b in at.tolist() if self.seat["twin"][b] >= 0})
 
@@ -118,6 +118,8 @@ class Witness(Life):
         for q in sorted(set(self.part.values())):
             packs = {i: x for i, x in self.told_of.items() if x["part"] == q}
             mine = {v for v, i in self.pack_of.items() if i in packs}
+            apart = {self.pack_of[v] for (v, _), r in all_.items() if v in mine and not r.get("stays")}    # where a world did not keep them alike, a pack that was to stay went on like the others
+            packs = {i: {**x, "stays": x["stays"] and i not in apart} for i, x in packs.items()}
             part = {"packs": packs, "pack": {v: self.pack_of[v] for v in mine}, "first": {v: w for v, w in self.first.items() if v in mine}, "came": {key: w for key, w in self.came.items() if key[0] in mine}}
             known = lambda v, k: not k or past(part, all_, v, k) is not None                   # noqa: B023, E731
             out.append({**part, "stretches": {(v, k): {n: x for n, x in r.items() if n not in ("state", "codes")} if known(v, k) else r for (v, k), r in all_.items() if v in mine}})
@@ -137,7 +139,7 @@ class Newcomer(Witness):
         return []                                                                              # two worlds around one body could lie in both parts
 
     def share_out(self, name: str, family: str) -> int:
-        of = {x["name"]: x["family"] for x in self.told_of.values()}                           # families are shared out evenly, worlds are not shared
+        of = {kind_of(x["name"]): x["family"] for x in self.told_of.values()}                  # families are shared out evenly, worlds are not shared
         return min((0, 1), key=lambda q: (sum(p == q and of.get(n) == family for n, p in self.part.items()), sum(p == q for p in self.part.values())))
 
     def choose(self) -> tuple:
@@ -147,6 +149,11 @@ class Newcomer(Witness):
         often = Counter(x["name"] for x in self.told_of.values())
         self.back += [(p["family"], p["name"]) for p in self.packs if p["done"] and not p.get("broken") and often[p["name"]] == 1]
         super().leave_worlds()
+
+
+def kind_of(name: str) -> str:
+    """The world behind a name: a machine is the same whether somebody else leads the hand there now and then or not."""
+    return name.removesuffix("/led")
 
 
 def past(part: dict, known, v: int, k: int):
@@ -237,6 +244,9 @@ class Reading:
 
     def __init__(self, slow: dict, part: dict):
         self.mind, self.part, self.out = Mind(), part, {k: {} for k in SIGNS}
+        self.copies = {}
+        for v in sorted(part["pack"]):
+            self.copies.setdefault(part["first"].get(v, v), []).append(v)
         put_on(self.mind, slow)
         self.mind.eval().requires_grad_(False)
         self.learner, self.ends, self.sights, self.left_by, self.spread, self.lost = Learner(self.mind), {}, {}, {}, {}, 0
@@ -252,14 +262,23 @@ class Reading:
         if (w := self.past(v, k)) is None:                                                     # what came before was not laid aside: it goes on from how it was found
             return r if "state" in r else None
         end = self.ends[w, k - 1]
-        codes = end["codes"]
+        codes, state = end["codes"], end["state"]
         if (v, k) in self.part["came"]:                                                        # what all copies have found out about their fingers since they parted, as in life.follow
             first = self.part["first"].get(v, v)
             all_ = [self.ends[u, k - 1] for u in sorted({u for u, f in self.part["first"].items() if f == first}) if (u, k - 1) in self.ends]
             most = sum(e["used"] for e in all_)
             codes = codes.copy()
             codes[:, :CODE] = np.where(most > 0, sum(e["codes"][:, :CODE] * e["used"] for e in all_) / np.maximum(most, 1e-6), codes[:, :CODE])
-        return {**r, "state": end["state"], "codes": codes}
+            state = {**state, "links": self.goes_on(w, k - 1)}
+        return {**r, "state": state, "codes": codes}
+
+    def goes_on(self, v: int, k: int) -> np.ndarray:
+        """The connections with which a body leaves a stretch: where its copies come together afterwards, or leave the world, what all of them have learned."""
+        first = self.part["first"].get(v, v)
+        all_ = [u for u in self.copies[first] if (u, k) in self.ends]
+        if len(all_) < 2 or any((u, k + 1) in self.part["stretches"] for u in all_) and not any((u, k + 1) in self.part["came"] for u in all_):
+            return self.ends[v, k]["state"]["links"]
+        return np.mean([self.ends[u, k]["state"]["links"] for u in all_], 0)
 
     def ended(self, batch: list, b: dict, o: dict):
         """What every stretch leaves behind for the next."""
@@ -301,10 +320,10 @@ class Reading:
                     if (w := self.past(w, j + 1)) is None:
                         break
                     line.append((w, j))
-                asked += [("lasting", i, self.ends[line[j]]["state"]["links"]) for j in sorted({0, len(line) // 2, len(line) - 1}) if line]
+                asked += [("lasting", i, self.goes_on(*line[j])) for j in sorted({0, len(line) // 2, len(line) - 1}) if line]
                 mine, pack = part["first"].get(v, v), part["pack"][v]
                 others = sorted({u for u in part["pack"] if part["pack"][u] == pack and part["first"].get(u, u) != mine and (u, k - 1) in self.ends}) if k else []
-                asked += [("passed_on", i, self.ends[u, k - 1]["state"]["links"]) for u in learner.dice.permutation(np.array(others, int))[:DONORS].tolist()]
+                asked += [("passed_on", i, self.goes_on(u, k - 1)) for u in learner.dice.permutation(np.array(others, int))[:DONORS].tolist()]
                 asked += [("passed_back", i, x) for x in before.get(part["packs"][pack]["name"], [])[:DONORS]]
             asked = asked + [("own", i, self.ends[key]["state"]["links"]) for i, key in enumerate(keys) if i not in {i for _, i, _ in asked}]
             late, given = torch.tensor([i for _, i, _ in asked]).repeat(ASKED_AT), torch.from_numpy(np.stack([x for *_, x in asked]))
@@ -329,7 +348,7 @@ class Reading:
                 self.sights[v, k] = o["y"][:, :, i, :MINE].clone()
             self.apart(batch, b, o)
         for i in packs:                                                                        # what those who leave would hand on
-            left = [self.ends[max(key for key in self.ends if key[0] == v)]["state"]["links"] for v in sorted({v for v, _ in self.ends if part["pack"][v] == i and part["first"].get(v, v) == v})]
+            left = [self.goes_on(*max(key for key in self.ends if key[0] == v)) for v in sorted({v for v, _ in self.ends if part["pack"][v] == i and part["first"].get(v, v) == v})]
             before.setdefault(part["packs"][i]["name"], []).extend(left[:DONORS])
         self.every_day(packs)
         self.ends, self.sights = {}, {}
@@ -395,17 +414,14 @@ def read(slow: dict, part: dict) -> dict:
 
 
 # --------------------------------------------------------------------------------------------------------------------------------------------------------------------- one beside the other
-SUMS = ("within", "lasting", "passed_on", "passed_back", "hand", "far")                        # signs that are a share of sums: of what is unforeseen in all stretches together, as in the log
+SUMS = ("within", "lasting", "passed_on", "passed_back", "hand")                               # signs that are a share of sums: of what is unforeseen in all stretches together, as in the log
+WHOLE = ("far", "ranks", "rank", "slots")                                                      # and what can only be told of all of them together
 
 
 def sums(r: dict, sign: str) -> dict:
     """What was spared and what there was, stretch by stretch or parting by parting: (2, LEVELS), and all levels together."""
     x = r["signs"][sign]
-    if sign == "far":                                                                          # how much of what the latents do is foreseen at any distance
-        every, many = sum(s for s, _ in r["spread"].values()), sum(n for _, n in r["spread"].values())
-        size = np.trace(every, axis1=1, axis2=2) / many / N
-        x = {k: np.stack([v[:, 1] - v[:, 0] / size, v[:, 1]]) for k, v in x.items()}
-    elif sign == "hand":
+    if sign == "hand":
         x = {k: v.T for k, v in x.items()}
     else:
         x = {k: np.stack([v[1] - v[0], v[1]]) for k, v in ((k, v if sign == "within" else v.T) for k, v in x.items())}
@@ -421,12 +437,23 @@ def by_stretch(r: dict, sign: str) -> dict:
     return {k: np.append(v, v.mean()) if len(v) == LEVELS else v for k, v in ((k, np.atleast_1d(v)) for k, v in r["signs"][sign].items())}
 
 
+def world_of(r: dict, visit: int) -> str:
+    return kind_of(r["packs"][r["pack"][visit]]["name"])
+
+
 def whole(r: dict, sign: str, but=None) -> np.ndarray:
-    """What can only be told of all of them together, without one pack if so wished."""
+    """What can only be told of all of them together, without one world if so wished."""
     if sign == "ranks":
-        s = sum((v for k, v in r["signs"]["ranks"].items() if r["pack"][k[0]] != but), np.zeros(3))
+        s = sum((v for k, v in r["signs"]["ranks"].items() if world_of(r, k[0]) != but), np.zeros(3))
         return np.array([s[0] / max(np.sqrt(s[1] * s[2]), 1e-9)])
-    s = sum(x for i, (x, _) in r["spread"].items() if i != but)
+    spread = {i: x for i, x in r["spread"].items() if kind_of(r["packs"][i]["name"]) != but}
+    if sign == "far":                                                                          # how much of what the latents do is foreseen at any distance, every moment of every pack counted once
+        off = {}
+        for (v, _), x in r["signs"]["far"].items():
+            off[r["pack"][v]] = off.get(r["pack"][v], 0) + x
+        off, size = (sum(x) for x in zip(*((n * off[i][:, 0] / np.maximum(off[i][:, 1], 1), np.trace(x, axis1=1, axis2=2) / N * (off[i][:, 1] > 0)) for i, (x, n) in spread.items() if i in off)))    # where a level was asked nothing, it has nothing to tell
+        return 1 - np.append(off, off.sum()) / np.append(size, size.sum())
+    s = sum(x for x, _ in spread.values())
     e = np.linalg.eigvalsh(s) if sign == "rank" else np.diagonal(s, axis1=1, axis2=2).reshape(LEVELS, SLOTS, -1).sum(-1)
     e = np.maximum(e, 1e-12) / e.sum(-1, keepdims=True)
     e = np.exp(-(e * np.log(e)).sum(-1))
@@ -434,24 +461,25 @@ def whole(r: dict, sign: str, but=None) -> np.ndarray:
 
 
 def beside(one: dict, other: dict | None = None) -> dict:
-    """sign -> (how one is, how the other is, by how much that is ahead, and how sure this is), a number for each level and one for all together. Without another: how sure one is by itself."""
+    """sign -> (how one is, how the other is, by how much that is ahead, and how sure this is), a number for each level and one for all together. Without another: how sure one is by itself. What a world does it
+    does to everybody in it: so every world is one witness, however many packs have been there."""
     out = {}
     for sign in SIGNS:
-        if sign in ("ranks", "rank", "slots"):
-            packs = sorted({one["pack"][k[0]] for k in one["signs"]["ranks"]} if sign == "ranks" else one["spread"])
+        if sign in WHOLE:
+            worlds = sorted({world_of(one, k[0]) for k in one["signs"]["ranks"]} if sign == "ranks" else {kind_of(one["packs"][i]["name"]) for i in one["spread"]})
             a, z = whole(one, sign), whole(other, sign) if other else None
-            each = np.stack([(whole(other, sign, i) if other else 0) - whole(one, sign, i) * (1 if other else -1) for i in packs])
-            sure = np.sqrt((len(packs) - 1) / len(packs) * np.square(each - each.mean(0)).sum(0))
-            out[sign] = a, z, (z - a if other else None), sure, len(packs)
+            each = np.stack([(whole(other, sign, i) if other else 0) - whole(one, sign, i) * (1 if other else -1) for i in worlds])
+            sure = np.sqrt((len(worlds) - 1) / len(worlds) * np.square(each - each.mean(0)).sum(0))
+            out[sign] = a, z, (z - a if other else None), sure, len(worlds)
             continue
         if len(one["signs"][sign]) < 2 or other and not other["signs"][sign]:
             continue
         x, y = by_stretch(one, sign), by_stretch(other, sign) if other else None
         keys = sorted(k for k in x if y is None or k in y)
-        x, y, packs = np.stack([x[k] for k in keys]), np.stack([y[k] for k in keys]) if other else None, np.array([one["pack"][k[0]] for k in keys])
+        x, y, worlds = np.stack([x[k] for k in keys]), np.stack([y[k] for k in keys]) if other else None, np.array([world_of(one, k[0]) for k in keys])
         d = y - x if other else x
-        per = np.zeros((len(set(packs.tolist())), d.shape[1]))
-        np.add.at(per, np.unique(packs, return_inverse=True)[1], d - d.mean(0))
+        per = np.zeros((len(set(worlds.tolist())), d.shape[1]))
+        np.add.at(per, np.unique(worlds, return_inverse=True)[1], d - d.mean(0))
         out[sign] = x.mean(0), y.mean(0) if other else None, d.mean(0) if other else None, np.sqrt(np.square(per).sum(0) * len(per) / max(len(per) - 1, 1)) / len(d), len(keys)
     return out
 
@@ -463,7 +491,9 @@ def halves(r: dict, signs: tuple = ("found", "lasting", "told", "hand", "same", 
         by = {}
         for k, v in (sums(r, sign) if sign in SUMS else r["signs"]["ranks"] if sign == "ranks" else by_stretch(r, sign)).items():
             by.setdefault(r["pack"][k[0]], []).append(v)
-        packs = {i: np.sum(v, 0)[0] / np.maximum(np.sum(v, 0)[1], 1e-9) if sign in SUMS else np.array([(s := np.sum(v, 0))[0] / max(np.sqrt(s[1] * s[2]), 1e-9)]) if sign == "ranks" else np.mean(v, 0) for i, v in by.items()}
+        if sign in SUMS:                                                                       # where there is next to nothing to be told, not everything hangs on it
+            least = .01 * np.median([np.sum(v, 0)[1] for v in by.values()], 0)
+        packs = {i: np.sum(v, 0)[0] / (np.sum(v, 0)[1] + least) if sign in SUMS else np.array([(s := np.sum(v, 0))[0] / max(np.sqrt(s[1] * s[2]), 1e-9)]) if sign == "ranks" else np.mean(v, 0) for i, v in by.items()}
         both = [f for f in {r["packs"][i]["family"] for i in packs} if len({r["packs"][i]["stays"] for i in packs if r["packs"][i]["family"] == f}) == 2]
         mine = sorted(i for i in packs if r["packs"][i]["family"] in both)
         if len(mine) < len(both) + 3:

@@ -133,6 +133,6 @@ class Scale(nn.Module):
         """Cross-entropy against the two marks next to x."""
         at = (x.clamp(-self.top, self.top) + self.top) * ((self.n - 1) / (2 * self.top))
         low = at.floor().clamp(max=self.n - 2)
-        up, low = at - low, low.long()
+        up, low = at - low, low.nan_to_num(0.).long()                                          # what is no number stays none, and the update is thrown away instead of life breaking down
         logp = logit.float().log_softmax(-1)
         return -(logp.gather(-1, low.unsqueeze(-1)).squeeze(-1) * (1 - up) + logp.gather(-1, low.unsqueeze(-1) + 1).squeeze(-1) * up)

@@ -142,10 +142,12 @@ def helper(pipe, name: str, seats: int, pieces: int, hand: int):
                 gc.collect()
                 answer = holds()
             elif what == "gather":
-                before, answer = holds(), packs[rest[0]].gather(rest[1])
+                before, began, busy = holds(), time.perf_counter(), time.process_time()
+                answer = packs[rest[0]].gather(rest[1])
+                took, busy = time.perf_counter() - began, time.process_time() - busy
                 gc.collect()
-                if answer is not None:
-                    answer["left"] = holds() - before                                          # what the engine that was closed has not given back
+                if answer is not None:                                                         # what the engine that was closed has not given back; and how long it took, wherever others learn on the same processors meanwhile
+                    answer.update(left=holds() - before, spent=min(max(busy, took / 2), took))
             elif what == "way":
                 answer = packs[rest[0]].way(rest[1])
             elif what == "keep":

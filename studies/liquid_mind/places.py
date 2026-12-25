@@ -89,7 +89,7 @@ class Places:
     def write(self, seat, heard: tuple, first, sure, present: bool = True) -> dict:
         """first: what slow weights and plastic connections alone did not foresee, (L, n, N); sure: whose sight is to be trusted; present: whether this mind has a part in the field of all.
         Gives back which share of it the fields have foreseen, and which share more than one's own alone."""
-        i = torch.nonzero(sure).squeeze(-1)
+        i = torch.nonzero(sure & (first.square().mean((0, 2)) < 1e3)).squeeze(-1)              # a body whose state has run away leaves nothing behind: whoever came by would run away as well
         if not len(i):
             return {}
         (at, say, lean), first = (v[i] for v in heard), first.transpose(0, 1)[i]
