@@ -7,43 +7,49 @@ world, the mind can know what this or that leads to in it.
 A place is a kind of state of the second level: as in places.py, the state opens or shuts a row of gates in each of eight tables. Again there are two fields, one's own with few places and one with many that
 belongs to all. How much of a note is laid down, and how far either field is listened to, is set by gates of the body's own state.
 
-Shapes: n bodies, H tables, NOTE numbers in a note and one more for how much of it was laid down.
+What the world gave there, and what it took, is laid down in the same way without being asked, at the places of the lowest level: so whoever stands or thinks of standing somewhere knows at once what came of it for
+those who stood there before, long before slow hope does.
+
+Shapes: n bodies, H tables, NOTE numbers in a note (or GIVEN) and one more for how much of it was laid down.
 """
 from __future__ import annotations
 
 import numpy as np
 import torch
 
-from .mind import NOTE
+from .mind import GIVEN, NOTE
 from .places import ALL, OWN, SIDE, TABLES, gates_of, together
 
 FAINTER, TRAIL = .9, 16                 # from moment to moment further back a note is laid down more faintly, and at this many moments' places at the most
 STAYS = .95                             # what lies at a place gives way a little whenever somebody stands there again
 MINE, OURS = TABLES << OWN, TABLES << ALL
+KINDS = ((NOTE, 1), (GIVEN, 0))         # what lies at the places, and at those of which level: the mind's own words, and what the world gave and took
 
 
-def where(gates, re, im) -> torch.Tensor:
-    """States of the second level (.., slots, pairs) -> the places that they stand at, in their own field and in that of all, counted from its first place: (.., 2, H)."""
+def where(gates, re, im, level: int) -> torch.Tensor:
+    """States (.., L, n, slots, pairs) -> the places that they stand at on one level, in their own field and in that of all, counted from its first place: (.., n, 2, H)."""
+    re, im = re[..., level, :, :, :], im[..., level, :, :, :]
     shut = (torch.cat([re.flatten(-2), im.flatten(-2)], -1) @ gates > 0).unflatten(-1, (TABLES, OWN + ALL))
     table, power = torch.arange(TABLES, device=re.device), 1 << torch.arange(ALL, device=re.device)
     return torch.stack([(table << OWN) + (shut[..., :OWN] * power[:OWN]).sum(-1), (table << ALL) + (shut[..., OWN:] * power).sum(-1)], -2)
 
 
 class Notes:
-    """The notes of all that live."""
+    """The notes of all that live, or what was given to them."""
 
-    def __init__(self, seats: int, device=None):
-        self.gates, self.lies = gates_of(device), torch.zeros(OURS + seats * MINE, NOTE + 1, device=device)    # first the places that belong to all, then those of one body after the other
+    def __init__(self, seats: int, device=None, wide: int = NOTE, level: int = 1):
+        self.wide, self.level = wide, level
+        self.gates, self.lies = gates_of(device), torch.zeros(OURS + seats * MINE, wide + 1, device=device)    # first the places that belong to all, then those of one body after the other
         self.path, self.steps = torch.zeros(seats, TRAIL, 2, TABLES, dtype=torch.long, device=device), torch.zeros(seats, dtype=torch.long, device=device)
 
     def at(self, seat, re, im) -> torch.Tensor:
-        """re, im: (.., n, slots, pairs) -> rows of what lies: (.., n, 2, H)"""
-        at = where(self.gates, re, im)
+        """re, im: (.., L, n, slots, pairs) -> rows of what lies: (.., n, 2, H)"""
+        at = where(self.gates, re, im, self.level)
         at[..., 0, :] += OURS + seat.unsqueeze(-1) * MINE
         return at
 
     def read(self, at, present: bool = True) -> torch.Tensor:
-        """What is written there, (.., n, 2, NOTE). present: whether this mind understands what the others have written."""
+        """What is written there, (.., n, 2, wide). present: whether this mind understands what the others have written."""
         x = self.lies[at]
         x = (x[..., :-1] / (1 + x[..., -1:])).mean(-2)
         if not present:
@@ -51,7 +57,7 @@ class Notes:
         return x
 
     def write(self, seat, at, note, weight, sure, over, present: bool = True):
-        """note: (n, NOTE); weight: how much of it is laid down, (n,); sure: whether a body can tell where it stands; over: whether what comes next has nothing to do with this."""
+        """note: (n, wide); weight: how much of it is laid down, (n,); sure: whether a body can tell where it stands; over: whether what comes next has nothing to do with this."""
         fields, on = 1 + present, torch.nonzero(sure).squeeze(-1)
         if len(on):
             place, _, many, _ = together(at[on][:, :fields].flatten())
@@ -62,17 +68,17 @@ class Notes:
         back = back + (~sure).long().unsqueeze(1)                                              # how many moments ago it stood there
         faint = FAINTER ** back * (back < (self.steps[seat] + (~sure).long()).clamp_max(TRAIL).unsqueeze(1)) * weight.unsqueeze(1)
         what = faint.unsqueeze(-1) * torch.cat([note, torch.ones_like(note[:, :1])], 1).unsqueeze(1)
-        self.lies.index_add_(0, self.path[seat, :, :fields].flatten(), what[:, :, None, None].expand(-1, -1, fields, TABLES, -1).reshape(-1, NOTE + 1))
+        self.lies.index_add_(0, self.path[seat, :, :fields].flatten(), what[:, :, None, None].expand(-1, -1, fields, TABLES, -1).reshape(-1, self.wide + 1))
         self.steps[seat[over]] = 0
 
     def enter(self, seats):
         """These bodies begin with nothing written anywhere of their own."""
-        self.lies[OURS:].view(-1, MINE, NOTE + 1)[seats] = 0
+        self.lies[OURS:].view(-1, MINE, self.wide + 1)[seats] = 0
         self.steps[seats] = 0
 
     def follow(self, seats, of):
         """What is written in the fields of some bodies is written from now on in those of others, who have come the same way."""
-        own = self.lies[OURS:].view(-1, MINE, NOTE + 1)
+        own = self.lies[OURS:].view(-1, MINE, self.wide + 1)
         own[seats], self.steps[seats], path = own[of], self.steps[of], self.path[of]
         path[:, :, 0] += (path[:, :, 0] >= OURS) * (seats - of).view(-1, 1, 1) * MINE
         self.path[seats] = path
@@ -87,8 +93,8 @@ class Notes:
         return {"at": at.cpu().numpy().astype(np.int32), "lies": self.lies[at].cpu().numpy(), "path": self.path.cpu().numpy().astype(np.int32), "steps": self.steps.cpu().numpy()}
 
     @classmethod
-    def take_up(cls, kept: dict | None, seats: int, device=None) -> "Notes":
-        self = cls(seats, device)
+    def take_up(cls, kept: dict | None, seats: int, device=None, wide: int = NOTE, level: int = 1) -> "Notes":
+        self = cls(seats, device, wide, level)
         if kept is not None:                                                                   # there may be more seats than there were
             self.lies[torch.from_numpy(kept["at"].astype(np.int64)).to(device)] = torch.from_numpy(kept["lies"]).to(device)
             self.path[:len(kept["path"])], self.steps[:len(kept["steps"])] = torch.from_numpy(kept["path"].astype(np.int64)).to(device), torch.from_numpy(kept["steps"]).to(device)
@@ -99,9 +105,9 @@ class Rewritten:
     """The same for stretches that are lived through once more, which begin with nothing written anywhere; those that lived side by side share a field. The gradient runs from whoever reads a note back to whoever
     wrote it: so the code is learned, and what is worth writing."""
 
-    def __init__(self, side, chair, sides: int, sure, over):
+    def __init__(self, side, chair, sides: int, sure, over, wide: int = NOTE, level: int = 1):
         """side, chair: which stretches share a field (see places.Within); sure, over: (T, n)"""
-        dev, moments = sure.device, len(sure)
+        dev, moments, self.wide, self.level = sure.device, len(sure), wide, level
         self.gates, self.side, self.chair, self.sides, self.notes = gates_of(dev), side, chair, sides, []
         t = torch.arange(moments, device=dev)
         back, cut = t.view(1, -1) - t.view(-1, 1), over.long().cumsum(0) - over.long()         # how many moments earlier; how often a life was over before this moment
@@ -111,11 +117,14 @@ class Rewritten:
         self.sure = sure.T
         self.here = torch.full((sides * SIDE, moments, 2, TABLES), -1, device=dev)             # where everybody stood at every moment
 
+    def at(self, re, im) -> torch.Tensor:
+        return where(self.gates, re, im, self.level)
+
     def read(self, at, body=None, upto=None) -> torch.Tensor:
-        """at: places (.., m, 2, H), of these bodies (m,), of whom every one knows what was written in so many moments (m,): (.., m, 2, NOTE)."""
+        """at: places (.., m, 2, H), of these bodies (m,), of whom every one knows what was written in so many moments (m,): (.., m, 2, wide)."""
         m, now = at.shape[-3], len(self.notes)
         if not now:
-            return torch.zeros(*at.shape[:-1], NOTE, device=at.device)
+            return torch.zeros(*at.shape[:-1], self.wide, device=at.device)
         chair = self.side * SIDE + self.chair if body is None else (self.side * SIDE + self.chair)[body]
         notes, group = torch.stack(self.notes, 1), (self.side if body is None else self.side[body]).view(-1, 1) * SIDE + torch.arange(SIDE, device=at.device)
         known = None if upto is None else (torch.arange(now, device=at.device) < upto.view(-1, 1)).view(m, 1, now, 1)
@@ -139,4 +148,4 @@ class Rewritten:
         t, chair = len(self.notes), self.side * SIDE + self.chair
         self.here[chair, t] = torch.where(self.sure[:, t].view(-1, 1, 1), at, -1)
         what = torch.cat([note, torch.ones_like(note[:, :1])], 1) * (weight * told).unsqueeze(1)
-        self.notes.append(what.new_zeros(self.sides * SIDE, NOTE + 1).index_copy(0, chair, what))
+        self.notes.append(what.new_zeros(self.sides * SIDE, self.wide + 1).index_copy(0, chair, what))

@@ -21,6 +21,11 @@ behind it: a fenced Python interpreter, the Metamath checker, a reader of molecu
 
 **What came last.**
 
+* A ghost tells the whole of it. It used to stand in states that never occur: the latents were foreseen but not their partners, and hope, asked there, answered mostly noise. Foresight learns the partners too now, and
+  to go on from states that were only foreseen; and hope is asked in such states, and learns from what has come from there on (`agrees`: how much its answers have in common with those it gives where the body really
+  is by then). And a ghost tells how it fared on the way: what it gained, what that cost, and whether life ended there (`fared`). Before, only the place it came to counted.
+* What the world gave at a place, and what it took, lies there without being asked, in one's own field and in that of all (`given`). Whoever stands there reads it, a body, a ghost or a thought: so the mind knows where
+  something was to be had long before slow hope does. How far it is believed is learned (`reads`: which share of hope's error the notes save, and which share what was given).
 * One life with several futures. In half of the packs all worlds are one and the same, with the same wiring and the same accidents. The bodies in them move as one until a moment within a stretch; there every one of
   them does something else and goes on with it for a while. At the end of the stretch they halt, and it is asked how good it has been in each of them and how good it is to be where it has come to. Then all of them
   go on from the best: the worlds begin anew and are brought there by its moves, and its state, its plastic connections, its notes and its places pass to the others. So the mind lives on along the best of its
@@ -53,5 +58,5 @@ teach instinct at every update. Scent (`scent.py`): what the world was like shor
 
 **Two T4s.** `kaggle.ipynb` fetches the branch, takes the newest checkpoint up, lives until shortly before the session ends, and saves. Its first cell has the clicks. It has not run on Kaggle yet.
 
-**Next.** What paid lies at the places as well, next to what was not foreseen there, and evidence decides how far it is believed beside slow hope. Far more learning than four cores give: the notebook. Circuits with
+**Next.** What came of every kind of move at a place lies there as well, so that a hand knows after one try what it brought. Ghosts that choose again where they have come to. Far more learning than four cores give: the notebook. Circuits with
 knobs. Several bodies in one music room that need one another.

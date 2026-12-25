@@ -17,18 +17,18 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-from .ahead import FRESH, GHOSTS, NEARER, REACH, changes, go, held, how_good
+from .ahead import AFTER_END, FADE, FRESH, GHOSTS, NEARER, REACH, changes, go, held, how_good
 from .course import settle
 from .crew import Crew, Gone, machine, tidy
-from .learn import AFTER_END, FADE, WEIGHTS, Learner, fade_of, news_of
+from .learn import WEIGHTS, Learner, fade_of, news_of
 from .library import AGED, DOUBT, Library, lead
 from .memory import PER_LEVEL, STATE, T, Memory, fold, glimpse, pack, rows_of_buttons, rows_of_joints, sort_pressed
-from .mind import CODE, DEEP, GIVE, KEYS, KNOT, LEVELS, LINKS, N, OFFER, PLASTIC, SHEETS, SIGHT, SIGN, SLOTS, TOUCH, VALUES, WAYS, Mind
+from .mind import CODE, DEEP, GIVE, GIVEN, KEYS, KNOT, LEVELS, LINKS, N, OFFER, PLASTIC, READ, SHEETS, SIGHT, SIGN, SLOTS, TOUCH, VALUES, WAYS, Mind
 from .push import Pushers
 from .scent import HOLDS, blank, smell
 from .skills import Skills
 from .ways import Ways
-from .notes import Notes
+from .notes import KINDS, Notes
 from .places import Places
 from .worlds import FINGERS, PIECE, TURNS, WHERE, beyond, catalog
 
@@ -57,7 +57,7 @@ class Life:
         self.pushers = Pushers(self.mind, seed, devices=devices)
         self.memory = Memory(room)
         self.dice = np.random.default_rng([seed, 11])
-        self.count = {"chapter": 0, "round": 0, "moments": 0, "visits": 0, "seconds": 0., "packs": 0, "price": .02, "elders": 0, "again": float(again or 3), "form": 5, "aside": 0}
+        self.count = {"chapter": 0, "round": 0, "moments": 0, "visits": 0, "seconds": 0., "packs": 0, "price": .02, "elders": 0, "again": float(again or 3), "form": 6, "aside": 0}
         self.skills, self.library, self.ways, self.elders, self.beside = Skills(), Library(), Ways(), {}, {}    # beside: seat -> plastic connections from the library that are kept going beside those the body uses
         self.done = np.zeros((256, KNOT + 1), np.float32)                                      # stretches of moves that were lately made somewhere, and how long they took
         self.times = {}                                                                        # family -> [visits, moments, weighed by what they cost]; name -> visits
@@ -82,7 +82,7 @@ class Life:
         self.homes = {f: list(dict.fromkeys(h % self.hands for h in v)) for f, v in self.homes.items()}    # another machine may have had more of them
         if not hasattr(self, "seat"):
             self.seat, self.paper = self._blank_seat(), self._blank_paper()
-            self.state, self.places, self.notes = self.mind.start(b, self.device), Places(b, self.device), Notes(b, self.device)
+            self.state, self.places, self.lies = self.mind.start(b, self.device), Places(b, self.device), [Notes(b, self.device, *kind) for kind in KINDS]
         self.again, self.ended, self.signs_of = Learner(self.mind, self.cfg["seed"]), [], {}
         self.leave, self.brink = self.cfg["leave"], 1000.                                                # megabytes that new worlds leave free; and so few that something has to go at once
         self.ram, self.spare = machine()[1] - self.leave, 600.                                 # megabytes the worlds may take, and what a helper may hold beyond what its worlds need
@@ -196,7 +196,8 @@ class Life:
         for k, v in self.mind.start(b, self.device).items():
             self.state[k][(slice(None), i) if k in PER_LEVEL else i] = v
         self.places.enter(i)
-        self.notes.enter(i)
+        for x in self.lies:
+            x.enter(i)
         p["codes"] = self.mind.newborn.detach().expand(b * p["fingers"], CODE).clone()
         mark = self.dice.choice([-1., 1.], (b, p["fingers"], SIGN)).astype(np.float32)
         mark[copies] = mark[p["twin"][copies]]
@@ -268,7 +269,8 @@ class Life:
         for k, v in self.state.items():
             v[(slice(None), i) if k in PER_LEVEL else i] = v[(slice(None), j) if k in PER_LEVEL else j]
         self.places.follow(i, j)
-        self.notes.follow(i, j)
+        for x in self.lies:
+            x.follow(i, j)
         p["codes"] = p["codes"].view(p["n"], -1, CODE)[self.put(which)].flatten(0, 1)
         kept = {b: self.beside.get(w) for b, w in zip(at.tolist(), of.tolist())}
         self.beside = {**{b: x for b, x in self.beside.items() if b not in kept}, **{b: list(x) for b, x in kept.items() if x}}
@@ -547,12 +549,14 @@ class Life:
                                                              "fade": fade_of(dt, ended), "sure": self.put(x["sure"].astype(np.float32)), "want": self.put(want),
                                                              "begun": self.put(begun.astype(np.float32)), "said": said})
         self.note(**self.places.write(seat, heard, o["first"], self.put(x["sure"]), present))
-        # what is written where it stands now, by itself and by others; and what it writes there and wherever it has just come through
-        stands, sure, over = self.notes.at(seat, state["re"][1], state["im"][1]), self.put(x["sure"]), self.put(x["ended"] | x["jump"])
-        lies = self.notes.read(stands, present)
-        state["read"] = mind.listen(state["heed"], lies)
-        self.notes.write(seat, stands, o["note"], state["heed"][:, 2] * (sure | ended), sure, over, present)
-        self.note(noted=lies.square().mean().sqrt(), heeds=state["heed"][:, 0].mean(), minds=state["heed"][:, 1].mean(), writes=state["heed"][:, 2].mean())
+        # what lies where it stands now, left by itself and by others: notes, and what was given there. Then it writes a note there and wherever it has just come through, and what it was given now goes the same way
+        stands, sure, over = [i.at(seat, state["re"], state["im"]) for i in self.lies], self.put(x["sure"]), self.put(x["ended"] | x["jump"])
+        lies = [i.read(at, present) for i, at in zip(self.lies, stands)]
+        state["read"] = mind.listen(state["heed"], torch.cat(lies, -1))
+        given = torch.stack([self.put(x["gain"]), self.put(x["cost"])], -1).clamp(-4, 4)
+        for i, at, what, weight in zip(self.lies, stands, (o["note"], given), (state["heed"][:, 2], torch.ones_like(dt))):
+            i.write(seat, at, what, weight * (sure | ended), sure, over, present)
+        self.note(noted=lies[0].square().mean().sqrt(), given=lies[1].square().mean().sqrt(), heeds=state["heed"][:, 0].mean(), minds=state["heed"][:, 1].mean(), writes=state["heed"][:, 2].mean())
         for k, v in state.items():
             self.state[k][(slice(None), seat) if k in PER_LEVEL else seat] = v
         err = o["wrong"].mean(-1)
@@ -698,10 +702,15 @@ class Life:
         feel = mind.touch(torch.cat([self.codes[row], self.signs[row]], 1))
         return torch.zeros(len(picks), len(rows), TOUCH, device=self.device).index_add(1, free["at"], one.unsqueeze(-1) * feel[:, :TOUCH] + two.unsqueeze(-1) * feel[:, TOUCH:])
 
+    def _look(self, seat, present: bool = True):
+        """What lies where states of these bodies stand, real ones or those of ghosts and thoughts: see notes.py."""
+        return lambda re, im: torch.cat([x.read(x.at(seat, re, im), present) for x in self.lies], -1)
+
+    @torch.no_grad()
     def _ahead(self, mind: Mind, rows, state: dict, news, aim, does, far) -> tuple:
-        re, im = go(mind, state, does, far)
-        good, done = how_good(mind, state, re, im, news, aim, self.weigh[self.put(self.seat["own"][rows].astype(int))] / mind.size,
-                              lambda x, y: self.notes.read(self.notes.at(self.put(rows), x, y), mind is self.mind))
+        re, im, way = go(mind, state, does, far)
+        good, done = how_good(mind, state, re, im, way, news, aim, self.weigh[self.put(self.seat["own"][rows].astype(int))] / mind.size,
+                              self._look(self.put(rows), mind is self.mind))
         return (good + FRESH * self.places.fresh(self.put(rows), re.transpose(0, 1), im.transpose(0, 1))).cpu().numpy(), done.cpu().numpy()
 
     def _steps(self, rows, x: dict, o: dict, tick, since, made):
@@ -748,7 +757,7 @@ class Life:
             if not len(on):
                 break
             ground = (above[:, on], state["read"][on], state["heed"][on], state["links"][on])
-            h[on], (stand[0][:, on], stand[1][:, on]) = mind.think(h[on], (stand[0][:, on], stand[1][:, on]), ground, mind, lambda x, y: self.notes.read(self.notes.at(seat[on], x, y)))     # noqa: B023
+            h[on], (stand[0][:, on], stand[1][:, on]) = mind.think(h[on], (stand[0][:, on], stand[1][:, on]), ground, mind, self._look(seat[on]))
             deep[on.cpu().numpy()] += 1
         self.count["price"] = float(np.clip(self.count["price"] * np.exp(.03 * (deep.mean() - DEPTH)), 1e-6, 10))
         self.note(depth=deep.mean(), price=self.count["price"])
@@ -1048,7 +1057,8 @@ class Life:
         signs = self.pushers.collect()
         self.pushers.take(self.mind)
         self.places.fade()
-        self.notes.fade()
+        for x in self.lies:
+            x.fade()
         self.grow_older()
         self.skills.fade()
         b = time.perf_counter()
@@ -1071,7 +1081,7 @@ class Life:
         home = lambda x: {k: v.cpu() if isinstance(v, torch.Tensor) else v for k, v in x.items()}                                                                                            # noqa: E731
         kept = {"cfg": self.cfg, "slow": self.pushers.keep(), "chance": (torch.get_rng_state(), self.dice.bit_generator.state, torch.cuda.get_rng_state(self.device) if self.device.type == "cuda" else None),
                 "count": self.count, "times": self.times, "known": self.known, "bold": self.bold, "homes": self.homes, "seat": self.seat, "state": home(self.state), "paper": self.paper,
-                "fresh": self.fresh, "memory": self.memory, "skills": self.skills, "done": self.done, "library": self.library, "ways": self.ways, "been": self.been, "beside": self.beside, "places": self.places.keep(), "notes": self.notes.keep(),
+                "fresh": self.fresh, "memory": self.memory, "skills": self.skills, "done": self.done, "library": self.library, "ways": self.ways, "been": self.been, "beside": self.beside, "places": self.places.keep(), "notes": self.lies[0].keep(), "given": self.lies[1].keep(),
                 "elders": {k: (e["made"], {n: v.cpu().numpy() for n, v in e["mind"].state_dict().items()}) for k, e in self.elders.items()}}
         kept["packs"] = [(home(p), self.crew.answer(i)) for p, i in [(p, self.crew.ask(p["hand"], "keep", p["id"])) for p in self.packs]]
         kept["packs"] = [(p, place) for p, place in kept["packs"] if place is not Gone and "rest" in place]     # what a helper has taken with it cannot be kept
@@ -1112,6 +1122,17 @@ class Life:
                 e.update(made=-10 ** 9, helped={k: v for k, v in e["helped"].items() if k[1] < SHEETS - 1})
             kept["beside"] = {}
             grown.append("a part of every plastic connection that lasts; hope that ghosts can ask")
+        if kept["count"]["form"] < 6:                                                          # what the world gave at a place, and took, is read there as well, after everything else
+            kept["count"]["form"] = 6
+            for w in [kept["slow"][k] for k in ("weight", "first", "second")] + [w for _, w in kept["elders"].values()]:
+                for k in ("core_in.weight", "recall.weight"):
+                    if k in w:
+                        w[k] = np.pad(w[k], ((0, 0), (0, 2 * GIVEN)))
+            kept["state"]["read"] = F.pad(kept["state"]["read"], (0, 2 * GIVEN))
+            for s in [p["first"]["state"] for p, _ in kept["packs"] if "first" in p] + [r["state"] for ks in kept["memory"].visits.values() for r in ks.values()] + [e["fragment"]["state"] for e in kept["library"].entries.values()]:
+                if "read" in s and s["read"].shape[-1] < READ:                                 # an entry of the library may share its fragment with memory
+                    s["read"] = np.pad(s["read"], [(0, 0)] * (s["read"].ndim - 1) + [(0, 2 * GIVEN)])
+            grown.append("what was given at the places")
         return grown
 
     @staticmethod
@@ -1147,7 +1168,8 @@ class Life:
             setattr(self, k, kept[k])
         self.seat, self.paper, self.state = {**self._blank_seat(), **self.seat}, {**self._blank_paper(), **self.paper}, {k: v.to(self.device) for k, v in self.state.items()}
         self.elders = {k: {"made": made, "mind": self._elder(w)} for k, (made, w) in kept["elders"].items()}
-        self.places, self.notes = Places.take_up(kept.get("places"), self.cfg["seats"], self.device), Notes.take_up(kept.get("notes"), self.cfg["seats"], self.device)
+        self.places = Places.take_up(kept.get("places"), self.cfg["seats"], self.device)
+        self.lies = [Notes.take_up(kept.get(name), self.cfg["seats"], self.device, *kind) for name, kind in zip(("notes", "given"), KINDS)]
         self.workers, self.mind, self.dice = workers, Mind().to(self.device), np.random.default_rng()
         self.pushers = Pushers(self.mind, self.cfg["seed"], devices=devices)
         self.new = self.pushers.take_up(kept["slow"])

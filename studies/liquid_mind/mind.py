@@ -34,7 +34,8 @@ TOUCH, KNOT = 32, 16                    # a move as the levels hear of it, and a
 TAU = (1., 6., 40., 250.)               # how long the traces of moves last
 NEWS = 8
 HAND = 48
-NOTE = 32                               # what the mind writes down for itself at a place
+NOTE, GIVEN = 32, 2                     # what the mind writes down for itself at a place; and what the world gave there and took
+READ = NOTE + 2 * GIVEN                 # what a body makes of all that lies where it stands: of the notes, and of what was given to itself and to all
 SHEETS, WAYS, KEYS = LEVELS + 1, 16, 16  # plastic connections: a thin sheet for every level and one for hope, each from its keys to its ways out
 PLASTIC, LINKS = 4, SHEETS * WAYS * KEYS  # numbers in the state of a connection, and how many of them a body has
 TOLD = PLASTIC + 6                      # what the law is told of each
@@ -42,7 +43,7 @@ OPS, WAIST, DEEP = 12, 16, 6            # inner operations, how wide each of the
 OFFER = 8                               # skills within reach of a body
 STREAMS = 4                             # utility, cost, what can still be learned, own goals
 VALUES = torch.linspace(-1, 1, 9)       # how far a joint can be turned
-CONTEXT = LEVELS * (2 * N + KNOT + SLOTS + 2) + NEWS + WAYS + NOTE + N + 1
+CONTEXT = LEVELS * (2 * N + KNOT + SLOTS + 2) + NEWS + WAYS + READ + N + 1
 
 
 class Ajar(torch.autograd.Function):
@@ -92,6 +93,7 @@ class Mind(nn.Module):
         self.scale = Scale()
         self.worth = nn.Linear(WIDE, STREAMS * self.scale.n)
         self.outcome = nn.Linear(WIDE, 2 * self.scale.n + 1)                                   # gain, cost and an end, as foreseen
+        self.fares = nn.Linear(2 * WIDE, 2 * self.scale.n + 1)                                 # the same of a whole stretch of moves: what is gained on the way, what it costs, and whether life ends there
         self.learnable = nn.Linear(WIDE, 1)
         # the plastic sheets: keys, what the ways out add to every level and to hope, how the connections are born, and the law by which they change
         self.key, self.key_off = nn.Parameter(2 * torch.randn(LEVELS, 2 * N + KNOT, KEYS) / math.sqrt(2 * N + KNOT)), nn.Parameter(torch.zeros(LEVELS, 1, KEYS))
@@ -106,7 +108,7 @@ class Mind(nn.Module):
         # thought: the inner operations and their gates, which stretch of moves to imagine and for how long, what comes back, and how far thought would still go
         self.op_in, self.op_gate, self.op_out = nn.Linear(WIDE, OPS * WAIST), nn.Linear(WIDE, OPS + 2), nn.Linear(OPS * WAIST, WIDE, bias=False)
         self.ask, self.seen, self.more = nn.Linear(WIDE, KNOT + 1), nn.Linear(N + WIDE, WIDE), nn.Linear(WIDE, 1)
-        self.recall = nn.Linear(N + NOTE + WAYS, WIDE)                                         # and what the mind remembers of the place where it would then stand
+        self.recall = nn.Linear(N + READ + WAYS, WIDE)                                         # and what the mind remembers of the place where it would then stand
         # calling a skill
         self.call_core, self.call_code, self.call_out = nn.Linear(WIDE, HAND), nn.Linear(KNOT + 1, 2 * HAND), nn.Linear(HAND, 1)
         self.call_move = nn.Linear(KNOT, TOUCH, bias=False)                                    # a call leaves its trace like any other move, so that skills can be made of skills
@@ -120,15 +122,16 @@ class Mind(nn.Module):
             self.out.bias.zero_()
             self.out.bias[-3:] = torch.tensor([-1.5, .5, 2.])
             self.hand_out.bias[CODE:] = -.5
-            for head in (self.finger_out, self.worth, self.outcome, self.learnable, self.mood):
+            for head in (self.finger_out, self.worth, self.outcome, self.fares, self.learnable, self.mood):
                 head.weight.mul_(.05)
                 head.bias.zero_()
+            self.fares.bias[-1] = -4
             nn.init.normal_(self.key_here.weight, std=1 / math.sqrt(N))
             self.law_out.weight.zero_()                                                        # the law begins without a word, and finds out for itself what to make of what it is told
             self.law_out.bias.copy_(torch.tensor([0.] * PLASTIC + [-2.] * (PLASTIC - 1) + [-3.]))
             # what an engine adds begins at nothing: the ways from it into the rest of the mind are closed until they have learned
             self.fore.weight[:, -NOTE:] = 0
-            self.core_in.weight[:, -(WAYS + NOTE + N + 1):] = 0
+            self.core_in.weight[:, -(WAYS + READ + N + 1):] = 0
             for layer in (self.op_out, self.seen, self.recall, self.stir.layers[-1]):
                 layer.weight.zero_()
             self.seen.bias.zero_()
@@ -232,7 +235,7 @@ class Mind(nn.Module):
         z, by = torch.zeros(LEVELS, bodies, SLOTS, PAIRS, device=device), {"device": device}
         return {"re": z, "im": z.clone(), "a_re": z.clone(), "a_im": z.clone(), "q": torch.ones(LEVELS, bodies, SLOTS, **by), "trace": torch.zeros(bodies, len(TAU), TOUCH, **by),
                 "a_trace": torch.zeros(LEVELS, bodies, len(TAU), TOUCH, **by), "since": torch.zeros(LEVELS, bodies, **by), "clock": torch.zeros(LEVELS, bodies, 3, **by),
-                "felt": torch.zeros(LEVELS, bodies, 3, **by), "want": torch.zeros(LEVELS, bodies, KNOT, **by), "read": torch.zeros(bodies, NOTE, **by), "heed": torch.zeros(bodies, 3, **by),
+                "felt": torch.zeros(LEVELS, bodies, 3, **by), "want": torch.zeros(LEVELS, bodies, KNOT, **by), "read": torch.zeros(bodies, READ, **by), "heed": torch.zeros(bodies, 3, **by),
                 "links": self.born.detach().expand(bodies, -1, -1).clone(), "way": torch.zeros(bodies, KEYS, **by), "hint": torch.zeros(bodies, WAYS, **by), "hope": torch.zeros(bodies, **by)}
 
     @staticmethod
@@ -258,7 +261,7 @@ class Mind(nn.Module):
     def foresee(self, level: int, re, im, mu, above, read, links, dt, quick):
         """Rows of bodies, one level, any distance: where its latent will be, and the hidden layer that knows what will come of it. Leading dimensions before the rows are other moves for the same rows."""
         anchor = torch.cat([re.flatten(-2), im.flatten(-2)], -1)
-        inp = self.fore(torch.cat([anchor, mu, above, read], -1)) + self.level[0, level]
+        inp = self.fore(torch.cat([anchor, mu, above, read[..., :NOTE]], -1)) + self.level[0, level]
         ahead, side, h, _, _, _ = self.cell(inp, re, im, re, dt, quick, self.pace[0, level])
         k = self.turn_to(torch.cat([anchor, mu], -1) @ self.key[level] + self.key_off[level])
         return ahead + (self.lean_on(k, self.sheets(links)[:, level]) @ self.tell[level]).view_as(ahead), side, h
@@ -288,7 +291,7 @@ class Mind(nn.Module):
         read = s["read"]                                                                       # what was written where it stood a moment ago
         # every level foresees from its anchor; what this body has learned in this visit adds to it
         above, anchor = self.above(s["re"], s["im"], now["want"]), torch.cat([s["a_re"].flatten(-2), s["a_im"].flatten(-2)], -1)
-        inp = self.fore(torch.cat([anchor, mu, above, read.expand(LEVELS, -1, -1)], -1)) + self.level[0]
+        inp = self.fore(torch.cat([anchor, mu, above, read[:, :NOTE].expand(LEVELS, -1, -1)], -1)) + self.level[0]
         re, im, h_fore, _, _, _ = self.cell(inp, s["a_re"], s["a_im"], s["a_re"], since, self.quicken(s["q"]), self.pace[0])
         k = torch.cat([self.turn_to(torch.baddbmm(self.key_off, torch.cat([anchor, mu], -1), self.key)).transpose(0, 1), s["way"].unsqueeze(1)], 1)     # the last: the way by which the last moment's hope came
         p = self.lean_on(k, self.sheets(s["links"]))
@@ -333,8 +336,8 @@ class Mind(nn.Module):
 
     @staticmethod
     def listen(heed, lies):
-        """What a body makes of the notes that lie at a place, its own and those of all, (.., bodies, 2, NOTE)."""
-        return (heed[..., :2].unsqueeze(-1) * lies).sum(-2)
+        """What a body makes of all that lies at a place, its own and that of all, (.., bodies, 2, NOTE + GIVEN): of the notes as much as its gates let through, and of what was given and taken there everything."""
+        return torch.cat([(heed[..., :2].unsqueeze(-1) * lies[..., :NOTE]).sum(-2), torch.asinh(10 * lies[..., NOTE:]).flatten(-2)], -1)
 
     # ------------------------------------------------------------------------------------------------------------------------------------------------------- moves and what they are worth
     def context(self, s: dict, news, aim=None):
@@ -343,7 +346,7 @@ class Mind(nn.Module):
         if aim is not None:
             aim = torch.cat([aim[..., :N] / aim[..., :N].square().mean(-1, keepdim=True).clamp_min(1e-12).sqrt(), aim[..., N:]], -1)
         parts = [torch.cat([s["re"].flatten(-2), s["im"].flatten(-2), s["want"], s["q"], torch.log1p(s["since"]).unsqueeze(-1), s["clock"][..., 2:]], -1).movedim(-3, -2).flatten(-2), news,
-                 s["hint"], s["read"], torch.zeros(*lead, N + 1, device=news.device) if aim is None else aim]
+                 s["hint"], s["read"][..., :NOTE], torch.zeros(*lead, N + 1, device=news.device) if aim is None else aim, s["read"][..., NOTE:]]
         return torch.cat(parts, -1)
 
     def core(self, x):
@@ -366,7 +369,8 @@ class Mind(nn.Module):
         above, read, heed, links = ground
         ends = [world.foresee(level, stand[0][level], stand[1][level], want, above[level], read, links, lasts, torch.ones(len(h), SLOTS, device=h.device)) for level in (0, 1)]
         ahead, side = (torch.stack([e[i] for e in ends]) for i in (0, 1))
-        told = [self.listen(heed, look(ahead[1], side[1]).detach()), self.lean_on(world.here(ahead, side), self.sheets(links)[:, -1])]
+        lies = self.listen(heed, look(ahead, side).detach())
+        told = [lies[:, :NOTE], self.lean_on(world.here(ahead, side), self.sheets(links)[:, -1]), lies[:, NOTE:]]
         go = gate[:, OPS:OPS + 1].unsqueeze(-1)
         stand = (torch.lerp(stand[0], ahead, go), torch.lerp(stand[1], side, go))
         ops = F.silu(self.op_in(h)).unflatten(1, (OPS, WAIST)) * gate[:, :OPS].unsqueeze(-1)
