@@ -16,7 +16,7 @@ import math
 
 import torch
 
-from .mind import DEED, HEARD, LAGS, N, TAU, Mind
+from .mind import DEED, HEARD, LAGS, N, TAU, TURNED, Mind
 
 FADE, AFTER_END = math.exp(-1 / 100), .3                                                       # how much a tick of waiting costs, and what a new life counts for the old one
 GHOSTS, REACH = 8, 8                    # ghosts of a body, the first of which goes on as the hand does now; and how many moments they run ahead
@@ -25,12 +25,20 @@ NEARER, FRESH = 2., 1.                  # what it counts to bring a goal about; 
 
 
 @torch.no_grad()
-def held(mind: Mind, hand, ticks, moments: int = REACH) -> tuple:
+def held(mind: Mind, hand, ticks, moments: int = REACH, late=None) -> tuple:
     """What a hand will have done that goes on doing the same. hand: what every ghost does in a moment, as the code of a move, and what of that shows at once and in each of the moments after, (K, n, HEARD + LAGS * N);
-    ticks: how long a moment lasts, (n,). Gives back one code for all of it, with the straight way, and how long it takes."""
+    ticks: how long a moment lasts, (n,); late: what will yet show of the moves before, see still_to_show. Gives back one code for all of it, with the straight way, and how long it takes."""
     run, (heard, work) = adds_up(mind, ticks, moments), hand.split((HEARD, LAGS * N), -1)
-    far = (moments * ticks).expand(hand.shape[:2])
-    return mind.stretch(torch.cat([heard.unsqueeze(2) * run[..., :1], run @ work.unflatten(-1, (LAGS, N))], -1), far), far
+    far, way = (moments * ticks).expand(hand.shape[:2]), run @ work.unflatten(-1, (LAGS, N))
+    if late is not None:
+        way = way + torch.exp(-(moments - torch.arange(1, LAGS, device=ticks.device)) * ticks.view(-1, 1, 1) / mind.tau.unsqueeze(-1)) @ late
+    return mind.stretch(torch.cat([heard.unsqueeze(2) * run[..., :1], way], -1), far), far
+
+
+def still_to_show(w, work, at, n: int):
+    """What the moves of the last moments will yet show in each of the next ones, (n, LAGS - 1, N): no ghost can undo it. w: how far each of the fingers was turned, and when, as in beat; work: what they are known to
+    bring about, (rows, LAGS, N); at: whose they are."""
+    return torch.stack([work.new_zeros(n, N).index_add(0, at, sum(w[:, TURNED[l - m], None] * work[:, l] for l in range(m, LAGS))) for m in range(1, LAGS)], 1)
 
 
 def adds_up(mind: Mind, ticks, moments: int):

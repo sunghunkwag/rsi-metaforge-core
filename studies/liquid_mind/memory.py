@@ -4,6 +4,7 @@ A stretch holds only what came in (the pieces that changed, time, gain, cost), w
 """
 from __future__ import annotations
 
+import mmap
 import zlib
 
 import numpy as np
@@ -13,7 +14,8 @@ from .mind import CODE, KNOT, LAGS, LATE, LEVELS, MOVE, N, OFFER, SIDES, SIGHT, 
 from .worlds import FINGERS, PIECE, WHERE
 
 T = 64                                  # moments in a stretch
-HALVES = np.array([t.bit_count() % 2 for t in range(T)])                                       # which half of what is known of its fingers a moment teaches: each of them as often, in whatever rhythm a finger is used
+HALVES = np.array([t.bit_count() % 2 for t in range(T)])                                       # which half of what is known of its fingers a moment teaches: never the same more than twice in a row, and each as often where a
+                                        # finger is used at every moment, or at every second, fourth or eighth; in other rhythms it evens out over some stretches
 STATE = ("re", "im", "a_re", "a_im", "q", "trace", "since", "clock", "felt", "want", "read", "heed", "links", "way", "hint", "hope")
 PER_LEVEL = {"re", "im", "a_re", "a_im", "q", "trace", "since", "clock", "felt", "want"}
 
@@ -166,9 +168,10 @@ def thin(feats: np.ndarray, touched: np.ndarray) -> tuple:
     return which.astype(np.int16), rows.astype(np.int32), most.astype(np.float32), np.rint(x / most[:, None] * 127).astype(np.int8)
 
 
-def thick(kept: tuple | None, fingers: int) -> tuple:
-    """And all of it again, (fingers, SIDES, LAGS, N), and of which of them anything is known."""
-    feats, touched = np.zeros((fingers, SIDES, LAGS, N), np.float32), np.zeros(fingers, bool)
+def thick(kept: tuple | None, fingers: int, feats=None, touched=None) -> tuple:
+    """And all of it again, (fingers, SIDES, LAGS, N), and of which of them anything is known; or into tables of noughts that are there already."""
+    if feats is None:
+        feats, touched = np.zeros((fingers, SIDES, LAGS, N), np.float32), np.zeros(fingers, bool)
     if kept is not None:
         which, rows, most, x = kept
         full = np.full((len(which) * SIDES * LAGS, N), np.nan, np.float32)
@@ -278,7 +281,12 @@ def put_together(batch: list, glimpses: list, now: int, born: dict, device="cpu"
     out["owner"], out["base"] = torch.from_numpy(np.arange(bodies).repeat(many)).to(device), base.tolist()
     out["codes"] = torch.from_numpy(np.concatenate([r["codes"] for r in batch]).astype(np.float32)).to(device)
     out["signs"] = torch.from_numpy(np.concatenate([r["signs"] for r in batch]).astype(np.float32)).to(device)
-    out["feats"], out["touched"] = (torch.from_numpy(np.concatenate(x)).to(device) for x in zip(*(thick(r.get("feats"), r["fingers"]) for r in batch)))
+    room = mmap.mmap(-1, max(1, int(base[-1])) * SIDES * LAGS * N * 4, mmap.MAP_PRIVATE | mmap.MAP_ANONYMOUS)
+    room.madvise(mmap.MADV_NOHUGEPAGE)                                                         # a board has thousands of fingers, and few of them are ever used: what nobody writes takes no room
+    feats, touched = np.frombuffer(room, np.float32).reshape(-1, SIDES, LAGS, N)[:base[-1]], np.zeros(base[-1], bool)
+    for b, r in enumerate(batch):
+        thick(r.get("feats"), r["fingers"], feats[base[b]:base[b + 1]], touched[base[b]:base[b + 1]])
+    out["feats"], out["touched"] = torch.from_numpy(feats).to(device), torch.from_numpy(touched).to(device)
     pressed, free = [], []
     for b, r in enumerate(batch):
         none = 4 if r["joints"] else -1                                                        # no turn, no finger

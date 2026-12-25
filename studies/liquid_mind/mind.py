@@ -54,6 +54,7 @@ EVER, ALWAYS = LEVELS * N, .5           # and one to every number of every laten
 PLASTIC, LINKS = 4, SHEETS * WAYS * KEYS + EVER  # numbers in the state of a connection, and how many of them a body has
 SHEET_OF = [i for i in range(SHEETS) for _ in range(WAYS * KEYS)] + [i for i in range(LEVELS) for _ in range(N)]    # which sheet each of them belongs to
 TOLD = PLASTIC + 6                      # what the law is told of each
+LOUD = 3.                               # no level is driven louder than so many times what is usual for it
 FARTHEST = 48.                          # no goal of a liquid cell lies farther off than this: some times as far as any does in a mind that is sound
 OPS, WAIST, DEEP = 12, 16, 6            # inner operations, how wide each of them is, and the most inner steps between two moments
 OFFER = 8                               # skills within reach of a body
@@ -139,6 +140,7 @@ class Mind(nn.Module):
         self.call_move = nn.Linear(KNOT, TOUCH, bias=False)                                    # a call leaves its trace like any other move, so that skills can be made of skills
         self.register_buffer("tau", torch.tensor(TAU), persistent=False)
         self.register_buffer("values", VALUES.clone(), persistent=False)
+        self.register_buffer("usual", torch.zeros(LEVELS))                                     # how loud every level is driven by what comes in, as it is usual
         self.register_buffer("spread", torch.ones(LEVELS))                                     # how much each latent changes within a visit
         self.register_buffer("common", torch.eye(N).repeat(LEVELS, 1, 1))                      # and what changes together in it
         self.register_buffer("size", torch.ones(STREAMS))                                      # how large advantages usually are
@@ -227,6 +229,13 @@ class Mind(nn.Module):
         turn = 3 * pace * torch.tanh(turn)
         re, im, c, s = flow(re, im, base + goal_re.reshape(shape), goal_im.reshape(shape), pace, turn, dt.unsqueeze(-1))
         return re, im, h, clock, c, s
+
+    def calm(self, inp):
+        """What drives a level, (L, bodies, WIDE), and how loud that was. The louder its cells are driven, the more they make of whatever they hear: so where a body sees a loud world, what a level hears of itself comes
+        back louder than it was, until it hears nothing else. What is far louder than usual is turned down, all of it alike, and with it what the level hears of itself. The rest stays as it is."""
+        size = inp.square().mean(-1, keepdim=True).sqrt()
+        much = size / torch.where(self.usual > 0, LOUD * self.usual, torch.inf).view(-1, 1, 1)
+        return inp / (1 + much.square().square()).sqrt().sqrt(), size.detach().squeeze(-1)
 
     @staticmethod
     def expected(clock, dt):
@@ -427,7 +436,7 @@ class Mind(nn.Module):
         # it takes in what has come, all the faster the more that surprised it, and hears itself as loud as it has learned to
         own, says = self.hears()
         re = re + (says * adds).view_as(re) + said
-        inp = self.per(torch.cat([own * re.flatten(-2), own * im.flatten(-2), (y - re).flatten(-2)], -1)) + now["pre"] + self.level[1]
+        inp, driven = self.calm(self.per(torch.cat([own * re.flatten(-2), own * im.flatten(-2), (y - re).flatten(-2)], -1)) + now["pre"] + self.level[1])
         re, im, h_per, clock, _, _ = self.cell(inp, re, im, y, torch.ones_like(since), self.quicken(q), self.pace[1])
         # a step ends, an anchor moves
         tick = now["tick"].unsqueeze(-1)
@@ -455,7 +464,7 @@ class Mind(nn.Module):
         # and where an upper level has ended its step, it goes on with the words as they are by now
         late = F.pad(now["tick"][1:], (0, 1)).index_select(1, now["owner"]).T.unsqueeze(-1)
         codes = torch.cat([known, torch.where(late, known.unsqueeze(1), codes[:, CODE:].view(-1, LEVELS - 1, CODE)).flatten(1)], 1)
-        return new, codes, {"wrong": wrong, "h_fore": h_fore[0], "note": 2 * torch.tanh(.5 * scribe[:, 3:]), "moved": moved, "did": mu, "first": first.flatten(-2), "adds": adds.detach()}
+        return new, codes, {"wrong": wrong, "h_fore": h_fore[0], "note": 2 * torch.tanh(.5 * scribe[:, 3:]), "moved": moved, "did": mu, "first": first.flatten(-2), "adds": adds.detach(), "driven": driven}
 
     @staticmethod
     def listen(heed, lies):

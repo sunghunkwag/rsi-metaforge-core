@@ -17,7 +17,7 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-from .ahead import AFTER_END, FADE, FRESH, GHOSTS, NEARER, REACH, called_for, changes, go, hands_do, held, how_good
+from .ahead import AFTER_END, FADE, FRESH, GHOSTS, NEARER, REACH, called_for, changes, go, hands_do, held, how_good, still_to_show
 from .course import settle
 from .crew import Crew, Gone, machine, tidy
 from .learn import WEIGHTS, Learner, fade_of, news_of
@@ -304,7 +304,8 @@ class Life:
         feats, touched = (p[k].unflatten(0, (p["worlds"], n, p["fingers"])) for k in ("feats", "touched"))
         used, most, one = used[..., None, None], most[..., None, None], feats[p["rests"]]
         feats = torch.cat([torch.where(most > 0, (feats[..., :2, :, :] * used).sum(0) / most.clamp_min(1e-6), one[:, :, :2]), one[:, :, 2:]], 2)    # the steps that the upper levels are in go on in the words in which they began
-        p["feats"], p["touched"] = feats.repeat(p["worlds"], 1, 1, 1, 1, 1).flatten(0, 2), touched.any(0).repeat(p["worlds"], 1, 1).flatten()
+        p["feats"].unflatten(0, (p["worlds"], n, p["fingers"]))[:] = feats                     # where it lies: a second table would live on beside that of the chapter
+        p["touched"] = touched.any(0).repeat(p["worlds"], 1, 1).flatten()
         p["codes"], p["used"] = known.repeat(p["worlds"], 1, 1, 1).flatten(0, 2), torch.zeros_like(p["used"])
         kept = {b: self.beside.get(w) for b, w in zip(at.tolist(), of.tolist())}
         self.beside = {**{b: x for b, x in self.beside.items() if b not in kept}, **{b: list(x) for b, x in kept.items() if x}}
@@ -623,6 +624,7 @@ class Life:
         joint = joints[at] > 0
         free = {"at": self.put(at), "slot": self.put(slot), "button": self.put(np.flatnonzero(~joint)), "joint": self.put(np.flatnonzero(joint))}
         row, jat = self.put(s["base"][rows[at]] + now["hand"][rows[at], slot]), at[joint]
+        free["late"] = still_to_show(pressed["w"], mind.work(self.feats[pressed["rows"], :2]), pressed["body"], n) * self.put(~x["jump"]).view(-1, 1, 1)    # what was done in a former life shows nothing in this one
         acts = np.zeros(n, bool)
         acts[at] = True
         acts &= ~x["dead"] & ~s["lent"][rows]
@@ -741,7 +743,7 @@ class Life:
         turned = np.rint((calls[j[k]] / most[jat[k]] + 1) / 2 * (len(VALUES) - 1)).astype(int)
         sways[-1, k, turned] = (turns + sways[-1])[k].max(1) - turns[k, turned] + 1
         hand = self._hands(mind, rows, free, row, jat, (buttons + lucks).argmax(-1), (turns + sways).argmax(-1))
-        good, done = self._ahead(mind, rows, state, news, aim, *held(mind, hand, self._ticks(rows)))
+        good, done = self._ahead(mind, rows, state, news, aim, *held(mind, hand, self._ticks(rows), late=free["late"]))
         mean, wide = good.mean(0), good.std(0)
         due = new | (good[1] < mean - wide / 2)
         best = np.where(due, good.argmax(0), 1) * acts
@@ -808,7 +810,7 @@ class Life:
         the larger ones that which seems to lie just beyond reach."""
         s, m, i = self.seat, len(lost), self.put(lost)
         picks = np.where(self.now["free"][rows], self.dice.gumbel(size=(GHOSTS, len(rows), FINGERS)), -np.inf).argmax(-1)
-        does, far = held(mind, self._hands(mind, rows, free, row, jat, picks, self.dice.integers(len(VALUES), size=(GHOSTS, len(jat))))[:, i], self._ticks(rows)[i], 2 * REACH)
+        does, far = held(mind, self._hands(mind, rows, free, row, jat, picks, self.dice.integers(len(VALUES), size=(GHOSTS, len(jat))))[:, i], self._ticks(rows)[i], 2 * REACH, free["late"][i])
         does[-FOREIGN:] = F.pad(self.put(self.done[self.dice.integers(len(self.done), size=(FOREIGN, m)), :KNOT]), (0, WAY))
         part = {k: v[:, i] if k in PER_LEVEL else v[i] for k, v in state.items()}
         aims, large = changes(go(mind, part, does, far)[0])

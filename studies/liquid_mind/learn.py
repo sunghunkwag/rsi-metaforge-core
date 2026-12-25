@@ -53,7 +53,8 @@ class Moves:
         dev, bodies = time.device, b["bodies"]
         self.used, place = torch.unique(b["rows"], return_inverse=True)                        # the fingers that were used at all
         self.mind, self.time, self.signs, self.known, self.works = mind, time, b["signs"][self.used], [], []    # known: what was known of each of them after every moment; works: and what they had been found to bring about
-        self.row, self.before = torch.full((len(b["codes"]),), -1, dtype=torch.long, device=dev).index_put((self.used,), torch.arange(len(self.used), device=dev)), mind.work(b["feats"])    # before: that of all fingers when the stretch began
+        self.row, self.before = torch.full((len(b["codes"]),), -1, dtype=torch.long, device=dev).index_put((self.used,), torch.arange(len(self.used), device=dev)), mind.work(b["feats"][self.used])    # before: that of those that were used, when the stretch began
+        self.feats = b["feats"]                                                                # and what is known of a finger that is not used stays as it is
         body = b["owner"][self.used]                                                           # the table goes body after body, and so do they
         slot = torch.arange(len(self.used), device=dev) - torch.searchsorted(body, torch.arange(bodies, device=dev))[body]
         self.many = int(slot.max()) + 1 if len(slot) else 1
@@ -94,7 +95,8 @@ class Moves:
     def work(self, t, row):
         """What fingers had been found to bring about after the moments t, those that were never used in this stretch as well: (rows, LAGS * N)."""
         i = self.row[row]
-        return torch.where((i < 0).view(-1, 1, 1), self.before[row], self.works[t, i.clamp_min(0)] if len(self.used) else self.before[row]).flatten(1)
+        still = self.mind.work(self.feats[row, :2])
+        return torch.where((i < 0).view(-1, 1, 1), still, self.works[t, i.clamp_min(0)] if len(self.used) else still).flatten(1)
 
 
 STANDS = ("re", "im", "a_re", "a_im")   # where a body stands on every level, and where it stood when the step began: through these its past comes back to it
@@ -118,6 +120,24 @@ class Evened(torch.autograd.Function):
         return g / much.clamp_min(1).view(*size.shape, *[1] * (g.ndim - 2)), None
 
 
+class EvenedWords(torch.autograd.Function):
+    """The words of all fingers as they are, (rows, ..). What a body does is told in them, and what has come of it is written into them: that is a loop as well, and where a body flails with all its joints it runs wild.
+    So here none asks at any moment for more than the middle body does at its loudest. owner: whose finger every row is, or a number beyond all bodies."""
+
+    @staticmethod
+    def forward(ctx, codes, owner, bodies: int, asks):
+        ctx.owner, ctx.bodies, ctx.asks = owner, bodies, asks
+        return codes.view_as(codes)
+
+    @staticmethod
+    def backward(ctx, g):
+        size, (usual, most, held) = g.new_zeros(ctx.bodies + 1).index_add(0, ctx.owner, g.square().sum(1)).sqrt(), ctx.asks[:, LEVELS:]
+        much = size / torch.where(usual > 0, usual, torch.inf)
+        most.copy_(torch.maximum(most, size[:-1].median()))
+        held.add_((much[:-1] > 1).float().mean())
+        return g / much.clamp_min(1).index_select(0, ctx.owner).unsqueeze(1), None, None, None
+
+
 class Learner:
     """Computes what a part of an update wants of the slow weights. `together` lets the parts share the means they need."""
 
@@ -131,7 +151,7 @@ class Learner:
         self.skill = [p for name, p in mind.named_parameters() if name.startswith(SKILL)]
         self.sig = SIGReg().to(self.device)
         self.dice = np.random.default_rng([seed, 5])
-        self.asks = torch.zeros(3, LEVELS, device=self.device)                                 # what later moments ask of the state of a body: as it is usual, this time, and how often it was too much
+        self.asks = torch.zeros(3, LEVELS + 1, device=self.device)                             # what later moments ask of the state of a body on every level, and of the words of its fingers: as it is usual, this time, and how often it was too much
 
     # ------------------------------------------------------------------------------------------------------------------------------------------------------------- living it once more
     def sights(self, b: dict):
@@ -164,7 +184,7 @@ class Learner:
         s, signs = {**b["state"], "links": torch.where(fresh, mind.born, b["state"]["links"])}, b["signs"]
         moves, codes = Moves(mind, b, clock), torch.where(b["fresh"][b["owner"]].unsqueeze(1), mind.newborn.repeat(LEVELS), b["codes"])
         found, halves = {k: b.pop(k) for k in ("feats", "touched")}, torch.from_numpy(HALVES).to(y.device)    # they change where they are, and nobody else may take them for what was known when the stretch began
-        sign, sure, kept = signs[b["rows"]], b["sure"].float(), {k: [] for k in KEPT + ("wrong", "h_fore", "first", "adds", "held", "went", "code", "did")}
+        sign, sure, kept = signs[b["rows"]], b["sure"].float(), {k: [] for k in KEPT + ("wrong", "h_fore", "first", "adds", "held", "went", "code", "did", "driven")}
         places = Within(b["round"][0], T, y.device)
         lies = [Rewritten(places.side, places.chair, places.sides, b["sure"], b["ended"] | b["jump"], *kind) for kind in KINDS]
         given = torch.stack([b["gain"], b["cost"]], -1).clamp(-4, 4)
@@ -179,7 +199,8 @@ class Learner:
             now = {**{k: v[t] for k, v in every.items()}, "owner": b["owner"], "rows": b["rows"][i:j], "body": b["body"][i:j], "w": b["w"][i:j], "sign": sign[i:j], "said": torch.zeros_like(s["a_re"]) if said is None else said, "half": halves[t].expand(bodies)}
             s, codes, o = mind.beat(s, codes, {**{k: v.clone() for k, v in now.items()}, **found})
             mind.renew(**found, tick=b["tick"][t], owner=b["owner"])
-            s.update(zip(STANDS, Evened.apply(torch.stack([s[k] for k in STANDS], 2), self.asks).unbind(2)))
+            s.update(zip(STANDS, Evened.apply(torch.stack([s[k] for k in STANDS], 2), self.asks[:, :LEVELS]).unbind(2)))
+            codes = EvenedWords.apply(codes, b["owner"], bodies, self.asks)
             places.write(o["first"], sure[t])
             at = [x.at(s["re"].detach(), s["im"].detach()) for x in lies]
             s["read"] = mind.listen(s["heed"], torch.cat([x.read(i) for x, i in zip(lies, at)], -1))
@@ -187,7 +208,7 @@ class Learner:
                 x.write(i, what, weight, b["sure"][t] | b["ended"][t])
             for k in KEPT:
                 kept[k].append(s[k])
-            for k in ("wrong", "h_fore", "first", "adds", "did"):
+            for k in ("wrong", "h_fore", "first", "adds", "did", "driven"):
                 kept[k].append(o[k])
             kept["code"].append(codes[:, :CODE].index_select(0, b["free"]["row"][b["free_cut"][t]:b["free_cut"][t + 1]]))
             moves.known.append(codes[:, :CODE].index_select(0, moves.used))
@@ -614,6 +635,10 @@ class Learner:
             usual, most, held = self.asks
             sign["evened"], sign["largest"] = (held / T).tolist(), torch.maximum(o["re"].abs(), o["im"].abs()).amax((0, 2, 3, 4)).tolist()    # how often a body was held; and how large the state of any of them grew
             usual.copy_(torch.where(usual > 0, usual * (1 + .05 * (most / usual.clamp_min(1e-30) - 1).clamp(-1, 1)), most))
+            driven = o["driven"].transpose(0, 1).flatten(1)
+            as_a_rule = driven.median(1).values
+            sign["driven"] = (driven.amax(1) / as_a_rule).tolist()                             # how many times louder than usual the loudest of them was driven
+            mind.usual.copy_(torch.where(mind.usual > 0, mind.usual.lerp(as_a_rule, .05), as_a_rule))
             sign["loud"], sign["says"] = mind.hears().view(2, LEVELS).tolist()                 # how loud every level hears its own state, and what its connections say
             sign["drive"] = mind.drives().flatten().tolist()                                   # and how strongly it drives itself
             sign["read"] = [float(x.square().mean().sqrt()) for x in o["read"].split((NOTE, READ - NOTE), -1)]

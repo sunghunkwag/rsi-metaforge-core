@@ -4,6 +4,7 @@
                                                                      What it lives there falls into two parts, a and b, that have no world in common
     python -m studies.liquid_mind.aside learn CHECKPOINT OUT         a copy of the mind learns from the memory of a checkpoint for some hundred updates, by dice that are given: so two programs learn from the same
                                                                      stretches in the same order
+    python -m studies.liquid_mind.aside on CHECKPOINT COPY OUT       a checkpoint with which life goes on with what such a copy has learned, so that nothing a trial has learned is lost
     python -m studies.liquid_mind.aside read CHECKPOINT PART OUT     all visits of a part are gone through once more from their first moment with the slow weights of a checkpoint or of such a copy: what a visit has to
                                                                      teach is taught by it once more, with nothing left over from the weights with which it was lived. The vital signs of that, stretch by stretch
     python -m studies.liquid_mind.aside beside ONE OTHER             two such readings, stretch by stretch: how far the other one is ahead, and how sure that is. The stretches of one world do not bear witness
@@ -30,6 +31,7 @@ from .push import Pushers                                                       
 from .ways import Ways                                                                         # noqa: E402
 
 STRETCHES, PAIRS_OF, PACKS = 1000, 150, 50                                                     # what a part has to hold at least: stretches, partings of a copy from the first of its body, and packs in which there are such
+LEARNED = ("weight", "mean", "first", "second", "buffer", "steps")
 BODIES, ASKED_AT, DONORS, TIMES = 24, 16, 3, 3                                                 # bodies gone through side by side; pairs of moments for each pair of stretches; earlier stretches, and other visitors; and how often a parting is asked
 SIGNS = ("same", "told", "found", "hand", "whose", "ranks", "within", "lasting", "passed_on", "passed_back", "far", "slots", "rank")
 
@@ -213,7 +215,7 @@ def slow_of(path: str, mean: bool = False) -> dict:
     return kept
 
 
-def learn(path: str, out: str, seed: int, updates: int, hands: int, size: int):
+def learn(path: str, out: str, seed: int, updates: int, hands: int, size: int, also: int = 0):
     with open(path, "rb") as f:
         kept = pickle.load(f)                                                                  # noqa: S301 - our own checkpoint
     Life._carry(kept)
@@ -222,6 +224,11 @@ def learn(path: str, out: str, seed: int, updates: int, hands: int, size: int):
     slow["each"] = [{"dice": np.random.default_rng([seed, 31, r]).bit_generator.state, "torch": torch.Generator().manual_seed(1000 * seed + r).get_state(), "cuda": None} for r in range(hands)]
     pushers, draw, began = Pushers(Mind(), seed, devices=["cpu"] * hands), np.random.default_rng([seed, 32]), time.time()
     pushers.take_up(slow)
+
+    def write(name: str, many: int):
+        slow = pushers.keep()
+        with open(name, "wb") as f:
+            pickle.dump({"slow": {k: slow[k] for k in LEARNED}, "chapter": now, "updates": many, "seed": seed}, f, 5)
     try:
         for u in range(updates):
             batches = [memory.draw(size, draw, MOST * max(1, size // 16)) for _ in range(hands)]
@@ -231,11 +238,21 @@ def learn(path: str, out: str, seed: int, updates: int, hands: int, size: int):
                 if u % 20 == 19 or u == updates - 1:
                     show = {k: np.round(np.mean([s[k] for s in signs if k in s], 0), 3).tolist() for k in ("same", "told", "found", "hand", "within", "lasting", "passed_on", "slots", "foresight") if any(k in s for s in signs)}
                     print(f"{u + 1} updates, {time.time() - began:.0f} s", *(f"{k} {v}" for k, v in show.items()), flush=True)
-        slow = pushers.keep()
+            if u + 1 == also:
+                write(out.replace(".pkl", f"_{also}.pkl"), also)
+        write(out, updates)
     finally:
         pushers.end()
-    with open(out, "wb") as f:
-        pickle.dump({"slow": {k: slow[k] for k in ("weight", "mean", "buffer", "steps")}, "chapter": now, "updates": updates, "seed": seed}, f, 5)
+
+
+def go_on_with(path: str, copy: str, out: str):
+    with open(path, "rb") as f, open(copy, "rb") as g:
+        kept, learned = pickle.load(f), pickle.load(g)                                         # noqa: S301 - our own files
+    assert learned["chapter"] == kept["count"]["chapter"], "this copy has learned from another checkpoint"
+    kept["slow"].update(learned["slow"])
+    with open(out + ".part", "wb") as f:
+        pickle.dump(kept, f, 5)
+    os.replace(out + ".part", out)
 
 
 # ----------------------------------------------------------------------------------------------------------------------------------------------------------- going through visits once more
@@ -285,6 +302,8 @@ class Reading:
 
     def ended(self, batch: list, b: dict, o: dict):
         """What every stretch leaves behind for the next."""
+        for e in self.ends.values():                                                           # the tables are large, and those of the stretch before have been read
+            e.pop("feats", None), e.pop("touched", None)
         (s, codes), when = o["last"], torch.arange(T).repeat_interleave(torch.tensor(b["cut"]).diff())
         since = torch.tensor([r["fork"][2] if "fork" in r else -1 for r in batch])
         late = when > since[b["body"]]
@@ -292,7 +311,9 @@ class Reading:
         for i, r in enumerate(batch):
             v, k, (a, z) = r["visit"], r["k"], b["base"][i:i + 2]
             used = use[a:z]
-            if k and "fork" not in r and (v, k) not in self.part["came"] and (w := self.past(v, k)) is not None:
+            if "fork" not in r and len(all_ := self.copies[self.part["first"].get(v, v)]) > 1 and not any((u, k) in self.part["stretches"] for u in all_ if u != v):
+                used = 0 * used                                                                # they were one to the end of this stretch: what they did until they parted counts for none of them
+            elif k and "fork" not in r and (v, k) not in self.part["came"] and (w := self.past(v, k)) is not None:
                 used = used + self.ends[w, k - 1]["used"]
             self.ends[v, k] = {"state": {n: (s[n][:, i] if n in PER_LEVEL else s[n][i]).numpy().copy() for n in STATE}, "codes": codes[a:z].numpy().copy(), "used": used,
                                **{n: o[n][a:z].numpy().copy() for n in ("feats", "touched")}}
@@ -374,7 +395,7 @@ class Reading:
             seen = [learner.fork(o, one) for _ in range(TIMES)]
             if any(s[2][:, 1].any() for s in seen):
                 out["hand"][key], out["whose"][key] = sum(s[2] for s in seen), np.mean([s[1] for s in seen], 0)
-            words = b["codes"][o["moves"].used][:, :CODE], o["moves"].before[o["moves"].used]  # as they were known at the end of the stretch before
+            words = b["codes"][o["moves"].used][:, :CODE], o["moves"].before                   # as they were known at the end of the stretch before
             for name, known in (("told", None), ("found", words if key[1] else None)):
                 if name == "told" or key[1]:
                     _, share = learner.lesson(o, b, [(u, who, known)])
@@ -523,7 +544,7 @@ def table(one: dict, other: dict | None = None) -> str:
 
 def main():
     a = argparse.ArgumentParser()
-    a.add_argument("what", choices=("lay", "learn", "read", "beside"))
+    a.add_argument("what", choices=("lay", "learn", "on", "read", "beside"))
     a.add_argument("paths", nargs="+")
     a.add_argument("--seed", type=int, default=0)
     a.add_argument("--chapters", type=int, default=32, help="how long the mind lives beside its life at least")
@@ -533,6 +554,7 @@ def main():
     a.add_argument("--workers", type=int, default=os.cpu_count())
     a.add_argument("--threads", type=int, default=1)
     a.add_argument("--updates", type=int, default=200)
+    a.add_argument("--also", type=int, default=0, help="learn: a copy is written after so many updates as well")
     a.add_argument("--hands", type=int, default=2, help="processes that learn together")
     a.add_argument("--size", type=int, default=16, help="stretches for each of them")
     a.add_argument("--data", default=None, help="where the records of the real world lie; beside the checkpoint, if nothing is said")
@@ -542,7 +564,9 @@ def main():
     if a.what == "lay":
         lay(*a.paths, a.seed, a.chapters, a.leave * 1e3, a.workers, a.going)
     elif a.what == "learn":
-        learn(*a.paths, a.seed, a.updates, a.hands, a.size)
+        learn(*a.paths, a.seed, a.updates, a.hands, a.size, a.also)
+    elif a.what == "on":
+        go_on_with(*a.paths)
     elif a.what == "read":
         slow, (part, out) = slow_of(a.paths[0], a.mean), a.paths[1:]
         with open(part, "rb") as f:

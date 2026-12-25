@@ -190,7 +190,7 @@ def pusher(rank: int, hands: int, orders, answers, room: dict, barrier, seed: in
             elif what == "take":
                 learner.dice.bit_generator.state = rest[0]["dice"]
                 if "asks" in rest[0]:
-                    learner.asks.copy_(torch.from_numpy(rest[0]["asks"]))
+                    learner.asks[:, :rest[0]["asks"].shape[1]] = torch.from_numpy(rest[0]["asks"]).to(learner.device)
                 torch.set_rng_state(rest[0]["torch"])
                 if not here:                                                                   # a GPU has chances of its own
                     if rest[0].get("cuda") is None:
