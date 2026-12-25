@@ -117,6 +117,14 @@ class Places:
         for x in vars(self.evidence).values():
             x[seats] = 0
 
+    def follow(self, seats, of):
+        """What lies in the fields of some bodies lies from now on in those of others."""
+        for x in (self.left, self.met):
+            own = x[OURS:].view(-1, MINE, *x.shape[1:])
+            own[seats] = own[of]
+        for x in vars(self.evidence).values():
+            x[seats] = x[of]
+
     def fade(self):
         """The slow weights have changed: what nobody has come across for long is believed less and less, and at last it is gone."""
         self.met.mul_(.98)

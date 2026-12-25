@@ -70,6 +70,13 @@ class Notes:
         self.lies[OURS:].view(-1, MINE, NOTE + 1)[seats] = 0
         self.steps[seats] = 0
 
+    def follow(self, seats, of):
+        """What is written in the fields of some bodies is written from now on in those of others, who have come the same way."""
+        own = self.lies[OURS:].view(-1, MINE, NOTE + 1)
+        own[seats], self.steps[seats], path = own[of], self.steps[of], self.path[of]
+        path[:, :, 0] += (path[:, :, 0] >= OURS) * (seats - of).view(-1, 1, 1) * MINE
+        self.path[seats] = path
+
     def fade(self):
         """The slow weights have changed, and with them the code: what was written long ago is understood less and less."""
         self.lies *= .9

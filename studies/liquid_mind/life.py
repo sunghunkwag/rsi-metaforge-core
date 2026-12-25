@@ -17,10 +17,10 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-from .ahead import FRESH, GHOSTS, REACH, changes, go, held, how_good
+from .ahead import FRESH, GHOSTS, NEARER, REACH, changes, go, held, how_good
 from .course import settle
 from .crew import Crew, Gone, machine, tidy
-from .learn import FADE, WEIGHTS, Learner, fade_of, news_of
+from .learn import AFTER_END, FADE, WEIGHTS, Learner, fade_of, news_of
 from .library import AGED, DOUBT, Library, lead
 from .memory import PER_LEVEL, STATE, T, Memory, fold, glimpse, pack, rows_of_buttons, rows_of_joints, sort_pressed
 from .mind import CODE, DEEP, GIVE, KEYS, KNOT, LEVELS, LINKS, N, OFFER, PLASTIC, SHEETS, SIGHT, SIGN, SLOTS, TOUCH, VALUES, WAYS, Mind
@@ -42,6 +42,7 @@ COURSES, EVERY = 12, 8                  # bodies for which a whole course is set
 ELDERS, SINCE = 4, 250                  # earlier selves that are kept, and how many updates lie between them
 MOST = 30000                            # free fingers over all moments of a part of an update, for the sake of memory
 SLOW = .25                              # seconds one moment of a pack may take
+GATHER, LEFT = 5., 64                   # seconds it may take to bring the futures of one life together again, and four times as many for all of them after a chapter; megabytes that may be lost over it
 ASIDE = 60                              # chapters between two checkpoints that are laid aside
 
 
@@ -76,7 +77,7 @@ class Life:
         """What belongs to the running program and not to the life."""
         b = self.cfg["seats"]
         self.hands = self.workers + 1                                                          # one helper more, because now and then one of them is being emptied
-        self.catalog, self.crew, self.coming, self.sealed = catalog(), Crew(self.hands, b, PIECES), [], None
+        self.catalog, self.crew, self.coming, self.going, self.sealed = catalog(), Crew(self.hands, b, PIECES), [], [], None    # going: litters that are being gathered
         self.now = self.crew.now
         self.homes = {f: list(dict.fromkeys(h % self.hands for h in v)) for f, v in self.homes.items()}    # another machine may have had more of them
         if not hasattr(self, "seat"):
@@ -99,6 +100,7 @@ class Life:
                 # skills that are under way, those within reach, and goals of its own
                 "stack": np.zeros((b, STACK, KNOT), f), "left": np.zeros((b, STACK), f), "begun": np.zeros(b, bool), "offer": np.zeros((b, OFFER, KNOT), f), "offer_lasts": np.ones((b, OFFER), f),
                 "offer_of": np.full((b, OFFER), -1), "run": np.zeros((LEVELS, b), f), "own": np.zeros(b, bool), "aim": np.zeros((b, N), f), "aim_left": np.zeros(b, f), "aimed": np.zeros(b, bool), "along": np.zeros(b, f), "bold": np.ones(b, f), **blank(b),
+                "good": np.zeros(b, f),                                                        # how good it is to be where the chosen ghost has come to
                 # how long a moment lasted lately, and what was seen moving in the last one
                 "pace": np.ones(b, f), "moved": np.zeros((b, SIGHT), f),
                 # what chance favours, of the buttons and of the turns of every joint, and for how much longer
@@ -159,7 +161,8 @@ class Life:
         p = {"family": family, "name": name, "id": self.count["packs"], "hand": min(homes, key=lambda h: load[h]), "n": worlds * players, "cost": slow * worlds * players, "ram": ram * worlds,
              "back": way and way["number"]}
         self.count["packs"] += 1
-        p["term"], p["asked"] = self.crew.term[p["hand"]], self.crew.ask(p["hand"], "open", p["id"], name, worlds, min(worlds // 2, 1), int(self.dice.integers(2 ** 31)), most, SIGHTS, way,
+        p["road"], litter = len(way["ticks"]) if way else 0, worlds if self.dice.random() < .5 and name not in self.ways.wild else 2    # one life with several futures; or two bodies that part once, among others
+        p["term"], p["asked"] = self.crew.term[p["hand"]], self.crew.ask(p["hand"], "open", p["id"], name, worlds, litter if worlds > 1 else 0, int(self.dice.integers(2 ** 31)), most, SIGHTS, way,
                                                                        int(np.clip(.03 / max(p["cost"], 1e-6), 4, 64)))
         self.coming.append(p)
         return p["n"]
@@ -177,7 +180,8 @@ class Life:
             s[k][at] = p[k]
         s["last3"][at], s["turn"][at], s["lost"][:, at], s["run"][:, at] = -1, 4, False, 0
         s["where"][at, :p["sights"]] = p["where"]
-        s["part"][at] = self.dice.integers(4, 160)                                             # when twins go separate ways
+        p["one"] = p["litter"] == p["worlds"]
+        s["part"][at] = self.dice.integers(16, 40) + (0 if p["one"] else T * min(int(self.dice.geometric(.5)) - 1, 3))    # when those that were one go separate ways: within a stretch
         s["led"][at] = p.get("led", False)                                                     # here somebody else moves the hand, at least now and then, and the mind watches
         s["own"][at] = (self.dice.random(b) < .5) & ~s["led"][at]                              # half of the bodies have goals of their own
         s["bold"][at], s["pace"][at] = self.bold.get(p["family"], 1.), 1
@@ -185,10 +189,9 @@ class Life:
         if p["players"] > 1 and self.elders and self.dice.random() < .5:                       # some of the players are what the mind was some time ago
             old = self.dice.permutation(p["players"])[:self.dice.integers(1, p["players"] // 2 + 1)]
             s["who"][at[np.isin(players, old)]] = self.dice.choice(sorted(self.elders))
-        s["twin"][at] = -1
-        for a, c in enumerate(p["twin"]):
-            if c > a:
-                s["twin"][at[c]], s["own"][at[c]] = at[a], s["own"][at[a]]
+        copies = np.flatnonzero(p["twin"] >= 0)                                                # of a litter: whom each of them follows until then; the first follows itself
+        s["twin"][at], s["twin"][at[copies]] = -1, at[p["twin"][copies]]
+        s["own"][at[copies]] = s["own"][at[p["twin"][copies]]]
         i = self.put(at)
         for k, v in self.mind.start(b, self.device).items():
             self.state[k][(slice(None), i) if k in PER_LEVEL else i] = v
@@ -196,11 +199,9 @@ class Life:
         self.notes.enter(i)
         p["codes"] = self.mind.newborn.detach().expand(b * p["fingers"], CODE).clone()
         mark = self.dice.choice([-1., 1.], (b, p["fingers"], SIGN)).astype(np.float32)
-        for a, c in enumerate(p["twin"]):
-            if c > a:
-                mark[c] = mark[a]
+        mark[copies] = mark[p["twin"][copies]]
         p["signs"] = self.put(mark).reshape(-1, SIGN)
-        p.update(t=0, last=self.count["round"], stride=1, steps=0, best=np.array([1e30, -1e30]), stale=0, windows=0, done=False, mark=(1.,))
+        p.update(t=0, last=self.count["round"], stride=1, steps=0, best=np.array([1e30, -1e30]), stale=0, windows=0, done=False, mark=(1.,), was=(1.,), rests=None, earned=(0., 1.))
         self.remember(self.been, p)
         f, n = self.times.setdefault(p["family"], [0, 0.]), p["name"]
         f[0] += b
@@ -219,6 +220,7 @@ class Life:
         if self.relieve():                                                                     # what has to go now goes before anything new comes
             self.leave_worlds()
             self.relieve()
+        self.gather()
         self.catalog.update(beyond())
         self.catalog["crossed"] = self.crossings()
         if not self.catalog["crossed"]:
@@ -238,6 +240,41 @@ class Life:
             if isinstance(told, dict) and "way" in told:
                 self.note(**self.ways.meet(p["name"], p["family"], p.get("back"), told))
         self._close(gone)
+
+    def gather(self):
+        """Where the futures of one life have come to a halt, all of them go on from where the best has come to: their worlds are brought there by its moves. A long past would take too long."""
+        long, total = lambda p: p["took"] + (p["road"] + p["steps"]) * p["cost"], 0.                                                                                                          # noqa: E731
+        for p in sorted((p for p in self.packs if p["rests"] is not None), key=long):
+            total += long(p)
+            if long(p) < GATHER and total < 4 * GATHER:
+                good = p["rests"] + 1e-6 * self.dice.random(p["worlds"])
+                p["rests"] = int(good.argmax())
+                self.going.append((p, self.crew.ask(p["hand"], "gather", p["id"], p["rests"])))
+                self.note(fates=good.max() - good.mean())
+            else:                                                                              # another time; or they go on apart for good
+                p["one"], p["rests"] = long(p) < GATHER, None
+
+    def follow(self, p: dict):
+        """Every body of a litter has from now on the past of the one that has come farthest: its state, what it has learned, what lies before its eye and under its hand."""
+        s, n, at = self.seat, p["players"], p["at"]
+        which = np.tile(np.arange(n), p["worlds"]) + p["rests"] * n
+        of, i, j = at[which], self.put(at), self.put(at[which])
+        for b, w, v in zip(at.tolist(), of.tolist(), s["visit"][at].tolist()):
+            if b != w and (r := self.memory.visits.get(v, {}).get(int(s["k"][b]) - 1)):        # what this one has lived last leads nowhere
+                r["ends"] = True
+        for k, v in s.items():
+            if k not in ("visit", "base", "twin"):
+                v[(slice(None), at) if k in ("lost", "run") else at] = v[(slice(None), of) if k in ("lost", "run") else of]
+        for k, v in self.state.items():
+            v[(slice(None), i) if k in PER_LEVEL else i] = v[(slice(None), j) if k in PER_LEVEL else j]
+        self.places.follow(i, j)
+        self.notes.follow(i, j)
+        p["codes"] = p["codes"].view(p["n"], -1, CODE)[self.put(which)].flatten(0, 1)
+        kept = {b: self.beside.get(w) for b, w in zip(at.tolist(), of.tolist())}
+        self.beside = {**{b: x for b, x in self.beside.items() if b not in kept}, **{b: list(x) for b, x in kept.items() if x}}
+        if p["mark"][0] != p["was"][0] and p["mark"][1] // n != p["rests"]:                    # where it was most surprised must lie on the way that all have come
+            p["mark"] = p["was"]
+        p["was"], p["earned"], s["part"][at] = p["mark"], (0., 1.), s["age"][at] + self.dice.integers(1, 9)
 
     def _close(self, packs: list):
         for p, i in [(p, self.crew.ask(p["hand"], "close", p["id"])) for p in packs]:
@@ -283,6 +320,19 @@ class Life:
     def welcome(self):
         """Those that came through a door take their seats. Where a world turned out to have more players than thought, it is known next time."""
         surplus = []
+        for p, i in self.going:
+            told = self.crew.answer(i)
+            came = isinstance(told, dict) and "way" in told
+            if came:
+                self.follow(p)
+                self.note(**self.ways.meet(p["name"], p["family"], None, told))
+            elif told is not Gone:                                                             # a world that takes another course each time: there they go on apart
+                self.ways.wild.add(p["name"])
+            elif i in self.crew.fatal:
+                self.shun(p["name"])
+            p["one"], p["rests"] = came and told["left"] < LEFT, None
+            self.note(gathered=came)
+        self.going = []
         for p, told in [(p, self.crew.answer(p["asked"])) for p in self.coming]:
             if told is Gone or p["term"] != self.crew.term[p["hand"]]:                         # whoever opened it is no longer there
                 print("  a helper has gone and taken with it", p["name"], flush=True)
@@ -339,7 +389,7 @@ class Life:
         now, plan = self.count["round"], []
         for packs in self.crews:
             load, take = 0., []
-            for p in sorted((p for p in packs if not p["done"] and now - p["last"] >= p["stride"]), key=lambda p: (p["last"] - now) / p["stride"]):
+            for p in sorted((p for p in packs if not p["done"] and p["rests"] is None and now - p["last"] >= p["stride"]), key=lambda p: (p["last"] - now) / p["stride"]):
                 if not take or load + p["cost"] <= self.quota:
                     take.append(p)
                     load += p["cost"]
@@ -394,6 +444,8 @@ class Life:
         alone, s["lent"][rows] = s["led"][rows] & ~s["lent"][rows] & (now["gain"][rows] > 0), now["lent"][rows]    # whose hand somebody else will move next
         self.note(alone=ROUNDS * alone.sum(), lent=s["lent"][rows].mean())                     # how often a hand that was let go has by itself brought to its end what was begun, in a chapter
         for p in packs:
+            copies = p["at"][p["twin"] >= 0]
+            s["part"][copies] += (s["lent"][copies] & (s["age"][copies] == s["part"][copies])).any()    # as long as somebody else moves a hand there is nothing to choose
             if p["t"] == 0:
                 self.begin(p)
         # time, gain and cost, each measured against its own past
@@ -436,11 +488,14 @@ class Life:
         """What one mind makes of this moment, in all the bodies that are its own. An earlier self has no part in the field, in skills, thought and goals: it only plays."""
         s, now, dice, rows = self.seat, self.now, self.dice, x["rows"]
         n, all_, seat, age = len(rows), np.arange(len(rows)), self.put(rows), s["age"][rows]
-        # twins move as one until they part
+        # copies of one body move as one until they part
         place = np.full(self.cfg["seats"], -1)
         place[rows] = all_
         twin = s["twin"][rows]
         like, apart = np.where((twin >= 0) & (age < s["part"][rows]), place[twin], all_), (twin >= 0) & (age == s["part"][rows])
+        s["luck_left"][rows[apart]] = s["sway_left"][rows[apart]] = 0
+        for name in ("luck", "sway"):                                                          # only the first of them could go on as before
+            s[name][rows[apart & (twin != rows)]] = dice.gumbel(size=((apart & (twin != rows)).sum(), *s[name].shape[1:]))
         chance = lambda *more: dice.gumbel(size=(n, *more)).astype(np.float32)[like]                                                                                                          # noqa: E731
         # what is new before the eye
         b, c = np.nonzero(np.arange(PIECES) < x["count"][:, None])
@@ -550,11 +605,18 @@ class Life:
         if present:
             keen, far = self._ghosts(mind, rows, acts, state, news, aim, free, row, was, (buttons, luck, new), (turns, sway, moved, jat, which))
             told["keen"] = keen[like]
+        new[apart] = moved[apart[jat]] = True
         score, drawn = buttons + luck, np.repeat(new[:, None], TURNS, 1)
         pick = score.argmax(1)
-        again = np.flatnonzero(apart & acts & (joints == 0) & (pick == pick[np.maximum(place[twin], 0)]) & (now["free"][rows].sum(1) > 1))
-        score[again, pick[again]] = -np.inf                                                    # here their ways part
-        pick = score.argmax(1)
+        for i in np.flatnonzero(apart & acts & (joints == 0)):                                 # here their ways part: each does something that none of those before it does
+            taken = pick[:i][apart[:i] & (twin[:i] == twin[i])]
+            if pick[i] in taken and now["free"][rows[i]].sum() > len(np.unique(taken)):
+                score[i, taken] = -np.inf
+                pick[i] = score[i].argmax()
+                s["luck"][rows[i], pick[i]] = (buttons[i] + luck[i]).max() - buttons[i, pick[i]] + 1
+        firm = REACH * s["pace"][rows[apart]].clip(1, 16)                                      # and goes on with it for a while
+        s["luck_left"][rows[apart]] = np.maximum(s["luck_left"][rows[apart]], firm)
+        s["sway_left"][rows[apart]] = np.maximum(s["sway_left"][rows[apart]], firm[:, None])
         finger, likely, turn = np.where(acts & (joints == 0), now["hand"][rows, pick], -1), np.where(acts, buttons[all_, pick], 0), s["turn"][rows]
         if len(turns):
             drawn[jat, which] = moved
@@ -617,8 +679,9 @@ class Life:
         sway[j] = s["sway"][rows[jat[j]], which[j]] = sways[best[jat[j]], j]
         s["sway_left"][rows[jat[j]], which[j]], moved[j] = for_[jat[j]] + 1, other[best[jat[j]], j]
         keen, aimed = (good.max(0) - mean) / (wide + .05) / 2 * acts, np.flatnonzero(acts & s["own"][rows] & s["aimed"][rows])
-        self.note(ran=(best > 1).sum() / max(acts.sum(), 1), keen=keen.sum() / max(acts.sum(), 1), nearer=(done[best, np.arange(n)] - done.mean(0))[aimed].mean() / REACH if len(aimed) else 0.)
-        return keen, good[best, np.arange(n)]
+        self.note(ran=(best > 1).sum() / max(acts.sum(), 1), keen=keen.sum() / max(acts.sum(), 1), nearer=(done[best, all_] - done.mean(0))[aimed].mean() / REACH if len(aimed) else 0.)
+        s["good"][rows] = (good - NEARER * done)[best, all_]                                   # what is done of a goal counts from no particular place
+        return keen, good[best, all_]
 
     def _ticks(self, rows) -> torch.Tensor:
         """How long a moment lasts for these bodies, as it was lately."""
@@ -718,7 +781,7 @@ class Life:
         np.add.at(self.skills.called, of[of >= 0], 1)
         self.note(dreamed=(called[k] == OFFER).mean() if len(k) else 0., asked=may.mean(), calls=len(k) / n, own=(len(i) - len(k)) / n, high=s["high"][rows].mean())
         if self.count["round"] % EVERY == 0:
-            i = np.flatnonzero(may & s["own"][rows] & s["aimed"][rows] & (s["high"][rows] == 0) & (s["twin"][rows] < 0) & (s["age"][rows] > 16))
+            i = np.flatnonzero(may & s["own"][rows] & s["aimed"][rows] & (s["high"][rows] == 0) & ((s["twin"][rows] < 0) | (s["age"][rows] >= s["part"][rows])) & (s["age"][rows] > 16))
             if len(i):
                 i = np.sort(self.dice.choice(i, min(COURSES, len(i)), replace=False))
                 likely[i] -= lp[all_[i], called[i]]
@@ -775,10 +838,9 @@ class Life:
         offer = self.skills.offer(p["n"], self.dice)
         s["offer_of"][at], (s["offer"][at], s["offer_lasts"][at]) = offer, self.skills.take(offer)
         self._dream(p)
-        for i, k in enumerate(p["twin"]):
-            if k > i:
-                for name in ("offer_of", "offer", "offer_lasts"):
-                    s[name][at[k]] = s[name][at[i]]
+        one = at[(s["twin"][at] >= 0) & (s["age"][at] < s["part"][at])]
+        for name in ("offer_of", "offer", "offer_lasts"):
+            s[name][one] = s[name][s["twin"][one]]
         p["first"] = {"state": {k: (v[:, seat] if k in PER_LEVEL else v[seat]).cpu().numpy().astype(np.float16) for k, v in self.state.items()}, "codes": self.codes[a:z].cpu().numpy().astype(np.float16),
                       "keys": [s["piece"][b][s["held"][b]] for b in at], **{k: s[k][at].copy() for k in ("last3", "turn", "age", "clock", "lives", "held", "offer", "offer_lasts", "moved")}}
 
@@ -824,14 +886,23 @@ class Life:
             if s["masked"][b]:
                 ft, fs = np.nonzero(w["free"][:, b])
                 r["free_t"], r["free_s"], r["free_f"] = ft.astype(np.int16), fs.astype(np.uint8), w["hand"][ft, b, fs]
-            self.fresh.append((r["visit"], r["k"]))
             self.ended.append((int(b), p["family"], r))
+            first, u = s["twin"][b], int(s["part"][b] - s["age"][b] + T)                       # the moment of this stretch at which the copies of one body parted
+            if first >= 0 and u >= 0:
+                if not all(np.array_equal(w[k][:u + 1, b], w[k][:u + 1, first]) for k in ("count", "index", "piece", "dt", "gain", "cost", "ended")):
+                    p["one"] = False                                                           # a world that does not keep them alike
+                elif u < T - 1:
+                    r["fork"] = (int(s["visit"][first]), r["k"], u)
+                elif b != first:                                                               # what they lived as one is remembered once
+                    continue
+            self.fresh.append((r["visit"], r["k"]))
             self.memory.add(r, self.dice)
+        self._fates(p)
         s["k"][p["at"]] += 1
         self.times[p["family"]][1] += T * p["n"] * p["stride"]
         p["t"], at = 0, p["at"][mine]
         if p.get("back") is not None and s["lent"][at].any():                                  # these are still led to where one has been before; for them the visit begins when their hands are let go
-            p["best"], p["stale"], p["windows"], p["mark"] = np.array([1e30, -1e30]), 0, 0, (1.,)
+            p["best"], p["stale"], p["windows"], p["mark"], p["was"] = np.array([1e30, -1e30]), 0, 0, (1.,), (1.,)
             return
         # where nothing more is learned, the pack gets ready to leave: neither foresight nor gain has been better than ever before for a while
         sure = w["sure"][:, at]
@@ -845,6 +916,8 @@ class Life:
             t, i = np.unravel_index(int(top.argmax()), top.shape)
             if top[t, i] > p.get("mark", (1.,))[0]:
                 p["mark"] = (float(top[t, i]), int(mine[i]), int(age[t, i]))
+        if (s["part"][p["at"]] >= s["age"][p["at"]]).all():                                    # all of them are still one
+            p["was"] = p.get("mark", (1.,))
         here = np.array([p["cost"] / p["n"], p["ram"] / p["worlds"]])
         self.known[p["family"]] = tuple((.7 * np.array(self.known.get(p["family"], here)) + .3 * here).tolist())
         p["done"] = p["windows"] >= 2 and (p["stale"] >= 3 or p["windows"] * T >= LONGEST)
@@ -855,6 +928,18 @@ class Life:
             wrong = (w["err"][:, at, :2].mean(-1) * sure).sum(0) / np.maximum(sure.sum(0), 1)
             b = at[int(wrong.argmin())]
             self.library.enter(self.state["links"][b].cpu().numpy(), next(r for q, _, r in reversed(self.ended) if q == b), p["family"], self.pushers.steps)
+
+    def _fates(self, p: dict):
+        """Where the futures of one life have parted, they come to a halt at the end of a stretch: how good has it been in each of them since then, and how good is it to be where it has come to?"""
+        s, w, at = self.seat, self.paper, p["at"]
+        u = int(s["part"][at[0]] - s["age"][at[0]]) + T                                        # the moment at which they parted
+        if not p["one"] or u >= T - 1:
+            return
+        weigh, (earned, left) = np.array(WEIGHTS)[s["own"][at].astype(int)] / self.mind.size.cpu().numpy(), p["earned"]
+        brought = w["gain"][:, at] * weigh[:, 0] + w["cost"][:, at] * weigh[:, 1] + w["brought"][:, at] * weigh[:, 3]
+        for t in range(max(u + 1, 0), T):
+            earned, left = earned + left * brought[t], left * FADE ** w["dt"][t, at] * np.where(w["ended"][t, at], AFTER_END, 1)
+        p["earned"], p["rests"] = (earned, left), ((earned + left * s["good"][at]) * (s["who"][at] == 0)).reshape(p["worlds"], -1).sum(1)
 
     # --------------------------------------------------------------------------------------------------------------------------------------------------------------- what was learned before
     def look_up(self):
@@ -931,7 +1016,7 @@ class Life:
         part = self.cfg["batch"] // hands
         new = max(1, int(part / share))
         fresh = [self.memory.visits[v][k] for v, k in self.fresh if k in self.memory.visits.get(v, {})]
-        order = sorted(self.dice.permutation(len(fresh)).tolist(), key=lambda i: fresh[i]["round"][0])     # those that lived side by side come together
+        order = sorted(range(len(fresh)), key=lambda i: (fresh[i]["round"][0], fresh[i]["visit"]))     # those that lived side by side come together
         groups = [order[a:a + new] for a in range(0, len(order), new)]
         order = [i for g in self.dice.permutation(len(order) // new).tolist() + list(range(len(order) // new, len(groups))) for i in groups[g]]
         many, taught = len(fresh) // (new * hands), self.library.taught()
@@ -1005,6 +1090,10 @@ class Life:
         """What a checkpoint of an earlier program lacks is added, so that the same life goes on in the grown one. Gives back what was added."""
         grown = []
         kept.setdefault("bold", {})                                                            # from before a goal could lie farther away than ghosts run
+        for p, _ in kept["packs"]:
+            if "one" not in p:                                                                 # from before one life could have several futures: twins pointed at each other
+                p.update(one=False, rests=None, was=(1.,), twin=np.where(p["twin"] < 0, -1, np.minimum(p["twin"], np.arange(p["n"]))))
+                kept["seat"]["twin"][p["at"]] = np.where(p["twin"] < 0, -1, p["at"][p["twin"]])
         if kept["count"]["form"] < 5:                                                          # what a connection had learned was gone after some dozen moments: the last number of its state acts as well now, and lasts
             kept["count"]["form"], last = 5, slice(-WAYS * KEYS, None)                         # and the sheet of hope has other keys, so that what lay between the old ones and its ways out means nothing
             for w, rate in [(kept["slow"]["weight"], -3.), (kept["slow"]["first"], 0.), (kept["slow"]["second"], 0.)] + [(w, None) for _, w in kept["elders"].values()]:

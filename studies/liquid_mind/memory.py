@@ -21,7 +21,10 @@ class Memory:
     """Stretches by visit, within a bound on their bytes. What gives way is drawn by chance, so that old and new stay mixed."""
 
     def __init__(self, room: float):
-        self.room, self.used, self.visits, self.order, self.began = room, 0, {}, [], {}
+        self.room, self.used, self.visits, self.order, self.began, self.forks = room, 0, {}, [], {}, {}    # forks: where copies of one body parted -> the stretches in which they lived on
+
+    def __setstate__(self, kept: dict):
+        self.__dict__.update({"forks": {}, **kept})
 
     @staticmethod
     def size(r: dict) -> int:
@@ -32,6 +35,8 @@ class Memory:
         self.visits.setdefault(r["visit"], {})[r["k"]] = r
         self.order.append((r["visit"], r["k"]))
         self.began.setdefault(int(r["round"][0]), set()).add((r["visit"], r["k"]))
+        if "fork" in r:
+            self.forks.setdefault(r["fork"][:2], set()).add((r["visit"], r["k"]))
         self.used += self.size(r)
         self.shrink(dice)
 
@@ -50,6 +55,10 @@ class Memory:
         self.began[began].discard(key)
         if not self.began[began]:
             del self.began[began]
+        if "fork" in gone:
+            self.forks[gone["fork"][:2]].discard(key)
+            if not self.forks[gone["fork"][:2]]:
+                del self.forks[gone["fork"][:2]]
         if not self.visits[v]:
             del self.visits[v]
 
@@ -60,7 +69,7 @@ class Memory:
 
     def draw(self, n: int, dice: np.random.Generator, most: int = 10 ** 9, side_by_side: int = 4, begun: tuple | list = ()) -> list:
         """n stretches by chance, a few always from bodies that lived side by side, and now and then another time of the same visit or another visit to the same world; passing over some if there would be too
-        many fingers. begun: those that are there already."""
+        many fingers. begun: those that are there already. Where a body has parted from its copies, what they have come to belongs beside it."""
         out, taken, same = [], {(r["visit"], r["k"]) for r in begun}, {}
         for v, ks in self.visits.items():
             same.setdefault(next(iter(ks.values()))["name"], []).append(v)
@@ -80,21 +89,25 @@ class Memory:
             ks = [k for k in self.visits.get(visit, {}) if (visit, k) not in taken]
             if ks and chance < .6:
                 add((visit, ks[int(dice.integers(len(ks)))]))
+        for fork in list(dict.fromkeys(r["fork"][:2] for r in begun if "fork" in r))[:2]:
+            for key in sorted(self.forks.get(fork, ())):
+                add(key)
         for r in begun:
             again(r["visit"], r["name"])
         for i in dice.integers(len(self.order), size=4 * n).tolist():
             if len(out) >= n:
                 break
-            first = self.order[i]
-            peers = sorted(self.began[int(self.visits[first[0]][first[1]]["round"][0])] - {first})
-            for key in [first] + [peers[j] for j in dice.permutation(len(peers))[:side_by_side - 1].tolist()]:
+            first, r = self.order[i], self.visits[self.order[i][0]][self.order[i][1]]
+            copies = sorted(self.forks[r["fork"][:2]] - {first}) if "fork" in r else []
+            peers = sorted(self.began[int(r["round"][0])] - {first, *copies})
+            for key in [first] + (copies + [peers[j] for j in dice.permutation(len(peers)).tolist()])[:side_by_side - 1]:
                 add(key)
-            again(first[0], self.visits[first[0]][first[1]]["name"])
+            again(first[0], r["name"])
         return out
 
     def others(self, r: dict, n: int, dice: np.random.Generator) -> list:
-        """Other stretches of the same visit, near and far."""
-        ks = [k for k in self.visits.get(r["visit"], {}) if k != r["k"] and k > 0]
+        """Other stretches of the same visit, near and far. One that has led nowhere has no later ones, and is none for them."""
+        ks = [k for k, q in self.visits.get(r["visit"], {}).items() if k != r["k"] and k > 0 and not q.get("ends") and (k < r["k"] or not r.get("ends"))]
         if len(ks) > n:
             far = np.abs(np.array(ks) - r["k"]).astype(float)
             ks = dice.choice(ks, n, replace=False, p=(1 / far) / (1 / far).sum())

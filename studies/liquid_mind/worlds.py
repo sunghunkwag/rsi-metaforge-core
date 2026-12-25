@@ -203,6 +203,11 @@ class Readings:
     def show(self, raw, row, which):
         return raw
 
+    def follow(self, rows):
+        """Every body has from now on the past of another one."""
+        for k in ("mean", "var", "seen", "last", "sway"):
+            setattr(self, k, getattr(self, k)[rows])
+
 
 class Symbols:
     """A sheet of bytes: the bits of eight neighbouring symbols, of their colours, and where the cursor stands. In every second visit the alphabet is another one."""
@@ -470,21 +475,19 @@ def engine(name: str, seeds: list, dice: np.random.Generator):
 class Pack:
     """Bodies that live in one world. `step` takes their moves and writes what each of them meets into the rows `at` of the shared arrays `out`."""
 
-    def __init__(self, name: str, worlds: int, twins: int, seed: int, pieces: int, way: dict | None = None, quick: int = 16):
-        """way: what was once done in a world of this name. All worlds of the pack are that one then, and the hands are led along it; quick: how many of its moments pass in one until its end is near."""
-        self.name, self.worlds, self.twins, self.seed, self.pieces = name, worlds, twins, seed, pieces
-        self.root, self.seeds = ((seed, worlds), self._seeds(seed, worlds, twins)) if way is None else (way["root"], [way["seed"]] * worlds)
+    def __init__(self, name: str, worlds: int, litter: int, seed: int, pieces: int, way: dict | None = None, quick: int = 16):
+        """litter: so many of the first worlds are one and the same, with the same wiring and the same accidents. way: what was once done in a world of this name. All worlds of the pack are that one then, and
+        the hands are led along it; quick: how many of its moments pass in one until its end is near."""
+        self.name, self.worlds, self.litter, self.seed, self.pieces = name, worlds, litter, seed, pieces
+        self.root, self.seeds = ((seed, worlds), self._seeds(seed, worlds, litter)) if way is None else (way["root"], [way["seed"]] * worlds)
         self.engine = self._engine()
         p = self.engine.players
         self.log, self.beats, self.sums, self.stands = [], [], [], []                          # the moves of every tick; ticks and steps of the engine in every moment, what had been gained in this life after it; and how many moments every body had behind it when it looked
         self.n = b = worlds * p
         own = np.random.default_rng([seed, 2]).integers(2 ** 62, size=(worlds, p))
-        own[1:2 * twins:2] = own[0:2 * twins:2]
-        self.twin = np.full(b, -1)
-        for t in range(twins):
-            i, j = np.arange(p) + 2 * t * p, np.arange(p) + (2 * t + 1) * p
-            self.twin[i], self.twin[j] = j, i
-        self.together = self.twin >= 0                                                         # so far they have met the very same thing
+        own[1:litter] = own[:1]
+        self.twin = np.full(b, -1)                                                             # of a litter: the body in its first world that each of them is a copy of
+        self.twin[:litter * p] = np.tile(np.arange(p), litter)
         wire = [np.random.default_rng(int(s)) for s in own.reshape(-1)]
         met = self.engine.start()
         self.sheets = sheets_for(met[0], wire)
@@ -506,15 +509,15 @@ class Pack:
             d, many = np.random.default_rng([seed, 3]), len(way["ticks"])
             back = d.integers(1, many + 1) if way["over"] else way["early"] / (1 - d.random())  # how long before the end the hands are let go: by a law that knows no scale; or anywhere, where the end is that of all time
             self.last = np.clip(min(back, many) * d.uniform(.7, 1, worlds), min(4, many), many).astype(int)
-            self.last[1:2 * twins:2] = self.last[0:2 * twins:2]
+            self.last[1:litter] = self.last[:1]
             self.road = {"log": way["log"].astype(np.int64) if self.buttons else way["log"].astype(np.float32) / 4, **{k: way[k] for k in ("ticks", "sums", "best", "body")}}
             self.loose, self.again = (many - self.last).repeat(p), np.zeros(worlds, bool)      # after how many moments every hand is let go; whether it has then come to the end by itself
             self.look, self.quick = max(0, many - int(self.last.max()) - int(d.integers(64, 129))), quick
 
     @staticmethod
-    def _seeds(seed: int, worlds: int, twins: int) -> list:
+    def _seeds(seed: int, worlds: int, litter: int) -> list:
         seeds = np.random.default_rng(seed).integers(1, 2 ** 31 - 1, worlds)
-        seeds[1:2 * twins:2] = seeds[0:2 * twins:2]                                            # twins: the same seed, the same wiring, the same accidents
+        seeds[1:litter] = seeds[:1]
         return seeds.tolist()
 
     def _engine(self):
@@ -552,15 +555,14 @@ class Pack:
             did = 0. if not self.led else did + self.engine.did / ticks if self.joints else self.engine.did if ticks == 1 else np.full(b, -1)
             if can is not None:                                                                # what may be done has changed; the same move may be forbidden now
                 break
-        if self.beats is not None:
-            self.beats.append((ticks, steps))
-            self.total = self.total + gain
-            more = self.total > self.best + 1e-4 * np.abs(self.best) + 1e-9
-            self.best[more], self.when[more], self.over[more] = self.total[more], len(self.beats), cut[more]
-            self.sums.append(self.total.astype(np.float32))
-            if self.road is not None:
-                self._check(len(self.beats) - 1)
-            self.total[ended | cut] = 0
+        self.beats.append((ticks, steps))
+        self.total = self.total + gain
+        more = self.total > self.best + 1e-4 * np.abs(self.best) + 1e-9
+        self.best[more], self.when[more], self.over[more] = self.total[more], len(self.beats), cut[more]
+        self.sums.append(self.total.astype(np.float32))
+        if self.road is not None:
+            self._check(len(self.beats) - 1)
+        self.total[ended | cut] = 0
         return sight, gain, cost, ended, cut, can, did, steps
 
     def _check(self, t: int):
@@ -574,7 +576,7 @@ class Pack:
     def step(self, moves, out: dict, at: np.ndarray):
         """moves: finger of every body, or a number in -1..1 for every joint; None right after arriving."""
         b, d, rows, road, lent = self.n, self.dice, np.arange(self.n), self.road, self.lent()
-        ticks, here, flew, able = 1, 0 if self.beats is None else len(self.beats), False, self.able
+        ticks, here, flew, able = 1, len(self.beats), False, self.able
         if moves is None:
             sight, gain, cost, ended, cut, can = self.met
             self.met = None
@@ -595,10 +597,6 @@ class Pack:
             if road is not None and lent.any():                                                # what the hand that is led does now is what the world will hear of when its delay is over
                 i = np.flatnonzero(lent)
                 raw[i] = road["log"][np.minimum(here + self.delay[i], len(road["log"]) - 1), i % self.engine.players]
-            for i in np.flatnonzero(self.twin > rows):
-                j = self.twin[i]
-                if self.together[i] and not (lent[i] and lent[j]) and not np.array_equal(raw[i], raw[j]):    # here their ways part
-                    self.together[i] = self.together[j] = False
             made, self.queue = raw, np.concatenate([raw[:, None], self.queue[:, :-1]], 1)
             raw = self.queue[rows, self.delay]
             if road is not None and here < len(road["log"]):
@@ -609,11 +607,12 @@ class Pack:
             ticks = int(road["ticks"][here]) if road is not None and here < len(road["log"]) else self._ticks()
             sight, gain, cost, ended, cut, can, did, ticks = self._moment(raw, ticks)
             did = did if self.led else made
-        if moves is not None and self.beats is not None:
+        if moves is not None:
             self.stands.append(len(self.beats))
+        self.sight = sight
         raws = [sheet.raw(self._part(sheet, path, sight), rows) for path, sheet in self.sheets]
         late = d.random((self.worlds, self.engine.players)) < .06                              # or nothing new, where the sight comes late
-        late[1:2 * self.twins:2] = late[0:2 * self.twins:2]
+        late[1:self.litter] = late[:1]
         late = late.reshape(-1) & (self.age > 0)
         if self.held is None:
             self.held = [np.zeros_like(x) for x in raws]
@@ -633,13 +632,9 @@ class Pack:
             piece[i] = sheet.show(x[r[i], which], r[i], which)
             start += sheet.n
         out["count"][at] = news.sum(1)
+        out["index"][at] = out["piece"][at] = 0
         out["index"][at[:, None], np.arange(k)] = pick * news
-        out["piece"][at] = 0
         out["piece"][at[r], c] = piece
-        for i in np.flatnonzero(self.twin > rows):                                             # twins the world itself does not keep alike are none
-            j = self.twin[i]
-            if self.together[i] and not (gain[i] == gain[j] and ended[i] == ended[j] and all(np.array_equal(x[i], x[j]) for x in raws)):
-                self.together[i] = self.together[j] = False
         out["dt"][at], out["gain"][at], out["cost"][at], out["ended"][at], out["cut"][at] = ticks, gain, cost, ended, cut
         out["led"][at], out["did"][at], out["lent"][at], out["flew"][at] = 255, -1, self.lent(), flew
         if moves is not None and (self.led or lent.any()):                                     # somebody else led the hand: what it really did, joint by joint, or which finger was used
@@ -680,7 +675,7 @@ class Pack:
             for i in range(self.n):
                 usable = np.flatnonzero(mine[i]) if mine is not None else np.arange(f)
                 if len(usable) > FINGERS:
-                    usable = np.sort(np.random.default_rng([self.seed, self.age, i if self.twin[i] < 0 else min(i, self.twin[i])]).choice(usable, FINGERS, replace=False))
+                    usable = np.sort(np.random.default_rng([self.seed, self.age, i if self.twin[i] < 0 else self.twin[i]]).choice(usable, FINGERS, replace=False))
                 hand[i, :len(usable)], free[i, :len(usable)] = usable, True
         out["hand"][at], out["free"][at] = hand, free
 
@@ -707,34 +702,67 @@ class Pack:
         return told
 
     # -- the place in the world
-    LISTS = ("log", "beats", "sums", "stands")
+    LISTS, OWN = ("log", "beats", "sums", "stands"), ("queue", "total", "best", "when", "over", "able")    # and what belongs to one body in it
+
+    def gather(self, world: int) -> dict | None:
+        """All worlds of a litter go on from where one of them has come to. The same engine begins anew and is brought there by the moves that were made in that one. Should most have been gained in another of
+        them, the way there is given back, or it would be lost. If the world takes another course this time, everything stays as it was, and nothing is given back."""
+        rows, new, same = np.tile(np.arange(self.engine.players), self.worlds) + world * self.engine.players, self._engine(), False
+        log = [raw[rows] for raw in self.log]
+        try:
+            met = new.start()
+            for raw in log:
+                met = new.step(raw)
+            same = alike(met[0], self.sight, rows)
+        finally:
+            if not same:
+                new.close()
+        if not same:
+            return None
+        told = {"way": self.way()["way"] if self.best.max() > self.best[rows].max() + 1e-4 else None, "back": None, "astray": False}
+        self.engine.close()
+        self.engine, self.log, self.sight, self.sums, self.held = new, log, met[0], [x[rows] for x in self.sums], [x[rows] for x in self.held]
+        for k in self.OWN:
+            setattr(self, k, getattr(self, k)[rows])
+        if self.road is not None:
+            self.again[:] = self.again[world]
+        for _, sheet in self.sheets:
+            if isinstance(sheet, Readings):
+                sheet.follow(rows)
+        return told
 
     def keep(self) -> dict:
-        rest = {k: v for k, v in self.__dict__.items() if k != "engine" and k not in self.LISTS}
+        rest = {k: v for k, v in self.__dict__.items() if k not in ("engine", "sight") and k not in self.LISTS}
         return {"rest": rest, **{k: np.array(v) if v else None for k, v in ((k, getattr(self, k)) for k in self.LISTS)}, "turn": getattr(self.engine, "turn", None)}
 
     @classmethod
     def take_up(cls, kept: dict) -> "Pack":
         """The same engine again, brought to the same place by the same moves."""
         self, r = cls.__new__(cls), kept["rest"]
-        r.setdefault("root", (r["seed"], r["worlds"]))
-        r.setdefault("seeds", cls._seeds(r["seed"], r["worlds"], r["twins"]))
-        r.setdefault("road", None)
-        r.setdefault("astray", False)
-        r.setdefault("able", np.ones(r["n"], bool))
+        if "twins" in r:                                                                       # from before there were litters: at most one pair, each of which pointed at the other
+            r["litter"] = 2 * r.pop("twins")
+            r["twin"] = np.where(r["twin"] < 0, -1, np.minimum(r["twin"], np.arange(r["n"])))
         self.__dict__.update(r)
         self.engine = self._engine()
-        self.engine.start()
+        self.sight = self.engine.start()[0]
         for k in self.LISTS:
             setattr(self, k, [] if kept.get(k) is None else list(kept[k]))
         for raw in self.log:
-            self.engine.step(raw)
-        if "total" not in r:                                                                   # from before ways were kept: this one was not written down from its beginning
-            self.beats = self.sums = self.stands = None
+            self.sight = self.engine.step(raw)[0]
         return self
 
     def close(self):
         self.engine.close()
+
+
+def alike(sight, other, rows) -> bool:
+    """Whether every body sees what the body `rows` of the other sight sees."""
+    if isinstance(sight, dict):
+        return all(alike(v, other[k], rows) for k, v in sight.items())
+    if isinstance(sight, tuple):
+        return all(alike(v, w, rows) for v, w in zip(sight, other))
+    one, two = np.asarray(sight).reshape(len(rows), -1), np.asarray(other).reshape(len(rows), -1)[rows]
+    return np.allclose(one, two, 1e-5, 1e-6, True) if one.dtype.kind == "f" else np.array_equal(one, two)
 
 
 def blank(bodies: int, pieces: int) -> dict:

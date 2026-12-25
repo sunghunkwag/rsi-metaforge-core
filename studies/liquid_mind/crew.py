@@ -103,7 +103,7 @@ def helper(pipe, name: str, seats: int, pieces: int, hand: int):
 
     def tell(pack: Pack) -> dict:
         e = pack.engine
-        return {"n": pack.n, "players": e.players, "worlds": pack.worlds, "fingers": pack.fingers, "buttons": pack.buttons, "joints": pack.joints, "sights": pack.sights, "where": pack.where, "twin": pack.twin,
+        return {"n": pack.n, "players": e.players, "worlds": pack.worlds, "litter": pack.litter, "fingers": pack.fingers, "buttons": pack.buttons, "joints": pack.joints, "sights": pack.sights, "where": pack.where, "twin": pack.twin,
                 "masked": bool(pack.fingers > FINGERS or e.turns or pack.masks), "led": pack.led}
 
     def work():
@@ -127,20 +127,25 @@ def helper(pipe, name: str, seats: int, pieces: int, hand: int):
             if what == "seat":
                 seats_of[rest[0]] = rest[1]
             elif what == "open":
-                i, name_, worlds, twins, seed, most, sights, way, quick = rest
-                now["busy"][hand], before = i, holds()
-                pack = Pack(name_, worlds, twins, seed, pieces, way, quick)
+                i, name_, worlds, litter, seed, most, sights, way, quick = rest
+                now["busy"][hand], before, began = i, holds(), time.perf_counter()
+                pack, took = Pack(name_, worlds, litter, seed, pieces, way, quick), time.perf_counter() - began
                 if pack.n > most or pack.sights > sights or pack.joints > TURNS:
                     answer = {"n": 0, "players": pack.engine.players, "sights": pack.sights, "joints": pack.joints}
                     pack.close()
                 else:
                     packs[i] = pack
                     held = holds()
-                    answer = {**tell(pack), "ram": max(held - before, 1.), "held": held}
+                    answer = {**tell(pack), "ram": max(held - before, 1.), "held": held, "took": took}
             elif what == "close":
                 packs.pop(rest[0]).close()
                 gc.collect()
                 answer = holds()
+            elif what == "gather":
+                before, answer = holds(), packs[rest[0]].gather(rest[1])
+                gc.collect()
+                if answer is not None:
+                    answer["left"] = holds() - before                                          # what the engine that was closed has not given back
             elif what == "way":
                 answer = packs[rest[0]].way(rest[1])
             elif what == "keep":
