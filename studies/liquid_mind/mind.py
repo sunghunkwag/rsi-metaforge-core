@@ -115,6 +115,7 @@ class Mind(nn.Module):
         self.register_buffer("tau", torch.tensor(TAU), persistent=False)
         self.register_buffer("values", VALUES.clone(), persistent=False)
         self.register_buffer("spread", torch.ones(LEVELS))                                     # how much each latent changes within a visit
+        self.register_buffer("common", torch.eye(N).repeat(LEVELS, 1, 1))                      # and what changes together in it
         self.register_buffer("size", torch.ones(STREAMS))                                      # how large advantages usually are
         with torch.no_grad():
             self.out.weight[:2 * N].mul_(.3)

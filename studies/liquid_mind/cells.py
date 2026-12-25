@@ -32,7 +32,8 @@ class SIGReg(nn.Module):
     """Sketched isotropic Gaussian regulariser: samples of a healthy latent look like a standard normal along every direction. Near 0 when healthy, 0.4 when everything is one point.
 
     A direction that leads through all coordinates sees little more than their mean size, and says nothing when a few of them hold everything and the others hardly move. So some directions lead through all of
-    them, some through a few, and some along a single one."""
+    them, some through a few, and some along a single one. And beside those that chance draws there are the very axes along which the latent has been moving lately, the strongest and the weakest: foresight would
+    rather give up a direction than fail in it, and only along that direction can be seen that it is about to go."""
 
     def __init__(self, knots: int = 17, directions: int = 96, through: tuple = (1 << 20, 16, 4, 1)):
         super().__init__()
@@ -47,19 +48,21 @@ class SIGReg(nn.Module):
         self.register_buffer("phi", window, persistent=False)
         self.register_buffer("weights", weights * window, persistent=False)
 
-    def forward(self, x, together=None):
-        """x: (groups, samples, width). Where several processes compute one update, the test is made on the samples of all of them."""
+    def forward(self, x, axes, together=None):
+        """x: (groups, samples, width); axes: (groups, width, any number). How far from healthy they are along directions drawn by chance, and along these axes. Where several processes compute one update, the test is
+        made on the samples of all of them."""
         a = torch.randn(x.size(-1), self.directions, device=x.device)
         if together is not None:
             a = together.mean(a)
         size = a.abs()
         a = a * (size >= size.sort(0, descending=True).values.gather(0, self.through.clamp(max=len(a)).view(1, -1) - 1))    # the largest of its steps, as many as it may lead through
         a = a.div_(a.norm(p=2, dim=0))
-        x_t = (x @ a).unsqueeze(-1) * self.t
+        x_t = torch.cat([x @ a, x @ axes], -1).unsqueeze(-1) * self.t
         wave = torch.stack([x_t.cos().mean(-3), x_t.sin().mean(-3)])
         if together is not None:
             wave = together.mean(wave)
-        return (((wave[0] - self.phi).square() + wave[1].square()) @ self.weights).mean()
+        off = ((wave[0] - self.phi).square() + wave[1].square()) @ self.weights
+        return off[:, :self.directions].mean(), off[:, self.directions:].mean()
 
 
 class Projector(nn.Module):

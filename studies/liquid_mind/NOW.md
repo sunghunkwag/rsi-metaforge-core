@@ -22,8 +22,11 @@ behind it: a fenced Python interpreter, the Metamath checker, a reader of molecu
 **What came last.**
 
 * The latents had flattened, and nobody saw it. One slot of sixteen held most of what moved in them, and the others hardly stirred: the guard against collapse looked only along directions that lead through all
-  coordinates at once, and those see little more than the mean size. Now some lead through all, some through a few, some along a single one (`slots`: how many of the sixteen are alive on each level; `rank`: how many
-  directions share what the latents do).
+  coordinates at once, and those see little more than the mean size. Now some lead through all, some through a few, some along a single one, and beside them it looks along the very axes on which the latents have been
+  moving lately: foresight would rather give up a direction than fail in it, and that can only be seen there (`slots`: how many of the sixteen are alive on each level; `rank`: how many directions share what the
+  latents do).
+* Real forks teach the ghosts. Where copies of one body parted, a ghost is sent along with the moves that each of them has really made, and what it tells of the way and of the place it comes to is held against what
+  has really come of them (`ranks`: 1 when ghosts tell better futures from worse ones as life does, 0 by chance).
 * Thought invents skills. What it has in mind was taught only by an average of what had gone well, fared worse than any skill within reach, and was never called. Now a ghost carries it through in the world model as
   it is, and what is in mind turns to where such a ghost fares better, as far as it stays near to what hands have really done (`invents`: by how many spreads it fares better than the skills within reach; `own`: how
   often it is called).

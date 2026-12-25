@@ -15,7 +15,7 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-from .ahead import AFTER_END, FADE, GHOSTS, REACH, ask, changes, go, held, how_good
+from .ahead import AFTER_END, FADE, GHOSTS, NEARER, REACH, ask, changes, go, held, how_good
 from .cells import SIGReg
 from .memory import PER_LEVEL, T, put_together
 from .mind import KEYS, LEVELS, N, NOTE, OFFER, PAIRS, READ, SHEETS, SIGHT, SLOTS, STREAMS, TOUCH, WAYS, Mind
@@ -243,9 +243,32 @@ class Learner:
         apart = [x[u + 1:-1, who] for x in (hope, came) for u, who in b["forks"] if u < T - 2]    # (moments, copies) for every fork
         if not apart:
             return torch.zeros((), device=came.device), 0.
-        apart = [(x - x.mean(1, keepdim=True)).flatten() for x in apart]
-        hope, came = torch.cat(apart[:len(apart) // 2]), torch.cat(apart[len(apart) // 2:])
-        return .3 * (hope - came).square().sum() / (came.square().sum() + .01 * len(came)), float(F.cosine_similarity(hope.detach(), came, 0))
+        return Learner.told_apart(apart[:len(apart) // 2], apart[len(apart) // 2:])
+
+    @staticmethod
+    def told_apart(guess: list, came: list) -> tuple:
+        """(.., copies) each: how much better or worse than its siblings a copy was thought to fare, against how it really fared."""
+        guess, came = (torch.cat([(x - x.mean(-1, keepdim=True)).flatten() for x in v]) for v in (guess, came))
+        return .3 * (guess - came).square().sum() / (came.square().sum() + .01 * len(came)), float(F.cosine_similarity(guess.detach(), came, 0))
+
+    def ghosts(self, b: dict, o: dict, came, weigh) -> tuple:
+        """Ghosts have one thing to do: to tell which hand leads to the better future. Where copies of one body parted, a ghost is sent along with the moves that each of them has really made, and what it tells is
+        held against what has really come of them. Gives back how much alike the two are, 1 for the same."""
+        mind, dev, told, true = self.mind, self.device, [], []
+        for u, who in b["forks"]:
+            if u > T - 4:
+                continue
+            t1 = torch.from_numpy(np.minimum(u + np.exp(self.dice.uniform(math.log(2), math.log(LATER * 2), SPANS)).astype(int), T - 2)).to(dev)
+            one, who = who[0], torch.tensor(who, device=dev)
+            s = {k: (o[k][u, :, one].unsqueeze(1) if k in PER_LEVEL else o[k][u, one].unsqueeze(0)).expand(*([LEVELS] if k in PER_LEVEL else []), SPANS, *o[k].shape[3 if k in PER_LEVEL else 2:])
+                 for k in ("re", "im", "q", "want", "since", "clock", "read", "heed", "links")}
+            far = (o["time"][t1][:, who] - o["time"][u, one]).T                                # (copies, spans)
+            re, im, way = go(mind, s, mind.stretch(o["trace"][t1][:, who].transpose(0, 1), o["trace"][u, one], far), far)
+            ground = (x[u, one].unsqueeze(0).expand(SPANS, -1) for x in (o["news"], o["aim"]))
+            good, done = how_good(mind, {k: v.detach() for k, v in s.items()}, re.detach(), im.detach(), way, *ground, weigh[one], self.look(o, torch.full((SPANS,), one, device=dev), torch.full((SPANS,), u + 1, device=dev)))
+            told.append((good - NEARER * done).T)
+            true.append(came[u, who].unsqueeze(0).expand(SPANS, -1))
+        return self.told_apart(told, true) if told else (torch.zeros((), device=dev), 0.)
 
     # ----------------------------------------------------------------------------------------------------------------------------------------------------------------- one part of an update
     def _put(self, batch: list, glimpses: list, now: int) -> dict:
@@ -322,13 +345,16 @@ class Learner:
         good = torch.nonzero(once.flatten()).squeeze(-1)
         pick = good[torch.from_numpy(self.dice.integers(0, max(len(good), 1), (LEVELS, max(SAMPLES // 3, SAMPLES - b["n_far"])))).to(dev)]
         group = torch.cat([off.gather(1, pick.unsqueeze(-1).expand(-1, -1, N)), off_far], 1)
-        loss["whole"] = 12. * LEVELS * self.sig(group, self.together) + 1e-3 * centre.square().mean()
+        strong, axes = (x.float().to(dev) for x in torch.linalg.eigh(mind.common.double().cpu()))    # the axes along which the latents have been moving lately, and how far
+        by_chance, by_axis = self.sig(group, axes, self.together)
+        loss["whole"] = LEVELS * (12. * by_chance + 6. * by_axis) + 1e-3 * centre.square().mean()
         # and no visit may hide behind the others: a latent that hardly moves in one of them is pushed apart there, however little it moves
         moves = ((y.square().mean(-1) * sure).sum(1) + torch.zeros(LEVELS, bodies, device=dev).index_add(1, b["far_of"], o["y_far"].square().mean(-1))) / (sure.sum(0) + share - 1).clamp_min(1)
         moves = (moves - centre.square().mean(-1)).clamp_min(0).add(1e-6).sqrt()              # (L, B): how far it strays from its mean in every visit
         loss["apart"] = 2. * (1 - moves).clamp_min(0).square().mean(1).sum()
         with torch.no_grad():
             mind.spread.lerp_(group.square().mean((1, 2)), .05)
+            mind.common.lerp_(group.transpose(1, 2) @ group / group.shape[1], .05)
         # which moves lay between two states
         free, acts, per = b["free"], b["acts"], self.per_joint(b)
         later = torch.arange(T, device=dev)
@@ -367,8 +393,7 @@ class Learner:
             sign["wrong"], sign["far"], sign["spread"] = by_level.tolist(), far_level.tolist(), mind.spread.tolist()
             sign["span"], sign["ticks"] = mind.lasts(o["felt"].transpose(0, 1)).mean((1, 2)).tolist(), b["tick"].float().mean((0, 2)).tolist()
             many = lambda e: torch.exp(-(e / e.sum(-1, keepdim=True) * (e / e.sum(-1, keepdim=True)).log()).sum(-1)).tolist()                                                                  # noqa: E731
-            sign["rank"] = many(torch.linalg.eigvalsh(torch.stack([torch.cov(x.T) for x in group.float()])).clamp_min(1e-9))    # how many directions share what the latents do, and how many slots
-            sign["slots"] = many(group.square().mean(1).view(LEVELS, SLOTS, -1).sum(-1))
+            sign["rank"], sign["slots"] = many(strong.clamp_min(1e-9)), many(group.square().mean(1).view(LEVELS, SLOTS, -1).sum(-1))    # how many directions share what the latents do, and how many slots
             sign["moves"] = moves.mean(1).tolist()
             sign["still"] = float((moves[0] < .2).float().mean())
             sign["share"] = float(off.square().mean() / (off.square().mean() + (centre - centre.mean(1, keepdim=True)).square().mean()))
@@ -502,6 +527,7 @@ class Learner:
         loss = {"worth": .3 * torch.cat([each[..., :3], each[..., 3:] * only], -1).mean((0, 1)).sum()}
         loss["hope"] = .1 * (o["hope"][:-1] - goal[:-1, :, 0]).square().mean()
         loss["fates"], fated = self.fates(b, (mind.scale.value(worth) * weigh).sum(-1), came)
+        loss["ghosts"], ranks = self.ghosts(b, o, came, weigh)
         (loss["way"], loss["there"]), fared, agrees = self.asked(b, o, goal, value)
         loss["skill"] = -.2 * ((choice[:-1] * per[:-1] * pull * ok).sum() / (chose[:-1] * ok).sum().clamp_min(1) + (called[:-1] * pull * ok).sum() / (asked[:-1] * ok).sum().clamp_min(1))
         loss["open"] = -.004 * (wide * acts).sum() / acts.sum().clamp_min(1)
@@ -534,7 +560,7 @@ class Learner:
         with torch.no_grad():
             can, joints = (torch.zeros(T * bodies, device=dev).index_add(0, free["at"], torch.ones(len(free["at"]), device=dev)).view(T, bodies).clamp_min(1), joints.view(T, bodies))
             lift = torch.where(joints > 0, told / can + math.log(len(mind.values)), told + can.log())
-            sign = {**({"fated": fated} if b["forks"] else {}), "agrees": agrees, "fared": fared, "follows": [float((lift * led * k).sum() / (led * k).sum().clamp_min(1)) for k in (joints == 0, joints > 0)], "open_": float((wide * acts).sum() / acts.sum().clamp_min(1)), "value": value.mean((0, 1)).tolist(), "size": mind.size.tolist(), "gone": float((gone * aged).sum() / aged.sum().clamp_min(1)),
+            sign = {**({"fated": fated, "ranks": ranks} if b["forks"] else {}), "agrees": agrees, "fared": fared, "follows": [float((lift * led * k).sum() / (led * k).sum().clamp_min(1)) for k in (joints == 0, joints > 0)], "open_": float((wide * acts).sum() / acts.sum().clamp_min(1)), "value": value.mean((0, 1)).tolist(), "size": mind.size.tolist(), "gone": float((gone * aged).sum() / aged.sum().clamp_min(1)),
                     "reads": self.reads(o, first, goal, whose), "deep": float(b["deep"].float().mean()), "calls": float((b["called"] > 0).float().mean()), "hit": float(b["hit"][:, b["own"]].float().mean()) if b["own"].any() else 0., **more, **also}
         return loss, sign, choice.detach()
 
