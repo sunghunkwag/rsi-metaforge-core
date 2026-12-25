@@ -11,7 +11,7 @@ from collections import Counter
 import numpy as np
 import torch
 
-from .mind import SHEETS
+from .mind import SHEET_OF
 
 MOST, TRY, AGED = 240, 14, 400          # entries; how many are tried at once; updates after which an entry is learned again
 DOUBT = 3.5                             # by how many times what chance would do an entry must be better, being the best of many
@@ -59,7 +59,7 @@ class Library:
             for s in {s for _, s in e["helped"]}:
                 w = len({f for f, q in e["helped"] if q == s} - {e["family"]}) - 1
                 if w > 0:
-                    part = slice(s * len(total) // SHEETS, (s + 1) * len(total) // SHEETS)
+                    part = np.array(SHEET_OF) == s
                     total[part] += w * e["links"][part]
                     weight[part] += w
         if not weight.any():

@@ -23,7 +23,7 @@ from .crew import Crew, Gone, machine, tidy
 from .learn import WATCHED, WEIGHTS, Learner, fade_of, news_of
 from .library import AGED, DOUBT, Library, lead
 from .memory import PER_LEVEL, STATE, T, Memory, fold, glimpse, mended, pack, rows_of_buttons, rows_of_joints, sort_pressed
-from .mind import CODE, DEED, DEEP, GIVE, GIVEN, KEYS, KNOT, LATE, LEVELS, LINKS, MOVE, N, OFFER, PLASTIC, READ, SHEETS, SIGHT, SIGN, SLOTS, VALUES, WAY, WAYS, WORDS, Mind
+from .mind import CODE, DEED, DEEP, EVER, GIVE, GIVEN, KEYS, KNOT, LATE, LEVELS, LINKS, MOVE, N, OFFER, PLASTIC, READ, SHEET_OF, SHEETS, SIGHT, SIGN, SLOTS, VALUES, WAY, WAYS, WORDS, Mind
 from .push import Pushers
 from .scent import HOLDS, blank, smell
 from .skills import Skills
@@ -57,7 +57,7 @@ class Life:
         self.pushers = Pushers(self.mind, seed, devices=devices)
         self.memory = Memory(room)
         self.dice = np.random.default_rng([seed, 11])
-        self.count = {"chapter": 0, "round": 0, "moments": 0, "visits": 0, "seconds": 0., "packs": 0, "price": .02, "elders": 0, "again": float(again or 3), "form": 7, "aside": 0}
+        self.count = {"chapter": 0, "round": 0, "moments": 0, "visits": 0, "seconds": 0., "packs": 0, "price": .02, "elders": 0, "again": float(again or 3), "form": 8, "aside": 0}
         self.skills, self.library, self.ways, self.elders, self.beside = Skills(), Library(), Ways(), {}, {}    # beside: seat -> plastic connections from the library that are kept going beside those the body uses
         self.done = np.zeros((256, KNOT + 1), np.float32)                                      # stretches of moves that were lately made somewhere, and how long they took
         self.times = {}                                                                        # family -> [visits, moments, weighed by what they cost]; name -> visits
@@ -893,7 +893,7 @@ class Life:
         state, here, there = {}, self.put(at), self.put(other)
         for k, v in self.state.items():
             x, y = (v[:, i] if k in PER_LEVEL else v[i] for i in (here, there))
-            state[k] = torch.where(half.view(1, n, SLOTS, *[1] * (x.ndim - 3)), x, y) if k in ("re", "im", "q") else torch.where(thin.repeat(1, SHEETS * WAYS).unsqueeze(-1), x, y) if k == "links" else x
+            state[k] = torch.where(half.view(1, n, SLOTS, *[1] * (x.ndim - 3)), x, y) if k in ("re", "im", "q") else torch.where(self.mind.crossed(half, thin), x, y) if k == "links" else x
         codes, spans, of = (np.stack([s[k][i, j] for i in (at, other) for j in (0, 1)]) for k in ("offer", "offer_lasts", "offer_of"))
         both = np.stack([codes[i] + codes[j] for i in (0, 1) for j in (2, 3)])
         known = np.concatenate([of >= 0, np.stack([(of[i] >= 0) & (of[j] >= 0) for i in (0, 1) for j in (2, 3)])])
@@ -1003,7 +1003,7 @@ class Life:
             links.append((rows + [rows[0]] * 20)[:16])
         links = self.put(np.stack(links, 1).astype(np.float32))                                # (tries, bodies, ..)
         err, last = self.again.relive([r for _, _, r in ended], links, self.count["chapter"])
-        size = LINKS // SHEETS
+        parts = [torch.tensor([i for i, s in enumerate(SHEET_OF) if s == q]) for q in range(SHEETS)]
         for j, (b, family, _) in enumerate(ended):
             all_ = 0.
             for i in {i for i in ids[j] if i in self.library.entries}:
@@ -1012,7 +1012,7 @@ class Life:
                 e, sure = lead(err[:, :, j, q].numpy().astype(np.float64))
                 all_, best = all_ + e, int(e.argmin())
                 if sure[best] > DOUBT:
-                    self.state["links"][b, q * size:(q + 1) * size].copy_(last[best, j, q * size:(q + 1) * size])
+                    self.state["links"][b].index_copy_(0, parts[q].to(self.device), last[best, j, parts[q]].to(self.device))
                     self.library.helped(ids[j][best], family, q)
                 self.note(adopted=sure[best] > DOUBT, fits=e[best], **({"saves": 1 - e[best]} if sure[best] > DOUBT else {}))
             keep = [k for k in np.argsort(all_, kind="stable").tolist() if ids[j][k] is not None and all_[k] < 1.05 * all_.min()][:2]
@@ -1027,7 +1027,7 @@ class Life:
         if old:
             links = torch.stack([self.mind.born.detach().expand(len(old), -1, -1), self.put(np.stack([e["links"] for e in old]).astype(np.float32))])
             err, last = self.again.relive([e["fragment"] for e in old], links, self.count["chapter"])
-            again = np.repeat(err.sum(0).argmin(0).numpy(), LINKS // SHEETS, 1)[..., None]     # for every sheet
+            again = err.sum(0).argmin(0).numpy()[:, SHEET_OF][..., None]                       # for every sheet
             for j, e in enumerate(old):
                 e["links"], e["made"] = np.where(again[j], last[1, j], last[0, j]).astype(np.float16), now
             self.note(renewed=len(old))
@@ -1193,6 +1193,19 @@ class Life:
                 for k in ("touch.layers.0.weight", "hand_in.weight", "finger_code.weight"):     # it lies between what was there of the code before and the mark
                     w[k] = np.concatenate([w[k][:, :old], np.zeros((len(w[k]), DEED), w[k].dtype), w[k][:, old:]], 1)
             grown.append("what a finger brings about")
+        if kept["count"]["form"] < 8:                                                          # a key that is always there leads to every number of every latent, and has a law of its own that begins as that of its level
+            kept["count"]["form"], more = 8, ((0, EVER), (0, 0))
+            for w, still in [(kept["slow"][k], k == "first") for k in ("weight", "first", "second")] + [(w, False) for _, w in kept["elders"].values()]:
+                w["born"], w["law_own"] = np.pad(w["born"], more), np.concatenate([w["law_own"], w["law_own"][:LEVELS] * (not still)])
+            kept["state"]["links"] = F.pad(kept["state"]["links"], (0, 0, 0, EVER))
+            entries = list(kept["library"].entries.values())
+            for s in [p["first"]["state"] for p, _ in kept["packs"] if "first" in p] + [r["state"] for ks in memory.visits.values() for r in ks.values()] + [e["fragment"]["state"] for e in entries] + entries:
+                if "links" in s and s["links"].shape[-2] < LINKS:                              # an entry of the library may share its fragment with memory
+                    s["links"] = np.pad(s["links"], [(0, 0)] * (s["links"].ndim - 2) + [*more])
+            for e in entries:                                                                  # and each of them is learned again soon
+                e["made"] = -10 ** 9
+            kept["beside"] = {}
+            grown.append("connections from a key that is always there")
         for w in [kept["slow"][k] for k in ("weight", "first", "second")] + [w for _, w in kept["elders"].values()]:
             if "rest" in w:                                                                    # for a while the drive of a level went quiet where it was surprised: of that only stays how strong it is
                 w["drive"] = w.pop("rest")[0]

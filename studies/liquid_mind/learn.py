@@ -18,7 +18,7 @@ import torch.nn.functional as F
 from .ahead import AFTER_END, FADE, GHOSTS, NEARER, REACH, ask, changes, go, held, how_good
 from .cells import SIGReg
 from .memory import PER_LEVEL, T, put_together
-from .mind import CODE, DEED, KEYS, KNOT, LATE, LEVELS, MINE, MOVE, N, NOTE, OFFER, PAIRS, READ, SHEETS, SIGHT, SLOTS, STREAMS, TAU, WAY, WAYS, Mind
+from .mind import CODE, DEED, KEYS, KNOT, LATE, LEVELS, MINE, MOVE, N, NOTE, OFFER, PAIRS, READ, SHEETS, SIGHT, SLOTS, STREAMS, TAU, WAY, Mind
 from .notes import KINDS, Rewritten
 from .places import Within
 from .worlds import FINGERS
@@ -510,7 +510,7 @@ class Learner:
         off, off_far = (y - centre.unsqueeze(1)).flatten(1, 2), o["y_far"] - centre[:, b["far_of"]]
         once = b["sure"].clone()
         for u, who in b["forks"]:                                                              # what copies of one body have in common counts once
-            once[:u + 1, who[1:]] = False
+            once[:u + 1, torch.tensor(who[1:], device=dev)] = False
         good = torch.nonzero(once.flatten()).squeeze(-1)
         pick = good[torch.from_numpy(self.dice.integers(0, max(len(good), 1), (LEVELS, max(SAMPLES // 3, SAMPLES - b["n_far"])))).to(dev)]
         group = torch.cat([off.gather(1, pick.unsqueeze(-1).expand(-1, -1, N)), off_far], 1)
@@ -874,9 +874,8 @@ class Learner:
             for k in ("read", "heed"):
                 s[k] = o[k].flatten(0, 1)[at_a]
             thin = torch.from_numpy(np.argsort(dice.random((n, KEYS)), 1) < KEYS // 2).to(dev)  # which threads of the plastic sheets
-            thin = thin.repeat(1, SHEETS * WAYS).unsqueeze(-1) | (at_a == at_z).view(-1, 1, 1)
             links = o["links"].flatten(0, 1)
-            s["links"] = torch.where(thin, links[at_a], links[at_z])
+            s["links"] = torch.where(mind.crossed(half, thin), links[at_a], links[at_z])
             s["hint"] = still.lean_on(still.here(s["re"], s["im"]), still.sheets(s["links"])[:, -1])
             news, aim = o["news"].flatten(0, 1)[at_a], o["aim"].flatten(0, 1)[at_a]
             weigh = (torch.tensor(WEIGHTS, device=dev)[b["own"].long()] / mind.size)[torch.from_numpy(a).to(dev)]

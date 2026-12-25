@@ -44,7 +44,9 @@ HAND = 48
 NOTE, GIVEN = 32, 2                     # what the mind writes down for itself at a place; and what the world gave there and took
 READ = NOTE + 2 * GIVEN                 # what a body makes of all that lies where it stands: of the notes, and of what was given to itself and to all
 SHEETS, WAYS, KEYS = LEVELS + 1, 16, 16  # plastic connections: a thin sheet for every level and one for hope, each from its keys to its ways out
-PLASTIC, LINKS = 4, SHEETS * WAYS * KEYS  # numbers in the state of a connection, and how many of them a body has
+EVER, ALWAYS = LEVELS * N, .5           # and one to every number of every latent from a key that is always there, and how loud it is: for what comes otherwise than foreseen wherever the body stands
+PLASTIC, LINKS = 4, SHEETS * WAYS * KEYS + EVER  # numbers in the state of a connection, and how many of them a body has
+SHEET_OF = [i for i in range(SHEETS) for _ in range(WAYS * KEYS)] + [i for i in range(LEVELS) for _ in range(N)]    # which sheet each of them belongs to
 TOLD = PLASTIC + 6                      # what the law is told of each
 OPS, WAIST, DEEP = 12, 16, 6            # inner operations, how wide each of them is, and the most inner steps between two moments
 OFFER = 8                               # skills within reach of a body
@@ -114,7 +116,7 @@ class Mind(nn.Module):
         self.tell, self.tell_hope = nn.Parameter(torch.linalg.qr(torch.randn(LEVELS, N, WAYS))[0].transpose(1, 2).contiguous()), nn.Parameter(torch.randn(WAYS, 1) / math.sqrt(WAYS))
         self.born = nn.Parameter(torch.zeros(LINKS, PLASTIC))
         self.law_in, self.law_out = nn.Linear(TOLD, 24), nn.Linear(24, 2 * PLASTIC)
-        self.law_own = nn.Parameter(torch.zeros(SHEETS, TOLD + 2, 2 * PLASTIC))                # and what every kind of sheet makes of it by itself, in a straight line
+        self.law_own = nn.Parameter(torch.zeros(SHEETS + LEVELS, TOLD + 2, 2 * PLASTIC))       # and what every kind of sheet makes of it by itself, in a straight line; the last: those from the key that is always there
         self.mood = nn.Linear(WIDE, 1)
         self.loud = nn.Parameter(torch.zeros(2, LEVELS))                                       # how loud every level hears itself: its own state, and what its connections say
         self.drive = nn.Parameter(torch.zeros(LEVELS))                                         # and how strongly it drives itself, whatever surprises it
@@ -290,7 +292,17 @@ class Mind(nn.Module):
     @staticmethod
     def sheets(links):
         """The plastic connections as they lie between keys and ways out: (bodies, SHEETS, WAYS, KEYS). Of the numbers in the state of a connection two act: one that is quick, and one that lasts."""
-        return (links[..., 0] + links[..., -1]).unflatten(1, (SHEETS, WAYS, KEYS))
+        return (links[:, :-EVER, 0] + links[:, :-EVER, -1]).unflatten(1, (SHEETS, WAYS, KEYS))
+
+    @staticmethod
+    def ever(links):
+        """What those from the key that is always there add to every level, wherever the body stands: (bodies, LEVELS, N). No louder than the others either."""
+        return 3 * torch.tanh((links[:, -EVER:, 0] + links[:, -EVER:, -1]) * ALWAYS / 3).unflatten(1, (LEVELS, N))
+
+    @staticmethod
+    def crossed(half, thin):
+        """Which connections a dreamed body has from the first of its parents: those that come from its half of the threads, thin (rows, KEYS), and lead to its half of the slots, half (rows, SLOTS)."""
+        return torch.cat([thin.repeat(1, SHEETS * WAYS), half.repeat_interleave(PAIRS, 1).repeat(1, LEVELS)], 1).unsqueeze(-1)
 
     @staticmethod
     def turn_to(x):
@@ -316,19 +328,20 @@ class Mind(nn.Module):
         if way.shape[-1]:
             ahead = ahead + (way @ self.lead[level]).view_as(ahead)
         k = self.turn_to(torch.cat([anchor, mu], -1) @ self.key[level] + self.key_off[level])
-        return ahead + (self.lean_on(k, self.sheets(links)[:, level]) @ self.tell[level]).view_as(ahead), side, h
+        return ahead + (self.lean_on(k, self.sheets(links)[:, level]) @ self.tell[level] + self.ever(links)[:, level]).view_as(ahead), side, h
 
-    def change(self, links, k, p, d, moved, q):
+    def change(self, links, k, p, d, ever, off, moved, q):
         """The law. It is told what passed through every connection, the gradient of what was just not foreseen (and for the last sheet, of what was not hoped for), how utility moved, the surprise, which
-        kind of sheet it is, and the connection's own state. What it is told is taken as it comes: the slow weights learn from what its changes lead to, not from how they might have changed what it is told."""
-        wide = (len(links), SHEETS, WAYS, KEYS)
-        side = torch.ones(SHEETS, device=links.device)
-        side[-1] = -1
-        k, p, d = k.unsqueeze(2), p.unsqueeze(3), (d * (1 - (p / 3).square())).unsqueeze(3)
-        told = [k, p, torch.asinh(8 * d * k), moved.view(-1, 1, 1, 1), q.view(-1, 1, 1, 1), side.view(1, -1, 1, 1)]
-        x = torch.cat([links, torch.stack([v.expand(wide) for v in told], -1).flatten(1, 3)], -1)
-        own = torch.cat([x, (d * k).clamp(-1, 1).flatten(1).unsqueeze(-1), torch.ones_like(x[..., :1])], -1).unflatten(1, (SHEETS, WAYS * KEYS)) @ (8 * self.law_own)
-        goal, rate = (self.law_out(F.silu(self.law_in(x))) + own.flatten(1, 2)).chunk(2, -1)
+        kind of sheet it is, and the connection's own state. What it is told is taken as it comes: the slow weights learn from what its changes lead to, not from how they might have changed what it is told.
+        k: (bodies, SHEETS, KEYS); p, d: (bodies, SHEETS, WAYS); ever, off: what the key that is always there has said to every number, and what was not foreseen of it, (bodies, LEVELS, N)."""
+        wide, side = (len(links), SHEETS, WAYS, KEYS), torch.ones(LINKS, device=links.device)
+        side[(SHEETS - 1) * WAYS * KEYS:SHEETS * WAYS * KEYS] = -1
+        d, off = d * (1 - (p / 3).square()), off * (1 - (ever / 3).square())
+        k, p, d = (torch.cat([a.expand(wide).flatten(1), b.flatten(1)], 1) for a, b in ((k.unsqueeze(2), torch.full_like(ever, ALWAYS)), (p.unsqueeze(3), ever), (d.unsqueeze(3), off)))
+        x = torch.cat([links, torch.stack([k, p, torch.asinh(8 * d * k), moved.view(-1, 1).expand_as(k), q.view(-1, 1).expand_as(k), side.expand_as(k)], -1)], -1)
+        own, laws = torch.cat([x, (d * k).clamp(-1, 1).unsqueeze(-1), torch.ones_like(x[..., :1])], -1), 8 * self.law_own
+        own = torch.cat([(own[:, :-EVER].unflatten(1, (SHEETS, WAYS * KEYS)) @ laws[:SHEETS]).flatten(1, 2), (own[:, -EVER:].unflatten(1, (LEVELS, N)) @ laws[SHEETS:]).flatten(1, 2)], 1)
+        goal, rate = (self.law_out(F.silu(self.law_in(x))) + own).chunk(2, -1)
         return drift(links, 3 * torch.tanh(links / 3 + goal), F.softplus(rate) * q.view(-1, 1, 1))
 
     def beat(self, s: dict, codes, now: dict):
@@ -346,7 +359,8 @@ class Mind(nn.Module):
         re = re + torch.bmm(way, self.lead).view_as(re)
         k = torch.cat([self.turn_to(torch.baddbmm(self.key_off, torch.cat([anchor, mu], -1), self.key)).transpose(0, 1), s["way"].unsqueeze(1)], 1)     # the last: the keys by which the last moment's hope came
         p = self.lean_on(k, self.sheets(s["links"]))
-        adds = torch.bmm(p[:, :LEVELS].transpose(0, 1), self.tell)
+        ever = self.ever(s["links"])
+        adds = torch.bmm(p[:, :LEVELS].transpose(0, 1), self.tell) + ever.transpose(0, 1)
         # and what the field says of the place where it stands
         y, said = now["y"].view_as(re), 0. if now.get("said") is None else now["said"].view_as(re)
         first = y - (re + adds.view_as(re))
@@ -370,8 +384,9 @@ class Mind(nn.Module):
         here = self.here(re, im)
         hope = (self.mood(h) + self.lean_on(here, self.sheets(s["links"])[:, -1]) @ self.tell_hope).squeeze(-1)
         moved = (now["gain"] + now["fade"] * hope - s["hope"]).detach().clamp(-4, 4)
-        d = torch.bmm(first.flatten(-2) * sure.view(1, -1, 1), self.tell.transpose(1, 2)).transpose(0, 1)
-        told = [v.detach() for v in (k, p, torch.cat([d, (moved.unsqueeze(-1) * self.tell_hope.T).unsqueeze(1)], 1))] + [moved, quick]
+        off = first.flatten(-2) * sure.view(1, -1, 1)
+        d = torch.cat([torch.bmm(off, self.tell.transpose(1, 2)).transpose(0, 1), (moved.unsqueeze(-1) * self.tell_hope.T).unsqueeze(1)], 1)
+        told = [v.detach() for v in (k, p, d, ever, off.transpose(0, 1))] + [moved, quick]
         links = checkpoint(self.change, s["links"], *told, use_reentrant=False, preserve_rng_state=False) if torch.is_grad_enabled() else self.change(s["links"], *told)
         scribe = self.scribe(h)
         new = {"re": re, "im": im, "a_re": torch.where(wide, re, s["a_re"]), "a_im": torch.where(wide, im, s["a_im"]), "q": q, "trace": trace.masked_fill(wide, 0),
