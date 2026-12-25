@@ -251,10 +251,12 @@ class Learner:
         guess, came = (torch.cat([(x - x.mean(-1, keepdim=True)).flatten() for x in v]) for v in (guess, came))
         return .3 * (guess - came).square().sum() / (came.square().sum() + .01 * len(came)), float(F.cosine_similarity(guess.detach(), came, 0))
 
-    def ghosts(self, b: dict, o: dict, came, weigh) -> tuple:
+    def ghosts(self, b: dict, o: dict, came, value, fade, weigh) -> tuple:
         """Ghosts have one thing to do: to tell which hand leads to the better future. Where copies of one body parted, a ghost is sent along with the moves that each of them has really made, and what it tells is
-        held against what has really come of them. Gives back how much alike the two are, 1 for the same."""
+        held against what has really come of them: what came on the way, and from where the ghost was left, the mean of what still came and of what was to be hoped for there. came, value: (T, bodies, streams); fade:
+        what the next moment counts. Gives back how much alike the two are, 1 for the same."""
         mind, dev, told, true = self.mind, self.device, [], []
+        run = F.pad(fade.clamp_min(1e-9).log().cumsum(0), (0, 0, 0, 0, 1, 0))
         for u, who in b["forks"]:
             if u > T - 4:
                 continue
@@ -266,8 +268,9 @@ class Learner:
             re, im, way = go(mind, s, mind.stretch(o["trace"][t1][:, who].transpose(0, 1), o["trace"][u, one], far), far)
             ground = (x[u, one].unsqueeze(0).expand(SPANS, -1) for x in (o["news"], o["aim"]))
             good, done = how_good(mind, {k: v.detach() for k, v in s.items()}, re.detach(), im.detach(), way, *ground, weigh[one], self.look(o, torch.full((SPANS,), one, device=dev), torch.full((SPANS,), u + 1, device=dev)))
-            told.append((good - NEARER * done).T)
-            true.append(came[u, who].unsqueeze(0).expand(SPANS, -1))
+            told.append((good + (weigh[one, 3] - NEARER) * done).T)                            # how much of a goal was brought about counts here as it does for skill
+            rest = (run[t1][:, who] - run[u, who]).exp() * (value[t1][:, who] - came[t1][:, who]) / 2
+            true.append(((came[u, who] + rest) * weigh[one]).sum(-1))
         return self.told_apart(told, true) if told else (torch.zeros((), device=dev), 0.)
 
     # ----------------------------------------------------------------------------------------------------------------------------------------------------------------- one part of an update
@@ -517,7 +520,7 @@ class Learner:
             adv = reward + fade * goal[1:] - value[:-1]
             whose = torch.stack([~b["own"], torch.ones_like(b["own"]), torch.ones_like(b["own"]), b["own"]], -1)    # which bodies each stream is for
             mind.size.lerp_((adv.square() * whose).sum((0, 1)).div((T - 1) * whose.sum(0).clamp_min(1)).sqrt().clamp_min(.1), .05)
-            pull, came = (adv * weigh).sum(-1), (came * weigh).sum(-1)
+            pull, apart, came = (adv * weigh).sum(-1), came, (came * weigh).sum(-1)            # apart: stream by stream
             for u, who in b["forks"]:                                                          # what the same body has come to with other hands is the best measure there is
                 pull[u:, who] = came[u:-1, who] - came[u:-1, who].mean(1, keepdim=True)
             pull = (pull * ratio[:-1]).clamp(-4, 4)
@@ -527,7 +530,7 @@ class Learner:
         loss = {"worth": .3 * torch.cat([each[..., :3], each[..., 3:] * only], -1).mean((0, 1)).sum()}
         loss["hope"] = .1 * (o["hope"][:-1] - goal[:-1, :, 0]).square().mean()
         loss["fates"], fated = self.fates(b, (mind.scale.value(worth) * weigh).sum(-1), came)
-        loss["ghosts"], ranks = self.ghosts(b, o, came, weigh)
+        loss["ghosts"], ranks = self.ghosts(b, o, apart, value, fade, weigh)
         (loss["way"], loss["there"]), fared, agrees = self.asked(b, o, goal, value)
         loss["skill"] = -.2 * ((choice[:-1] * per[:-1] * pull * ok).sum() / (chose[:-1] * ok).sum().clamp_min(1) + (called[:-1] * pull * ok).sum() / (asked[:-1] * ok).sum().clamp_min(1))
         loss["open"] = -.004 * (wide * acts).sum() / acts.sum().clamp_min(1)
@@ -601,14 +604,16 @@ class Learner:
         return .5 * (loss + steer), {"twice": float(len(b["two"])), **{k: float(1 - saved[0, j] / saved[1, j]) for j, k in enumerate(("passed_on", "lasting")) if saved[1, j] > 0}}
 
     def reads(self, o: dict, first, goal, whose) -> list:
-        """How much better the mind knows what to hope for because it reads what lies where it stands: which share of the error its notes save, and which what was given there."""
-        mind, blind = self.mind, []
+        """How much better the mind knows what to hope for because it reads what lies where it stands: which share of the error its notes save, and, where the world has given anything, which what was given."""
+        mind, out = self.mind, []
+        wrong = lambda h: ((mind.scale.value(mind.values_of(h))[:-1] - goal[:-1]) / mind.size).square() * whose                                                                                # noqa: E731
+        on = wrong(first)
         for part in (slice(None, NOTE), slice(NOTE, None)):
             read = o["read"].clone()
+            there = (read[:-1, :, part].abs().amax((0, 2)) > .01).float().view(1, -1, 1)
             read[..., part] = 0
-            blind.append(mind.core(mind.context({**o, "read": read}, o["news"], o["aim"])))
-        *off, on = ((((mind.scale.value(mind.values_of(h))[:-1] - goal[:-1]) / mind.size).square() * whose).sum() for h in (*blind, first))
-        return [float(1 - on / x.clamp_min(1e-6)) for x in off]
+            out.append(float(1 - (on * there).sum() / (wrong(mind.core(mind.context({**o, "read": read}, o["news"], o["aim"]))) * there).sum().clamp_min(1e-6)) if there.any() else 0.)
+        return out
 
     @staticmethod
     def next_tick(tick):
