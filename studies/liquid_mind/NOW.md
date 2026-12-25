@@ -27,7 +27,8 @@ behind it: a fenced Python interpreter, the Metamath checker, a reader of molecu
   futures, and remembers all of them. A world that takes another course each time, or a past too long to be gone through again, lets them go on apart.
 * Such forks teach the world model. What copies of one body have in common cancels out; from the moment they shared it is foreseen where the hand of each of them leads, and from where each has come to it must be
   told whose hand that was. In the log `whose` says on every level how much of that is known (0 by chance, 1 for sure), and `gathered`, `fates` what came of the futures.
-* Hope learns to tell futures of one body apart, which is all that ghosts ever ask of it (`fated`), and at the moment of a fork every copy is measured against the others.
+* Hope learns to tell futures of one body apart, which is all that ghosts ever ask of it (`fated`). From the moment of a fork to the end of the stretch, what came of the moves of every copy, all of it, is measured
+  against what came for the others: so skill learns from what the hands really did, and not from what hope thinks of it.
 * What four readers found by trials of their own is mended. A skill that was called ends when its time is over; before, the uppermost one never did, and lay on top for the rest of the visit. Learning sees with
   the same eye as living: both go by the running mean and spread of what comes in. What ghosts, dreams and inner steps have reckoned teaches skill and thought, and nothing of it gets into the world model. Earlier
   selves read what lies before them with their own eyes. How long a moment lasts is told by the last few. A world in which helpers have died three times stays closed.

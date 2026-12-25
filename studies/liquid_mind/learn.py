@@ -177,11 +177,12 @@ class Learner:
         return loss / max(many.sum() / LEVELS, 1), (known / np.maximum(many, 1)).tolist(), float(len(b["forks"]))
 
     @staticmethod
-    def fates(b: dict, value, goal, weigh) -> tuple:
-        """Ghosts ask hope one thing only: which of several futures of one body is the better one. It learns that from copies of one body and what has become of them. Gives back how much alike the two are, 1 for the same."""
-        apart = [(x[u + 1:-1, who] * weigh[who]).sum(-1) for x in (value, goal) for u, who in b["forks"] if u < T - 2]    # (moments, copies) for every fork
+    def fates(b: dict, hope, came) -> tuple:
+        """Ghosts ask hope one thing only: which of several futures of one body is the better one. It learns that from copies of one body and what has become of them; both weighed, (T, bodies). Gives back how much
+        alike the two are, 1 for the same."""
+        apart = [x[u + 1:-1, who] for x in (hope, came) for u, who in b["forks"] if u < T - 2]    # (moments, copies) for every fork
         if not apart:
-            return torch.zeros((), device=goal.device), 0.
+            return torch.zeros((), device=came.device), 0.
         apart = [(x - x.mean(1, keepdim=True)).flatten() for x in apart]
         hope, came = torch.cat(apart[:len(apart) // 2]), torch.cat(apart[len(apart) // 2:])
         return .3 * (hope - came).square().sum() / (came.square().sum() + .01 * len(came)), float(F.cosine_similarity(hope.detach(), came, 0))
@@ -416,9 +417,10 @@ class Learner:
             fade[..., 3] *= (b["aim"][1:] == b["aim"][:-1]).all(-1)                            # one goal is over, the next one is another matter
             ratio = torch.exp((told + called - b["logp"]).clamp(-20, 0)) * acts + (~acts).float()
             weigh = torch.tensor(WEIGHTS, device=dev)[b["own"].long()] / mind.size             # (B, streams)
-            goal, back, whole = value.clone(), torch.zeros(bodies, STREAMS, device=dev), torch.zeros(T, bodies, device=dev)
+            goal, back, whole, came = value.clone(), torch.zeros(bodies, STREAMS, device=dev), torch.zeros(T, bodies, device=dev), value.clone()
             jumps = reward + fade * value[1:] - value[:-1]
             for t in range(T - 2, -1, -1):
+                came[t] = reward[t] + fade[t] * came[t + 1]                                    # all that really came until the end of the stretch, and what may be hoped for there
                 r = ratio[t].unsqueeze(-1)
                 back = r * jumps[t] + fade[t] * CHAIN * r * back
                 goal[t] = value[t] + back
@@ -426,16 +428,16 @@ class Learner:
             adv = reward + fade * goal[1:] - value[:-1]
             whose = torch.stack([~b["own"], torch.ones_like(b["own"]), torch.ones_like(b["own"]), b["own"]], -1)    # which bodies each stream is for
             mind.size.lerp_((adv.square() * whose).sum((0, 1)).div((T - 1) * whose.sum(0).clamp_min(1)).sqrt().clamp_min(.1), .05)
-            pull = (adv * weigh).sum(-1)
+            pull, came = (adv * weigh).sum(-1), (came * weigh).sum(-1)
             for u, who in b["forks"]:                                                          # what the same body has come to with other hands is the best measure there is
-                pull[u, who] -= pull[u, who].mean()
+                pull[u:, who] = came[u:-1, who] - came[u:-1, who].mean(1, keepdim=True)
             pull = (pull * ratio[:-1]).clamp(-4, 4)
         ok = acts[:-1].float()
         each = mind.scale.loss(worth[:-1], goal[:-1])                                          # what may be hoped for of a goal is learned by those that have one of their own
         only = b["own"].view(1, -1, 1) * (bodies / b["own"].sum().clamp_min(1))
         loss = {"worth": .3 * torch.cat([each[..., :3], each[..., 3:] * only], -1).mean((0, 1)).sum()}
         loss["hope"] = .1 * (o["hope"][:-1] - goal[:-1, :, 0]).square().mean()
-        loss["fates"], fated = self.fates(b, mind.scale.value(worth), goal, weigh)
+        loss["fates"], fated = self.fates(b, (mind.scale.value(worth) * weigh).sum(-1), came)
         loss["skill"] = -.2 * ((choice[:-1] * per[:-1] * pull * ok).sum() / (chose[:-1] * ok).sum().clamp_min(1) + (called[:-1] * pull * ok).sum() / (asked[:-1] * ok).sum().clamp_min(1))
         loss["open"] = -.004 * (wide * acts).sum() / acts.sum().clamp_min(1)
         # where the hand followed a ghost that had run ahead to a better place, instinct learns to go there by itself
