@@ -21,6 +21,7 @@ from .learn import Learner
 from .mind import Mind
 
 BETAS, EPS, DECAY, LIMIT = (.9, .98), 1e-8, 1e-3, 3.
+SOON = 50                                                                                      # the mean of the weights is taken over the last fiftieth of all updates
 YOUNG, QUICK = ("lead", "deed_"), 3.                                                           # what has only just been born learns so much faster than the rest
 
 
@@ -159,6 +160,7 @@ def pusher(rank: int, hands: int, orders, answers, room: dict, barrier, seed: in
                 v.lerp_(g.square_(), 1 - BETAS[1])
                 w.addcmul_(w, heavy, value=-lr)
                 w.addcdiv_(m * pace, (v / (1 - BETAS[1] ** step)).sqrt_().add_(EPS), value=-lr / (1 - BETAS[0] ** step))
+                room["mean"][a:z].lerp_(w, min(1., SOON / step))
             barrier.wait()
             if rank == 0:
                 room["steps"] += int(np.isfinite(norm))
@@ -180,9 +182,11 @@ def pusher(rank: int, hands: int, orders, answers, room: dict, barrier, seed: in
                 fetch()
                 answers.put((rank, None))
             elif what == "keep":
-                answers.put((rank, {"dice": learner.dice.bit_generator.state, "torch": torch.get_rng_state(), "cuda": None if here else torch.cuda.get_rng_state(device)}))
+                answers.put((rank, {"dice": learner.dice.bit_generator.state, "torch": torch.get_rng_state(), "cuda": None if here else torch.cuda.get_rng_state(device), "asks": learner.asks.cpu().numpy()}))
             elif what == "take":
                 learner.dice.bit_generator.state = rest[0]["dice"]
+                if "asks" in rest[0]:
+                    learner.asks.copy_(torch.from_numpy(rest[0]["asks"]))
                 torch.set_rng_state(rest[0]["torch"])
                 if not here:                                                                   # a GPU has chances of its own
                     if rest[0].get("cuda") is None:
@@ -204,7 +208,7 @@ class Pushers:
         devices = devices or ["cpu"] * hands
         self.hands, self.open = len(devices), 0
         self.weights, self.buffers, n, k = plan_of(mind)
-        self.room = {"weight": torch.zeros(n), "first": torch.zeros(n), "second": torch.zeros(n), "grad": torch.zeros(self.hands, n), "buffer": torch.zeros(k), "buffers": torch.zeros(self.hands, k),
+        self.room = {"weight": torch.zeros(n), "mean": torch.zeros(n), "first": torch.zeros(n), "second": torch.zeros(n), "grad": torch.zeros(self.hands, n), "buffer": torch.zeros(k), "buffers": torch.zeros(self.hands, k),
                      "norm": torch.zeros(self.hands, 2, len(self.weights), dtype=torch.float64), "steps": torch.zeros((), dtype=torch.int64), "talk": torch.zeros(self.hands, 1 << 16)}
         for v in self.room.values():
             v.share_memory_()
@@ -259,7 +263,8 @@ class Pushers:
     @torch.no_grad()
     def give(self, mind: Mind):
         for k, p in mind.named_parameters():
-            cut(self.room["weight"], self.weights[k]).copy_(p)
+            for row in ("weight", "mean"):
+                cut(self.room[row], self.weights[k]).copy_(p)
         for k, b in mind.named_buffers():
             if k in self.buffers:
                 cut(self.room["buffer"], self.buffers[k]).copy_(b)
@@ -275,16 +280,16 @@ class Pushers:
 
     def keep(self) -> dict:
         """By name, so that a mind whose program has grown can go on with what it has."""
-        row = {k: {n: cut(self.room[k], place).numpy().copy() for n, place in self.weights.items()} for k in ("weight", "first", "second")}
+        row = {k: {n: cut(self.room[k], place).numpy().copy() for n, place in self.weights.items()} for k in ("weight", "mean", "first", "second")}
         return {**row, "buffer": {n: cut(self.room["buffer"], place).numpy().copy() for n, place in self.buffers.items()}, "steps": self.steps, "each": self._all("keep")}
 
     @torch.no_grad()
     def take_up(self, kept: dict) -> list:
         """What has the same name goes over; where a weight has grown, the part it had. Gives back the names of what is new."""
         new = []
-        for row, places in (("weight", self.weights), ("first", self.weights), ("second", self.weights), ("buffer", self.buffers)):
+        for row, places in (("weight", self.weights), ("mean", self.weights), ("first", self.weights), ("second", self.weights), ("buffer", self.buffers)):
             for name, place in places.items():
-                old, to = kept[row].get(name), cut(self.room[row], place)
+                old, to = kept.get(row, kept["weight"]).get(name), cut(self.room[row], place)  # there was a time when no mean was kept
                 if old is None or old.ndim != to.ndim:
                     new.append(name) if row == "weight" else None
                     continue

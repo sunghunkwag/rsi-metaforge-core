@@ -194,13 +194,15 @@ def lay(path: str, folder: str, seed: int, chapters: int, leave: float, workers:
 
 
 # ----------------------------------------------------------------------------------------------------------------------------------------------------------------- two copies of one mind
-def slow_of(path: str) -> dict:
-    """The slow weights of a checkpoint, or of a copy that has learned."""
+def slow_of(path: str, mean: bool = False) -> dict:
+    """The slow weights of a checkpoint, or of a copy that has learned; mean: not as they are, but as they have been lately on average."""
     with open(path, "rb") as f:
         kept = pickle.load(f)                                                                  # noqa: S301 - our own
     if "memory" in kept:
         Life._carry(kept)
         kept = {"slow": kept["slow"], "chapter": kept["count"]["chapter"]}
+    if mean:
+        kept["slow"]["weight"] = kept["slow"]["mean"]
     return kept
 
 
@@ -226,7 +228,7 @@ def learn(path: str, out: str, seed: int, updates: int, hands: int, size: int):
     finally:
         pushers.end()
     with open(out, "wb") as f:
-        pickle.dump({"slow": {k: slow[k] for k in ("weight", "buffer", "steps")}, "chapter": now, "updates": updates, "seed": seed}, f, 5)
+        pickle.dump({"slow": {k: slow[k] for k in ("weight", "mean", "buffer", "steps")}, "chapter": now, "updates": updates, "seed": seed}, f, 5)
 
 
 # ----------------------------------------------------------------------------------------------------------------------------------------------------------- going through visits once more
@@ -492,6 +494,7 @@ def main():
     a.add_argument("--seed", type=int, default=0)
     a.add_argument("--chapters", type=int, default=32, help="how long the mind lives beside its life at least")
     a.add_argument("--going", action="store_true", help="the packs of the checkpoint live on where they are, and nothing begins anew")
+    a.add_argument("--mean", action="store_true", help="read not the newest weights but their mean")
     a.add_argument("--leave", type=float, default=2.2, help="gigabytes of memory that new worlds leave to others")
     a.add_argument("--workers", type=int, default=os.cpu_count())
     a.add_argument("--threads", type=int, default=1)
@@ -507,7 +510,7 @@ def main():
     elif a.what == "learn":
         learn(*a.paths, a.seed, a.updates, a.hands, a.size)
     elif a.what == "read":
-        slow, (part, out) = slow_of(a.paths[0]), a.paths[1:]
+        slow, (part, out) = slow_of(a.paths[0], a.mean), a.paths[1:]
         with open(part, "rb") as f:
             part = pickle.load(f)                                                              # noqa: S301 - our own
         got = {**read(slow["slow"], part), "chapter": slow["chapter"], "path": a.paths[0]}

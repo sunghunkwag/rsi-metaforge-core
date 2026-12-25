@@ -87,6 +87,27 @@ class Moves:
         return self.mind.straight(torch.einsum("tcqf,cfd->tcqd", run, deeds))
 
 
+STANDS = ("re", "im", "a_re", "a_im")   # where a body stands on every level, and where it stood when the step began: through these its past comes back to it
+
+
+class Evened(torch.autograd.Function):
+    """The state of all bodies as it is, (L, bodies, ..). But what later moments ask of it goes back through the loops by which it came about, and where these are about to grow by themselves it grows with every
+    moment: one such body would drown all others. So none asks for much more than is usual. asks: the most that the middle body asks for at any moment, as it is usual, and this time; and how often one was held."""
+
+    @staticmethod
+    def forward(ctx, x, asks):
+        ctx.asks = asks
+        return x.view_as(x)
+
+    @staticmethod
+    def backward(ctx, g):
+        size, (usual, most, held) = g.flatten(2).norm(dim=-1), ctx.asks
+        much = size / torch.where(usual > 0, 10 * usual, torch.inf).unsqueeze(1)
+        most.copy_(torch.maximum(most, size.median(1).values))
+        held.add_((much > 1).float().mean(1))
+        return g / much.clamp_min(1).view(*size.shape, *[1] * (g.ndim - 2)), None
+
+
 class Learner:
     """Computes what a part of an update wants of the slow weights. `together` lets the parts share the means they need."""
 
@@ -100,6 +121,7 @@ class Learner:
         self.skill = [p for name, p in mind.named_parameters() if name.startswith(SKILL)]
         self.sig = SIGReg().to(self.device)
         self.dice = np.random.default_rng([seed, 5])
+        self.asks = torch.zeros(3, LEVELS, device=self.device)                                 # what later moments ask of the state of a body: as it is usual, this time, and how often it was too much
 
     # ------------------------------------------------------------------------------------------------------------------------------------------------------------- living it once more
     def sights(self, b: dict):
@@ -146,6 +168,7 @@ class Learner:
             said = places.read(s["a_re"], s["a_im"], mind.late(s, b["dt"][t]))
             now = {**{k: v[t] for k, v in every.items()}, "owner": b["owner"], "rows": b["rows"][i:j], "body": b["body"][i:j], "w": b["w"][i:j], "sign": sign[i:j], "said": torch.zeros_like(s["a_re"]) if said is None else said}
             s, codes, o = mind.beat(s, codes, {k: v.clone() for k, v in now.items()})
+            s.update(zip(STANDS, Evened.apply(torch.stack([s[k] for k in STANDS], 2), self.asks).unbind(2)))
             places.write(o["first"], sure[t])
             at = [x.at(s["re"].detach(), s["im"].detach()) for x in lies]
             s["read"] = mind.listen(s["heed"], torch.cat([x.read(i) for x, i in zip(lies, at)], -1))
@@ -537,6 +560,7 @@ class Learner:
         loss["born"] = .5 * (taught[1].to(dev) * (mind.born - taught[0].to(dev)).square()).sum() / LEVELS if taught is not None else torch.zeros((), device=dev)
         loss.update(more)
         sum(loss[k] for k in RECKONED).backward(inputs=self.skill, retain_graph=True)          # what was only reckoned teaches skill and thought, and nothing of it gets into the world model
+        self.asks[1:] = 0
         sum(v for k, v in loss.items() if k not in RECKONED).backward()
         with torch.no_grad():
             sign.update({k: float(v.detach()) for k, v in loss.items()})
@@ -552,6 +576,9 @@ class Learner:
             sign["places"] = (1 - (wrong * sure.unsqueeze(1)).sum((0, 2)) / (raw * sure.unsqueeze(1)).sum((0, 2)).clamp_min(1e-6)).tolist()    # and what was left at the places of the stretch this share of the rest
             sign["links"] = [float(o["links"][-1, ..., k].square().mean().sqrt()) for k in (0, -1)]      # what is quick in them, and what lasts
             sign["hint"] = float(o["hint"].square().mean().sqrt())
+            usual, most, held = self.asks
+            sign["evened"], sign["largest"] = (held / T).tolist(), torch.maximum(o["re"].abs(), o["im"].abs()).amax((0, 2, 3, 4)).tolist()    # how often a body was held; and how large the state of any of them grew
+            usual.copy_(torch.where(usual > 0, usual * (1 + .05 * (most / usual.clamp_min(1e-30) - 1).clamp(-1, 1)), most))
             sign["loud"], sign["says"] = mind.hears().view(2, LEVELS).tolist()                 # how loud every level hears its own state, and what its connections say
             sign["drive"] = mind.drives().flatten().tolist()                                   # and how strongly it drives itself
             sign["read"] = [float(x.square().mean().sqrt()) for x in o["read"].split((NOTE, READ - NOTE), -1)]

@@ -48,6 +48,7 @@ EVER, ALWAYS = LEVELS * N, .5           # and one to every number of every laten
 PLASTIC, LINKS = 4, SHEETS * WAYS * KEYS + EVER  # numbers in the state of a connection, and how many of them a body has
 SHEET_OF = [i for i in range(SHEETS) for _ in range(WAYS * KEYS)] + [i for i in range(LEVELS) for _ in range(N)]    # which sheet each of them belongs to
 TOLD = PLASTIC + 6                      # what the law is told of each
+FARTHEST = 48.                          # no goal of a liquid cell lies farther off than this: some times as far as any does in a mind that is sound
 OPS, WAIST, DEEP = 12, 16, 6            # inner operations, how wide each of them is, and the most inner steps between two moments
 OFFER = 8                               # skills within reach of a body
 STREAMS = 4                             # utility, cost, what can still be learned, own goals
@@ -208,12 +209,14 @@ class Mind(nn.Module):
 
     # ------------------------------------------------------------------------------------------------------------------------------------------------------------------ the liquid cell
     def cell(self, inp, re, im, base, dt, quick, bias):
-        """One step of the liquid cell, whatever for: the goal lies around `base`, the hidden partners settle on their own."""
+        """One step of the liquid cell, whatever for: the goal lies around `base`, the hidden partners settle on their own. A level hears itself, and a thousand weights that tremble can make this loop louder than
+        it should be: then every state would lead to a larger one, without end. So goals bend back before they get far out of reach; whatever a sound mind aims at they leave as it is."""
         h = F.silu(inp)
         h = h + F.silu(self.mid(h))
         o = self.out(h)
         shape = re.shape
-        goal_re, goal_im, pace, turn, clock = o.split((N, N, SLOTS, SLOTS, 3), -1)
+        goals, pace, turn, clock = o.split((2 * N, SLOTS, SLOTS, 3), -1)
+        goal_re, goal_im = (goals / (1 + (goals / FARTHEST).square().square()).sqrt().sqrt()).chunk(2, -1)
         pace = F.softplus(pace + bias) * quick
         turn = 3 * pace * torch.tanh(turn)
         re, im, c, s = flow(re, im, base + goal_re.reshape(shape), goal_im.reshape(shape), pace, turn, dt.unsqueeze(-1))

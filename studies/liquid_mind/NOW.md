@@ -41,6 +41,12 @@ and +.029 +- .006). In `passed_on` it is ahead on the lowest level only (+.023 +
 
 **What came last.** (`DIRECTIVE_ADDED.md` holds what was added to the directive since it was given.)
 
+* **The mind ran away at chapter 1458, and is back.** A level hears itself, and nothing held this loop but one learned number a level. The newest weights tremble from update to update, and at chapter 1459 a small
+  difference in the state no longer faded (by .92 a moment) but grew (by 1.2 on the lowest level, in 65 of 70 bodies): states grew without end, then what was foreseen, then what the updates asked for, and at 1460 life
+  stopped. The mean of the weights over the last fiftieth of all updates was sound all the while (.92). So the mind went on from chapter 1459 with that mean as its weights, with the states of 203 bodies brought back to
+  what is usual and without the 22 stretches that a wounded mind had lived. Two things keep it from coming again (`cell` in `mind.py`, `Evened` in `learn.py`): the goals of a liquid cell bend back before they get
+  far out of reach, and what later moments ask of a state is held where it is ten times what is usual. On a sound mind both change nothing: the same stretches give the same signs and the same slopes. With the weights that had run
+  away the states stay below 73, and what an update asks for falls from 1e13 to 4e3. The log tells `largest` and `evened`.
 * **Half of all learning was thrown away from chapter 1342 to 1393.** The lesson of every moment divided by the root of how much a slot changes; where a picture stands quite still that root has no slope, one of the four
   processes was then told to push by what is no number, and the whole update was left out, about every second one. Mended at chapter 1393: the same stretches give the same numbers and none that is no number. The log now
   says it aloud (`an update was thrown away`, and `lost`). So the lesson of every moment has only begun to work; the 200 chapters of its trial count from 1393.
