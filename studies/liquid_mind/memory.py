@@ -9,7 +9,7 @@ import zlib
 import numpy as np
 import torch
 
-from .mind import CODE, KNOT, LEVELS, N, OFFER, SIGHT, SIGN, TAU
+from .mind import CODE, KNOT, LATE, LEVELS, N, OFFER, SIGHT, SIGN, TAU
 from .worlds import FINGERS, PIECE, WHERE
 
 T = 64                                  # moments in a stretch
@@ -82,6 +82,16 @@ class Memory:
                 taken.add(key)
                 out.append(r)
 
+        def before(r: dict):
+            """What copies have found out about their fingers at one parting is of use at the next: so two partings of the same body belong together, those that lie near one another above all."""
+            first, k = r["fork"][:2]
+            near = [(first, q) for q in range(max(0, k - 4), k + 5) if q != k and len(self.forks.get((first, q), ())) > 1]
+            if near:
+                far = np.array([abs(q - k) for _, q in near], float)
+                keys = sorted(self.forks[near[int(dice.choice(len(near), p=(1 / far) / (1 / far).sum()))]] - taken)
+                for key in keys if len(out) + len(keys) <= n else ():
+                    add(key)
+
         def again(visit: int, name: str):
             chance = dice.random()
             if chance < .3:
@@ -89,9 +99,12 @@ class Memory:
             ks = [k for k in self.visits.get(visit, {}) if (visit, k) not in taken]
             if ks and chance < .6:
                 add((visit, ks[int(dice.integers(len(ks)))]))
-        for fork in list(dict.fromkeys(r["fork"][:2] for r in begun if "fork" in r))[:2]:
+        parted = {r["fork"][:2]: r for r in begun if "fork" in r}
+        for fork in list(parted)[:2]:
             for key in sorted(self.forks.get(fork, ())):
                 add(key)
+        for r in list(parted.values())[:2]:
+            before(r)
         for r in begun:
             again(r["visit"], r["name"])
         for i in dice.integers(len(self.order), size=4 * n).tolist():
@@ -102,6 +115,8 @@ class Memory:
             peers = sorted(self.began[int(r["round"][0])] - {first, *copies})
             for key in [first] + (copies + [peers[j] for j in dice.permutation(len(peers)).tolist()])[:side_by_side - 1]:
                 add(key)
+            if "fork" in r:
+                before(r)
             again(first[0], r["name"])
         return out
 
@@ -163,6 +178,22 @@ def put_together(batch: list, glimpses: list, now: int, born: dict, device="cpu"
     out["own"], out["led"] = torch.tensor([bool(r.get("own", False)) for r in batch], device=device), torch.from_numpy(led).to(device)
     out["old_goal"] = torch.tensor(["brought" not in r for r in batch], device=device)         # from before a goal was a change: it was a place
     out["world"] = np.unique([r["name"] for r in batch], return_inverse=True)[1]
+    # the last moment that copies of one body had in common, and which they are; and from then on, as long as each is in the life in which they parted, what sets them apart was done by their hands
+    forks, kin, parted, lives = {}, np.arange(bodies), np.zeros((T, bodies), np.float32), one["jump"].cumsum(0)
+    for b, r in enumerate(batch):
+        if "fork" in r:
+            forks.setdefault(r["fork"], []).append(b)
+    out["forks"], out["tried"] = [(u, who) for (_, _, u), who in forks.items() if len(who) > 1], []
+    for u, who in out["forks"]:
+        kin[who], parted[u + 1:, who] = who[0], (one["sure"] & (lives == lives[u]))[u + 1:, who]
+        # and the last that these bodies are seen doing before that, all together
+        visits, (first, k, _) = {batch[b]["visit"] for b in who}, batch[who[0]]["fork"]
+        early = [b for b, r in enumerate(batch) if r["k"] < k and (r["visit"] in visits or "fork" in r and r["fork"][0] == first)]
+        if early:
+            last = max(batch[b]["k"] for b in early)
+            early = [b for b in early if batch[b]["k"] == last]
+            out["tried"].append((u, who, early, max([v for v, w in out["forks"] if early[0] in w], default=-1)))
+    out["kin"], out["parted"] = torch.from_numpy(kin).to(device), torch.from_numpy(parted).to(device)
     out["round"], out["fresh"] = np.stack([r["round"] for r in batch], 1), torch.tensor([r["before"] is None for r in batch], device=device)
     out["tick"] = torch.from_numpy(np.stack([r["tick"] for r in batch], 2)).to(device)         # (T, L, B)
     # pieces: what is held at the beginning, then what is new; a piece goes when another takes its place
@@ -199,18 +230,20 @@ def put_together(batch: list, glimpses: list, now: int, born: dict, device="cpu"
     # fingers: every body's codes lie one after another in one table
     many = np.array([r["fingers"] for r in batch])
     base = np.concatenate([[0], np.cumsum(many)])
-    out["owner"] = torch.from_numpy(np.arange(bodies).repeat(many)).to(device)
-    out["codes"] = torch.from_numpy(np.concatenate([np.tile(r["codes"], LEVELS) if r["codes"].shape[1] == CODE else r["codes"] for r in batch]).astype(np.float32)).to(device)    # there was a time when all levels had the same words
+    out["owner"], out["base"] = torch.from_numpy(np.arange(bodies).repeat(many)).to(device), base.tolist()
+    out["codes"] = torch.from_numpy(np.concatenate([r["codes"] for r in batch]).astype(np.float32)).to(device)
     out["signs"] = torch.from_numpy(np.concatenate([r["signs"] for r in batch]).astype(np.float32)).to(device)
     pressed, free = [], []
     for b, r in enumerate(batch):
+        none = 4 if r["joints"] else -1                                                        # no turn, no finger
+        before = np.zeros((0, *r["turn"].shape[1:]), np.int64) if r["before"] is None else np.atleast_2d(r["before"]) if r["joints"] else r["before"]    # the newest comes first; there was a time when less was kept
+        seq = np.concatenate([np.full((1 + LATE - len(before), *before.shape[1:]), none), before[::-1], r["turn"][:-1]]).astype(np.int64)
+        last = np.stack([seq[LATE - i:len(seq) - i] for i in range(1 + LATE)], 1)              # (T, 1 + LATE, ..): what was done just before every moment, and before that
         if r["joints"]:
-            turn = r["turn"].astype(np.int64) if r["before"] is None else np.concatenate([r["before"][None], r["turn"][:-1]]).astype(np.int64)
-            t = np.arange(1, T) if r["before"] is None else np.arange(T)
-            pressed.append(rows_of_joints(turn[:len(t)], t, b, base[b]))
+            t = np.arange(r["before"] is None, T)
+            pressed.append(rows_of_joints(last[t], t, b, base[b]))
         else:
-            seq = np.concatenate([np.full(3, -1) if r["before"] is None else r["before"][::-1], r["turn"][:-1]]).astype(np.int64)    # before: the newest comes first
-            pressed.append(rows_of_buttons(np.stack([seq[2:], seq[1:-1], seq[:-2]], 1), np.arange(T), np.full(T, b), np.full(T, base[b])))
+            pressed.append(rows_of_buttons(last, np.arange(T), np.full(T, b), np.full(T, base[b])))
         if r["free_t"] is None:
             t, f = np.repeat(np.arange(T), r["fingers"]), np.tile(np.arange(r["fingers"]), T)
             slot = f
@@ -237,21 +270,19 @@ def put_together(batch: list, glimpses: list, now: int, born: dict, device="cpu"
     return out
 
 
-def rows_of_buttons(last3: np.ndarray, t: np.ndarray, body: np.ndarray, base: np.ndarray) -> tuple:
-    """last3: the finger just used and the two before it. What was used a moment ago may show its effect only now."""
-    w = np.array([[1, 1, 1], [0, 0, .6], [0, 0, .36]], np.float32)
-    ok = last3 >= 0
-    ok[:, 1] &= last3[:, 1] != last3[:, 0]
-    ok[:, 2] &= (last3[:, 2] != last3[:, 0]) & (last3[:, 2] != last3[:, 1])
-    i, j = np.nonzero(ok)
-    return t[i], body[i], base[i] + last3[i, j], w[j]
+def rows_of_buttons(last: np.ndarray, t: np.ndarray, body: np.ndarray, base: np.ndarray) -> tuple:
+    """last: the finger just used and those before it, the newest first, (rows, 1 + LATE). What was used some moments ago may show its effect only now. One row for every finger among them: how far it was turned, the
+    square of that, how much of what comes is for it, and in which of the moments before it was used."""
+    first = (last >= 0) & ~((last[:, :, None] == last[:, None]) & np.tri(1 + LATE, k=-1, dtype=bool)).any(2)
+    i, j = np.nonzero(first)
+    return t[i], body[i], base[i] + last[i, j], np.concatenate([np.stack([j == 0, j == 0, .6 ** j], 1), last[i, 1:] == last[i, j][:, None]], 1).astype(np.float32)
 
 
-def rows_of_joints(turn: np.ndarray, t: np.ndarray, body, base) -> tuple:
-    """turn: which of the nine turns every joint made; one row of it for every moment, or for every body."""
-    n, j = turn.shape
-    v = ((turn - 4) / 4).astype(np.float32).reshape(-1)
-    return t.repeat(j), np.broadcast_to(body, n).repeat(j), (np.broadcast_to(base, n)[:, None] + np.arange(j)).reshape(-1), np.stack([v / j ** .5, v * v / j ** .5, np.ones_like(v)], 1)
+def rows_of_joints(last: np.ndarray, t: np.ndarray, body, base) -> tuple:
+    """last: which of the nine turns every joint has just made, and in the moments before, (rows, 1 + LATE, joints); one row of it for every moment, or for every body."""
+    n, late, j = last.shape
+    v = ((last - 4) / 4 / j ** .5).astype(np.float32).transpose(0, 2, 1).reshape(n * j, late)
+    return t.repeat(j), np.broadcast_to(body, n).repeat(j), (np.broadcast_to(base, n)[:, None] + np.arange(j)).reshape(-1), np.concatenate([v[:, :1], v[:, :1] ** 2 * j ** .5, np.ones_like(v[:, :1]), v[:, 1:]], 1)
 
 
 def sort_pressed(parts: list, moments: int, device) -> dict:

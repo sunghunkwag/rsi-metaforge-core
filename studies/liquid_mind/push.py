@@ -21,6 +21,7 @@ from .learn import Learner
 from .mind import Mind
 
 BETAS, EPS, DECAY, LIMIT = (.9, .98), 1e-8, 1e-3, 3.
+YOUNG, QUICK = ("lead", "deed_"), 3.                                                           # what has only just been born learns so much faster than the rest
 
 
 def plan_of(mind: Mind) -> tuple:
@@ -101,11 +102,11 @@ def pusher(rank: int, hands: int, orders, answers, room: dict, barrier, seed: in
     together = Together(rank, room, barrier)
     learner = Learner(mind, seed=seed * 1000 + rank, together=together)
     a, z = n * rank // hands, n * (rank + 1) // hands
-    heavy, owner = torch.zeros(n), torch.zeros(n, dtype=torch.long)
-    for i, (at, shape) in enumerate(weights.values()):
-        heavy[at:at + int(np.prod(shape, dtype=int))] = float(len(shape) > 1) * DECAY
-        owner[at:at + int(np.prod(shape, dtype=int))] = i
-    heavy, owner = heavy[a:z], owner[a:z]
+    heavy, pace, owner = torch.zeros(n), torch.ones(n), torch.zeros(n, dtype=torch.long)
+    for i, (name, (at, shape)) in enumerate(weights.items()):
+        much = slice(at, at + int(np.prod(shape, dtype=int)))
+        heavy[much], pace[much], owner[much] = float(len(shape) > 1) * DECAY, QUICK if name.startswith(YOUNG) else 1., i
+    heavy, pace, owner = heavy[a:z], pace[a:z], owner[a:z]
 
     def fetch():
         with torch.no_grad():
@@ -157,7 +158,7 @@ def pusher(rank: int, hands: int, orders, answers, room: dict, barrier, seed: in
                 m.lerp_(g, 1 - BETAS[0])
                 v.lerp_(g.square_(), 1 - BETAS[1])
                 w.addcmul_(w, heavy, value=-lr)
-                w.addcdiv_(m, (v / (1 - BETAS[1] ** step)).sqrt_().add_(EPS), value=-lr / (1 - BETAS[0] ** step))
+                w.addcdiv_(m * pace, (v / (1 - BETAS[1] ** step)).sqrt_().add_(EPS), value=-lr / (1 - BETAS[0] ** step))
             barrier.wait()
             if rank == 0:
                 room["steps"] += int(np.isfinite(norm))

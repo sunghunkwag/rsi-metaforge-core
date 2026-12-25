@@ -28,13 +28,17 @@ from .worlds import FINGERS, PIECE, WHERE
 
 LEVELS, SLOTS, PAIRS = 3, 16, 8
 N = SLOTS * PAIRS
+MINE = 4 * PAIRS                        # so many numbers of every latent, those of its first slots, are where the hand is to be seen
 WIDE = 256                              # the hidden layer of the liquid cell, and the core that moves are drawn from
 GIVE = 24                               # what one piece gives to a slot
 SIGHT = SLOTS * GIVE
-CODE, SIGN = 16, 8                      # what a finger has turned out to do, and a mark without meaning that tells untried fingers apart
+CODE, DEED, SIGN = 32, 16, 8            # what a finger has turned out to do; the last numbers of that, which say what it brings about; and a mark without meaning that tells untried fingers apart
 WORDS = LEVELS * CODE                   # what is known of a finger now, and what was known of it when the steps began that the upper levels are in
-TOUCH, KNOT = 32, 16                    # a move as the levels hear of it, and a stretch of moves as one code
+LATE = 3                                # for so many moments more a finger hears what comes, for much of what hands do shows only later
+TOUCH, KNOT = 32, 16                    # what the levels make of a move, and a stretch of moves as one code
+MOVE = TOUCH + DEED                     # a move as they hear of it: that, and what its fingers bring about, as it is
 TAU = (1., 6., 40., 250.)               # how long the traces of moves last
+WAY = len(TAU) * DEED                   # and the traces of the latter go beside that code: what hands bring about adds up, finger by finger
 NEWS = 8
 HAND = 48
 NOTE, GIVEN = 32, 2                     # what the mind writes down for itself at a place; and what the world gave there and took
@@ -86,9 +90,14 @@ class Mind(nn.Module):
         self.touch = Column(CODE + SIGN, 64, 2 * TOUCH)
         self.knit = Column(len(TAU) * TOUCH + 1, 96, KNOT)
         self.knit_norm = nn.LayerNorm(KNOT)
+        self.lead = nn.Parameter(torch.zeros(LEVELS, WAY, N))                                  # the straight way from what the fingers do to where it leads
+        self.bare = nn.Parameter(torch.zeros(LEVELS, 1, WIDE))                                 # and what has to do where there is only a code: a skill, a wish, a thought
         self.newborn = nn.Parameter(torch.zeros(CODE))
         self.effect, self.effect_y = nn.Linear(N, HAND), nn.Linear(N + NEWS, HAND)
-        self.hand_in, self.hand_out = nn.Linear(CODE + SIGN + 3, HAND), nn.Linear(HAND, 2 * CODE)
+        self.hand_in, self.hand_out = nn.Linear(CODE + SIGN + 3, HAND), nn.Linear(HAND, 2 * (CODE - DEED))
+        # and to what they bring about: the slots kept for the hand, how they move, and what sets a body apart there from its copies since they have parted
+        self.deed_seen, self.deed_first = nn.Linear(3 * LEVELS * MINE + 1, HAND), nn.Linear(LEVELS * MINE, HAND, bias=False)
+        self.deed_in, self.deed_out = nn.Linear(CODE + 3 + LATE, HAND), nn.Linear(HAND, 2 * DEED)
         # from the core to moves and to what they are worth
         self.core_in, self.core_mid = nn.Linear(CONTEXT, WIDE), nn.Linear(WIDE, WIDE)
         self.finger_core, self.finger_code, self.finger_out = nn.Linear(WIDE, HAND), nn.Linear(CODE + SIGN, 2 * HAND), nn.Linear(HAND, 2)
@@ -109,6 +118,7 @@ class Mind(nn.Module):
         self.mood = nn.Linear(WIDE, 1)
         self.loud = nn.Parameter(torch.zeros(2, LEVELS))                                       # how loud every level hears itself: its own state, and what its connections say
         self.drive = nn.Parameter(torch.zeros(LEVELS))                                         # and how strongly it drives itself, whatever surprises it
+        self.doubt = nn.Parameter(torch.zeros(LEVELS))                                         # how little what hands brought about at one parting is to be trusted at the next
         # notes that it leaves at the places for itself: gates for listening to its own and to those of all, and for writing; and what is written
         self.scribe = nn.Linear(WIDE, 3 + NOTE)
         # thought: the inner operations and their gates, which stretch of moves to imagine and for how long, what comes back, and how far thought would still go
@@ -128,7 +138,8 @@ class Mind(nn.Module):
             self.out.weight[2 * N:].mul_(.1)
             self.out.bias.zero_()
             self.out.bias[-3:] = torch.tensor([-1.5, .5, 2.])
-            self.hand_out.bias[CODE:] = -.5
+            self.hand_out.bias[CODE - DEED:] = -.5
+            self.deed_out.bias.copy_(torch.tensor([0.] * DEED + [-2.] * DEED))
             for head in (self.finger_out, self.worth, self.outcome, self.fares, self.learnable, self.mood):
                 head.weight.mul_(.05)
                 head.bias.zero_()
@@ -177,11 +188,21 @@ class Mind(nn.Module):
             out.append(up)
         return torch.stack(out)
 
-    def ready(self, x, dx, y, y_last, news):
-        """All of perceiving that does not depend on the state: what goes into the cell on every level, and into the hand."""
-        pre = torch.bmm(y, self.from_y)
+    @staticmethod
+    def own_doing(x, kin, parted):
+        """What sets a body apart from the mean of its copies. Until a moment ago they were one, and nothing but their hands has parted them: so this has been done by its hand, and by nothing else in the world.
+        x: (bodies, ..); kin: the same number for all copies of a body; parted: 1 for whoever has gone its own way and knows where it is. Nothing for all others."""
+        x = x * parted.unsqueeze(1)
+        many = torch.zeros_like(parted).index_add(0, kin, parted).clamp_min(1)
+        return (x - (torch.zeros_like(x).index_add(0, kin, x) / many.unsqueeze(1)).index_select(0, kin)) * parted.unsqueeze(1)
+
+    def ready(self, x, dx, y, y_last, news, kin, parted):
+        """All of perceiving that does not depend on the state: what goes into the cell on every level, into the hand, and into what the hand has brought about."""
+        pre, step = torch.bmm(y, self.from_y), 4 * (y - y_last)
         first = pre[:1] + self.from_sight(torch.cat([x, dx, news], -1)).unsqueeze(0)
-        return torch.cat([first, pre[1:]]), self.effect_y(torch.cat([4 * (y[0] - y_last[0]), news], -1))
+        hand, moves = (v[..., :MINE].transpose(0, 1).flatten(1) for v in (y, step))
+        seen = self.deed_seen(torch.cat([self.own_doing(torch.cat([hand, moves], 1), kin, parted), moves, parted.unsqueeze(1)], 1))
+        return torch.cat([first, pre[1:]]), self.effect_y(torch.cat([step[0], news], -1)), seen
 
     # ------------------------------------------------------------------------------------------------------------------------------------------------------------------ the liquid cell
     def cell(self, inp, re, im, base, dt, quick, bias):
@@ -217,14 +238,23 @@ class Mind(nn.Module):
         return F.softplus(clock[..., :2]).sum(-1) * self.spread.view(-1, *[1] * (clock.dim() - 2))
 
     def stretch(self, run, dt):
-        """The moves made in so long a time, as one code. run: the trace that they have left since it began."""
-        seg = run / (1 - self.tau * torch.expm1(-dt.unsqueeze(-1) / self.tau)).unsqueeze(-1)
-        return self.knit_norm(self.knit(torch.cat([seg.flatten(-2), torch.log1p(dt).unsqueeze(-1)], -1)))
+        """The moves made in so long a time, as one code, and after it the straight way: (.., KNOT + WAY). run: the trace that they have left since it began."""
+        seg = run[..., :TOUCH] / (1 - self.tau * torch.expm1(-dt.unsqueeze(-1) / self.tau)).unsqueeze(-1)
+        return torch.cat([self.knit_norm(self.knit(torch.cat([seg.flatten(-2), torch.log1p(dt).unsqueeze(-1)], -1))), self.straight(run[..., TOUCH:])], -1)
+
+    def straight(self, run):
+        """What fingers bring about, added up along the traces that their moves have left: (.., len(TAU), DEED) -> (.., WAY)."""
+        return (run / self.tau.sqrt().unsqueeze(-1)).flatten(-2)
+
+    def feel(self, words, sign):
+        """What the moves of fingers are like, by what is known of them: (.., 2 * MOVE), first what counts as far as a finger is turned, then what counts however it is turned, which goes with the square of that."""
+        x, deed = self.touch(torch.cat([words, sign], -1)), words[..., CODE - DEED:]
+        return torch.cat([x[..., :TOUCH], deed, x[..., TOUCH:], torch.zeros_like(deed)], -1)
 
     def move(self, words, sign, w, body, bodies: int):
-        """What bodies did, from the codes of the fingers they used and how far they turned them, as every level hears of it: (L, bodies, TOUCH)."""
-        f = self.touch(torch.cat([words.view(-1, LEVELS, CODE).transpose(0, 1), sign.expand(LEVELS, -1, -1)], -1))
-        return torch.zeros(LEVELS, bodies, TOUCH, device=f.device).index_add(1, body, f[..., :TOUCH] * w[:, :1] + f[..., TOUCH:] * w[:, 1:2])
+        """What bodies did, from the codes of the fingers they used and how far they turned them, as every level hears of it: (L, bodies, MOVE)."""
+        f = self.feel(words.view(-1, LEVELS, CODE).transpose(0, 1), sign.expand(LEVELS, -1, -1))
+        return torch.zeros(LEVELS, bodies, MOVE, device=f.device).index_add(1, body, f[..., :MOVE] * w[:, :1] + f[..., MOVE:] * w[:, 1:2])
 
     def above(self, re, im, want):
         """What every level hears from the one above it: its state, and what it wants."""
@@ -244,11 +274,14 @@ class Mind(nn.Module):
         """How fast every level goes on by itself from what it last knew, next to what its cells make of the moment: (L, 1, 1)."""
         return 2 * Ajar.apply(SWIFT * self.drive - .3).view(LEVELS, 1, 1)
 
+    def doubts(self):
+        return 100 * Ajar.apply(SWIFT * self.doubt - .8).view(LEVELS, 1, 1)
+
     # -------------------------------------------------------------------------------------------------------------------------------------------------------------------- one moment
     def start(self, bodies: int, device=None) -> dict:
         """The state of a body that has just arrived. Codes and marks of its fingers are kept apart, because bodies have different numbers of them."""
         z, by = torch.zeros(LEVELS, bodies, SLOTS, PAIRS, device=device), {"device": device}
-        return {"re": z, "im": z.clone(), "a_re": z.clone(), "a_im": z.clone(), "q": torch.ones(LEVELS, bodies, SLOTS, **by), "trace": torch.zeros(LEVELS, bodies, len(TAU), TOUCH, **by),
+        return {"re": z, "im": z.clone(), "a_re": z.clone(), "a_im": z.clone(), "q": torch.ones(LEVELS, bodies, SLOTS, **by), "trace": torch.zeros(LEVELS, bodies, len(TAU), MOVE, **by),
                 "since": torch.zeros(LEVELS, bodies, **by), "clock": torch.zeros(LEVELS, bodies, 3, **by),
                 "felt": torch.zeros(LEVELS, bodies, 3, **by), "want": torch.zeros(LEVELS, bodies, KNOT, **by), "read": torch.zeros(bodies, READ, **by),
                 "heed": torch.zeros(bodies, 3, **by),
@@ -275,10 +308,13 @@ class Mind(nn.Module):
         return self.turn_to(self.key_here(x.movedim(-3, -2).flatten(-2)))
 
     def foresee(self, level: int, re, im, mu, above, read, links, dt):
-        """Rows of bodies, one level, any distance: where its latent will be, and the hidden layer that knows what will come of it. Leading dimensions before the rows are other moves for the same rows."""
-        anchor = torch.cat([re.flatten(-2), im.flatten(-2)], -1)
-        inp = self.fore(torch.cat([anchor, mu, above, read[..., :NOTE]], -1)) + self.level[0, level]
+        """Rows of bodies, one level, any distance: where its latent will be, and the hidden layer that knows what will come of it. Leading dimensions before the rows are other moves for the same rows.
+        mu: the moves, with the straight way or as nothing but a code."""
+        anchor, (mu, way) = torch.cat([re.flatten(-2), im.flatten(-2)], -1), mu.split((KNOT, mu.shape[-1] - KNOT), -1)
+        inp = self.fore(torch.cat([anchor, mu, above, read[..., :NOTE]], -1)) + self.level[0, level] + self.bare[level] * (way == 0).all(-1, keepdim=True)
         ahead, side, h, _, _, _ = self.cell(inp, re, im, re, dt, self.drives()[level], self.pace[0, level])
+        if way.shape[-1]:
+            ahead = ahead + (way @ self.lead[level]).view_as(ahead)
         k = self.turn_to(torch.cat([anchor, mu], -1) @ self.key[level] + self.key_off[level])
         return ahead + (self.lean_on(k, self.sheets(links)[:, level]) @ self.tell[level]).view_as(ahead), side, h
 
@@ -298,16 +334,17 @@ class Mind(nn.Module):
     def beat(self, s: dict, codes, now: dict):
         """state, codes of all fingers, and what came -> state and codes afterwards, and what else is worth keeping of this moment. first: what slow weights and plastic connections alone did not foresee."""
         dt, words = now["dt"], codes.index_select(0, now["rows"])
-        m = self.move(words, now["sign"], now["w"], now["body"], s["trace"].shape[1]) + self.call_move(now["want"][1] * now["begun"].unsqueeze(-1))
+        m = self.move(words, now["sign"], now["w"], now["body"], s["trace"].shape[1]) + F.pad(self.call_move(now["want"][1] * now["begun"].unsqueeze(-1)), (0, DEED))
         trace = s["trace"] * torch.exp(-dt.unsqueeze(-1) / self.tau).unsqueeze(-1) + m.unsqueeze(2)
         since = s["since"] + dt
-        mu = self.stretch(trace, since)
+        mu, way = self.stretch(trace, since).split((KNOT, WAY), -1)
         read = s["read"]                                                                       # what was written where it stood a moment ago
         # every level foresees from its anchor; what this body has learned in this visit adds to it
         above, anchor = self.above(s["re"], s["im"], now["want"]), torch.cat([s["a_re"].flatten(-2), s["a_im"].flatten(-2)], -1)
-        inp = self.fore(torch.cat([anchor, mu, above, read[:, :NOTE].expand(LEVELS, -1, -1)], -1)) + self.level[0]
+        inp = self.fore(torch.cat([anchor, mu, above, read[:, :NOTE].expand(LEVELS, -1, -1)], -1)) + self.level[0] + self.bare * (way == 0).all(-1, keepdim=True)
         re, im, h_fore, _, _, _ = self.cell(inp, s["a_re"], s["a_im"], s["a_re"], since, self.drives(), self.pace[0])
-        k = torch.cat([self.turn_to(torch.baddbmm(self.key_off, torch.cat([anchor, mu], -1), self.key)).transpose(0, 1), s["way"].unsqueeze(1)], 1)     # the last: the way by which the last moment's hope came
+        re = re + torch.bmm(way, self.lead).view_as(re)
+        k = torch.cat([self.turn_to(torch.baddbmm(self.key_off, torch.cat([anchor, mu], -1), self.key)).transpose(0, 1), s["way"].unsqueeze(1)], 1)     # the last: the keys by which the last moment's hope came
         p = self.lean_on(k, self.sheets(s["links"]))
         adds = torch.bmm(p[:, :LEVELS].transpose(0, 1), self.tell)
         # and what the field says of the place where it stands
@@ -330,8 +367,8 @@ class Mind(nn.Module):
         wide = tick.unsqueeze(-1)
         h = h_per.mean(0)
         # how utility moved, and what the connections make of all this
-        way = self.here(re, im)
-        hope = (self.mood(h) + self.lean_on(way, self.sheets(s["links"])[:, -1]) @ self.tell_hope).squeeze(-1)
+        here = self.here(re, im)
+        hope = (self.mood(h) + self.lean_on(here, self.sheets(s["links"])[:, -1]) @ self.tell_hope).squeeze(-1)
         moved = (now["gain"] + now["fade"] * hope - s["hope"]).detach().clamp(-4, 4)
         d = torch.bmm(first.flatten(-2) * sure.view(1, -1, 1), self.tell.transpose(1, 2)).transpose(0, 1)
         told = [v.detach() for v in (k, p, torch.cat([d, (moved.unsqueeze(-1) * self.tell_hope.T).unsqueeze(1)], 1))] + [moved, quick]
@@ -339,12 +376,14 @@ class Mind(nn.Module):
         scribe = self.scribe(h)
         new = {"re": re, "im": im, "a_re": torch.where(wide, re, s["a_re"]), "a_im": torch.where(wide, im, s["a_im"]), "q": q, "trace": trace.masked_fill(wide, 0),
                "since": since.masked_fill(now["tick"], 0), "clock": torch.where(tick, clock, s["clock"]), "felt": clock, "want": now["want"], "read": read,
-               "heed": Ajar.apply(scribe[:, :3]), "links": links, "way": way, "hint": self.lean_on(way, self.sheets(links)[:, -1]), "hope": hope}
-        # the fingers learn what they have done
-        eff, code = F.silu(now["effect"] + self.effect(first[0].flatten(-2))), words[:, :CODE]
-        u = F.silu(self.hand_in(torch.cat([code, now["sign"], now["w"]], 1))) * eff.index_select(0, now["body"])
-        goal, rate = self.hand_out(u).chunk(2, -1)                                             # a code is part of what it is told next: without a bound it would grow by itself
-        known = codes[:, :CODE].index_add(0, now["rows"], drift(code, 4 * torch.tanh(goal / 4), F.softplus(rate) * now["w"][:, 2:]) - code)
+               "heed": Ajar.apply(scribe[:, :3]), "links": links, "way": here, "hint": self.lean_on(here, self.sheets(links)[:, -1]), "hope": hope}
+        # the fingers learn what they have done; and by a rule of its own what they bring about in the slots kept for the hand, which a body that has parted from its copies sees as nobody else can
+        code, learned = words[:, :CODE], []
+        for part, about, eff, out in ((code[:, :CODE - DEED], self.hand_in(torch.cat([code, now["sign"], now["w"][:, :3]], 1)), now["effect"] + self.effect(first[0].flatten(-2)), self.hand_out),
+                                      (code[:, CODE - DEED:], self.deed_in(torch.cat([code, now["w"]], 1)), now["deed"] + self.deed_first(first[:, :, :MINE // PAIRS].transpose(0, 1).flatten(1)), self.deed_out)):
+            goal, rate = out(F.silu(about) * F.silu(eff).index_select(0, now["body"])).chunk(2, -1)
+            learned.append(drift(part, 4 * torch.tanh(goal / 4), F.softplus(rate) * now["w"][:, 2:3]))    # a code is part of what it is told next: without a bound it would grow by itself
+        known = codes[:, :CODE].index_add(0, now["rows"], torch.cat(learned, 1) - code)
         # and where an upper level has ended its step, it goes on with the words as they are by now
         late = F.pad(now["tick"][1:], (0, 1)).index_select(1, now["owner"]).T.unsqueeze(-1)
         codes = torch.cat([known, torch.where(late, known.unsqueeze(1), codes[:, CODE:].view(-1, LEVELS - 1, CODE)).flatten(1)], 1)

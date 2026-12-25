@@ -26,8 +26,8 @@ NEARER, FRESH = 2., 1.                  # what it counts to bring a goal about; 
 
 @torch.no_grad()
 def held(mind: Mind, hand, ticks, moments: int = REACH) -> tuple:
-    """What a hand will have done that goes on doing the same. hand: what every ghost does in a moment, as the code of a move, (K, n, TOUCH); ticks: how long a moment lasts, (n,). Gives back one code for all of
-    it, and how long it takes."""
+    """What a hand will have done that goes on doing the same. hand: what every ghost does in a moment, as the code of a move, (K, n, MOVE); ticks: how long a moment lasts, (n,). Gives back one code for all of
+    it, with the straight way, and how long it takes."""
     far = moments * ticks
     run = torch.expm1(-far.unsqueeze(1) / mind.tau) / torch.expm1(-ticks.unsqueeze(1) / mind.tau)
     far = far.expand(hand.shape[:2])
@@ -35,7 +35,7 @@ def held(mind: Mind, hand, ticks, moments: int = REACH) -> tuple:
 
 
 def go(mind: Mind, state: dict, does, far) -> tuple:
-    """does, far: the moves of every ghost as one code, (K, n, KNOT), and how long they last, (K, n). Gives back where the ghosts come to on the two lower levels: states and partners, (K, 2, n, slots, pairs); and how
+    """does, far: the moves of every ghost, with the straight way or as one code alone, (K, n, ..), and how long they last, (K, n). Gives back where the ghosts come to on the two lower levels: states and partners, (K, 2, n, slots, pairs); and how
     they fare on the way there, as the mind tells it, (K, n, ..), and for how long, (K, n)."""
     many = lambda x: x.unsqueeze(0).expand(len(does), *x.shape)                                                                                                                               # noqa: E731
     above = mind.above(state["re"], state["im"], state["want"])
