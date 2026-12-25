@@ -16,7 +16,7 @@ import math
 
 import torch
 
-from .mind import DEED, N, TAU, Mind
+from .mind import DEED, HEARD, LAGS, N, TAU, Mind
 
 FADE, AFTER_END = math.exp(-1 / 100), .3                                                       # how much a tick of waiting costs, and what a new life counts for the old one
 GHOSTS, REACH = 8, 8                    # ghosts of a body, the first of which goes on as the hand does now; and how many moments they run ahead
@@ -26,20 +26,32 @@ NEARER, FRESH = 2., 1.                  # what it counts to bring a goal about; 
 
 @torch.no_grad()
 def held(mind: Mind, hand, ticks, moments: int = REACH) -> tuple:
-    """What a hand will have done that goes on doing the same. hand: what every ghost does in a moment, as the code of a move, (K, n, MOVE); ticks: how long a moment lasts, (n,). Gives back one code for all of
-    it, with the straight way, and how long it takes."""
-    far = moments * ticks
-    run = torch.expm1(-far.unsqueeze(1) / mind.tau) / torch.expm1(-ticks.unsqueeze(1) / mind.tau)
-    far = far.expand(hand.shape[:2])
-    return mind.stretch(hand.unsqueeze(2) * run.unsqueeze(-1), far), far
+    """What a hand will have done that goes on doing the same. hand: what every ghost does in a moment, as the code of a move, and what of that shows at once and in each of the moments after, (K, n, HEARD + LAGS * N);
+    ticks: how long a moment lasts, (n,). Gives back one code for all of it, with the straight way, and how long it takes."""
+    run, (heard, work) = adds_up(mind, ticks, moments), hand.split((HEARD, LAGS * N), -1)
+    far = (moments * ticks).expand(hand.shape[:2])
+    return mind.stretch(torch.cat([heard.unsqueeze(2) * run[..., :1], run @ work.unflatten(-1, (LAGS, N))], -1), far), far
+
+
+def adds_up(mind: Mind, ticks, moments: int):
+    """What is left along every trace of something that was done in each of so many moments, if it shows at once, or only so many moments later: (n, len(TAU), LAGS)."""
+    return torch.stack([torch.expm1(-((moments - late) * ticks).unsqueeze(1) / mind.tau) for late in range(LAGS)], -1) / torch.expm1(-ticks.unsqueeze(1) / mind.tau).unsqueeze(-1)
+
+
+def hands_do(one, two, at, n: int, feel, work):
+    """What several hands of every body do in a moment, (K, n, HEARD + LAGS * N). one, two: how far each of them turns every finger, and the square of it, (K, fingers); at: whose finger it is; feel, work: what the moves
+    of every finger are like, and what it has been found to bring about."""
+    k, i = torch.nonzero(two, as_tuple=True)                                                   # most of them turn few of their fingers
+    first, square = (torch.sparse_coo_tensor(torch.stack([k * n + at[i], i]), x[k, i], (len(one) * n, len(at)), check_invariants=False) for x in (one, two))
+    return torch.cat([first @ feel[:, :HEARD] + square @ feel[:, HEARD:], first @ work], 1).unflatten(0, (len(one), n))
 
 
 @torch.no_grad()
 def called_for(mind: Mind, aim, ticks, moments: int = REACH):
-    """What the goals of bodies call for: a row for each of them, (n, DEED), by which what a finger is known to bring about is weighed. That gives how much of the goal it would bring about if it were held for so many
-    moments, as far as this can be told in a straight line."""
-    run = torch.expm1(-(moments * ticks).unsqueeze(1) / mind.tau) / torch.expm1(-ticks.unsqueeze(1) / mind.tau)
-    return torch.einsum("nt,ntd->nd", run / mind.tau.sqrt(), (aim[:, :N] @ mind.lead[1].T).unflatten(1, (len(TAU), DEED)))
+    """What the goals of bodies call for: a row for each of them, (n, DEED + LAGS * N), by which what a finger is known to bring about is weighed, its words first. That gives how much of the goal it would bring about if it
+    were held for so many moments, as far as this can be told in a straight line."""
+    run, wish = adds_up(mind, ticks, moments) / mind.tau.sqrt().unsqueeze(-1), (aim[:, :N] @ mind.lead[1].T).unflatten(1, (len(TAU), DEED + N))
+    return torch.cat([torch.einsum("nt,ntd->nd", run[..., 0], wish[..., :DEED]), torch.einsum("ntl,ntd->nld", run, wish[..., DEED:]).flatten(1)], 1)
 
 
 def go(mind: Mind, state: dict, does, far) -> tuple:

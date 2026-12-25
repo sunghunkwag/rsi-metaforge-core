@@ -24,7 +24,7 @@ import torch                                                                    
 
 from .learn import WEIGHTS, Learner                                                            # noqa: E402
 from .life import MOST, Life                                                                   # noqa: E402
-from .memory import PER_LEVEL, STATE, T, Memory, glimpse                                               # noqa: E402
+from .memory import PER_LEVEL, STATE, T, Memory, glimpse, thin                                         # noqa: E402
 from .mind import CODE, LEVELS, MINE, N, SLOTS, WORDS, Mind                                    # noqa: E402
 from .push import Pushers                                                                      # noqa: E402
 from .ways import Ways                                                                         # noqa: E402
@@ -122,7 +122,7 @@ class Witness(Life):
             packs = {i: {**x, "stays": x["stays"] and i not in apart} for i, x in packs.items()}
             part = {"packs": packs, "pack": {v: self.pack_of[v] for v in mine}, "first": {v: w for v, w in self.first.items() if v in mine}, "came": {key: w for key, w in self.came.items() if key[0] in mine}}
             known = lambda v, k: not k or past(part, all_, v, k) is not None                   # noqa: B023, E731
-            out.append({**part, "stretches": {(v, k): {n: x for n, x in r.items() if n not in ("state", "codes")} if known(v, k) else r for (v, k), r in all_.items() if v in mine}})
+            out.append({**part, "stretches": {(v, k): {n: x for n, x in r.items() if n not in ("state", "codes", "feats")} if known(v, k) else r for (v, k), r in all_.items() if v in mine}})
         return out
 
 
@@ -262,15 +262,18 @@ class Reading:
         if (w := self.past(v, k)) is None:                                                     # what came before was not laid aside: it goes on from how it was found
             return r if "state" in r else None
         end = self.ends[w, k - 1]
-        codes, state = end["codes"], end["state"]
+        codes, state, feats, touched = (end[n] for n in ("codes", "state", "feats", "touched"))
         if (v, k) in self.part["came"]:                                                        # what all copies have found out about their fingers since they parted, as in life.follow
             first = self.part["first"].get(v, v)
             all_ = [self.ends[u, k - 1] for u in sorted({u for u, f in self.part["first"].items() if f == first}) if (u, k - 1) in self.ends]
             most = sum(e["used"] for e in all_)
             codes = codes.copy()
             codes[:, :CODE] = np.where(most > 0, sum(e["codes"][:, :CODE] * e["used"] for e in all_) / np.maximum(most, 1e-6), codes[:, :CODE])
+            wide = lambda x: x[..., None, None]                                                # noqa: E731
+            feats, touched = np.where(wide(most) > 0, sum(e["feats"] * wide(e["used"]) for e in all_) / np.maximum(wide(most), 1e-6), feats), np.any([e["touched"] for e in all_], 0)
+            feats[:, 2:] = end["feats"][:, 2:]                                                 # the steps that the upper levels are in go on in the words in which they began
             state = {**state, "links": self.goes_on(w, k - 1)}
-        return {**r, "state": state, "codes": codes}
+        return {**r, "state": state, "codes": codes, "feats": thin(feats, touched)}
 
     def goes_on(self, v: int, k: int) -> np.ndarray:
         """The connections with which a body leaves a stretch: where its copies come together afterwards, or leave the world, what all of them have learned."""
@@ -291,7 +294,8 @@ class Reading:
             used = use[a:z]
             if k and "fork" not in r and (v, k) not in self.part["came"] and (w := self.past(v, k)) is not None:
                 used = used + self.ends[w, k - 1]["used"]
-            self.ends[v, k] = {"state": {n: (s[n][:, i] if n in PER_LEVEL else s[n][i]).numpy().copy() for n in STATE}, "codes": codes[a:z].numpy().copy(), "used": used}
+            self.ends[v, k] = {"state": {n: (s[n][:, i] if n in PER_LEVEL else s[n][i]).numpy().copy() for n in STATE}, "codes": codes[a:z].numpy().copy(), "used": used,
+                               **{n: o[n][a:z].numpy().copy() for n in ("feats", "touched")}}
 
     def go_through(self, packs: list, before: dict):
         """before: what former visitors of the same worlds were left with, name -> connections."""
@@ -370,7 +374,7 @@ class Reading:
             seen = [learner.fork(o, one) for _ in range(TIMES)]
             if any(s[2][:, 1].any() for s in seen):
                 out["hand"][key], out["whose"][key] = sum(s[2] for s in seen), np.mean([s[1] for s in seen], 0)
-            words = b["codes"][o["moves"].used][:, :CODE]                                      # as they were known at the end of the stretch before
+            words = b["codes"][o["moves"].used][:, :CODE], o["moves"].before[o["moves"].used]  # as they were known at the end of the stretch before
             for name, known in (("told", None), ("found", words if key[1] else None)):
                 if name == "told" or key[1]:
                     _, share = learner.lesson(o, b, [(u, who, known)])
@@ -392,7 +396,7 @@ class Reading:
             batch = [{**self.part["stretches"][key], "state": {}, "codes": np.zeros((self.part["stretches"][key]["fingers"], WORDS), np.float32)} for key in keys]
             b = self.learner._put(batch, [], 0)
             b["hands"] = [list(range(len(batch)))]
-            told = [x for _, x in (self.learner.daily(b, {"y": torch.stack([self.sights[key] for key in keys], 2)}) for _ in range(TIMES)) if x]
+            told = [x for _, x in (self.learner.daily(b, {"y": torch.stack([self.sights[key] for key in keys], 2)}, True) for _ in range(TIMES)) if x]
             if told:
                 self.out["same"][first, 0] = np.mean(told, 0)
 

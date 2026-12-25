@@ -9,10 +9,11 @@ import zlib
 import numpy as np
 import torch
 
-from .mind import CODE, KNOT, LATE, LEVELS, N, OFFER, SIGHT, SIGN, TAU
+from .mind import CODE, KNOT, LAGS, LATE, LEVELS, MOVE, N, OFFER, SIDES, SIGHT, SIGN, TAU, Mind
 from .worlds import FINGERS, PIECE, WHERE
 
 T = 64                                  # moments in a stretch
+HALVES = np.array([t.bit_count() % 2 for t in range(T)])                                       # which half of what is known of its fingers a moment teaches: each of them as often, in whatever rhythm a finger is used
 STATE = ("re", "im", "a_re", "a_im", "q", "trace", "since", "clock", "felt", "want", "read", "heed", "links", "way", "hint", "hope")
 PER_LEVEL = {"re", "im", "a_re", "a_im", "q", "trace", "since", "clock", "felt", "want"}
 
@@ -143,11 +144,38 @@ class Memory:
 
 
 def mended(state: dict) -> dict:
-    """From before every level heard of the moves in words of its own: what two traces told then, one from the beginning of the visit and one from there to the anchor, is told by one that begins at the anchor."""
-    if "a_trace" not in state:
-        return state
-    fade = np.exp(-np.asarray(state["since"], np.float32)[..., None] / np.array(TAU, np.float32))[..., None]
-    return {**{k: v for k, v in state.items() if k != "a_trace"}, "trace": np.asarray(state["trace"], np.float32) - fade * np.asarray(state["a_trace"], np.float32)}
+    """From before every level heard of the moves in words of its own: what two traces told then, one from the beginning of the visit and one from there to the anchor, is told by one that begins at the anchor. And from
+    before moves left a trace of all that their fingers bring about: that part of it is empty."""
+    if "a_trace" in state:
+        fade = np.exp(-np.asarray(state["since"], np.float32)[..., None] / np.array(TAU, np.float32))[..., None]
+        state = {**{k: v for k, v in state.items() if k != "a_trace"}, "trace": np.asarray(state["trace"], np.float32) - fade * np.asarray(state["a_trace"], np.float32)}
+    if "trace" in state and (less := MOVE - state["trace"].shape[-1]):
+        state = {**state, "trace": np.pad(np.asarray(state["trace"]), [(0, 0)] * (state["trace"].ndim - 1) + [(0, less)])}
+    return state
+
+
+def thin(feats: np.ndarray, touched: np.ndarray) -> tuple:
+    """What the fingers of a body have been found to bring about, as it is kept: only of those of which anything is known, and every row of it in steps of a hundredth of its largest number. What an upper level believed
+    when its step began is kept where something else is believed by now."""
+    which = np.flatnonzero(touched)
+    x = feats[which]
+    most = np.abs(x).max(-1, initial=1e-9)
+    other = np.abs(x[:, 2:] - Mind.work(torch.from_numpy(x)).numpy()[:, None]).max(-1) > .01 * most[:, :2].max(1, keepdims=True)
+    rows = np.flatnonzero(np.concatenate([np.ones_like(other, shape=(len(x), 2, LAGS)), other], 1))
+    x, most = x.reshape(-1, N)[rows], most.reshape(-1)[rows]
+    return which.astype(np.int16), rows.astype(np.int32), most.astype(np.float32), np.rint(x / most[:, None] * 127).astype(np.int8)
+
+
+def thick(kept: tuple | None, fingers: int) -> tuple:
+    """And all of it again, (fingers, SIDES, LAGS, N), and of which of them anything is known."""
+    feats, touched = np.zeros((fingers, SIDES, LAGS, N), np.float32), np.zeros(fingers, bool)
+    if kept is not None:
+        which, rows, most, x = kept
+        full = np.full((len(which) * SIDES * LAGS, N), np.nan, np.float32)
+        full[rows] = x * (most[:, None] / 127)
+        full = full.reshape(-1, SIDES, LAGS, N)
+        feats[which], touched[which] = np.where(np.isnan(full), Mind.work(torch.from_numpy(full)).numpy()[:, None], full), True
+    return feats, touched
 
 
 def fold(x: np.ndarray):
@@ -250,12 +278,16 @@ def put_together(batch: list, glimpses: list, now: int, born: dict, device="cpu"
     out["owner"], out["base"] = torch.from_numpy(np.arange(bodies).repeat(many)).to(device), base.tolist()
     out["codes"] = torch.from_numpy(np.concatenate([r["codes"] for r in batch]).astype(np.float32)).to(device)
     out["signs"] = torch.from_numpy(np.concatenate([r["signs"] for r in batch]).astype(np.float32)).to(device)
+    out["feats"], out["touched"] = (torch.from_numpy(np.concatenate(x)).to(device) for x in zip(*(thick(r.get("feats"), r["fingers"]) for r in batch)))
     pressed, free = [], []
     for b, r in enumerate(batch):
         none = 4 if r["joints"] else -1                                                        # no turn, no finger
         before = np.zeros((0, *r["turn"].shape[1:]), np.int64) if r["before"] is None else np.atleast_2d(r["before"]) if r["joints"] else r["before"]    # the newest comes first; there was a time when less was kept
         seq = np.concatenate([np.full((1 + LATE - len(before), *before.shape[1:]), none), before[::-1], r["turn"][:-1]]).astype(np.int64)
         last = np.stack([seq[LATE - i:len(seq) - i] for i in range(1 + LATE)], 1)              # (T, 1 + LATE, ..): what was done just before every moment, and before that
+        life, now_ = np.concatenate([np.zeros(1 + LATE, int), r["jump"].cumsum()]), np.arange(T) + LATE
+        for i in range(1, 1 + LATE):                                                           # what was done in a former life shows nothing in this one
+            last[life[now_] > life[now_ - i], i] = none
         if r["joints"]:
             t = np.arange(r["before"] is None, T)
             pressed.append(rows_of_joints(last[t], t, b, base[b]))
@@ -308,4 +340,4 @@ def sort_pressed(parts: list, moments: int, device) -> dict:
     return {"rows": torch.from_numpy(row[order]).to(device), "body": torch.from_numpy(body[order]).to(device), "w": torch.from_numpy(w[order]).to(device), "cut": np.searchsorted(t[order], np.arange(moments + 1)).tolist()}
 
 
-__all__ = ["CODE", "FINGERS", "LEVELS", "Memory", "PIECE", "SIGN", "STATE", "T", "WHERE", "fold", "glimpse", "mended", "pack", "put_together", "rows_of_buttons", "rows_of_joints", "sort_pressed"]
+__all__ = ["CODE", "FINGERS", "HALVES", "LEVELS", "Memory", "PIECE", "SIGN", "STATE", "T", "WHERE", "fold", "glimpse", "mended", "pack", "put_together", "rows_of_buttons", "rows_of_joints", "sort_pressed", "thick", "thin"]
