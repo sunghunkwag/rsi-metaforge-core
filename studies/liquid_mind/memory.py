@@ -9,7 +9,7 @@ import zlib
 import numpy as np
 import torch
 
-from .mind import CODE, KNOT, LEVELS, N, OFFER, SIGN
+from .mind import CODE, KNOT, LEVELS, N, OFFER, SIGHT, SIGN
 from .worlds import FINGERS, PIECE, WHERE
 
 T = 64                                  # moments in a stretch
@@ -138,6 +138,7 @@ def put_together(batch: list, glimpses: list, now: int, born: dict, device="cpu"
     led = np.stack([np.broadcast_to(r.get("led", False), T) for r in batch], 1).copy()         # (T, B): where somebody else moved the hand
     led[:-1] &= (one["dt"][1:] <= 16) & ~one["jump"][1:]                                       # what was done in a long while is no single move, and none is made while a world begins anew
     led[-1] = False                                                                            # what was done last came to be known only when the stretch was over
+    out["moved"] = torch.from_numpy(np.stack([r.get("moved", np.zeros(SIGHT)) for r in batch]).astype(np.float32)).to(device)    # what was seen moving just before
     out["own"], out["led"] = torch.tensor([bool(r.get("own", False)) for r in batch], device=device), torch.from_numpy(led).to(device)
     out["old_goal"] = torch.tensor(["brought" not in r for r in batch], device=device)         # from before a goal was a change: it was a place
     out["world"] = np.unique([r["name"] for r in batch], return_inverse=True)[1]
@@ -187,7 +188,7 @@ def put_together(batch: list, glimpses: list, now: int, born: dict, device="cpu"
             t = np.arange(1, T) if r["before"] is None else np.arange(T)
             pressed.append(rows_of_joints(turn[:len(t)], t, b, base[b]))
         else:
-            seq = np.concatenate([np.full(3, -1) if r["before"] is None else r["before"], r["turn"][:-1]]).astype(np.int64)
+            seq = np.concatenate([np.full(3, -1) if r["before"] is None else r["before"][::-1], r["turn"][:-1]]).astype(np.int64)    # before: the newest comes first
             pressed.append(rows_of_buttons(np.stack([seq[2:], seq[1:-1], seq[:-2]], 1), np.arange(T), np.full(T, b), np.full(T, base[b])))
         if r["free_t"] is None:
             t, f = np.repeat(np.arange(T), r["fingers"]), np.tile(np.arange(r["fingers"]), T)

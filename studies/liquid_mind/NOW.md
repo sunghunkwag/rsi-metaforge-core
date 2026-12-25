@@ -21,6 +21,9 @@ behind it: a fenced Python interpreter, the Metamath checker, a reader of molecu
 
 **What came last.**
 
+* What four readers found by trials of their own is mended. A skill that was called ends when its time is over; before, the uppermost one never did, and lay on top for the rest of the visit. Learning sees with
+  the same eye as living: both go by the running mean and spread of what comes in. What ghosts, dreams and inner steps have reckoned teaches skill and thought, and nothing of it gets into the world model. Earlier
+  selves read what lies before them with their own eyes. How long a moment lasts is told by the last few. A world in which helpers have died three times stays closed.
 * Thought walks through its memory. Where a stretch of moves that it has in mind would lead, it reads the notes that lie there and what this visit has taught of such a place, and goes on from there.
 * Hope is asked where a ghost has come to: its plastic sheet takes its keys from the lower states, which ghosts have as well. So what a visit has taught of what pays moves the hand at once.
 * Of the numbers in the state of a plastic connection two act, one that is quick and one that lasts. Before, what the first minutes of a visit had taught was gone after some dozen moments.

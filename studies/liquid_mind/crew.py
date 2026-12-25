@@ -179,7 +179,7 @@ class Crew:
         self.room, self.now = share(seats, pieces)
         self.pipes, self.jobs, self.term = [None] * hands, [None] * hands, [0] * hands         # term: how often a new helper has taken this place; what the last one held is gone with it
         self.order = [deque() for _ in range(hands)]                                           # what still has to be sent to every helper; one thing at a time, or both sides wait for each other
-        self.busy, self.answers, self.asked, self.held = [None] * hands, {}, 0, np.zeros(hands)     # held: megabytes in the hands of every helper
+        self.busy, self.answers, self.asked, self.held, self.fatal = [None] * hands, {}, 0, np.zeros(hands), set()    # held: megabytes in the hands of every helper; fatal: what helpers have died over
         for hand in range(hands):
             self._hire(hand)
 
@@ -193,6 +193,7 @@ class Crew:
     def _bury(self, hand: int) -> int:
         """Another helper for one that has died or does not answer; the number of the pack it was busy with. What was asked of it stays without an answer."""
         self._sweep(self.jobs[hand])
+        self.fatal.add(self.busy[hand])
         for number in [self.busy[hand]] + [n for n, _ in self.order[hand]]:
             if number is not None:
                 self.answers[number] = Gone
@@ -213,7 +214,9 @@ class Crew:
         except OSError:
             pass
         self.jobs[hand].join(patience)
+        busy = self.busy[hand]
         self._bury(hand)
+        self.fatal.discard(busy)                                                               # it had to go, whatever it was busy with
 
     def weigh(self, hand: int) -> float:
         """Megabytes a helper holds at this moment, as the system counts them."""

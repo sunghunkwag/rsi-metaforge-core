@@ -36,7 +36,7 @@ def main():
     a.add_argument("--device", default="cuda:0" if gpus else "cpu", help="where the mind lives")
     a.add_argument("--devices", default=",".join(f"cuda:{i}" for i in range(gpus)) or "cpu,cpu,cpu,cpu", help="where it learns, one process for each")
     a.add_argument("--seats", type=int, default=384 if gpus else 224)
-    a.add_argument("--batch", type=int, default=256 * gpus or 64, help="stretches in one update")
+    a.add_argument("--batch", type=int, default=192 * gpus or 64, help="stretches in one update; each of them takes some 35 megabytes where it is learned from")
     a.add_argument("--again", type=float, default=0 if gpus else 3, help="how often a stretch is learned from once more; 0: as often as the machine allows")
     a.add_argument("--room", type=float, default=4 if gpus else .8, help="gigabytes of memory for what was lived")
     a.add_argument("--leave", type=float, default=2.2, help="gigabytes of memory that new worlds leave to others")

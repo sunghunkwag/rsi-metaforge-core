@@ -57,7 +57,11 @@ class SIGReg(nn.Module):
 
 
 class Projector(nn.Module):
-    """How every encoder ends: slot by slot, each slot with weights of its own and a glance at the whole, through a BatchNorm into a free linear layer."""
+    """How every encoder ends: slot by slot, each slot with weights of its own and a glance at the whole, through a BatchNorm into a free linear layer.
+
+    What comes out is the same in learning as in living: both take the running mean and spread. A part of an update holds a few stretches from a few worlds, and by their own mean and spread the same sight would
+    look different every time, and never as it looks to a body. The gradient still runs through the mean and spread of the part, which is what keeps the scale of the weights before it out of the game (batch
+    renormalization, Ioffe 2017, without bounds)."""
 
     def __init__(self, wide_in: int, slots: int, wide_out: int, hidden: int, glance: int = 48):
         super().__init__()
@@ -71,8 +75,17 @@ class Projector(nn.Module):
     def forward(self, x):                                                                      # (rows, wide_in) -> (rows, slots * wide_out)
         n = len(x)
         h = torch.cat([x.view(n, self.slots, self.per), self.glance(x).unsqueeze(1).expand(-1, self.slots, -1)], -1).transpose(0, 1)
-        h = F.gelu(self.norm(torch.bmm(h, self.a.to(h.dtype)).transpose(0, 1).reshape(n, -1).float()))
-        h = h.view(n, self.slots, -1).transpose(0, 1)
+        h = torch.bmm(h, self.a.to(h.dtype)).transpose(0, 1).reshape(n, -1).float()
+        if self.training:
+            o = self.norm
+            with torch.no_grad():
+                mean, wide = o.running_mean.clone(), (o.running_var + o.eps).sqrt()
+                more, off = (h.var(0, unbiased=False) + o.eps).sqrt() / wide, (h.mean(0) - mean) / wide
+            h = F.batch_norm(h, o.running_mean, o.running_var, None, None, True, o.momentum, o.eps)
+            h = torch.addcmul(o.bias, torch.addcmul(off, h, more), o.weight)
+        else:
+            h = self.norm(h)
+        h = F.gelu(h).view(n, self.slots, -1).transpose(0, 1)
         return torch.bmm(h, self.b).transpose(0, 1).reshape(n, -1) + self.shift
 
 

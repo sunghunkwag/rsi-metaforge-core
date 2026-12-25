@@ -29,6 +29,8 @@ FAR = ((1, 16), (4, 63), (16, 63))                                              
 SAMPLES, IFS, TWO, LATER = 384, 256, 8, 24
 DREAMS = 48                                                                                    # dreamed bodies in a part
 KEPT = ("re", "im", "q", "trace", "want", "since", "clock", "felt", "read", "heed", "links", "way", "hint", "hope")
+RECKONED = ("what_if", "practice", "dream", "ahead", "thought")                                # what ghosts, dreams and inner steps have to say, and the weights it is for
+SKILL = ("core_", "finger_", "op_", "seen.", "recall.", "ask.", "more.", "call_core.", "call_code.", "call_out.")
 
 
 def news_of(gain, cost, ended, jump, dt, count, age):
@@ -49,6 +51,7 @@ class Learner:
         for a, z in [*zip(self.still.parameters(), mind.parameters()), *zip(self.still.buffers(), mind.buffers())]:
             a.data = z.data
         self.still.requires_grad_(False)
+        self.skill = [p for name, p in mind.named_parameters() if name.startswith(SKILL)]
         self.sig = SIGReg().to(self.device)
         self.dice = np.random.default_rng([seed, 5])
 
@@ -61,8 +64,8 @@ class Learner:
         size = b["size"].rsqrt().unsqueeze(-1)
         grid = d[:many].view(T + 1, b["bodies"], SIGHT) * size[:b["bodies"]]
         stir = self.mind.give(self.mind.notice(b["piece"][b["new"]], b["piece"][b["was"]], b["where"][b["new"]]))
-        stir = torch.zeros(many, SIGHT, device=f.device).index_add(0, b["stirs"], stir).view_as(grid) * size[:b["bodies"]]
-        return grid.cumsum(0), grid[1:], d[many:-1] * size[b["bodies"]:], stir
+        stir = torch.zeros(many, SIGHT, device=f.device).index_add(0, b["stirs"], stir).view_as(grid)[1:] * size[:b["bodies"]]
+        return grid.cumsum(0), grid[1:], d[many:-1] * size[b["bodies"]:], torch.cat([b["moved"].unsqueeze(0), stir])
 
     def live_again(self, b: dict) -> dict:
         mind, bodies = self.mind, b["bodies"]
@@ -239,7 +242,8 @@ class Learner:
         # what kept helping in worlds that have nothing in common becomes what every body is born with
         loss["born"] = .5 * (taught[1].to(dev) * (mind.born - taught[0].to(dev)).square()).sum() / LEVELS if taught is not None else torch.zeros((), device=dev)
         loss.update(more)
-        sum(loss.values()).backward()
+        sum(loss[k] for k in RECKONED).backward(inputs=self.skill, retain_graph=True)          # what was only reckoned teaches skill and thought, and nothing of it gets into the world model
+        sum(v for k, v in loss.items() if k not in RECKONED).backward()
         with torch.no_grad():
             sign.update({k: float(v.detach()) for k, v in loss.items()})
             sign.update(signs)

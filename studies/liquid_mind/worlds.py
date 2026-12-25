@@ -547,7 +547,8 @@ class Pack:
         for _ in range(ticks):
             sight, g, c, e, u, can = self.engine.step(raw)
             self.log.append(raw.astype(np.int16 if self.buttons else np.float32))
-            gain, cost, ended, cut, steps = gain + g, cost + c, ended | e, cut | u, steps + 1
+            gain, cost = (x + np.nan_to_num(np.asarray(more, np.float32), nan=0., posinf=0., neginf=0.) for x, more in ((gain, g), (cost, c)))    # where a simulation breaks apart, nothing is gained
+            ended, cut, steps = ended | e, cut | u, steps + 1
             did = 0. if not self.led else did + self.engine.did / ticks if self.joints else self.engine.did if ticks == 1 else np.full(b, -1)
             if can is not None:                                                                # what may be done has changed; the same move may be forbidden now
                 break
