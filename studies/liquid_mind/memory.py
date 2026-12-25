@@ -9,12 +9,12 @@ import zlib
 import numpy as np
 import torch
 
-from .mind import CODE, KNOT, LEVELS, N, OFFER, SIGHT, SIGN
+from .mind import CODE, KNOT, LEVELS, N, OFFER, SIGHT, SIGN, TAU
 from .worlds import FINGERS, PIECE, WHERE
 
 T = 64                                  # moments in a stretch
-STATE = ("re", "im", "a_re", "a_im", "q", "trace", "a_trace", "since", "clock", "felt", "want", "read", "heed", "links", "way", "hint", "hope")
-PER_LEVEL = {"re", "im", "a_re", "a_im", "q", "a_trace", "since", "clock", "felt", "want"}
+STATE = ("re", "im", "a_re", "a_im", "q", "trace", "since", "clock", "felt", "want", "read", "heed", "links", "way", "hint", "hope")
+PER_LEVEL = {"re", "im", "a_re", "a_im", "q", "trace", "since", "clock", "felt", "want"}
 
 
 class Memory:
@@ -114,6 +114,14 @@ class Memory:
         return [self.visits[r["visit"]][int(k)] for k in ks]
 
 
+def mended(state: dict) -> dict:
+    """From before every level heard of the moves in words of its own: what two traces told then, one from the beginning of the visit and one from there to the anchor, is told by one that begins at the anchor."""
+    if "a_trace" not in state:
+        return state
+    fade = np.exp(-np.asarray(state["since"], np.float32)[..., None] / np.array(TAU, np.float32))[..., None]
+    return {**{k: v for k, v in state.items() if k != "a_trace"}, "trace": np.asarray(state["trace"], np.float32) - fade * np.asarray(state["a_trace"], np.float32)}
+
+
 def fold(x: np.ndarray):
     """A row of moments in which little changes: when it changes, and to what."""
     new = np.flatnonzero(np.concatenate([[True], (x[1:] != x[:-1]).reshape(len(x) - 1, -1).any(1)]))
@@ -192,7 +200,7 @@ def put_together(batch: list, glimpses: list, now: int, born: dict, device="cpu"
     many = np.array([r["fingers"] for r in batch])
     base = np.concatenate([[0], np.cumsum(many)])
     out["owner"] = torch.from_numpy(np.arange(bodies).repeat(many)).to(device)
-    out["codes"] = torch.from_numpy(np.concatenate([r["codes"] for r in batch]).astype(np.float32)).to(device)
+    out["codes"] = torch.from_numpy(np.concatenate([np.tile(r["codes"], LEVELS) if r["codes"].shape[1] == CODE else r["codes"] for r in batch]).astype(np.float32)).to(device)    # there was a time when all levels had the same words
     out["signs"] = torch.from_numpy(np.concatenate([r["signs"] for r in batch]).astype(np.float32)).to(device)
     pressed, free = [], []
     for b, r in enumerate(batch):
@@ -220,7 +228,8 @@ def put_together(batch: list, glimpses: list, now: int, born: dict, device="cpu"
     out["free_cut"] = np.searchsorted(t, np.arange(T + 1)).tolist()
     # the state every body was in, and the states at the glimpses
     for name, rs in (("state", batch), ("far", [r for _, r in glimpses])):
-        out[name] = {k: torch.from_numpy(np.stack([r["state"].get(k, born[k]) for r in rs], 1 if k in PER_LEVEL else 0).astype(np.float32)).to(device) for k in STATE} if rs else None
+        states = [mended(r["state"]) for r in rs]
+        out[name] = {k: torch.from_numpy(np.stack([s.get(k, born[k]) for s in states], 1 if k in PER_LEVEL else 0).astype(np.float32)).to(device) for k in STATE} if rs else None
         for k in ("clock0", "lives0"):
             out[name + "_" + k] = torch.tensor([r[k] for r in rs], dtype=torch.float32, device=device)
     out["far_of"] = torch.tensor([b for b, _ in glimpses], dtype=torch.long, device=device)
@@ -251,4 +260,4 @@ def sort_pressed(parts: list, moments: int, device) -> dict:
     return {"rows": torch.from_numpy(row[order]).to(device), "body": torch.from_numpy(body[order]).to(device), "w": torch.from_numpy(w[order]).to(device), "cut": np.searchsorted(t[order], np.arange(moments + 1)).tolist()}
 
 
-__all__ = ["CODE", "FINGERS", "LEVELS", "Memory", "PIECE", "SIGN", "STATE", "T", "WHERE", "fold", "glimpse", "pack", "put_together", "rows_of_buttons", "rows_of_joints", "sort_pressed"]
+__all__ = ["CODE", "FINGERS", "LEVELS", "Memory", "PIECE", "SIGN", "STATE", "T", "WHERE", "fold", "glimpse", "mended", "pack", "put_together", "rows_of_buttons", "rows_of_joints", "sort_pressed"]

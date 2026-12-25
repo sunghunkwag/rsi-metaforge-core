@@ -31,7 +31,7 @@ def held(mind: Mind, hand, ticks, moments: int = REACH) -> tuple:
     far = moments * ticks
     run = torch.expm1(-far.unsqueeze(1) / mind.tau) / torch.expm1(-ticks.unsqueeze(1) / mind.tau)
     far = far.expand(hand.shape[:2])
-    return mind.stretch(hand.unsqueeze(2) * run.unsqueeze(-1), torch.zeros(1, device=hand.device), far), far
+    return mind.stretch(hand.unsqueeze(2) * run.unsqueeze(-1), far), far
 
 
 def go(mind: Mind, state: dict, does, far) -> tuple:

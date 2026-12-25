@@ -1,7 +1,8 @@
 """The slow weights of the mind and what happens in one moment.
 
 A moment: what the body just did is read off the codes of the fingers it used; every level foresees its own latent from its last anchor, over the time that has passed and the moves made since; what it
-sees corrects the state; surprise says how fast. One small liquid cell does all of it, on every level, for one moment or for five hundred. Living and learning call the very same `beat`.
+sees corrects the state; surprise says how fast. What has come of a move is written into the codes of the fingers that made it. So every level hears of the moves in the words that it knew at its anchor: in
+later words it would be told what came of them, and nobody would have to know beforehand what a finger does. One small liquid cell does all of it, on every level, for one moment or for five hundred. Living and learning call the very same `beat`.
 
 Beside the slow weights every body has thin sheets of plastic connections, one for every level and one for hope. They add to what is foreseen and to what is done, and all of them change at every moment by one
 shared law, itself a small liquid cell that is only told what passed through, what was not foreseen, and how utility moved. Surprise rewrites them faster and lets a level take in faster what has come; what goes on by
@@ -31,6 +32,7 @@ WIDE = 256                              # the hidden layer of the liquid cell, a
 GIVE = 24                               # what one piece gives to a slot
 SIGHT = SLOTS * GIVE
 CODE, SIGN = 16, 8                      # what a finger has turned out to do, and a mark without meaning that tells untried fingers apart
+WORDS = LEVELS * CODE                   # what is known of a finger now, and what was known of it when the steps began that the upper levels are in
 TOUCH, KNOT = 32, 16                    # a move as the levels hear of it, and a stretch of moves as one code
 TAU = (1., 6., 40., 250.)               # how long the traces of moves last
 NEWS = 8
@@ -214,16 +216,15 @@ class Mind(nn.Module):
         """What a level expects to be wrong by in the very end, (L, n). Whoever is still more wrong than that is lost, and a new step begins."""
         return F.softplus(clock[..., :2]).sum(-1) * self.spread.view(-1, *[1] * (clock.dim() - 2))
 
-    def stretch(self, now, then, dt):
-        """The moves made between two times, as one code; both traces run from the beginning of the visit."""
-        fade = torch.exp(-dt.unsqueeze(-1) / self.tau)
-        seg = (now - fade.unsqueeze(-1) * then) / (1 + self.tau * (1 - fade)).unsqueeze(-1)
+    def stretch(self, run, dt):
+        """The moves made in so long a time, as one code. run: the trace that they have left since it began."""
+        seg = run / (1 - self.tau * torch.expm1(-dt.unsqueeze(-1) / self.tau)).unsqueeze(-1)
         return self.knit_norm(self.knit(torch.cat([seg.flatten(-2), torch.log1p(dt).unsqueeze(-1)], -1)))
 
-    def move(self, code, sign, w, body, bodies: int):
-        """What bodies did, from the codes of the fingers they used and how far they turned them."""
-        f = self.touch(torch.cat([code, sign], 1))
-        return torch.zeros(bodies, TOUCH, device=f.device).index_add(0, body, f[:, :TOUCH] * w[:, :1] + f[:, TOUCH:] * w[:, 1:2])
+    def move(self, words, sign, w, body, bodies: int):
+        """What bodies did, from the codes of the fingers they used and how far they turned them, as every level hears of it: (L, bodies, TOUCH)."""
+        f = self.touch(torch.cat([words.view(-1, LEVELS, CODE).transpose(0, 1), sign.expand(LEVELS, -1, -1)], -1))
+        return torch.zeros(LEVELS, bodies, TOUCH, device=f.device).index_add(1, body, f[..., :TOUCH] * w[:, :1] + f[..., TOUCH:] * w[:, 1:2])
 
     def above(self, re, im, want):
         """What every level hears from the one above it: its state, and what it wants."""
@@ -247,8 +248,8 @@ class Mind(nn.Module):
     def start(self, bodies: int, device=None) -> dict:
         """The state of a body that has just arrived. Codes and marks of its fingers are kept apart, because bodies have different numbers of them."""
         z, by = torch.zeros(LEVELS, bodies, SLOTS, PAIRS, device=device), {"device": device}
-        return {"re": z, "im": z.clone(), "a_re": z.clone(), "a_im": z.clone(), "q": torch.ones(LEVELS, bodies, SLOTS, **by), "trace": torch.zeros(bodies, len(TAU), TOUCH, **by),
-                "a_trace": torch.zeros(LEVELS, bodies, len(TAU), TOUCH, **by), "since": torch.zeros(LEVELS, bodies, **by), "clock": torch.zeros(LEVELS, bodies, 3, **by),
+        return {"re": z, "im": z.clone(), "a_re": z.clone(), "a_im": z.clone(), "q": torch.ones(LEVELS, bodies, SLOTS, **by), "trace": torch.zeros(LEVELS, bodies, len(TAU), TOUCH, **by),
+                "since": torch.zeros(LEVELS, bodies, **by), "clock": torch.zeros(LEVELS, bodies, 3, **by),
                 "felt": torch.zeros(LEVELS, bodies, 3, **by), "want": torch.zeros(LEVELS, bodies, KNOT, **by), "read": torch.zeros(bodies, READ, **by),
                 "heed": torch.zeros(bodies, 3, **by),
                 "links": self.born.detach().expand(bodies, -1, -1).clone(), "way": torch.zeros(bodies, KEYS, **by), "hint": torch.zeros(bodies, WAYS, **by), "hope": torch.zeros(bodies, **by)}
@@ -296,13 +297,11 @@ class Mind(nn.Module):
 
     def beat(self, s: dict, codes, now: dict):
         """state, codes of all fingers, and what came -> state and codes afterwards, and what else is worth keeping of this moment. first: what slow weights and plastic connections alone did not foresee."""
-        bodies = s["trace"].shape[0]
-        code = codes.index_select(0, now["rows"])
-        m = self.move(code, now["sign"], now["w"], now["body"], bodies) + self.call_move(now["want"][1] * now["begun"].unsqueeze(-1))
-        dt = now["dt"]
-        trace = s["trace"] * torch.exp(-dt.unsqueeze(-1) / self.tau).unsqueeze(-1) + m.unsqueeze(1)
+        dt, words = now["dt"], codes.index_select(0, now["rows"])
+        m = self.move(words, now["sign"], now["w"], now["body"], s["trace"].shape[1]) + self.call_move(now["want"][1] * now["begun"].unsqueeze(-1))
+        trace = s["trace"] * torch.exp(-dt.unsqueeze(-1) / self.tau).unsqueeze(-1) + m.unsqueeze(2)
         since = s["since"] + dt
-        mu = self.stretch(trace, s["a_trace"], since)
+        mu = self.stretch(trace, since)
         read = s["read"]                                                                       # what was written where it stood a moment ago
         # every level foresees from its anchor; what this body has learned in this visit adds to it
         above, anchor = self.above(s["re"], s["im"], now["want"]), torch.cat([s["a_re"].flatten(-2), s["a_im"].flatten(-2)], -1)
@@ -338,14 +337,17 @@ class Mind(nn.Module):
         told = [v.detach() for v in (k, p, torch.cat([d, (moved.unsqueeze(-1) * self.tell_hope.T).unsqueeze(1)], 1))] + [moved, quick]
         links = checkpoint(self.change, s["links"], *told, use_reentrant=False, preserve_rng_state=False) if torch.is_grad_enabled() else self.change(s["links"], *told)
         scribe = self.scribe(h)
-        new = {"re": re, "im": im, "a_re": torch.where(wide, re, s["a_re"]), "a_im": torch.where(wide, im, s["a_im"]), "q": q, "trace": trace, "a_trace": torch.where(wide, trace, s["a_trace"]),
+        new = {"re": re, "im": im, "a_re": torch.where(wide, re, s["a_re"]), "a_im": torch.where(wide, im, s["a_im"]), "q": q, "trace": trace.masked_fill(wide, 0),
                "since": since.masked_fill(now["tick"], 0), "clock": torch.where(tick, clock, s["clock"]), "felt": clock, "want": now["want"], "read": read,
                "heed": Ajar.apply(scribe[:, :3]), "links": links, "way": way, "hint": self.lean_on(way, self.sheets(links)[:, -1]), "hope": hope}
         # the fingers learn what they have done
-        eff = F.silu(now["effect"] + self.effect(first[0].flatten(-2)))
+        eff, code = F.silu(now["effect"] + self.effect(first[0].flatten(-2))), words[:, :CODE]
         u = F.silu(self.hand_in(torch.cat([code, now["sign"], now["w"]], 1))) * eff.index_select(0, now["body"])
         goal, rate = self.hand_out(u).chunk(2, -1)                                             # a code is part of what it is told next: without a bound it would grow by itself
-        codes = codes.index_add(0, now["rows"], drift(code, 4 * torch.tanh(goal / 4), F.softplus(rate) * now["w"][:, 2:]) - code)
+        known = codes[:, :CODE].index_add(0, now["rows"], drift(code, 4 * torch.tanh(goal / 4), F.softplus(rate) * now["w"][:, 2:]) - code)
+        # and where an upper level has ended its step, it goes on with the words as they are by now
+        late = F.pad(now["tick"][1:], (0, 1)).index_select(1, now["owner"]).T.unsqueeze(-1)
+        codes = torch.cat([known, torch.where(late, known.unsqueeze(1), codes[:, CODE:].view(-1, LEVELS - 1, CODE)).flatten(1)], 1)
         return new, codes, {"wrong": wrong, "h_fore": h_fore[0], "note": 2 * torch.tanh(.5 * scribe[:, 3:]), "moved": moved, "did": mu, "first": first.flatten(-2), "adds": adds.detach()}
 
     @staticmethod

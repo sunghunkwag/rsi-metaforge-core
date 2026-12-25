@@ -21,6 +21,15 @@ behind it: a fenced Python interpreter, the Metamath checker, a reader of molecu
 
 **What came last.** (`DIRECTIVE_ADDED.md` holds what was added to the directive since it was given.)
 
+* The hand was dead in most worlds, and a leak had hidden it. What comes of a move is written into the codes of the fingers that made it, and foresight at a distance was told of the moves in the codes as they stood
+  afterwards: it read there what had come of them, looked as if it knew every hand, and had no need to know beforehand what a finger does. Asked with what was known when copies of one body parted, it explained 25 %
+  of what set them apart in machines, and next to nothing in robots, living cells, music and wherever the world is a picture. Since chapter 914 every foresight is told of the moves in the words that were known when
+  it was asked: every level keeps the words of its own anchor (`mind.py`), and learning tells what was done from any moment on in the words of that moment (`Moves` in `learn.py`). `whose` and `knows` in the log count
+  honestly from there on.
+* One body has tried several things at once. Where the copies of a body come together again, each finger is from then on what all of them have found out about it, weighed by how often each has used it since they parted
+  (`shared`: how much of that was found out by the others). Before, only the one that came farthest passed on what it had learned, and the lessons of the others were thrown away.
+* A stretch in which a body was only carried back along a remembered way is not remembered any more: there is nothing to learn from it, and a part of an update that held nothing else ended the life (chapter 899; it
+  went on from its last checkpoint).
 * The quiet of the recurrent drive while surprise rewrites the plastic connections (`DIRECTIVE_ADDED.md`) was tried in two forms, and both have come out again. What decided was no before and after, because the
   latents are still growing richer and so harder to foresee, but the same stretches with the same weights, lived with the quiet and without.
   * First form, chapters 735 to 798: the loudness went quiet with which a level hears itself when it takes in what has come. Hope was a little worse with it (.10 % +- .04), all else as good as the same, and the same
@@ -33,7 +42,7 @@ behind it: a fenced Python interpreter, the Metamath checker, a reader of molecu
     on all levels for the connections: they serve foresight as before, but hardly enter the state any more. So a wrong lesson has no loop left to echo in, at any moment, surprised or not.
 * Learning goes faster with the same result. The many small steps of a moment that is lived once more are melted into few by the C++ compiler of the machine, if it has one that works (`push.py`), and the ghosts of a
   body read its notes side by side (`notes.py`). One minute more at the start of a life, a quarter less for every
-  update. And the pushers no longer grow: for every new shape of an array the library for matrices had built and kept a small program, some 700 megabytes in each of the four within fifty updates, until worlds had
+  update. If the compiler ever fails in the middle of an update, the same update is made once more in many small steps, to the last bit what it would have been. And the pushers no longer grow: for every new shape of an array the library for matrices had built and kept a small program, some 700 megabytes in each of the four within fifty updates, until worlds had
   to go to make room.
 * The latents are alive again: since chapter 690 about 15 of the 16 slots on every level, and they have stayed so. They had flattened, and nobody saw it. One slot of sixteen held most of what moved in them, and the
   others hardly stirred: the guard against collapse looked only along directions that lead through all
@@ -55,7 +64,7 @@ behind it: a fenced Python interpreter, the Metamath checker, a reader of molecu
   go on from the best: the worlds begin anew and are brought there by its moves, and its state, its plastic connections, its notes and its places pass to the others. So the mind lives on along the best of its
   futures, and remembers all of them. A world that takes another course each time, or a past too long to be gone through again, lets them go on apart.
 * Such forks teach the world model. What copies of one body have in common cancels out; from the moment they shared it is foreseen where the hand of each of them leads, and from where each has come to it must be
-  told whose hand that was. In the log `whose` says on every level how much of that is known (0 by chance, 1 for sure), and `gathered`, `fates` what came of the futures.
+  told whose hand that was. In the log `whose` says on every level how much of that is known beforehand (0 by chance, 1 for sure), and `gathered`, `fates` what came of the futures.
 * Hope learns to tell futures of one body apart, which is all that ghosts ever ask of it (`fated`). From the moment of a fork to the end of the stretch, what came of the moves of every copy, all of it, is measured
   against what came for the others: so skill learns from what the hands really did, and not from what hope thinks of it.
 * What four readers found by trials of their own is mended. A skill that was called ends when its time is over; before, the uppermost one never did, and lay on top for the rest of the visit. Learning sees with
@@ -82,5 +91,6 @@ teach instinct at every update. Scent (`scent.py`): what the world was like shor
 
 **Two T4s.** `kaggle.ipynb` fetches the branch, takes the newest checkpoint up, lives until shortly before the session ends, and saves. Its first cell has the clicks. It has not run on Kaggle yet.
 
-**Next.** What came of every kind of move at a place lies there as well, so that a hand knows after one try what it brought. Ghosts that choose again where they have come to. Far more learning than four cores give: the notebook. Circuits with
+**Next.** A finger hears for a while what came of it, on every level: today it is told only what was not foreseen in the very moment, and most of what hands do shows later. What came of every kind of move at a place lies
+there as well, so that a hand knows after one try what it brought. Ghosts that choose again where they have come to. Far more learning than four cores give: the notebook. Circuits with
 knobs. Several bodies in one music room that need one another.

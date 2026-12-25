@@ -4,6 +4,7 @@ The weights, their gradients and what the optimizer remembers are plain rows of 
 """
 from __future__ import annotations
 
+import contextlib
 import ctypes
 import os
 import shutil
@@ -43,33 +44,37 @@ class Together:
     """What a process needs to know of the others while it computes: their share of a mean."""
 
     def __init__(self, rank: int, room: dict, barrier):
-        self.rank, self.room, self.barrier = rank, room, barrier
+        self.rank, self.room, self.barrier, self.heard, self.place = rank, room, barrier, [], 0
+
+    def anew(self, same: bool = False):
+        """A new update begins, or the same one once more: then the others have gone on by now, and what they had to say has been heard already."""
+        self.heard, self.place = self.heard if same else [], 0
 
     def mean(self, x: torch.Tensor) -> torch.Tensor:
         """The mean over all processes; the gradient flows through one's own part and is averaged with the others' later."""
-        box = self.room["talk"]
-        flat = x.detach().reshape(-1).to("cpu", torch.float32)
-        box[self.rank, :len(flat)] = flat
-        self.barrier.wait()
-        all_ = box[:, :len(flat)].mean(0).view(x.shape).to(x.device)
-        self.barrier.wait()
-        return all_ + (x - x.detach())
+        if self.place == len(self.heard):
+            box = self.room["talk"]
+            flat = x.detach().reshape(-1).to("cpu", torch.float32)
+            box[self.rank, :len(flat)] = flat
+            self.barrier.wait()
+            self.heard.append(box[:, :len(flat)].mean(0).view(x.shape).to(x.device))
+            self.barrier.wait()
+        self.place += 1
+        return self.heard[self.place - 1] + (x - x.detach())
 
 
-def melted(beat):
+class Melted:
     """The same moment with its many small steps melted into few by a C++ compiler, if this machine has one that works. On a processor most of the time went by between the steps, not in them. What it says is the
     same, and so is the gradient, but for the last digits. A moment in which hardly anybody does anything goes the plain way, or everything would be melted once more for so few."""
-    quick = [torch.compile(beat, dynamic=True)] if shutil.which(os.environ.get("CXX", "g++")) else []
 
-    def one(s, codes, now):
-        if quick and min(len(now["rows"]), len(now["dt"])) > 1:
-            try:
-                return quick[0](s, codes, now)
-            except Exception as wrong:                                                         # noqa: BLE001 if it was not the compiler's fault, the plain way will say so
-                quick.clear()
-                print("learning goes the plain way:", str(wrong)[:300], flush=True)
-        return beat(s, codes, now)
-    return one
+    def __init__(self, beat):
+        with contextlib.suppress(ImportError, AttributeError):                                 # that two sizes happen to be the same means nothing: whoever takes it for a rule melts everything anew when they differ
+            import torch.fx.experimental._config as config
+            config.use_duck_shape = False
+        self.beat, self.quick = beat, torch.compile(beat, dynamic=True) if shutil.which(os.environ.get("CXX", "g++")) else None
+
+    def __call__(self, s, codes, now):
+        return (self.quick if self.quick is not None and min(len(now["rows"]), len(now["dt"])) > 1 else self.beat)(s, codes, now)
 
 
 def pusher(rank: int, hands: int, orders, answers, room: dict, barrier, seed: int, rate: float, device: str, threads: int, nice: int):
@@ -87,13 +92,14 @@ def pusher(rank: int, hands: int, orders, answers, room: dict, barrier, seed: in
     if not here:
         mind.to(device)
     else:
-        mind.beat = melted(mind.beat)
+        mind.beat = Melted(mind.beat)
     for name, p in mind.named_parameters():
         if here:
             p.data = cut(room["weight"], weights[name])
             p.grad = cut(room["grad"][rank], weights[name])
     own = {k: b for k, b in mind.named_buffers() if k in buffers}
-    learner = Learner(mind, seed=seed * 1000 + rank, together=Together(rank, room, barrier))
+    together = Together(rank, room, barrier)
+    learner = Learner(mind, seed=seed * 1000 + rank, together=together)
     a, z = n * rank // hands, n * (rank + 1) // hands
     heavy, owner = torch.zeros(n), torch.zeros(n, dtype=torch.long)
     for i, (at, shape) in enumerate(weights.values()):
@@ -110,11 +116,24 @@ def pusher(rank: int, hands: int, orders, answers, room: dict, barrier, seed: in
                 b.copy_(cut(room["buffer"], buffers[k]))
 
     def push(batch, glimpses, now, taught=None) -> dict:
-        if here:
-            room["grad"][rank].zero_()
-        else:
-            mind.zero_grad(set_to_none=True)
-        sign = learner.gradient(batch, glimpses, now, taught)
+        def pushes(same: bool = False) -> dict:
+            if here:
+                room["grad"][rank].zero_()
+            else:
+                mind.zero_grad(set_to_none=True)
+            together.anew(same)
+            return learner.gradient(batch, glimpses, now, taught)
+        dice, chance = learner.dice.bit_generator.state, torch.get_rng_state()
+        try:
+            sign = pushes()
+        except Exception as wrong:                                                             # noqa: BLE001 if it was not the compiler's fault, the plain way will say so
+            if getattr(mind.beat, "quick", None) is None:
+                raise
+            print("learning goes the plain way:", str(wrong)[:300], flush=True)
+            mind.beat.quick, learner.dice.bit_generator.state = None, dice
+            torch.set_rng_state(chance)
+            fetch()
+            sign = pushes(True)
         with torch.no_grad():
             if not here:
                 for name, p in mind.named_parameters():
