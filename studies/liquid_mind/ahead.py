@@ -16,7 +16,7 @@ import math
 
 import torch
 
-from .mind import N, Mind
+from .mind import DEED, N, TAU, Mind
 
 FADE, AFTER_END = math.exp(-1 / 100), .3                                                       # how much a tick of waiting costs, and what a new life counts for the old one
 GHOSTS, REACH = 8, 8                    # ghosts of a body, the first of which goes on as the hand does now; and how many moments they run ahead
@@ -32,6 +32,14 @@ def held(mind: Mind, hand, ticks, moments: int = REACH) -> tuple:
     run = torch.expm1(-far.unsqueeze(1) / mind.tau) / torch.expm1(-ticks.unsqueeze(1) / mind.tau)
     far = far.expand(hand.shape[:2])
     return mind.stretch(hand.unsqueeze(2) * run.unsqueeze(-1), far), far
+
+
+@torch.no_grad()
+def called_for(mind: Mind, aim, ticks, moments: int = REACH):
+    """What the goals of bodies call for: a row for each of them, (n, DEED), by which what a finger is known to bring about is weighed. That gives how much of the goal it would bring about if it were held for so many
+    moments, as far as this can be told in a straight line."""
+    run = torch.expm1(-(moments * ticks).unsqueeze(1) / mind.tau) / torch.expm1(-ticks.unsqueeze(1) / mind.tau)
+    return torch.einsum("nt,ntd->nd", run / mind.tau.sqrt(), (aim[:, :N] @ mind.lead[1].T).unflatten(1, (len(TAU), DEED)))
 
 
 def go(mind: Mind, state: dict, does, far) -> tuple:

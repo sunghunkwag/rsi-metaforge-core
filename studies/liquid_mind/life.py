@@ -17,10 +17,10 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-from .ahead import AFTER_END, FADE, FRESH, GHOSTS, NEARER, REACH, changes, go, held, how_good
+from .ahead import AFTER_END, FADE, FRESH, GHOSTS, NEARER, REACH, called_for, changes, go, held, how_good
 from .course import settle
 from .crew import Crew, Gone, machine, tidy
-from .learn import WEIGHTS, Learner, fade_of, news_of
+from .learn import WATCHED, WEIGHTS, Learner, fade_of, news_of
 from .library import AGED, DOUBT, Library, lead
 from .memory import PER_LEVEL, STATE, T, Memory, fold, glimpse, mended, pack, rows_of_buttons, rows_of_joints, sort_pressed
 from .mind import CODE, DEED, DEEP, GIVE, GIVEN, KEYS, KNOT, LATE, LEVELS, LINKS, MOVE, N, OFFER, PLASTIC, READ, SHEETS, SIGHT, SIGN, SLOTS, VALUES, WAY, WAYS, WORDS, Mind
@@ -673,7 +673,7 @@ class Life:
 
     def _ghosts(self, mind: Mind, rows, acts, state: dict, news, aim, free: dict, row, was: list, press: tuple, turn: tuple) -> np.ndarray:
         """Chance is drawn several times over, and what rests upon the hand is that whose ghost runs ahead to the best place. The first ghost moves as chance has it now, the second goes on as before, the next
-        ones turn some joints another way, and the others do something else altogether. What was chosen is carried through for a while: whole movements and no trembling; only when it turns out to lead somewhere
+        ones turn some joints another way, and the others do something else altogether; the last, where there is a goal, does what the goal calls for by what is known of every finger. What was chosen is carried through for a while: whole movements and no trembling; only when it turns out to lead somewhere
         worse than most is something else chosen before its time. Changes luck and sway, here and at the seats. Gives back how much better a chosen place is than where the others came to, and how good it is."""
         s, n, (buttons, luck, new), (turns, sway, moved, jat, which) = self.seat, len(rows), press, turn
         lucks, sways = (self.dice.gumbel(size=(GHOSTS, *x.shape)).astype(np.float32) for x in (luck, sway))
@@ -686,6 +686,17 @@ class Life:
             pick = some[:, k - 2]
             lucks[k, all_, pick] = np.where(buttons[all_, pick] > -1e6, (buttons + lucks[k]).max(1) - buttons[all_, pick] + 1, lucks[k, all_, pick])
         sways[1:] = np.where(other[1:, :, None], sways[1:], was[1])
+        calls = (self.codes[row, CODE - DEED:CODE] * called_for(mind, aim, self._ticks(rows))[free["at"]]).sum(1).cpu().numpy()
+        at, b, j = (free[k].cpu().numpy() for k in ("at", "button", "joint"))
+        most, to = np.zeros(n, np.float32), np.full_like(buttons, -np.inf)
+        np.maximum.at(most, at, np.abs(calls))
+        to[at[b], free["slot"].cpu().numpy()[b]] = calls[b]
+        led = most > 1e-6                                                                      # there is a goal, and some finger is known to do something about it
+        i, pick = np.flatnonzero(led & np.isfinite(to).any(1)), to.argmax(1)
+        lucks[-1, i, pick[i]] = (buttons + lucks[-1])[i].max(1) - buttons[i, pick[i]] + 1
+        k = np.flatnonzero(led[jat])                                                           # every joint is turned the more the more that helps
+        turned = np.rint((calls[j[k]] / most[jat[k]] + 1) / 2 * (len(VALUES) - 1)).astype(int)
+        sways[-1, k, turned] = (turns + sways[-1])[k].max(1) - turns[k, turned] + 1
         hand = self._hands(mind, rows, free, row, jat, (buttons + lucks).argmax(-1), (turns + sways).argmax(-1))
         good, done = self._ahead(mind, rows, state, news, aim, *held(mind, hand, self._ticks(rows)))
         mean, wide = good.mean(0), good.std(0)
@@ -698,6 +709,8 @@ class Life:
         sway[j] = s["sway"][rows[jat[j]], which[j]] = sways[best[jat[j]], j]
         s["sway_left"][rows[jat[j]], which[j]], moved[j] = for_[jat[j]] + 1, other[best[jat[j]], j]
         keen, aimed = (good.max(0) - mean) / (wide + .05) / 2 * acts, np.flatnonzero(acts & s["own"][rows] & s["aimed"][rows])
+        if (led & acts).any():
+            self.note(led_on=(good[-1] >= good.max(0))[led & acts].mean(), led_to=((done[-1] - done.mean(0)) / REACH)[led & acts].mean())
         self.note(ran=(best > 1).sum() / max(acts.sum(), 1), keen=keen.sum() / max(acts.sum(), 1), nearer=(done[best, all_] - done.mean(0))[aimed].mean() / REACH if len(aimed) else 0.)
         s["good"][rows] = (good - NEARER * done)[best, all_]                                   # what is done of a goal counts from no particular place
         return keen, good[best, all_]
@@ -1053,7 +1066,7 @@ class Life:
                 a = (u * hands + h) * new
                 batch = [fresh[i] for i in order[a:a + new]]
                 batch += self.memory.draw(part - new, self.dice, MOST * max(1, part // 16) - sum(map(self.memory.hands, batch)), begun=batch)
-                parts.append((batch, [(b, glimpse(o)) for b, r in enumerate(batch) for o in self.memory.others(r, 2, self.dice)], self.count["chapter"], taught))
+                parts.append((batch, [(b, glimpse(o)) for b, r in enumerate(batch) for o in self.memory.others(r, 2, self.dice)], self.count["chapter"], taught, self.memory.partings(WATCHED, self.dice)))
             self.pushers.submit(parts)
         self.fresh = [(fresh[i]["visit"], fresh[i]["k"]) for i in order[many * new * hands:]]
 

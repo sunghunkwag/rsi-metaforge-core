@@ -105,6 +105,8 @@ class Memory:
                 add(key)
         for r in list(parted.values())[:2]:
             before(r)
+        for r in self.partings(1, dice) if dice.random() < .5 else ():                         # few find two partings of one visit by chance, and only those tell whether what fingers have found out holds
+            add((r["visit"], r["k"]))
         for r in begun:
             again(r["visit"], r["name"])
         for i in dice.integers(len(self.order), size=4 * n).tolist():
@@ -118,6 +120,17 @@ class Memory:
             if "fork" in r:
                 before(r)
             again(first[0], r["name"])
+        return out
+
+    def partings(self, n: int, dice: np.random.Generator) -> list:
+        """Stretches in which copies of one body parted, always two such times of one visit, near one another, all copies of both: n times that."""
+        many = {key: len(keys) for key, keys in self.forks.items() if len(keys) > 1}
+        two = [((first, q), (first, k)) for first, k in many for q in range(k - 4, k) if (first, q) in many]
+        near, out, taken = np.array([1 / (b[1] - a[1]) for a, b in two]), [], set()
+        for i in dice.choice(len(two), min(4 * n, len(two)), replace=False, p=near / near.sum()).tolist() if two else ():
+            if len(taken) < 2 * n and not taken & set(two[i]):
+                taken |= set(two[i])
+                out += [self.visits[v][k] for fork in two[i] for v, k in sorted(self.forks[fork])]
         return out
 
     def others(self, r: dict, n: int, dice: np.random.Generator) -> list:

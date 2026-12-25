@@ -29,7 +29,7 @@ FAR = ((1, 16), (4, 63), (16, 63))                                              
 SAMPLES, IFS, TWO, LATER, SPANS = 384, 256, 8, 24, 8
 ASKED = 16                                                                                     # so often a body is asked what may be hoped for where it was foreseen to come to
 ONLY = .25                                                                                     # so often foresight has to make do with the code of a stretch of moves
-STEADY = 10.                                                                                   # how much it counts that a finger does the same each time
+STEADY, WATCHED = 10., 4                                                                        # how much it counts that a finger does the same each time; and so many pairs of partings are only watched in every part
 DREAMS = 48                                                                                    # dreamed bodies in a part
 KEPT = ("re", "im", "q", "want", "since", "clock", "felt", "read", "heed", "links", "way", "hint", "hope")
 RECKONED = ("what_if", "practice", "dream", "ahead", "thought", "invent")                                # what ghosts, dreams and inner steps have to say, and the weights it is for
@@ -368,6 +368,19 @@ class Learner:
             return torch.zeros((), device=self.device), []
         return STEADY * torch.stack(loss).mean(), torch.stack(known).mean(0).tolist()
 
+    def watch(self, partings: list, now: int) -> tuple:
+        """More of the eye's own lesson: partings that are only seen and not lived again, because that is quick. An eye has to see hands before any finger can learn what it does."""
+        b = self._put(partings, [], now)
+        running = [(v, v.clone()) for e in self.mind.encoders for v in (e.norm.running_mean, e.norm.running_var)]
+        x, _, _, stir = self.sights(b)
+        loss, same = self.steady(b, {"y": self.mind.latents(x.flatten(0, 1), stir.flatten(0, 1)).view(LEVELS, T + 1, b["bodies"], N)})
+        if same:
+            loss.backward()
+        with torch.no_grad():
+            for v, was in running:                                                             # the running mean and spread are taken from all worlds alike, and not from those in which bodies part
+                v.copy_(was)
+        return float(loss.detach()), same
+
     def lessons(self, b: dict, o: dict) -> list:
         """What bodies have found out about their fingers by the end of one stretch, all copies together, is tried where they part a later time, with nothing of what was learned in between. A finger learns only after
         a parting what sets one apart from the others, and only the next one tells whether that was worth learning. The same as `lesson` takes."""
@@ -453,10 +466,11 @@ class Learner:
             err[t // 4] += torch.cat([(o["wrong"].mean(-1) / mind.spread[:, None]), o["moved"].square().unsqueeze(0)]).view(SHEETS, many, n).movedim(0, -1) * sure.unsqueeze(-1)
         return err[T // 16:].cpu(), s["links"].view(links.shape).cpu()
 
-    def gradient(self, batch: list, glimpses: list, now: int, taught: tuple | None = None) -> dict:
-        """What these stretches want of the slow weights is added to their gradients. taught: what has helped in unrelated worlds. Gives back the vital signs."""
+    def gradient(self, batch: list, glimpses: list, now: int, taught: tuple | None = None, partings: list | None = None) -> dict:
+        """What these stretches want of the slow weights is added to their gradients. taught: what has helped in unrelated worlds. partings: what is only watched. Gives back the vital signs."""
         mind, dev = self.mind, self.device
         mind.train()
+        watched = self.watch(partings, now) if partings else (0., [])                          # before all else, so that no more than one of them has to be kept in mind at a time
         b = self._put(batch, glimpses, now)
         apart = lambda r, q: "fork" not in r or "fork" not in q or r["fork"] != q["fork"]                                                                                                       # noqa: E731
         b["two"] = [(i, j, r["visit"] == q["visit"]) for i, r in enumerate(batch) for j, q in enumerate(batch) if i != j and r["name"] == q["name"] and r["round"][0] <= q["round"][0] and apart(r, q)]    # an earlier and a later time
@@ -541,6 +555,8 @@ class Learner:
         sum(v for k, v in loss.items() if k not in RECKONED).backward()
         with torch.no_grad():
             sign.update({k: float(v.detach()) for k, v in loss.items()})
+            if watched[1]:
+                sign["watched"], sign["sees"] = watched
             sign.update(signs)
             sign["wrong"], sign["far"], sign["spread"] = by_level.tolist(), far_level.tolist(), mind.spread.tolist()
             sign["span"], sign["ticks"] = mind.lasts(o["felt"].transpose(0, 1)).mean((1, 2)).tolist(), b["tick"].float().mean((0, 2)).tolist()

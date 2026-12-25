@@ -26,10 +26,13 @@ have written down and that it tends, and at one terminal with machines behind it
     come of them. Since chapter 914 every foresight is told of the moves in the words that were known when it was asked (`Moves` in `learn.py`), and `whose` and `knows` in the log count honestly.
   * The eye did not see the hand. What sets copies of one body apart is the work of their hands and of nothing else. In the raw readings of plants, cells and robots one parting tells something of the next; in the
     latents it told nothing, because whatever foresight cannot foresee it wants the eye to drop. Now the first four of the sixteen slots of every level are kept for the hand: the eye has to see the world there in
-    such a way that a finger does the same each time (`steady`; in the log `same`: how much of what sets copies apart at one parting is told in a straight line by what happened at another).
+    such a way that a finger does the same each time (`steady`; in the log `same`: how much of what sets copies apart at one parting is told in a straight line by what happened at another). No finger can learn what
+    it does before the eye sees hands, so the eye also goes through many more partings than are lived again, which is quick (`watched`; `sees` is what `same` is for those).
   * And every finger has a part of its code for what it brings about in those slots. A rule of its own writes there at every moment, foresight reads it in a straight line beside the old way, and what the copies have
     found out about their fingers at one parting is tried at the next, in every moment after it (`told`: with the words the mind had when they parted; `found`: with those it had found by the end of the stretch
     before; `hand`: how much of what sets copies apart was foreseen by all of foresight). The question whose hand it was is no lesson any more: it taught foresight to make too much of every hand.
+  * One of the eight ghosts does what the goal calls for: from what every finger is known to bring about it is reckoned in a straight line which button, or which turn of every joint, brings most of the goal about
+    (`led_on`: how often that ghost fares best, an eighth by chance; `led_to`: how much more of the goal it brings about than the others).
 * **The quiet of the recurrent drive** while surprise rewrites the plastic connections (`DIRECTIVE_ADDED.md`) was tried in two forms, and both have come out again. What decided were the same stretches with the same
   weights, lived with the quiet and without.
   * First form, chapters 735 to 798: the loudness went quiet with which a level hears itself. Hope was a little worse with it (.10 % +- .04), all else as good as the same, and the same amount of quiet spread evenly
@@ -52,6 +55,6 @@ visit and by another visitor of the same world. Dreams cross two unrelated world
 
 **Two T4s.** `kaggle.ipynb` fetches the branch, takes the newest checkpoint up, lives until shortly before the session ends, and saves. Its first cell has the clicks. It has not run on Kaggle yet.
 
-**Next.** See `told` and `found` rise, and with them `hand` and `whose`; then let instinct lean on what its fingers bring about: which hand it takes to change what. What came of every kind of move at a place lies there as
+**Next.** See `sees` and `same` rise, then `told` and `found`, and with them `hand`, `whose` and `led_on`; then let instinct itself lean on what its fingers bring about. What came of every kind of move at a place lies there as
 well, so that a hand knows after one try what it brought. Ghosts that choose again where they have come to. Far more learning than four cores give: the notebook. Circuits with knobs. Several bodies in one music room that
 need one another.
