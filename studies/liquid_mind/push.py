@@ -167,7 +167,9 @@ def pusher(rank: int, hands: int, orders, answers, room: dict, barrier, seed: in
             fetch()
         if int(room["steps"]) % 8 == 0:
             tidy()
-        sign["push"], sign["held"] = norm, float((hold < 1).float().mean()) if np.isfinite(norm) else 1.
+        if not np.isfinite(norm) and (bad := [k for k, x in weights.items() if not cut(room["grad"][rank], x).isfinite().all()]):
+            print(f"an update was thrown away: what is asked of {len(bad)} weights is no number, {bad[0]} the first of them", flush=True)
+        sign.update(push=norm, held=float((hold < 1).float().mean()), lost=0.) if np.isfinite(norm) else sign.update(lost=1.)
         return sign
     while True:
         what, *rest = orders.get()

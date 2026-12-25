@@ -159,7 +159,7 @@ class Learner:
             moves.known.append(codes[:, :CODE].index_select(0, moves.used))
         code, moves.known = torch.cat(kept.pop("code")), torch.stack(moves.known)
         out = {k: torch.stack(v) for k, v in kept.items()}
-        out.update(lies=lies, moves=moves, codes=codes[:, :CODE], y=y, y_far=y_far, news=news, time=clock, life=b["state_lives0"] + b["jump"].cumsum(0), code=code, sign=signs[b["free"]["row"]])
+        out.update(last=(s, codes), lies=lies, moves=moves, codes=codes[:, :CODE], y=y, y_far=y_far, news=news, time=clock, life=b["state_lives0"] + b["jump"].cumsum(0), code=code, sign=signs[b["free"]["row"]])
         return out
 
     @staticmethod
@@ -266,8 +266,7 @@ class Learner:
         """Copies of one body that were one until a moment and then used their hands otherwise. What all of them have in common cancels out: from the state they shared it is foreseen where the hand of each of them
         leads, and that has to be what sets them apart: not more, or foresight would make too much of every hand. What is not foreseen is measured against how far they come apart, above a floor that lies under both: so an
         eye that looks away has foreseen nothing.
-        Gives back how surely it could be told from where they have come to whose hand that was, on every level, 0 by chance and 1 for sure; and how much of what sets them apart was foreseen, 1 for all of it, 0 for
-        nothing and less for what is worse than nothing."""
+        Gives back how surely it could be told from where they have come to whose hand that was, on every level, 0 by chance and 1 for sure; and how much of what sets them apart was foreseen, and how much there was."""
         mind, dev, loss, known, many, seen = self.mind, self.device, torch.zeros((), device=self.device), np.zeros(LEVELS), np.zeros(LEVELS), np.zeros((LEVELS, 2))
         for u, who in b["forks"]:
             k, one = len(who), who[0]
@@ -295,7 +294,7 @@ class Learner:
                     known[level] += float((((like.softmax(2).diagonal(dim1=1, dim2=2) * ok).sum(1) / ok.sum(1) - by_chance) / (1 - by_chance)).mean())
                     many[level] += 1
                     seen[level] += [float((x * ok.unsqueeze(-1)).sum()) for x in (2 * y * ahead - ahead.square(), y.square())]
-        return loss / max(many.sum() / LEVELS, 1), (known / np.maximum(many, 1)).tolist(), (seen[:, 0] / np.maximum(seen[:, 1], 1e-9)).clip(-1, 1).tolist()
+        return loss / max(many.sum() / LEVELS, 1), (known / np.maximum(many, 1)).tolist(), seen
 
     def lesson(self, o: dict, b: dict, forks: list) -> tuple:
         """What fingers bring about is told in a straight line from what is known of them, and has to be what sets copies of one body apart in the slots kept for the hand: in every moment since they parted, as long as at
@@ -347,7 +346,7 @@ class Learner:
                 did = torch.cat([use.unfold(0, span, 1).sum(-1)] + [F.pad(use, (0, 0, 0, 0, late, 0))[:n] for late in range(1, 1 + LATE)], -1).flatten(0, 1)[ok]
                 was, came = (y[:, at, :MINE].flatten(0, 1)[ok] for y in (o["y"][level, :n], o["y"][level, span:]))
                 was = was - was.mean(0)
-                there = torch.cat([F.one_hot(part[:n].flatten()[ok], 2 * many).float(), was / was.square().mean(0).sqrt().clamp_min(1e-3)], 1)
+                there = torch.cat([F.one_hot(part[:n].flatten()[ok], 2 * many).float(), was / was.square().mean(0).clamp_min(1e-6).sqrt()], 1)
                 tells = torch.linalg.solve(there.T @ there + torch.eye(there.shape[1], device=dev), there.T)
                 did, came = did - there.detach() @ (tells.detach() @ did), came - there @ (tells @ came)
                 like = did @ did.T
@@ -398,10 +397,14 @@ class Learner:
         guess, came = (torch.cat([(x - x.mean(-1, keepdim=True)).flatten() for x in v]) for v in (guess, came))
         return .3 * (guess - came).square().sum() / (came.square().sum() + .01 * len(came)), float(F.cosine_similarity(guess.detach(), came, 0))
 
-    def ghosts(self, b: dict, o: dict, came, value, fade, weigh) -> tuple:
+    def ghosts(self, *more) -> tuple:
+        told, true = self.sent(*more)
+        return self.told_apart(told, true) if told else (torch.zeros((), device=self.device), 0.)
+
+    def sent(self, b: dict, o: dict, came, value, fade, weigh) -> tuple:
         """Ghosts have one thing to do: to tell which hand leads to the better future. Where copies of one body parted, a ghost is sent along with the moves that each of them has really made, and what it tells is
         held against what has really come of them: what came on the way, and from where the ghost was left, the mean of what still came and of what was to be hoped for there. came, value: (T, bodies, streams); fade:
-        what the next moment counts. Gives back how much alike the two are, 1 for the same."""
+        what the next moment counts. Gives back both, (SPANS, copies) for every parting."""
         mind, dev, told, true = self.mind, self.device, [], []
         run = F.pad(fade.clamp_min(1e-9).log().cumsum(0), (0, 0, 0, 0, 1, 0))
         for u, who in b["forks"]:
@@ -417,7 +420,7 @@ class Learner:
             told.append((good + (weigh[one, 3] - NEARER) * done).T)                            # how much of a goal was brought about counts here as it does for skill
             rest = (run[t1][:, who] - run[u, who]).exp() * (value[t1][:, who] - came[t1][:, who]) / 2
             true.append(((came[u, who] + rest) * weigh[one]).sum(-1))
-        return self.told_apart(told, true) if told else (torch.zeros((), device=dev), 0.)
+        return told, true
 
     # ----------------------------------------------------------------------------------------------------------------------------------------------------------------- one part of an update
     def _put(self, batch: list, glimpses: list, now: int) -> dict:
@@ -467,6 +470,7 @@ class Learner:
         far_level = torch.stack([x.sum() / max(n, 1) for x, n in zip(far, count)])
         loss["foresight"] = .5 * (by_level + by_field).sum() + far_level.sum()
         loss["fork"], whose, hand = self.fork(o, b)
+        hand = (hand[:, 0] / np.maximum(hand[:, 1], 1e-9)).clip(-1, 1).tolist()                # 1 for all of it, 0 for nothing and less for what is worse than nothing
         loss["deeds"], told = self.lesson(o, b, [(*x, None) for x in b["forks"]])
         loss["lesson"], found = self.lesson(o, b, self.lessons(b, o))
         loss["steady"], same = self.daily(b, o)
@@ -626,6 +630,22 @@ class Learner:
             rows, x, stand, left = rows[on], x[on], [v[:, on] for v in stand], left[on]
         return out.view_as(h), stood
 
+    def learnable(self, o: dict):
+        """What can still be learned is told from what was met and never from what is wished: otherwise the mind could raise its own reward by wishing."""
+        mind = self.mind
+        return F.softplus(mind.learnable(mind.core(mind.context({**o, "want": torch.zeros_like(o["want"])}, o["news"]))).squeeze(-1) - 3)
+
+    @staticmethod
+    def fate(b: dict, value, drop) -> tuple:
+        """What every moment brought to the one before, and what it counted there, (T - 1, B, STREAMS) each; and all that really came from every moment on until the end of the stretch, and what may be hoped for there."""
+        made = torch.where(b["old_goal"], b["hit"][1:].float(), b["brought"][1:].clamp(-1, 1))
+        reward, came = torch.stack([b["gain"][1:], b["cost"][1:], drop[:-1], made], -1), value.clone()
+        fade = fade_of(b["dt"][1:], b["ended"][1:]).unsqueeze(-1).repeat(1, 1, STREAMS)
+        fade[..., 3] *= (b["aim"][1:] == b["aim"][:-1]).all(-1)                                # one goal is over, the next one is another matter
+        for t in range(T - 2, -1, -1):
+            came[t] = reward[t] + fade[t] * came[t + 1]
+        return reward, fade, came
+
     def steer(self, b: dict, o: dict, h, wrong, per):
         mind, dev, bodies, free, acts, first = self.mind, self.device, b["bodies"], b["free"], b["acts"], h
         h, stood = self.ponder(b, o, h)
@@ -644,21 +664,15 @@ class Learner:
         call = mind.calls(h.flatten(0, 1), codes, spans)
         asked = b["asked"].float()
         called = call.gather(1, called.flatten().unsqueeze(1)).view(T, bodies) * asked
-        # what can still be learned is told from what was met and never from what is wished: otherwise the mind could raise its own reward by wishing
-        drop = F.softplus(mind.learnable(mind.core(mind.context({**o, "want": torch.zeros_like(o["want"])}, o["news"]))).squeeze(-1) - 3)
+        drop = self.learnable(o)
         with torch.no_grad():
             value = mind.scale.value(worth)                                                    # (T, B, streams)
-            hit = b["hit"][1:].float()
-            made = torch.where(b["old_goal"], hit, b["brought"][1:].clamp(-1, 1))
-            reward = torch.stack([b["gain"][1:], b["cost"][1:], drop[:-1], made], -1)
-            fade = fade_of(b["dt"][1:], b["ended"][1:]).unsqueeze(-1).repeat(1, 1, STREAMS)
-            fade[..., 3] *= (b["aim"][1:] == b["aim"][:-1]).all(-1)                            # one goal is over, the next one is another matter
+            reward, fade, came = self.fate(b, value, drop)
             ratio = torch.exp((told + called - b["logp"]).clamp(-20, 0)) * acts + (~acts).float()
             weigh = torch.tensor(WEIGHTS, device=dev)[b["own"].long()] / mind.size             # (B, streams)
-            goal, back, whole, came = value.clone(), torch.zeros(bodies, STREAMS, device=dev), torch.zeros(T, bodies, device=dev), value.clone()
+            goal, back, whole = value.clone(), torch.zeros(bodies, STREAMS, device=dev), torch.zeros(T, bodies, device=dev)
             jumps = reward + fade * value[1:] - value[:-1]
             for t in range(T - 2, -1, -1):
-                came[t] = reward[t] + fade[t] * came[t + 1]                                    # all that really came until the end of the stretch, and what may be hoped for there
                 r = ratio[t].unsqueeze(-1)
                 back = r * jumps[t] + fade[t] * CHAIN * r * back
                 goal[t] = value[t] + back
@@ -713,6 +727,23 @@ class Learner:
                     "reads": self.reads(o, first, goal, whose), "deep": float(b["deep"].float().mean()), "calls": float((b["called"] > 0).float().mean()), "hit": float(b["hit"][:, b["own"]].float().mean()) if b["own"].any() else 0., **more, **also}
         return loss, sign, choice.detach()
 
+    def spared(self, b: dict, o: dict, level: int, given, late, *beside) -> tuple:
+        """How wrong foresight is in the stretches `late`, at any distance, with connections that were learned elsewhere, with those one is born with, and with others that are held beside: which of them could be asked,
+        and how wrong it was with each, (2 + .., those)."""
+        mind, dev, dice, n, (lo, hi) = self.mind, self.device, self.dice, len(late), FAR[level]
+        t0 = dice.integers(0, T - 1, n)
+        t1 = torch.from_numpy(np.minimum(t0 + np.maximum(1, np.exp(dice.uniform(math.log(lo), math.log(hi + 1), n))).astype(int), T - 1)).to(dev)
+        t0 = torch.from_numpy(t0).to(dev)
+        ok = torch.nonzero((o["life"][t0, late] == o["life"][t1, late]) & b["sure"][t0, late] & b["sure"][t1, late]).squeeze(-1)
+        if not len(ok):
+            return ok, None
+        t0, t1, who = t0[ok], t1[ok], late[ok]
+        now = {k: o[k].detach()[t0, :, who] if k in PER_LEVEL else o[k].detach()[t0, who] for k in ("re", "im", "want", "read")}
+        above, (mu, dt) = mind.above(*(now[k].transpose(0, 1) for k in ("re", "im", "want")))[level], o["moves"](t0, t1, who)
+        ahead = [mind.foresee(level, now["re"][:, level], now["im"][:, level], mu, above, now["read"], links, dt)[0] for links in (given[ok], mind.born.detach().expand(len(ok), -1, -1), *(x[t0, who] for x in beside))]
+        y = o["y"][level, 1:].detach()[t1, who].view_as(ahead[0])
+        return ok, torch.stack([(y - x).square().mean((-1, -2)) for x in ahead])
+
     def later(self, b: dict, o: dict, goal, whose) -> tuple:
         """What a body has learned by the end of one stretch is to be of use at a later time of the visit, with nothing of what was learned in between, and to another visitor of the same world, whose wires run
         otherwise: so the law comes to know what is worth keeping, and the library is filled with what others can use."""
@@ -722,21 +753,11 @@ class Learner:
         early, late, same = (torch.tensor(x, device=dev).repeat(LATER) for x in zip(*b["two"]))
         n, rest, given = len(late), {k: o[k].detach() for k in ("re", "im", "want", "read", "way", "hint", "hope")}, o["links"][-1][early]
         loss, saved = torch.zeros((), device=dev), torch.zeros(2, 2, device=dev)               # what it leaves unforeseen, and what is unforeseen as one is born: in another visit, and in the same
-        for level, (lo, hi) in enumerate(FAR):
-            t0 = dice.integers(0, T - 1, n)
-            t1 = torch.from_numpy(np.minimum(t0 + np.maximum(1, np.exp(dice.uniform(math.log(lo), math.log(hi + 1), n))).astype(int), T - 1)).to(dev)
-            t0 = torch.from_numpy(t0).to(dev)
-            ok = torch.nonzero((o["life"][t0, late] == o["life"][t1, late]) & b["sure"][t0, late] & b["sure"][t1, late]).squeeze(-1)
-            if not len(ok):
-                continue
-            t0, t1, who = t0[ok], t1[ok], late[ok]
-            now = {k: rest[k][t0, :, who] if k in PER_LEVEL else rest[k][t0, who] for k in ("re", "im", "want", "read")}
-            above, (mu, dt) = mind.above(*(now[k].transpose(0, 1) for k in ("re", "im", "want")))[level], o["moves"](t0, t1, who)
-            ahead = [mind.foresee(level, now["re"][:, level], now["im"][:, level], mu, above, now["read"], links, dt)[0] for links in (given[ok], mind.born.detach().expand(len(ok), -1, -1))]
-            y = o["y"][level, 1:].detach()[t1, who].view_as(ahead[0])
-            off = torch.stack([(y - x).square().mean((-1, -2)) for x in ahead])
-            loss = loss + off[0].mean()
-            saved.index_add_(1, same[ok].long(), off.detach())
+        for level in range(LEVELS):
+            ok, off = self.spared(b, o, level, given, late)
+            if len(ok):
+                loss = loss + off[0].mean()
+                saved.index_add_(1, same[ok].long(), off.detach())
         # what may be hoped for, and what the hand is told
         t = torch.from_numpy(dice.integers(0, T - 1, n)).to(dev)
         sheet, own = mind.sheets(given)[:, -1], mind.sheets(o["links"].detach()[t, late])[:, -1]
