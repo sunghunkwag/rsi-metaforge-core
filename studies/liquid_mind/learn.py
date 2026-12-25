@@ -30,7 +30,7 @@ SAMPLES, IFS, TWO, LATER, SPANS = 384, 256, 8, 24, 8
 ASKED = 16                                                                                     # so often a body is asked what may be hoped for where it was foreseen to come to
 SHARP = 1.                                                                                     # how surely it is told from an error of usual size whose it is
 DREAMS = 48                                                                                    # dreamed bodies in a part
-KEPT = ("re", "im", "q", "trace", "want", "since", "clock", "felt", "read", "heed", "links", "way", "hint", "hope")
+KEPT = ("re", "im", "q", "trace", "want", "since", "clock", "felt", "quiet", "read", "heed", "links", "way", "hint", "hope")
 RECKONED = ("what_if", "practice", "dream", "ahead", "thought", "invent")                                # what ghosts, dreams and inner steps have to say, and the weights it is for
 SKILL = ("core_", "finger_", "op_", "seen.", "recall.", "ask.", "more.", "call_core.", "call_code.", "call_out.")
 
@@ -405,6 +405,8 @@ class Learner:
             sign["links"] = [float(o["links"][-1, ..., k].square().mean().sqrt()) for k in (0, -1)]      # what is quick in them, and what lasts
             sign["hint"] = float(o["hint"].square().mean().sqrt())
             sign["loud"], sign["says"] = mind.hears().view(2, LEVELS).tolist()                 # how loud every level hears its own state, and what its connections say
+            deep, back = mind.hushes()                                                         # how far it goes quiet in great surprise, after how many moments half of that is back, and how quiet it is on the whole
+            sign["hush"], sign["back"], sign["quiet"] = deep[:, 0].tolist(), (math.log(2) / back[:, 0]).tolist(), o["quiet"].mean((0, 2)).tolist()
             sign["read"] = [float(x.square().mean().sqrt()) for x in o["read"].split((NOTE, READ - NOTE), -1)]
         return sign
 

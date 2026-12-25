@@ -4,8 +4,9 @@ A moment: what the body just did is read off the codes of the fingers it used; e
 sees corrects the state; surprise says how fast. One small liquid cell does all of it, on every level, for one moment or for five hundred. Living and learning call the very same `beat`.
 
 Beside the slow weights every body has thin sheets of plastic connections, one for every level and one for hope. They add to what is foreseen and to what is done, and all of them change at every moment by one
-shared law, itself a small liquid cell that is only told what passed through, what was not foreseen, and how utility moved. And every body writes notes for itself and for all others at the places it comes
-through (see notes.py), and reads what lies where it stands, through gates set by its own state.
+shared law, itself a small liquid cell that is only told what passed through, what was not foreseen, and how utility moved. While surprise rewrites them, what a level hears from itself goes quiet, and comes
+back in the moments after that: so a wrong lesson does not echo through the loop while it is still being learned. And every body writes notes for itself and for all others at the places it comes through (see
+notes.py), and reads what lies where it stands, through gates set by its own state.
 
 Between two moments the core may run on by itself, as far as it finds that worthwhile, through a bank of nameless inner operations; one of them asks the world model what a stretch of moves would lead to.
 Such a stretch, one code, is also what a skill is: it can be called like a finger, holds for as long as it lasts, and may call others.
@@ -105,6 +106,7 @@ class Mind(nn.Module):
         self.law_own = nn.Parameter(torch.zeros(SHEETS, TOLD + 2, 2 * PLASTIC))                # and what every kind of sheet makes of it by itself, in a straight line
         self.mood = nn.Linear(WIDE, 1)
         self.loud = nn.Parameter(torch.zeros(2, LEVELS))                                       # how loud every level hears itself: its own state, and what its connections say
+        self.hush = nn.Parameter(torch.zeros(2, LEVELS))                                       # how far it goes quiet while surprise rewrites the connections, and how fast it comes back
         # notes that it leaves at the places for itself: gates for listening to its own and to those of all, and for writing; and what is written
         self.scribe = nn.Linear(WIDE, 3 + NOTE)
         # thought: the inner operations and their gates, which stretch of moves to imagine and for how long, what comes back, and how far thought would still go
@@ -237,13 +239,18 @@ class Mind(nn.Module):
         none of them can tell; one number for all of them can."""
         return 2 * Ajar.apply(SWIFT * self.loud).view(2, LEVELS, 1, 1)
 
+    def hushes(self) -> tuple:
+        """How far every level goes quiet when surprise is great, as a share of how loud it is otherwise, and at which rate it comes back: (L, 1) each."""
+        return Ajar.apply(SWIFT * self.hush[0] - 1).unsqueeze(-1), .05 + F.softplus(SWIFT * self.hush[1] - .7).unsqueeze(-1)
+
     # -------------------------------------------------------------------------------------------------------------------------------------------------------------------- one moment
     def start(self, bodies: int, device=None) -> dict:
         """The state of a body that has just arrived. Codes and marks of its fingers are kept apart, because bodies have different numbers of them."""
         z, by = torch.zeros(LEVELS, bodies, SLOTS, PAIRS, device=device), {"device": device}
         return {"re": z, "im": z.clone(), "a_re": z.clone(), "a_im": z.clone(), "q": torch.ones(LEVELS, bodies, SLOTS, **by), "trace": torch.zeros(bodies, len(TAU), TOUCH, **by),
                 "a_trace": torch.zeros(LEVELS, bodies, len(TAU), TOUCH, **by), "since": torch.zeros(LEVELS, bodies, **by), "clock": torch.zeros(LEVELS, bodies, 3, **by),
-                "felt": torch.zeros(LEVELS, bodies, 3, **by), "want": torch.zeros(LEVELS, bodies, KNOT, **by), "read": torch.zeros(bodies, READ, **by), "heed": torch.zeros(bodies, 3, **by),
+                "felt": torch.zeros(LEVELS, bodies, 3, **by), "quiet": torch.zeros(LEVELS, bodies, **by), "want": torch.zeros(LEVELS, bodies, KNOT, **by), "read": torch.zeros(bodies, READ, **by),
+                "heed": torch.zeros(bodies, 3, **by),
                 "links": self.born.detach().expand(bodies, -1, -1).clone(), "way": torch.zeros(bodies, KEYS, **by), "hint": torch.zeros(bodies, WAYS, **by), "hope": torch.zeros(bodies, **by)}
 
     @staticmethod
@@ -314,8 +321,11 @@ class Mind(nn.Module):
             expect = self.expected(s["clock"], since)
             q = torch.log2(1 + wrong / (expect * self.spread[:, None] + .02).unsqueeze(-1)) * sure.unsqueeze(-1) + (1 - sure.unsqueeze(-1))
             quick = q[0].mean(-1)
-        # it takes in what has come, and hears itself as loud as it has learned to
-        own, says = self.hears()
+        # it takes in what has come, and hears itself as loud as it has learned to; but the same surprise rewrites the connections now, and meanwhile it goes quiet. As long as things go as expected it does not,
+        # and what it failed to foresee it hears at full voice at any time
+        deep, back = self.hushes()
+        quiet = 1 - (1 - s["quiet"] * torch.exp(-back * dt)) * (1 + deep * torch.expm1(-(quick - 1).clamp_min(0)))
+        own, says = self.hears() * (1 - quiet).unsqueeze(-1)
         re = re + (says * adds).view_as(re) + said
         inp = self.per(torch.cat([own * re.flatten(-2), own * im.flatten(-2), (y - re).flatten(-2)], -1)) + now["pre"] + self.level[1]
         re, im, h_per, clock, _, _ = self.cell(inp, re, im, y, torch.ones_like(since), self.quicken(q), self.pace[1])
@@ -332,8 +342,8 @@ class Mind(nn.Module):
         links = checkpoint(self.change, s["links"], *told, use_reentrant=False, preserve_rng_state=False) if torch.is_grad_enabled() else self.change(s["links"], *told)
         scribe = self.scribe(h)
         new = {"re": re, "im": im, "a_re": torch.where(wide, re, s["a_re"]), "a_im": torch.where(wide, im, s["a_im"]), "q": q, "trace": trace, "a_trace": torch.where(wide, trace, s["a_trace"]),
-               "since": since.masked_fill(now["tick"], 0), "clock": torch.where(tick, clock, s["clock"]), "felt": clock, "want": now["want"], "read": read, "heed": Ajar.apply(scribe[:, :3]), "links": links, "way": way,
-               "hint": self.lean_on(way, self.sheets(links)[:, -1]), "hope": hope}
+               "since": since.masked_fill(now["tick"], 0), "clock": torch.where(tick, clock, s["clock"]), "felt": clock, "quiet": quiet, "want": now["want"], "read": read,
+               "heed": Ajar.apply(scribe[:, :3]), "links": links, "way": way, "hint": self.lean_on(way, self.sheets(links)[:, -1]), "hope": hope}
         # the fingers learn what they have done
         eff = F.silu(now["effect"] + self.effect(first[0].flatten(-2)))
         u = F.silu(self.hand_in(torch.cat([code, now["sign"], now["w"]], 1))) * eff.index_select(0, now["body"])

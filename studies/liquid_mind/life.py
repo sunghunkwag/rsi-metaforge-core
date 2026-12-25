@@ -1015,6 +1015,7 @@ class Life:
 
     def _elder(self, weights: dict) -> Mind:
         mind = Mind()
+        weights = {"hush": np.array([[-1.] * LEVELS, [1.] * LEVELS], np.float32), **weights}   # one that never went quiet goes on as it was
         mind.load_state_dict({k: torch.from_numpy(v.astype(np.float32) if v.dtype == np.float16 else v) for k, v in weights.items()}, strict=False)     # what it did not have yet does nothing
         return mind.to(self.device).eval().requires_grad_(False)
 

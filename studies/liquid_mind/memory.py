@@ -13,8 +13,8 @@ from .mind import CODE, KNOT, LEVELS, N, OFFER, SIGHT, SIGN
 from .worlds import FINGERS, PIECE, WHERE
 
 T = 64                                  # moments in a stretch
-STATE = ("re", "im", "a_re", "a_im", "q", "trace", "a_trace", "since", "clock", "felt", "want", "read", "heed", "links", "way", "hint", "hope")
-PER_LEVEL = {"re", "im", "a_re", "a_im", "q", "a_trace", "since", "clock", "felt", "want"}
+STATE = ("re", "im", "a_re", "a_im", "q", "trace", "a_trace", "since", "clock", "felt", "quiet", "want", "read", "heed", "links", "way", "hint", "hope")
+PER_LEVEL = {"re", "im", "a_re", "a_im", "q", "a_trace", "since", "clock", "felt", "quiet", "want"}
 
 
 class Memory:
