@@ -31,7 +31,7 @@ ASKED = 16                                                                      
 SHARP = 1.                                                                                     # how surely it is told from an error of usual size whose it is
 DREAMS = 48                                                                                    # dreamed bodies in a part
 KEPT = ("re", "im", "q", "trace", "want", "since", "clock", "felt", "read", "heed", "links", "way", "hint", "hope")
-RECKONED = ("what_if", "practice", "dream", "ahead", "thought")                                # what ghosts, dreams and inner steps have to say, and the weights it is for
+RECKONED = ("what_if", "practice", "dream", "ahead", "thought", "invent")                                # what ghosts, dreams and inner steps have to say, and the weights it is for
 SKILL = ("core_", "finger_", "op_", "seen.", "recall.", "ask.", "more.", "call_core.", "call_code.", "call_out.")
 
 
@@ -316,7 +316,10 @@ class Learner:
         share = torch.ones(bodies, device=dev).index_add(0, b["far_of"], torch.ones(b["n_far"], device=dev))
         centre = (y * sure.unsqueeze(-1)).sum(1).index_add(1, b["far_of"], o["y_far"]) / (sure.sum(0) + share - 1).clamp_min(1).unsqueeze(-1)
         off, off_far = (y - centre.unsqueeze(1)).flatten(1, 2), o["y_far"] - centre[:, b["far_of"]]
-        good = torch.nonzero(b["sure"].flatten()).squeeze(-1)
+        once = b["sure"].clone()
+        for u, who in b["forks"]:                                                              # what copies of one body have in common counts once
+            once[:u + 1, who[1:]] = False
+        good = torch.nonzero(once.flatten()).squeeze(-1)
         pick = good[torch.from_numpy(self.dice.integers(0, max(len(good), 1), (LEVELS, max(SAMPLES // 3, SAMPLES - b["n_far"])))).to(dev)]
         group = torch.cat([off.gather(1, pick.unsqueeze(-1).expand(-1, -1, N)), off_far], 1)
         loss["whole"] = 12. * LEVELS * self.sig(group, self.together) + 1e-3 * centre.square().mean()
@@ -363,8 +366,9 @@ class Learner:
             sign.update(signs)
             sign["wrong"], sign["far"], sign["spread"] = by_level.tolist(), far_level.tolist(), mind.spread.tolist()
             sign["span"], sign["ticks"] = mind.lasts(o["felt"].transpose(0, 1)).mean((1, 2)).tolist(), b["tick"].float().mean((0, 2)).tolist()
-            e = torch.linalg.eigvalsh(torch.cov(group[0].T.float())).clamp_min(1e-9)
-            sign["rank"] = float(torch.exp(-(e / e.sum() * (e / e.sum()).log()).sum()))
+            many = lambda e: torch.exp(-(e / e.sum(-1, keepdim=True) * (e / e.sum(-1, keepdim=True)).log()).sum(-1)).tolist()                                                                  # noqa: E731
+            sign["rank"] = many(torch.linalg.eigvalsh(torch.stack([torch.cov(x.T) for x in group.float()])).clamp_min(1e-9))    # how many directions share what the latents do, and how many slots
+            sign["slots"] = many(group.square().mean(1).view(LEVELS, SLOTS, -1).sum(-1))
             sign["moves"] = moves.mean(1).tolist()
             sign["still"] = float((moves[0] < .2).float().mean())
             sign["share"] = float(off.square().mean() / (off.square().mean() + (centre - centre.mean(1, keepdim=True)).square().mean()))
@@ -516,6 +520,7 @@ class Learner:
         good = whole.clamp(0, 3) * starts
         course = torch.cat([b["called"][:-1] == OFFER + 2, torch.zeros_like(acts[:1])]).float()
         loss["mind"] = .1 * (((want - did).square().mean(-1) * good).sum() / good.sum().clamp_min(1) + ((mind.asks(first)[0] - lived).square().mean(-1) * course).sum() / course.sum().clamp_min(1))
+        loss["invent"], made_up = self.invent(b, o, want, lasts, weigh)
         # what can still be learned: how much less wrong the mind is by now about what it once lived
         old, lived = b["err"][1:, :, 0], wrong[1:, 0] / mind.spread[0]
         aged = (b["sure"][1:] & b["old"]).float()
@@ -525,7 +530,7 @@ class Learner:
         loss["what_if"], loss["practice"], also = self.what_if(b, o, lp, weigh, per)
         # and what was learned at quite another time of the visit
         loss["later"], apart = self.later(b, o, goal, whose)
-        also.update(apart)
+        also.update({**apart, **made_up})
         with torch.no_grad():
             can, joints = (torch.zeros(T * bodies, device=dev).index_add(0, free["at"], torch.ones(len(free["at"]), device=dev)).view(T, bodies).clamp_min(1), joints.view(T, bodies))
             lift = torch.where(joints > 0, told / can + math.log(len(mind.values)), told + can.log())
@@ -603,6 +608,32 @@ class Learner:
                 far.append((mind.finger_core(x) - wish[rows]).square().mean(1) + ((mind.scale.value(mind.values_of(x)) - value[rows]) * weigh[rows]).square().sum(1))
         far = torch.cat(far).clamp_max(4)
         return .2 * near.mean() / scale + .1 * F.smooth_l1_loss(torch.cat(guess), far), {"moved_on": float(far.mean()), "leapt": float(near.detach().mean() / scale), "thought_of": len(went) / n}
+
+    def invent(self, b: dict, o: dict, want, lasts, weigh) -> tuple:
+        """What thought has in mind is a stretch of moves that nobody may ever have made. A ghost carries it through in the world model as it is, and what is in mind turns to where such a ghost fares better, as far
+        as it stays near to what hands have really done. So the mind comes upon skills that nothing has shown it. Gives back by how many spreads its ghost fares better than those of the skills within reach, and
+        how far it is from the nearest stretch of moves that was really made."""
+        still, dev, bodies = self.still, self.device, b["bodies"]
+        spots = np.flatnonzero((b["acts"] & b["sure"]).flatten().cpu().numpy())
+        if len(spots) < 8:
+            return torch.zeros((), device=dev), {"invents": 0., "strange": 0.}
+        spot = torch.from_numpy(np.sort(self.dice.choice(spots, min(IFS // 2, len(spots)), replace=False))).to(dev)
+        who, look = spot % bodies, self.look(o, spot % bodies, spot // bodies + 1)
+        s = {k: (o[k].transpose(1, 2).flatten(0, 1)[spot].transpose(0, 1) if k in PER_LEVEL else o[k].flatten(0, 1)[spot]).detach() for k in ("re", "im", "q", "want", "since", "clock", "read", "heed", "hint", "links")}
+        ground = o["news"].flatten(0, 1)[spot], o["aim"].flatten(0, 1)[spot], weigh[who], lambda re, im: look(re, im).detach()
+        mine, long, offer = want.flatten(0, 1)[spot], lasts.flatten()[spot], b["offer"][who].transpose(0, 1)
+        re, im, way = go(still, s, mine.unsqueeze(0), long.unsqueeze(0))
+        good = how_good(still, s, re, im, way, *ground)[0][0]
+        with torch.no_grad():
+            re, im, way = go(still, s, offer, b["offer_lasts"][who].T.clamp_min(1))
+            other, some = how_good(still, s, re, im, way, *ground)[0], (offer.abs().amax(-1) > 0).float()
+            many = some.sum(0).clamp_min(1)
+            mean = (other * some).sum(0) / many
+            wide = (((other - mean).square() * some).sum(0) / many).sqrt()
+            real = o["did"][:, 1].detach()[b["acts"] | b["led"]]
+            real = real[torch.from_numpy(self.dice.integers(len(real), size=IFS)).to(dev)]
+        better, strange = (good - mean) / (wide + .05), (mine.unsqueeze(1) - real).square().mean(-1).amin(1)
+        return .1 * (strange - better.clamp_max(3)).mean(), {"invents": float(better.detach().clamp(-9, 9).mean()), "strange": float(strange.detach().mean())}
 
     def hindsight(self, b: dict, o: dict, per):
         """The same moves once more, as if what came of them had been wanted: either the stretch of moves that they turned out to be, or the change that was there later. Whoever led the hand:

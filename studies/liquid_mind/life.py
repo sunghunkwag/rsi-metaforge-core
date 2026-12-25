@@ -765,14 +765,14 @@ class Life:
 
     def _call(self, mind: Mind, h, rows, like, may, chance, likely, state: dict, news, aim, far) -> tuple:
         """Skills are called like fingers: one of those within reach, or the stretch of moves that thought has in mind. One is called where a step of the second level has just begun or a skill has come to its end,
-        and then carried through. Chance proposes a few, and that one is called whose ghost has come to the best place, if that is better than where the hand is going already (far). Now and then, for bodies with
-        a goal, a whole course is settled, and its steps are called."""
+        and then carried through. Chance proposes a few, thought always what it has in mind, and that one is called whose ghost has fared best, if that is better than where the hand is going already (far). Now and
+        then, for bodies with a goal, a whole course is settled, and its steps are called."""
         s, n, all_ = self.seat, len(rows), np.arange(len(rows))
         mine, lasts = mind.asks(h)
         codes = np.concatenate([s["offer"][rows], mine.cpu().numpy()[:, None]], 1)
         spans = np.concatenate([s["offer_lasts"][rows], lasts.cpu().numpy()[:, None]], 1)
         lp = mind.calls(h, self.put(codes), self.put(spans)).cpu().numpy()
-        some, apt, called = np.stack([(lp + chance(OFFER + 2)).argmax(1) for _ in range(PROPOSED)]), np.zeros(n, np.float32), np.zeros(n, int)
+        some, apt, called = np.stack([(lp + chance(OFFER + 2)).argmax(1) for _ in range(PROPOSED)] + [np.full(n, OFFER + 1)]), np.zeros(n, np.float32), np.zeros(n, int)
         i = np.flatnonzero(may)
         if len(i):
             at = self.put(i)

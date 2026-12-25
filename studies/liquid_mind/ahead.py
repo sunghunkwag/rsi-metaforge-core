@@ -53,7 +53,6 @@ def ask(mind: Mind, state: dict, re, im, news, aim, look):
     return mind.values_of(mind.core(mind.context(s, many(news), many(aim))))
 
 
-@torch.no_grad()
 def how_good(mind: Mind, state: dict, re, im, way: tuple, news, aim, weigh, look) -> tuple:
     """How good it is to come to such states: what is gained and what it costs on the way there, what may be hoped for from there on, as far as it still counts by then and life has not ended before, all weighed
     (n, streams), and how much of the goal has been brought about, (K, n). The latter also by itself; it counts from no particular place, so that it only tells ghosts apart."""

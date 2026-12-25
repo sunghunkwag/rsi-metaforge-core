@@ -1,7 +1,7 @@
 """The few parts everything is made of: the liquid step, the guard against collapse, the projector, and small helpers.
 
 `SIGReg` is taken from the official code of H-JEPA (github.com/kevinghst/H-JEPA, `h_jepa/loss.py`; MIT License, Copyright (c) 2026 Wancong Zhang, Basile Terver, Mike Rabbat, Yann LeCun,
-Randall Balestriero), with fewer directions and random groups of moments in place of one test for every time step.
+Randall Balestriero), with fewer directions, random groups of moments in place of one test for every time step, and directions of all widths.
 
 `flow` started from the closed-form cell of ncps (github.com/mlech26l/ncps, `ncps/torch/cfc_cell.py`, mode "pure": `-A * exp(-ts * (|w_tau| + |f|)) * f + A`; Apache License 2.0, Copyright 2022
 Mathias Lechner and Ramin Hasani). It was changed: the state itself takes the place of the learned start, the rate is not bounded, and cells come in pairs with a complex rate.
@@ -29,11 +29,15 @@ def drift(x, goal, rate):
 
 
 class SIGReg(nn.Module):
-    """Sketched isotropic Gaussian regulariser: samples of a healthy latent look like a standard normal along every direction. Near 0 when healthy, 0.4 when everything is one point."""
+    """Sketched isotropic Gaussian regulariser: samples of a healthy latent look like a standard normal along every direction. Near 0 when healthy, 0.4 when everything is one point.
 
-    def __init__(self, knots: int = 17, directions: int = 96):
+    A direction that leads through all coordinates sees little more than their mean size, and says nothing when a few of them hold everything and the others hardly move. So some directions lead through all of
+    them, some through a few, and some along a single one."""
+
+    def __init__(self, knots: int = 17, directions: int = 96, through: tuple = (1 << 20, 16, 4, 1)):
         super().__init__()
         self.directions = directions
+        self.register_buffer("through", torch.tensor(through).repeat(directions // len(through) + 1)[:directions], persistent=False)
         t = torch.linspace(0, 3, knots, dtype=torch.float32)
         dt = 3 / (knots - 1)
         weights = torch.full((knots,), 2 * dt, dtype=torch.float32)
@@ -48,6 +52,8 @@ class SIGReg(nn.Module):
         a = torch.randn(x.size(-1), self.directions, device=x.device)
         if together is not None:
             a = together.mean(a)
+        size = a.abs()
+        a = a * (size >= size.sort(0, descending=True).values.gather(0, self.through.clamp(max=len(a)).view(1, -1) - 1))    # the largest of its steps, as many as it may lead through
         a = a.div_(a.norm(p=2, dim=0))
         x_t = (x @ a).unsqueeze(-1) * self.t
         wave = torch.stack([x_t.cos().mean(-3), x_t.sin().mean(-3)])
