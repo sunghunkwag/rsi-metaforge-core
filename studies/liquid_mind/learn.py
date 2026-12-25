@@ -286,8 +286,8 @@ class Learner:
                 ahead, _, _ = mind.foresee(level, *(every(o[x][t0, level, one]) for x in ("re", "im")), does, every(above[t0, level]), every(o["read"][t0, one]), o["links"][t0, one], dt)
                 y, ahead = (x - (x * ok.unsqueeze(-1)).sum(1, keepdim=True) / ok.sum(1).view(-1, 1, 1) for x in (o["y"][level, 1:][t1][:, who], ahead.flatten(-2).transpose(0, 1)))    # (spans, k, N)
                 left, all_ = ((x.square().sum(-1) * ok).sum(1) for x in (y - ahead, y))
-                least = .01 * N * mind.spread[level] * ok.sum(1)
-                loss = loss + ((left + least) / ((all_ + all_.mean()) / 2 + least)).mean()
+                least, much = .01 * N * mind.spread[level] * ok.sum(1), 1 / (t1 - u + 1)       # the later, the farther they have come apart
+                loss = loss + ((left + least) * much).sum() / ((all_ + least) * much).sum()
                 with torch.no_grad():
                     off = (y.unsqueeze(2) - ahead.unsqueeze(1)).square().sum(-1)               # where each has come to, against where the hand of each leads, both seen from the middle of them all
                     like = (-off / (left / ok.sum(1) + 1e-6).view(-1, 1, 1)).masked_fill(~(ok.unsqueeze(1) & ok.unsqueeze(2)), -1e4)
@@ -313,8 +313,10 @@ class Learner:
             y, told = ((x - (x * on.unsqueeze(-1)).sum(2, keepdim=True) / many.clamp_min(1).view(-1, 1, 1)) * on.unsqueeze(-1) for x in (o["y"][:, u + 2:, who, :MINE], told))
             left, all_ = (x.square().sum((2, 3)) for x in (y - told, y))                       # (L, moments)
             least = .01 * MINE * mind.spread[:, None] * many + 1e-9                            # where they hardly come apart there is little to tell, and next to nothing has been told
-            loss.append(((left + least) / ((all_.sum(1, keepdim=True) / (many > 0).sum() + all_) / 2 + least) * (many > 0)).sum() / (many > 0).sum())
-            known.append(((all_ - left).detach().sum(1) / (all_.detach() + least).sum(1)).clamp(-1, 1))
+            much = 1 / torch.arange(1, len(on) + 1, device=self.device)                        # the later, the farther they have come apart
+            left, all_ = (((x + least) * much).sum(1) for x in (left, all_))                   # a share of sums, so that nothing is gained by coming apart in few moments only
+            loss.append((left / all_).sum())
+            known.append((1 - left.detach() / all_.detach()).clamp(-1, 1))
         if not loss:
             return torch.zeros((), device=self.device), []
         return torch.stack(loss).mean(), torch.stack(known).mean(0).tolist()
@@ -359,11 +361,12 @@ class Learner:
                     e, q = e.clamp_min(0).float().to(self.device), q.float().to(self.device)
                     lead = both[j][0] @ both[i][0].T @ q / size
                 left = seen[j] - (lead / (e + doubt)) @ (q.T @ seen[i])
-                left, all_ = (torch.zeros(LEVELS, T, device=self.device).index_add(1, both[j][1], x.square().sum(-1)) for x in (left, seen[j]))
-                there = torch.zeros(T, device=self.device).index_fill(0, both[j][1], 1.)
-                least = .01 * MINE * self.mind.spread[:, None] * there + 1e-9
-                loss.append((((left + least) / ((all_.sum(1, keepdim=True) / there.sum() + all_) / 2 + least)) * there).sum(1) / there.sum())
-                known.append(((all_ - left).detach().sum(1) / (all_.detach() + least).sum(1)).clamp(-1, 1))
+                when = both[j][1]
+                much = 1 / (when - when.min() + 1)                                             # the later, the farther they have come apart
+                least = .01 * MINE * self.mind.spread * much.sum()
+                left, all_ = ((x.square().sum(-1) * much).sum(1) + least for x in (left, seen[j]))    # a share of sums, so that nothing is gained by coming apart in few moments only
+                loss.append(left / all_)
+                known.append((1 - left.detach() / all_.detach()).clamp(-1, 1))
         if not loss:
             return torch.zeros((), device=self.device), []
         return STEADY * torch.stack(loss).mean(), torch.stack(known).mean(0).tolist()
