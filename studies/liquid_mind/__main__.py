@@ -9,6 +9,8 @@ import signal
 import time
 
 os.environ.setdefault("OMP_WAIT_POLICY", "PASSIVE")                                            # threads that wait must not take the machine from the worlds and the pushers
+for cache in ("LRU_CACHE_CAPACITY", "ONEDNN_PRIMITIVE_CACHE_CAPACITY"):                        # nor may a program be kept for every shape an array has ever had: each update brings new ones, and every pusher had
+    os.environ.setdefault(cache, "1")                                                          # grown by some 700 megabytes within fifty updates
 import numpy as np                                                                             # noqa: E402
 import torch                                                                                   # noqa: E402
 

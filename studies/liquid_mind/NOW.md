@@ -32,7 +32,9 @@ behind it: a fenced Python interpreter, the Metamath checker, a reader of molecu
     it hears itself when it takes in what has come: its own state, and what its plastic connections say (`loud`, `says`: 1 is as loud as it was). The mind has settled at about .5/.8/.9 for its own state, and at .1
     on all levels for the connections: they serve foresight as before, but hardly enter the state any more. So a wrong lesson has no loop left to echo in, at any moment, surprised or not.
 * Learning goes faster with the same result. The many small steps of a moment that is lived once more are melted into few by the C++ compiler of the machine, if it has one that works (`push.py`), and the ghosts of a
-  body read its notes side by side (`notes.py`). One minute more at the start of a life, a third less for every update.
+  body read its notes side by side (`notes.py`). One minute more at the start of a life, a quarter less for every
+  update. And the pushers no longer grow: for every new shape of an array the library for matrices had built and kept a small program, some 700 megabytes in each of the four within fifty updates, until worlds had
+  to go to make room.
 * The latents are alive again: since chapter 690 about 15 of the 16 slots on every level, and they have stayed so. They had flattened, and nobody saw it. One slot of sixteen held most of what moved in them, and the
   others hardly stirred: the guard against collapse looked only along directions that lead through all
   coordinates at once, and those see little more than the mean size. Now some lead through all, some through a few, some along a single one, and beside them it looks along the very axes on which the latents have been
