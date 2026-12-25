@@ -26,10 +26,10 @@ have written down and that it tends, and at one terminal with machines behind it
     come of them. Since chapter 914 every foresight is told of the moves in the words that were known when it was asked (`Moves` in `learn.py`), and `whose` and `knows` in the log count honestly.
   * The eye did not see the hand. What sets copies of one body apart is the work of their hands and of nothing else. In the raw readings of plants, cells and robots one parting tells something of the next; in the
     latents it told nothing, because whatever foresight cannot foresee it wants the eye to drop. Now the first four of the sixteen slots of every level are kept for the hand: the eye has to see the world there in
-    such a way that a finger does the same each time (`steady`; in the log `same`: how much of what sets copies apart at one parting is told in a straight line by what happened at another). No finger can learn what
-    it does before the eye sees hands, so the eye also goes through many more partings than are lived again, which is quick (`watched`; `sees` is what `same` is for those).
-    These lessons are one share, of what is left in all moments against all that comes apart in them. As means of a share for every moment they could be lowered without telling anything, by coming apart in few
-    moments only: for thirty chapters the eye did just that, and the slots of the upper levels grew less even (15.9 to 15.1 of 16) until it was mended at chapter 1223.
+    such a way that a finger does the same each time. For eighty chapters it was to learn that where copies of one body part, which happens a few times in every update, and it learned next to nothing (.01 to .02 of
+    what sets copies apart at one parting was told by another). Since chapter 1341 every moment of every visit teaches it (`daily` in `learn.py`): what the moves have brought about in one part of a visit, read off in a
+    straight line, must tell what they bring about in another part of it, and both count only as far as the situation does not tell them already (in the log `same`: how much is told on every level). An eye that was
+    taught nothing else, for four minutes from memory, told .07, .09 and .06 in visits it had not seen, also in worlds of pictures (.04), and at partings, where nothing but hands counts, about .02 where it had been .002.
   * And every finger has a part of its code for what it brings about in those slots. A rule of its own writes there at every moment, foresight reads it in a straight line beside the old way, and what the copies have
     found out about their fingers at one parting is tried at the next, in every moment after it (`told`: with the words the mind had when they parted; `found`: with those it had found by the end of the stretch
     before; `hand`: how much of what sets copies apart was foreseen by all of foresight). The question whose hand it was is no lesson any more: it taught foresight to make too much of every hand.

@@ -20,7 +20,7 @@ import torch.nn.functional as F
 from .ahead import AFTER_END, FADE, FRESH, GHOSTS, NEARER, REACH, called_for, changes, go, held, how_good
 from .course import settle
 from .crew import Crew, Gone, machine, tidy
-from .learn import WATCHED, WEIGHTS, Learner, fade_of, news_of
+from .learn import WEIGHTS, Learner, fade_of, news_of
 from .library import AGED, DOUBT, Library, lead
 from .memory import PER_LEVEL, STATE, T, Memory, fold, glimpse, mended, pack, rows_of_buttons, rows_of_joints, sort_pressed
 from .mind import CODE, DEED, DEEP, EVER, GIVE, GIVEN, KEYS, KNOT, LATE, LEVELS, LINKS, MOVE, N, OFFER, PLASTIC, READ, SHEET_OF, SHEETS, SIGHT, SIGN, SLOTS, VALUES, WAY, WAYS, WORDS, Mind
@@ -57,7 +57,7 @@ class Life:
         self.pushers = Pushers(self.mind, seed, devices=devices)
         self.memory = Memory(room)
         self.dice = np.random.default_rng([seed, 11])
-        self.count = {"chapter": 0, "round": 0, "moments": 0, "visits": 0, "seconds": 0., "packs": 0, "price": .02, "elders": 0, "again": float(again or 3), "form": 8, "aside": 0}
+        self.count = {"chapter": 0, "round": 0, "moments": 0, "visits": 0, "seconds": 0., "packs": 0, "price": .02, "elders": 0, "again": float(again or 3), "form": 9, "aside": 0}
         self.skills, self.library, self.ways, self.elders, self.beside = Skills(), Library(), Ways(), {}, {}    # beside: seat -> plastic connections from the library that are kept going beside those the body uses
         self.done = np.zeros((256, KNOT + 1), np.float32)                                      # stretches of moves that were lately made somewhere, and how long they took
         self.times = {}                                                                        # family -> [visits, moments, weighed by what they cost]; name -> visits
@@ -1066,7 +1066,7 @@ class Life:
                 a = (u * hands + h) * new
                 batch = [fresh[i] for i in order[a:a + new]]
                 batch += self.memory.draw(part - new, self.dice, MOST * max(1, part // 16) - sum(map(self.memory.hands, batch)), begun=batch)
-                parts.append((batch, [(b, glimpse(o)) for b, r in enumerate(batch) for o in self.memory.others(r, 2, self.dice)], self.count["chapter"], taught, self.memory.partings(WATCHED, self.dice)))
+                parts.append((batch, [(b, glimpse(o)) for b, r in enumerate(batch) for o in self.memory.others(r, 2, self.dice)], self.count["chapter"], taught))
             self.pushers.submit(parts)
         self.fresh = [(fresh[i]["visit"], fresh[i]["k"]) for i in order[many * new * hands:]]
 
@@ -1206,6 +1206,10 @@ class Life:
                 e["made"] = -10 ** 9
             kept["beside"] = {}
             grown.append("connections from a key that is always there")
+        if kept["count"]["form"] < 9:                                                          # what hands do is learned from all that was lived, and not only where copies of one body parted: how far that is to be trusted begins anew
+            kept["count"]["form"] = 9
+            for k in ("weight", "first", "second"):
+                kept["slow"][k]["doubt"] = np.zeros_like(kept["slow"][k]["doubt"])
         for w in [kept["slow"][k] for k in ("weight", "first", "second")] + [w for _, w in kept["elders"].values()]:
             if "rest" in w:                                                                    # for a while the drive of a level went quiet where it was surprised: of that only stays how strong it is
                 w["drive"] = w.pop("rest")[0]

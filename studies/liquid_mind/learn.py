@@ -18,7 +18,7 @@ import torch.nn.functional as F
 from .ahead import AFTER_END, FADE, GHOSTS, NEARER, REACH, ask, changes, go, held, how_good
 from .cells import SIGReg
 from .memory import PER_LEVEL, T, put_together
-from .mind import CODE, DEED, KEYS, KNOT, LATE, LEVELS, MINE, MOVE, N, NOTE, OFFER, PAIRS, READ, SHEETS, SIGHT, SLOTS, STREAMS, TAU, WAY, Mind
+from .mind import CODE, DEED, KEYS, KNOT, LATE, LEVELS, MINE, MOVE, N, NOTE, OFFER, PAIRS, READ, SHEETS, SIGHT, SLOTS, STREAMS, WAY, Mind
 from .notes import KINDS, Rewritten
 from .places import Within
 from .worlds import FINGERS
@@ -29,7 +29,7 @@ FAR = ((1, 16), (4, 63), (16, 63))                                              
 SAMPLES, IFS, TWO, LATER, SPANS = 384, 256, 8, 24, 8
 ASKED = 16                                                                                     # so often a body is asked what may be hoped for where it was foreseen to come to
 ONLY = .25                                                                                     # so often foresight has to make do with the code of a stretch of moves
-STEADY, WATCHED = 10., 4                                                                        # how much it counts that a finger does the same each time; and so many pairs of partings are only watched in every part
+STEADY, WHILE = 10., (1, 4, 8)                                                                  # how much it counts that a finger does the same each time; and over so many moments every level looks for it
 DREAMS = 48                                                                                    # dreamed bodies in a part
 KEPT = ("re", "im", "q", "want", "since", "clock", "felt", "read", "heed", "links", "way", "hint", "hope")
 RECKONED = ("what_if", "practice", "dream", "ahead", "thought", "invent")                                # what ghosts, dreams and inner steps have to say, and the weights it is for
@@ -321,68 +321,47 @@ class Learner:
             return torch.zeros((), device=self.device), []
         return torch.stack(loss).mean(), torch.stack(known).mean(0).tolist()
 
-    def course(self, b: dict, who: list) -> tuple:
-        """What copies of one body did with their fingers after they had parted, moment by moment: what they used just now, in each of the moments before, and what two slow traces hold of all that was before; and when,
-        and which of them. Both only as far as it sets them apart, and only where at least two of them are still in the life in which they parted. Then `apart` does the same to whatever else is known of them."""
-        dev, base, on = self.device, torch.tensor(b["base"], device=self.device), b["parted"][:, who]
-        row = torch.full((b["bodies"],), -1, device=dev).index_put((torch.tensor(who, device=dev),), torch.arange(len(who), device=dev))
-        mine = torch.nonzero(row[b["body"]] >= 0).squeeze(-1)
-        when, body = torch.arange(T, device=dev).repeat_interleave(torch.tensor(b["cut"], device=dev).diff())[mine], b["body"][mine]
-        use = torch.zeros(T, len(who), int(base[who[0] + 1] - base[who[0]]), device=dev).index_put((when, row[body], b["rows"][mine] - base[body]), b["w"][mine, 0], accumulate=True)
-        did, dt = [F.pad(use, (0, 0, 0, 0, late, 0))[:T] for late in range(1 + LATE)], b["dt"][:, who].unsqueeze(-1)
-        for tau in TAU[1:3]:
-            fade, run = torch.exp(-dt / tau), [torch.zeros_like(use[0])]
-            for t in range(T):
-                run.append(run[-1] * fade[t] + use[t] * tau * (1 - fade[t]))
-            did.append(torch.stack(run[1:]) / math.sqrt(tau))
-        many = on.sum(1, keepdim=True)
-        at = torch.nonzero((on > 0) & (many > 1))
-
-        def apart(x):                                                                          # (.., T, copies, any number) -> (.., rows, any number)
-            return (x - (x * on.unsqueeze(-1)).sum(-2, keepdim=True) / many.clamp_min(1).unsqueeze(-1))[..., at[:, 0], at[:, 1], :]
-        return apart(torch.cat(did, -1)), at[:, 0], apart
-
-    def steady(self, b: dict, o: dict) -> tuple:
-        """A finger does the same each time: the eye is to see the world in such a way that this is so. Where copies of one body part, whatever sets them apart was done by their hands. What each finger has brought about at
-        one parting is read off in a straight line, and must tell in a straight line what the hands bring about at another parting of the same visit. What is not told is measured against how far they come apart, above a
-        floor that lies under both: so an eye that sees nothing of the hands has told nothing. Gives back how much is told on every level, 1 for all of it and 0 for nothing."""
-        loss, known, doubt = [], [], self.mind.doubts()
-        for u, who, early, since in b["tried"]:
-            if since < 0 or len(early) < 2:
-                continue
-            both = [self.course(b, x) for x in (early, who)]
-            if min(len(at) for _, at, _ in both) < 4:
-                continue
-            seen = [apart(o["y"][:, 1:, :, :MINE][:, :, x]) for (_, _, apart), x in zip(both, (early, who))]    # (L, rows, MINE)
-            for i, j in ((0, 1), (1, 0)):
-                with torch.no_grad():
-                    size = both[i][0].square().sum(1).mean().clamp_min(1e-6)
-                    e, q = torch.linalg.eigh((both[i][0] @ both[i][0].T / size).double().cpu())
-                    e, q = e.clamp_min(0).float().to(self.device), q.float().to(self.device)
-                    lead = both[j][0] @ both[i][0].T @ q / size
-                left = seen[j] - (lead / (e + doubt)) @ (q.T @ seen[i])
-                when = both[j][1]
-                much = 1 / (when - when.min() + 1)                                             # the later, the farther they have come apart
-                least = .01 * MINE * self.mind.spread * much.sum()
-                left, all_ = ((x.square().sum(-1) * much).sum(1) + least for x in (left, seen[j]))    # a share of sums, so that nothing is gained by coming apart in few moments only
-                loss.append(left / all_)
-                known.append((1 - left.detach() / all_.detach()).clamp(-1, 1))
+    def daily(self, b: dict, o: dict) -> tuple:
+        """A finger does the same each time: the eye is to see the world in such a way that this is so, and every moment of every visit teaches it. What each finger has brought about in one part of a visit is read off in a
+        straight line, and must tell in a straight line what hands bring about in another part of it. What was done and what came of it count only as far as the situation does not tell them: which stretch it was, and what
+        the slots kept for the hand showed just before; for what would have come anyway, and only happened while the hand did what it does in such a place, is not its work. What is not told is measured against all that there
+        was to tell, above a floor that lies under both: so an eye that sees nothing of the hands has told nothing. Gives back how much is told on every level, 1 for all of it and 0 for nothing."""
+        dev, base, doubt, loss, known = self.device, torch.tensor(b["base"], device=self.device), self.mind.doubts(), [], [[] for _ in range(LEVELS)]
+        when, half = torch.arange(T, device=dev).repeat_interleave(torch.tensor(b["cut"], device=dev).diff()), torch.arange(T, device=dev) // (T // 2)
+        good = b["sure"] & ~b["jump"]
+        good = good & F.pad(good[:-1], (0, 0, 1, 0))
+        for who in b["hands"]:                                                                 # bodies with the same fingers
+            many, at = len(who), torch.tensor(who, device=dev)
+            mine = torch.nonzero(torch.isin(b["body"], at)).squeeze(-1)
+            row = torch.zeros(b["bodies"], dtype=torch.long, device=dev).index_put((at,), torch.arange(many, device=dev))[b["body"][mine]]
+            use = torch.zeros(T, many, int(base[who[0] + 1] - base[who[0]]), device=dev).index_put((when[mine], row, b["rows"][mine] - base[b["body"][mine]]), b["w"][mine, 0], accumulate=True)
+            part = half.unsqueeze(1) * many + torch.arange(many, device=dev)                   # (T, stretches): half stretches, and from one half of them something is learned that is asked of the others
+            first = torch.zeros(2 * many, dtype=torch.bool, device=dev).index_fill(0, torch.from_numpy(self.dice.permutation(2 * many)[:many]).to(dev), True)
+            for level, span in enumerate(WHILE):
+                n = T - span + 1
+                ok = good[:, at].unfold(0, span, 1).all(-1) & (part[:n] == part[span - 1:])
+                ok = torch.cat([torch.nonzero((ok & side).flatten()).squeeze(-1) for side in (first[part[:n]], ~first[part[:n]])])
+                one, two = (torch.nonzero(first[part[:n].flatten()[ok]] == side).squeeze(-1) for side in (True, False))
+                if min(len(one), len(two)) < 16:
+                    continue
+                did = torch.cat([use.unfold(0, span, 1).sum(-1)] + [F.pad(use, (0, 0, 0, 0, late, 0))[:n] for late in range(1, 1 + LATE)], -1).flatten(0, 1)[ok]
+                was, came = (y[:, at, :MINE].flatten(0, 1)[ok] for y in (o["y"][level, :n], o["y"][level, span:]))
+                was = was - was.mean(0)
+                there = torch.cat([F.one_hot(part[:n].flatten()[ok], 2 * many).float(), was / was.square().mean(0).sqrt().clamp_min(1e-3)], 1)
+                tells = torch.linalg.solve(there.T @ there + torch.eye(there.shape[1], device=dev), there.T)
+                did, came = did - there.detach() @ (tells.detach() @ did), came - there @ (tells @ came)
+                like = did @ did.T
+                size = like.diagonal().mean()
+                if size < 1e-6:
+                    continue
+                for i, j in ((one, two), (two, one)):
+                    left = came[j] - like[j][:, i] / size @ torch.linalg.solve(like[i][:, i] / size + doubt[level] * torch.eye(len(i), device=dev), came[i])
+                    least = .01 * MINE * self.mind.spread[level] * len(j)
+                    loss.append((left.square().sum() + least) / (came[j].square().sum() + least))
+                    known[level].append(1 - float(loss[-1].detach()))
         if not loss:
-            return torch.zeros((), device=self.device), []
-        return STEADY * torch.stack(loss).mean(), torch.stack(known).mean(0).tolist()
-
-    def watch(self, partings: list, now: int) -> tuple:
-        """More of the eye's own lesson: partings that are only seen and not lived again, because that is quick. An eye has to see hands before any finger can learn what it does."""
-        b = self._put(partings, [], now)
-        running = [(v, v.clone()) for e in self.mind.encoders for v in (e.norm.running_mean, e.norm.running_var)]
-        x, _, _, stir = self.sights(b)
-        loss, same = self.steady(b, {"y": self.mind.latents(x.flatten(0, 1), stir.flatten(0, 1)).view(LEVELS, T + 1, b["bodies"], N)})
-        if same:
-            loss.backward()
-        with torch.no_grad():
-            for v, was in running:                                                             # the running mean and spread are taken from all worlds alike, and not from those in which bodies part
-                v.copy_(was)
-        return float(loss.detach()), same
+            return torch.zeros((), device=dev), []
+        return STEADY * torch.stack(loss).mean(), [float(np.mean(x)) if x else 0. for x in known]
 
     def lessons(self, b: dict, o: dict) -> list:
         """What bodies have found out about their fingers by the end of one stretch, all copies together, is tried where they part a later time, with nothing of what was learned in between. A finger learns only after
@@ -469,11 +448,10 @@ class Learner:
             err[t // 4] += torch.cat([(o["wrong"].mean(-1) / mind.spread[:, None]), o["moved"].square().unsqueeze(0)]).view(SHEETS, many, n).movedim(0, -1) * sure.unsqueeze(-1)
         return err[T // 16:].cpu(), s["links"].view(links.shape).cpu()
 
-    def gradient(self, batch: list, glimpses: list, now: int, taught: tuple | None = None, partings: list | None = None) -> dict:
-        """What these stretches want of the slow weights is added to their gradients. taught: what has helped in unrelated worlds. partings: what is only watched. Gives back the vital signs."""
+    def gradient(self, batch: list, glimpses: list, now: int, taught: tuple | None = None) -> dict:
+        """What these stretches want of the slow weights is added to their gradients. taught: what has helped in unrelated worlds. Gives back the vital signs."""
         mind, dev = self.mind, self.device
         mind.train()
-        watched = self.watch(partings, now) if partings else (0., [])                          # before all else, so that no more than one of them has to be kept in mind at a time
         b = self._put(batch, glimpses, now)
         apart = lambda r, q: "fork" not in r or "fork" not in q or r["fork"] != q["fork"]                                                                                                       # noqa: E731
         b["two"] = [(i, j, r["visit"] == q["visit"]) for i, r in enumerate(batch) for j, q in enumerate(batch) if i != j and r["name"] == q["name"] and r["round"][0] <= q["round"][0] and apart(r, q)]    # an earlier and a later time
@@ -491,7 +469,7 @@ class Learner:
         loss["fork"], whose, hand = self.fork(o, b)
         loss["deeds"], told = self.lesson(o, b, [(*x, None) for x in b["forks"]])
         loss["lesson"], found = self.lesson(o, b, self.lessons(b, o))
-        loss["steady"], same = self.steady(b, o)
+        loss["steady"], same = self.daily(b, o)
         sign.update(forks=float(len(b["forks"])), **({"whose": whose, "hand": hand} if b["forks"] else {}), **{k: v for k, v in (("told", told), ("found", found), ("same", same)) if v})
         # every level learns to expect its own error
         rel = (wrong.detach() / mind.spread[:, None]).clamp(.003, 20)
@@ -558,8 +536,6 @@ class Learner:
         sum(v for k, v in loss.items() if k not in RECKONED).backward()
         with torch.no_grad():
             sign.update({k: float(v.detach()) for k, v in loss.items()})
-            if watched[1]:
-                sign["watched"], sign["sees"] = watched
             sign.update(signs)
             sign["wrong"], sign["far"], sign["spread"] = by_level.tolist(), far_level.tolist(), mind.spread.tolist()
             sign["span"], sign["ticks"] = mind.lasts(o["felt"].transpose(0, 1)).mean((1, 2)).tolist(), b["tick"].float().mean((0, 2)).tolist()

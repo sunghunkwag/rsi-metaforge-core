@@ -206,6 +206,10 @@ def put_together(batch: list, glimpses: list, now: int, born: dict, device="cpu"
             last = max(batch[b]["k"] for b in early)
             early = [b for b in early if batch[b]["k"] == last]
             out["tried"].append((u, who, early, max([v for v, w in out["forks"] if early[0] in w], default=-1)))
+    litter, hands = {r["visit"]: r["fork"][0] for r in batch if "fork" in r}, {}               # bodies with the same fingers: copies of one body, and other times of its visit
+    for b, r in enumerate(batch):
+        hands.setdefault(litter.get(r["visit"], r["visit"]), []).append(b)
+    out["hands"] = list(hands.values())
     out["kin"], out["parted"] = torch.from_numpy(kin).to(device), torch.from_numpy(parted).to(device)
     out["round"], out["fresh"] = np.stack([r["round"] for r in batch], 1), torch.tensor([r["before"] is None for r in batch], device=device)
     out["tick"] = torch.from_numpy(np.stack([r["tick"] for r in batch], 2)).to(device)         # (T, L, B)

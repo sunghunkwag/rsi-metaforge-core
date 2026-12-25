@@ -116,14 +116,14 @@ def pusher(rank: int, hands: int, orders, answers, room: dict, barrier, seed: in
             for k, b in own.items():
                 b.copy_(cut(room["buffer"], buffers[k]))
 
-    def push(batch, glimpses, now, taught=None, partings=None) -> dict:
+    def push(batch, glimpses, now, taught=None) -> dict:
         def pushes(same: bool = False) -> dict:
             if here:
                 room["grad"][rank].zero_()
             else:
                 mind.zero_grad(set_to_none=True)
             together.anew(same)
-            return learner.gradient(batch, glimpses, now, taught, partings)
+            return learner.gradient(batch, glimpses, now, taught)
         dice, chance = learner.dice.bit_generator.state, torch.get_rng_state()
         try:
             sign = pushes()

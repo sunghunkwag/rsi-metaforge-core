@@ -120,7 +120,7 @@ class Mind(nn.Module):
         self.mood = nn.Linear(WIDE, 1)
         self.loud = nn.Parameter(torch.zeros(2, LEVELS))                                       # how loud every level hears itself: its own state, and what its connections say
         self.drive = nn.Parameter(torch.zeros(LEVELS))                                         # and how strongly it drives itself, whatever surprises it
-        self.doubt = nn.Parameter(torch.zeros(LEVELS))                                         # how little what hands brought about at one parting is to be trusted at the next
+        self.doubt = nn.Parameter(torch.zeros(LEVELS))                                         # how little what hands have brought about in one part of a visit is to be trusted in another
         # notes that it leaves at the places for itself: gates for listening to its own and to those of all, and for writing; and what is written
         self.scribe = nn.Linear(WIDE, 3 + NOTE)
         # thought: the inner operations and their gates, which stretch of moves to imagine and for how long, what comes back, and how far thought would still go
@@ -277,7 +277,7 @@ class Mind(nn.Module):
         return 2 * Ajar.apply(SWIFT * self.drive - .3).view(LEVELS, 1, 1)
 
     def doubts(self):
-        return 100 * Ajar.apply(SWIFT * self.doubt - .8).view(LEVELS, 1, 1)
+        return 30 * Ajar.apply(SWIFT * self.doubt - .8)
 
     # -------------------------------------------------------------------------------------------------------------------------------------------------------------------- one moment
     def start(self, bodies: int, device=None) -> dict:
