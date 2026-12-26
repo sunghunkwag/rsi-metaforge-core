@@ -122,6 +122,11 @@ What stays:
 
 What is out:
 
+* *Every visit is seen with a contrast of its own*, and *every level takes its steps in the measure of the visit* (probes without learning): `taught` in Atari +.01 / -.30 / -.36 -> -.12 / -1.01 / -2.24, and +.03 / -.12 / -.21
+  while robot arms fall from +.53 / +.41 / +.29 to +.48 / +.37 / +.26.
+* *Numbers of the sight that answer alike lend each other their weight* (a probe): .075 against .075 bits a moment about which button was pressed (12 worlds, 384 moments of a visit).
+* *Former visits tell which numbers of the sight answer to a hand at all* (a probe): .016 / .039 / .056 / .063 bits a moment after 64 / 128 / 192 / 256 moments, against .014 / .037 / .069 / .078 for whoever finds it out
+  alone. What takes time is which finger does what, and that every visit shuffles.
 * *The visit's own mean*: what changes is measured half about the middle of the stretch and half about where the visit is at other times. `lasting` +.004 / .002 / -.001 (.001 / .005 / .005), `passed_on` +.004 / .003 / .000
   (.002 / .003 / .004); as the life has it `lasting` -.007 / -.024 / -.042 (.004 / .006 / .006).
 * *The cell that foresees and the keys of the connections hear the hand as well*: `told` -.001 / -.001 / -.002 (.001), `lasting` +.002 / .002 / .005 (.001 / .004 / .005), `far` -.006 / -.012 / -.017 (.002 / .006 / .009).
@@ -198,6 +203,6 @@ as the time allows, four times at most. Once it lives there, that is the life; w
 **Next.** *The hand in worlds of pictures.* There it is as good as dead (0 in the middle one of 16 worlds with buttons, .08 / .06 / .05 with joints), and so goals and ghosts are no better than chance there. The hand moves a
 large part of what is seen, up to more than half within eight moments, but nothing of it answers the same way twice at a fixed place, and what is seen through the hand is read at fixed places. So a picture is to be cut
 once more: by how far all of it has been shifted, which way things move in it, and where every colour lies. These numbers tell which button a chance hand has pressed (.075 bits a moment, in 20 worlds, on
-moments that had no say in what was learned of the hand); those at fixed places tell nothing of it (.000). Since chapter 2285 every stretch keeps them (`Glance` in `worlds.py`, for boards and pages of signs as well); nothing in the mind reads them yet: a trial decides,
-as soon as the memory is full of them. After it, what is handed on: today that is offsets, one for every number of a latent; the sheets that answer to where a body stands add .002 to `lasting` and
-nothing to `passed_on`.
+moments that had no say in what was learned of the hand); those at fixed places tell nothing of it (.000). Since chapter 2285 every stretch keeps them (`Glance` in `worlds.py`, for boards and pages of signs as well), and
+since chapter 2338 all copies of a body call a colour or a sign by the same name; nothing in the mind reads them yet: a trial decides, as soon as the memory is full of them. After it, what is handed on: today that is
+offsets, one for every number of a latent; the sheets that answer to where a body stands add .002 to `lasting` and nothing to `passed_on`.

@@ -247,7 +247,8 @@ class Glance:
     round: what stands still counts nothing); where the weight of every colour lies, and that of what has just changed. What shifts and moves is told in sums that fade as well. Every number is shown against its own
     past in this visit, as readings are, in steps of a thirty-second of its spread.
 
-    Which kinds there are every visit finds out for itself: what comes into sight first has a kind of its own, the most frequent first; what comes when none is left goes to the kind that is most like it."""
+    Which kinds there are every visit finds out for itself: what comes into sight first has a kind of its own, the most frequent first; what comes when none is left goes to the kind that is most like it. All copies
+    of a body call them by the same names, also after they have parted: what one of them has learned about a kind holds for the others."""
 
     SIZE, KINDS, CELLS, FADES = FIELD * EDGE, 125, 8 ** 3, np.array([4., 32., 256.], np.float32)    # a colour is told in eight steps of each of its layers
     DIGITS = np.stack(np.unravel_index(np.arange(8 ** 3), (8, 8, 8)), 1)
@@ -255,7 +256,9 @@ class Glance:
     DOWN, ACROSS, WINDOW = np.repeat(RAMP, SIZE), np.tile(RAMP, SIZE), (np.hanning(SIZE)[:, None] * np.hanning(SIZE)).astype(np.float32)
     GREY, NEAR = np.array([.35, .4, .25], np.float32), np.r_[0:SIZE // 4 + 1, -(SIZE // 4):0]                                              # shifts by up to a quarter of the picture are looked for
 
-    def __init__(self, sheets: list, bodies: int):
+    def __init__(self, sheets: list, bodies: int, twin=None):
+        """twin: the first of all copies of a body, for each of them; -1 for whoever is alone."""
+        self.like = np.arange(bodies) if twin is None else np.where(twin >= 0, twin, np.arange(bodies))    # by whose names a body calls what it sees
         self.of = [i for i, (_, sheet) in enumerate(sheets) if not isinstance(sheet, Readings)][:WHOLES]
         many = (bodies, len(self.of))
         self.kind, self.born = np.full((*many, self.CELLS), -1, np.int16), np.full((*many, self.KINDS), -1, np.int16)    # to which kind everything belongs, and with what each of them began
@@ -267,13 +270,18 @@ class Glance:
     def __getstate__(self):
         return {**self.__dict__, "known": {}}
 
-    def see(self, sheets: list, raws: list, ticks: int, late: np.ndarray) -> np.ndarray:
-        """raws: the sheets as they lie before every body; ticks: how long this moment lasted; late: whose sight has not come."""
+    def __setstate__(self, kept: dict):
+        self.__dict__.update({"like": np.arange(len(kept["last"])), **kept})                   # there was a time when every copy had names of its own
+
+    def see(self, sheets: list, raws: list, ticks: int, late: np.ndarray, anew: np.ndarray) -> np.ndarray:
+        """raws: the sheets as they lie before every body; ticks: how long this moment lasted; late: whose sight has not come; anew: who has begun another life since the last sight, so that nothing has moved from
+        there to here."""
         if not self.of:
             return self.last
         x, bodies = np.zeros_like(self.mean), len(self.last)
         self.gone *= np.exp(-ticks / self.FADES)[:, None]
         self.flow *= np.exp(-ticks / self.FADES[1])
+        self.gone[anew] = self.flow[anew] = 0
         for k, i in enumerate(self.of):
             sheet, raw = sheets[i][1], raws[i]
             if isinstance(sheet, Symbols):
@@ -285,7 +293,7 @@ class Glance:
                 mark = np.arange(cells.shape[1]) % marks % self.CELLS
             for b in range(bodies):
                 if isinstance(sheet, Picture):
-                    self._picture(x[b, k], b, k, sheet, raw[b])
+                    self._picture(x[b, k], b, k, sheet, raw[b], self.seen and not anew[b])
                 elif isinstance(sheet, Symbols):
                     self._kinds(x[b, k], b, k, sheet.table[b, cells[b]], y, across, (cells[b] > 0).astype(np.float32))
                 else:                                                                          # a board from before that was kept is taken for a square one
@@ -305,7 +313,7 @@ class Glance:
 
     def _kinds(self, out, b: int, k: int, what, y, x, much=None):
         """what: what lies in every cell, as a number; y, x: where the cells lie; much: how much of it, where that is not the same everywhere."""
-        kind, born, many = self.kind[b, k], self.born[b, k], np.bincount(what, much, self.CELLS)
+        kind, born, many = self.kind[self.like[b], k], self.born[self.like[b], k], np.bincount(what, much, self.CELLS)
         new = np.flatnonzero((many > 0) & (kind < 0))
         if len(new):
             new, free = new[np.argsort(-many[new], kind="stable")], np.flatnonzero(born < 0)
@@ -338,7 +346,7 @@ class Glance:
                 part = .25 * (part[:, :, ::2] + part[:, :, 1::2])
         return np.fft.rfft2((self.GREY @ now).reshape(n, n) * self.WINDOW), sizes
 
-    def _picture(self, out, b: int, k: int, sheet, raw):
+    def _picture(self, out, b: int, k: int, sheet, raw, goes_on: bool):
         n, c = self.SIZE, sheet.c
         x = sheet.mix[b].T @ raw.reshape(FIELD, FIELD, EDGE, EDGE, 4).transpose(4, 0, 2, 1, 3)[:c].reshape(c, n * n).astype(np.float32) + sheet.off[b].T
         np.floor(np.clip(x, 0, 255, out=x), out=x)
@@ -346,7 +354,7 @@ class Glance:
         out, wave, sizes = out[3 * self.KINDS:], *(known := self._reckon(x))
         rows, cols = np.einsum("chw->ch", x.reshape(3, n, n)), np.einsum("chw->cw", x.reshape(3, n, n))
         out[106:109], out[109:112], out[112:115] = np.einsum("ch->c", rows), rows @ self.RAMP, cols @ self.RAMP
-        if self.seen:
+        if goes_on:
             wave_, sizes_ = self.known.get((b, k)) or self._reckon(self.old[b, k].astype(np.float32))
             new = np.einsum("cl->l", np.abs(x - self.old[b, k])).reshape(n, n) / 765
             rows = np.einsum("hw->h", new)
@@ -371,7 +379,7 @@ class Glance:
 
     def follow(self, rows):
         """Every body has from now on the past of another one."""
-        for k in ("kind", "born", "mid", "gone", "flow", "mean", "var", "last", "old"):
+        for k in (("kind", "born") if (self.like == np.arange(len(self.like))).all() else ()) + ("mid", "gone", "flow", "mean", "var", "last", "old"):
             if (v := getattr(self, k)) is not None:
                 setattr(self, k, v[rows])
         self.known = {}
@@ -707,7 +715,7 @@ class Pack:
         self.where = np.concatenate([s.where for _, s in self.sheets]).astype(np.float32)
         self.sights = len(self.where)
         self.held = None                                                                       # what every body last read of every piece
-        self.glance = Glance(self.sheets, b)
+        self.glance = Glance(self.sheets, b, self.twin)
         self.buttons, self.joints, self.masks, self.led = self.engine.buttons, self.engine.joints, met[5] is not None, getattr(self.engine, "led", False)
         count = self.fingers = self.buttons or self.joints
         self.perm = np.stack([w.permutation(count) for w in wire])                             # finger -> button
@@ -719,6 +727,7 @@ class Pack:
         self.pace, self.age, self.met = int(self.dice.choice([1, 1, 1, 2, 3, 4])), 0, met        # no world waits until it is known before its time turns uneven
         self.total, self.best, self.when, self.over = np.zeros(b), np.zeros(b), np.zeros(b, int), np.zeros(b, bool)    # gained in this life; the most in any life, after how many moments, and whether time was up then
         self.road, self.astray, self.able = None, False, np.ones(b, bool)                      # able: whose last move could move anything
+        self.done, self.anew = np.zeros(b, bool), np.zeros(b, bool)                            # whose life has just ended, so that the next sight is that of another one; and whether the present sight is
         if way is not None:
             d, many = np.random.default_rng([seed, 3]), len(way["ticks"])
             back = d.integers(1, many + 1) if way["over"] else way["early"] / (1 - d.random())  # how long before the end the hands are let go: by a law that knows no scale; or anywhere, where the end is that of all time
@@ -763,6 +772,7 @@ class Pack:
         gain, cost, ended, cut = np.zeros(b, np.float32), np.zeros(b, np.float32), np.zeros(b, bool), np.zeros(b, bool)
         for _ in range(ticks):
             sight, g, c, e, u, can = self.engine.step(raw)
+            self.anew, self.done = self.anew | self.done, e | u
             self.log.append(raw.astype(np.int16 if self.buttons else np.float32))
             gain, cost = (x + np.nan_to_num(np.asarray(more, np.float32), nan=0., posinf=0., neginf=0.) for x, more in ((gain, g), (cost, c)))    # where a simulation breaks apart, nothing is gained
             ended, cut, steps = ended | e, cut | u, steps + 1
@@ -790,7 +800,7 @@ class Pack:
     def step(self, moves, out: dict, at: np.ndarray):
         """moves: finger of every body, or a number in -1..1 for every joint; None right after arriving."""
         b, d, rows, road, lent = self.n, self.dice, np.arange(self.n), self.road, self.lent()
-        ticks, here, flew, able = 1, len(self.beats), False, self.able
+        ticks, here, flew, able, self.anew = 1, len(self.beats), False, self.able, np.zeros(b, bool)
         if moves is None:
             sight, gain, cost, ended, cut, can = self.met
             self.met = None
@@ -832,7 +842,7 @@ class Pack:
             self.held = [np.zeros_like(x) for x in raws]
         change = np.concatenate([(np.maximum(x, y) - np.minimum(x, y)).mean(-1, dtype=np.float32) for x, y in zip(raws, self.held)], 1)
         change[late] = 0
-        out["glance"][at] = self.glance.see(self.sheets, raws, ticks, late)
+        out["glance"][at] = self.glance.see(self.sheets, raws, ticks, late, self.anew | flew)
         k = min(self.pieces, self.sights)
         pick = np.sort(np.argpartition(-change, k - 1, 1)[:, :k], 1) if k < self.sights else np.tile(np.arange(k), (b, 1))
         news = np.take_along_axis(change, pick, 1) > .3
@@ -917,7 +927,7 @@ class Pack:
         return told
 
     # -- the place in the world
-    LISTS, OWN = ("log", "beats", "sums", "stands"), ("queue", "total", "best", "when", "over", "able")    # and what belongs to one body in it
+    LISTS, OWN = ("log", "beats", "sums", "stands"), ("queue", "total", "best", "when", "over", "able", "done")    # and what belongs to one body in it
 
     def gather(self, world: int) -> dict | None:
         """All worlds of a litter go on from where one of them has come to. The same engine begins anew and is brought there by the moves that were made in that one. Should most have been gained in another of
@@ -961,6 +971,8 @@ class Pack:
         self.__dict__.update(r)
         if "glance" not in r:                                                                  # from before anything was seen as a whole
             self.glance = Glance(self.sheets, self.n)
+        if "done" not in r:                                                                    # from before it was told apart whose sight is that of another life
+            self.done, self.anew = np.zeros(self.n, bool), np.zeros(self.n, bool)
         self.engine = self._engine()
         self.sight = self.engine.start()[0]
         for k in self.LISTS:

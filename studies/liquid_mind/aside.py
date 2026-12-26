@@ -34,7 +34,7 @@ from .ways import Ways                                                          
 STRETCHES, PAIRS_OF, PACKS = 1000, 150, 50                                                     # what a part has to hold at least: stretches, partings of a copy from the first of its body, and packs in which there are such
 LEARNED = ("weight", "mean", "first", "second", "buffer", "steps")
 BODIES, ASKED_AT, DONORS, TIMES = 24, 16, 3, 3                                                 # bodies gone through side by side; pairs of moments for each pair of stretches; earlier stretches, and other visitors; and how often a parting is asked
-SIGNS = ("same", "told", "found", "hand", "whose", "ranks", "within", "lasting", "passed_on", "passed_back", "far", "alone", "taught", "slots", "rank")
+SIGNS = ("same", "told", "found", "hand", "whose", "ranks", "points", "within", "lasting", "passed_on", "passed_back", "far", "alone", "taught", "slots", "rank")
 
 
 # --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- laying aside
@@ -216,10 +216,26 @@ def slow_of(path: str, mean: bool = False) -> dict:
     return kept
 
 
-def learn(path: str, out: str, seed: int, updates: int, hands: int, size: int, also: int = 0):
+def seen_anew(kept: dict):
+    """The codes by which the stretches in memory are seen through the hand, learned again from what is still remembered of every visit: so programs with different rules learn from the same past."""
+    memory, visits = kept["memory"], kept["seat"]["visit"]
+    first = {r["visit"]: r["fork"][0] for ks in memory.visits.values() for r in ks.values() if "fork" in r}
+    first.update({int(v): int(visits[p["at"][g]]) for p, _ in kept["packs"] for v, g in zip(visits[p["at"]], Life._kin(p))})
+    litters, known, all_ = {}, 0, 0
+    for v, ks in memory.visits.items():
+        litters.setdefault(first.get(v, v), []).extend(ks.values())
+    for rs in litters.values():
+        grasp_all(rs, unpack)
+        known, all_ = known + sum("glance" in r for r in rs), all_ + len(rs)
+    print(f"{all_} stretches of {len(litters)} bodies are seen anew, {known} of them with what the sight gave as a whole", flush=True)
+
+
+def learn(path: str, out: str, seed: int, updates: int, hands: int, size: int, also: int = 0, anew: bool = False):
     with open(path, "rb") as f:
         kept = pickle.load(f)                                                                  # noqa: S301 - our own checkpoint
     Life._carry(kept)
+    if anew:
+        seen_anew(kept)
     memory, slow, taught, now = kept["memory"], kept["slow"], kept["library"].taught(), kept["count"]["chapter"]
     del kept
     slow["each"] = [{"dice": np.random.default_rng([seed, 31, r]).bit_generator.state, "torch": torch.Generator().manual_seed(1000 * seed + r).get_state(), "cuda": None} for r in range(hands)]
@@ -277,6 +293,8 @@ class Reading:
         for visits in self.copies.values():                                                    # what is seen through the hand is learned from these stretches alone, from the first moment of every visit on
             if self.older is None and (mine := [r for (v, _), r in part["stretches"].items() if v in visits]):
                 grasp_all(mine, unpack)
+        if self.older is None:
+            print(f"{sum('glance' in r for r in part['stretches'].values())} of {len(part['stretches'])} stretches have kept what the sight gave as a whole", flush=True)
         put_on(self.mind, slow)
         self.mind.eval().requires_grad_(False)
         self.learner, self.ends, self.sights, self.left_by, self.spread, self.lost = Learner(self.mind), {}, {}, {}, {}, 0
@@ -415,8 +433,12 @@ class Reading:
         o["aim"] = torch.cat([b["aim"], there], -1)
         h, _ = learner.ponder(b, o, mind.core(mind.context(o, o["news"], o["aim"])))
         value = mind.scale.value(mind.values_of(h))
+        # how far a goal came nearer is counted by the eye that shows it now, and not by the one that saw it when this was lived; and what the mind itself expects of what can still be learned came from nowhere
+        nearer = ((o["y"][1, 2:] - o["y"][1, 1:-1]) * b["aim"][:-1]).sum(-1) * b["own"] * ~b["jump"][1:]
+        b = {**b, "brought": torch.cat([b["brought"][:1], torch.where(b["old_goal"], b["brought"][1:], nearer)])}
         _, fade, came = learner.fate(b, value, learner.learnable(o))
         weigh = torch.tensor(WEIGHTS)[b["own"].long()] / mind.size
+        weigh[:, 2] = 0
         for u, who in b["forks"]:
             key, one = batch[who[0]]["fork"][:2], {**b, "forks": [(u, who)]}
             learner.dice = np.random.default_rng([*key, 7])
@@ -432,7 +454,8 @@ class Reading:
             if u <= T - 4:
                 told, true = learner.sent(one, o, came, value, fade, weigh)
                 g, c = (x[0] - x[0].mean(-1, keepdim=True) for x in (told, true))
-                out["ranks"][key] = np.array([float((g * c).sum()), float(g.square().sum()), float(c.square().sum())])
+                voice = float(torch.maximum(g.square().sum(), c.square().sum())) + .01 * len(who)    # every parting has one voice, however far apart its copies have come
+                out["ranks" if b["own"][who[0]] else "points"][key] = np.array([float((g * c).sum()), float(g.square().sum()), float(c.square().sum())]) / voice
 
     def every_day(self, packs: list):
         """What hands did in one part of a visit tells what they do in another: all copies of a body together."""
@@ -468,7 +491,7 @@ def read(slow: dict, part: dict, older: dict | None = None) -> dict:
 
 # --------------------------------------------------------------------------------------------------------------------------------------------------------------------- one beside the other
 SUMS = ("within", "lasting", "passed_on", "passed_back", "hand")                               # signs that are a share of sums: of what is unforeseen in all stretches together, as in the log
-WHOLE = ("far", "alone", "taught", "ranks", "rank", "slots")                                   # and what can only be told of all of them together
+WHOLE = ("far", "alone", "taught", "ranks", "points", "rank", "slots")                         # and what can only be told of all of them together
 # Of what is unforeseen there is the less to be spared the better the slow weights foresee: a share of it grows when these grow worse. So beside the shares stands how much of all that the latents do is foreseen from one
 # step to the next: by the slow weights alone, and with what the visit has taught
 
@@ -498,8 +521,8 @@ def world_of(r: dict, visit: int) -> str:
 
 def whole(r: dict, sign: str, but=None) -> np.ndarray:
     """What can only be told of all of them together, without one world if so wished."""
-    if sign == "ranks":
-        s = sum((v for k, v in r["signs"]["ranks"].items() if world_of(r, k[0]) != but), np.zeros(3))
+    if sign in ("ranks", "points"):
+        s = sum((v for k, v in r["signs"][sign].items() if world_of(r, k[0]) != but), np.zeros(3))
         return np.array([s[0] / max(np.sqrt(s[1] * s[2]), 1e-9)])
     spread = {i: x for i, x in r["spread"].items() if kind_of(r["packs"][i]["name"]) != but}
     if sign in ("alone", "taught"):
@@ -526,8 +549,10 @@ def beside(one: dict, other: dict | None = None) -> dict:
     does to everybody in it: so every world is one witness, however many packs have been there."""
     out = {}
     for sign in SIGNS:
+        if sign in ("ranks", "points") and not all(r["signs"].get(sign) for r in (one, other or one)):    # no body of this kind parted, or it was read before this was asked for
+            continue
         if sign in WHOLE:
-            worlds = sorted({world_of(one, k[0]) for k in one["signs"]["ranks"]} if sign == "ranks" else {kind_of(one["packs"][i]["name"]) for i in one["spread"]})
+            worlds = sorted({world_of(one, k[0]) for k in one["signs"][sign]} if sign in ("ranks", "points") else {kind_of(one["packs"][i]["name"]) for i in one["spread"]})
             a, z = whole(one, sign), whole(other, sign) if other else None
             each = np.stack([(whole(other, sign, i) if other else 0) - whole(one, sign, i) * (1 if other else -1) for i in worlds])
             sure = np.sqrt((len(worlds) - 1) / len(worlds) * np.square(each - each.mean(0)).sum(0))
@@ -566,6 +591,7 @@ def main():
     a.add_argument("--threads", type=int, default=1)
     a.add_argument("--updates", type=int, default=200)
     a.add_argument("--also", type=int, default=0, help="learn: a copy is written after so many updates as well")
+    a.add_argument("--anew", action="store_true", help="learn: all codes of the hand are learned again from what is remembered, by the rule of this program")
     a.add_argument("--hands", type=int, default=2, help="processes that learn together")
     a.add_argument("--size", type=int, default=16, help="stretches for each of them")
     a.add_argument("--data", default=None, help="where the records of the real world lie; beside the checkpoint, if nothing is said")
@@ -575,7 +601,7 @@ def main():
     if a.what == "lay":
         lay(*a.paths, a.seed, a.chapters, a.leave * 1e3, a.workers)
     elif a.what == "learn":
-        learn(*a.paths, a.seed, a.updates, a.hands, a.size, a.also)
+        learn(*a.paths, a.seed, a.updates, a.hands, a.size, a.also, a.anew)
     elif a.what == "on":
         go_on_with(*a.paths)
     elif a.what == "read":

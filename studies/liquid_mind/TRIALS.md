@@ -2,6 +2,25 @@
 
 What `NOW.md` tells in a line each, with all that was read. The newest come first.
 
+Probes on how the hand is found, with recordings of chance hands; the code of a visit is learned from its first part, and how much is told about the button just pressed is asked in its last quarter, of a reader who had no
+say in the code. None of them was worth a trial.
+
+* *Numbers that answer alike lend each other their weight*: with a reader that had learned from the same moments as the code it looked like +.010 bits a moment, with an honest one it is .075 against .075 after 384 moments in
+  12 worlds of pictures.
+* *Former visits tell which numbers answer at all*: 11 worlds of pictures, after 64 / 128 / 192 / 256 moments. As it is .014 / .037 / .069 / .078; with the numbers that answered in other visits of the same world .016 / .039 /
+  .056 / .063; with nothing but the kinds of numbers that did .018 / .011 / .068 / .080. Which finger does what has to be found out anew in every visit, and that is what takes the time.
+* *Every kind of seeing is heeded finger by finger* and not for all of them together: .013 / .048 / .072 / .087 against .015 / .041 / .076 / .085.
+
+Probes on why nothing is foreseen in quiet worlds of pictures (Atari, pettingzoo, football: on the two upper levels the mind is farther off than if it said that nothing changes); a lesson of 200 updates, read on part a, no
+learning in between. Neither was worth a trial.
+
+* *Every visit is seen with a contrast of its own*, so that quiet sights are as loud as others: `taught` in Atari +.01 / -.30 / -.36 -> -.12 / -1.01 / -2.24, in football +.04 / +.08 / -.01 -> -.01 / -.28 / -.51. That these
+  sights are quiet hides how little is known of how they move. Only the loudest one, lab2d, is foreseen better when it is turned down (+.25 / +.17 / +.05 -> +.32 / +.32 / +.21).
+* *Every level takes its steps in the measure of the visit*, as far as it has moved there so far: Atari +.03 / -.12 / -.21, pettingzoo -.04 / -.39 / -.57 -> -.03 / -.39 / -.42, Procgen as before, and where much moves it is worse
+  (robot arms +.53 / +.41 / +.29 -> +.48 / +.37 / +.26, lab2d +.25 / +.17 / +.05 -> -.25 / -.21 / -.80).
+* What was seen on the way: every level shows less of what lasts than the one below it. Sixteen moments later .69 of a football picture is as it was, .43 of the sum over its pieces, .15 / .23 / .19 of the three levels; in
+  Atari .23, .13, and .16 / .08 / .08. And nothing holds where a visit lies as a whole: within 100 updates its middle wanders by as much as the latents change within it, in Atari six to nine times farther.
+
 All of these at chapter 2157, 200 updates. "As the life has it": the newest weights live, and connections are asked that were made by the weights of 100 updates before; "still": the mean of the latest weights makes the
 connections and asks them, with the running numbers of the eye counted anew for both copies.
 
