@@ -30,7 +30,7 @@ from .skills import Skills
 from .ways import Ways
 from .notes import KINDS, Notes
 from .places import Places
-from .worlds import FINGERS, PIECE, TURNS, WHERE, beyond, catalog, worlds_in
+from .worlds import FINGERS, PIECE, TURNS, WHERE, beyond, catalog
 
 PIECES, SIGHTS = 24, 256                # new pieces a body reads in one moment, and the most a sight may have
 LONGEST = 4096                          # moments after which a level ends its step, whatever it expects; and after which a visit ends
@@ -67,7 +67,6 @@ class Life:
         self.bold = {}                                                                         # family -> how far away a goal may lie there
         self.homes = {}                                                                        # family -> helpers that have its engine
         self.been = {}                                                                         # name -> family, whether the body had joints, pieces of its sight, fingers: worlds with one body in which it has been
-        self.looks = {}                                                                        # (world, where in its sight) -> how a picture looked to the first who ever saw it: whoever enters later looks for glasses that show it so
         self.packs, self.fresh, self.workers = [], [], workers
         self.most = seats                                                                      # so many bodies may be about; there can be more seats than that, from another machine
         self._rooms()
@@ -170,14 +169,13 @@ class Life:
         self.count["packs"] += 1
         p["road"], litter = len(way["ticks"]) if way else 0, worlds if self.dice.random() < .5 and name not in self.ways.wild else 2    # one life with several futures; or two bodies that part once, among others
         p["term"], p["asked"] = self.crew.term[p["hand"]], self.crew.ask(p["hand"], "open", p["id"], name, worlds, litter if worlds > 1 else 0, int(self.dice.integers(2 ** 31)), most, SIGHTS, way,
-                                                                       int(np.clip(.03 / max(p["cost"], 1e-6), 4, 64)), {k: v for k, v in self.looks.items() if k[0] in worlds_in(name)})
+                                                                       int(np.clip(.03 / max(p["cost"], 1e-6), 4, 64)))
         self.coming.append(p)
         return p["n"]
 
     def arrive(self, p: dict):
         s, b = self.seat, p["n"]
         at = p["at"] = self.free_seats()[:b]
-        self.looks = {**p.pop("looks"), **self.looks}
         s["visit"][at] = np.arange(self.count["visits"], self.count["visits"] + b)
         self.count["visits"] += b
         for k in ("k", "age", "t", "clock", "lives", "dead", "flow", "square", "met", "held", "piece", "where", "high", "left", "stack", "begun", "who", "aim", "aimed", "aim_left", "along", "usual", "trail", "scent", "foretold", "luck_left", "sway_left", "moved"):
@@ -374,7 +372,7 @@ class Life:
             self.crew.held[p["hand"]] = told.get("held", self.crew.held[p["hand"]])
             if "players" in told:
                 self.known[p["name"]] = told["players"]
-            if told["n"] and told["n"] <= len(self.free_seats()) and not self.looks.keys() & told["looks"].keys():    # of two that entered an unknown world at once only the first is let in: each has a look of its own
+            if told["n"] and told["n"] <= len(self.free_seats()):
                 self.arrive({**p, **told})
             elif told["n"]:
                 surplus.append(p)
@@ -1155,7 +1153,7 @@ class Life:
         home = lambda x: {k: v.cpu() if isinstance(v, torch.Tensor) else v for k, v in x.items()}                                                                                            # noqa: E731
         kept = {"cfg": self.cfg, "slow": self.pushers.keep(), "chance": (torch.get_rng_state(), self.dice.bit_generator.state, torch.cuda.get_rng_state(self.device) if self.device.type == "cuda" else None),
                 "count": self.count, "times": self.times, "known": self.known, "bold": self.bold, "homes": self.homes, "seat": self.seat, "state": home(self.state), "paper": self.paper,
-                "fresh": self.fresh, "memory": self.memory, "skills": self.skills, "done": self.done, "library": self.library, "ways": self.ways, "been": self.been, "beside": self.beside, "looks": self.looks, "places": self.places.keep(), "notes": self.lies[0].keep(), "given": self.lies[1].keep(),
+                "fresh": self.fresh, "memory": self.memory, "skills": self.skills, "done": self.done, "library": self.library, "ways": self.ways, "been": self.been, "beside": self.beside, "places": self.places.keep(), "notes": self.lies[0].keep(), "given": self.lies[1].keep(),
                 "elders": {k: (e["made"], {n: v.cpu().numpy() for n, v in e["mind"].state_dict().items()}) for k, e in self.elders.items()}}
         kept["packs"] = [({**home(p), "feats": p["feats"][p["touched"]].cpu()}, self.crew.answer(i)) for p, i in [(p, self.crew.ask(p["hand"], "keep", p["id"])) for p in self.packs]]
         kept["packs"] = [(p, place) for p, place in kept["packs"] if place is not Gone and "rest" in place]     # what a helper has taken with it cannot be kept
@@ -1174,9 +1172,6 @@ class Life:
         """What a checkpoint of an earlier program lacks is added, so that the same life goes on in the grown one. Gives back what was added."""
         grown, memory = [], kept["memory"]
         kept.setdefault("bold", {})                                                            # from before a goal could lie farther away than ghosts run
-        if "looks" not in kept:
-            kept["looks"] = {}
-            grown.append("glasses")
         kept["state"] = {k: torch.as_tensor(v) for k, v in mended(kept["state"]).items() if k in STATE}    # what the program has ceased to keep is gone
         for p, _ in kept["packs"]:
             p.setdefault("used", torch.zeros(len(p["codes"])))
@@ -1305,7 +1300,7 @@ class Life:
         tidy()
         if kept["cfg"]["again"]:                                                               # what another machine had time for is no measure for this one
             kept["count"]["again"] = float(kept["cfg"]["again"])
-        for k in ("cfg", "count", "times", "known", "bold", "homes", "seat", "state", "paper", "fresh", "memory", "skills", "done", "library", "ways", "been", "beside", "looks"):
+        for k in ("cfg", "count", "times", "known", "bold", "homes", "seat", "state", "paper", "fresh", "memory", "skills", "done", "library", "ways", "been", "beside"):
             setattr(self, k, kept[k])
         self.most = wished or self.cfg["seats"]
         self.seat, self.paper, self.state = {**self._blank_seat(), **self.seat}, {**self._blank_paper(), **self.paper}, {k: v.to(self.device) for k, v in self.state.items()}

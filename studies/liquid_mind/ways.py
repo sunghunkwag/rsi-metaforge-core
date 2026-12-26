@@ -1,7 +1,7 @@
 """Where the mind has been farthest, so that it can go there again and on from there.
 
 A way is everything that was done in one world, from its beginning up to a moment worth returning to: where most was gained in one life, or, where nothing was gained, where the mind was most surprised. A world
-takes the same course again when the same moves are made in it. So some bodies are led along the way together, each wired otherwise: quickly at first, seeing only where it leads, and at the pace of life
+takes the same course again when the same moves are made in it. So some bodies are led along the way together, each in other clothes: quickly at first, seeing only where it leads, and at the pace of life
 towards its end. Shortly before the end their hands are let go. What they gain beyond it makes the way longer, for others to go on from there; and the earlier they can be let go without missing the end,
 the earlier they are let go the next time.
 """
