@@ -12,7 +12,7 @@ import torch
 
 from .grasp import WORD, does, just_done, shown, still_true
 from .mind import CODE, KNOT, LAGS, LATE, LEVELS, MINE, MOVE, N, OFFER, SIDES, SIGHT, SIGN, TAU, Mind
-from .worlds import FINGERS, PIECE, WHERE
+from .worlds import FINGERS, GLANCE, PIECE, WHERE, WHOLES
 
 T = 64                                  # moments in a stretch
 HALVES = np.array([t.bit_count() % 2 for t in range(T)])                                       # which half of what is known of its fingers a moment teaches: never the same more than twice in a row, and each as often where a
@@ -199,6 +199,21 @@ def pack(pieces: np.ndarray) -> bytes:
 
 def unpack(b: bytes) -> np.ndarray:
     return np.frombuffer(zlib.decompress(b), np.uint8).reshape(-1, PIECE)
+
+
+def pack_glance(x: np.ndarray) -> tuple:
+    """What a sight gave as a whole, (T + 1, numbers), as it is kept: only the numbers that are anything at all, and how each of them changed."""
+    seen = np.flatnonzero(x.any(0))
+    return seen.astype(np.int16), zlib.compress(np.diff(x[:, seen], axis=0, prepend=np.int8(0)).T.tobytes(), 1)
+
+
+def unpack_glance(r: dict) -> np.ndarray:
+    """And all of it again, from the moment before the stretch on; nothing, where it was not kept yet."""
+    x = np.zeros((T + 1, WHOLES * GLANCE), np.int8)
+    if "glance" in r:
+        seen, b = r["glance"]
+        x[:, seen] = np.frombuffer(zlib.decompress(b), np.int8).reshape(len(seen), T + 1).cumsum(1, dtype=np.int8).T
+    return x
 
 
 def glimpse(r: dict) -> dict:

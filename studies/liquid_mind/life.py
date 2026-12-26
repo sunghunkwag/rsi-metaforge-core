@@ -23,7 +23,7 @@ from .crew import Crew, Gone, machine, tidy
 from .grasp import Eyes, Grasp, does, grasp_all, still_true
 from .learn import WEIGHTS, Learner, fade_of, news_of
 from .library import AGED, DOUBT, Library, lead
-from .memory import HALVES, PER_LEVEL, STATE, T, Memory, fold, glimpse, mended, pack, rows_of_buttons, rows_of_joints, sort_pressed, thin, unpack
+from .memory import HALVES, PER_LEVEL, STATE, T, Memory, fold, glimpse, mended, pack, pack_glance, rows_of_buttons, rows_of_joints, sort_pressed, thin, unpack
 from .mind import CODE, DEED, DEEP, EVER, GIVE, GIVEN, KEYS, KNOT, LAGS, LATE, LEVELS, LINKS, MINE, N, OFFER, PAIRS, PLASTIC, READ, SHEET_OF, SHEETS, SHOWS, SIDES, SIGHT, SIGN, SLOTS, TAU, VALUES, WAY, WAYS, WORDS, Mind
 from .push import Pushers
 from .scent import HOLDS, blank, smell
@@ -31,7 +31,7 @@ from .skills import Skills
 from .ways import Ways
 from .notes import KINDS, Notes
 from .places import Places
-from .worlds import FINGERS, PIECE, TURNS, WHERE, beyond, catalog
+from .worlds import FINGERS, GLANCE, PIECE, TURNS, WHERE, WHOLES, beyond, catalog
 
 PIECES, SIGHTS = 24, 256                # new pieces a body reads in one moment, and the most a sight may have
 LONGEST = 4096                          # moments after which a level ends its step, whatever it expects; and after which a visit ends
@@ -105,7 +105,7 @@ class Life:
         return {**{k: np.full(b, v) for k, v in whole.items()}, "last": np.full((b, 1 + LATE), -1), "turn": np.full((b, TURNS), 4, np.uint8), "turned": np.full((b, LATE, TURNS), 4, np.uint8),
                 "clock": np.zeros(b, f), "lives": np.zeros(b, f), "then": np.zeros(b, f), "dead": np.zeros(b, bool),
                 "masked": np.zeros(b, bool), "led": np.zeros(b, bool), "lent": np.zeros(b, bool), "flow": np.zeros((b, 2)), "square": np.zeros((b, 2)), "met": np.zeros((b, 2)), "lost": np.zeros((LEVELS, b), bool), "piece": np.zeros((b, SIGHTS, PIECE), np.uint8),
-                "held": np.zeros((b, SIGHTS), bool), "where": np.zeros((b, SIGHTS, WHERE), f),
+                "held": np.zeros((b, SIGHTS), bool), "where": np.zeros((b, SIGHTS, WHERE), f), "glance": np.zeros((b, WHOLES * GLANCE), np.int8),    # pieces of the sight, and what all of it gave as a whole
                 # skills that are under way, those within reach, and goals of its own
                 "stack": np.zeros((b, STACK, KNOT), f), "left": np.zeros((b, STACK), f), "begun": np.zeros(b, bool), "offer": np.zeros((b, OFFER, KNOT), f), "offer_lasts": np.ones((b, OFFER), f),
                 "offer_of": np.full((b, OFFER), -1), "run": np.zeros((LEVELS, b), f), "own": np.zeros(b, bool), "aim": np.zeros((b, N), f), "aim_left": np.zeros(b, f), "aimed": np.zeros(b, bool), "along": np.zeros(b, f), "bold": np.ones(b, f), **blank(b),
@@ -120,7 +120,7 @@ class Life:
         b, f = self.cfg["seats"], np.float32
         w = {k: np.zeros((T, b), v) for k, v in (("count", np.int64), ("round", np.int64), ("dt", f), ("gain", f), ("cost", f), ("raw", f), ("ended", bool), ("jump", bool), ("sure", bool), ("acts", bool), ("lent", bool), ("logp", f),
                                                  ("finger", np.int32))}
-        w.update(index=np.zeros((T, b, PIECES), np.int16), piece=np.zeros((T, b, PIECES, PIECE), np.uint8), err=np.zeros((T, b, LEVELS), f), tick=np.zeros((T, b, LEVELS), bool),
+        w.update(index=np.zeros((T, b, PIECES), np.int16), piece=np.zeros((T, b, PIECES, PIECE), np.uint8), glance=np.zeros((T, b, WHOLES * GLANCE), np.int8), err=np.zeros((T, b, LEVELS), f), tick=np.zeros((T, b, LEVELS), bool),
                  deep=np.zeros((T, b), np.uint8), keen=np.zeros((T, b), f), asked=np.zeros((T, b), bool), apt=np.zeros((T, b), f), brought=np.zeros((T, b), f), called=np.zeros((T, b), np.uint8), hit=np.zeros((T, b), bool), begun=np.zeros((T, b), bool), want=np.zeros((T, b, LEVELS, KNOT), f), aim=np.zeros((T, b, N), f),
                  turn=np.zeros((T, b, TURNS), np.uint8), drawn=np.zeros((T, b, TURNS), bool), free=np.zeros((T, b, FINGERS), bool), hand=np.zeros((T, b, FINGERS), np.int32))
         return w
@@ -183,7 +183,7 @@ class Life:
         at = p["at"] = self.free_seats()[:b]
         s["visit"][at] = np.arange(self.count["visits"], self.count["visits"] + b)
         self.count["visits"] += b
-        for k in ("k", "age", "t", "clock", "lives", "dead", "flow", "square", "met", "held", "piece", "where", "high", "left", "stack", "begun", "who", "aim", "aimed", "aim_left", "along", "usual", "trail", "scent", "foretold", "luck_left", "sway_left", "moved"):
+        for k in ("k", "age", "t", "clock", "lives", "dead", "flow", "square", "met", "held", "piece", "where", "glance", "high", "left", "stack", "begun", "who", "aim", "aimed", "aim_left", "along", "usual", "trail", "scent", "foretold", "luck_left", "sway_left", "moved"):
             s[k][at] = 0
         for seat in at.tolist():
             self.beside.pop(seat, None)
@@ -528,9 +528,10 @@ class Life:
         for who in np.unique(s["who"][rows]).tolist():
             i = np.flatnonzero(s["who"][rows] == who)
             told = self.meet(self.elders[who]["mind"] if who else self.mind, who == 0, {k: v[i] for k, v in x.items()})
-            for k, v in {**told, **{k: x[k][i] for k in ("count", "dt", "gain", "cost", "ended", "jump", "sure")}, "raw": raw[i, 0], "lent": s["lent"][rows[i]], "index": now["index"][rows[i]], "piece": now["piece"][rows[i]]}.items():
+            for k, v in {**told, **{k: x[k][i] for k in ("count", "dt", "gain", "cost", "ended", "jump", "sure")}, "raw": raw[i, 0], "lent": s["lent"][rows[i]], "index": now["index"][rows[i]], "piece": now["piece"][rows[i]],
+                         "glance": now["glance"][rows[i]]}.items():
                 w[k][t[i], rows[i]] = v
-        w["round"][t, rows] = self.count["round"]
+        w["round"][t, rows], s["glance"][rows] = self.count["round"], now["glance"][rows]
         m = np.flatnonzero(s["masked"][rows])
         if len(m):
             w["free"][t[m], rows[m]], w["hand"][t[m], rows[m]] = now["free"][rows[m]], now["hand"][rows[m]]
@@ -949,7 +950,7 @@ class Life:
             s[name][one] = s[name][s["twin"][one]]
         p["first"] = {"state": {k: (v[:, seat] if k in PER_LEVEL else v[seat]).cpu().numpy().astype(np.float16) for k, v in self.state.items()}, "codes": self.codes[a:z].cpu().numpy().astype(np.float16),
                       "feats": [thin(*(x[i:i + p["fingers"]].cpu().numpy() for x in (self.feats, self.touched))) for i in range(a, z, p["fingers"])],
-                      "keys": [s["piece"][b][s["held"][b]] for b in at], **{k: s[k][at].copy() for k in ("last", "turn", "turned", "age", "clock", "lives", "held", "offer", "offer_lasts", "moved")}}
+                      "keys": [s["piece"][b][s["held"][b]] for b in at], **{k: s[k][at].copy() for k in ("last", "turn", "turned", "age", "clock", "lives", "held", "offer", "offer_lasts", "moved", "glance")}}
 
     def _grasp(self, p: dict):
         """What the hand has done in this visit up to now tells anew which numbers answer to it, and from now on the bodies of this pack see by that. The world has not moved: so what a body holds itself to be, where its
@@ -1011,6 +1012,8 @@ class Life:
                  "feats": f["feats"][i], "signs": p["signs"][i * n:i * n + n].cpu().numpy().astype(np.int8), "state": {k: (f["state"][k][:, i] if k in PER_LEVEL else f["state"][k][i]).copy() for k in STATE},
                  "own": bool(s["own"][b]), "led": w["lent"][:, b].copy(), "want": fold(w["want"][:, b]), "aim": fold(w["aim"][:, b]), "offer": f["offer"][i].astype(np.float16), "offer_lasts": f["offer_lasts"][i].astype(np.float16), "moved": f["moved"][i].astype(np.float16), "grasp": p["grasp"][i]}
             r.update({k: w[k][:, b].copy() for k in ("round", "dt", "gain", "cost", "ended", "jump", "sure", "count", "logp", "acts", "err", "deep", "keen", "called", "asked", "apt", "hit", "brought", "begun")})
+            if "glance" in f:                                                                  # a stretch that had begun before this was kept goes without
+                r["glance"] = pack_glance(np.concatenate([(f["glance"][i] if f["age"][i] else w["glance"][0, b])[None], w["glance"][:, b]]))
             if s["masked"][b]:
                 ft, fs = np.nonzero(w["free"][:, b])
                 r["free_t"], r["free_s"], r["free_f"] = ft.astype(np.int16), fs.astype(np.uint8), w["hand"][ft, b, fs]

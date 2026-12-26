@@ -16,7 +16,7 @@ What is no game comes in with a second command, before or while the mind lives (
 python -m studies.liquid_mind.fetch --data runs/liquid_mind/data --room 3000
 ```
 
-**Running.** One mind in about 220 bodies in some twenty to thirty families of worlds at once, 2121 worlds and those it makes itself by letting two worlds share one body, on four CPU cores without a GPU. The heart beats and all
+**Running.** One mind in about 220 bodies in some twenty to thirty families of worlds at once, 2124 worlds and those it makes itself by letting two worlds share one body, on four CPU cores without a GPU. The heart beats and all
 seven engines are coupled to it: the field, the law of learning, thought, goals of its own and dreams, skills that are called, the library, earlier selves in worlds with several players. Beside the games it
 lives in the weather of the whole globe, among people reading aloud, in a real robot arm that others lead, in rooms where it makes music, in chemical reactors that it runs, in 575 living things that biologists
 have written down and that it tends, and at one terminal with machines behind it: a fenced Python interpreter, the Metamath checker, a reader of molecules, a circuit simulator.
@@ -197,5 +197,7 @@ as the time allows, four times at most. Once it lives there, that is the life; w
 
 **Next.** *The hand in worlds of pictures.* There it is as good as dead (0 in the middle one of 16 worlds with buttons, .08 / .06 / .05 with joints), and so goals and ghosts are no better than chance there. The hand moves a
 large part of what is seen, up to more than half within eight moments, but nothing of it answers the same way twice at a fixed place, and what is seen through the hand is read at fixed places. So a picture is to be cut
-once more: by how far all of it has been shifted, and by colour. After it, what is handed on: today that is offsets, one for every number of a latent; the sheets that answer to where a body stands add .002 to `lasting` and
+once more: by how far all of it has been shifted, which way things move in it, and where every colour lies. These numbers tell which button a chance hand has pressed (.075 bits a moment, in 20 worlds, on
+moments that had no say in what was learned of the hand); those at fixed places tell nothing of it (.000). Since chapter 2285 every stretch keeps them (`Glance` in `worlds.py`, for boards and pages of signs as well); nothing in the mind reads them yet: a trial decides,
+as soon as the memory is full of them. After it, what is handed on: today that is offsets, one for every number of a latent; the sheets that answer to where a body stands add .002 to `lasting` and
 nothing to `passed_on`.

@@ -29,6 +29,7 @@ FIELD = 12                              # a picture fills at most FIELD x FIELD 
 WHERE = 20                              # numbers that say where a piece lies
 FINGERS = 128                           # fingers a body can choose from in one moment
 TURNS = 320                             # and the most joints a body may have; those not under the fingers stay as they are
+GLANCE, WHOLES = 496, 2                 # so many numbers a picture, a board or a page of signs gives as a whole; and so many of them are taken in like that
 
 LEFT_OUT = {"toy_text", "classic_control", "gymnax", "minigrid", "xminigrid", "marlgrid", "mpe2", "mo_gymnasium", "jumanji", "box2d"}
 # Within the other families: poles, pendulums, point masses and what is at toy level; twins of a name; worlds that need a file from elsewhere or a sight that another entry shows already.
@@ -138,7 +139,7 @@ class Planes:
     def __init__(self, shape, last: bool, dice: list, sheet: int, top: float):
         self.last, self.top = last, top
         h, w, c = shape if last else (shape[1], shape[2], shape[0])
-        self.cells, self.c = h * w, c
+        self.cells, self.wide, self.c = h * w, w, c
         self.rows = -(-self.cells // EDGE)
         self.chunks = -(-c // (3 * EDGE))
         self.order = []
@@ -238,6 +239,142 @@ class Symbols:
         x = raw.reshape(len(raw), EDGE, 3)
         chars, colours = self.table[row[:, None], x[..., 0]], np.where(x[..., 0] > 0, self.tint[row[:, None], x[..., 1]], 0)
         return np.stack([self.BITS[chars], self.BITS[colours], x[..., 2:].repeat(8, -1)], -1).reshape(len(raw), PIECE)
+
+
+class Glance:
+    """What no piece shows by itself: the whole of a picture, a board or a page of signs, at every moment. How much there is of everything of one kind (a colour, a mark, a sign), and where its middle lies. Of
+    pictures also: by how much all of it has been shifted; which way things move in it, small ones and large ones, as the eye of a fly tells it (what lay here before times what lies beside it now, less the other way
+    round: what stands still counts nothing); where the weight of every colour lies, and that of what has just changed. What shifts and moves is told in sums that fade as well. Every number is shown against its own
+    past in this visit, as readings are, in steps of a thirty-second of its spread.
+
+    Which kinds there are every visit finds out for itself: what comes into sight first has a kind of its own, the most frequent first; what comes when none is left goes to the kind that is most like it."""
+
+    SIZE, KINDS, CELLS, FADES = FIELD * EDGE, 125, 8 ** 3, np.array([4., 32., 256.], np.float32)    # a colour is told in eight steps of each of its layers
+    DIGITS = np.stack(np.unravel_index(np.arange(8 ** 3), (8, 8, 8)), 1)
+    RAMP = ((np.arange(SIZE) - (SIZE - 1) / 2) / (SIZE / 2)).astype(np.float32)
+    DOWN, ACROSS, WINDOW = np.repeat(RAMP, SIZE), np.tile(RAMP, SIZE), (np.hanning(SIZE)[:, None] * np.hanning(SIZE)).astype(np.float32)
+    GREY, NEAR = np.array([.35, .4, .25], np.float32), np.r_[0:SIZE // 4 + 1, -(SIZE // 4):0]                                              # shifts by up to a quarter of the picture are looked for
+
+    def __init__(self, sheets: list, bodies: int):
+        self.of = [i for i, (_, sheet) in enumerate(sheets) if not isinstance(sheet, Readings)][:WHOLES]
+        many = (bodies, len(self.of))
+        self.kind, self.born = np.full((*many, self.CELLS), -1, np.int16), np.full((*many, self.KINDS), -1, np.int16)    # to which kind everything belongs, and with what each of them began
+        self.mid, self.gone, self.flow = np.zeros((*many, self.KINDS, 2), np.float32), np.zeros((*many, 3, 2), np.float32), np.zeros((*many, 48), np.float32)
+        self.old = np.zeros((*many, 3, self.SIZE ** 2), np.uint8) if any(isinstance(sheets[i][1], Picture) for i in self.of) else None    # the last picture, in the colours of this visit
+        self.mean, self.var, self.seen = np.zeros((*many, GLANCE), np.float32), np.zeros((*many, GLANCE), np.float32), 0
+        self.last, self.known = np.zeros((bodies, WHOLES * GLANCE), np.int8), {}               # known: what is reckoned from the last picture
+
+    def __getstate__(self):
+        return {**self.__dict__, "known": {}}
+
+    def see(self, sheets: list, raws: list, ticks: int, late: np.ndarray) -> np.ndarray:
+        """raws: the sheets as they lie before every body; ticks: how long this moment lasted; late: whose sight has not come."""
+        if not self.of:
+            return self.last
+        x, bodies = np.zeros_like(self.mean), len(self.last)
+        self.gone *= np.exp(-ticks / self.FADES)[:, None]
+        self.flow *= np.exp(-ticks / self.FADES[1])
+        for k, i in enumerate(self.of):
+            sheet, raw = sheets[i][1], raws[i]
+            if isinstance(sheet, Symbols):
+                cells, wide = raw.reshape(bodies, -1, 3)[..., 0], sheet.cols * EDGE
+                y, across = np.divmod(np.arange(sheet.h * wide, dtype=np.float32), wide)
+            elif isinstance(sheet, Planes):
+                marks = 3 * EDGE * sheet.chunks
+                cells = raw.reshape(bodies, sheet.rows, sheet.chunks, EDGE, 3 * EDGE).transpose(0, 1, 3, 2, 4).reshape(bodies, -1)
+                mark = np.arange(cells.shape[1]) % marks % self.CELLS
+            for b in range(bodies):
+                if isinstance(sheet, Picture):
+                    self._picture(x[b, k], b, k, sheet, raw[b])
+                elif isinstance(sheet, Symbols):
+                    self._kinds(x[b, k], b, k, sheet.table[b, cells[b]], y, across, (cells[b] > 0).astype(np.float32))
+                else:                                                                          # a board from before that was kept is taken for a square one
+                    y, across = np.divmod(sheet.order[b][0].repeat(marks), getattr(sheet, "wide", max(1, round(sheet.cells ** .5))))
+                    self._kinds(x[b, k], b, k, mark, y, across, cells[b] / 255)
+        self.seen += 1
+        rate = max(1 / self.seen, .003)
+        off = x - self.mean
+        self.mean += rate * off
+        self.var = (1 - rate) * (self.var + rate * off * off)
+        z = (x - self.mean) / (np.sqrt(self.var) + 1e-5 * (1 + np.abs(self.mean)))
+        now = np.zeros_like(self.last)
+        now[:, :len(self.of) * GLANCE] = np.rint(32 * z).clip(-127, 127).astype(np.int8).reshape(bodies, -1)
+        now[late] = self.last[late]
+        self.last = now
+        return now
+
+    def _kinds(self, out, b: int, k: int, what, y, x, much=None):
+        """what: what lies in every cell, as a number; y, x: where the cells lie; much: how much of it, where that is not the same everywhere."""
+        kind, born, many = self.kind[b, k], self.born[b, k], np.bincount(what, much, self.CELLS)
+        new = np.flatnonzero((many > 0) & (kind < 0))
+        if len(new):
+            new, free = new[np.argsort(-many[new], kind="stable")], np.flatnonzero(born < 0)
+            rest = new[len(free):]
+            born[free[:len(new)]], kind[new[:len(free)]] = new[:len(free)], free[:len(new)]
+            if len(rest):
+                kind[rest] = np.abs(self.DIGITS[rest, None] - self.DIGITS[born]).sum(-1).argmin(1)
+        what = kind[what]
+        if much is not None:                                                                   # where nothing is, there may be no kind for it
+            here = np.flatnonzero(much > 0)
+            what, y, x, much = what[here], np.asarray(y)[here], np.asarray(x)[here], much[here]
+        many = np.bincount(what, much, self.KINDS)
+        there = many > 0
+        for q, w in enumerate((y, x)):
+            self.mid[b, k, there, q] = np.bincount(what, w if much is None else w * much, self.KINDS)[there] / many[there]
+        out[:3 * self.KINDS:3], out[1:3 * self.KINDS:3], out[2:3 * self.KINDS:3] = many, self.mid[b, k, :, 0], self.mid[b, k, :, 1]
+
+    def _reckon(self, x):
+        """What is asked of a picture (3, cells) of 0..255 now, and once more when the next one has come: itself, about its mean, at four sizes, with two empty columns at the right (so whatever is shifted by up to two
+        cells can be laid upon it in one go); and its waves, all colours together."""
+        n, now = self.SIZE, (x / 255).reshape(3, -1)
+        now -= np.einsum("cl->c", now)[:, None] / n ** 2
+        sizes, part = [], now.reshape(3, n, n)
+        for s in range(4):
+            wide = np.zeros((3, n >> s, (n >> s) + 2), np.float32)
+            wide[:, :, :-2] = part
+            sizes.append(wide.reshape(3, -1))
+            if s < 3:
+                part = part[:, ::2] + part[:, 1::2]
+                part = .25 * (part[:, :, ::2] + part[:, :, 1::2])
+        return np.fft.rfft2((self.GREY @ now).reshape(n, n) * self.WINDOW), sizes
+
+    def _picture(self, out, b: int, k: int, sheet, raw):
+        n, c = self.SIZE, sheet.c
+        x = sheet.mix[b].T @ raw.reshape(FIELD, FIELD, EDGE, EDGE, 4).transpose(4, 0, 2, 1, 3)[:c].reshape(c, n * n).astype(np.float32) + sheet.off[b].T
+        np.floor(np.clip(x, 0, 255, out=x), out=x)
+        self._kinds(out, b, k, (np.array([64, 8, 1], np.float32) @ np.floor(x / 32)).astype(np.int64), self.DOWN, self.ACROSS)
+        out, wave, sizes = out[3 * self.KINDS:], *(known := self._reckon(x))
+        rows, cols = np.einsum("chw->ch", x.reshape(3, n, n)), np.einsum("chw->cw", x.reshape(3, n, n))
+        out[106:109], out[109:112], out[112:115] = np.einsum("ch->c", rows), rows @ self.RAMP, cols @ self.RAMP
+        if self.seen:
+            wave_, sizes_ = self.known.get((b, k)) or self._reckon(self.old[b, k].astype(np.float32))
+            new = np.einsum("cl->l", np.abs(x - self.old[b, k])).reshape(n, n) / 765
+            rows = np.einsum("hw->h", new)
+            much = np.einsum("h->", rows)
+            out[115:118] = much, rows @ self.RAMP / (much + 1), np.einsum("hw->w", new) @ self.RAMP / (much + 1)
+            both = wave * np.conj(wave_)                                                       # by how much all of it has been shifted: the highest place of what two pictures have in common, however loud or faint
+            size = np.abs(both)
+            both = np.fft.irfft2(both / (size + 1e-3 * np.einsum("hw->", size) / size.size + 1e-6), (n, n))[self.NEAR][:, self.NEAR]
+            at = int(both.argmax())
+            high = both.flat[at]
+            way = self.NEAR[list(divmod(at, len(self.NEAR)))] * float(high >= .05)
+            self.gone[b, k] += way
+            out[0:2], out[8], out[9] = way, high, np.abs(way).sum()
+            flow, at = out[10:58], 0
+            for s, (one, two) in enumerate(zip(sizes_, sizes)):                                # which way things move, at four sizes, by one cell and by two, across and down
+                for d in (1, 2, (n >> s) + 2, 2 * ((n >> s) + 2)):
+                    flow[at:at + 3] = np.vecdot(one[:, :-d], two[:, d:]) - np.vecdot(one[:, d:], two[:, :-d])
+                    at += 3
+            self.flow[b, k] += flow
+        out[2:8], out[58:106] = self.gone[b, k].reshape(-1), self.flow[b, k]
+        self.old[b, k], self.known[b, k] = x, known
+
+    def follow(self, rows):
+        """Every body has from now on the past of another one."""
+        for k in ("kind", "born", "mid", "gone", "flow", "mean", "var", "last", "old"):
+            if (v := getattr(self, k)) is not None:
+                setattr(self, k, v[rows])
+        self.known = {}
 
 
 def sheets_for(sight, dice: list) -> list:
@@ -570,6 +707,7 @@ class Pack:
         self.where = np.concatenate([s.where for _, s in self.sheets]).astype(np.float32)
         self.sights = len(self.where)
         self.held = None                                                                       # what every body last read of every piece
+        self.glance = Glance(self.sheets, b)
         self.buttons, self.joints, self.masks, self.led = self.engine.buttons, self.engine.joints, met[5] is not None, getattr(self.engine, "led", False)
         count = self.fingers = self.buttons or self.joints
         self.perm = np.stack([w.permutation(count) for w in wire])                             # finger -> button
@@ -694,6 +832,7 @@ class Pack:
             self.held = [np.zeros_like(x) for x in raws]
         change = np.concatenate([(np.maximum(x, y) - np.minimum(x, y)).mean(-1, dtype=np.float32) for x, y in zip(raws, self.held)], 1)
         change[late] = 0
+        out["glance"][at] = self.glance.see(self.sheets, raws, ticks, late)
         k = min(self.pieces, self.sights)
         pick = np.sort(np.argpartition(-change, k - 1, 1)[:, :k], 1) if k < self.sights else np.tile(np.arange(k), (b, 1))
         news = np.take_along_axis(change, pick, 1) > .3
@@ -805,6 +944,7 @@ class Pack:
         for _, sheet in self.sheets:
             if isinstance(sheet, Readings):
                 sheet.follow(rows)
+        self.glance.follow(rows)
         return told
 
     def keep(self) -> dict:
@@ -819,6 +959,8 @@ class Pack:
             r["litter"] = 2 * r.pop("twins")
             r["twin"] = np.where(r["twin"] < 0, -1, np.minimum(r["twin"], np.arange(r["n"])))
         self.__dict__.update(r)
+        if "glance" not in r:                                                                  # from before anything was seen as a whole
+            self.glance = Glance(self.sheets, self.n)
         self.engine = self._engine()
         self.sight = self.engine.start()[0]
         for k in self.LISTS:
@@ -846,4 +988,4 @@ def blank(bodies: int, pieces: int) -> dict:
     return {"count": np.zeros(bodies, np.int64), "index": np.zeros((bodies, pieces), np.int64), "piece": np.zeros((bodies, pieces, PIECE), np.uint8), "dt": np.ones(bodies, np.float32),
             "gain": np.zeros(bodies, np.float32), "cost": np.zeros(bodies, np.float32), "ended": np.zeros(bodies, bool), "cut": np.zeros(bodies, bool),
             "hand": np.full((bodies, FINGERS), -1, np.int64), "free": np.zeros((bodies, FINGERS), bool), "led": np.full((bodies, TURNS), 255, np.uint8), "did": np.full(bodies, -1, np.int32),
-            "lent": np.zeros(bodies, bool), "flew": np.zeros(bodies, bool)}
+            "lent": np.zeros(bodies, bool), "flew": np.zeros(bodies, bool), "glance": np.zeros((bodies, WHOLES * GLANCE), np.int8)}
