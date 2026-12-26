@@ -43,6 +43,8 @@ COURSES, EVERY = 12, 8                  # bodies for which a whole course is set
 ELDERS, SINCE = 4, 250                  # earlier selves that are kept, and how many updates lie between them
 MOST = 30000                            # free fingers over all moments of a part of an update, for the sake of memory
 SLOW = .25                              # seconds one moment of a pack may take
+ALWAYS = 600.                           # megabytes that worlds may take however little memory is free
+MANY = 24                               # worlds that a family needs for a full share of the life
 GATHER, LEFT = 5., 64                   # seconds it may take to bring the futures of one life together again, and four times as many for all of them after a chapter; megabytes that may be lost over it
 ASIDE = 60                              # chapters between two checkpoints that are laid aside
 
@@ -129,14 +131,15 @@ class Life:
 
     # ------------------------------------------------------------------------------------------------------------------------------------------------------------------ coming and going
     def choose(self) -> tuple:
-        """An unrelated world: a family with few bodies in it now and few moments so far, and in it a world seldom visited. Where memory runs short, one that takes little."""
+        """An unrelated world: a family with few bodies in it now and few moments so far, and in it a world seldom visited. A family of few worlds gets less: what one of its visits teaches the next is soon known by heart.
+        Where memory runs short, one that takes little; but some room is always there for those that take more, or the mind would live in half of its worlds only for as long as something else fills the machine."""
         doors = {f: [n for n in names if self.times.get("! " + n, 0) < 3] for f, names in self.catalog.items()}    # helpers have died in the others time and again
         doors = {f: names for f, names in doors.items() if names}
         present = {f: sum(p["n"] for p in self.packs + self.coming if p["family"] == f) for f in doors}
         total = sum(v[1] for f, v in self.times.items() if f in doors) + 1
-        left = self.ram - self.crew.held.sum() - sum(p["ram"] for p in self.coming)
-        fits = [f for f in doors if 2 * self.known.get(f, (0, 0.))[1] < left] or sorted(doors, key=lambda f: self.known.get(f, (0, 0.))[1])[:max(len(doors) // 2, 1)]
-        family = min(fits, key=lambda f: present[f] + 60 * self.times.get(f, (0, 0))[1] / total + self.dice.random())
+        left = max(self.ram - self.crew.held.sum(), ALWAYS - sum(p["ram"] for p in self.packs)) - sum(p["ram"] for p in self.coming)
+        fits = [f for f in doors if min(2 * self.known.get(f, (0, 0.))[1], .9 * ALWAYS) < left] or sorted(doors, key=lambda f: self.known.get(f, (0, 0.))[1])[:max(len(doors) // 2, 1)]
+        family = min(fits, key=lambda f: (present[f] + 60 * self.times.get(f, (0, 0))[1] / total) / min(1., len(doors[f]) / MANY) ** .5 + self.dice.random())
         names = doors[family]
         return family, names[int(np.argmin([self.times.get(n, 0) + self.dice.random() * 1.5 for n in names]))]
 

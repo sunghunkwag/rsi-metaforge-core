@@ -9,8 +9,10 @@ again to where one of them has been before (see ways.py).
 """
 from __future__ import annotations
 
+import glob
 import os
 import re
+import shutil
 import tempfile
 
 import numpy as np
@@ -282,37 +284,101 @@ def reach(x, path):
 # ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- engines
 
 
-def other_physics(name: str, dice: np.random.Generator) -> dict:
-    """Where an engine takes the description of a body from a file: another gravity, other masses, another friction, another pace. A copy lies beside the original only until the engine has read it."""
+def other_physics(name: str, dice: np.random.Generator, laws: int = 0) -> dict:
+    """Every visit has laws of its own, as far as the engine allows it: another gravity, other masses, another friction, another pace, and whatever else its numbers say. What to turn is told by the names of the
+    numbers, never by the world. laws: 0 for worlds from before, which are made as they were made then."""
     import envpool
+    from envpool.registration import registry
     config = envpool.make_spec(name).config
     has = config._asdict() if hasattr(config, "_asdict") else {}
     out, trash = {}, None
     if isinstance(has.get("frame_skip"), int) and has["frame_skip"] > 1 and dice.random() < .5:
         out["frame_skip"] = int(np.clip(round(has["frame_skip"] * np.exp(dice.uniform(-.7, .5))), 1, 2 * has["frame_skip"]))
-    if isinstance(has.get("xml_file"), str) and has["xml_file"].endswith(".xml") and dice.random() < .7:
+    if laws:
+        for k in sorted(has):
+            v = has[k]
+            if isinstance(v, bool) or not isinstance(v, (int, float)) or dice.random() < .3:
+                continue
+            if k in PLAYS:
+                out[k] = int(dice.integers(PLAYS[k]))
+            elif TURNED.fullmatch(k) and v > 0:
+                v = v * np.exp(dice.uniform(-.7, .7))
+                out[k] = max(1, int(round(v))) if isinstance(has[k], int) else float(v)
+        if dice.random() < .7:
+            trash = other_bodies(has.get("base_path"), str(registry.specs[name][0]).rpartition(".")[2], has.get("xml_file"), dice)
+            if trash:
+                out["base_path"] = trash
+    elif isinstance(has.get("xml_file"), str) and has["xml_file"].endswith(".xml") and dice.random() < .7:
         import envpool_assets
         root = os.path.join(os.path.dirname(envpool_assets.__file__), "mujoco")
         found = [p for p in (os.path.join(root, d, has["xml_file"]) for d in sorted(os.listdir(root))) if os.path.exists(p)]
         if found:
-            text = open(found[0], encoding="utf-8").read()
-            heavy, rough, pull = np.exp(dice.uniform(-.6, .6)), np.exp(dice.uniform(-.9, .7)), dice.uniform(3., 14.)
-            scale = lambda k: lambda m: m.group(1) + " ".join(f"{float(v) * k:.6g}" for v in m.group(2).split()) + '"'                                                                # noqa: E731
-            text = re.sub(r'((?:\bmass|\bdensity)=")([-\d.eE+ ]+)"', scale(heavy), text)
-            text = re.sub(r'(\bfriction=")([-\d.eE+ ]+)"', scale(rough), text)
-            text = re.sub(r'\bgravity="[^"]*"', "", text)
-            text = re.sub(r"<option\b", f'<option gravity="0 0 {-pull:.4g}"', text, count=1) if "<option" in text else re.sub(r"(<mujoco[^>]*>)", rf'\1<option gravity="0 0 {-pull:.4g}"/>', text, count=1)
             handle, trash = tempfile.mkstemp(prefix="lm_", suffix=".xml", dir=os.path.dirname(found[0]))
             with os.fdopen(handle, "w", encoding="utf-8") as f:
-                f.write(text)
+                f.write(other_body(open(found[0], encoding="utf-8").read(), *drawn(dice), True))
             out["xml_file"] = os.path.join(os.path.dirname(has["xml_file"]), os.path.basename(trash))
     return {"set": out, "trash": trash}
+
+
+PLAYS = {"mode": 16, "difficulty": 4}    # numbers that say which of its games a machine plays, and how many there may be
+# and those that say how the things of a world behave
+TURNED = re.compile(r"vehicles_density|ego_spacing|lanes_count|physics_steps_per_frame|ball_\w+|\w+_paddle_speed|day_length|\w+_health|spawn_\w*(chance|probability|delay)|mob_despawn_distance|k[pd]|action_scale")
+
+
+def drawn(dice: np.random.Generator) -> tuple:
+    """How heavy everything is, how rough, and what pulls it down."""
+    return np.exp(dice.uniform(-.6, .6)), np.exp(dice.uniform(-.9, .7)), dice.uniform(3., 14.)
+
+
+def other_body(text: str, heavy: float, rough: float, pull: float, whole: bool) -> str:
+    """The description of a body, with other numbers. whole: it is one by itself and no part of another, so gravity must stand in it."""
+    scale = lambda k: lambda m: m.group(1) + " ".join(f"{float(v) * k:.6g}" for v in m.group(2).split()) + '"'                                                                        # noqa: E731
+    text = re.sub(r'((?:\bmass|\bdensity)=")([-\d.eE+ ]+)"', scale(heavy), text)
+    text = re.sub(r'(\bfriction=")([-\d.eE+ ]+)"', scale(rough), text)
+    if "<option" in text:
+        return re.sub(r"<option\b", f'<option gravity="0 0 {-pull:.4g}"', re.sub(r'\bgravity="[^"]*"', "", text), count=1)
+    return re.sub(r"(<mujoco[^>]*>)", rf'\1<option gravity="0 0 {-pull:.4g}"/>', text, count=1) if whole else text
+
+
+def other_bodies(base, engine: str, file, dice: np.random.Generator) -> str | None:
+    """Most engines take the descriptions of their bodies from a folder, and say which. They are shown another one: links to all that is there, and rewritten copies of the descriptions. Some read them again at
+    every new beginning, so it stays for as long as the engine does; what helpers that died have left behind is cleared away."""
+    source = os.path.join(base or "", "mujoco")
+    parts = sorted(os.listdir(source)) if os.path.isdir(source) else []
+    mine = [d for d in parts if engine in d or file and os.path.exists(os.path.join(source, d, file))]
+    if not mine:
+        return None
+    for old in glob.glob(os.path.join(tempfile.gettempdir(), "lm_*_*")):
+        if not os.path.exists("/proc/" + os.path.basename(old).split("_")[1]):
+            shutil.rmtree(old, ignore_errors=True)
+    how, top = drawn(dice), tempfile.mkdtemp(prefix=f"lm_{os.getpid()}_")
+    os.mkdir(os.path.join(top, "mujoco"))
+    for d in os.listdir(base):
+        if d != "mujoco":
+            os.symlink(os.path.join(base, d), os.path.join(top, d))
+    for d in parts:
+        if d not in mine:
+            os.symlink(os.path.join(source, d), os.path.join(top, "mujoco", d))
+            continue
+        for place, _, files in os.walk(os.path.join(source, d)):
+            to = os.path.join(top, "mujoco", os.path.relpath(place, source))
+            os.makedirs(to, exist_ok=True)
+            for f in files:
+                one, two = os.path.join(place, f), os.path.join(to, f)
+                text = open(one, encoding="utf-8").read() if f.endswith(".xml") else ""
+                other = other_body(text, *how, bool(file) and f == os.path.basename(file))
+                if other == text:
+                    os.symlink(one, two)
+                else:
+                    with open(two, "w", encoding="utf-8") as x:
+                        x.write(other)
+    return top
 
 
 class Pool:
     """An envpool engine: n worlds of one name, every one with one or several players, all of them bodies of the mind."""
 
-    def __init__(self, name: str, seeds: list, dice: np.random.Generator):
+    def __init__(self, name: str, seeds: list, dice: np.random.Generator, laws: int = 0):
         import envpool
         from envpool.registration import registry
         module = str(registry.specs[name][0])
@@ -322,19 +388,22 @@ class Pool:
         if module.endswith(".atari"):
             more.update(stack_num=1, gray_scale=False)
         state = dice.bit_generator.state
-        for attempt in (True, False):                                                          # a body the engine refuses is taken as it was
-            dice.bit_generator.state = state
-            physics = other_physics(name, dice)
+        for attempt in range(8 if laws else 1, -1, -1):                                        # what the engine refuses is drawn again, and in the end it is taken as it was
+            if not laws:
+                dice.bit_generator.state = state
+            physics = other_physics(name, dice, laws) if attempt or not laws else {"set": {}, "trash": None}
             try:
                 self.env = envpool.make(name, env_type="gymnasium", num_envs=len(seeds), batch_size=len(seeds), num_threads=1, seed=[int(s) for s in seeds], **more, **(physics["set"] if attempt else {}))
                 self.first = self.env.reset()
                 break
             except Exception:                                                                  # noqa: BLE001
+                self._clear(physics["trash"])
                 if not attempt:
                     raise
             finally:
-                if physics["trash"]:
+                if physics["trash"] and not laws:
                     os.unlink(physics["trash"])
+        self.trash = physics["trash"] if laws else None
         self.n = len(seeds)
         info = self.first[1]
         self.per_player = "players.action" in self.env.spec.action_array_spec
@@ -386,8 +455,14 @@ class Pool:
         sight, gain, ended, cut, info = self.env.step(a)
         return self._told(sight, info, gain, np.asarray(ended), np.asarray(cut))
 
+    @staticmethod
+    def _clear(trash):
+        if trash and os.path.isdir(trash):
+            shutil.rmtree(trash, ignore_errors=True)
+
     def close(self):
         self.env.close()
+        self._clear(self.trash)
 
 
 class Dungeon:
@@ -440,8 +515,8 @@ class Both:
     stays down what was pressed there last."""
     players, turns = 1, False
 
-    def __init__(self, name: str, seeds: list, dice: np.random.Generator):
-        self.sides = [engine(x, seeds, dice) for x in name.partition("/")[2].split("|")]
+    def __init__(self, name: str, seeds: list, dice: np.random.Generator, laws: int = 0):
+        self.sides = [engine(x, seeds, dice, laws) for x in name.partition("/")[2].split("|")]
         self.buttons, self.joints = (sum(getattr(x, k) for x in self.sides) for k in ("buttons", "joints"))
         self.first, self.down = self.sides[0].buttons or self.sides[0].joints, np.zeros((2, len(seeds)), int)
 
@@ -464,9 +539,10 @@ class Both:
             x.close()
 
 
-def engine(name: str, seeds: list, dice: np.random.Generator):
+def engine(name: str, seeds: list, dice: np.random.Generator, laws: int = 0):
     beyond_games = {"record": record, "machine": Terminal, "plant": Plant, "cell": Cells, "music": Room, "both": Both}
-    return (Dungeon if name.startswith("NetHack") else beyond_games.get(name.partition("/")[0], Pool))(name, seeds, dice)
+    kind = Dungeon if name.startswith("NetHack") else beyond_games.get(name.partition("/")[0], Pool)
+    return kind(name, seeds, dice, laws) if kind in (Pool, Both) else kind(name, seeds, dice)
 
 
 # ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- a pack
@@ -479,7 +555,7 @@ class Pack:
         """litter: so many of the first worlds are one and the same, with the same wiring and the same accidents. way: what was once done in a world of this name. All worlds of the pack are that one then, and
         the hands are led along it; quick: how many of its moments pass in one until its end is near."""
         self.name, self.worlds, self.litter, self.seed, self.pieces = name, worlds, litter, seed, pieces
-        self.root, self.seeds = ((seed, worlds), self._seeds(seed, worlds, litter)) if way is None else (way["root"], [way["seed"]] * worlds)
+        self.root, self.seeds = ((seed, worlds, 1), self._seeds(seed, worlds, litter)) if way is None else (way["root"], [way["seed"]] * worlds)    # 1: by which laws; see other_physics
         self.engine = self._engine()
         p = self.engine.players
         self.log, self.beats, self.sums, self.stands = [], [], [], []                          # the moves of every tick; ticks and steps of the engine in every moment, what had been gained in this life after it; and how many moments every body had behind it when it looked
@@ -502,7 +578,7 @@ class Pack:
         self.delay = np.array([w.choice(4, p=(.55, .2, .15, .1)) for w in wire]) if waits else np.zeros(b, int)
         self.queue = np.zeros((b, 4), np.int64) if self.buttons else np.zeros((b, 4, count), np.float32)
         self.dice = np.random.default_rng([seed, 1])                                           # time has dice of its own
-        self.pace, self.age, self.met = 1, 0, met
+        self.pace, self.age, self.met = int(self.dice.choice([1, 1, 1, 2, 3, 4])), 0, met        # no world waits until it is known before its time turns uneven
         self.total, self.best, self.when, self.over = np.zeros(b), np.zeros(b), np.zeros(b, int), np.zeros(b, bool)    # gained in this life; the most in any life, after how many moments, and whether time was up then
         self.road, self.astray, self.able = None, False, np.ones(b, bool)                      # able: whose last move could move anything
         if way is not None:
@@ -521,10 +597,10 @@ class Pack:
         return seeds.tolist()
 
     def _engine(self):
-        seed, many = self.root
+        seed, many, *laws = self.root
         dice = np.random.default_rng(seed)
         dice.integers(1, 2 ** 31 - 1, many)
-        return engine(self.name, self.seeds, dice)
+        return engine(self.name, self.seeds, dice, *laws)
 
     def lent(self) -> np.ndarray:
         """Bodies whose hand somebody else will move in the coming step."""

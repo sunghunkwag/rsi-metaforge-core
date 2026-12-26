@@ -22,7 +22,8 @@ from .mind import Mind
 
 BETAS, EPS, DECAY, LIMIT = (.9, .98), 1e-8, 1e-3, 3.
 SOON = 50                                                                                      # the mean of the weights is taken over the last fiftieth of all updates
-YOUNG, QUICK = ("lead", "deed_"), 3.                                                           # what has only just been born learns so much faster than the rest
+# What a visit teaches is written in what the slow weights show and say, and a visit sees about a hundred updates. So these must hardly change while it lasts, above all the eye, or it means nothing by the end of it.
+PACES = {"lead": 1., "deed_": 1., "eye.": .1, "stir.": .1, "encoders.": .1, "": .3}
 
 
 def plan_of(mind: Mind) -> tuple:
@@ -106,7 +107,7 @@ def pusher(rank: int, hands: int, orders, answers, room: dict, barrier, seed: in
     heavy, pace, owner = torch.zeros(n), torch.ones(n), torch.zeros(n, dtype=torch.long)
     for i, (name, (at, shape)) in enumerate(weights.items()):
         much = slice(at, at + int(np.prod(shape, dtype=int)))
-        heavy[much], pace[much], owner[much] = float(len(shape) > 1) * DECAY, QUICK if name.startswith(YOUNG) else 1., i
+        heavy[much], pace[much], owner[much] = float(len(shape) > 1) * DECAY, next(p for k, p in PACES.items() if name.startswith(k)), i
     heavy, pace, owner = heavy[a:z], pace[a:z], owner[a:z]
 
     def fetch():

@@ -65,19 +65,23 @@ class SIGReg(nn.Module):
         return off[:, :self.directions].mean(), off[:, self.directions:].mean()
 
 
+LOUD = 8.                               # so many times the usual spread from the middle is as far as anything counts for the running measure of an encoder
+
+
 class Projector(nn.Module):
     """How every encoder ends: slot by slot, each slot with weights of its own and a glance at the whole, through a BatchNorm into a free linear layer.
 
     What comes out is the same in learning as in living: both take the running mean and spread. A part of an update holds a few stretches from a few worlds, and by their own mean and spread the same sight would
-    look different every time, and never as it looks to a body. The gradient still runs through the mean and spread of the part, which is what keeps the scale of the weights before it out of the game (batch
-    renormalization, Ioffe 2017, without bounds)."""
+    look different every time, and never as it looks to a body. The slope is that of what is really done, too. Were it to run through the mean and spread of the part (batch renormalization), whoever wants all to move
+    less would push whatever lies farthest out still farther, because that stretches the spread by which all are divided; but the running spread, by which they really are, follows only fifty updates later, and until
+    then the push goes on."""
 
     def __init__(self, wide_in: int, slots: int, wide_out: int, hidden: int, glance: int = 48):
         super().__init__()
         self.slots, self.per = slots, wide_in // slots
         self.glance = nn.Linear(wide_in, glance)
         self.a = nn.Parameter(torch.randn(slots, self.per + glance, hidden) / math.sqrt(self.per + glance))
-        self.norm = nn.BatchNorm1d(slots * hidden, momentum=.02)
+        self.norm = nn.BatchNorm1d(slots * hidden, momentum=.002)
         self.b = nn.Parameter(torch.randn(slots, hidden, wide_out) / math.sqrt(hidden))
         self.shift = nn.Parameter(torch.zeros(slots * wide_out))
 
@@ -87,11 +91,11 @@ class Projector(nn.Module):
         h = torch.bmm(h, self.a.to(h.dtype)).transpose(0, 1).reshape(n, -1).float()
         if self.training:
             o = self.norm
+            mean, wide = o.running_mean.clone(), (o.running_var + o.eps).sqrt()
             with torch.no_grad():
-                mean, wide = o.running_mean.clone(), (o.running_var + o.eps).sqrt()
-                more, off = (h.var(0, unbiased=False) + o.eps).sqrt() / wide, (h.mean(0) - mean) / wide
-            h = F.batch_norm(h, o.running_mean, o.running_var, None, None, True, o.momentum, o.eps)
-            h = torch.addcmul(o.bias, torch.addcmul(off, h, more), o.weight)
+                near = h.clamp(mean - LOUD * wide, mean + LOUD * wide)                         # a single stretch louder than anything before would make all others vanish for a long while
+                o.running_mean.lerp_(near.mean(0), o.momentum), o.running_var.lerp_(near.var(0), o.momentum)
+            h = torch.addcmul(o.bias, (h - mean) / wide, o.weight)
         else:
             h = self.norm(h)
         h = F.gelu(h).view(n, self.slots, -1).transpose(0, 1)

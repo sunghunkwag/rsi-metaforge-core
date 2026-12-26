@@ -263,15 +263,19 @@ def go_on_with(path: str, copy: str, out: str):
 
 # ----------------------------------------------------------------------------------------------------------------------------------------------------------- going through visits once more
 class Reading:
-    """The visits of a part, gone through from their first moment by one mind."""
+    """The visits of a part, gone through from their first moment by one mind.
 
-    def __init__(self, slow: dict, part: dict):
+    older: its slow weights as they were some while before. In the life they go on being pushed while a visit lasts, about a hundred times, and what was learned in it is asked by other weights than those it was
+    learned with. So with these, what earlier stretches, the bodies beside it and former visitors have left is what the older weights have made of the same moments."""
+
+    def __init__(self, slow: dict, part: dict, older: dict | None = None):
         self.mind, self.part, self.out = Mind(), part, {k: {} for k in SIGNS}
+        self.older = Reading(older, part) if older else None
         self.copies = {}
         for v in sorted(part["pack"]):
             self.copies.setdefault(part["first"].get(v, v), []).append(v)
         for visits in self.copies.values():                                                    # what is seen through the hand is learned from these stretches alone, from the first moment of every visit on
-            if mine := [r for (v, _), r in part["stretches"].items() if v in visits]:
+            if self.older is None and (mine := [r for (v, _), r in part["stretches"].items() if v in visits]):
                 grasp_all(mine, unpack)
         put_on(self.mind, slow)
         self.mind.eval().requires_grad_(False)
@@ -309,6 +313,16 @@ class Reading:
             return self.ends[v, k]["state"]["links"]
         return np.mean([self.ends[u, k]["state"]["links"] for u in all_], 0)
 
+    def left(self, v: int, k: int) -> np.ndarray:
+        """What a body that goes on, or another one, is asked with later."""
+        return (self.older or self).goes_on(v, k)
+
+    def follow(self, batch: list):
+        """The same stretches, each from how this mind has left the one before."""
+        batch = [self.begins(self.part["stretches"][r["visit"], r["k"]]) for r in batch]
+        b = self.learner._put(batch, [], 0)
+        self.ended(batch, b, self.learner.live_again(b))
+
     def ended(self, batch: list, b: dict, o: dict):
         """What every stretch leaves behind for the next."""
         for e in self.ends.values():                                                           # the tables are large, and those of the stretch before have been read
@@ -341,6 +355,8 @@ class Reading:
             b = learner._put(batch, [], 0)
             o = learner.live_again(b)
             self.ended(batch, b, o)
+            if self.older:
+                self.older.follow(batch)
             learner.dice = np.random.default_rng([packs[0], k])
             keys, sure = [(r["visit"], k) for r in batch], b["sure"].float()
             # one moment ahead: what is left with what the visit has taught, and what there was
@@ -354,10 +370,10 @@ class Reading:
                     if (w := self.past(w, j + 1)) is None:
                         break
                     line.append((w, j))
-                asked += [("lasting", i, self.goes_on(*line[j])) for j in sorted({0, len(line) // 2, len(line) - 1}) if line]
+                asked += [("lasting", i, self.left(*line[j])) for j in sorted({0, len(line) // 2, len(line) - 1}) if line]
                 mine, pack = part["first"].get(v, v), part["pack"][v]
                 others = sorted({u for u in part["pack"] if part["pack"][u] == pack and part["first"].get(u, u) != mine and (u, k - 1) in self.ends}) if k else []
-                asked += [("passed_on", i, self.goes_on(u, k - 1)) for u in learner.dice.permutation(np.array(others, int))[:DONORS].tolist()]
+                asked += [("passed_on", i, self.left(u, k - 1)) for u in learner.dice.permutation(np.array(others, int))[:DONORS].tolist()]
                 asked += [("passed_back", i, x) for x in before.get(part["packs"][pack]["name"], [])[:DONORS]]
             asked = asked + [("own", i, self.ends[key]["state"]["links"]) for i, key in enumerate(keys) if i not in {i for _, i, _ in asked}]
             late, given = torch.tensor([i for _, i, _ in asked]).repeat(ASKED_AT), torch.from_numpy(np.stack([x for *_, x in asked]))
@@ -383,10 +399,12 @@ class Reading:
                 self.sights[v, k] = o["own"][:, :, i, :MINE].clone()
             self.apart(batch, b, o)
         for i in packs:                                                                        # what those who leave would hand on
-            left = [self.goes_on(*max(key for key in self.ends if key[0] == v)) for v in sorted({v for v, _ in self.ends if part["pack"][v] == i and part["first"].get(v, v) == v})]
+            left = [self.left(*max(key for key in self.ends if key[0] == v)) for v in sorted({v for v, _ in self.ends if part["pack"][v] == i and part["first"].get(v, v) == v})]
             before.setdefault(part["packs"][i]["name"], []).extend(left[:DONORS])
         self.every_day(packs)
         self.ends, self.sights = {}, {}
+        if self.older:
+            self.older.ends = {}
 
     def apart(self, batch: list, b: dict, o: dict):
         """Where copies of one body parted: what was foreseen of what sets them apart, what the words of their fingers tell of it, and whether the better future was known."""
@@ -433,8 +451,8 @@ class Reading:
 
 
 @torch.no_grad()
-def read(slow: dict, part: dict) -> dict:
-    reading, before, group, bodies, began = Reading(slow, part), {}, [], 0, time.time()
+def read(slow: dict, part: dict, older: dict | None = None) -> dict:
+    reading, before, group, bodies, began = Reading(slow, part, older), {}, [], 0, time.time()
     of = Counter(part["pack"][v] for v in {v for v, _ in part["stretches"]})
     order = [i for i in sorted(part["packs"]) if of[i]]
     for n, i in enumerate(order):
@@ -542,6 +560,7 @@ def main():
     a.add_argument("--seed", type=int, default=0)
     a.add_argument("--chapters", type=int, default=32, help="how long the mind lives beside its life at least")
     a.add_argument("--mean", action="store_true", help="read not the newest weights but their mean")
+    a.add_argument("--older", default=None, help="read: the same mind some hundred updates before; what a visit teaches is then learned with its weights and asked with the newer ones, as in the life")
     a.add_argument("--leave", type=float, default=2.2, help="gigabytes of memory that new worlds leave to others")
     a.add_argument("--workers", type=int, default=os.cpu_count())
     a.add_argument("--threads", type=int, default=1)
@@ -563,7 +582,7 @@ def main():
         slow, (part, out) = slow_of(a.paths[0], a.mean), a.paths[1:]
         with open(part, "rb") as f:
             part = pickle.load(f)                                                              # noqa: S301 - our own
-        got = {**read(slow["slow"], part), "chapter": slow["chapter"], "path": a.paths[0]}
+        got = {**read(slow["slow"], part, slow_of(a.older, a.mean)["slow"] if a.older else None), "chapter": slow["chapter"], "path": a.paths[0], "older": a.older}
         with open(out, "wb") as f:
             pickle.dump(got, f, 5)
         print(table(got), flush=True)
