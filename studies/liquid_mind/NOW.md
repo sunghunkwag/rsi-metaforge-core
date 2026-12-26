@@ -1,4 +1,4 @@
-**Ready for two T4s.** `kaggle.ipynb` goes on from the checkpoint of chapter 1765 on the branch `liquid-mind/life`; its first cell has the clicks.
+**Ready for two T4s.** `kaggle.ipynb` goes on from the newest checkpoint on the branch `liquid-mind/life` (chapter 1988); its first cell has the clicks.
 
 # Now
 
@@ -26,40 +26,53 @@ learning at chapter 1377: part a holds 1,222 stretches with 420 partings in 42 w
 all of them from the first moment with its own weights, 1202 with its newest, the others with the mean of their latest, which tells the same with less chance in it. The three numbers are the three levels, the lowest first;
 +- is one standard error of the least sure of them, every world one witness.
 
-| | part | chapter 1202 | chapter 1619, the push before | chapter 1765, now |
+| | part | chapter 1202 | chapter 1765, the push before | chapter 1979, now |
 |---|---|---|---|---|
-| `same` | a | .04 / .04 / .03 (+- .01) | .15 / .09 / .06 (+- .02) | .15 / .10 / .06 (+- .02) |
-|  | b | .04 / .03 / .02 (+- .01) | .19 / .10 / .07 (+- .04) | .18 / .10 / .07 (+- .04) |
-| `told` | a | .00 / .00 / .00 (+- .01) | .08 / .06 / .05 (+- .04) | .07 / .04 / .04 (+- .03) |
-|  | b | .01 / .01 / .01 (+- .01) | .08 / .05 / .04 (+- .04) | .08 / .05 / .05 (+- .04) |
-| `found` | a | .01 / .00 / .00 (+- .01) | .11 / .07 / .07 (+- .04) | .09 / .05 / .04 (+- .04) |
-|  | b | .02 / .01 / .01 (+- .01) | .09 / .06 / .05 (+- .05) | .09 / .07 / .07 (+- .04) |
-| `hand` | a | .08 / .07 / .07 (+- .05) | .14 / .07 / .05 (+- .06) | .12 / .07 / .06 (+- .06) |
-|  | b | .15 / .13 / .12 (+- .08) | .25 / .13 / .07 (+- .10) | .24 / .13 / .10 (+- .09) |
-| `ranks` | a | -.01 (+- .03) | .00 (+- .02) | -.01 (+- .02) |
-|  | b | .08 (+- .02) | .05 (+- .04) | .00 (+- .04) |
-| `within` | a | .044 / .046 / .039 (+- .011) | .126 / .291 / .291 (+- .020) | .128 / .293 / .307 (+- .018) |
-|  | b | .036 / .040 / .034 (+- .005) | .130 / .294 / .287 (+- .021) | .124 / .293 / .301 (+- .020) |
-| `lasting` | a | .030 / .017 / .015 (+- .009) | .064 / .096 / .077 (+- .018) | .062 / .077 / .079 (+- .014) |
-|  | b | .020 / .009 / .007 (+- .003) | .072 / .090 / .083 (+- .021) | .065 / .068 / .077 (+- .017) |
-| `passed_on` | a | .022 / .014 / .010 (+- .008) | .025 / .031 / .012 (+- .016) | .033 / .017 / .014 (+- .008) |
-|  | b | .008 / .002 / .001 (+- .002) | .023 / .021 / .019 (+- .011) | .025 / .021 / .020 (+- .006) |
-| `passed_back` | a | .012 / .008 / .005 (+- .004) | .023 / .021 / .011 (+- .005) | .029 / .020 / .018 (+- .006) |
-|  | b | .010 / .003 / .002 (+- .002) | .025 / .021 / .015 (+- .004) | .028 / .022 / .022 (+- .004) |
-| `rank` | a | 75 / 86 / 99 (+- 9) | 85 / 92 / 99 (+- 4) | 92 / 94 / 96 (+- 3) |
-|  | b | 84 / 98 / 105 (+- 6) | 83 / 93 / 100 (+- 7) | 89 / 93 / 94 (+- 6) |
+| `same` | a | .04 / .04 / .03 (+- .01) | .15 / .10 / .06 (+- .02) | .14 / .10 / .06 (+- .02) |
+|  | b | .04 / .03 / .02 (+- .01) | .18 / .10 / .07 (+- .04) | .19 / .10 / .07 (+- .04) |
+| `told` | a | .00 / .00 / .00 (+- .01) | .07 / .04 / .04 (+- .03) | .12 / .10 / .10 (+- .03) |
+|  | b | .01 / .01 / .01 (+- .01) | .08 / .05 / .05 (+- .04) | .13 / .11 / .11 (+- .04) |
+| `found` | a | .01 / .00 / .00 (+- .01) | .09 / .05 / .04 (+- .04) | .16 / .13 / .14 (+- .04) |
+|  | b | .02 / .01 / .01 (+- .01) | .09 / .07 / .07 (+- .04) | .17 / .14 / .14 (+- .05) |
+| `hand` | a | .08 / .07 / .07 (+- .05) | .12 / .07 / .06 (+- .06) | .15 / .10 / .08 (+- .07) |
+|  | b | .15 / .13 / .12 (+- .08) | .24 / .13 / .10 (+- .09) | .28 / .16 / .12 (+- .09) |
+| `ranks` | a | -.01 (+- .03) | -.01 (+- .02) | -.01 (+- .03) |
+|  | b | .08 (+- .02) | .00 (+- .04) | -.01 (+- .03) |
+| `within` | a | .044 / .046 / .039 (+- .011) | .128 / .293 / .307 (+- .018) | .116 / .282 / .275 (+- .018) |
+|  | b | .036 / .040 / .034 (+- .005) | .124 / .293 / .301 (+- .020) | .106 / .282 / .282 (+- .030) |
+| `lasting` | a | .030 / .017 / .015 (+- .009) | .062 / .077 / .079 (+- .014) | .056 / .060 / .046 (+- .012) |
+|  | b | .020 / .009 / .007 (+- .003) | .065 / .068 / .077 (+- .017) | .051 / .066 / .062 (+- .020) |
+| `passed_on` | a | .022 / .014 / .010 (+- .008) | .033 / .017 / .014 (+- .008) | .029 / .018 / .010 (+- .014) |
+|  | b | .008 / .002 / .001 (+- .002) | .025 / .021 / .020 (+- .006) | .015 / .022 / .015 (+- .007) |
+| `passed_back` | a | .012 / .008 / .005 (+- .004) | .029 / .020 / .018 (+- .006) | .020 / .017 / .012 (+- .007) |
+|  | b | .010 / .003 / .002 (+- .002) | .028 / .022 / .022 (+- .004) | .014 / .018 / .015 (+- .004) |
+| `alone` | a | .32 / .09 / -.08 (+- .06) | .27 / -.07 / -.20 (+- .03) | .30 / -.05 / -.15 (+- .03) |
+|  | b | .40 / .13 / .02 (+- .03) | .34 / -.04 / -.16 (+- .04) | .37 / -.02 / -.15 (+- .06) |
+| `taught` | a | .35 / .13 / -.04 (+- .05) | .37 / .24 / .17 (+- .03) | .38 / .24 / .16 (+- .03) |
+|  | b | .43 / .17 / .05 (+- .03) | .42 / .26 / .19 (+- .04) | .43 / .27 / .17 (+- .04) |
+| `far` | a | -.03 / -.32 / -.39 (+- .10) | .12 / -.18 / -.22 (+- .04) | .12 / -.17 / -.21 (+- .03) |
+|  | b | .12 / -.17 / -.24 (+- .05) | .17 / -.14 / -.23 (+- .05) | .19 / -.11 / -.22 (+- .05) |
+| `rank` | a | 75 / 86 / 99 (+- 9) | 92 / 94 / 96 (+- 3) | 99 / 101 / 109 (+- 3) |
+|  | b | 84 / 98 / 105 (+- 6) | 89 / 93 / 94 (+- 6) | 93 / 100 / 108 (+- 7) |
 
 `same` is how far what a finger brings about at one time goes with what it brings about at another: 1 for quite the same, 0 for chance (the log of the life gives another number under this name, which counts chance as
-well). `lasting` is what a body's connections spare it at another time of the visit, `passed_on` what they spare a body beside it whose wires run otherwise, `passed_back` whoever comes to the same world after it.
+well). `lasting` is what a body's connections spare it at another time of the visit, `passed_on` what they spare a body beside it whose wires run otherwise, `passed_back` whoever comes to the same world after it. `alone`
+is how much of all that the latents do from one step to the next the slow weights foresee by themselves, `taught` the same with what the visit has taught: 1 for all of it, 0 for somebody who always said the mean of the
+stretch.
 
-* **Beside chapter 1202 what is handed on stands higher on every level now**, both parts together: `passed_on` by .014 / .011 / .012 (+- .002 / .004 / .005), `passed_back` by .018 / .016 / .017 (.003), `lasting` by .039
-  / .060 / .067 (.005 / .009 / .010), `within` by .086 / .250 / .268 (.008 / .011 / .012).
-* **Since the push before little has moved.** `hand` -.013 / -.002 / +.022 (.008 / .003 / .011), `ranks` -.032 (.018), `within` -.001 / .000 / +.015 (.003 / .006 / .005), `lasting` -.005 / -.020 / -.002 (.003 / .008 /
-  .006), `passed_on` +.005 / -.007 / +.002 (.003 / .006 / .004), `passed_back` +.005 / .000 / +.007 (.003). In between, at chapter 1703, `lasting` stood at .06 / .05 / .06. The checkpoint has learned 200 updates more
-  than its life: it goes on with the copy that learned without the change in the last trial.
-* **Chance is larger than the standard error says.** That error counts how worlds differ, not how two learnings differ. The uppermost level's `lasting` was .025 lower in the one of two copies that learned through
-  glasses, and .012 higher in the trial before, though the change was nearly the same; the like happened with *every level knows where it usually is* below. So an effect of less than about .02 in `lasting` on the upper
-  levels cannot be told from the dice by two trials of 200 updates. What is tried from now on has to promise more than that, or leave the learning of the slow weights as it is.
+* **What has moved since the push before: the hand.** Both parts together `hand` +.029 / .027 / .019 (+- .009 / .006 / .007), `told` +.05 / .06 / .06 (.02), `found` +.08 / .08 / .09 (.02). It comes from seeing through
+  the hand (below), which both trials have decided for, and from nothing else: read on a at chapter 1979 before it, these signs stood about where they stood at 1765. (What is read as now is the checkpoint of chapter 1979
+  with the 200 updates that the copy with this change had learned in its first trial; the life goes on with them.) `ranks` -.005 (.021) still tells nothing.
+* **`within`, `lasting` and `passed_on` say less than they seem to.** They are shares of what the slow weights leave unforeseen, so they rise when these foresee worse and fall when these foresee better. That is what
+  happened since the push before: `within` -.015 / -.011 / -.026 (.004 / .004 / .009), `lasting` -.010 / -.010 / -.024 (.003 / .006 / .009), `passed_on` -.007 / +.001 / -.004 (.005 / .004 / .005), while `alone` rose by
+  .029 / .021 / .044 (.013) on a and .029 / .024 / .007 (.005 / .012 / .044) on b, and `taught` by .017 / .003 / -.007 (.009 / .006 / .006) and .014 / .006 / -.018 (.005 / .005 / .013). So `alone` and `taught` stand in
+  the table from now on, and a trial is judged by them as well.
+* **In these absolute terms** the mind has come far from chapter 1202 to 1619, and then stood still on the upper two levels: with what a visit has taught the uppermost foresaw -.04 of what it does at chapter 1202, .17 at
+  1619 and .16 to .17 ever since. And there the slow weights by themselves foresee less than at chapter 1202 (.09 / -.08 then, -.05 / -.15 now): what is foreseen beyond that, every visit has to find out for itself again.
+* **Chance is larger than the standard error says, and why.** That error counts how worlds differ, not how two learnings differ. In about one of two copies the running numbers by which the eye of the upper levels evens
+  out what it shows jump once within 200 updates (their spread grows to three times what it was). That alone makes `within` +.025 / .076 / .073, `lasting` +.015 / .067 / .074 and `passed_on` +.007 / .025 / .022, and
+  `far`, `slots` and `rank` worse, though nothing more is foreseen. From now on both copies of a trial are read once more with the same running numbers wherever that has happened. Some of the older verdicts below were
+  read without that; read again by the absolute signs, none of them is turned round.
 * **Every wiring has a language of its own**, and that is one part of why so little can be handed on. The same stretches shown once more with other wires: of what the latents do within a stretch 22 % is the same on the
   lowest level in worlds of pictures and nothing on the upper two, 11 / 4 / 3 % in worlds of readings. Bodies that were given the very same wires on purpose: in pictures the connections of another body then spare as much
   as one's own, in lists of numbers hardly more than with other wires (+.010 against +.013). There the other part shows: most of what a body learns in a visit is about the state it is in, and not about the world.
@@ -70,6 +83,11 @@ well). `lasting` is what a body's connections spare it at another time of the vi
 **Decided by trial.** Two copies of one checkpoint learn from the same 200 times 32 stretches with the same dice, one with the change, and are read on part a; what is ahead there does it once more with other dice and is
 read on part b. The numbers say by how much the change is ahead on the three levels; in brackets one standard error of the difference.
 
+* Stays: *seeing through the hand* (`grasp.py`). Every number of a sight is known by what the hand has done to it so far in this visit, in the words of the fingers, and the slots kept for the hand go over to what is seen
+  through that, as far as one half of the past has foretold the other. `told` +.054 / .062 / .070 (.021 / .019 / .020) on a, +.056 / .059 / .058 (.021 / .017 / .017) on b; `found` +.078 / .088 / .101 (.028 / .025 / .025)
+  and +.080 / .084 / .081 (.028 / .023 / .023); `hand` +.008 / .011 / .021 (.006 / .010 / .008) and -.001 / -.004 / -.001 (.008); `taught` .000 / -.008 / -.011 (.004 / .004 / .005) and .000 / -.002 / -.001 (.003 / .005 /
+  .006); `rank` +5.1 / 3.8 / 3.8 and +5.5 / 4.5 / 2.9; `far` +.005 / .010 / .014 and +.013 / .013 / .008. It is the first change that makes foresight at a distance better too: 1.2 / 2.0 / 2.1 % (.4 / 1.0 / 1.2) less is
+  left unforeseen on a, 1.8 / .4 / .2 % (.8 / 1.5 / 2.0) on b.
 * Stays: *what was learned with other wires is believed connection by connection, as far as it has held for others* (`trust`, `lent` in `mind.py`). One slow number for each of the 1,408 connections says how much of it a body
   with other wires takes over; the lesson of passing on teaches it. `passed_on` +.006 / .032 / .037 (.005 / .015 / .009) on a, +.007 / .040 / .029 (.004 / .009 / .010) on b, `lasting` +.004 (.004) and +.006 (.003) over all
   levels, `within` +.008 / .020 / .021 and +.002 / .013 / .010. `rank` +1.3 / -1.0 / -3.8 and +.6 / -1.3 / -1.7 (.8), judged over both together as below.
@@ -79,6 +97,9 @@ read on part b. The numbers say by how much the change is ahead on the three lev
   judged over both together. The connections have less left to spare: `lasting` -.013 / +.011 / +.020 (.003) on a, -.013 / -.007 / -.007 (.003) on b, `passed_on` -.008 / -.001 / -.008 and -.011 / -.009 / -.010 (.002 /
   .002 / .004), while foresight at a distance as a whole is ahead (`far` +.026 / .006 / .000 and +.031 / .007 / .017).
 * Stays: *what all copies of one body have learned since they parted goes on with every one of them* (`follow` in `life.py`). `lasting` +.002 / .011 / .008 (.001 / .002 / .002) on a, +.000 / .005 / .004 (.001) on b.
+* Out: *the eye's measure stands still*, that is, the running numbers by which it evens out what it shows no longer move under the levels. `lasting` -.003 / -.023 / -.011 (.002 / .004 / .005), `passed_on` -.004 / -.010 /
+  -.006 (.002 / .003 / .002), and `taught` behind by .008 / .013 / .016 (.002 / .002 / .004). *An eye that does not learn at all* for 200 updates is behind as well (`taught` -.004 / +.008 / +.023 unforeseen (.007 / .004
+  / .005)). So it is not the trembling of the eye that holds the mind back.
 * Out: *half of the packs stay in their world for as long as their past can be gone through again, and the next pack enters it wired anew* (order 2). At chapter 1703, 201 chapters after the last fault in it was mended,
   in the same families: `found` +.004 / .007 / -.004 (.034 / .024 / .022) for those that stayed, `lasting` -.057 / -.059 / -.050 (.039 / .054 / .052). All packs go by the old rule again.
 * Out: *glasses.* At its first glance a body turned, resized and recoloured its picture until it looked as the world had looked to the first who ever saw it. On a `passed_on` +.018 / .022 / .019 (.006 / .007 / .005) and
@@ -119,9 +140,10 @@ read on part b. The numbers say by how much the change is ahead on the three lev
 * A second round of readers found three small faults, all mended: the reading kept every table it had ever made, it lost what copies had found out when they parted in the very last moment of a stretch, and ghosts did not
   know what the last moves had yet to show.
 * **The hand.** The first four of the sixteen slots of every level are kept for it, and every moment of every visit teaches the eye to see there in such a way that a finger does the same each time (`daily` in
-  `learn.py`). Beside its table every finger has a word for what it brings about in those slots, which foresight reads in a straight line. What copies have found out about their fingers at one parting is tried at the
-  next (`told`: with the words the mind had when they parted; `found`: with those it had found by the end of the stretch before; `hand`: how much of what sets copies apart was foreseen by all of foresight). One of the
-  eight ghosts does what the goal calls for by what is known of every finger (`led_on`, `led_to`).
+  `learn.py`). Since chapter 1979 they show, as far as that has proved itself in this visit, what is seen through the hand: whatever answers to the same fingers counts as one, wherever it lies and however it is painted
+  (`grasp.py`; `sees` in the log says how many bodies see so, `trusts` how far). Beside its table every finger has a word for what it brings about in those slots, which foresight reads in a straight line. What copies
+  have found out about their fingers at one parting is tried at the next (`told`: with the words the mind had when they parted; `found`: with those it had found by the end of the stretch before; `hand`: how much of what
+  sets copies apart was foreseen by all of foresight). One of the eight ghosts does what the goal calls for by what is known of every finger (`led_on`, `led_to`).
 * **What a visit teaches.** Every number of every latent has a connection from a key that is always there (`EVER` in `mind.py`), beside the sheets that answer to where the body stands, with a law that every level learns
   for itself. These do nearly all of `lasting`.
 
@@ -139,10 +161,10 @@ on the CPU, from the pushed branches to the saved end of a short session of 25 c
 are, nobody has measured. There the mind has up to 384 bodies and learns from 64 stretches at once on each GPU, gone through again as often
 as the time allows, four times at most. Once it lives there, that is the life; what goes on here serves to try changes.
 
-**Next.** What lasts (order 3) goes on, but with another kind of change: all signs have stood nearly still for 150 chapters. (1) On this machine a trial can tell only large effects apart from the dice; two T4s should
-learn many times as much in a day, so the first thing is to let the life go on there. (2) `ranks` is as good as dead: ghosts run ahead to tell which hand leads to the better future, and on what was laid aside they cannot
-(.00). Even on what the mind learns from it is .05 (+- .01), while what it hopes along futures that were really lived tells better from worse by .21 (`fated`). The cause of that comes first, for all acting with foresight
-rests on it. (3) How much there is to hand on: over 4 to 63 moments foresight on the upper two levels is still worse than somebody would be who always said the mean of the stretch (`far` -.18 / -.22 on a, -.14 / -.23 on
-b, where 0 is that mean, which nobody can know beforehand), and as long as that is so, a visit has little to teach about what lies farther ahead. Practising more does not mend it: foresight that went on learning by
-itself from the questions of one part, with the eye as it is and with the connections a body really had, foresaw the worlds of the other part better by .004 / .007 / .010 of its error after 50 steps and worse by .042 /
-.117 / .102 after 800. So it is what the eye shows that has to change.
+**Next.** Straight eyes for the upper two levels (being written; not in the life). Within a stretch the sum over the pieces of a sight moves in only about three directions, but every level has to show 128 numbers that
+are alive; the curved maps by which each upper level looks through the one below make many out of few by curling, and what a visit's own past has to teach there comes to nothing: at best 0 to 4 points of what is
+unforeseen one moment ahead, against 5 to 8 in straight lines through the same sums, and there the slow weights foresee a new world worse than somebody who always says that it goes back to where it usually is. So every
+upper level is to read the sums by lines of its own, seen from where the visit usually is and as loud as it usually moves, and what the hand does is the same in it wherever a body stands. That is order 3 by another way:
+more to teach, so that more can last. After it: a body finds out sooner what its fingers do, by one course over the moments after a move that all of its fingers share (foretold in bodies with joints after one, two and
+four stretches: +2.0 / 2.5 / 2.9 points on a and +1.8 / 2.3 / .7 on b, on top of the 4 to 12 of now). And `ranks`: nobody can tell from a visit's own past which hand *pays* more (cosine -.08 to +.02), but which one does
+what is wished can be told (.12 to .29), so goals of its own are where ghosts can learn to choose first.
