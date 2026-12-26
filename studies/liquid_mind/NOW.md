@@ -97,6 +97,12 @@ read on part b. The numbers say by how much the change is ahead on the three lev
   judged over both together. The connections have less left to spare: `lasting` -.013 / +.011 / +.020 (.003) on a, -.013 / -.007 / -.007 (.003) on b, `passed_on` -.008 / -.001 / -.008 and -.011 / -.009 / -.010 (.002 /
   .002 / .004), while foresight at a distance as a whole is ahead (`far` +.026 / .006 / .000 and +.031 / .007 / .017).
 * Stays: *what all copies of one body have learned since they parted goes on with every one of them* (`follow` in `life.py`). `lasting` +.002 / .011 / .008 (.001 / .002 / .002) on a, +.000 / .005 / .004 (.001) on b.
+* Out before a full trial: *straight eyes*, by which each of the upper two levels reads the sum over the pieces of a sight by lines of its own, seen from where the visit usually is and as loud as it usually moves, in
+  place of a curved look through the level below. Both ways learned from the same 60 times 16 stretches, beginning with the same small copy of the mind, and were read on 439 stretches of part a. One moment ahead the slow
+  weights then foresee the upper levels far better: `alone` -.010 / +.206 / +.204 (.018 / .052 / .043), `taught` -.018 / +.029 / +.042 (.013 / .029 / .026). But what a visit teaches lasts less and is handed on less:
+  `lasting` -.005 / -.114 / -.074 (.010 / .027 / .018), `passed_on` -.006 / -.076 / -.050 (.003 / .011 / .007), `hand` -.007 / -.010 / -.006 (.009). And farther ahead, all that the stretches before have taught counted,
+  somebody who has lived in a world leaves .039 / -.027 / -.105 (.01 / .03 / .04) less unforeseen than a newborn there, against .024 / .056 / .068 (.01 / .03 / .03) with the eye as it is: where a visit was on average in
+  former stretches is a worse place to see from than its first sight of the present one.
 * Out: *the eye's measure stands still*, that is, the running numbers by which it evens out what it shows no longer move under the levels. `lasting` -.003 / -.023 / -.011 (.002 / .004 / .005), `passed_on` -.004 / -.010 /
   -.006 (.002 / .003 / .002), and `taught` behind by .008 / .013 / .016 (.002 / .002 / .004). *An eye that does not learn at all* for 200 updates is behind as well (`taught` -.004 / +.008 / +.023 unforeseen (.007 / .004
   / .005)). So it is not the trembling of the eye that holds the mind back.
@@ -161,10 +167,9 @@ on the CPU, from the pushed branches to the saved end of a short session of 25 c
 are, nobody has measured. There the mind has up to 384 bodies and learns from 64 stretches at once on each GPU, gone through again as often
 as the time allows, four times at most. Once it lives there, that is the life; what goes on here serves to try changes.
 
-**Next.** Straight eyes for the upper two levels (being written; not in the life). Within a stretch the sum over the pieces of a sight moves in only about three directions, but every level has to show 128 numbers that
-are alive; the curved maps by which each upper level looks through the one below make many out of few by curling, and what a visit's own past has to teach there comes to nothing: at best 0 to 4 points of what is
-unforeseen one moment ahead, against 5 to 8 in straight lines through the same sums, and there the slow weights foresee a new world worse than somebody who always says that it goes back to where it usually is. So every
-upper level is to read the sums by lines of its own, seen from where the visit usually is and as loud as it usually moves, and what the hand does is the same in it wherever a body stands. That is order 3 by another way:
-more to teach, so that more can last. After it: a body finds out sooner what its fingers do, by one course over the moments after a move that all of its fingers share (foretold in bodies with joints after one, two and
-four stretches: +2.0 / 2.5 / 2.9 points on a and +1.8 / 2.3 / .7 on b, on top of the 4 to 12 of now). And `ranks`: nobody can tell from a visit's own past which hand *pays* more (cosine -.08 to +.02), but which one does
-what is wished can be told (.12 to .29), so goals of its own are where ghosts can learn to choose first.
+**Next.** A body finds out sooner what its hand does (being checked; not in the life). The rule by which every number of a sight is known by what the hand has done to it believed far too little: every number of itself,
+and only what either half of the past foretold in the other. Now four guesses stand side by side, one of them free and three with one course over the moments after a move that all fingers of the body share; what three
+quarters of the past foretell in the fourth says how they are mixed and how far each number is believed. In bodies with joints twice to three times as much of what is seen through the hand is foretold after the first
+stretch of a visit (6 to 21 % on a, 3 to 16 % on b), and half as much again to twice as much later on. It is a change of order 1 that serves order 3: what is known after one stretch need not be found out again in the
+next. After it `ranks`: nobody can tell from a visit's own past which hand *pays* more (cosine -.08 to +.02), but which one does what is wished can be told (.12 to .29), so goals of its own are where ghosts can learn to
+choose first.
