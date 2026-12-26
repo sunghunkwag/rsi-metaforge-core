@@ -123,6 +123,7 @@ class Mind(nn.Module):
         self.key_here = nn.Linear(4 * N, KEYS)                                                 # the keys of the sheet of hope: from the two lower states, which ghosts have as well
         self.tell, self.tell_hope = nn.Parameter(torch.linalg.qr(torch.randn(LEVELS, N, WAYS))[0].transpose(1, 2).contiguous()), nn.Parameter(torch.randn(WAYS, 1) / math.sqrt(WAYS))
         self.born = nn.Parameter(torch.zeros(LINKS, PLASTIC))
+        self.trust = nn.Parameter(torch.zeros(LINKS))                                          # and how far each of them is believed by a body whose wires run otherwise
         self.law_in, self.law_out = nn.Linear(TOLD, 24), nn.Linear(24, 2 * PLASTIC)
         self.law_own = nn.Parameter(torch.zeros(SHEETS + LEVELS, TOLD + 2, 2 * PLASTIC))       # and what every kind of sheet makes of it by itself, in a straight line; the last: those from the key that is always there
         self.mood = nn.Linear(WIDE, 1)
@@ -342,6 +343,11 @@ class Mind(nn.Module):
                 "felt": torch.zeros(LEVELS, bodies, 3, **by), "want": torch.zeros(LEVELS, bodies, KNOT, **by), "read": torch.zeros(bodies, READ, **by),
                 "heed": torch.zeros(bodies, 3, **by),
                 "links": self.born.detach().expand(bodies, -1, -1).clone(), "way": torch.zeros(bodies, KEYS, **by), "hint": torch.zeros(bodies, WAYS, **by), "hope": torch.zeros(bodies, **by)}
+
+    def lent(self, links):
+        """Connections (.., LINKS, PLASTIC) as they are taken over from a body whose wires run otherwise: each as far as the like of it has held for others, the rest as one is born."""
+        born = self.born.detach()
+        return born + torch.sigmoid(8 * self.trust).unsqueeze(-1) * (links - born)
 
     @staticmethod
     def sheets(links):

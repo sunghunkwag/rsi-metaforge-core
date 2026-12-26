@@ -62,7 +62,7 @@ class Evidence:
     def lean(self, i) -> torch.Tensor:
         """(n, L, 2)"""
         loose = self.usual[i].unsqueeze(-1) + 1e-6
-        return torch.linalg.solve(self.like[i] + torch.diag_embed(loose.expand(-1, -1, 2)), self.told[i] + loose / 2)
+        return torch.linalg.solve_ex(self.like[i] + torch.diag_embed(loose.expand(-1, -1, 2)), self.told[i] + loose / 2)[0]    # of a state that has run away it tells nothing; it does not end the life
 
     def weigh(self, i, say, first):
         """What the fields said, (n, L, 2, N), against what was not foreseen without them, (n, L, N)."""
@@ -98,7 +98,7 @@ class Places:
         for where in (at[:, 0], at[:, 1])[:1 + present]:
             place, _, many, brought = together(where.flatten(), what)
             met = self.met[place].float()
-            self.left[place], self.met[place] = torch.lerp(self.left[place].float(), brought, pace(met, many).unsqueeze(1)).half(), (met + many).half()
+            self.left[place], self.met[place] = torch.lerp(self.left[place].float(), brought, pace(met, many).unsqueeze(1)).half(), (met + many).clamp_max(6e4).half()    # more than that has no name in so few bits
         whole, alone, both = torch.stack([x.square().sum() for x in (first, first - lean[:, :, :1] * say[:, :, 0], first - (lean.unsqueeze(2) @ say).squeeze(2))]).tolist()
         return {"places": 1 - both / max(whole, 1e-6), "others": (alone - both) / max(whole, 1e-6)}
 
@@ -139,7 +139,7 @@ class Places:
         self = cls(seats, device)
         if kept is not None:                                                                   # there may be more seats than there were
             at = torch.from_numpy(kept["at"].astype(np.int64)).to(device)
-            self.left[at], self.met[at] = torch.from_numpy(kept["left"]).to(device), torch.from_numpy(kept["met"]).to(device)
+            self.left[at], self.met[at] = torch.from_numpy(kept["left"]).to(device), torch.from_numpy(kept["met"]).to(device).clamp_max(6e4)
             for k, v in vars(self.evidence).items():
                 v[:len(kept[k])] = torch.from_numpy(kept[k]).to(device)
         return self

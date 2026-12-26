@@ -103,12 +103,13 @@ class Memory:
             if ks and chance < .6:
                 add((visit, ks[int(dice.integers(len(ks)))]))
         parted = {r["fork"][:2]: r for r in begun if "fork" in r}
-        for fork in list(parted)[:2]:
+        many = max(1, (n + len(begun)) // 16)
+        for fork in list(parted)[:2 * many]:
             for key in sorted(self.forks.get(fork, ())):
                 add(key)
-        for r in list(parted.values())[:2]:
+        for r in list(parted.values())[:2 * many]:
             before(r)
-        for r in self.partings(1, dice) if dice.random() < .5 else ():                         # few find two partings of one visit by chance, and only those tell whether what fingers have found out holds
+        for r in self.partings(many, dice) if dice.random() < .5 else ():                      # few find two partings of one visit by chance, and only those tell whether what fingers have found out holds
             add((r["visit"], r["k"]))
         for r in begun:
             again(r["visit"], r["name"])

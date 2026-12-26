@@ -55,8 +55,10 @@ def weight(leader: int) -> float:
 
 
 def tidy():
-    """Gives memory nobody uses back to the machine."""
+    """Gives memory nobody uses back to the machine, and to whoever shares a GPU."""
     ctypes.CDLL("libc.so.6").malloc_trim(0)
+    if (torch := sys.modules.get("torch")) is not None and torch.cuda.is_initialized():
+        torch.cuda.empty_cache()
 
 
 def holds() -> float:

@@ -68,6 +68,7 @@ class Life:
         self.homes = {}                                                                        # family -> helpers that have its engine
         self.been = {}                                                                         # name -> family, whether the body had joints, pieces of its sight, fingers: worlds with one body in which it has been
         self.packs, self.fresh, self.workers, self.behind = [], [], workers, []               # behind: worlds that a staying pack has just left, for the next one to enter them
+        self.most = seats                                                                      # so many bodies may be about; there can be more seats than that, from another machine
         self._rooms()
 
     def put(self, x: np.ndarray) -> torch.Tensor:
@@ -121,7 +122,8 @@ class Life:
         return w
 
     def free_seats(self) -> np.ndarray:
-        return np.flatnonzero(self.seat["visit"] < 0)
+        free = np.flatnonzero(self.seat["visit"] < 0)
+        return free[:max(0, self.most - len(self.seat["visit"]) + len(free))]
 
     # ------------------------------------------------------------------------------------------------------------------------------------------------------------------ coming and going
     def choose(self) -> tuple:
@@ -266,7 +268,7 @@ class Life:
             if long(p) >= GATHER:                                                              # they go on apart for good, and those that stay leave
                 p["one"], p["rests"], p["long"] = False, None, True
                 continue
-            goes = not spent[p["hand"]] or spent[p["hand"]] + long(p) < 2 * GATHER
+            goes = not spent[p["hand"]] or spent[p["hand"]] + long(p) < np.clip(.4 * self.lived, GATHER, 2 * GATHER)    # no world moves meanwhile
             self.note(gathers=goes)
             if not goes:                                                                       # another time
                 p["rests"], p["waited"] = None, p.get("waited", 0) + 1
@@ -1057,7 +1059,7 @@ class Life:
         for b, _, r in ended:
             also = self.beside.pop(b, [])
             picks = [i for i in self.library.some(self.dice) if i not in [a[0] for a in also]]
-            rows = [r["state"]["links"]] + [a[1] for a in also] + [self.library.entries[i]["links"] for i in picks]
+            rows = [r["state"]["links"]] + [a[1] for a in also] + [x.cpu().numpy() for i in picks for x in [self.mind.lent(self.put(self.library.entries[i]["links"].astype(np.float32))).detach()]]
             ids.append(([None] + [a[0] for a in also] + picks + [None] * 20)[:16])
             links.append((rows + [rows[0]] * 20)[:16])
         links = self.put(np.stack(links, 1).astype(np.float32))                                # (tries, bodies, ..)
@@ -1143,8 +1145,9 @@ class Life:
         self.live()
         self.look_up()
         a = time.perf_counter()
+        self.lived = a - began
         self.move_on()
-        signs = self.pushers.collect()
+        signs = self.pushers.collect(self.crew.nudge)                                          # meanwhile the helpers bring together what has parted and open the next worlds
         self.pushers.take(self.mind)
         self.places.fade()
         for x in self.lies:
@@ -1158,7 +1161,7 @@ class Life:
         self.count["chapter"] += 1
         self.count["seconds"] += c - began
         if not self.cfg["again"] and signs:                                                    # neither the living nor the learning should wait for the other
-            self.count["again"] = float(np.clip(self.count["again"] * (1.1 if b - a < .05 * (a - began) else .9 if b - a > .15 * (a - began) else 1), 1, 63))
+            self.count["again"] = float(np.clip(self.count["again"] * (1.1 if b - a < .05 * (a - began) else .9 if b - a > .15 * (a - began) else 1), 1, 4))    # what is gone through more often than that teaches nothing any more
         return signs, {"live": a - began, "learn": b - a, "doors": c - b}
 
     # ------------------------------------------------------------------------------------------------------------------------------------------------------------------- saving, resuming
@@ -1314,13 +1317,17 @@ class Life:
         self = cls.__new__(cls)
         self.device = torch.device(device)
         grown = cls._carry(kept)
-        cls._widen(kept, change.pop("seats", 0) or 0)
+        wished = change.pop("seats", 0) or 0
+        cls._widen(kept, wished)
         kept["cfg"].update({k: v for k, v in change.items() if v is not None})
         kept["memory"].room = kept["cfg"]["room"]
+        kept["memory"].shrink(np.random.default_rng(0))                                        # another machine may have had room for more
+        tidy()
         if kept["cfg"]["again"]:                                                               # what another machine had time for is no measure for this one
             kept["count"]["again"] = float(kept["cfg"]["again"])
         for k in ("cfg", "count", "times", "known", "bold", "homes", "seat", "state", "paper", "fresh", "memory", "skills", "done", "library", "ways", "been", "beside", "behind"):
             setattr(self, k, kept[k])
+        self.most = wished or self.cfg["seats"]
         self.seat, self.paper, self.state = {**self._blank_seat(), **self.seat}, {**self._blank_paper(), **self.paper}, {k: v.to(self.device) for k, v in self.state.items()}
         self.elders = {k: {"made": made, "mind": self._elder(w)} for k, (made, w) in kept["elders"].items()}
         self.places = Places.take_up(kept.get("places"), self.cfg["seats"], self.device)

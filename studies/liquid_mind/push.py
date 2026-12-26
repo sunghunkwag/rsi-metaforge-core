@@ -226,13 +226,16 @@ class Pushers:
             j.start()
         self._all("fetch")
 
-    def _hear(self) -> tuple:
+    def _hear(self, meanwhile=None) -> tuple:
+        """meanwhile: what there is to do again and again as long as nothing comes."""
         while True:
             try:
-                rank, x = self.answers.get(timeout=5)
+                rank, x = self.answers.get(timeout=.1 if meanwhile else 5)
             except Exception:                                                                  # noqa: BLE001 - nothing came
                 if not all(j.is_alive() for j in self.jobs):
                     raise RuntimeError("a pusher died") from None
+                if meanwhile:
+                    meanwhile()
                 continue
             if isinstance(x, str):
                 raise RuntimeError(x)
@@ -250,11 +253,11 @@ class Pushers:
             q.put(("push", *part))
         self.open += 1
 
-    def collect(self) -> list:
+    def collect(self, meanwhile=None) -> list:
         """Waits until all updates are made; the vital signs of each."""
         per = [[] for _ in range(self.hands)]
         for _ in range(self.open * self.hands):
-            rank, x = self._hear()
+            rank, x = self._hear(meanwhile)
             per[rank].append(x)
         out = [{k: np.mean([s[k] for s in same if k in s], 0).tolist() for k in {k: 0 for s in same for k in s}} for same in zip(*per)]
         self.open = 0

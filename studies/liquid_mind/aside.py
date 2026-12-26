@@ -352,6 +352,7 @@ class Reading:
                 asked += [("passed_back", i, x) for x in before.get(part["packs"][pack]["name"], [])[:DONORS]]
             asked = asked + [("own", i, self.ends[key]["state"]["links"]) for i, key in enumerate(keys) if i not in {i for _, i, _ in asked}]
             late, given = torch.tensor([i for _, i, _ in asked]).repeat(ASKED_AT), torch.from_numpy(np.stack([x for *_, x in asked]))
+            given = torch.where(torch.tensor([kind.startswith("passed") for kind, *_ in asked]).view(-1, 1, 1), learner.mind.lent(given).detach(), given)
             for level in range(LEVELS):
                 ok, off = learner.spared(b, o, level, given.repeat(ASKED_AT, 1, 1), late, o["links"])
                 if not len(ok):

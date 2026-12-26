@@ -26,11 +26,11 @@ from .worlds import FINGERS
 CHAIN = .95                                                                                    # how far credit is handed back
 WEIGHTS = ((1., -.5, .3, 0.), (0., -.5, .3, 1.))                                               # utility, cost, what can still be learned, own goals: how they are weighed by a body that plays the game, and by one that has goals of its own
 FAR = ((1, 16), (4, 63), (16, 63))                                                             # moments ahead a level is asked about, besides its own steps
-SAMPLES, IFS, TWO, LATER, SPANS = 384, 256, 8, 24, 8
+SAMPLES, IFS, TWO, LATER, SPANS = 384, 256, 8, 24, 8                                          # the first three for every 16 stretches of a part: a machine that takes more of them at once asks as much about each
 ASKED = 16                                                                                     # so often a body is asked what may be hoped for where it was foreseen to come to
 ONLY = .25                                                                                     # so often foresight has to make do with the code of a stretch of moves
 STEADY, WHILE = 10., (1, 4, 8)                                                                  # how much it counts that a finger does the same each time; and over so many moments every level looks for it
-DREAMS = 48                                                                                    # dreamed bodies in a part
+DREAMS = 48                                                                                    # dreamed bodies for every 16 stretches
 KEPT = ("re", "im", "q", "want", "since", "clock", "felt", "read", "heed", "links", "way", "hint", "hope")
 RECKONED = ("what_if", "practice", "dream", "ahead", "thought", "invent")                                # what ghosts, dreams and inner steps have to say, and the weights it is for
 SKILL = ("core_", "finger_", "op_", "seen.", "recall.", "ask.", "more.", "call_core.", "call_code.", "call_out.")
@@ -412,7 +412,7 @@ class Learner:
                 for some in (one, two) if sign else (slice(None),):
                     x = was[some] - was[some].mean(0)
                     there = torch.cat([F.one_hot(part[:n].flatten()[ok][some], 2 * many).float(), x / x.square().mean(0).clamp_min(1e-6).sqrt()], 1)
-                    tells = torch.linalg.solve(there.T @ there + torch.eye(there.shape[1], device=dev), there.T)
+                    tells = torch.linalg.solve_ex(there.T @ there + torch.eye(there.shape[1], device=dev), there.T)[0]
                     rest.append((did[some] - there.detach() @ (tells.detach() @ did[some]), came[some] - there @ (tells @ came[some])))
                 did, came = (torch.cat(x) for x in zip(*rest))                                 # one side after the other, as they lay before
                 like = did @ did.T
@@ -420,7 +420,7 @@ class Learner:
                 if size < 1e-6:
                     continue
                 for i, j in ((one, two), (two, one)):
-                    guess, most = like[j][:, i] / size @ torch.linalg.solve(like[i][:, i] / size + doubt[level] * torch.eye(len(i), device=dev), came[i]), came[j].square().sum()
+                    guess, most = like[j][:, i] / size @ torch.linalg.solve_ex(like[i][:, i] / size + doubt[level] * torch.eye(len(i), device=dev), came[i])[0], came[j].square().sum()
                     least = .01 * MINE * self.mind.spread[level] * len(j)
                     loss.append(((came[j] - guess).square().sum() + least) / (most + least))
                     known[level].append([float(x.detach()) for x in ((guess * came[j]).sum(), guess.square().sum(), most + least)])
@@ -533,7 +533,8 @@ class Learner:
         litter = {r["visit"]: r["fork"][0] for r in batch if "fork" in r}                      # copies of one body share its wires: what one of them leaves to another is not passed on, it lasts
         body = [litter.get(r["visit"], r["visit"]) for r in batch]
         b["two"] = [(i, j, body[i] == body[j]) for i, r in enumerate(batch) for j, q in enumerate(batch) if i != j and r["name"] == q["name"] and r["round"][0] <= q["round"][0] and apart(r, q)]    # an earlier and a later time
-        b["two"] = [b["two"][i] for i in sorted(self.dice.permutation(len(b["two"]))[:TWO].tolist())]
+        self.many = max(1, len(batch) // 16)
+        b["two"] = [b["two"][i] for i in sorted(self.dice.permutation(len(b["two"]))[:TWO * self.many].tolist())]
         o = self.live_again(b)
         bodies, sure, jump = b["bodies"], b["sure"].float(), b["jump"]
         loss, sign = {}, {}
@@ -569,7 +570,7 @@ class Learner:
         for u, who in b["forks"]:                                                              # what copies of one body have in common counts once
             once[:u + 1, torch.tensor(who[1:], device=dev)] = False
         good = torch.nonzero(once.flatten()).squeeze(-1)
-        pick = good[torch.from_numpy(self.dice.integers(0, max(len(good), 1), (LEVELS, max(SAMPLES // 3, SAMPLES - b["n_far"])))).to(dev)]
+        pick = good[torch.from_numpy(self.dice.integers(0, max(len(good), 1), (LEVELS, max(SAMPLES * self.many // 3, SAMPLES * self.many - b["n_far"])))).to(dev)]
         group = torch.cat([off.gather(1, pick.unsqueeze(-1).expand(-1, -1, N)), off_far], 1)
         strong, axes = (x.float().to(dev) for x in torch.linalg.eigh(mind.common.double().cpu()))    # the axes along which the latents have been moving lately, and how far
         by_chance, by_axis = self.sig(group, axes, self.together)
@@ -613,7 +614,7 @@ class Learner:
         loss["again"] = self.hindsight(b, o, per)
         loss["dream"], sign["dreamt"] = self.dream(b, o)
         # what kept helping in worlds that have nothing in common becomes what every body is born with
-        loss["born"] = .5 * (taught[1].to(dev) * (mind.born - taught[0].to(dev)).square()).sum() / LEVELS if taught is not None else torch.zeros((), device=dev)
+        loss["born"] = .5 * (taught[1].to(dev) * (mind.born - mind.lent(taught[0].to(dev)).detach()).square()).sum() / LEVELS if taught is not None else torch.zeros((), device=dev)
         loss.update(more)
         sum(loss[k] for k in RECKONED).backward(inputs=self.skill, retain_graph=True)          # what was only reckoned teaches skill and thought, and nothing of it gets into the world model
         self.asks[1:] = 0
@@ -657,7 +658,7 @@ class Learner:
         like, a_ = a @ a.transpose(1, 2), a_ - a0
         most = torch.maximum(like.diagonal(dim1=1, dim2=2).sum(1), (a_ * k_).square().sum((1, 2)))    # where one half stood nearly still, next to nothing in it would tell of all that came in the other
         loose = F.softplus(self.mind.kin[1]) * most / n[:, 0, 0] + 1e-3
-        guess = (a_ @ a.transpose(1, 2)) @ torch.linalg.solve(like + loose.view(-1, 1, 1) * torch.eye(half, device=a.device), v)
+        guess = (a_ @ a.transpose(1, 2)) @ torch.linalg.solve_ex(like + loose.view(-1, 1, 1) * torch.eye(half, device=a.device), v)[0]
         # joints: what is left of their turns, against what there was. Buttons: how much more likely the one that was pressed has become, against how often it was pressed anyway
         ok, j = k_.squeeze(-1), b["jointed"].float()
         left = ((v_ - v0 - guess).square().sum(-1) * ok).sum(1) / ((v_ - v0).square().sum(-1) * ok).sum(1).clamp_min(1e-3)
@@ -840,6 +841,7 @@ class Learner:
             return torch.zeros((), device=dev), {}
         early, late, same = (torch.tensor(x, device=dev).repeat(LATER) for x in zip(*b["two"]))
         n, rest, given = len(late), {k: o[k].detach() for k in ("re", "im", "want", "read", "way", "hint", "hope")}, o["links"][-1][early]
+        given = torch.where(same.view(-1, 1, 1), given, mind.lent(given))
         loss, saved = torch.zeros((), device=dev), torch.zeros(2, 2, device=dev)               # what it leaves unforeseen, and what is unforeseen as one is born: in another visit, and in the same
         for level in range(LEVELS):
             ok, off = self.spared(b, o, level, given, late)
@@ -901,7 +903,7 @@ class Learner:
         spots = np.flatnonzero((b["acts"] & b["sure"]).flatten().cpu().numpy())
         if len(spots) < 8:
             return torch.zeros((), device=dev), {"invents": 0., "strange": 0.}
-        spot = torch.from_numpy(np.sort(self.dice.choice(spots, min(IFS // 2, len(spots)), replace=False))).to(dev)
+        spot = torch.from_numpy(np.sort(self.dice.choice(spots, min(IFS * self.many // 2, len(spots)), replace=False))).to(dev)
         who, look = spot % bodies, self.look(o, spot % bodies, spot // bodies + 1)
         s = {k: (o[k].transpose(1, 2).flatten(0, 1)[spot].transpose(0, 1) if k in PER_LEVEL else o[k].flatten(0, 1)[spot]).detach() for k in ("re", "im", "q", "want", "since", "clock", "read", "heed", "hint", "links")}
         ground = o["news"].flatten(0, 1)[spot], o["aim"].flatten(0, 1)[spot], weigh[who], lambda re, im: look(re, im).detach()
@@ -915,7 +917,7 @@ class Learner:
             mean = (other * some).sum(0) / many
             wide = (((other - mean).square() * some).sum(0) / many).sqrt()
             real = o["did"][:, 1].detach()[b["acts"] | b["led"]]
-            real = real[torch.from_numpy(self.dice.integers(len(real), size=IFS)).to(dev)]
+            real = real[torch.from_numpy(self.dice.integers(len(real), size=IFS * self.many)).to(dev)]
         better, strange = (good - mean) / (wide + .05), (mine.unsqueeze(1) - real).square().mean(-1).amin(1)
         return .1 * (strange - better.clamp_max(3)).mean(), {"invents": float(better.detach().clamp(-9, 9).mean()), "strange": float(strange.detach().mean())}
 
@@ -942,7 +944,7 @@ class Learner:
         """Practice in worlds that do not exist. Some slots, some plastic connections and some fingers come from one body, the others from a body in an unrelated world; ghosts, each of which holds on to something
         else there, run ahead, and only skill learns from where they come to."""
         mind, still, dev, bodies, dice, free = self.mind, self.still, self.device, b["bodies"], self.dice, b["free"]
-        n, world = DREAMS, b["world"]
+        n, world = DREAMS * self.many, b["world"]
         a, z = dice.integers(bodies, size=n), dice.integers(bodies, size=n)
         ok = (world[a] != world[z]) & (dice.random(n) < .75)                                   # the others dream of the world they are in
         z = np.where(ok, z, a)
@@ -1014,7 +1016,7 @@ class Learner:
         spots = np.flatnonzero((b["acts"][:-REACH] & b["sure"][:-REACH] & (amiss[REACH:] == amiss[:-REACH])).flatten().cpu().numpy())
         if len(spots) < 8:
             return torch.zeros((), device=dev), torch.zeros((), device=dev), {"if_gap": 0., "if_trust": 0., "if_moved": 0., "knack": 0.}
-        spots = np.sort(self.dice.choice(spots, min(IFS, len(spots)), replace=False))
+        spots = np.sort(self.dice.choice(spots, min(IFS * self.many, len(spots)), replace=False))
         spot = torch.from_numpy(spots).to(dev)
         end, n = spot + REACH * bodies, len(spots)
         with torch.no_grad():
