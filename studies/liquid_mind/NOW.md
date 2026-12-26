@@ -167,8 +167,9 @@ What is out:
   updates later: signs, boards and racetracks moved ten to twenty times as far as before, and all others stood nearly still. Begun just before such a breakdown, a copy with the mend goes on soundly.
 * **Laws of its own for every visit** (`other_physics` in `worlds.py`). Wherever an engine lets them be changed, masses, friction, gravity, how strongly joints are held, the number of lanes and cars, the length of a day,
   the health of creatures and the game a machine plays are drawn anew, and time runs unevenly from the first moment. Until now only gym and a few worlds of one other family had any other physics.
-* **The diet.** While memory was short the life went only into the cheaper half of its families, and ten families of two to four worlds took half of all visits. Now a family of few worlds gets a smaller share, and
-  whatever fits into memory may be drawn.
+* **The diet.** While memory was short the life went only into the cheaper half of its families, and ten families of two to four worlds took half of all visits. A family of few worlds gets a smaller share now. And from
+  chapter 2342 on those worlds that take much memory have a room of their own (`choose` in `life.py`), which they enter by turns: until then small worlds filled the little there was, and Procgen, football, MetaWorld, hands,
+  muscles, Lab2D, societies and cells had 55 of the 1,822 visits between chapters 2157 and 2285.
 * The one law of this machine that cost most: with `sched_autogroup_enabled` at 1, precedence between processes of different sessions counts for nothing (`echo 0 > /proc/sys/kernel/sched_autogroup_enabled`).
 * **Pushes hundreds of millions of times too large, in chapters 1576 and 1577**, came from one body that kept falling over: the running words of its three joints flipped from bound to bound. No single moment may ask more
   of the words now than the middle body does at its loudest (`EvenedWords` in `learn.py`; `evened` in the log, the last of the four).
