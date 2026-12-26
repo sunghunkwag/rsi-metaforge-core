@@ -103,6 +103,10 @@ read on part b. The numbers say by how much the change is ahead on the three lev
   `lasting` -.005 / -.114 / -.074 (.010 / .027 / .018), `passed_on` -.006 / -.076 / -.050 (.003 / .011 / .007), `hand` -.007 / -.010 / -.006 (.009). And farther ahead, all that the stretches before have taught counted,
   somebody who has lived in a world leaves .039 / -.027 / -.105 (.01 / .03 / .04) less unforeseen than a newborn there, against .024 / .056 / .068 (.01 / .03 / .03) with the eye as it is: where a visit was on average in
   former stretches is a worse place to see from than its first sight of the present one.
+* Out: *a body finds out sooner what its hand does*: four guesses side by side about what every number of a sight answers to, three of them with one course over the moments after a move that all fingers share, mixed and
+  believed as far as three quarters of the past foretell the fourth. At chapter 2157 on a: `told` +.008 / .005 / .006 (.013), `found` +.011 / .008 / .008 (.019), `hand` +.002 / -.006 / -.004 (.005 / .010 / .006): not
+  ahead in what it was made for. `lasting` +.005 / .014 / .007 (.002 / .003 / .005) only because the slow weights foresee less: `alone` -.007 / -.032 / -.051 (.004 / .010 / .012), `far` -.004 / -.023 / -.019 (.004 /
+  .008 / .009), `rank` -1.3 / -3.5 / -3.4 (1.2 / .9 / .6), and at a distance .6 / 5.7 / 5.6 % (.7 / 1.2 / 1.1) more is left unforeseen. No second trial.
 * Out: *the upper two levels foresee what will be seen on average until then* (what was seen lately counting most, over 4 and 16 ticks), not the sight of one moment. Each copy read by its own program, the one with the
   change was far ahead on a: `lasting` +.004 / .039 / .059 (.002 / .009 / .011), `within` +.007 / .152 / .231. But an average is easier to teach in a visit than a moment, and that was all: the copy without the change
   rises as much when it is read that way. With one yardstick for both, `lasting` +.004 / .002 / -.005 (.002 / .004 / .005) by moments and +.004 / .002 / -.016 (.002 / .005 / .008) by averages, `passed_on` .000 / -.003 /
@@ -172,9 +176,9 @@ on the CPU, from the pushed branches to the saved end of a short session of 25 c
 are, nobody has measured. There the mind has up to 384 bodies and learns from 64 stretches at once on each GPU, gone through again as often
 as the time allows, four times at most. Once it lives there, that is the life; what goes on here serves to try changes.
 
-**Next.** A body finds out sooner what its hand does (being checked; not in the life). The rule by which every number of a sight is known by what the hand has done to it believed far too little: every number of itself,
-and only what either half of the past foretold in the other. Now four guesses stand side by side, one of them free and three with one course over the moments after a move that all fingers of the body share; what three
-quarters of the past foretell in the fourth says how they are mixed and how far each number is believed. In bodies with joints twice to three times as much of what is seen through the hand is foretold after the first
-stretch of a visit (6 to 21 % on a, 3 to 16 % on b), and half as much again to twice as much later on. It is a change of order 1 that serves order 3: what is known after one stretch need not be found out again in the
-next. After it `ranks`: nobody can tell from a visit's own past which hand *pays* more (cosine -.08 to +.02), but which one does what is wished can be told (.12 to .29), so goals of its own are where ghosts can learn to
-choose first.
+**Next.** *A thread that remembers where it went astray* (being tried; not in the life). The upper two levels foresee from an anchor that is three to five ticks old in the middle, up to sixteen, and what they have
+seen since then they do not use. So of what the slow weights leave unforeseen there from one moment to the next, 40 to 45 % in worlds the mind has never seen would be spared by a single number: how much of the last
+deviation is still there a moment later. The plastic connections, all they learn in a visit counted, spare 30 %: they were used up as a short memory for that, and this is why what they say holds for one moment and is worth
+nothing after four. Now every level carries what has gone astray of its thread along beside it, slot by slot, coming back at a pace of its own, until the next anchor; the law hears only what is new beyond that. Before
+anything has been learned about it, `taught` is ahead by .047 / .050 on the upper two levels (439 stretches of part a), `lasting` by .006 / .003 and `passed_on` by .002 / .001. After it `ranks`: nobody can tell from a
+visit's own past which hand *pays* more (cosine -.08 to +.02), but which one does what is wished can be told (.12 to .29), so goals of its own are where ghosts can learn to choose first.
