@@ -122,8 +122,9 @@ visit and by another visitor of the same world. Dreams cross two unrelated world
 **Newest checkpoint.** On the branch `liquid-mind/life`, in parts; its README says how to put it together. On the machine where it lives: `runs/liquid_mind/mind.pkl`, and the one laid aside before it `mind.pkl.old`.
 
 **Two T4s.** `kaggle.ipynb` fetches this branch and the newest checkpoint (from its own last session, if that was added as an input), lives until shortly before the session ends, and saves; beside the whole checkpoint it leaves
-a smaller copy in parts, `home`, that can be put on `liquid-mind/life` as it is. Its first cell has the clicks. It has never run on Kaggle. Here its cells have run on the CPU, and living, learning and saving go through on a
-stand-in for a second device that stops wherever two devices meet; how fast real T4s are, nobody has measured. There the mind has up to 384 bodies and learns from 64 stretches at once on each GPU, gone through again as often
+a smaller copy in parts, `home`, that can be put on `liquid-mind/life` as it is. Its first cell has the clicks. It has never run on Kaggle. Here all its cells have run
+on the CPU, from the pushed branches to the saved end of a short session of 25 chapters, and living, learning and saving go through on a stand-in for a second device that stops wherever two devices meet; how fast real T4s
+are, nobody has measured. There the mind has up to 384 bodies and learns from 64 stretches at once on each GPU, gone through again as often
 as the time allows, four times at most. Once it lives there, that is the life; what goes on here serves to try changes.
 
 **Next.** In the order of the second addition. (2) At about chapter 1700 compare the packs that stay with the others in `found` and `lasting`, in the same families; if they are not ahead by the rule, go back. (3) Then an eye
