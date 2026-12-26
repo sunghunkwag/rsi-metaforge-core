@@ -140,6 +140,9 @@ are, nobody has measured. There the mind has up to 384 bodies and learns from 64
 as the time allows, four times at most. Once it lives there, that is the life; what goes on here serves to try changes.
 
 **Next.** What lasts (order 3) goes on, but with another kind of change: all signs have stood nearly still for 150 chapters. (1) On this machine a trial can tell only large effects apart from the dice; two T4s should
-learn many times as much in a day, so the first thing is to let the life go on there. (2) How a body's connections can be handed on has been tried from many sides by now. The next engine is to change how much there is to
-hand on: over 4 to 63 moments foresight on the upper two levels is still worse than somebody would be who always said the mean of the stretch (`far` -.18 / -.22 on a, -.14 / -.23 on b, where 0 is that mean, which nobody
-can know beforehand), and as long as that is so, a visit has little to teach about what lies farther ahead.
+learn many times as much in a day, so the first thing is to let the life go on there. (2) `ranks` is as good as dead: ghosts run ahead to tell which hand leads to the better future, and on what was laid aside they cannot
+(.00). Even on what the mind learns from it is .05 (+- .01), while what it hopes along futures that were really lived tells better from worse by .21 (`fated`). The cause of that comes first, for all acting with foresight
+rests on it. (3) How much there is to hand on: over 4 to 63 moments foresight on the upper two levels is still worse than somebody would be who always said the mean of the stretch (`far` -.18 / -.22 on a, -.14 / -.23 on
+b, where 0 is that mean, which nobody can know beforehand), and as long as that is so, a visit has little to teach about what lies farther ahead. Practising more does not mend it: foresight that went on learning by
+itself from the questions of one part, with the eye as it is and with the connections a body really had, foresaw the worlds of the other part better by .004 / .007 / .010 of its error after 50 steps and worse by .042 /
+.117 / .102 after 800. So it is what the eye shows that has to change.
