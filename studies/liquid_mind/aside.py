@@ -23,9 +23,10 @@ for cache in ("LRU_CACHE_CAPACITY", "ONEDNN_PRIMITIVE_CACHE_CAPACITY"):
 import numpy as np                                                                             # noqa: E402
 import torch                                                                                   # noqa: E402
 
+from .grasp import grasp_all                                                                   # noqa: E402
 from .learn import WEIGHTS, Learner                                                            # noqa: E402
 from .life import MOST, Life                                                                   # noqa: E402
-from .memory import PER_LEVEL, STATE, T, Memory, glimpse, thin                                         # noqa: E402
+from .memory import PER_LEVEL, STATE, T, Memory, glimpse, thin, unpack                         # noqa: E402
 from .mind import CODE, LEVELS, MINE, N, SLOTS, WORDS, Mind                                    # noqa: E402
 from .push import Pushers                                                                      # noqa: E402
 from .ways import Ways                                                                         # noqa: E402
@@ -122,7 +123,7 @@ class Witness(Life):
             mine = {v for v, i in self.pack_of.items() if i in packs}
             part = {"packs": packs, "pack": {v: self.pack_of[v] for v in mine}, "first": {v: w for v, w in self.first.items() if v in mine}, "came": {key: w for key, w in self.came.items() if key[0] in mine}}
             known = lambda v, k: not k or past(part, all_, v, k) is not None                   # noqa: B023, E731
-            out.append({**part, "stretches": {(v, k): {n: x for n, x in r.items() if n not in ("state", "codes", "feats")} if known(v, k) else r for (v, k), r in all_.items() if v in mine}})
+            out.append({**part, "stretches": {(v, k): {n: x for n, x in r.items() if n not in ("state", "codes", "feats", "grasp")} if known(v, k) else r for (v, k), r in all_.items() if v in mine}})
         return out
 
 
@@ -205,8 +206,11 @@ def slow_of(path: str, mean: bool = False) -> dict:
     with open(path, "rb") as f:
         kept = pickle.load(f)                                                                  # noqa: S301 - our own
     if "memory" in kept:
+        kept.update(memory=Memory(0), packs=[])                                                # nothing else of it is asked for
         Life._carry(kept)
         kept = {"slow": kept["slow"], "chapter": kept["count"]["chapter"]}
+    for k in ("weight", "mean", "first", "second"):                                            # a copy may have learned before the mind saw through the hand
+        Life.led_on(kept["slow"].get(k, {}), k in ("first", "second"))
     if mean:
         kept["slow"]["weight"] = kept["slow"]["mean"]
     return kept
@@ -243,9 +247,14 @@ def learn(path: str, out: str, seed: int, updates: int, hands: int, size: int, a
 
 
 def go_on_with(path: str, copy: str, out: str):
-    with open(path, "rb") as f, open(copy, "rb") as g:
-        kept, learned = pickle.load(f), pickle.load(g)                                         # noqa: S301 - our own files
+    with open(path, "rb") as f:
+        kept = pickle.load(f)                                                                  # noqa: S301 - our own files
+    learned = slow_of(copy)
     assert learned["chapter"] == kept["count"]["chapter"], "this copy has learned from another checkpoint"
+    Life._carry(kept)
+    for k, rows in learned["slow"].items():
+        if isinstance(rows, dict):
+            assert all(np.shape(v) == np.shape(kept["slow"][k][n]) for n, v in rows.items() if n in kept["slow"].get(k, {})), "this copy is of another make"
     kept["slow"].update(learned["slow"])
     with open(out + ".part", "wb") as f:
         pickle.dump(kept, f, 5)
@@ -261,6 +270,9 @@ class Reading:
         self.copies = {}
         for v in sorted(part["pack"]):
             self.copies.setdefault(part["first"].get(v, v), []).append(v)
+        for visits in self.copies.values():                                                    # what is seen through the hand is learned from these stretches alone, from the first moment of every visit on
+            if mine := [r for (v, _), r in part["stretches"].items() if v in visits]:
+                grasp_all(mine, unpack)
         put_on(self.mind, slow)
         self.mind.eval().requires_grad_(False)
         self.learner, self.ends, self.sights, self.left_by, self.spread, self.lost = Learner(self.mind), {}, {}, {}, {}, 0
@@ -272,7 +284,7 @@ class Reading:
         """A stretch as it begins for this mind, or nothing where it is not known what came before."""
         v, k = r["visit"], r["k"]
         if not k:
-            return {**r, "state": {}, "codes": np.zeros((r["fingers"], WORDS), np.float32)}
+            return {**r, "state": {}, "codes": np.zeros((r["fingers"], WORDS), np.float32), "former": None}
         if (w := self.past(v, k)) is None:                                                     # what came before was not laid aside: it goes on from how it was found
             return r if "state" in r else None
         end = self.ends[w, k - 1]
@@ -287,7 +299,7 @@ class Reading:
             feats, touched = np.where(wide(most) > 0, sum(e["feats"] * wide(e["used"]) for e in all_) / np.maximum(wide(most), 1e-6), feats), np.any([e["touched"] for e in all_], 0)
             feats[:, 2:] = end["feats"][:, 2:]                                                 # the steps that the upper levels are in go on in the words in which they began
             state = {**state, "links": self.goes_on(w, k - 1)}
-        return {**r, "state": state, "codes": codes, "feats": thin(feats, touched)}
+        return {**r, "state": state, "codes": codes, "feats": thin(feats, touched), "former": self.part["stretches"][w, k - 1]["grasp"]}
 
     def goes_on(self, v: int, k: int) -> np.ndarray:
         """The connections with which a body leaves a stretch: where its copies come together afterwards, or leave the world, what all of them have learned."""
@@ -368,7 +380,7 @@ class Reading:
                 at = self.spread.setdefault(part["pack"][v], [np.zeros((LEVELS, N, N)), 0.])
                 at[0] += (off[:, :, i].transpose(1, 2) @ off[:, :, i]).numpy()
                 at[1] += float(sure[:, i].sum())
-                self.sights[v, k] = o["y"][:, :, i, :MINE].clone()
+                self.sights[v, k] = o["own"][:, :, i, :MINE].clone()
             self.apart(batch, b, o)
         for i in packs:                                                                        # what those who leave would hand on
             left = [self.goes_on(*max(key for key in self.ends if key[0] == v)) for v in sorted({v for v, _ in self.ends if part["pack"][v] == i and part["first"].get(v, v) == v})]

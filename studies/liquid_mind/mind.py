@@ -40,7 +40,8 @@ WORDS = LEVELS * CODE                   # what is known of a finger now, and wha
 LATE = 3                                # for so many moments more a finger hears what comes, for much of what hands do shows only later
 TOUCH, KNOT = 32, 16                    # what the levels make of a move, and a stretch of moves as one code
 HEARD = TOUCH + DEED                    # a move as they hear of it: that, and what its fingers bring about, as it is
-MOVE, LAGS = HEARD + N, 1 + LATE        # and after it the same number by number, as the lowest level sees it; and in so many moments it may show: at once, or in those after
+SHOWS, LAGS = N + MINE, 1 + LATE        # and after it the same number by number, as the lowest level sees it, and as it is seen through the hand (see grasp.py); and in so many moments it may show: at once, or in those after
+MOVE = HEARD + SHOWS
 TAU = (1., 6., 40., 250.)               # how long the traces of moves last
 WAY = len(TAU) * (MOVE - TOUCH)         # and the traces of the latter go beside that code: what hands bring about adds up, finger by finger
 TURNED, GAIN = [0, 3, 4, 5], .075       # where it is written how far a finger was turned now, and in the moments before; and how much of what was not foreseen of a moment goes into what is known of a finger
@@ -55,6 +56,7 @@ PLASTIC, LINKS = 4, SHEETS * WAYS * KEYS + EVER  # numbers in the state of a con
 SHEET_OF = [i for i in range(SHEETS) for _ in range(WAYS * KEYS)] + [i for i in range(LEVELS) for _ in range(N)]    # which sheet each of them belongs to
 TOLD = PLASTIC + 6                      # what the law is told of each
 LOUD = 3.                               # no level is driven louder than so many times what is usual for it
+LOUDEST = 4.                            # and nothing that is seen through the hand is louder than that; what it usually is, is one
 FARTHEST = 48.                          # no goal of a liquid cell lies farther off than this: some times as far as any does in a mind that is sound
 OPS, WAIST, DEEP = 12, 16, 6            # inner operations, how wide each of them is, and the most inner steps between two moments
 OFFER = 8                               # skills within reach of a body
@@ -201,6 +203,18 @@ class Mind(nn.Module):
         return torch.stack(out)
 
     @staticmethod
+    def through(y, shown, sure):
+        """In the slots kept for the hand the sight is shown as it is seen through the hand (see grasp.py), as far as the code of this visit is believed; the rest there, and all else, as the eye shows it. y:
+        (L, .., N); shown: (.., MINE); sure: (..)."""
+        shown = Mind.bent(shown).expand(LEVELS, *shown.shape)
+        return torch.cat([torch.lerp(y[..., :MINE], shown, sure.unsqueeze(-1).expand(shown.shape)), y[..., MINE:]], -1)
+
+    @staticmethod
+    def bent(shown):
+        """Brought within bounds, wherever a body may be thrown."""
+        return shown / (1 + (shown / LOUDEST).square().square()).sqrt().sqrt()
+
+    @staticmethod
     def own_doing(x, kin, parted):
         """What sets a body apart from the mean of its copies. Until a moment ago they were one, and nothing but their hands has parted them: so this has been done by its hand, and by nothing else in the world.
         x: (bodies, ..); kin: the same number for all copies of a body; parted: 1 for whoever has gone its own way and knows where it is. Nothing for all others."""
@@ -260,9 +274,11 @@ class Mind(nn.Module):
 
     @staticmethod
     def led():
-        """How the straight way begins, (LEVELS, WAY, N): what the fingers have been found to bring about on the lowest level is there for some moments; what it means to the others they have yet to learn."""
-        lead = torch.zeros(LEVELS, len(TAU), DEED + N, N)
-        lead[0, :2, DEED:] = .5 * torch.tensor(TAU[:2]).sqrt().view(2, 1, 1) * torch.eye(N)
+        """How the straight way begins, (LEVELS, WAY, N): what the fingers have been found to bring about on the lowest level is there for some moments; what it means to the others they have yet to learn. What they do to
+        what is seen through the hand they do on every level, and how long it lasts every body knows by itself; the later, the less of it is to be relied upon."""
+        lead, tau = torch.zeros(LEVELS, len(TAU), DEED + SHOWS, N), torch.tensor(TAU).sqrt().view(-1, 1, 1)
+        lead[0, :2, DEED:DEED + N] = .5 * tau[:2] * torch.eye(N)
+        lead[:, :, DEED + N:, :MINE] = torch.tensor([[.6, 1., .6, .6], [.6, .9, .55, .25], [.6, .9, .5, .25]]).view(LEVELS, len(TAU), 1, 1) * tau * torch.eye(MINE)
         return lead.flatten(1, 2)
 
     @staticmethod
@@ -300,8 +316,14 @@ class Mind(nn.Module):
         return torch.cat([self.knit_norm(self.knit(torch.cat([seg.flatten(-2), torch.log1p(dt).unsqueeze(-1)], -1))), self.straight(run[..., TOUCH:])], -1)
 
     def straight(self, run):
-        """What fingers bring about, added up along the traces that their moves have left: (.., len(TAU), DEED + N) -> (.., WAY)."""
+        """What fingers bring about, added up along the traces that their moves have left: (.., len(TAU), DEED + SHOWS) -> (.., WAY)."""
         return (run / self.tau.sqrt().unsqueeze(-1)).flatten(-2)
+
+    @staticmethod
+    def left(work, lasts):
+        """What is left in every trace of what hands have brought about, (.., len(TAU), SHOWS) or more before that: how much stays of what they do to what is seen through the hand, every body knows by itself. lasts:
+        (.., len(TAU), MINE)."""
+        return torch.cat([work[..., :-MINE], work[..., -MINE:] * lasts], -1)
 
     def feel(self, words, sign):
         """What the moves of fingers are like, by what is known of them: (.., 2 * HEARD), first what counts as far as a finger is turned, then what counts however it is turned, which goes with the square of that."""
@@ -406,14 +428,16 @@ class Mind(nn.Module):
 
     def beat(self, s: dict, codes, now: dict):
         """state, codes of all fingers, and what came -> state and codes afterwards, and what else is worth keeping of this moment. first: what slow weights and plastic connections alone did not foresee. What the
-        fingers have been found to bring about, now["feats"], and of which of them anything is known, now["touched"], change where they are; now["half"]: which half of it this moment teaches. See also renew."""
+        fingers have been found to bring about, now["feats"], and of which of them anything is known, now["touched"], change where they are; now["half"]: which half of it this moment teaches. See also renew. now["does"],
+        now["lasts"]: what every finger does to what is seen through the hand, and how much of that is left in every trace."""
         dt, words, bodies = now["dt"], codes.index_select(0, now["rows"]), s["trace"].shape[1]
         m = self.move(words, now["sign"], now["w"], now["body"], bodies) + F.pad(self.call_move(now["want"][1] * now["begun"].unsqueeze(-1)), (0, DEED))
         half = now["feats"].index_select(0, now["rows"])
         known = torch.cat([self.work(half).unsqueeze(1), half[:, 2:]], 1)                       # as every level knows them: (used fingers, L, LAGS, N)
         work = torch.zeros(bodies, LEVELS, N, device=m.device).index_add(0, now["body"], torch.einsum("kl,kvln->kvn", now["w"][:, TURNED], known))
-        m = torch.cat([m, work.transpose(0, 1)], -1)
-        trace = s["trace"] * torch.exp(-dt.unsqueeze(-1) / self.tau).unsqueeze(-1) + m.unsqueeze(2)
+        seen = torch.zeros(bodies, MINE, device=m.device).index_add(0, now["body"], torch.einsum("kl,kln->kn", now["w"][:, TURNED], now["does"].index_select(0, now["rows"])))
+        m = torch.cat([m, work.transpose(0, 1), seen.expand(LEVELS, -1, -1)], -1).unsqueeze(2).expand(-1, -1, len(TAU), -1)
+        trace = s["trace"] * torch.exp(-dt.unsqueeze(-1) / self.tau).unsqueeze(-1) + self.left(m, now["lasts"])
         since = s["since"] + dt
         mu, way = self.stretch(trace, since).split((KNOT, WAY), -1)
         read = s["read"]                                                                       # what was written where it stood a moment ago
@@ -429,8 +453,8 @@ class Mind(nn.Module):
         # and what the field says of the place where it stands
         y, said = now["y"].view_as(re), 0. if now.get("said") is None else now["said"].view_as(re)
         first = y - (re + adds.view_as(re))
-        with torch.no_grad():                                                                  # what was foreseen of the work of its fingers is put back for them, who are to learn all of it
-            back = way[0].unflatten(-1, (len(TAU), -1))[..., DEED:].flatten(-2) @ self.lead[0].unflatten(0, (len(TAU), -1))[:, DEED:].flatten(0, 1)
+        with torch.no_grad():                                                                  # what was foreseen of the work of its fingers is put back for them, who are to learn all of it, but for what the code of this visit says
+            back = way[0].unflatten(-1, (len(TAU), -1))[..., DEED:DEED + N].flatten(-2) @ self.lead[0].unflatten(0, (len(TAU), -1))[:, DEED:DEED + N].flatten(0, 1)
             self.find_out(now, first[0].flatten(-2) + back)
         # and is surprised, by all that it knows
         wrong = (first - said).square().mean(-1)

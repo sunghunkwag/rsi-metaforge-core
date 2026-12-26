@@ -10,7 +10,8 @@ import zlib
 import numpy as np
 import torch
 
-from .mind import CODE, KNOT, LAGS, LATE, LEVELS, MOVE, N, OFFER, SIDES, SIGHT, SIGN, TAU, Mind
+from .grasp import WORD, does, just_done, shown, still_true
+from .mind import CODE, KNOT, LAGS, LATE, LEVELS, MINE, MOVE, N, OFFER, SIDES, SIGHT, SIGN, TAU, Mind
 from .worlds import FINGERS, PIECE, WHERE
 
 T = 64                                  # moments in a stretch
@@ -202,7 +203,12 @@ def unpack(b: bytes) -> np.ndarray:
 
 def glimpse(r: dict) -> dict:
     """Only what is needed to see where the visit stood at the beginning of a stretch."""
-    return {k: r[k] for k in ("key_i", "key_b", "where", "sights", "state", "clock0", "lives0")}
+    return {k: r[k] for k in ("key_i", "key_b", "where", "sights", "state", "clock0", "lives0", "grasp", "former") if k in r}
+
+
+def spoken(r: dict) -> dict | None:
+    """The code by which the state is told in which a stretch begins (see grasp.py): its own, but for where it was taken over as it was when the stretch before had ended."""
+    return r["former"] if "former" in r else r.get("grasp")
 
 
 def put_together(batch: list, glimpses: list, now: int, born: dict, device="cpu") -> dict:
@@ -237,7 +243,8 @@ def put_together(batch: list, glimpses: list, now: int, born: dict, device="cpu"
         if early:
             last = max(batch[b]["k"] for b in early)
             early = [b for b in early if batch[b]["k"] == last]
-            out["tried"].append((u, who, early, max([v for v, w in out["forks"] if early[0] in w], default=-1)))
+            left = still_true(*((batch[b].get("grasp") or {"sure": 0.})["sure"] for b in (who[0], early[0])))    # how much of what they knew of their fingers then holds as they see now
+            out["tried"].append((u, who, early, max([v for v, w in out["forks"] if early[0] in w], default=-1), float(left)))
     litter, hands = {r["visit"]: r["fork"][0] for r in batch if "fork" in r}, {}               # bodies with the same fingers: copies of one body, and other times of its visit
     for b, r in enumerate(batch):
         hands.setdefault(litter.get(r["visit"], r["visit"]), []).append(b)
@@ -245,8 +252,9 @@ def put_together(batch: list, glimpses: list, now: int, born: dict, device="cpu"
     out["kin"], out["parted"] = torch.from_numpy(kin).to(device), torch.from_numpy(parted).to(device)
     out["round"], out["fresh"] = np.stack([r["round"] for r in batch], 1), torch.tensor([r["before"] is None for r in batch], device=device)
     out["tick"] = torch.from_numpy(np.stack([r["tick"] for r in batch], 2)).to(device)         # (T, L, B)
-    # pieces: what is held at the beginning, then what is new; a piece goes when another takes its place
-    piece, where, on, off, last, was, new, stirs, many = [], [], [], [], (T + 1) * bodies + far, [], [], [], 0
+    # pieces: what is held at the beginning, then what is new; a piece goes when another takes its place. And what each of them adds to what is seen through the hand, by the code of the stretch; and what was seen there
+    # at first by the code in which the state is told
+    piece, where, on, off, last, was, new, stirs, many, shows, told = [], [], [], [], (T + 1) * bodies + far, [], [], [], 0, [], []
     for b, r in enumerate(batch):
         place, time = np.concatenate([r["key_i"], r["pi"]]).astype(np.int64), np.concatenate([np.zeros(len(r["key_i"]), np.int64), r["pt"].astype(np.int64) + 1])
         order = np.lexsort((time, place))
@@ -258,17 +266,26 @@ def put_together(batch: list, glimpses: list, now: int, born: dict, device="cpu"
         stirs.append(time[order[1:][same]] * bodies + b)
         many += len(place)
         piece += [unpack(r["key_b"]), unpack(r["pb"])]
+        shows.append(shown(r.get("grasp"), place, np.concatenate(piece[-2:])))
+        told.append(shown(spoken(r), r["key_i"], piece[-2]).sum(0))
         where.append(r["where"][place])
         on.append(time * bodies + b)
         off.append(np.where(nxt >= 0, nxt * bodies + b, last))
-    for g, (_, r) in enumerate(glimpses):
+    for g, (b, r) in enumerate(glimpses):
         piece.append(unpack(r["key_b"]))
+        shows.append(shown(batch[b].get("grasp"), r["key_i"], piece[-1]))
+        told.append(shown(spoken(r), r["key_i"], piece[-1]).sum(0))
         where.append(r["where"][r["key_i"]])
         on.append(np.full(len(r["key_i"]), (T + 1) * bodies + g))
         off.append(np.full(len(r["key_i"]), last))
     out["piece"], out["where"] = torch.from_numpy(np.concatenate(piece)).to(device), torch.from_numpy(np.concatenate(where)).to(device)
     out["on"], out["off"] = torch.from_numpy(np.concatenate(on)).to(device), torch.from_numpy(np.concatenate(off)).to(device)
     out["was"], out["new"], out["stirs"] = (torch.from_numpy(np.concatenate(x)).to(device) for x in (was, new, stirs))
+    out["shows"], out["told"] = torch.from_numpy(np.concatenate(shows)).to(device), torch.from_numpy(np.stack(told)).to(device)
+    for name, codes in (("grasped", [r.get("grasp") for r in batch] + [batch[b].get("grasp") for b, _ in glimpses]), ("told_sure", [spoken(r) for r in batch + [r for _, r in glimpses]])):
+        out[name] = torch.tensor([c["sure"] if c else 0. for c in codes], dtype=torch.float32, device=device)    # how far these codes are believed
+    out["does"] = torch.from_numpy(np.concatenate([does(r.get("grasp"), r["fingers"], r["joints"]) for r in batch])).to(device)
+    out["lasts"] = torch.from_numpy(np.stack([r["grasp"]["lasts"] if r.get("grasp") else np.zeros((len(TAU), WORD), np.float32) for r in batch])).to(device)
     # the moves of every stretch side by side: how far every joint was turned, or which of the buttons used in it was pressed
     made = [(r["turn"].astype(np.float32) - 4) / 4 if r["joints"] else (r["turn"][:, None] == np.unique(r["turn"][r["turn"] >= 0])).astype(np.float32) for r in batch]
     out["made"], out["jointed"] = np.zeros((T, bodies, max(1, max(m.shape[1] for m in made))), np.float32), torch.tensor([r["joints"] > 0 for r in batch], device=device)
@@ -287,16 +304,12 @@ def put_together(batch: list, glimpses: list, now: int, born: dict, device="cpu"
     feats, touched = np.frombuffer(room, np.float32).reshape(-1, SIDES, LAGS, N)[:base[-1]], np.zeros(base[-1], bool)
     for b, r in enumerate(batch):
         thick(r.get("feats"), r["fingers"], feats[base[b]:base[b + 1]], touched[base[b]:base[b + 1]])
+        if (left := still_true(*((c or {"sure": 0.})["sure"] for c in (r.get("grasp"), spoken(r))))) < 1:
+            feats[base[b] + np.flatnonzero(touched[base[b]:base[b + 1]]), :, :, :MINE] *= np.float32(left)
     out["feats"], out["touched"] = torch.from_numpy(feats).to(device), torch.from_numpy(touched).to(device)
     pressed, free = [], []
     for b, r in enumerate(batch):
-        none = 4 if r["joints"] else -1                                                        # no turn, no finger
-        before = np.zeros((0, *r["turn"].shape[1:]), np.int64) if r["before"] is None else np.atleast_2d(r["before"]) if r["joints"] else r["before"]    # the newest comes first; there was a time when less was kept
-        seq = np.concatenate([np.full((1 + LATE - len(before), *before.shape[1:]), none), before[::-1], r["turn"][:-1]]).astype(np.int64)
-        last = np.stack([seq[LATE - i:len(seq) - i] for i in range(1 + LATE)], 1)              # (T, 1 + LATE, ..): what was done just before every moment, and before that
-        life, now_ = np.concatenate([np.zeros(1 + LATE, int), r["jump"].cumsum()]), np.arange(T) + LATE
-        for i in range(1, 1 + LATE):                                                           # what was done in a former life shows nothing in this one
-            last[life[now_] > life[now_ - i], i] = none
+        last = just_done(r)                                                                    # (T, 1 + LATE, ..)
         if r["joints"]:
             t = np.arange(r["before"] is None, T)
             pressed.append(rows_of_joints(last[t], t, b, base[b]))
@@ -349,4 +362,4 @@ def sort_pressed(parts: list, moments: int, device) -> dict:
     return {"rows": torch.from_numpy(row[order]).to(device), "body": torch.from_numpy(body[order]).to(device), "w": torch.from_numpy(w[order]).to(device), "cut": np.searchsorted(t[order], np.arange(moments + 1)).tolist()}
 
 
-__all__ = ["CODE", "FINGERS", "HALVES", "LEVELS", "Memory", "PIECE", "SIGN", "STATE", "T", "WHERE", "fold", "glimpse", "mended", "pack", "put_together", "rows_of_buttons", "rows_of_joints", "sort_pressed", "thick", "thin"]
+__all__ = ["CODE", "FINGERS", "HALVES", "LEVELS", "Memory", "PIECE", "SIGN", "STATE", "T", "WHERE", "fold", "glimpse", "mended", "pack", "put_together", "rows_of_buttons", "rows_of_joints", "sort_pressed", "spoken", "thick", "thin"]

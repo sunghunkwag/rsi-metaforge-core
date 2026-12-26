@@ -20,10 +20,11 @@ import torch.nn.functional as F
 from .ahead import AFTER_END, FADE, FRESH, GHOSTS, NEARER, REACH, called_for, changes, go, hands_do, held, how_good, still_to_show
 from .course import settle
 from .crew import Crew, Gone, machine, tidy
+from .grasp import Eyes, Grasp, does, grasp_all, still_true
 from .learn import WEIGHTS, Learner, fade_of, news_of
 from .library import AGED, DOUBT, Library, lead
-from .memory import HALVES, PER_LEVEL, STATE, T, Memory, fold, glimpse, mended, pack, rows_of_buttons, rows_of_joints, sort_pressed, thin
-from .mind import CODE, DEED, DEEP, EVER, GIVE, GIVEN, KEYS, KNOT, LAGS, LATE, LEVELS, LINKS, N, OFFER, PLASTIC, READ, SHEET_OF, SHEETS, SIDES, SIGHT, SIGN, SLOTS, TAU, VALUES, WAY, WAYS, WORDS, Mind
+from .memory import HALVES, PER_LEVEL, STATE, T, Memory, fold, glimpse, mended, pack, rows_of_buttons, rows_of_joints, sort_pressed, thin, unpack
+from .mind import CODE, DEED, DEEP, EVER, GIVE, GIVEN, KEYS, KNOT, LAGS, LATE, LEVELS, LINKS, MINE, N, OFFER, PAIRS, PLASTIC, READ, SHEET_OF, SHEETS, SHOWS, SIDES, SIGHT, SIGN, SLOTS, TAU, VALUES, WAY, WAYS, WORDS, Mind
 from .push import Pushers
 from .scent import HOLDS, blank, smell
 from .skills import Skills
@@ -59,7 +60,7 @@ class Life:
         self.pushers = self.learners(self.mind, seed, devices=devices)
         self.memory = Memory(room)
         self.dice = np.random.default_rng([seed, 11])
-        self.count = {"chapter": 0, "round": 0, "moments": 0, "visits": 0, "seconds": 0., "packs": 0, "price": .02, "elders": 0, "again": float(again or 3), "form": 10, "aside": 0}
+        self.count = {"chapter": 0, "round": 0, "moments": 0, "visits": 0, "seconds": 0., "packs": 0, "price": .02, "elders": 0, "again": float(again or 3), "form": 11, "aside": 0}
         self.skills, self.library, self.ways, self.elders, self.beside = Skills(), Library(), Ways(), {}, {}    # beside: seat -> plastic connections from the library that are kept going beside those the body uses
         self.done = np.zeros((256, KNOT + 1), np.float32)                                      # stretches of moves that were lately made somewhere, and how long they took
         self.times = {}                                                                        # family -> [visits, moments, weighed by what they cost]; name -> visits
@@ -92,8 +93,9 @@ class Life:
         at = {"device": self.device}
         self.weigh = torch.tensor(WEIGHTS, **at)
         self.codes, self.signs = torch.zeros(0, WORDS, **at), torch.zeros(0, SIGN, **at)
-        self.feats, self.touched = torch.zeros(0, SIDES, LAGS, N, **at), torch.zeros(0, dtype=torch.bool, **at)
+        self.feats, self.touched, self.does = torch.zeros(0, SIDES, LAGS, N, **at), torch.zeros(0, dtype=torch.bool, **at), torch.zeros(0, LAGS, MINE, **at)
         self.seen, self.x, self.y = torch.zeros(b, SIGHTS, SLOTS + GIVE, **at), torch.zeros(b, SIGHT, **at), torch.zeros(LEVELS, b, N, **at)
+        self.own, self.eyes = torch.zeros(LEVELS, b, MINE, **at), Eyes(b, SIGHTS)              # what the eye by itself shows in the slots kept for the hand; and what is seen through the hand
 
     def _blank_seat(self) -> dict:
         b, f = self.cfg["seats"], np.float32
@@ -209,6 +211,7 @@ class Life:
         mark = self.dice.choice([-1., 1.], (b, p["fingers"], SIGN)).astype(np.float32)
         mark[copies] = mark[p["twin"][copies]]
         p["signs"] = self.put(mark).reshape(-1, SIGN)
+        p["grasp"], p["sums"] = [None] * b, {g: Grasp(p["sights"]) for g in np.unique(self._kin(p)[s["who"][at] == 0]).tolist()}    # by which code every body sees, and what each and its copies have seen their hand do
         p.update(t=0, last=self.count["round"], stride=1, steps=0, best=np.array([1e30, -1e30]), stale=0, windows=0, done=False, mark=(1.,), was=(1.,), rests=None, earned=(0., 1.), parted=0)
         self.remember(self.been, p)
         f, n = self.times.setdefault(p["family"], [0, 0.]), p["name"]
@@ -216,6 +219,11 @@ class Life:
         self.times[n] = self.times.get(n, 0) + b
         self.crew.answer(self.crew.ask(p["hand"], "seat", p["id"], at))
         self.packs.append(p)
+
+    @staticmethod
+    def _kin(p: dict) -> np.ndarray:
+        """The same number for all copies of a body."""
+        return np.where(p["twin"] >= 0, p["twin"], np.arange(p["n"]))
 
     @staticmethod
     def remember(been: dict, p: dict):
@@ -395,6 +403,7 @@ class Life:
             p["stride"] = int(np.clip(round((p["cost"] / mean) ** .5), 1, 8))
         self.codes, self.signs, self.touched = (torch.cat([p[k] for p in self.packs]) for k in ("codes", "signs", "touched"))
         self.feats = torch.cat([p.pop("feats") for p in self.packs])                           # it is large: until the chapter is over there is only this one of it
+        self.does = self.put(np.concatenate([does(c, p["fingers"], p["joints"]) for p in self.packs for c in p["grasp"]]))
         self.owner = np.concatenate([np.repeat(p["at"], p["fingers"]) for p in self.packs])    # whose finger every row is
         self.used = torch.cat([p["used"] for p in self.packs])                                 # and how often it was used, in copies of one body since they parted
         self.count_heads()
@@ -407,6 +416,9 @@ class Life:
         s = self.seat
         self.seen.zero_()
         self.x.zero_()
+        for p in self.packs:
+            for b, code in zip(p["at"].tolist(), p["grasp"]):
+                self._turn(b, code)
         for who in np.unique(s["who"][s["visit"] >= 0]).tolist():
             mind, at = self.elders[who]["mind"] if who else self.mind, np.flatnonzero((s["visit"] >= 0) & (s["who"] == who))
             b, c = np.nonzero(s["held"][at])
@@ -415,7 +427,16 @@ class Life:
                 o = mind.look(self.put(s["piece"][at[b], c]), self.put(s["where"][at[b], c]))
                 self.seen[i, self.put(c)] = o
                 self.x.index_add_(0, i, mind.give(o))
-            self.y[:, seat] = mind.latents(self.x[seat] * self.size[seat], self.put(s["moved"][at]))
+            y = mind.latents(self.x[seat] * self.size[seat], self.put(s["moved"][at]))
+            self.y[:, seat], self.own[:, seat] = self._through(y, at), y[..., :MINE]
+
+    def _turn(self, b: int, code: dict | None):
+        place = np.flatnonzero(self.seat["held"][b])
+        self.eyes.turn(b, code, place, self.seat["piece"][b, place])
+
+    def _through(self, y, rows) -> torch.Tensor:
+        """What the eye shows, together with what is seen through the hand: (L, rows, N)."""
+        return Mind.through(y, self.put(self.eyes.shows[rows]), self.put(self.eyes.sure[rows]))
 
     def due(self) -> list:
         """Who moves in this round: whoever has waited longest for his turn, as many as fit into the time of a round."""
@@ -547,10 +568,12 @@ class Life:
         self.seen[i, j] = o
         sight = self.x[seat] + dx
         self.x[seat] = sight
+        self.eyes.meet(rows[b], spot, piece, s["piece"][rows[b], spot], s["held"][rows[b], spot])
         s["piece"][rows[b], spot], s["held"][rows[b], spot] = piece, True
         size = self.size[seat]
-        y, y_last = mind.latents(sight * size, stir * size), self.y[:, seat]
-        self.y[:, seat], s["moved"][rows] = y, (stir * size).cpu().numpy()
+        own, y_last = mind.latents(sight * size, stir * size), self.y[:, seat]
+        y = self._through(own, rows)
+        self.y[:, seat], self.own[:, seat], s["moved"][rows] = y, own[..., :MINE], (stir * size).cpu().numpy()
         # the skills that are under way; what was called a moment ago begins now
         high, left, begun = s["high"][rows], s["left"][rows], s["begun"][rows]
         left -= x["dt"][:, None]
@@ -585,7 +608,7 @@ class Life:
         most = mind.ceiling(state["clock"])
         state, self.codes, o = mind.beat(state, self.codes, {**pressed, "owner": self.put(place[self.owner] % (n + 1)), "sign": self.signs[pressed["rows"]], "dt": dt, "y": y, "pre": pre, "effect": effect, "deed": deed, "tick": tick, "gain": self.put(x["gain"]),
                                                              "fade": fade_of(dt, ended), "sure": self.put(x["sure"].astype(np.float32)), "want": self.put(want),
-                                                             "begun": self.put(begun.astype(np.float32)), "said": said, "jump": self.put(x["jump"]), "feats": self.feats, "touched": self.touched,
+                                                             "begun": self.put(begun.astype(np.float32)), "said": said, "jump": self.put(x["jump"]), "feats": self.feats, "touched": self.touched, "does": self.does, "lasts": self._lasts(rows),
                                                              "half": self.put(HALVES[s["t"][rows]])})
         mind.renew(self.feats, self.touched, tick, self.put(place[self.owner] % (n + 1)))
         self.note(**self.places.write(seat, heard, o["first"], self.put(x["sure"]), present))
@@ -608,7 +631,7 @@ class Life:
         joint = joints[at] > 0
         free = {"at": self.put(at), "slot": self.put(slot), "button": self.put(np.flatnonzero(~joint)), "joint": self.put(np.flatnonzero(joint))}
         row, jat = self.put(s["base"][rows[at]] + now["hand"][rows[at], slot]), at[joint]
-        free["late"] = still_to_show(pressed["w"], mind.work(self.feats[pressed["rows"], :2]), pressed["body"], n) * self.put(~x["jump"]).view(-1, 1, 1)    # what was done in a former life shows nothing in this one
+        free["late"] = still_to_show(pressed["w"], self._bring(mind, pressed["rows"]), pressed["body"], n) * self.put(~x["jump"]).view(-1, 1, 1)    # what was done in a former life shows nothing in this one
         acts = np.zeros(n, bool)
         acts[at] = True
         acts &= ~x["dead"] & ~s["lent"][rows]
@@ -626,7 +649,8 @@ class Life:
             if (hit | late).any():
                 self.note(bold=s["bold"][rows][hit | late].mean(), won=hit.sum() / (hit | late).sum())
             # those that play the game follow a scent
-            change, trust = smell(s, rows, y[1].cpu().numpy(), x["gain"], x["cost"], x["jump"], x["sure"], float(mind.spread[1]))
+            shown = torch.cat([self.own[1, seat], y[1][:, MINE:], mind.bent(self.put(self.eyes.shows[rows]))], -1).cpu().numpy()
+            change, trust = smell(s, rows, shown, self.eyes.sure[rows], x["gain"], x["cost"], x["jump"], x["sure"], float(mind.spread[1]))
             due = np.flatnonzero(~own & (s["aim_left"][rows] <= 0))
             s["aim"][rows[due]], s["aim_left"][rows[due]], s["aimed"][rows[due]] = change[due], HOLDS * s["pace"][rows[due]].clip(1, 16), trust[due] > .05
             if (~own).any():
@@ -715,7 +739,7 @@ class Life:
             pick = some[:, k - 2]
             lucks[k, all_, pick] = np.where(buttons[all_, pick] > -1e6, (buttons + lucks[k]).max(1) - buttons[all_, pick] + 1, lucks[k, all_, pick])
         sways[1:] = np.where(other[1:, :, None], sways[1:], was[1])
-        calls = (torch.cat([self.codes[row, CODE - DEED:CODE], self._work(mind, free, row)], 1) * called_for(mind, aim, self._ticks(rows))[free["at"]]).sum(1).cpu().numpy()
+        calls = (torch.cat([self.codes[row, CODE - DEED:CODE], self._work(mind, free, row)], 1) * called_for(mind, aim, self._ticks(rows), self._lasts(rows))[free["at"]]).sum(1).cpu().numpy()
         at, b, j = (free[k].cpu().numpy() for k in ("at", "button", "joint"))
         most, to = np.zeros(n, np.float32), np.full_like(buttons, -np.inf)
         np.maximum.at(most, at, np.abs(calls))
@@ -727,7 +751,7 @@ class Life:
         turned = np.rint((calls[j[k]] / most[jat[k]] + 1) / 2 * (len(VALUES) - 1)).astype(int)
         sways[-1, k, turned] = (turns + sways[-1])[k].max(1) - turns[k, turned] + 1
         hand = self._hands(mind, rows, free, row, jat, (buttons + lucks).argmax(-1), (turns + sways).argmax(-1))
-        good, done = self._ahead(mind, rows, state, news, aim, *held(mind, hand, self._ticks(rows), late=free["late"]))
+        good, done = self._ahead(mind, rows, state, news, aim, *held(mind, hand, self._ticks(rows), self._lasts(rows), late=free["late"]))
         mean, wide = good.mean(0), good.std(0)
         due = new | (good[1] < mean - wide / 2)
         best = np.where(due, good.argmax(0), 1) * acts
@@ -748,8 +772,12 @@ class Life:
         """How long a moment lasts for these bodies, as it was lately."""
         return self.put(self.seat["pace"][rows].clip(1, 16))
 
+    def _lasts(self, rows) -> torch.Tensor:
+        """How much of what their hands do to what is seen through them is left in every trace: (rows, len(TAU), MINE)."""
+        return self.put(self.eyes.lasts[rows])
+
     def _hands(self, mind: Mind, rows, free: dict, row, jat, picks, turned) -> torch.Tensor:
-        """What several hands of every body do in one moment, (K, n, HEARD + LAGS * N). picks: (K, n), which place under the hand is pressed; turned: (K, joints), how far every joint is turned."""
+        """What several hands of every body do in one moment, (K, n, HEARD + LAGS * SHOWS). picks: (K, n), which place under the hand is pressed; turned: (K, joints), how far every joint is turned."""
         one = torch.zeros(len(picks), len(row), device=self.device)
         one[:, free["button"]] = (free["slot"][free["button"]] == self.put(picks)[:, free["at"][free["button"]]]).float()
         two = one.clone()
@@ -759,10 +787,13 @@ class Life:
         return hands_do(one, two, free["at"], len(rows), mind.feel(self.codes[row, :CODE], self.signs[row]), self._work(mind, free, row))
 
     def _work(self, mind: Mind, free: dict, row) -> torch.Tensor:
-        """What the fingers under the hands have been found to bring about, (rows, LAGS * N): reckoned once in a moment."""
+        """What the fingers under the hands have been found to bring about, (rows, LAGS * SHOWS): reckoned once in a moment."""
         if "work" not in free:
-            free["work"] = mind.work(self.feats[row, :2]).flatten(1)
+            free["work"] = self._bring(mind, row).flatten(1)
         return free["work"]
+
+    def _bring(self, mind: Mind, row) -> torch.Tensor:
+        return torch.cat([mind.work(self.feats[row, :2]), self.does[row]], -1)
 
     def _look(self, seat, present: bool = True):
         """What lies where states of these bodies stand, real ones or those of ghosts and thoughts: see notes.py."""
@@ -794,7 +825,7 @@ class Life:
         the larger ones that which seems to lie just beyond reach."""
         s, m, i = self.seat, len(lost), self.put(lost)
         picks = np.where(self.now["free"][rows], self.dice.gumbel(size=(GHOSTS, len(rows), FINGERS)), -np.inf).argmax(-1)
-        does, far = held(mind, self._hands(mind, rows, free, row, jat, picks, self.dice.integers(len(VALUES), size=(GHOSTS, len(jat))))[:, i], self._ticks(rows)[i], 2 * REACH, free["late"][i])
+        does, far = held(mind, self._hands(mind, rows, free, row, jat, picks, self.dice.integers(len(VALUES), size=(GHOSTS, len(jat))))[:, i], self._ticks(rows)[i], self._lasts(rows)[i], 2 * REACH, free["late"][i])
         does[-FOREIGN:] = F.pad(self.put(self.done[self.dice.integers(len(self.done), size=(FOREIGN, m)), :KNOT]), (0, WAY))
         part = {k: v[:, i] if k in PER_LEVEL else v[i] for k, v in state.items()}
         aims, large = changes(go(mind, part, does, far)[0])
@@ -906,6 +937,7 @@ class Life:
     def begin(self, p: dict):
         """A new stretch begins: what every body of this pack holds before the eye, the state it is in, and the skills that lie within its reach."""
         s, at, seat, (a, z) = self.seat, p["at"], self.put(p["at"]), p["rows"]
+        self._grasp(p)
         offer = self.skills.offer(p["n"], self.dice)
         s["offer_of"][at], (s["offer"][at], s["offer_lasts"][at]) = offer, self.skills.take(offer)
         self._dream(p)
@@ -915,6 +947,25 @@ class Life:
         p["first"] = {"state": {k: (v[:, seat] if k in PER_LEVEL else v[seat]).cpu().numpy().astype(np.float16) for k, v in self.state.items()}, "codes": self.codes[a:z].cpu().numpy().astype(np.float16),
                       "feats": [thin(*(x[i:i + p["fingers"]].cpu().numpy() for x in (self.feats, self.touched))) for i in range(a, z, p["fingers"])],
                       "keys": [s["piece"][b][s["held"][b]] for b in at], **{k: s[k][at].copy() for k in ("last", "turn", "turned", "age", "clock", "lives", "held", "offer", "offer_lasts", "moved")}}
+
+    def _grasp(self, p: dict):
+        """What the hand has done in this visit up to now tells anew which numbers answer to it, and from now on the bodies of this pack see by that. The world has not moved: so what a body holds itself to be, where its
+        steps began, and what its fingers have been found to bring about, is told in the new words as well; and what is seen through the hand is counted from what it was on average."""
+        s, at, seat, before = self.seat, p["at"], self.put(p["at"]), self.eyes.sure[p["at"]]
+        new = {g: x.learn() for g, x in p["sums"].items()}
+        p["grasp"] = [new.get(g) for g in self._kin(p).tolist()]
+        for b, code in zip(at.tolist(), p["grasp"]):
+            self._turn(b, code)
+        was = self.y[:, seat]
+        self.y[:, seat] = now = self._through(torch.cat([self.own[:, seat], was[..., MINE:]], -1), at)
+        for k in ("re", "a_re"):
+            self.state[k][:, seat] += (now - was).unflatten(-1, (SLOTS, PAIRS))
+        s["usual"][at, N:] = 0
+        for i, left in enumerate(still_true(self.eyes.sure[at], before)):
+            if left < 1:
+                self.feats[p["rows"][0] + i * p["fingers"]:p["rows"][0] + (i + 1) * p["fingers"], :, :, :MINE] *= float(left)
+        self.does[p["rows"][0]:p["rows"][1]] = self.put(np.concatenate([does(c, p["fingers"], p["joints"]) for c in p["grasp"]]))
+        self.note(sees=np.mean([c is not None for c in p["grasp"]]), **({"trusts": self.eyes.sure[at].sum() / (self.eyes.sure[at] > 0).sum()} if any(p["grasp"]) else {}))
 
     def _dream(self, p: dict):
         """Between two stretches a body dreams of a world that does not exist: half of its slots and half of the threads of its plastic sheets are those of a body in an unrelated world. Ghosts carry skills of
@@ -943,7 +994,7 @@ class Life:
     def end(self, p: dict):
         """What happened goes into memory, one stretch for every body."""
         s, w, f, n, joints = self.seat, self.paper, p.pop("first"), p["fingers"], p["joints"]
-        mine = np.flatnonzero(s["who"][p["at"]] == 0)
+        mine, kin, since = np.flatnonzero(s["who"][p["at"]] == 0), self._kin(p), {}
         for i in mine.tolist():
             b = p["at"][i]
             if not w["sure"][:, b].any():                                                      # whoever was carried along a way in flight has nothing to remember of it
@@ -955,7 +1006,7 @@ class Life:
                  "drawn": np.packbits(w["drawn"][:, b, :joints or 1]),
                  "before": None if f["age"][i] == 0 else np.concatenate([f["turn"][i, None, :joints], f["turned"][i, :, :joints]]) if joints else f["last"][i].copy(), "free_t": None, "codes": f["codes"][i * n:i * n + n].copy(),
                  "feats": f["feats"][i], "signs": p["signs"][i * n:i * n + n].cpu().numpy().astype(np.int8), "state": {k: (f["state"][k][:, i] if k in PER_LEVEL else f["state"][k][i]).copy() for k in STATE},
-                 "own": bool(s["own"][b]), "led": w["lent"][:, b].copy(), "want": fold(w["want"][:, b]), "aim": fold(w["aim"][:, b]), "offer": f["offer"][i].astype(np.float16), "offer_lasts": f["offer_lasts"][i].astype(np.float16), "moved": f["moved"][i].astype(np.float16)}
+                 "own": bool(s["own"][b]), "led": w["lent"][:, b].copy(), "want": fold(w["want"][:, b]), "aim": fold(w["aim"][:, b]), "offer": f["offer"][i].astype(np.float16), "offer_lasts": f["offer_lasts"][i].astype(np.float16), "moved": f["moved"][i].astype(np.float16), "grasp": p["grasp"][i]}
             r.update({k: w[k][:, b].copy() for k in ("round", "dt", "gain", "cost", "ended", "jump", "sure", "count", "logp", "acts", "err", "deep", "keen", "called", "asked", "apt", "hit", "brought", "begun")})
             if s["masked"][b]:
                 ft, fs = np.nonzero(w["free"][:, b])
@@ -973,6 +1024,7 @@ class Life:
                     continue
             self.fresh.append((r["visit"], r["k"]))
             self.memory.add(r, self.dice)
+            p["sums"][int(kin[i])].once(r, f["keys"][i], w["piece"][pt, b, c], since)
         self._fates(p)
         s["k"][p["at"]] += 1
         self.times[p["family"]][1] += T * p["n"] * p["stride"]
@@ -1249,13 +1301,32 @@ class Life:
             for k in ("weight", "first", "second"):
                 kept["slow"][k]["doubt"] = np.zeros_like(kept["slow"][k]["doubt"])
         if kept["count"]["form"] < 10:                                                         # every finger is found to bring something about number by number; what that means to the upper levels has yet to be learned
-            kept["count"]["form"], start = 10, Mind.led().numpy()
+            kept["count"]["form"], start = 10, Mind.led().numpy().reshape(LEVELS, len(TAU), DEED + SHOWS, N)[:, :, :DEED + N]
             for w, still in [(kept["slow"][k], k in ("first", "second")) for k in ("weight", "mean", "first", "second") if k in kept["slow"]] + [(w, False) for _, w in kept["elders"].values()]:
                 if "lead" in w:
-                    old, new = w["lead"].reshape(LEVELS, len(TAU), DEED, N), (start * (not still)).reshape(LEVELS, len(TAU), DEED + N, N)
+                    old, new = w["lead"].reshape(LEVELS, len(TAU), DEED, N), start * (not still)
                     new[:, :, :DEED] = old
-                    w["lead"] = new.reshape(LEVELS, WAY, N).astype(np.float32)
+                    w["lead"] = new.reshape(LEVELS, -1, N).astype(np.float32)
             grown.append("what every finger is found to bring about")
+        if kept["count"]["form"] < 11:                                                         # the sight is seen through the hand as well; those that were the mind before have not learned what to make of it, and go on without
+            kept["count"]["form"] = 11
+            for w, still in [(kept["slow"][k], k in ("first", "second")) for k in ("weight", "mean", "first", "second") if k in kept["slow"]] + [(w, True) for _, w in kept["elders"].values()]:
+                Life.led_on(w, still)
+            for k in {"usual", "trail", "scent"} & set(kept["seat"]):
+                kept["seat"][k] = np.pad(kept["seat"][k], ((0, 0), (0, MINE)))
+            visits, who = kept["seat"]["visit"], kept["seat"]["who"]
+            first = {r["visit"]: r["fork"][0] for ks in memory.visits.values() for r in ks.values() if "fork" in r}
+            first.update({int(v): int(visits[p["at"][g]]) for p, _ in kept["packs"] for v, g in zip(visits[p["at"]], Life._kin(p))})
+            litters, sums, here = {}, {}, set(first.get(v, v) for v in visits.tolist())
+            for v, ks in memory.visits.items():
+                litters.setdefault(first.get(v, v), []).extend(ks.values())
+            for v, rs in litters.items():
+                all_ = grasp_all(rs, unpack)
+                if v in here:                                                                  # only of those that are still here it is asked for again
+                    sums[v] = all_
+            for p, _ in kept["packs"]:                                                         # the stretch that they are in began without a code, and ends without one
+                p["grasp"], p["sums"] = [None] * p["n"], {g: sums.get(int(visits[p["at"][g]])) or Grasp(p["sights"]) for g in np.unique(Life._kin(p)[who[p["at"]] == 0]).tolist()}
+            grown.append("what is seen through the hand")
         for p, _ in kept["packs"]:
             many = len(p["codes"])
             p.setdefault("feats", torch.zeros(0, SIDES, LAGS, N))                              # those of which anything is known, one after another
@@ -1267,6 +1338,14 @@ class Life:
                 w["drive"] = w.pop("rest")[0]
         memory.used = sum(memory.size(r) for ks in memory.visits.values() for r in ks.values())    # what has grown takes more room
         return grown
+
+    @staticmethod
+    def led_on(rows: dict, still: bool = False):
+        """Slow weights from before the sight was seen through the hand: the straight way gets its new rows as they begin, or, still, as nothing."""
+        if "lead" in rows and rows["lead"].shape[1] < WAY:
+            new = Mind.led().numpy().reshape(LEVELS, len(TAU), DEED + SHOWS, N) * (not still)
+            new[:, :, :DEED + N] = rows["lead"].reshape(LEVELS, len(TAU), DEED + N, N)
+            rows["lead"] = new.reshape(LEVELS, WAY, N).astype(np.float32)
 
     @staticmethod
     def _widen(kept: dict, seats: int):
