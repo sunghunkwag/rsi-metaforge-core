@@ -129,16 +129,16 @@ def helper(pipe, name: str, seats: int, pieces: int, hand: int):
             if what == "seat":
                 seats_of[rest[0]] = rest[1]
             elif what == "open":
-                i, name_, worlds, litter, seed, most, sights, way, quick = rest
+                i, name_, worlds, litter, seed, most, sights, way, quick, known = rest
                 now["busy"][hand], before, began = i, holds(), time.perf_counter()
-                pack, took = Pack(name_, worlds, litter, seed, pieces, way, quick), time.perf_counter() - began
+                pack, took = Pack(name_, worlds, litter, seed, pieces, way, quick, known), time.perf_counter() - began
                 if pack.n > most or pack.sights > sights or pack.joints > TURNS:
                     answer = {"n": 0, "players": pack.engine.players, "sights": pack.sights, "joints": pack.joints}
                     pack.close()
                 else:
                     packs[i] = pack
                     held = holds()
-                    answer = {**tell(pack), "ram": max(held - before, 1.), "held": held, "took": took}
+                    answer = {**tell(pack), "ram": max(held - before, 1.), "held": held, "took": took, "looks": pack.__dict__.pop("looks")}
             elif what == "close":
                 packs.pop(rest[0]).close()
                 gc.collect()

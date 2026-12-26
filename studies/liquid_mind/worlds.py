@@ -2,7 +2,7 @@
 
 A pack is one engine with a few bodies in it. Whatever the world is, a body gets the same kind of moment: up to K pieces of its sight (those that changed most since it last read them), the time
 that has passed, what it gained and what it cost, whether its world ended, and which fingers it can use now. And it gives back the same kind of move. Adapters convert formats and nothing else: no
-rule tables, no shaped rewards, no settings per world. Every visit is wired anew, and nobody tells the mind how.
+rule tables, no shaped rewards, no settings per world. Every visit is wired anew, and nobody tells the mind how. Where a world has a picture, a body finds out by itself how it was shown to others (see glasses.py).
 
 The engine side of a pack is a function of its name, its seed and the moves it was given, so its place is saved as exactly that and found again by making the same moves. In the same way bodies are led
 again to where one of them has been before (see ways.py).
@@ -12,9 +12,11 @@ from __future__ import annotations
 import os
 import re
 import tempfile
+from functools import partial
 
 import numpy as np
 
+from . import glasses
 from .living import Cells, cells
 from .machines import Terminal, machines
 from .music import Room, rooms
@@ -27,6 +29,9 @@ FIELD = 12                              # a picture fills at most FIELD x FIELD 
 WHERE = 20                              # numbers that say where a piece lies
 FINGERS = 128                           # fingers a body can choose from in one moment
 TURNS = 320                             # and the most joints a body may have; those not under the fingers stay as they are
+
+NEW = .3                                # a piece is new to a body when it has changed by more than this on average, on a scale of 255, over all bytes that `raw` gives for it
+GRID = np.meshgrid(np.arange(FIELD * EDGE), np.arange(FIELD * EDGE), indexing="ij")
 
 LEFT_OUT = {"toy_text", "classic_control", "gymnax", "minigrid", "xminigrid", "marlgrid", "mpe2", "mo_gymnasium", "jumanji", "box2d"}
 # Within the other families: poles, pendulums, point masses and what is at toy level; twins of a name; worlds that need a file from elsewhere or a sight that another entry shows already.
@@ -78,20 +83,11 @@ class Picture:
         h, w, c = (shape if last else (shape[1], shape[2], shape[0]))
         self.halve = (2 if h > 144 else 1, 2 if w > 144 else 1)
         h, w = h // self.halve[0], w // self.halve[1]
-        self.h, self.w, self.c, self.maps, self.mix, self.off = h, w, c, [], [], []
-        size = FIELD * EDGE
+        self.h, self.w, self.c, self.how, self.maps, self.mix, self.off = h, w, c, [], [], [], []
         for d in dice:
-            zoom = int(d.integers(FIELD * 2 // 3, FIELD + 1)) * EDGE                          # how large the picture is drawn
-            flip_y, flip_x, turn = d.random() < .5, d.random() < .5, int(d.integers(4))
-            ys, xs = np.meshgrid(np.arange(size), np.arange(size), indexing="ij")
-            for _ in range(turn):
-                ys, xs = xs, size - 1 - ys
-            top = left = (size - zoom) // 2
-            sy, sx = np.floor((ys - top + .5) * h / zoom).astype(int), np.floor((xs - left + .5) * w / zoom).astype(int)
-            inside = (sy >= 0) & (sy < h) & (sx >= 0) & (sx < w)
-            sy, sx = (h - 1 - sy if flip_y else sy), (w - 1 - sx if flip_x else sx)
-            flat = np.where(inside, sy * w + sx, h * w)                                       # one more place for "outside"
-            self.maps.append(flat.reshape(FIELD, EDGE, FIELD, EDGE).transpose(0, 2, 1, 3).reshape(FIELD * FIELD, EDGE * EDGE))
+            zoom = int(d.integers(glasses.SMALL // EDGE, FIELD + 1)) * EDGE                    # how large the picture is drawn
+            self.how.append((zoom, d.random() < .5, d.random() < .5, int(d.integers(4))))
+            self.maps.append(self._places(self.how[-1], *GRID))
             if c == 1:
                 mix = d.uniform(-1, 1, (3, 1))
                 mix = np.sign(mix) * (.4 + .6 * np.abs(mix))
@@ -107,6 +103,37 @@ class Picture:
         self.off = np.stack(self.off).astype(np.float32)[:, None]
         self.n = FIELD * FIELD
         self.where = where_code(FIELD, FIELD, sheet)
+
+    def _places(self, how: tuple, y: np.ndarray, x: np.ndarray) -> np.ndarray:
+        """Which point of the engine's picture shows at the points y, x of the field, piece by piece."""
+        (zoom, flip_y, flip_x, turn), h, w = how, self.h, self.w
+        for _ in range(turn):
+            y, x = x, glasses.SIDE - 1 - y
+        y, x, top = glasses.SIDE - 1 - y if flip_y else y, glasses.SIDE - 1 - x if flip_x else x, (glasses.SIDE - zoom) // 2
+        y, x = (np.floor((v - top + .5) * n / zoom + 1e-6).astype(int) for v, n in ((y, h), (x, w)))
+        flat = np.where((y >= 0) & (y < h) & (x >= 0) & (x < w), y * w + x, h * w)             # one more place for "outside"
+        return flat.reshape(FIELD, EDGE, FIELD, EDGE).transpose(0, 2, 1, 3).reshape(FIELD * FIELD, EDGE * EDGE)
+
+    def glance(self, raw: np.ndarray, row: int) -> tuple:
+        """What this body has before its eye, as a whole: the picture, and at which points there is anything to see."""
+        def whole(x):
+            return x.reshape(FIELD, FIELD, EDGE, EDGE, -1).transpose(0, 2, 1, 3, 4).reshape(glasses.SIDE, glasses.SIDE, -1)
+        return whole(self.show(raw, np.full(self.n, row), None)), whole(raw).any(-1)
+
+    def blind(self, row: int, mix: np.ndarray, off: np.ndarray) -> float:
+        """Of all steps from one colour to the next that this body can plainly see: how many would it hardly see any more through glasses with these colours?"""
+        bare = np.stack(np.meshgrid(*[np.linspace(0, 255, 6)] * self.c, indexing="ij"), -1) @ self.mix[row] + self.off[row]
+        worn, plain, lost = np.clip(bare @ mix + off, 0, 255), 0, 0
+        for axis in range(self.c):
+            one, other = (np.abs(np.diff(x, axis=axis)).max(-1) for x in (bare, worn))
+            plain, lost = plain + (one > 24).sum(), lost + ((one > 24) & (other < one / 6)).sum()
+        return lost / max(plain, 1)
+
+    def wear(self, rows: np.ndarray, key: tuple, mix: np.ndarray, off: np.ndarray):
+        """These bodies, all wired alike, look through glasses from now on."""
+        i = rows[0]
+        self.maps[rows] = self._places(self.how[i], *glasses.through(key, *GRID))
+        self.mix[rows], self.off[rows] = self.mix[i] @ mix, self.off[i] @ mix + off
 
     def raw(self, x: np.ndarray, rows) -> np.ndarray:
         """The picture as every body has it before its eye, colours still those of the engine: four bytes for every point."""
@@ -277,6 +304,17 @@ def reach(x, path):
     for k in path:
         x = x[k]
     return x
+
+
+def worlds_in(name: str) -> list:
+    """The worlds behind a name: two where they lie around one body; and a machine is the same whether somebody else leads the hand there or not."""
+    return name.partition("/")[2].split("|") if name.startswith("both/") else [name.removesuffix("/led")]
+
+
+def world_of(name: str, path: tuple) -> tuple:
+    """In which world a part of a sight lies, and where in what is to be seen there."""
+    names = worlds_in(name)
+    return (names[path[0] == "other"], path[1:]) if len(names) > 1 else (names[0], path)
 
 
 # ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- engines
@@ -475,9 +513,9 @@ def engine(name: str, seeds: list, dice: np.random.Generator):
 class Pack:
     """Bodies that live in one world. `step` takes their moves and writes what each of them meets into the rows `at` of the shared arrays `out`."""
 
-    def __init__(self, name: str, worlds: int, litter: int, seed: int, pieces: int, way: dict | None = None, quick: int = 16):
+    def __init__(self, name: str, worlds: int, litter: int, seed: int, pieces: int, way: dict | None = None, quick: int = 16, known: dict | None = None):
         """litter: so many of the first worlds are one and the same, with the same wiring and the same accidents. way: what was once done in a world of this name. All worlds of the pack are that one then, and
-        the hands are led along it; quick: how many of its moments pass in one until its end is near."""
+        the hands are led along it; quick: how many of its moments pass in one until its end is near. known: how worlds looked to those who saw them first."""
         self.name, self.worlds, self.litter, self.seed, self.pieces = name, worlds, litter, seed, pieces
         self.root, self.seeds = ((seed, worlds), self._seeds(seed, worlds, litter)) if way is None else (way["root"], [way["seed"]] * worlds)
         self.engine = self._engine()
@@ -503,6 +541,7 @@ class Pack:
         self.queue = np.zeros((b, 4), np.int64) if self.buttons else np.zeros((b, 4, count), np.float32)
         self.dice = np.random.default_rng([seed, 1])                                           # time has dice of its own
         self.pace, self.age, self.met = 1, 0, met
+        self.looks = self._look(known or {})
         self.total, self.best, self.when, self.over = np.zeros(b), np.zeros(b), np.zeros(b, int), np.zeros(b, bool)    # gained in this life; the most in any life, after how many moments, and whether time was up then
         self.road, self.astray, self.able = None, False, np.ones(b, bool)                      # able: whose last move could move anything
         if way is not None:
@@ -513,6 +552,21 @@ class Pack:
             self.road = {"log": way["log"].astype(np.int64) if self.buttons else way["log"].astype(np.float32) / 4, **{k: way[k] for k in ("ticks", "sums", "best", "body")}}
             self.loose, self.again = (many - self.last).repeat(p), np.zeros(worlds, bool)      # after how many moments every hand is let go; whether it has then come to the end by itself
             self.look, self.quick = max(0, many - int(self.last.max()) - int(d.integers(64, 129))), quick
+
+    def _look(self, known: dict) -> dict:
+        """Whoever sees a world first sets how it looks. Everybody else, beside him or later, looks at his first glance for the glasses through which it looks like that, and wears them from then on: so what one
+        has learned there holds for the next, however he is wired. Nobody is told how he is. Gives back the looks of what was seen for the first time."""
+        new, rows = {}, np.arange(self.n)
+        for path, sheet in self.sheets:
+            if isinstance(sheet, Picture):
+                raw, world = sheet.raw(self._part(sheet, path, self.met[0]), rows), world_of(self.name, path)
+                for i in np.flatnonzero((self.twin < 0) | (self.twin == rows)):
+                    mine, his = sheet.glance(raw[i], i), known.get(world, new.get(world))
+                    if his is None:
+                        new.update({world: look} if (look := glasses.fold(mine)) else {})
+                    elif (worn := glasses.find(mine, glasses.unfold(his), sheet.how[i][0], partial(sheet.blind, i))) is not None:
+                        sheet.wear(np.flatnonzero((self.twin == i) | (rows == i)), *worn)
+        return new
 
     @staticmethod
     def _seeds(seed: int, worlds: int, litter: int) -> list:
@@ -620,7 +674,7 @@ class Pack:
         change[late] = 0
         k = min(self.pieces, self.sights)
         pick = np.sort(np.argpartition(-change, k - 1, 1)[:, :k], 1) if k < self.sights else np.tile(np.arange(k), (b, 1))
-        news = np.take_along_axis(change, pick, 1) > .3
+        news = np.take_along_axis(change, pick, 1) > NEW
         order = np.argsort(~news, 1, kind="stable")                                            # what is new comes first
         pick, news = np.take_along_axis(pick, order, 1), np.take_along_axis(news, order, 1)
         r, c = np.nonzero(news)
