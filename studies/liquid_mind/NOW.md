@@ -103,6 +103,11 @@ read on part b. The numbers say by how much the change is ahead on the three lev
   `lasting` -.005 / -.114 / -.074 (.010 / .027 / .018), `passed_on` -.006 / -.076 / -.050 (.003 / .011 / .007), `hand` -.007 / -.010 / -.006 (.009). And farther ahead, all that the stretches before have taught counted,
   somebody who has lived in a world leaves .039 / -.027 / -.105 (.01 / .03 / .04) less unforeseen than a newborn there, against .024 / .056 / .068 (.01 / .03 / .03) with the eye as it is: where a visit was on average in
   former stretches is a worse place to see from than its first sight of the present one.
+* Out: *the upper two levels foresee what will be seen on average until then* (what was seen lately counting most, over 4 and 16 ticks), not the sight of one moment. Each copy read by its own program, the one with the
+  change was far ahead on a: `lasting` +.004 / .039 / .059 (.002 / .009 / .011), `within` +.007 / .152 / .231. But an average is easier to teach in a visit than a moment, and that was all: the copy without the change
+  rises as much when it is read that way. With one yardstick for both, `lasting` +.004 / .002 / -.005 (.002 / .004 / .005) by moments and +.004 / .002 / -.016 (.002 / .005 / .008) by averages, `passed_on` .000 / -.003 /
+  -.007 (.002 / .006 / .006) and .000 / -.004 / -.016 (.002 / .008 / .009), `rank` +1.2 / -2.0 / -1.8 (.7 / .9 / .7). At a distance a newborn leaves 1 to 4 % less unforeseen on the uppermost level by moments and 8 to 11
+  % by averages, but 1 to 3 % more on the lowest. No second trial.
 * Out: *the eye's measure stands still*, that is, the running numbers by which it evens out what it shows no longer move under the levels. `lasting` -.003 / -.023 / -.011 (.002 / .004 / .005), `passed_on` -.004 / -.010 /
   -.006 (.002 / .003 / .002), and `taught` behind by .008 / .013 / .016 (.002 / .002 / .004). *An eye that does not learn at all* for 200 updates is behind as well (`taught` -.004 / +.008 / +.023 unforeseen (.007 / .004
   / .005)). So it is not the trembling of the eye that holds the mind back.
