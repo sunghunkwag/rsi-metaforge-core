@@ -103,6 +103,20 @@ read on part b. The numbers say by how much the change is ahead on the three lev
   `lasting` -.005 / -.114 / -.074 (.010 / .027 / .018), `passed_on` -.006 / -.076 / -.050 (.003 / .011 / .007), `hand` -.007 / -.010 / -.006 (.009). And farther ahead, all that the stretches before have taught counted,
   somebody who has lived in a world leaves .039 / -.027 / -.105 (.01 / .03 / .04) less unforeseen than a newborn there, against .024 / .056 / .068 (.01 / .03 / .03) with the eye as it is: where a visit was on average in
   former stretches is a worse place to see from than its first sight of the present one.
+* Out in this form, though it is the first change that makes what a visit teaches last longer and pass on farther in both trials: *one tongue for all wirings.* One of four stretches is seen once more at every fourth moment
+  as a body with other wires would have seen it (another size, turned, mirrored, in other colours; numbers in another order and with the other sign; other signs; other layers of a board), and the upper two levels are to say
+  the same of both, but for the four slots kept for the hand. Counted anew, `lasting` +.019 / .027 / .027 (.004 / .007 / .011) on a and +.006 / .021 / .017 (.002 / .006 / .012) on b; `passed_on` +.018 / .014 / .015 (.005
+  / .004 / .008) and +.009 / .021 / .019 (.003 / .004 / .006), twice what it was over all levels; `passed_back` +.009 / .013 / .015 (.003 / .005 / .005) and +.007 / .025 / .020 (.001 / .004 / .003); `hand` +.011 / .008 / .011
+  (.005 / .003 / .003) and +.030 / .040 / .026 (.007 / .013 / .010); `taught` -.008 / +.020 / +.026 (.010 / .009 / .007) and -.018 / +.014 / +.028 (.011 / .011 / .007). But `rank` -8.5 / -14.4 / -15.0 (2.8 / 2.9 / 2.8) and
+  -8.5 / -18.1 / -16.1 (2.0 / 3.0 / 2.1), `far` -.014 / -.032 / -.058 (.006 / .012 / .018) and -.008 / -.021 / -.030 (.012 / .012 / .017), and `alone` -.033 / -.039 / -.057 (.010 / .012 / .015) and -.025 / -.018 / -.006
+  (.013 / .013 / .017): a part of what it wins is that the slow weights foresee less. The lesson has a hole: two sights agree better already when less is said of them. (Of the 200 updates one on a and two on b were thrown away
+  in the copies with the lesson, because a stretch without a sure moment gave no number.)
+* Out, in both its forms: *a thread that remembers where it went astray.* The upper two levels foresee from an anchor that is three to five ticks old in the middle, up to sixteen, and make no use of what they have seen since
+  then; the plastic connections were used up as a short memory for that. So every level carried what had gone astray of its thread along beside it, slot by slot, until its next anchor, and the law heard only what was new
+  beyond it. One moment ahead that did what it was made for: `taught` +.018 / .094 / .085 (.003 / .014 / .015) on a and +.011 / .084 / .074 (.003 / .014 / .016) on b; in the second form, in which the field no longer hears
+  its own last words, +.011 / .068 / .049 (.004 / .009 / .008) and +.004 / .049 / .033 (.004 / .008 / .009). But what decides hardly moved: `lasting` over all levels +.001 (.003) and +.007 (.004), then +.003 (.002) and +.006
+  (.006); `passed_on` +.002 (.001) and +.007 (.002), then +.001 (.002) and +.007 (.002). And farther ahead the second form was worse, `far` .000 / -.011 / -.011 (.002 / .004 / .007) and -.008 / -.020 / -.023 (.006 / .009 /
+  .014). Both copies were read with the running numbers of the eye counted anew. A long memory of what went wrong a moment ago helps the next moment and nothing beyond it.
 * Out: *a body finds out sooner what its hand does*: four guesses side by side about what every number of a sight answers to, three of them with one course over the moments after a move that all fingers share, mixed and
   believed as far as three quarters of the past foretell the fourth. At chapter 2157 on a: `told` +.008 / .005 / .006 (.013), `found` +.011 / .008 / .008 (.019), `hand` +.002 / -.006 / -.004 (.005 / .010 / .006): not
   ahead in what it was made for. `lasting` +.005 / .014 / .007 (.002 / .003 / .005) only because the slow weights foresee less: `alone` -.007 / -.032 / -.051 (.004 / .010 / .012), `far` -.004 / -.023 / -.019 (.004 /
@@ -176,9 +190,10 @@ on the CPU, from the pushed branches to the saved end of a short session of 25 c
 are, nobody has measured. There the mind has up to 384 bodies and learns from 64 stretches at once on each GPU, gone through again as often
 as the time allows, four times at most. Once it lives there, that is the life; what goes on here serves to try changes.
 
-**Next.** *A thread that remembers where it went astray* (being tried; not in the life). The upper two levels foresee from an anchor that is three to five ticks old in the middle, up to sixteen, and what they have
-seen since then they do not use. So of what the slow weights leave unforeseen there from one moment to the next, 40 to 45 % in worlds the mind has never seen would be spared by a single number: how much of the last
-deviation is still there a moment later. The plastic connections, all they learn in a visit counted, spare 30 %: they were used up as a short memory for that, and this is why what they say holds for one moment and is worth
-nothing after four. Now every level carries what has gone astray of its thread along beside it, slot by slot, coming back at a pace of its own, until the next anchor; the law hears only what is new beyond that. Before
-anything has been learned about it, `taught` is ahead by .047 / .050 on the upper two levels (439 stretches of part a), `lasting` by .006 / .003 and `passed_on` by .002 / .001. After it `ranks`: nobody can tell from a
-visit's own past which hand *pays* more (cosine -.08 to +.02), but which one does what is wished can be told (.12 to .29), so goals of its own are where ghosts can learn to choose first.
+**Next.** *One tongue in which saying less wins nothing* (being tried; not in the life): what two kinds of wires do not have in common is counted along every direction in which a level moves alike, however loud it is, so
+a level that falls silent where it fails wins nothing by it. Then *the visit's own mean.* The directive takes it off before anything is measured; the program takes off the mean of 64 moments in a row, with no more than
+two glimpses of other times of the visit beside them. So the test against collapse presses every level to fill its 128 directions with what comes and goes within a stretch, and what lasts longer counts for nothing. Of a
+sight itself 78 % is still there one moment later in worlds of pictures and 76 % in worlds of signs, 31 and 40 % after sixteen moments; of what the uppermost level shows of it 57 and 23 %, then 9 and 5 %: the level that
+is to look farthest shows the least of what lasts. A small lesson (60 updates of 16 stretches, read on 439 stretches of part a) with the mean of other times of the visit in its place: `passed_on` +.008 / .006 / .007
+(.003 / .003 / .002), `lasting` +.004 / .003 / .012 (.004 / .004 / .008), `ranks` +.014 (.003), `far` -.003 / -.011 / -.032 (.004 / .008 / .017). After it `ranks`: nobody can tell from a visit's own past which hand
+*pays* more (cosine -.08 to +.02), but which one does what is wished can be told (.12 to .29), so goals of its own are where ghosts can learn to choose first.
