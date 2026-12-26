@@ -52,7 +52,7 @@ class Resting:
     def take(self, mind: Mind):
         pass
 
-    def collect(self) -> list:
+    def collect(self, meanwhile=None) -> list:
         return []
 
     def end(self):
@@ -100,7 +100,7 @@ class Witness(Life):
     def meet_pack(self, p: dict):
         visits, at, name = self.seat["visit"], p["at"], p["name"]
         self.part.setdefault(kind_of(name), self.share_out(kind_of(name), p["family"]))
-        self.told_of[p["id"]] = {"name": name, "family": p["family"], "part": self.part[kind_of(name)], "litter": bool(p["one"]), "stays": bool(p.get("stays"))}
+        self.told_of[p["id"]] = {"name": name, "family": p["family"], "part": self.part[kind_of(name)], "litter": bool(p["one"])}
         self.pack_of.update({v: p["id"] for v in visits[at].tolist()})
         self.first.update({visits[b].item(): visits[self.seat["twin"][b]].item() for b in at.tolist() if self.seat["twin"][b] >= 0})
 
@@ -120,8 +120,6 @@ class Witness(Life):
         for q in sorted(set(self.part.values())):
             packs = {i: x for i, x in self.told_of.items() if x["part"] == q}
             mine = {v for v, i in self.pack_of.items() if i in packs}
-            apart = {self.pack_of[v] for (v, _), r in all_.items() if v in mine and not r.get("stays")}    # where a world did not keep them alike, a pack that was to stay went on like the others
-            packs = {i: {**x, "stays": x["stays"] and i not in apart} for i, x in packs.items()}
             part = {"packs": packs, "pack": {v: self.pack_of[v] for v in mine}, "first": {v: w for v, w in self.first.items() if v in mine}, "came": {key: w for key, w in self.came.items() if key[0] in mine}}
             known = lambda v, k: not k or past(part, all_, v, k) is not None                   # noqa: B023, E731
             out.append({**part, "stretches": {(v, k): {n: x for n, x in r.items() if n not in ("state", "codes", "feats")} if known(v, k) else r for (v, k), r in all_.items() if v in mine}})
@@ -134,7 +132,7 @@ class Newcomer(Witness):
     @staticmethod
     def _carry(kept: dict) -> list:
         grown = Witness._carry(kept)
-        kept.update(packs=[], beside={}, behind=[])
+        kept.update(packs=[], beside={})
         return grown
 
     def crossings(self) -> list:
@@ -180,14 +178,13 @@ def holds(part: dict) -> tuple:
     return len(part["stretches"]), sum(len(keys) - 1 for keys in apart.values()), len({part["pack"][first] for first, _ in apart})
 
 
-def lay(path: str, folder: str, seed: int, chapters: int, leave: float, workers: int, going: bool = False):
-    """going: the packs of the checkpoint live on where they are, and all that they live is one part."""
-    life = (Witness if going else Newcomer).take_up(path, workers=workers, room=6e9, leave=leave)
+def lay(path: str, folder: str, seed: int, chapters: int, leave: float, workers: int):
+    life = Newcomer.take_up(path, workers=workers, room=6e9, leave=leave)
     life.begin_aside(seed)
     torch.manual_seed(seed)
     began, chapter, parts = life.count["chapter"], 0, []
     try:
-        while chapter < chapters or not going and any(np.less(holds(p), (STRETCHES, PAIRS_OF, PACKS)).any() for p in parts):
+        while chapter < chapters or any(np.less(holds(p), (STRETCHES, PAIRS_OF, PACKS)).any() for p in parts):
             _, spent = life.go_on()
             chapter, parts = chapter + 1, life.parts()
             print(f"{chapter}: stretches, partings, packs with partings", *(holds(p) for p in parts), f"| {len(life.packs)} packs, {len({x['family'] for x in life.told_of.values()})} families,", f"{sum(spent.values()):.0f} s", flush=True)
@@ -196,7 +193,7 @@ def lay(path: str, folder: str, seed: int, chapters: int, leave: float, workers:
     finally:
         life.finish()
     os.makedirs(folder, exist_ok=True)
-    for name, p in zip(["going"] if going else "ab", parts):
+    for name, p in zip("ab", parts):
         with open(os.path.join(folder, name + ".pkl"), "wb") as f:
             pickle.dump({**p, "chapter": began, "name": name}, f, 5)
         print(name, holds(p), len(p["packs"]), "packs in", len({x["name"] for x in p["packs"].values()}), "worlds of", len({x["family"] for x in p["packs"].values()}), "families", flush=True)
@@ -510,31 +507,6 @@ def beside(one: dict, other: dict | None = None) -> dict:
     return out
 
 
-def halves(r: dict, signs: tuple = ("found", "lasting", "told", "hand", "same", "within", "ranks")) -> str:
-    """Packs that stay beside those that do not, in the same families: how far the former are ahead there, and how sure that is. Every pack is one witness."""
-    rows = []
-    for sign in signs:
-        by = {}
-        for k, v in (sums(r, sign) if sign in SUMS else r["signs"]["ranks"] if sign == "ranks" else by_stretch(r, sign)).items():
-            by.setdefault(r["pack"][k[0]], []).append(v)
-        if sign in SUMS:                                                                       # where there is next to nothing to be told, not everything hangs on it
-            least = .01 * np.median([np.sum(v, 0)[1] for v in by.values()], 0)
-        packs = {i: np.sum(v, 0)[0] / (np.sum(v, 0)[1] + least) if sign in SUMS else np.array([(s := np.sum(v, 0))[0] / max(np.sqrt(s[1] * s[2]), 1e-9)]) if sign == "ranks" else np.mean(v, 0) for i, v in by.items()}
-        both = [f for f in {r["packs"][i]["family"] for i in packs} if len({r["packs"][i]["stays"] for i in packs if r["packs"][i]["family"] == f}) == 2]
-        mine = sorted(i for i in packs if r["packs"][i]["family"] in both)
-        if len(mine) < len(both) + 3:
-            continue
-        y, stays = np.stack([packs[i] for i in mine]), np.array([float(r["packs"][i]["stays"]) for i in mine])
-        there = np.array([[r["packs"][i]["family"] == f for f in both] for i in mine], float)
-        a = np.column_stack([stays, there])
-        way = np.linalg.solve(a.T @ a, a.T)
-        ahead, left = way @ y, y - a @ (way @ y)
-        sure = np.sqrt(np.square(left).sum(0) / (len(mine) - a.shape[1]) * np.linalg.inv(a.T @ a)[0, 0])
-        show = lambda v: "/".join(f"{x:+.3f}" for x in v)                                      # noqa: E731
-        rows.append(f"{sign:8s} those that stay {show(y[stays > 0].mean(0))}, the others {show(y[stays == 0].mean(0))}; ahead by {show(ahead[0])} +- {show(sure)} ({int(stays.sum())} and {int((1 - stays).sum())} packs of {len(both)} families)")
-    return "\n".join(rows)
-
-
 def table(one: dict, other: dict | None = None) -> str:
     show, rows = lambda v: "/".join(f"{x:+.3f}" if abs(x) < 10 else f"{x:.1f}" for x in v), []                                                                                                # noqa: E731
     for sign, (a, z, d, sure, many) in beside(one, other).items():
@@ -549,7 +521,6 @@ def main():
     a.add_argument("paths", nargs="+")
     a.add_argument("--seed", type=int, default=0)
     a.add_argument("--chapters", type=int, default=32, help="how long the mind lives beside its life at least")
-    a.add_argument("--going", action="store_true", help="the packs of the checkpoint live on where they are, and nothing begins anew")
     a.add_argument("--mean", action="store_true", help="read not the newest weights but their mean")
     a.add_argument("--leave", type=float, default=2.2, help="gigabytes of memory that new worlds leave to others")
     a.add_argument("--workers", type=int, default=os.cpu_count())
@@ -563,7 +534,7 @@ def main():
     os.environ["LIQUID_MIND_DATA"] = os.path.abspath(a.data or os.path.join(os.path.dirname(a.paths[0]) or ".", "data"))
     torch.set_num_threads(a.threads)
     if a.what == "lay":
-        lay(*a.paths, a.seed, a.chapters, a.leave * 1e3, a.workers, a.going)
+        lay(*a.paths, a.seed, a.chapters, a.leave * 1e3, a.workers)
     elif a.what == "learn":
         learn(*a.paths, a.seed, a.updates, a.hands, a.size, a.also)
     elif a.what == "on":
@@ -575,7 +546,7 @@ def main():
         got = {**read(slow["slow"], part), "chapter": slow["chapter"], "path": a.paths[0]}
         with open(out, "wb") as f:
             pickle.dump(got, f, 5)
-        print(table(got), *([halves(got)] if any(x.get("stays") for x in part["packs"].values()) else []), sep="\n", flush=True)
+        print(table(got), flush=True)
     else:
         got = []
         for path in a.paths:

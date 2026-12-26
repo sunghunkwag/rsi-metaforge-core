@@ -67,7 +67,7 @@ class Life:
         self.bold = {}                                                                         # family -> how far away a goal may lie there
         self.homes = {}                                                                        # family -> helpers that have its engine
         self.been = {}                                                                         # name -> family, whether the body had joints, pieces of its sight, fingers: worlds with one body in which it has been
-        self.packs, self.fresh, self.workers, self.behind = [], [], workers, []               # behind: worlds that a staying pack has just left, for the next one to enter them
+        self.packs, self.fresh, self.workers = [], [], workers
         self.most = seats                                                                      # so many bodies may be about; there can be more seats than that, from another machine
         self._rooms()
 
@@ -149,17 +149,9 @@ class Life:
         return out
 
     def open(self, room: int) -> int:
-        """Sends a helper to open a world, now and then one in which the mind goes back to where it has been farthest; how many bodies it will probably take. Half of the packs stay: they are one life with several
-        futures, and leave only when their past can no longer be gone through again in time. The next pack enters the same world, wired anew, and the one after that another world."""
-        here = self.packs + self.coming
-        stays, again = 2 * sum(p.get("stays", False) for p in here) < len(here), False
-        self.behind = [(f, n) for f, n in self.behind if self.times.get("! " + n, 0) < 3]
-        fits = [i for i, (_, n) in enumerate(self.behind) if 2 * self.known.get(n, 1) <= min(room, 32)]
-        if stays and fits:
-            (family, name), again = self.behind.pop(fits[0]), True
-        else:
-            family, name = self.choose()
-        way = None if stays else self.ways.some(family, self.dice)
+        """Sends a helper to open a world, now and then one in which the mind goes back to where it has been farthest; how many bodies it will probably take."""
+        family, name = self.choose()
+        way = self.ways.some(family, self.dice)
         if way is not None:
             name = way["name"]
         players, (slow, ram) = way["players"] if way else self.known.get(name, 1), self.known.get(family, (.001, 30.))
@@ -175,8 +167,7 @@ class Life:
         p = {"family": family, "name": name, "id": self.count["packs"], "hand": min(homes, key=lambda h: load[h]), "n": worlds * players, "cost": slow * worlds * players, "ram": ram * worlds,
              "back": way and way["number"]}
         self.count["packs"] += 1
-        p["stays"], p["again"] = stays and worlds > 1 and name not in self.ways.wild, again
-        p["road"], litter = len(way["ticks"]) if way else 0, worlds if (p["stays"] or self.dice.random() < .5) and name not in self.ways.wild else 2    # one life with several futures; or two bodies that part once, among others
+        p["road"], litter = len(way["ticks"]) if way else 0, worlds if self.dice.random() < .5 and name not in self.ways.wild else 2    # one life with several futures; or two bodies that part once, among others
         p["term"], p["asked"] = self.crew.term[p["hand"]], self.crew.ask(p["hand"], "open", p["id"], name, worlds, litter if worlds > 1 else 0, int(self.dice.integers(2 ** 31)), most, SIGHTS, way,
                                                                        int(np.clip(.03 / max(p["cost"], 1e-6), 4, 64)))
         self.coming.append(p)
@@ -196,7 +187,6 @@ class Life:
         s["last"][at], s["turn"][at], s["turned"][at], s["lost"][:, at], s["run"][:, at] = -1, 4, 4, False, 0
         s["where"][at, :p["sights"]] = p["where"]
         p["one"] = p["litter"] == p["worlds"]
-        p["stays"] = p["stays"] and p["one"] and not p.get("led")                              # where somebody else moves the hand there is one future only
         s["part"][at] = self.dice.integers(16, 40) + (0 if p["one"] else T * min(int(self.dice.geometric(.5)) - 1, 3))    # when those that were one go separate ways: within a stretch
         s["led"][at] = p.get("led", False)                                                     # here somebody else moves the hand, at least now and then, and the mind watches
         s["own"][at] = (self.dice.random(b) < .5) & ~s["led"][at]                              # half of the bodies have goals of their own
@@ -265,8 +255,8 @@ class Life:
         moves = lambda p: p["road"] + p["steps"]                                                                                                                                               # noqa: E731
         long, spent = lambda p: moves(p) * p["pace"] if "pace" in p else p["took"] + moves(p) * p["cost"], np.zeros(self.hands)                                                                # noqa: E731
         for p in sorted((p for p in self.packs if p["rests"] is not None), key=lambda p: (-p.get("waited", 0), long(p))):
-            if long(p) >= GATHER:                                                              # they go on apart for good, and those that stay leave
-                p["one"], p["rests"], p["long"] = False, None, True
+            if long(p) >= GATHER:                                                              # they go on apart for good
+                p["one"], p["rests"] = False, None
                 continue
             goes = not spent[p["hand"]] or spent[p["hand"]] + long(p) < np.clip(.4 * self.lived, GATHER, 2 * GATHER)    # no world moves meanwhile
             self.note(gathers=goes)
@@ -321,11 +311,6 @@ class Life:
             if isinstance(held, float):
                 self.crew.held[p["hand"]] = held
 
-    def left_behind(self, p: dict):
-        """The next pack enters the world of one that stayed, wired anew."""
-        if p.get("stays") and not p["again"]:
-            self.behind.append((p["family"], p["name"]))
-
     def relieve(self) -> bool:
         """What engines load stays with a helper for good. The one with most of it takes no more worlds, and when its last one is closed another helper takes its place. Gives back whether that cannot wait."""
         if self.sealed is not None and not any(p["hand"] == self.sealed for p in self.packs):
@@ -344,7 +329,6 @@ class Life:
             print(f"  the worlds hold {self.crew.held.sum():.0f} MB, {free:.0f} are left; the worlds of one helper are left", flush=True)
             for p in [p for p in self.packs if p["hand"] == self.sealed and not p["done"]]:
                 p["done"] = True
-                self.left_behind(p)
         return short
 
     def flee(self):
@@ -359,8 +343,6 @@ class Life:
         """Packs whose helper is not the one that opened them are lost."""
         for p in self.packs:
             if p["term"] != self.crew.term[p["hand"]] and not p.get("broken"):
-                if not p["done"]:
-                    self.left_behind(p)
                 p["done"] = p["broken"] = True
         self.crews = [[p for p in self.packs if p["hand"] == h and not p["done"]] for h in range(self.hands)]
 
@@ -378,7 +360,7 @@ class Life:
                 self.ways.wild.add(p["name"])
             elif i in self.crew.fatal:
                 self.shun(p["name"])
-            p["one"], p["rests"], p["long"] = came and told["left"] < LEFT, None, came and told["left"] >= LEFT    # where every time costs memory that never comes back, this was the last
+            p["one"], p["rests"] = came and told["left"] < LEFT, None                          # where every time costs memory that never comes back, this was the last
             self.note(gathered=came)
         self.going = []
         for p, told in [(p, self.crew.answer(p["asked"])) for p in self.coming]:
@@ -973,7 +955,7 @@ class Life:
                  "drawn": np.packbits(w["drawn"][:, b, :joints or 1]),
                  "before": None if f["age"][i] == 0 else np.concatenate([f["turn"][i, None, :joints], f["turned"][i, :, :joints]]) if joints else f["last"][i].copy(), "free_t": None, "codes": f["codes"][i * n:i * n + n].copy(),
                  "feats": f["feats"][i], "signs": p["signs"][i * n:i * n + n].cpu().numpy().astype(np.int8), "state": {k: (f["state"][k][:, i] if k in PER_LEVEL else f["state"][k][i]).copy() for k in STATE},
-                 "own": bool(s["own"][b]), "stays": bool(p.get("stays", False)), "led": w["lent"][:, b].copy(), "want": fold(w["want"][:, b]), "aim": fold(w["aim"][:, b]), "offer": f["offer"][i].astype(np.float16), "offer_lasts": f["offer_lasts"][i].astype(np.float16), "moved": f["moved"][i].astype(np.float16)}
+                 "own": bool(s["own"][b]), "led": w["lent"][:, b].copy(), "want": fold(w["want"][:, b]), "aim": fold(w["aim"][:, b]), "offer": f["offer"][i].astype(np.float16), "offer_lasts": f["offer_lasts"][i].astype(np.float16), "moved": f["moved"][i].astype(np.float16)}
             r.update({k: w[k][:, b].copy() for k in ("round", "dt", "gain", "cost", "ended", "jump", "sure", "count", "logp", "acts", "err", "deep", "keen", "called", "asked", "apt", "hit", "brought", "begun")})
             if s["masked"][b]:
                 ft, fs = np.nonzero(w["free"][:, b])
@@ -1014,13 +996,7 @@ class Life:
             p["was"] = p.get("mark", (1.,))
         here = np.array([p["cost"] / p["n"], p["ram"] / p["worlds"]])
         self.known[p["family"]] = tuple((.7 * np.array(self.known.get(p["family"], here)) + .3 * here).tolist())
-        if p.get("stays") and not p["one"] and not p.get("long"):                              # a world that takes another course each time: this pack goes on like the others
-            p["stays"] = False
-        p["done"] = p["windows"] >= 2 and p["stale"] >= 3 and (not p.get("stays") or p.get("long", False)) or p["windows"] * T >= LONGEST
-        if p["done"]:
-            self.left_behind(p)
-        if p.get("stays"):
-            self.note(stayed=p["windows"] * T)
+        p["done"] = p["windows"] >= 2 and (p["stale"] >= 3 or p["windows"] * T >= LONGEST)
         if p["done"] and s["own"][at].any():
             bold = np.log(s["bold"][at[s["own"][at]]]).mean()
             self.bold[p["family"]] = float(np.exp(.5 * np.log(self.bold.get(p["family"], 1.)) + .5 * bold))
@@ -1176,7 +1152,7 @@ class Life:
             self.count["aside"] = self.count["chapter"]
         home = lambda x: {k: v.cpu() if isinstance(v, torch.Tensor) else v for k, v in x.items()}                                                                                            # noqa: E731
         kept = {"cfg": self.cfg, "slow": self.pushers.keep(), "chance": (torch.get_rng_state(), self.dice.bit_generator.state, torch.cuda.get_rng_state(self.device) if self.device.type == "cuda" else None),
-                "count": self.count, "times": self.times, "known": self.known, "behind": self.behind, "bold": self.bold, "homes": self.homes, "seat": self.seat, "state": home(self.state), "paper": self.paper,
+                "count": self.count, "times": self.times, "known": self.known, "bold": self.bold, "homes": self.homes, "seat": self.seat, "state": home(self.state), "paper": self.paper,
                 "fresh": self.fresh, "memory": self.memory, "skills": self.skills, "done": self.done, "library": self.library, "ways": self.ways, "been": self.been, "beside": self.beside, "places": self.places.keep(), "notes": self.lies[0].keep(), "given": self.lies[1].keep(),
                 "elders": {k: (e["made"], {n: v.cpu().numpy() for n, v in e["mind"].state_dict().items()}) for k, e in self.elders.items()}}
         kept["packs"] = [({**home(p), "feats": p["feats"][p["touched"]].cpu()}, self.crew.answer(i)) for p, i in [(p, self.crew.ask(p["hand"], "keep", p["id"])) for p in self.packs]]
@@ -1196,7 +1172,6 @@ class Life:
         """What a checkpoint of an earlier program lacks is added, so that the same life goes on in the grown one. Gives back what was added."""
         grown, memory = [], kept["memory"]
         kept.setdefault("bold", {})                                                            # from before a goal could lie farther away than ghosts run
-        kept.setdefault("behind", [])                                                          # and before half of the packs stayed
         kept["state"] = {k: torch.as_tensor(v) for k, v in mended(kept["state"]).items() if k in STATE}    # what the program has ceased to keep is gone
         for p, _ in kept["packs"]:
             p.setdefault("used", torch.zeros(len(p["codes"])))
@@ -1325,7 +1300,7 @@ class Life:
         tidy()
         if kept["cfg"]["again"]:                                                               # what another machine had time for is no measure for this one
             kept["count"]["again"] = float(kept["cfg"]["again"])
-        for k in ("cfg", "count", "times", "known", "bold", "homes", "seat", "state", "paper", "fresh", "memory", "skills", "done", "library", "ways", "been", "beside", "behind"):
+        for k in ("cfg", "count", "times", "known", "bold", "homes", "seat", "state", "paper", "fresh", "memory", "skills", "done", "library", "ways", "been", "beside"):
             setattr(self, k, kept[k])
         self.most = wished or self.cfg["seats"]
         self.seat, self.paper, self.state = {**self._blank_seat(), **self.seat}, {**self._blank_paper(), **self.paper}, {k: v.to(self.device) for k, v in self.state.items()}
