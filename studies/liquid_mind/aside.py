@@ -34,7 +34,7 @@ from .ways import Ways                                                          
 STRETCHES, PAIRS_OF, PACKS = 1000, 150, 50                                                     # what a part has to hold at least: stretches, partings of a copy from the first of its body, and packs in which there are such
 LEARNED = ("weight", "mean", "first", "second", "buffer", "steps")
 BODIES, ASKED_AT, DONORS, TIMES = 24, 16, 3, 3                                                 # bodies gone through side by side; pairs of moments for each pair of stretches; earlier stretches, and other visitors; and how often a parting is asked
-SIGNS = ("same", "told", "found", "hand", "whose", "ranks", "within", "lasting", "passed_on", "passed_back", "far", "slots", "rank")
+SIGNS = ("same", "told", "found", "hand", "whose", "ranks", "within", "lasting", "passed_on", "passed_back", "far", "alone", "taught", "slots", "rank")
 
 
 # --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- laying aside
@@ -450,7 +450,9 @@ def read(slow: dict, part: dict) -> dict:
 
 # --------------------------------------------------------------------------------------------------------------------------------------------------------------------- one beside the other
 SUMS = ("within", "lasting", "passed_on", "passed_back", "hand")                               # signs that are a share of sums: of what is unforeseen in all stretches together, as in the log
-WHOLE = ("far", "ranks", "rank", "slots")                                                      # and what can only be told of all of them together
+WHOLE = ("far", "alone", "taught", "ranks", "rank", "slots")                                   # and what can only be told of all of them together
+# Of what is unforeseen there is the less to be spared the better the slow weights foresee: a share of it grows when these grow worse. So beside the shares stands how much of all that the latents do is foreseen from one
+# step to the next: by the slow weights alone, and with what the visit has taught
 
 
 def sums(r: dict, sign: str) -> dict:
@@ -482,6 +484,12 @@ def whole(r: dict, sign: str, but=None) -> np.ndarray:
         s = sum((v for k, v in r["signs"]["ranks"].items() if world_of(r, k[0]) != but), np.zeros(3))
         return np.array([s[0] / max(np.sqrt(s[1] * s[2]), 1e-9)])
     spread = {i: x for i, x in r["spread"].items() if kind_of(r["packs"][i]["name"]) != but}
+    if sign in ("alone", "taught"):
+        left = {}
+        for (v, _), x in r["signs"]["within"].items():
+            left[r["pack"][v]] = left.get(r["pack"][v], 0) + x[int(sign == "alone")]
+        left, size = (sum(x) for x in zip(*((left[i], np.trace(x, axis1=1, axis2=2)) for i, (x, _) in spread.items() if i in left)))
+        return 1 - np.append(left, left.sum()) / np.append(size, size.sum())
     if sign == "far":                                                                          # how much of what the latents do is foreseen at any distance, every moment of every pack counted once
         off = {}
         for (v, _), x in r["signs"]["far"].items():
