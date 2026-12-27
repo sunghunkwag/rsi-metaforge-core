@@ -2,6 +2,27 @@
 
 What `NOW.md` tells in a line each, with all that was read. The newest come first.
 
+Stays: *habits* (`habits.py`). When copies of one body go separate ways they stand at the same place, so what one of them gets more than the others was brought by its hand. A habit is a straight law over the words of the
+hands and how hard they press, learned by one rule in every world from nothing but the partings of the visit: what a hand of two moments has brought within eight, copy against copy. It is believed as far as it has told
+beforehand, stretch by stretch, which copy would get more. Only bodies that play for points have one. Where there is a habit, the best of the eight chances is chosen by it, and by what the ghosts foresee only among hands
+it holds for alike; at a parting only the first copy asks it, the others try something else for a while. *The trial*: the mind of chapter 2724 lived 64 worlds of 19 families, every one of them twice side by side with the
+same wires, the same accidents and four futures of one life, once with habits and once without, 8 stretches long, nobody learning with the slow weights. From the third stretch on those with habits get +.180 (.082) more,
+in spreads of what a stretch brings in that world, over the 55 worlds that gave anything at all; in 64 other worlds of 20 families +.166 (.073), again 55 with gains; the world in the middle only +.05 and +.01, for the
+gain lies in the half of them where habits come to be. Where a habit came to be +.38 (.13) in 27 worlds and +.32 (.12) in 29, where none did -.01 (.09) and -.00 (.07). A stretch brought in Hopper 185 and not 45, in
+MetaWorld's ReachWall 338 and not 77, in Reacher -37 and not -222, in Pusher -63 and not -105, on the racetrack 101 and not 48, in NetHackScore .07 and not -.50. It did harm in CrafterReward (-.58, not .49), a muscle
+hand with a cube (-12.0, not -1.3) and Doom's RocketBasic (.04, not .80). Slots, rank and far are the same mind's in both; what they do once the mind learns from such lives, the next push will show.
+
+What had been asked before that trial. *Which credit tells most*: on 53 worlds of the life's memory the hands of two moments and what came within eight tell the next parting with r .158 (.036), and what the first hand
+after the parting brings within 24 moments with .433 (.065); hands of four moments and 24 moments of credit .089 and .226. *Habits that hear where what the hand moves stands, and how fast it goes*: -.009 (.019) and -.016
+(.013) for the next eight moments, -.140 (.077) and -.033 (.052) for the first hand: worse. *A body's own past as evidence*: .090 (.036) and .086 (.080) against .158 and .433 from copies, and both together tell less than
+copies alone. *Copies that have parted for good*: .074 (.063). *Loops without a mind, three seeds each*: habits always believed do harm where nothing is to be found, those believed by evidence do not; with only half of
+the copies going by habit the gain is half (Walker2d +1.37 spreads and not +2.39, Hopper +.73 and not +1.63); a law ten times as firm does as well (+2.48, +1.69); taking off what a hand is not sure to bring does a little
+worse (+2.21, +1.44).
+
+What stands in the way of more habits: *about half of all worlds do not let their copies come together again and again.* The one that has come farthest is reached by a new engine that makes all of its moves once more. In
+an Atari machine that takes 5 to 9 seconds after a few stretches, in a body of muscles 4 to 7, and there some 100 MB are lost each time that never come back. Such copies go separate ways for good after two to four
+stretches, and then nothing more is found out.
+
 Out after the first trial: *every visit counts the same in foresight.* The lesson of foresight pools the squared errors of all bodies, so that a few quiet families have less than a hundredth of the say. One of two copies
 of chapter 2724 weighed every body by how much changes in its own visit. After 200 updates, as the life has it, on part a of the third set, pack by pack (63 packs), it is ahead in `far` by +.008/+.010/+.013
 (.006/.009/.015), all levels together +.010 (.010); by one measure for both it would be +.037 (.012), but only because its quiet packs have become 4 to 13 % quieter. Alone +.025 (.009), with the connections taught +.001

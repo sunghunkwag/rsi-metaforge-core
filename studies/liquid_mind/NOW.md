@@ -109,6 +109,9 @@ read on part b. The numbers say by how much the change is ahead on the three lev
 
 What stays:
 
+* *Habits* (`habits.py`): what a hand has brought when the copies of a body parted, copy against copy, leads the hand at the next choice, as far as it has told beforehand what came. The mind lived 64 worlds twice side by
+  side, with and without: from the third stretch on +.18 (.08) spreads more of what a stretch brings, in 64 other worlds +.17 (.07); where a habit came to be +.38 (.13) and +.32 (.12), where none did nothing. Hopper 185
+  a stretch and not 45, ReachWall 338 and not 77, Reacher -37 and not -222. It is the first thing in this mind that makes a body get more because of what it has lived in that visit.
 * *The word of a finger has no part in the straight way of the hand* (`straight` in `mind.py`): in a world that is new to the mind, what a finger brings about is told truly by its table and by what is seen through the
   hand, hardly ever by the sixteen numbers that the mind writes into its code. `told` +.005 / .004 / .003 (.002 / .002 / .001) and +.001 / .003 / .002 (.001), `found` +.005 / .004 / .004 (.002) and .000 / +.002 / +.001
   (.001), `hand` +.001 (.001) on every level both times, `far` +.001 / .005 / .012 (.001 / .002 / .004) and -.001 / +.003 / +.015 (.003 / .002 / .004), `rank` and `slots` as they were; one step ahead, with what the visit
@@ -126,6 +129,8 @@ What stays:
 
 What is out:
 
+* Three probes on habits: *they hear where what the hand moves stands and how fast it goes*, -.14 (.08) of what the first hand after a parting brings; *a body's own past* as evidence beside its copies, .26 against .43;
+  *copies that have parted for good*, .07 (.06).
 * *Quick hands* (half of the packs, chapters 2426 to 2724: as long as nothing is known of the hand, chance goes on to another finger after a moment or two): told of the next moment +.013 (.002) after one stretch, then
   +.012 / +.006 / -.009 (.007 / .008 / .012); not ahead in the second of three gatherings; bodies with joints get less meanwhile, -.32 (.12) of a rank within their family.
 * Four probes: *hope hears what has come lately*, +.037 of what comes against +.067 without it in 18 worlds; *connections speak up*, 10 % less left unforeseen one step ahead and nothing farther on; *an echo of what was
@@ -231,5 +236,5 @@ as the time allows, four times at most. Once it lives there, that is the life; w
 part, the law that the visit has taught tells .083 of what sets them apart 1 to 32 moments later (14 worlds, part a of the third set); told by four traces, as it is handed on now, .048, and the mind tells .042. What is
 lost is lost far ahead (.077 against .016 after 16 to 32 moments), because all words fade alike there. So every trace is to have a table of its own.
 
-*Habits.* What the hands have brought at the partings of a visit, copy against copy, tells what they bring at the next one: in the life's own memory r = +.25 (.09) in 17 worlds with buttons, +.04 (.15) in 12 with joints;
-in fresh packs +.4 to +.6 in highway and Freeway, nothing in Reacher. Hope tells next to nothing of it. If that holds in more worlds, a body will lean to what has paid when its copies parted.
+*More habits.* About half of all worlds do not let their copies come together again and again: all moves are made once more in a new engine, and in machines of Atari, muscles, Doom that takes too long or loses memory.
+Whatever makes that cheaper gives habits to more worlds.
