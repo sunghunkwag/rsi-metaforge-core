@@ -126,6 +126,10 @@ What stays:
 
 What is out:
 
+* *A spot that learns to follow oneself* (a small net taught by where the pictures of copies first differ), before a trial: at partings +.0006 (.0057) with the place it finds, and even with the true place out of the
+  memory of sixteen Atari machines the fingers would tell no more than +.04 (median .005) of what sets copies apart there.
+* Three probes on the hand: *believed as far as it has just answered* +.011 / +.002 / -.056 (.017 / .011 / .027) over 1 / 4 / 16 moments; *a finger does more in a moment that lasts longer* -.011 / -.010 / -.007 (.003),
+  at partings -.019 (.008); *where one stands decides what a finger still does* +.006 (.007).
 * *What a hand has done wears off* (stopped before its trial was over): independent readers found that the fingers' tables feed themselves where they wear off as well; with the wear for the hand's own numbers alone the
   same weights foresee no better: `alone` -.000 / -.003 / -.004 (.000 / .002 / .003), `far` +.001 / +.002 / .000 (.002 / .004 / .003).
 * *What only one copy sees is its own doing* (a probe): learned from that alone the code of the hand is believed less, .115 against .178 on 38 bodies in worlds of pictures.
@@ -216,13 +220,7 @@ on the CPU, from the pushed branches to the saved end of a short session of 25 c
 are, nobody has measured. There the mind has up to 384 bodies and learns from 64 stretches at once on each GPU, gone through again as often
 as the time allows, four times at most. Once it lives there, that is the life; what goes on here serves to try changes.
 
-**Next.** *A spot that learns to follow oneself.* In worlds of pictures the hand is as good as dead, and so goals and ghosts are no better than chance there. The key is to know where one is. Sixteen Atari games tell the
-true place of one's own figure in the memory of their machine: with it the fingers tell .1 to .55 of one's walk in twelve of them after 256 to 512 moments (Pong .55, Breakout .52, Asterix .45, Carnival .43, Freeway .38),
-and without it about nothing (`TRIALS.md`). Two finders made by hand have failed, because following is an art of its own. But copies are mirrors: where their pictures first differ after a parting, there one is, point by
-point. That happens thousands of times a day in worlds that are seen from outside, and teaches a small liquid net that lives on every cell of the picture to say where the body is, and to follow it from one mirror to the
-next. If it does, place and walk become one more piece of the sight, and the trial decides.
-
-*Hope hears what has come lately.* In a world that is new to the mind hope has the right sign and half the size of what comes, and tells .23 of it, where the plain rule that as much will come as came lately tells .32 and
+**Next.** *Hope hears what has come lately.* In a world that is new to the mind hope has the right sign and half the size of what comes, and tells .23 of it, where the plain rule that as much will come as came lately tells .32 and
 both together about .5.
 
 *Quick hands, by halves.* Since chapter 2426 half of the packs, those whose seat says `brisk`, let chance go on to another finger after a moment or two as long as nothing is known of their hands, the less so the farther

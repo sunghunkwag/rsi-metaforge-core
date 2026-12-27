@@ -2,6 +2,26 @@
 
 What `NOW.md` tells in a line each, with all that was read. The newest come first.
 
+Dropped before a trial: *a spot that learns to follow oneself.* In worlds of pictures the hand is as good as dead, and the reason seemed to be that nobody tells the mind which of all things in the picture it is itself.
+Copies are mirrors: where their pictures first differ after a parting, there one is. That taught a small liquid net that lives on every cell of 4 x 4 points (1,860 weights, learned only from what the life had lived
+itself) to say where the body is and to follow it from one mirror to the next. In sixteen Atari games from which it had never learned, and which tell the true place in the memory of their machine, it was right within 6
+of 96 points in .71 of the moments 1 to 4 after a parting, .62 after 5 to 16, .54 after 17 to 63 and .52 where there had been no mirror; .69 where it was sure of itself and .33 where not. A body is known again by its
+colours alone in .61 of all moments, by small patterns of 2 x 2 points in .66, by both in .71. A finder without any place, which only asks what in the picture answers to the hand, was right in .75 of the moments in which
+the body moved in Boxing, but in .29 / .23 / .17 / .13 in Frostbite, Seaquest, Pong and Montezuma's Revenge (chance: .02).
+
+With the place that this net finds as one gauge more, the code of the hand is believed a little more on part a (.28 -> .32, 45 bodies), but what is told of the next 1 / 4 / 16 moments stays at .002 / .004 / .005, and at
+partings it is ahead by +.0006 (.0057). Then the question that should have come first: what would a mind win that always knew where it is? With the true place, and the law of one's own steps learned as the program would
+learn it, the fingers tell -.14 of what sets two copies apart after a parting (mean of sixteen games, median -.03). When steps are counted by the ticks of the world and nobody walks farther than any copy has ever been,
+it is +.04 (median .005): .8 in Carnival, .48 in Freeway, .29 in Pong, .2 in Space Invaders and Riverraid, next to nothing or less in the eleven others, where a body that holds one button runs against walls, is thrown back or
+begins anew. One pack in eight lives in such a world. That is no way to a hand that is believed, however well the spot learns to follow.
+
+Three more probes on the hand, all on the bodies of the two new parts, with the code learned from the past of each body and asked about its next stretch. *The hand is believed as far as it has just answered*: +.011 /
++.002 / -.056 (.017 / .011 / .027) over 1 / 4 / 16 moments; a code whose size is judged by what came of its former words +.002 / +.015 / +.025 (.005 / .011 / .011); an eye that goes over to the code otherwise than by how
+far it is believed +.002 at most. *A finger does more in a moment that lasts longer*: with every word weighed by the ticks of its moment -.010 / -.001 / +.009 (.005 / .006 / .007) and -.026 (.011) at partings on a, -.011
+/ -.010 / -.007 (.003) and -.019 (.008) on b; weighed by their root about nothing. *Where one stands decides what a finger still does*: at the farthest end that was ever reached along its way a finger does less than half
+of what it does in the middle, but whoever knows that foretells the next stretch no better: +.006 (.007) of a step, ahead with .51 of the bodies and behind with .46, because the code has already learned how what it does
+fades.
+
 Stays, ahead in both trials: *the word of a finger has no part in the straight way of the hand*. What a finger brings about is told to foresight in a straight line by its table and by what is seen through the hand, and
 no longer by the sixteen numbers that the mind writes into its code; these go on being learned and are heard with the code of a move, as before. Chapter 2575, 200 updates of 32 stretches out of the life's own memory, as
 the life has it. First trial (seed 75) on a new part a (1,309 stretches, 452 partings, 66 packs in 40 worlds of 27 families), second trial (seed 77, with a counterpart of its own) on a new part b (1,308 stretches, 547
