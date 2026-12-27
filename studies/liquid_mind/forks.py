@@ -16,6 +16,7 @@ import mmap
 import os
 import pickle
 import platform
+import select
 import shutil
 import signal
 import socket
@@ -27,7 +28,9 @@ import traceback
 
 import numpy as np
 
+BESIDE = 2                              # so many futures of one world are lived side by side
 PATIENCE = 240.                         # seconds; an engine that says nothing for that long is as good as dead
+HANGS = 20                              # seconds; and so is a copy that is to live a future
 
 
 class Broken(Exception):
@@ -161,7 +164,7 @@ def serve(pipe: socket.socket, forkall, name: str, seeds: list, state: dict, law
     del first, place, x
     pipe.send(b"k")
     while True:
-        order, fds, *_ = socket.recv_fds(pipe, 256, 250)
+        order, fds, *_ = socket.recv_fds(pipe, 4096, 250)
         if order[:1] == b"s":
             met = []
             if flat(engine.step(moves[at].copy()), met) != form:
@@ -184,11 +187,51 @@ def serve(pipe: socket.socket, forkall, name: str, seeds: list, state: dict, law
                 os.close(fd)
             pipe.send(str(os.getpid()).encode())
             continue
+        elif order[:1] == b"r":                                                                # room for futures that nobody watches
+            dream = places(fds[0], pickle.loads(order[1:]), int(many))
+        elif order[:1] == b"w":                                                                # so many copies make so many moves each, write down what they bring, and end
+            (copies, long), living = np.frombuffer(order[1:9], np.int32).tolist(), []
+            hands, ticks, gain, cost, over, done = (x[at] for x in dream)
+            done[:] = False
+            for i in range(copies):
+                if len(living) == BESIDE and not ends(*living.pop(0)):                         # what they have changed lies in memory once more for each of them
+                    break
+                here, away = os.pipe()
+                if (child := forkall()) == 0:
+                    try:
+                        pipe.close()
+                        for t in range(long):
+                            gain[i, t], cost[i, t], over[i, t] = 0, 0, False
+                            for _ in range(int(ticks[t])):
+                                _, g, c, e, u, _ = engine.step(hands[i, t].copy())
+                                gain[i, t], cost[i, t], over[i, t] = gain[i, t] + g, cost[i, t] + c, over[i, t] | e | u
+                        done[i] = np.isfinite(gain[i, :long]).all() and np.isfinite(cost[i, :long]).all()    # where a simulation breaks apart, nobody knows what the hand was worth
+                    finally:
+                        os._exit(0)
+                os.close(away)
+                living.append((here, child))
+                if child < 0:
+                    break
+            for one in living:
+                ends(*one)
         elif alone:                                                                            # nobody needs it any more
             os._exit(0)
         else:
             return engine.close()
         pipe.send(b"k")
+
+
+def ends(here: int, child: int) -> bool:
+    """Waits until a copy has ended. One that hangs is ended, and what it was asked stays unanswered."""
+    waits = select.poll()
+    waits.register(here, select.POLLIN)
+    well = bool(waits.poll(1000 * HANGS))
+    if not well and child > 0:
+        with contextlib.suppress(ProcessLookupError):
+            os.kill(child, signal.SIGKILL)
+    os.read(here, 1)                                                                           # comes back when nobody holds the other end any more
+    os.close(here)
+    return well
 
 
 def brood(pipe: socket.socket):
@@ -325,6 +368,8 @@ class Split:
         return self._met()
 
     def step(self, moves: np.ndarray) -> tuple:
+        if not self.pipes:                                                                     # its keepers have gone while hands were tried out
+            raise Broken
         self.moves[:] = moves.reshape(self.moves.shape)
         if len(self.pipes) < len(self.at):
             self._part()
@@ -363,6 +408,36 @@ class Split:
         self._let_go([self.pipes.pop(w) for w in list(self.pipes) if w != at])
         self.at[:], self.pids = at, {at: self.pids[at]}
         return self._met()
+
+    def futures(self, hands: np.ndarray, ticks: np.ndarray) -> tuple:
+        """What so many moves (copies, moments, bodies[, joints]) would bring from here: copies of every world live them, and nobody sees it."""
+        copies, long, b = hands.shape[:3]
+        if not self.pipes:
+            raise Broken
+        try:
+            if getattr(self, "room", (0, 0))[0] < copies or self.room[1] < long:
+                p, kind, fd = b // self.n, self.moves.dtype.str, os.memfd_create("futures")
+                plan = [((copies, long, p, *hands.shape[3:]), kind), ((long,), "<i8"), ((copies, long, p), "<f4"), ((copies, long, p), "<f4"), ((copies, long, p), "|b1"), ((copies,), "|b1")]
+                try:
+                    dream = places(os.dup(fd), plan, self.n)
+                    for pipe in self.pipes.values():
+                        self._tell(pipe, b"r" + pickle.dumps(plan), fd)
+                finally:
+                    os.close(fd)
+                self._wait()
+                self.dream, self.room = dream, (copies, long)
+            mine, tick, gain, cost, over, done = self.dream
+            mine[:, :copies, :long] = np.moveaxis(hands.reshape(copies, long, self.n, -1, *hands.shape[3:]), 2, 0)
+            tick[:, :long] = ticks
+            for pipe in self.pipes.values():
+                self._tell(pipe, b"w" + np.array([copies, long], np.int32).tobytes())
+            self._wait()
+        except Broken:                                                                         # an answer that comes too late would be taken for the next one
+            self.close()
+            raise
+        out = [np.moveaxis(x[self.at][:, :copies, :long], 0, 2).reshape(copies, long, b) for x in (gain, cost, over)]
+        lived = done[self.at][:, :copies] & (mine[:, :copies, :long] == mine[self.at][:, :copies, :long]).reshape(self.n, copies, -1).all(-1)    # a keeper lives the hands of one world, and others may hold other hands
+        return *out, lived.T.repeat(b // self.n, 1)
 
     def weighs(self) -> float:
         """Megabytes that its keepers hold, and the programs they have started."""

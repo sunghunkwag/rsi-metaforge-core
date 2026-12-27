@@ -14,6 +14,7 @@ from .grasp import NAMES, WORD
 
 SAYS = WORD + 1                         # the words of a hand, and how hard it presses
 HELD, SPAN, LEAST = 2, 8, 8             # so many moments of a hand are taken as one, every so many moments; what comes within so many moments is held to be its work, and so many of them at least have to be seen
+LOOKS = 4                               # so many times in a stretch several hands may be tried out from one place
 FIRM, WARY, KEEPS = 3., .4, .9          # how much has to be seen of a hand before it counts; how much a habit has to have told before it is believed; and how much of that is left after a stretch
 
 
@@ -34,20 +35,34 @@ class Habit:
     def __init__(self):
         self.a, self.b, self.law, self.told = np.zeros((SAYS, SAYS)), np.zeros(SAYS), np.zeros(SAYS), np.zeros(2)
 
-    def learn(self, hands: np.ndarray, gave: np.ndarray, joints: int):
-        """hands: what all copies did in every moment since they went separate ways, (moments, copies, SAYS); gave: what the moment after brought each of them, (moments, copies)."""
+    def learn(self, hands: np.ndarray, gave: np.ndarray, joints: int, new: bool = True):
+        """hands: what all copies did in every moment since they went separate ways, (moments, copies, SAYS); gave: what the moment after brought each of them, (moments, copies). new: nothing of it has been heard of before,
+        so that it shows as well how far the habit can be believed."""
         starts = range(0, len(hands) - LEAST + 1, HELD)
         if len(starts) == 0 or hands.shape[1] < 2:
             return
         x, y = np.stack([hands[i:i + HELD].mean(0) for i in starts]).astype(np.float64), np.stack([gave[i:i + SPAN].sum(0) for i in starts]).astype(np.float64)
         x, y = x - x.mean(1, keepdims=True), y - y.mean(1, keepdims=True)                      # each against what the others did and got at the same time
         size = y.std()
-        if size < 1e-6:
+        if not size > 1e-6:
             return
         said, y, part = x @ self.law, y / size, HELD / SPAN                                    # part: moments overlap, and so many of them count as one
-        self.told = KEEPS * self.told + part * np.array([np.square(said).sum(), (said * y).sum()])
+        if new:
+            self.told = KEEPS * self.told + part * np.array([np.square(said).sum(), (said * y).sum()])
         self.a += part * np.einsum("tcw,tcv->wv", x, x)
         self.b += part * np.einsum("tcw,tc->w", x, y)
+        self.law = np.linalg.solve(self.a + FIRM * (WARY / joints if joints else 1) * np.eye(SAYS), self.b)
+
+    def tried(self, hands: np.ndarray, gave: np.ndarray, joints: int):
+        """The same from one place where several hands were tried out, each by a copy of the whole world: hands (copies, SAYS), and what came of each, gave (copies)."""
+        x, y = (hands - hands.mean(0)).astype(np.float64), (gave - gave.mean()).astype(np.float64)
+        size = y.std()
+        if not size > 1e-6:
+            return
+        said, y, part = x @ self.law, y / size, 1 / LOOKS                                      # part: a stretch has so many of them, and together they count as much as what copies have found out in one
+        self.told = KEEPS ** part * self.told + part * np.array([np.square(said).sum(), (said * y).sum()])
+        self.a += part * x.T @ x
+        self.b += part * x.T @ y
         self.law = np.linalg.solve(self.a + FIRM * (WARY / joints if joints else 1) * np.eye(SAYS), self.b)
 
     def says(self) -> np.ndarray:

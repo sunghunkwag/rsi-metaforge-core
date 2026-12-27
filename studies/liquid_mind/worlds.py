@@ -910,6 +910,22 @@ class Pack:
         self.able = out["free"][at].any(1) & ~(ended | cut)
         self.age += 1
 
+    def futures(self, hands: np.ndarray, long: int) -> tuple:
+        """What every one of several hands (copies, bodies[, joints]) would bring if it were held from here for so many moments, as long as moments last now: gain and cost and whether a life ended, (copies, moments, bodies);
+        what has been lived to its end, (copies, bodies); and how long every moment has lasted, (moments,)."""
+        rows, moves, ticks = np.arange(self.n), np.repeat(hands[:, None], long, 1), np.full(long, 1 if self.engine.turns else max(int(self.pace), 1))
+        if self.road is not None:                                                              # on a way back it is known how long moments last
+            known = np.asarray(self.road["ticks"][len(self.beats):][:long], int)
+            ticks[:len(known)] = np.maximum(known, 1)
+        if self.buttons:
+            raw = self.perm[rows, moves]
+        else:
+            raw = np.empty_like(moves, np.float32)
+            np.put_along_axis(raw, np.broadcast_to(self.perm, moves.shape), moves * self.turned, -1)
+        late = np.broadcast_to(np.moveaxis(self.queue, 0, 1)[::-1], (len(moves), 4, *raw.shape[2:]))    # what is still on its way to the world, the oldest first
+        raw = np.concatenate([late.astype(raw.dtype), raw], 1)[:, (4 + np.arange(long))[:, None] - self.delay, rows]
+        return *self.engine.futures(raw, ticks), ticks
+
     def _part(self, sheet, path, sight):
         if isinstance(sheet, Readings):
             return np.concatenate([np.asarray(reach(sight, q)).reshape(self.n, -1) for q in path], 1)

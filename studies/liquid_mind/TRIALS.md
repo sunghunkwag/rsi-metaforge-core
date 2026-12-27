@@ -23,6 +23,24 @@ the habit calls for, with one rate for the body and a width and a phase for ever
 (.41) and not +.77 (.29), HalfCheetah +1.60 (.60) and not +1.42 (.37), Walker2d +1.77 (.53) and not +1.68 (.48); but Hopper +1.06 (.28) and not +1.62 (.19), and Ant +1.07 (.12) and not +2.88 (.43), where standing pays.
 To let the partings decide between the habit's own hand and the swings about it does not save it: +1.26 (.11), +1.52 (.10), +1.41 (.34) and +.82 (.29). There are too few partings in a visit to find out so much.
 
+Stays: *hands are tried out for real* (`_try_out` in `life.py`, `tried` in `habits.py`, `futures` in `forks.py`). Every sixteen moments each of the eight hands that the ghosts of a body propose is lived for sixteen
+moments by a copy of the whole world that nobody watches. The one that has brought most is taken up and carried through as long, and all eight teach the habit of the body. That is no foresight: what came is what comes,
+as long as moments last as long as they do now. *Without a mind*, in loops that only choose hands, what a stretch brings from the third one on: Hopper by chance 109 to 123, with habits 260, with futures 278 to 292;
+Walker2d -8 to -44, 52 to 89, 176 to 246; SpaceInvaders 23, 29 to 37, 67 to 80; MsPacman 122, 146, 858; Breakout .84, .97, 1.56; Freeway .06, -, .19; HalfCheetah -35, -22, -8. Eight copies for sixteen moments every
+sixteen moments do as much as eight for eight every eight, at half the cost, and more than four copies or longer futures. *With the mind* of chapter 2724, whose slow weights stood still, in worlds in which bodies play
+for points, each world twice side by side from the same seeds, once with futures and once without, both with habits: from the third stretch on +.441 (.084) spreads of what a stretch brings, ahead in 34 of 40 worlds, and
+in the first two stretches +.710 (.134) (52 worlds, 42 of which stayed long enough both times); in 52 other worlds +.485 (.083), ahead in 39 of 45, and in the first two stretches +.534 (.117). In the first of these
+trials the time that futures take counted as the cost of a world, so that 18 worlds were left early, all of them on the side that looked (the 32 that were lived to the end both times: +.442 (.084)); now a world where a
+future takes long looks more seldom, and so it was in the second trial. Such bodies search in what really comes: a copy has the dice of its world with it, so that a hand is also chosen for the luck it will have. The lead
+tells what a body gets that can look, and not how able its instinct is. In the life only half of the packs whose copies come together again and again look at futures, so that what is found there has to pass into the slow
+weights before the others have anything of it.
+
+Dropped before a trial: *what a hand brings about is learned only from what sets copies apart.* What copies that stand at the same place see in the same moment has everything in common but their hands, so the mean of the
+copies was taken off at every moment before the law of the hand was fitted. In 14 visits of 7 worlds of numbers (HalfCheetah, Swimmer, Walker2d, Ant, Reacher, ReachWall, PlateSlide), four copies that part and come
+together again after every 64 moments, asked at all later partings 1 to 48 moments ahead, a law of that form that has seen one, two, three, four or six stretches tells .11, .24, .32, .34 and .36 of what sets the copies
+apart; one for which every moment counts as it is, as now, .16, .28, .32, .35 and .36; one that weighs both kinds of evidence number by number .18, .28, .33, .35 and .37. After three or four stretches a law of this form
+knows what it can know, whatever the evidence.
+
 Stays: *habits* (`habits.py`). When copies of one body go separate ways they stand at the same place, so what one of them gets more than the others was brought by its hand. A habit is a straight law over the words of the
 hands and how hard they press, learned by one rule in every world from nothing but the partings of the visit: what a hand of two moments has brought within eight, copy against copy. It is believed as far as it has told
 beforehand, stretch by stretch, which copy would get more. Only bodies that play for points have one. Where there is a habit, the best of the eight chances is chosen by it, and by what the ghosts foresee only among hands
@@ -480,3 +498,7 @@ The same as the life has it, connections made by the weights of 100 updates befo
   end of the stretch before; `hand`: how much of what sets copies apart was foreseen by all of foresight). One of the eight ghosts does what the goal calls for by what is known of every finger (`led_on`, `led_to`).
 * **What a visit teaches.** Every number of every latent has a connection from a key that is always there (`EVER` in `mind.py`), beside the sheets that answer to where the body stands, with a law that every level learns
   for itself. These do nearly all of `lasting`.
+* **What readers found in the futures** (chapter 2774), all of it mended before they went into the life. Copies that are still one share one keeper, which lives the eight hands of the first of them; the others wrote down
+  their own hands beside what those had brought (11 % of all looks; neither habits nor moves were led by it). After a look it was the chance that was held and not the hand, so that instinct could still move away from it,
+  and what was held went on beyond the end of a life. Gains that are no numbers were not cleaned. A helper that died over a look would have ended the whole life at the next moment, a copy that hangs would never have been
+  ended, and a machine on which no process can be split would have lost every pack that looks. A habit was believed for what it had already been told by the looks of the same stretch.

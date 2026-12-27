@@ -57,6 +57,9 @@ worse. `far` is how much of what changes is foreseen far ahead, against an oracl
 
 **What stays**, each decided by two trials (`TRIALS.md` has all of it, and everything that is out):
 
+* *Hands are tried out for real* (`_try_out` in `life.py`). Every sixteen moments copies of the whole world that nobody watches live each of the eight hands a body thinks of for sixteen moments. The one that has brought
+  most is taken up and carried through, and all of it teaches the habit. +.44 (.08) and +.49 (.08) spreads more of what a stretch brings than with habits alone; in the first two stretches +.71 (.13) and +.53 (.12). Half
+  of the packs go without.
 * *Habits* (`habits.py`): what a hand has brought when the copies of a body parted leads the hand at the next choice. +.18 (.08) and +.17 (.07) spreads more of what a stretch brings; where a habit comes to be +.38 (.13)
   and +.32 (.12).
 * *Seeing through the hand* (`grasp.py`): whatever answers to the same fingers counts as one, wherever it lies and however it is painted. `told` +.05 / .06 / .07 (.02) twice, `found` +.08 / .09 / .10 (.03) twice.
@@ -66,11 +69,14 @@ worse. `far` is how much of what changes is foreseen far ahead, against an oracl
 
 **What came last.**
 
+* *Hands are tried out for real* since chapter 2774. What a stretch brings from the third one on, without and with it, the slow weights being the same: MetaWorld Push 1.7 and 29.9, CoffeeButton 90 and 315, FaucetOpen 205
+  and 833; Go1 on rough ground .11 and .92, Walker2d 37 and 147, the hand of muscles with a large cube -5.5 and 11.6; SafetyRacecarRun -45 and 101; NinjaHard 0 and 9.2, LaserGates 17 and 147, MarioBros 0 and 133. Worse
+  on racetracks, where a hand that is held does not follow the curve, and in a few others. These bodies search in what really comes, and their copies have the dice of the world with them: that is what a body gets that
+  can look, and not how able its instinct is.
 * *Worlds can be split while they live* (`forks.py`, `forkall.c`). Every engine has a process of its own, and where the futures of one life part, that process is split with all its threads, in 1 to 20 thousandths of a
-  second. When they come together, the others are let go. Until now a new engine had to make all moves once more: 10 seconds for a football match, 130 for a running humanoid, and about half of all worlds did not let
-  their copies come together again and again. Everything a body meets is the same bit for bit as before, in 18 families and after 60 generations of copies. An engine that breaks down takes nothing with it but its own
-  worlds. Doom, NetHack and the worlds of this package are not split.
-* Three rounds of readers have gone over the program; what they found and what was mended is told at the end of `TRIALS.md`.
+  second. When they come together, the others are let go. Before, a new engine had to make all moves once more, and about half of all worlds did not let their copies come together again and again. An engine that breaks
+  down takes nothing with it but its own worlds. Doom, NetHack and the worlds of this package are not split.
+* Four rounds of readers have gone over the program; what they found and what was mended is told at the end of `TRIALS.md`.
 
 **What it stands on.** The field has places, and at each lies what was not foreseen there, what the world gave there and took, and notes in a code that nobody has chosen (`places.py`, `notes.py`). Ghosts run ahead before
 a hand moves, one for each of eight chances, and the one that gets to the best place moves it (`ahead.py`); real forks of one life, in which several copies of a body do different things and then go on from the best,
@@ -83,9 +89,11 @@ leaves a smaller copy in parts, `home`, that can be put on `liquid-mind/life` as
 second device that stops wherever two devices meet; how fast real T4s are, nobody has measured. There the mind has up to 384 bodies and learns from 64 stretches at once on each GPU. Once it lives there, that is the life;
 what goes on here serves to try changes.
 
-**Next.** *Hands are tried out for real.* Where a world can be split, copies that nobody watches live each of eight hands for some moments, the one that has brought most is taken up, and all of it teaches the habit. In
-loops without a mind a body gets several times as much that way, from the first stretch on. What such copies have lived is to teach instinct as well, and half of the packs go without them, so that it can be seen what has
-passed into the slow weights.
+**Next.** *What was lived in futures teaches instinct.* At every look it is known what each of eight hands has really brought from one and the same place. Instinct is to learn from it which hands to lean to, and
+foresight to tell it beforehand, so that the half of the packs that cannot look has something of it as well. Two copies of the newest checkpoint learn with this lesson and two without it, and all four are read in worlds
+that they have not learned from.
+
+*Habits that know where they stand.* Until now a habit is one hand for the whole visit. With eight hands tried from one place, again and again, it can be found out whether hands pay otherwise in other places.
 
 *The law of the hand goes on moment by moment.* In worlds of numbers what a hand brings about is learned well within the visit, and half of it is lost on the way: rolled on number by number it tells .083 of what sets
 copies apart 1 to 32 moments later, as it is handed on now .048, and the mind tells .042.

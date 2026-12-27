@@ -88,7 +88,8 @@ def helper(pipe, name: str, seats: int, pieces: int, hand: int):
     def tell(pack: Pack) -> dict:
         e = pack.engine
         return {"n": pack.n, "players": e.players, "worlds": pack.worlds, "litter": pack.litter, "fingers": pack.fingers, "buttons": pack.buttons, "joints": pack.joints, "sights": pack.sights, "where": pack.where, "twin": pack.twin,
-                "masked": bool(pack.fingers > FINGERS or e.turns or pack.masks), "led": pack.led, "paints": pack.glance.scene is not None, "splits": getattr(e, "splits", False)}
+                "masked": bool(pack.fingers > FINGERS or e.turns or pack.masks), "led": pack.led, "paints": pack.glance.scene is not None, "splits": getattr(e, "splits", False),
+                "looks": getattr(e, "splits", False) and hasattr(e, "futures")}
 
     def held() -> float:
         """Tidies up, and says how much this process still holds itself."""
@@ -142,6 +143,16 @@ def helper(pipe, name: str, seats: int, pieces: int, hand: int):
                 gc.collect()
                 if answer is not None:                                                         # what the engine that was closed has not given back; and how long it took, wherever others learn on the same processors meanwhile
                     answer.update(left=0. if swift else held() - before, spent=min(max(busy, took / 2), took))
+            elif what == "futures":                                                            # what these hands would bring from here: nobody sees it, and the worlds stay where they are
+                answer = {}
+                for i, (hands, long) in rest[0].items():
+                    began, now["busy"][hand] = time.perf_counter(), i
+                    try:
+                        answer[i] = *packs[i].futures(hands, long), time.perf_counter() - began
+                    except Broken:                                                             # the next moment will tell
+                        pass
+                    except Exception as e:                                                     # noqa: BLE001 - it is not asked again, and lives on
+                        print(f"  no futures in {packs[i].name}: {e!r}"[:300], flush=True)
             elif what == "way":
                 answer = packs[rest[0]].way(rest[1])
             elif what == "keep":
@@ -187,7 +198,7 @@ class Crew:
         self.room, self.now = share(seats, pieces)
         self.pipes, self.jobs, self.term = [None] * hands, [None] * hands, [0] * hands         # term: how often a new helper has taken this place; what the last one held is gone with it
         self.order = [deque() for _ in range(hands)]                                           # what still has to be sent to every helper; one thing at a time, or both sides wait for each other
-        self.busy, self.answers, self.asked, self.held, self.fatal = [None] * hands, {}, 0, np.zeros(hands), set()    # held: megabytes in the hands of every helper; fatal: what helpers have died over
+        self.busy, self.answers, self.asked, self.held, self.fatal = [None] * hands, {}, 0, np.zeros(hands), {}       # held: megabytes in the hands of every helper; fatal: what helpers have died over
         for hand in range(hands):
             self._hire(hand)
 
@@ -201,13 +212,12 @@ class Crew:
     def _bury(self, hand: int) -> int:
         """Another helper for one that has died or does not answer; the number of the pack it was busy with. What was asked of it stays without an answer."""
         self._sweep(self.jobs[hand])
-        self.fatal.add(self.busy[hand])
+        self.fatal[self.busy[hand]] = culprit = int(self.now["busy"][hand])
         for number in [self.busy[hand]] + [n for n, _ in self.order[hand]]:
             if number is not None:
                 self.answers[number] = Gone
         self.busy[hand] = None
         self.order[hand].clear()
-        culprit = int(self.now["busy"][hand])
         self.now["busy"][hand] = -1
         self.pipes[hand].close()
         self._hire(hand)
@@ -224,7 +234,7 @@ class Crew:
         self.jobs[hand].join(patience)
         busy = self.busy[hand]
         self._bury(hand)
-        self.fatal.discard(busy)                                                               # it had to go, whatever it was busy with
+        self.fatal.pop(busy, None)                                                              # it had to go, whatever it was busy with
 
     @staticmethod
     def _sweep(job):

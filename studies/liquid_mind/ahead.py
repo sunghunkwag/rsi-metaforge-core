@@ -20,6 +20,7 @@ from .mind import DEED, HEARD, LAGS, N, SHOWS, TAU, TURNED, Mind
 
 FADE, AFTER_END = math.exp(-1 / 100), .3                                                       # how much a tick of waiting costs, and what a new life counts for the old one
 GHOSTS, REACH = 8, 8                    # ghosts of a body, the first of which goes on as the hand does now; and how many moments they run ahead
+LOOK = 16                               # for so many moments a hand is tried out for real, and as long the best of them is carried through then
 BEYOND = 1.5                            # a goal is this much more than what a ghost has brought about
 NEARER, FRESH = 2., 1.                  # what it counts to bring a goal about; and to stand where one has never been
 
