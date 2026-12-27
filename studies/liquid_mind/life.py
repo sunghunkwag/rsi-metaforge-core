@@ -103,7 +103,7 @@ class Life:
         b, f = self.cfg["seats"], np.float32
         whole = {"visit": -1, "k": 0, "age": 0, "t": 0, "sights": 1, "fingers": 0, "joints": 0, "base": 0, "part": 0, "twin": -1, "who": 0, "high": 0}
         return {**{k: np.full(b, v) for k, v in whole.items()}, "last": np.full((b, 1 + LATE), -1), "turn": np.full((b, TURNS), 4, np.uint8), "turned": np.full((b, LATE, TURNS), 4, np.uint8),
-                "clock": np.zeros(b, f), "lives": np.zeros(b, f), "then": np.zeros(b, f), "dead": np.zeros(b, bool), "brisk": np.zeros(b, bool),
+                "clock": np.zeros(b, f), "lives": np.zeros(b, f), "then": np.zeros(b, f), "dead": np.zeros(b, bool),
                 "masked": np.zeros(b, bool), "led": np.zeros(b, bool), "lent": np.zeros(b, bool), "flow": np.zeros((b, 2)), "square": np.zeros((b, 2)), "met": np.zeros((b, 2)), "lost": np.zeros((LEVELS, b), bool), "piece": np.zeros((b, SIGHTS, PIECE), np.uint8),
                 "held": np.zeros((b, SIGHTS), bool), "where": np.zeros((b, SIGHTS, WHERE), f), "glance": np.zeros((b, WHOLES * GLANCE), np.int8),    # pieces of the sight, and what all of it gave as a whole
                 # skills that are under way, those within reach, and goals of its own
@@ -200,7 +200,6 @@ class Life:
         s["led"][at] = p.get("led", False)                                                     # here somebody else moves the hand, at least now and then, and the mind watches
         s["own"][at] = (self.dice.random(b) < .5) & ~s["led"][at]                              # half of the bodies have goals of their own
         s["bold"][at], s["pace"][at] = self.bold.get(p["family"], 1.), 1
-        s["brisk"][at] = self.dice.random() < .5                                               # in half of the packs chance goes quickly from finger to finger as long as nothing is known of them
         players = np.arange(b) % p["players"]
         if p["players"] > 1 and self.elders and self.dice.random() < .5:                       # some of the players are what the mind was some time ago
             old = self.dice.permutation(p["players"])[:self.dice.integers(1, p["players"] // 2 + 1)]
@@ -723,20 +722,16 @@ class Life:
 
     def _luck(self, name: str, place: tuple, spent) -> tuple:
         """Chance rests upon a hand for a while: what it favours now, it favours in the next moments too, mostly for one or two, sometimes for dozens, by a law that knows no scale; surprise cuts it short.
-        So a body that does not know yet what it wants makes whole movements and no trembling, and sees what they do. One that knows what it wants is not held up by it. But as long as nothing is known of
-        the hand, a brisk body lets it try one finger after the other. Gives back what chance favours, and where it was drawn just now: only there a move is a choice; the moves after it follow from it."""
+        So a body that does not know yet what it wants makes whole movements and no trembling, and sees what they do. One that knows what it wants is not held up by it. Gives back what chance favours, and
+        where it was drawn just now: only there a move is a choice; the moves after it follow from it."""
         luck, rest = self.seat[name], self.seat[name + "_left"]
         left = rest[place] - spent
         drawn = left <= 0
         new = np.flatnonzero(drawn)
         luck[tuple(i[new] for i in place)] = self.dice.gumbel(size=(len(new), luck.shape[-1]))
-        left[new] = np.where(self._blind(place[0][new]), self.dice.integers(1, 3, len(new)), self._while(len(new)))
+        left[new] = self._while(len(new))
         rest[place] = left
         return luck[place], drawn
-
-    def _blind(self, rows) -> np.ndarray:
-        """Of whose hands nothing is known at this moment: the less often, the farther what is seen through them is believed."""
-        return self.seat["brisk"][rows] & (self.dice.random(len(rows)) >= self.eyes.sure[rows])
 
     def _while(self, n: int) -> np.ndarray:
         return np.minimum(np.floor(1 / (1 - self.dice.random(n))), T)
@@ -771,7 +766,7 @@ class Life:
         good, done = self._ahead(mind, rows, state, news, aim, *held(mind, hand, self._ticks(rows), self._lasts(rows), late=free["late"]))
         mean, wide = good.mean(0), good.std(0)
         due = new | (good[1] < mean - wide / 2)
-        best = np.where(due, good.argmax(0), 1) * (acts & ~self._blind(rows))                  # of a hand that nothing is known of ghosts know nothing either
+        best = np.where(due, good.argmax(0), 1) * acts
         i, j = np.flatnonzero(best), np.flatnonzero(best[jat])
         for_ = np.where(due, 2 * self._while(n), s["luck_left"][rows]).astype(np.float32)
         luck[i] = s["luck"][rows[i]] = lucks[best[i], i]
@@ -1028,7 +1023,7 @@ class Life:
                  "drawn": np.packbits(w["drawn"][:, b, :joints or 1]),
                  "before": None if f["age"][i] == 0 else np.concatenate([f["turn"][i, None, :joints], f["turned"][i, :, :joints]]) if joints else f["last"][i].copy(), "free_t": None, "codes": f["codes"][i * n:i * n + n].copy(),
                  "feats": f["feats"][i], "signs": p["signs"][i * n:i * n + n].cpu().numpy().astype(np.int8), "state": {k: (f["state"][k][:, i] if k in PER_LEVEL else f["state"][k][i]).copy() for k in STATE},
-                 "own": bool(s["own"][b]), "led": w["lent"][:, b].copy(), "want": fold(w["want"][:, b]), "aim": fold(w["aim"][:, b]), "offer": f["offer"][i].astype(np.float16), "offer_lasts": f["offer_lasts"][i].astype(np.float16), "moved": f["moved"][i].astype(np.float16), "grasp": p["grasp"][i], "brisk": bool(s["brisk"][b])}
+                 "own": bool(s["own"][b]), "led": w["lent"][:, b].copy(), "want": fold(w["want"][:, b]), "aim": fold(w["aim"][:, b]), "offer": f["offer"][i].astype(np.float16), "offer_lasts": f["offer_lasts"][i].astype(np.float16), "moved": f["moved"][i].astype(np.float16), "grasp": p["grasp"][i]}
             r.update({k: w[k][:, b].copy() for k in ("round", "dt", "gain", "cost", "ended", "jump", "sure", "count", "logp", "acts", "err", "deep", "keen", "called", "asked", "apt", "hit", "brought", "begun")})
             if "glance" in f:                                                                  # a stretch that had begun before this was kept goes without
                 r["glance"] = pack_glance(np.concatenate([(f["glance"][i] if f["age"][i] else w["glance"][0, b])[None], w["glance"][:, b]]))
@@ -1250,7 +1245,7 @@ class Life:
         """What a checkpoint of an earlier program lacks is added, so that the same life goes on in the grown one. Gives back what was added."""
         grown, memory = [], kept["memory"]
         kept.setdefault("bold", {})                                                            # from before a goal could lie farther away than ghosts run
-        kept["seat"].setdefault("brisk", np.zeros(len(kept["seat"]["k"]), bool))
+        kept["seat"].pop("brisk", None)                                                        # half of the packs had quick hands for a while
         kept["state"] = {k: torch.as_tensor(v) for k, v in mended(kept["state"]).items() if k in STATE}    # what the program has ceased to keep is gone
         for p, _ in kept["packs"]:
             p.setdefault("used", torch.zeros(len(p["codes"])))

@@ -2,6 +2,55 @@
 
 What `NOW.md` tells in a line each, with all that was read. The newest come first.
 
+Out after the first trial: *every visit counts the same in foresight.* The lesson of foresight pools the squared errors of all bodies, so that a few quiet families have less than a hundredth of the say. One of two copies
+of chapter 2724 weighed every body by how much changes in its own visit. After 200 updates, as the life has it, on part a of the third set, pack by pack (63 packs), it is ahead in `far` by +.008/+.010/+.013
+(.006/.009/.015), all levels together +.010 (.010); by one measure for both it would be +.037 (.012), but only because its quiet packs have become 4 to 13 % quieter. Alone +.025 (.009), with the connections taught +.001
+(.005), `within` -.018 (.003); over all stretches `lasting` -.004/-.007/-.003 (.001/.003/.005), `passed_on` -.002/-.001/+.002 (.001), told, found, hand and same within .001. What the slow weights foresee more by
+themselves the connections spare less.
+
+Out by its trial in the life: *quick hands.* From chapter 2426 to 2724 half of the packs let chance go on to another finger after a moment or two as long as nothing was known of their hands; the other half let a finger
+rest as long as it liked. Within the same family, the same kind of hand and the same number of copies, over three gatherings of the life's memory, the quick ones are ahead after 1 / 2 / 3 / 4 stretches by: belief in what
+the hand does +.040 (.011) / +.027 (.014) / +.037 (.016) / +.040 (.019); what is told of the next moment +.013 (.002) / +.012 (.007) / +.006 (.008) / -.009 (.012); of the next sixteen +.010 (.003) / +.006 (.009) / -.007
+(.011) / -.016 (.015). So the hand is known a little sooner in the first 64 moments, by the bodies with joints most of all (+.031 (.005)), and no better afterwards. The first and the third gathering are ahead in the
+first stretch, the second is not (-.000 (.003)). And bodies with joints get less for themselves meanwhile: ranked within their family -.32 (.12) over the first four stretches, those with buttons +.07 (.06). What is known
+sooner is worth less than what a restless hand spoils.
+
+Dropped before a trial: *hope hears what has come lately.* In the sixteen worlds of the first probe that had raised what hope tells from .29 to .43; in eighteen others it is +.037 (median) with a weight of its own for
+each of the two, against +.067 for hope as it is, and as evidence beside hope +.068 against +.067. What looked like a gain was those sixteen worlds.
+
+Dropped before a trial: *connections speak up.* One step ahead the connections of a visit are too quiet: 1.44 / 1.66 / 1.59 times as loud they would leave 1.7 / 10.2 / 10.1 % less unforeseen there. But everything farther
+ahead and later in the visit is told best with them as loud as they are. A gain for the next moment and nothing beyond it, like the thread.
+
+Dropped before a trial: *an echo of what was lately seen*, on which foresight leans the more the farther it looks. What a level has seen lately, kept at several paces, was given to foresight with one weight for every
+distance, found in other worlds than those that were asked. On part a (27 worlds) it left 4 to 17 % less unforeseen over 9 to 63 moments, on all three levels (+.075 to +.166, errors .036 to .055). On part b (24 worlds)
+the very same weights leave -.045 to +.029, and weights found in other worlds of b itself .00 to +.035. What this has shown beside: on the upper levels all that connections spare one step ahead is where the sight has
+gone since the anchor. With the last few sights at hand they spare +.058 / +.012 / -.005 there, without them +.180 / +.372 / +.371.
+
+Dropped before a trial: *taste*, what pays in this world learned within the visit in one stroke, as the code of the hand is. From the 32 numbers that are seen through the hand it tells +.002 (.004) of what comes in the
+next stretch (22 worlds of part a), with their squares -.002 (.006), from every number of the sight that has ever changed -.001 (.020); the plain rule that as much will come as came lately tells +.204 (.091). At partings
+it ranks what the copies then got no better than chance: +.03 (.11) over 24 moments, 116 partings in 16 worlds.
+
+What the choice of what pays is worth so far: *nothing yet.* Among the 1,396 bodies of the life's memory at chapters 2600 to 2724 those that play for the points get no more than those that go for goals of their own and
+ignore the points: ranked within the same world at the same time of the visit -.06 (.05) / -.08 (.04) / -.06 (.02) / -.04 (.02) / .00 (.04) after 1, 2, 4, 8 and 16 stretches, bodies with joints +.03 to +.21 (.08), bodies
+with buttons among numbers -.02 to -.26 (.05). Where all copies go on from the one that has come farthest, that one has really got more than its siblings (rank .72 (.06), with fewer lives lost), so the choice among
+futures that were lived is sound; it is the choice among futures that are only foreseen that is dead.
+
+Dropped before a trial: *what a finger pays*, learned within the visit in one stroke from how lately it was used. It tells -.010 (.010) of the next stretch when a use fades within 4 ticks, -.045 (.019) within 64, -.051
+(.021) when it never fades; at partings it ranks the copies by +.04 (.14) and -.12 (.12) over the next 16 moments early and late in the visit.
+
+Dropped before a trial: *a bowl of what pays*, drawn within the visit over the numbers of the sight, and the hand led down into it by a straight law of how these numbers go on. Lived in three worlds without a mind, 1,024
+moments with four copies: Reacher -1.36 / -.88 / -.93 / -.96 a tick in the four quarters against -.96 / -.85 / -.92 / -.89 by chance, HalfCheetah -.37 / -.32 / -.28 / -.25 against -.25 / -.27 / -.25 / -.26, though the
+bowl tells .75 of what each moment there pays and the law .64 of how the numbers go on; only the arm of MetaWorld that has to reach a place gets more, 1.75 / 1.53 / 3.02 / 1.70 against .97 / 1.32 / 1.46 / 1.12.
+
+Asked before going on: *what the eye loses of what a visit could teach.* Nothing that a straight line could tell. Of what is left unforeseen one moment ahead, the earlier stretches of the same visit tell, by exact
+regression with the best strength for all worlds, from the bare numbers of the sight +.026/+.027/+.033 (.007/.014/.020), by nearness +.030/+.034/+.043, from the latents that the eye has made of them +.039/+.060/+.068
+(.007/.016/.021), from both together +.032/+.046/+.052 (591 stretches, 35 worlds). So the bare numbers are no better teachers than the latents.
+
+Asked before going on: *how much the hand decides.* Sixteen copies live alike for a while; then two to four hands are held for eight moments, each by four copies or more, and after that every copy moves by chance. Of
+what sets apart what the copies get, so much lies between the hands, over 24 moments and over 64: Reacher .82 and .80, Hopper .86 and .77, highway .96 and .89, MetaWorld DoorOpen .76 and .48, ReachWall .83 and .43,
+CheetahRun .68 and .31, HalfCheetah .53 and .24, SpaceInvaders .71 and .34, Freeway .77 and .31, Starpilot .68 and .28, MsPacman .48 and .17, Boxing .42 and .17, Pong nothing (twelve partings a world). So there is much
+to choose, and it is there to be foreseen.
+
 Dropped before a trial: *a spot that learns to follow oneself.* In worlds of pictures the hand is as good as dead, and the reason seemed to be that nobody tells the mind which of all things in the picture it is itself.
 Copies are mirrors: where their pictures first differ after a parting, there one is. That taught a small liquid net that lives on every cell of 4 x 4 points (1,860 weights, learned only from what the life had lived
 itself) to say where the body is and to follow it from one mirror to the next. In sixteen Atari games from which it had never learned, and which tell the true place in the memory of their machine, it was right within 6

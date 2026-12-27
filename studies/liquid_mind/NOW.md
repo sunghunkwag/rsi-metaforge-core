@@ -126,6 +126,13 @@ What stays:
 
 What is out:
 
+* *Quick hands* (half of the packs, chapters 2426 to 2724: as long as nothing is known of the hand, chance goes on to another finger after a moment or two): told of the next moment +.013 (.002) after one stretch, then
+  +.012 / +.006 / -.009 (.007 / .008 / .012); not ahead in the second of three gatherings; bodies with joints get less meanwhile, -.32 (.12) of a rank within their family.
+* Four probes: *hope hears what has come lately*, +.037 of what comes against +.067 without it in 18 worlds; *connections speak up*, 10 % less left unforeseen one step ahead and nothing farther on; *an echo of what was
+  lately seen*, 4 to 17 % less over 9 to 63 moments on part a, -.045 to +.029 on part b with the same weights; *taste*, what pays learned within the visit from what is seen through the hand, +.002 (.004).
+* Two more on what pays: *what a finger pays*, learned within the visit from how lately it was used, -.010 (.010) of the next stretch; *a bowl of what pays* over the numbers of the sight, into which a straight law leads
+  the hand, no more than chance in Reacher and HalfCheetah (it was lived there without a mind), some more in MetaWorld's ReachWall.
+* *Every visit counts the same in foresight*, however loud its latents are: pack by pack `far` +.010 (.010), alone +.025 (.009), but with the connections taught +.001 (.005); `lasting` -.004/-.007/-.003 (.001/.003/.005).
 * *A spot that learns to follow oneself* (a small net taught by where the pictures of copies first differ), before a trial: at partings +.0006 (.0057) with the place it finds, and even with the true place out of the
   memory of sixteen Atari machines the fingers would tell no more than +.04 (median .005) of what sets copies apart there.
 * Three probes on the hand: *believed as far as it has just answered* +.011 / +.002 / -.056 (.017 / .011 / .027) over 1 / 4 / 16 moments; *a finger does more in a moment that lasts longer* -.011 / -.010 / -.007 (.003),
@@ -220,9 +227,9 @@ on the CPU, from the pushed branches to the saved end of a short session of 25 c
 are, nobody has measured. There the mind has up to 384 bodies and learns from 64 stretches at once on each GPU, gone through again as often
 as the time allows, four times at most. Once it lives there, that is the life; what goes on here serves to try changes.
 
-**Next.** *Hope hears what has come lately.* In a world that is new to the mind hope has the right sign and half the size of what comes, and tells .23 of it, where the plain rule that as much will come as came lately tells .32 and
-both together about .5.
+**Next.** *The law of the hand goes on moment by moment.* In worlds of numbers what a hand brings about is learned well within the visit, and half of it is lost on the way. Rolled on number by number from where copies
+part, the law that the visit has taught tells .083 of what sets them apart 1 to 32 moments later (14 worlds, part a of the third set); told by four traces, as it is handed on now, .048, and the mind tells .042. What is
+lost is lost far ahead (.077 against .016 after 16 to 32 moments), because all words fade alike there. So every trace is to have a table of its own.
 
-*Quick hands, by halves.* Since chapter 2426 half of the packs, those whose seat says `brisk`, let chance go on to another finger after a moment or two as long as nothing is known of their hands, the less so the farther
-what is seen through the hand is believed; the other half lets a finger rest as long as it likes, as before. On recordings of four copies the first know .157 / .206 bits a moment about which button was pressed after 64 /
-128 moments, the others .069 / .127, and later they are level. The halves are each other's trial: how soon the hand is believed, and then `told` and `found`, in the same families.
+*Habits.* What the hands have brought at the partings of a visit, copy against copy, tells what they bring at the next one: in the life's own memory r = +.25 (.09) in 17 worlds with buttons, +.04 (.15) in 12 with joints;
+in fresh packs +.4 to +.6 in highway and Freeway, nothing in Reacher. Hope tells next to nothing of it. If that holds in more worlds, a body will lean to what has paid when its copies parted.
