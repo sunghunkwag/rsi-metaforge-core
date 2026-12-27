@@ -23,7 +23,7 @@ from .crew import Crew, Gone, machine, tidy
 from .grasp import Eyes, Grasp, does, grasp_all, still_true
 from .learn import WEIGHTS, Learner, fade_of, news_of
 from .library import AGED, DOUBT, Library, lead
-from .memory import HALVES, PER_LEVEL, STATE, T, Memory, fold, glimpse, mended, pack, pack_glance, rows_of_buttons, rows_of_joints, sort_pressed, thin, unpack
+from .memory import HALVES, PER_LEVEL, STATE, T, Memory, fold, glimpse, mended, pack, pack_glance, pack_scene, rows_of_buttons, rows_of_joints, sort_pressed, thin, unpack
 from .mind import CODE, DEED, DEEP, EVER, GIVE, GIVEN, KEYS, KNOT, LAGS, LATE, LEVELS, LINKS, MINE, N, OFFER, PAIRS, PLASTIC, READ, SHEET_OF, SHEETS, SHOWS, SIDES, SIGHT, SIGN, SLOTS, TAU, VALUES, WAY, WAYS, WORDS, Mind
 from .push import Pushers
 from .scent import HOLDS, blank, smell
@@ -295,6 +295,8 @@ class Life:
             for k in range(p.get("parted", int(s["k"][b]) - 1), int(s["k"][b])) if b != w else ():    # what this one has lived since they parted leads nowhere
                 if r := self.memory.visits.get(v, {}).get(k):
                     r["ends"] = True
+        if "scenes" in p:
+            p["scenes"][-1] = p["scenes"][-1][which]
         for k, v in s.items():
             if k not in ("visit", "base", "twin"):
                 v[(slice(None), at) if k in ("lost", "run") else at] = v[(slice(None), of) if k in ("lost", "run") else of]
@@ -511,6 +513,8 @@ class Life:
             s["part"][copies] += (s["lent"][copies] & (s["age"][copies] == s["part"][copies])).any()    # as long as somebody else moves a hand there is nothing to choose
             if p["t"] == 0:
                 self.begin(p)
+            if "scenes" in p:
+                p["scenes"][p["t"] + 1], p["slid"][p["t"]] = now["scene"][p["at"]], now["slid"][p["at"]]
         # time, gain and cost, each measured against its own past
         dt, raw = now["dt"][rows], np.stack([now["gain"][rows], now["cost"][rows]], 1)
         flow = s["flow"][rows] * (FADE ** dt)[:, None] + raw
@@ -957,6 +961,11 @@ class Life:
         one = at[(s["twin"][at] >= 0) & (s["age"][at] < s["part"][at])]
         for name in ("offer_of", "offer", "offer_lasts"):
             s[name][one] = s[name][s["twin"][one]]
+        if p.get("paints"):                                                                    # pictures are kept as a whole, from the last sight of the stretch before on
+            p["blank"] = "scenes" not in p                                                     # nothing is known of what was there before the first of them
+            if p["blank"]:
+                p["scenes"], p["slid"] = np.zeros((T + 1, p["n"], self.now["scene"].shape[1]), np.uint8), np.zeros((T, p["n"], 2), np.int8)
+            p["scenes"][0] = p["scenes"][-1]
         p["first"] = {"state": {k: (v[:, seat] if k in PER_LEVEL else v[seat]).cpu().numpy().astype(np.float16) for k, v in self.state.items()}, "codes": self.codes[a:z].cpu().numpy().astype(np.float16),
                       "feats": [thin(*(x[i:i + p["fingers"]].cpu().numpy() for x in (self.feats, self.touched))) for i in range(a, z, p["fingers"])],
                       "keys": [s["piece"][b][s["held"][b]] for b in at], **{k: s[k][at].copy() for k in ("last", "turn", "turned", "age", "clock", "lives", "held", "offer", "offer_lasts", "moved", "glance")}}
@@ -1023,6 +1032,8 @@ class Life:
             r.update({k: w[k][:, b].copy() for k in ("round", "dt", "gain", "cost", "ended", "jump", "sure", "count", "logp", "acts", "err", "deep", "keen", "called", "asked", "apt", "hit", "brought", "begun")})
             if "glance" in f:                                                                  # a stretch that had begun before this was kept goes without
                 r["glance"] = pack_glance(np.concatenate([(f["glance"][i] if f["age"][i] else w["glance"][0, b])[None], w["glance"][:, b]]))
+            if "scenes" in p:
+                r["scene"], r["slid"], r["dyes"] = pack_scene(p["scenes"][np.r_[int(p["blank"]), 1:T + 1], i]), p["slid"][:, i].copy(), self.now["dyes"][b].copy()
             if s["masked"][b]:
                 ft, fs = np.nonzero(w["free"][:, b])
                 r["free_t"], r["free_s"], r["free_f"] = ft.astype(np.int16), fs.astype(np.uint8), w["hand"][ft, b, fs]
@@ -1429,6 +1440,8 @@ class Life:
             if told is Gone or not told["n"]:                                                  # its bodies have to go on elsewhere
                 print("  could not go back to", p["name"], told, flush=True)
                 p["done"] = p["broken"] = True
+            else:
+                p["paints"] = told["paints"]
         self.seat["visit"][np.setdiff1d(np.arange(self.cfg["seats"]), np.concatenate([p["at"] for p in self.packs] + [np.zeros(0, int)]))] = -1
         torch.set_rng_state(kept["chance"][0])
         self.dice.bit_generator.state = kept["chance"][1]

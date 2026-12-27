@@ -206,8 +206,10 @@ as the time allows, four times at most. Once it lives there, that is the life; w
 **Next.** *The mind finds itself.* In worlds of pictures the hand is as good as dead, and so goals and ghosts are no better than chance there. Read as a whole a picture tells little more of it (above). But what moves in
 step with the hand, against what lies behind it, is one's own body, and it is found within some fifty moments: which colours vanish here and appear there as the fingers say. Seen from there the hand shows. Foretold on
 recordings of chance hands, by a straight line and on moments that had no say in it, the next sight of what lies around one's body: .29 / .30 / .37 / .33 / .31 / .16 of what changes in Bigfish, Chaser, Heist, Leaper,
-Maze and Miner, where the same reader makes -.04 / .00 / -.18 / -.02 / -.01 / -.02 of a picture that stands still. So an eye is to rest on it: a few pieces more, cut around one's own body wherever it goes, the same in
-every world of pictures; half of the packs get it, and a trial decides.
+Maze and Miner, where the same reader makes -.04 / .00 / -.18 / -.02 / -.01 / -.02 of a picture that stands still. And the hand itself wakes: with nothing but the place of one's own body, down and across, as one piece
+more, its code tells .152 bits a moment about the button after 384 moments instead of .019 (mean of 16 worlds; Maze -.46 -> .33, Miner .04 -> .45, Bigfish 0 -> .25), and foretells .114 of what it shows 16 moments ahead
+instead of .040. So one's own place is to be a piece of the sight, the same in every world of pictures, and later an eye that rests there. Since chapter 2480 every stretch in a world of pictures keeps the whole picture, each
+point by the name of its colour (`scene`, `slid`, `dyes`; about 23 KB a stretch, nothing in the mind reads it yet): so the finder can be tried on all that was lived, and the trial compares lessons with and without the place.
 
 *Quick hands, by halves.* Since chapter 2426 half of the packs, those whose seat says `brisk`, let chance go on to another finger after a moment or two as long as nothing is known of their hands, the less so the farther
 what is seen through the hand is believed; the other half lets a finger rest as long as it likes, as before. On recordings of four copies the first know .157 / .206 bits a moment about which button was pressed after 64 /

@@ -106,7 +106,7 @@ def helper(pipe, name: str, seats: int, pieces: int, hand: int):
     def tell(pack: Pack) -> dict:
         e = pack.engine
         return {"n": pack.n, "players": e.players, "worlds": pack.worlds, "litter": pack.litter, "fingers": pack.fingers, "buttons": pack.buttons, "joints": pack.joints, "sights": pack.sights, "where": pack.where, "twin": pack.twin,
-                "masked": bool(pack.fingers > FINGERS or e.turns or pack.masks), "led": pack.led}
+                "masked": bool(pack.fingers > FINGERS or e.turns or pack.masks), "led": pack.led, "paints": pack.glance.scene is not None}
 
     def work():
         order = pipe.recv_bytes()

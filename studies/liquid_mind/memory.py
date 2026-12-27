@@ -216,6 +216,16 @@ def unpack_glance(r: dict) -> np.ndarray:
     return x
 
 
+def pack_scene(x: np.ndarray) -> bytes:
+    """A picture from the moment before a stretch to its end, (T + 1, points), every point by the name of its colour: as it was, or how it changed from moment to moment, whichever takes less room."""
+    return min((sign + zlib.compress(y.tobytes(), 1) for sign, y in ((b"c", np.diff(x, axis=0, prepend=np.uint8(0))), (b"s", x))), key=len)
+
+
+def unpack_scene(b: bytes) -> np.ndarray:
+    x = np.frombuffer(zlib.decompress(b[1:]), np.uint8).reshape(T + 1, -1)
+    return x.cumsum(0, dtype=np.uint8) if b[:1] == b"c" else x
+
+
 def glimpse(r: dict) -> dict:
     """Only what is needed to see where the visit stood at the beginning of a stretch."""
     return {k: r[k] for k in ("key_i", "key_b", "where", "sights", "state", "clock0", "lives0", "grasp", "former") if k in r}
