@@ -2,6 +2,29 @@
 
 What `NOW.md` tells in a line each, with all that was read. The newest come first.
 
+Out after the first trial: *the hand sees the whole picture*. What a body's hand does was read at fixed places of the sight only. In this form the same rule read three more kinds of numbers off the whole of it: how far
+all of it had been shifted, which way things moved in each of its parts, and where every colour, piece of a board or sign lay; every kind was heeded as far as times that had no say in its code bore it out. Chapter 2425,
+200 updates of 32 stretches (seed 71), 5,379 of 5,901 stretches in the memory having kept these numbers, read as the life has it on a new part a, laid aside at chapter 2338 with all of them (1,340 stretches, 570
+partings, 93 packs in 53 worlds of 26 families). By how much the copy with it is ahead, the three levels, in brackets one standard error: `told` +.003 / .002 / .002 (.002), `found` +.003 / .003 / .002 (.003 / .002 /
+.002), `hand` .000 / -.001 / .000 (.002), `same` .000 / .000 / +.002 (.000 / .001 / .001), `ranks` +.001 (.009), `within` +.001 / -.005 / -.005 (.002 / .005 / .004), `lasting` -.002 / -.001 / +.005 (.002 / .001 / .001),
+`passed_on` -.001 / .000 / +.002 (.001 / .000 / .001), `passed_back` +.001 / .000 / +.001 (.001), `far` -.111 / -.226 / -.095 (.114 / .229 / .099, owed to a single world, racetrack-v0; without it `alone` -.004 / +.009 /
++.005), `taught` -.017 / -.027 / -.037 (.017 / .031 / .037), `slots` 16 in both, `rank` -.2 / -.1 / -.2 (.3). By families: Crafter `told` .001 / -.001 / -.004 -> .042 / .040 / .032 and `found` .006 -> .063 / .060 / .050,
+boards .001 -> .032 / .028 / .028 and .036 / .031 / .032; Procgen -.050 / -.029 / -.019 -> -.044 / -.029 / -.017, Atari -.079 -> -.064, Doom, football and societies as they were. Every stretch goes on keeping these
+numbers, the mind does not read them.
+
+How far the hand is alive on this part without the change, `told` by families: NetHack .22 / .16 / .16, gym .12, music .11 / .10 / .09, robotics .11 / .10 / .10, playground .08 / .06 / .06, dmc .04; nothing in Doom,
+societies, boards, Crafter, locomotion and myosuite; and below nothing, where what is told of it does harm, Atari -.08, MetaWorld, Procgen, safety and speech -.05, football and Python -.03. In worlds with joints the
+reason is seen: a code foretells what a move does one to four moments later and says far too much afterwards. How much of what it says came true, over 1 / 2 / 4 / 8 / 16 / 32 moments of stretches it had not seen: safety
+1.7 / 1.4 / 1.1 / .65 / .33 / .15, MetaWorld .36 / .33 / .30 / .28 / .23 / .17, robotics 1.0 / .72 / .49 / .37 / .27 / .16, cells 1.1 / .92 / .73 / .47 / .23 / .04, NetHack 2.4 / 1.9 / 1.2 / .65 / .42 / .25, playground
+3.1 / 2.6 / 1.9 / 1.2 / .66 / .49.
+
+Probe on finding oneself: 16 worlds of pictures, 640 moments of four copies with quick chance hands. A kind of colour that vanishes in one place and appears in another as the fingers say is one's own body; the rule works
+moment by moment and looks after the middle of the picture until it has found something (after 23 to 71 moments, 191 in MsPacman), at .15 to .35 ms a moment. How much of one's own steps the finger tells: Bigfish .52,
+Heist and Leaper .28, Miner .28, Starpilot .25, Chaser .24, Seaquest .23, Maze .23, Pong .22, Frostbite .07, Breakout and MsPacman .04, Freeway .02, Crafter and Coinrun nothing (there the picture goes along with the
+player and he stays in its middle), Plunder less than nothing (another thing is taken for oneself). With what lies in the 5 x 5 cells around one it is much more: Maze .10 -> .28, Coinrun .10 -> .24, Chaser .23 -> .34,
+Leaper .22 -> .33, Heist .22 -> .29, Pong .10 -> .41, Bigfish .51 -> .56. And the next sight, foretold by a straight line from this one and the finger, seen from one's own body against the picture that stands still:
+Bigfish .29 / -.04, Chaser .30 / .00, Heist .37 / -.18, Leaper .33 / -.02, Maze .31 / -.01, Miner .16 / -.02, Pong .46 / .30, Starpilot .13 / .12.
+
 Probes on how the hand is found, with recordings of chance hands; the code of a visit is learned from its first part, and how much is told about the button just pressed is asked in its last quarter, of a reader who had no
 say in the code. None of them was worth a trial.
 
@@ -10,6 +33,22 @@ say in the code. None of them was worth a trial.
 * *Former visits tell which numbers answer at all*: 11 worlds of pictures, after 64 / 128 / 192 / 256 moments. As it is .014 / .037 / .069 / .078; with the numbers that answered in other visits of the same world .016 / .039 /
   .056 / .063; with nothing but the kinds of numbers that did .018 / .011 / .068 / .080. Which finger does what has to be found out anew in every visit, and that is what takes the time.
 * *Every kind of seeing is heeded finger by finger* and not for all of them together: .013 / .048 / .072 / .087 against .015 / .041 / .076 / .085.
+
+Probe whether the mind is too small, which one liquid cell for all levels, distances and uses might well be. What the slow weights of chapter 2157 + 200 leave unforeseen one step ahead, after the connections, was given
+to fresh nets together with the very same inputs. They learned it on part b (257,000 moments in 84 packs) and were asked in the 93 packs of part a. By how much less was left, on the three levels: 64 cells .4 / .5 / .4 %,
+256 cells .3 / .4 / .1 %, 1024 cells .1 / .4 / .2 %; learned on one half of a and asked on the other .5 / .5 / .3 % and .6 / .4 / .3 %; with the last two sights and the latents of all levels beside it -1.7 / +.4 / +1.2
+%. So the slow weights foresee what can be foreseen from what they are given. What is missing lies in what the eye shows, in noise, and in what every visit has to find out for itself. A larger mind, or cells that divide,
+would win nothing now: dropped.
+
+Probe on how chance should move a hand that is not known yet: 12 worlds of pictures, the code of the hand from pieces and whole picture, bits a moment about the button after 64 / 128 / 192 / 256 / 320 / 384 moments. It
+goes on.
+
+| hands | bits |
+|---|---|
+| four copies of one body that share what they find, a new finger every other moment | .157 / .206 / .233 / .236 / .310 / .342 |
+| the same, as chance moves them in the life (a finger rests as long as it likes) | .069 / .127 / .231 / .255 / .292 / .325 |
+| the same, always the finger that all copies have used least | .169 / .219 / .237 / .240 / .274 / .300 |
+| a body alone, a new finger every other moment | .027 / .052 / .091 / .114 / .156 / .196 |
 
 Probes on why nothing is foreseen in quiet worlds of pictures (Atari, pettingzoo, football: on the two upper levels the mind is farther off than if it said that nothing changes); a lesson of 200 updates, read on part a, no
 learning in between. Neither was worth a trial.

@@ -122,6 +122,8 @@ What stays:
 
 What is out:
 
+* *The hand sees the whole picture beside its pieces* (how far all of it is shifted, which way things move, where every colour lies): as the life has it, `told` +.003 / .002 / .002 (.002), `found` +.003 / .003 / .002
+  (.002), `hand` .000 / -.001 / .000 (.002), `lasting` -.002 / -.001 / +.005 (.002 / .001 / .001), `passed_on` -.001 / .000 / +.002 (.001). Only Crafter (`told` .00 -> .04 / .04 / .03) and boards (.00 -> .03) gain by it.
 * *Every visit is seen with a contrast of its own*, and *every level takes its steps in the measure of the visit* (probes without learning): `taught` in Atari +.01 / -.30 / -.36 -> -.12 / -1.01 / -2.24, and +.03 / -.12 / -.21
   while robot arms fall from +.53 / +.41 / +.29 to +.48 / +.37 / +.26.
 * *Numbers of the sight that answer alike lend each other their weight* (a probe): .075 against .075 bits a moment about which button was pressed (12 worlds, 384 moments of a visit).
@@ -201,9 +203,15 @@ on the CPU, from the pushed branches to the saved end of a short session of 25 c
 are, nobody has measured. There the mind has up to 384 bodies and learns from 64 stretches at once on each GPU, gone through again as often
 as the time allows, four times at most. Once it lives there, that is the life; what goes on here serves to try changes.
 
-**Next.** *The hand in worlds of pictures.* There it is as good as dead (0 in the middle one of 16 worlds with buttons, .08 / .06 / .05 with joints), and so goals and ghosts are no better than chance there. The hand moves a
-large part of what is seen, up to more than half within eight moments, but nothing of it answers the same way twice at a fixed place, and what is seen through the hand is read at fixed places. So a picture is to be cut
-once more: by how far all of it has been shifted, which way things move in it, and where every colour lies. These numbers tell which button a chance hand has pressed (.075 bits a moment, in 20 worlds, on
-moments that had no say in what was learned of the hand); those at fixed places tell nothing of it (.000). Since chapter 2285 every stretch keeps them (`Glance` in `worlds.py`, for boards and pages of signs as well), and
-since chapter 2338 all copies of a body call a colour or a sign by the same name; nothing in the mind reads them yet: a trial decides, as soon as the memory is full of them. After it, what is handed on: today that is
-offsets, one for every number of a latent; the sheets that answer to where a body stands add .002 to `lasting` and nothing to `passed_on`.
+**Next.** *The mind finds itself.* In worlds of pictures the hand is as good as dead, and so goals and ghosts are no better than chance there. Read as a whole a picture tells little more of it (above). But what moves in
+step with the hand, against what lies behind it, is one's own body, and it is found within some fifty moments: which colours vanish here and appear there as the fingers say. Seen from there the hand shows. Foretold on
+recordings of chance hands, by a straight line and on moments that had no say in it, the next sight of what lies around one's body: .29 / .30 / .37 / .33 / .31 / .16 of what changes in Bigfish, Chaser, Heist, Leaper,
+Maze and Miner, where the same reader makes -.04 / .00 / -.18 / -.02 / -.01 / -.02 of a picture that stands still. So an eye is to rest on it: a few pieces more, cut around one's own body wherever it goes, the same in
+every world of pictures; half of the packs get it, and a trial decides.
+
+*Quick hands, by halves.* Since chapter 2426 half of the packs, those whose seat says `brisk`, let chance go on to another finger after a moment or two as long as nothing is known of their hands, the less so the farther
+what is seen through the hand is believed; the other half lets a finger rest as long as it likes, as before. On recordings of four copies the first know .157 / .206 bits a moment about which button was pressed after 64 /
+128 moments, the others .069 / .127, and later they are level. The halves are each other's trial: how soon the hand is believed, and then `told` and `found`, in the same families.
+
+*What the hand has done is told for too long.* The codes of the hand foretell what a move does to the sight one to four moments later, and make far too much of it after eight and more: in worlds with joints only .15 to
+.4 of what they say is still there then is there. So whatever has been lived has to tell how long it lasts.
