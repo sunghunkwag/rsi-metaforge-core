@@ -1,6 +1,7 @@
 """A few helpers, each a process of its own, that keep the worlds running. They share the arrays of the present moment with the mind; everything else goes through a pipe.
 
-A helper knows nothing of the mind: it takes the moves, runs its packs, and writes what every body meets. Where an engine breaks down and takes its helper with it, another helper takes its place.
+A helper knows nothing of the mind: it takes the moves, runs its packs, and writes what every body meets. Most engines have a process of their own (forks.py), and one that breaks down there takes nothing with it but its own
+pack. Those that live in the helper itself may take the helper with them; then another one takes its place.
 """
 from __future__ import annotations
 
@@ -20,6 +21,7 @@ from multiprocessing.connection import wait
 
 import numpy as np
 
+from .forks import Broken, Brood, holds
 from .worlds import FINGERS, TURNS, Pack, blank
 
 
@@ -39,32 +41,11 @@ def share(seats: int, pieces: int, name: str | None = None):
     return room, now
 
 
-def weight(leader: int) -> float:
-    """How many megabytes a helper holds for itself, together with the programs its engines have started."""
-    total = 0
-    for pid in filter(str.isdigit, os.listdir("/proc")):
-        try:
-            with open(f"/proc/{pid}/stat") as f:
-                session = int(f.read().rsplit(")", 1)[1].split()[3])
-            if session == leader:
-                with open(f"/proc/{pid}/smaps_rollup") as f:
-                    total += sum(int(line.split()[1]) for line in f if line.startswith(("Private_Dirty", "Private_Clean")))
-        except (OSError, ValueError, IndexError):                                              # it has just ended
-            pass
-    return total / 1024
-
-
 def tidy():
     """Gives memory nobody uses back to the machine, and to whoever shares a GPU."""
     ctypes.CDLL("libc.so.6").malloc_trim(0)
     if (torch := sys.modules.get("torch")) is not None and torch.cuda.is_initialized():
         torch.cuda.empty_cache()
-
-
-def holds() -> float:
-    """Tidies up, and says how much a helper still holds."""
-    tidy()
-    return weight(os.getsid(0))
 
 
 def machine() -> tuple:
@@ -100,13 +81,19 @@ def helper(pipe, name: str, seats: int, pieces: int, hand: int):
     signal.signal(signal.SIGINT, signal.SIG_IGN)
     place = tempfile.mkdtemp(prefix="liquid_mind_")                                            # some engines drop files where they stand
     os.chdir(place)
+    Brood.here = Brood()                                                                       # before anything else lies in this memory
     room, now = share(seats, pieces, name)
     packs, seats_of = {}, {}
 
     def tell(pack: Pack) -> dict:
         e = pack.engine
         return {"n": pack.n, "players": e.players, "worlds": pack.worlds, "litter": pack.litter, "fingers": pack.fingers, "buttons": pack.buttons, "joints": pack.joints, "sights": pack.sights, "where": pack.where, "twin": pack.twin,
-                "masked": bool(pack.fingers > FINGERS or e.turns or pack.masks), "led": pack.led, "paints": pack.glance.scene is not None}
+                "masked": bool(pack.fingers > FINGERS or e.turns or pack.masks), "led": pack.led, "paints": pack.glance.scene is not None, "splits": getattr(e, "splits", False)}
+
+    def held() -> float:
+        """Tidies up, and says how much this process still holds itself."""
+        tidy()
+        return holds("self")
 
     def work():
         order = pipe.recv_bytes()
@@ -117,8 +104,11 @@ def helper(pipe, name: str, seats: int, pieces: int, hand: int):
                     now["busy"][hand] = i                                                      # should this be the last thing the helper does, the mind knows where not to go
                     began, pack, at = time.perf_counter(), packs[i], seats_of[i]
                     moves = None if pack.age == 0 else (np.maximum(now["finger"][at], 0) if pack.buttons else (now["turn"][at, :pack.joints].astype(np.float32) - 4) / 4)
-                    pack.step(moves, now, at)
-                    spent.append(time.perf_counter() - began)
+                    try:
+                        pack.step(moves, now, at)
+                        spent.append(time.perf_counter() - began)
+                    except Broken:                                                             # nothing but its own worlds has gone
+                        spent.append(None)
             except Exception:                                                                  # noqa: BLE001 - told to the mind, which stops
                 spent = f"{packs[i].name if i in packs else i}: {traceback.format_exc()}"
             pipe.send(spent)
@@ -130,26 +120,28 @@ def helper(pipe, name: str, seats: int, pieces: int, hand: int):
                 seats_of[rest[0]] = rest[1]
             elif what == "open":
                 i, name_, worlds, litter, seed, most, sights, way, quick = rest
-                now["busy"][hand], before, began = i, holds(), time.perf_counter()
+                now["busy"][hand], before, began = i, held(), time.perf_counter()
                 pack, took = Pack(name_, worlds, litter, seed, pieces, way, quick), time.perf_counter() - began
                 if pack.n > most or pack.sights > sights or pack.joints > TURNS:
                     answer = {"n": 0, "players": pack.engine.players, "sights": pack.sights, "joints": pack.joints}
                     pack.close()
                 else:
                     packs[i] = pack
-                    held = holds()
-                    answer = {**tell(pack), "ram": max(held - before, 1.), "held": held, "took": took}
+                    answer = {**tell(pack), "ram": max(held() - before + weighs(pack), 1.), "took": took}
             elif what == "close":
                 packs.pop(rest[0]).close()
                 gc.collect()
-                answer = holds()
+            elif what == "weigh":                                                              # megabytes of every pack, and of the helper with all of them
+                answer = {i: weighs(pack) for i, pack in packs.items()}
+                answer = answer, held() + sum(answer.values())
             elif what == "gather":
-                before, began, busy = holds(), time.perf_counter(), time.process_time()
+                swift = getattr(packs[rest[0]].engine, "splits", False)
+                before, began, busy = 0. if swift else held(), time.perf_counter(), time.process_time()
                 answer = packs[rest[0]].gather(rest[1])
                 took, busy = time.perf_counter() - began, time.process_time() - busy
                 gc.collect()
                 if answer is not None:                                                         # what the engine that was closed has not given back; and how long it took, wherever others learn on the same processors meanwhile
-                    answer.update(left=holds() - before, spent=min(max(busy, took / 2), took))
+                    answer.update(left=0. if swift else held() - before, spent=min(max(busy, took / 2), took))
             elif what == "way":
                 answer = packs[rest[0]].way(rest[1])
             elif what == "keep":
@@ -159,6 +151,8 @@ def helper(pipe, name: str, seats: int, pieces: int, hand: int):
                 answer = tell(packs[rest[0]])
             elif what == "end":
                 return False
+        except Broken:
+            answer = {"n": 0, "broken": True}
         except Exception as e:                                                                 # noqa: BLE001 - a world that cannot be opened is passed over
             answer = {"n": 0, "why": repr(e)[:300]}
         pipe.send(answer)
@@ -176,6 +170,11 @@ def helper(pipe, name: str, seats: int, pieces: int, hand: int):
     room.close()
     signal.signal(signal.SIGTERM, signal.SIG_IGN)
     os.killpg(0, signal.SIGTERM)                                                               # programs that an engine has started and left behind
+
+
+def weighs(pack: Pack) -> float:
+    """Megabytes of the keepers of its worlds."""
+    return pack.engine.weighs() if hasattr(pack.engine, "weighs") else 0.
 
 
 class Gone(Exception):
@@ -226,10 +225,6 @@ class Crew:
         busy = self.busy[hand]
         self._bury(hand)
         self.fatal.discard(busy)                                                               # it had to go, whatever it was busy with
-
-    def weigh(self, hand: int) -> float:
-        """Megabytes a helper holds at this moment, as the system counts them."""
-        return weight(self.jobs[hand].pid)
 
     @staticmethod
     def _sweep(job):

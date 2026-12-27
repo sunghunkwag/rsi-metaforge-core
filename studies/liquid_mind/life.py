@@ -245,9 +245,9 @@ class Life:
     def move_on(self):
         """Bodies that are done go; others are sent to unrelated worlds. The doors open while the slow weights learn."""
         self.leave_worlds()
-        if self.relieve():                                                                     # what has to go now goes before anything new comes
-            self.leave_worlds()
-            self.relieve()
+        for _ in range(2):                                                                     # what has to go now goes before anything new comes
+            if self.relieve():
+                self.leave_worlds()
         self.gather()
         self.catalog.update(beyond())
         self.catalog["crossed"] = self.crossings()
@@ -265,7 +265,7 @@ class Life:
         gone = [p for p in gone if not p.get("broken")]
         for p, i in [(p, self.crew.ask(p["hand"], "way", p["id"], p.get("mark", (0.,))[1:] or None)) for p in gone if not p.get("led")]:
             told = self.crew.answer(i)
-            if isinstance(told, dict) and "way" in told:
+            if isinstance(told, dict) and "way" in told and self.times.get("! " + p["name"], 0) < 3:
                 self.note(**self.ways.meet(p["name"], p["family"], p.get("back"), told))
         self._close(gone)
 
@@ -273,7 +273,7 @@ class Life:
         """Where the futures of one life have come to a halt, all of them go on from where the best has come to: their worlds are brought there by its moves. How long that takes is known from the last time. Every
         helper has some time for it after a chapter, and whoever had to wait comes first."""
         moves = lambda p: p["road"] + p["steps"]                                                                                                                                               # noqa: E731
-        long, spent = lambda p: moves(p) * p["pace"] if "pace" in p else p["took"] + moves(p) * p["cost"], np.zeros(self.hands)                                                                # noqa: E731
+        long, spent = lambda p: .02 if p.get("splits") else moves(p) * p["pace"] if "pace" in p else p["took"] + moves(p) * p["cost"], np.zeros(self.hands)                                    # noqa: E731
         for p in sorted((p for p in self.packs if p["rests"] is not None), key=lambda p: (-p.get("waited", 0), long(p))):
             if long(p) >= GATHER:                                                              # they go on apart for good
                 p["one"], p["rests"] = False, None
@@ -329,37 +329,45 @@ class Life:
 
     def _close(self, packs: list):
         for p, i in [(p, self.crew.ask(p["hand"], "close", p["id"])) for p in packs]:
-            held = self.crew.answer(i)
-            if isinstance(held, float):
-                self.crew.held[p["hand"]] = held
+            self.crew.answer(i)
+            self.crew.held[p["hand"]] = max(self.crew.held[p["hand"]] - p["ram"], 0)
 
     def relieve(self) -> bool:
-        """What engines load stays with a helper for good. The one with most of it takes no more worlds, and when its last one is closed another helper takes its place. Gives back whether that cannot wait."""
+        """What the worlds hold now. What some of them have loaded stays with their helper for good: the one with most of it takes no more worlds, and when its last one is closed another helper takes its place. Where memory
+        is short, the worlds that hold most are left; gives back whether that was so."""
         if self.sealed is not None and not any(p["hand"] == self.sealed for p in self.packs):
             self.crew.renew(self.sealed)
             self.sealed = None
-        free = machine()[1]
-        self.crew.held[:] = [self.crew.weigh(h) for h in range(self.hands)]
+        told = [self.crew.answer(i) for i in [self.crew.ask(h, "weigh") for h in range(self.hands)]]
+        ram, held = zip(*[({}, 0.) if x is Gone else x for x in told])
+        for p in self.packs:
+            p["ram"] = max(ram[p["hand"]].get(p["id"], 0.), 1.) if ram[p["hand"]].get(p["id"], 0.) else p["ram"]
+        self.crew.held[:], free = held, machine()[1]
         self.ram = self.crew.held.sum() + free - self.leave
-        idle = self.crew.held - [sum(p["ram"] for p in self.packs if p["hand"] == h) for h in range(self.hands)]
-        short = free < self.brink
-        if self.sealed is None and (idle.max() > self.spare or short):
-            self.sealed = int(np.argmax(self.crew.held if short else idle))
+        idle = self.crew.held - [sum(ram[h].values()) for h in range(self.hands)]
+        if self.sealed is None and idle.max() > self.spare:
+            self.sealed = int(np.argmax(idle))
             for homes in self.homes.values():
                 homes[:] = [h for h in homes if h != self.sealed]
-        if short:                                                                              # before the machine ends the life, those worlds are left at once
-            print(f"  the worlds hold {self.crew.held.sum():.0f} MB, {free:.0f} are left; the worlds of one helper are left", flush=True)
-            for p in [p for p in self.packs if p["hand"] == self.sealed and not p["done"]]:
-                p["done"] = True
+        short = free < self.brink
+        lack = self.brink + ALWAYS - free if short else 0.                                     # and with them as many as it takes for others to have room
+        for p in sorted((p for p in self.packs if not p["done"]), key=lambda p: -p["ram"]):
+            if lack <= 0:
+                break
+            p["done"], lack = True, lack - p["ram"]
+            print(f"  the worlds hold {self.crew.held.sum():.0f} MB, {free:.0f} are left; {p['name']} with {p['ram']:.0f} MB is left", flush=True)
         return short
 
     def flee(self):
-        """In the middle of a chapter: before the machine ends the life, the helper that holds most goes, and all its worlds with it."""
-        held = [self.crew.weigh(h) for h in range(self.hands)]
-        hand = int(np.argmax(held))
-        print(f"  only {machine()[1]:.0f} MB left; a helper that holds {held[hand]:.0f} MB goes at once", flush=True)
-        self.crew.renew(hand, patience=0)
-        self.sealed = None if self.sealed == hand else self.sealed
+        """In the middle of a chapter: before the machine ends the life, worlds go at once, those first in which nobody lives any more, then those that hold most."""
+        free = machine()[1]
+        lack = self.brink - free
+        for p in sorted((p for p in self.packs if not p.get("broken")), key=lambda p: (not p["done"], -p["ram"])):
+            if lack <= 0:
+                break
+            print(f"  only {free:.0f} MB left; {p['name']} with {p['ram']:.0f} MB goes at once", flush=True)
+            p["done"], p["broken"], lack = True, True, lack - p["ram"]
+            self._close([p])
 
     def count_heads(self):
         """Packs whose helper is not the one that opened them are lost."""
@@ -376,11 +384,13 @@ class Life:
             came = isinstance(told, dict) and "way" in told
             if came:
                 self.follow(p)
-                p["pace"] = told["spent"] / max(p["road"] + p["steps"], 1)
-                self.note(**self.ways.meet(p["name"], p["family"], None, told))
-            elif told is not Gone:                                                             # a world that takes another course each time: there they go on apart
+                if not p.get("splits"):
+                    p["pace"] = told["spent"] / max(p["road"] + p["steps"], 1)
+                if self.times.get("! " + p["name"], 0) < 3:
+                    self.note(**self.ways.meet(p["name"], p["family"], None, told))
+            elif told is None:                                                                 # a world that takes another course each time: there they go on apart
                 self.ways.wild.add(p["name"])
-            elif i in self.crew.fatal:
+            elif i in self.crew.fatal or (told is not Gone and "broken" in told):
                 self.shun(p["name"])
             p["one"], p["rests"] = came and told["left"] < LEFT, None                          # where every time costs memory that never comes back, this was the last
             self.note(gathered=came)
@@ -391,7 +401,10 @@ class Life:
                 if p["asked"] in self.crew.fatal:                                              # and this is what it died over
                     self.shun(p["name"])
                 continue
-            self.crew.held[p["hand"]] = told.get("held", self.crew.held[p["hand"]])
+            self.crew.held[p["hand"]] += told.get("ram", 0.)
+            if "broken" in told:
+                self.shun(p["name"])
+                continue
             if "players" in told:
                 self.known[p["name"]] = told["players"]
             if told["n"] and told["n"] <= len(self.free_seats()):
@@ -490,6 +503,13 @@ class Life:
             if isinstance(spent, int):
                 self.broken(hand, spent)
                 plan[hand] = []
+            elif None in spent:                                                                # an engine has broken down in a process of its own; the other worlds of this helper go on
+                for p in [p for p, x in zip(plan[hand], spent) if x is None]:
+                    p["done"] = p["broken"] = True
+                    self.shun(p["name"])
+                    self._close([p])
+                self.count_heads()
+                plan[hand], self.crew.spent[hand] = [p for p, x in zip(plan[hand], spent) if x is not None], [x for x in spent if x is not None]
         packs = [p for q in plan for p in q]
         if not packs:
             return
@@ -1486,7 +1506,7 @@ class Life:
                 print("  could not go back to", p["name"], told, flush=True)
                 p["done"] = p["broken"] = True
             else:
-                p["paints"] = told["paints"]
+                p["paints"], p["splits"] = told["paints"], told["splits"]
         self.seat["visit"][np.setdiff1d(np.arange(self.cfg["seats"]), np.concatenate([p["at"] for p in self.packs] + [np.zeros(0, int)]))] = -1
         torch.set_rng_state(kept["chance"][0])
         self.dice.bit_generator.state = kept["chance"][1]

@@ -5,7 +5,7 @@ that has passed, what it gained and what it cost, whether its world ended, and w
 rule tables, no shaped rewards, no settings per world. Every visit is wired anew, and nobody tells the mind how.
 
 The engine side of a pack is a function of its name, its seed and the moves it was given, so its place is saved as exactly that and found again by making the same moves. In the same way bodies are led
-again to where one of them has been before (see ways.py).
+again to where one of them has been before (see ways.py). While they live, worlds are split and brought together by forks.py.
 """
 from __future__ import annotations
 
@@ -17,6 +17,7 @@ import tempfile
 
 import numpy as np
 
+from .forks import Split
 from .living import Cells, cells
 from .machines import Terminal, machines
 from .music import Room, rooms
@@ -30,6 +31,8 @@ WHERE = 20                              # numbers that say where a piece lies
 FINGERS = 128                           # fingers a body can choose from in one moment
 TURNS = 320                             # and the most joints a body may have; those not under the fingers stay as they are
 GLANCE, WHOLES = 496, 2                 # so many numbers a picture, a board or a page of signs gives as a whole; and so many of them are taken in like that
+
+OWNER = None                            # the process whose pack an engine belongs to, where that is not this one
 
 LEFT_OUT = {"toy_text", "classic_control", "gymnax", "minigrid", "xminigrid", "marlgrid", "mpe2", "mo_gymnasium", "jumanji", "box2d"}
 # Within the other families: poles, pendulums, point masses and what is at toy level; twins of a name; worlds that need a file from elsewhere or a sight that another entry shows already.
@@ -513,7 +516,7 @@ def other_bodies(base, engine: str, file, dice: np.random.Generator) -> str | No
     for old in glob.glob(os.path.join(tempfile.gettempdir(), "lm_*_*")):
         if not os.path.exists("/proc/" + os.path.basename(old).split("_")[1]):
             shutil.rmtree(old, ignore_errors=True)
-    how, top = drawn(dice), tempfile.mkdtemp(prefix=f"lm_{os.getpid()}_")
+    how, top = drawn(dice), tempfile.mkdtemp(prefix=f"lm_{OWNER or os.getpid()}_")
     os.mkdir(os.path.join(top, "mujoco"))
     for d in os.listdir(base):
         if d != "mujoco":
@@ -678,7 +681,13 @@ class Both:
     players, turns = 1, False
 
     def __init__(self, name: str, seeds: list, dice: np.random.Generator, laws: int = 0):
-        self.sides = [engine(x, seeds, dice, laws) for x in name.partition("/")[2].split("|")]
+        self.sides = []
+        try:
+            for x in name.partition("/")[2].split("|"):
+                self.sides.append(engine(x, seeds, dice, laws))
+        except BaseException:
+            self.close()
+            raise
         self.buttons, self.joints = (sum(getattr(x, k) for x in self.sides) for k in ("buttons", "joints"))
         self.first, self.down = self.sides[0].buttons or self.sides[0].joints, np.zeros((2, len(seeds)), int)
 
@@ -696,6 +705,17 @@ class Both:
         self.down = np.where([here, ~here], [moves, moves - self.first], self.down)
         return self._told(*(x.step(m) for x, m in zip(self.sides, self.down)))
 
+    @property
+    def splits(self) -> bool:
+        return all(getattr(x, "splits", False) for x in self.sides)
+
+    def gather(self, world: int):
+        self.down[:] = self.down[:, [world]]
+        return self._told(*(x.gather(world) for x in self.sides))
+
+    def weighs(self) -> float:
+        return sum(x.weighs() for x in self.sides if hasattr(x, "weighs"))
+
     def close(self):
         for x in self.sides:
             x.close()
@@ -703,8 +723,8 @@ class Both:
 
 def engine(name: str, seeds: list, dice: np.random.Generator, laws: int = 0):
     beyond_games = {"record": record, "machine": Terminal, "plant": Plant, "cell": Cells, "music": Room, "both": Both}
-    kind = Dungeon if name.startswith("NetHack") else beyond_games.get(name.partition("/")[0], Pool)
-    return kind(name, seeds, dice, laws) if kind in (Pool, Both) else kind(name, seeds, dice)
+    kind = Dungeon if name.startswith("NetHack") else beyond_games.get(name.partition("/")[0], Split)    # a Pool, in a process of its own
+    return kind(name, seeds, dice, laws) if kind in (Split, Both) else kind(name, seeds, dice)
 
 
 # ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- a pack
@@ -949,22 +969,28 @@ class Pack:
     LISTS, OWN = ("log", "beats", "sums", "stands"), ("queue", "total", "best", "when", "over", "able", "done")    # and what belongs to one body in it
 
     def gather(self, world: int) -> dict | None:
-        """All worlds of a litter go on from where one of them has come to. The same engine begins anew and is brought there by the moves that were made in that one. Should most have been gained in another of
-        them, the way there is given back, or it would be lost. If the world takes another course this time, everything stays as it was, and nothing is given back."""
-        rows, new, same = np.tile(np.arange(self.engine.players), self.worlds) + world * self.engine.players, self._engine(), False
-        log = [raw[rows] for raw in self.log]
-        try:
-            met = new.start()
-            for raw in log:
-                met = new.step(raw)
-            same = alike(met[0], self.sight, rows)
-        finally:
+        """All worlds of a litter go on from where one of them has come to. An engine that can be split goes on as so many copies of that one; of any other a new one begins and is brought there by the moves that were
+        made in it. Should most have been gained in another of them, the way there is given back, or it would be lost. If the world takes another course this time, everything stays as it was, and nothing is given
+        back."""
+        rows = np.tile(np.arange(self.engine.players), self.worlds) + world * self.engine.players
+        if getattr(self.engine, "splits", False):
+            new, met, log = self.engine, self.engine.gather(world), [raw[rows] for raw in self.log]
+        else:
+            new, same = self._engine(), False
+            log = [raw[rows] for raw in self.log]
+            try:
+                met = new.start()
+                for raw in log:
+                    met = new.step(raw)
+                same = alike(met[0], self.sight, rows)
+            finally:
+                if not same:
+                    new.close()
             if not same:
-                new.close()
-        if not same:
-            return None
+                return None
         told = {"way": self.way()["way"] if self.best.max() > self.best[rows].max() + 1e-4 else None, "back": None, "astray": False}
-        self.engine.close()
+        if new is not self.engine:
+            self.engine.close()
         self.engine, self.log, self.sight, self.sums, self.held = new, log, met[0], [x[rows] for x in self.sums], [x[rows] for x in self.held]
         for k in self.OWN:
             setattr(self, k, getattr(self, k)[rows])

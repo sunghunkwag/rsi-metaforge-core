@@ -19,6 +19,7 @@ import sys
 
 import numpy as np
 
+from .forks import holds
 from .records import place
 
 ROWS, COLS, LONGEST = 16, 64, 160
@@ -121,6 +122,10 @@ class Fenced:
 class Terminal:
     """A sheet of symbols with a cursor, a keyboard, and what stands behind it."""
     players, turns, joints, buttons = 1, False, 0, len(KEYS)
+
+    def weighs(self) -> float:
+        """Megabytes that the machines hold."""
+        return sum(holds(x.job.pid) for x in self.jobs if x is not None)
 
     def __init__(self, name: str, seeds: list, dice: np.random.Generator):
         _, self.kind, *led = name.split("/")

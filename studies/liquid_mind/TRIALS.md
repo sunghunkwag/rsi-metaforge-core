@@ -2,6 +2,27 @@
 
 What `NOW.md` tells in a line each, with all that was read. The newest come first.
 
+Stays, as engineering, for everything a body meets is the same bit for bit: *worlds can be split while they live* (`forks.py`, `forkall.c`). Every engine of envpool has a process of its own, a keeper, that lets its
+helper read what it shows out of shared memory. Where the futures of one life part, the keeper is halted with all its threads, the kernel copies it, and every thread goes on in both. When they come together again, the
+others are let go and the one that has come farthest is split anew. Until now a new engine had to make all moves of that life once more. *How it was tried*: the same seeds, the same moves and the same comings together,
+once with the program as it was and once with this one, and every sight, gain, cost, end and choice of every body compared at every moment: 101 of 101 moments the same in StarGunner, Hopper, Crafter, a walking dog,
+football, Ant, a crossroads with several cars, overcooked, a society of MeltingPot, ice hockey between two players, chess, JumperEasy, a racing car, a hand with a hammer, a hand of muscles with a piggybank, MetaWorld's
+DoorOpen and two bodies that live in two worlds at once; 65 of 65 in two duels of Doom, a running humanoid and two more crossings. After 60 generations of copies StarGunner, Hopper, Coinrun and an arm of muscles still
+stand where an engine stands that has made all moves by itself, and go on the same for 40 more; what the keepers hold has not grown. *What it brings*: coming together takes 1 to 18 thousandths of a second; before, 9.7
+seconds in football, 8.5 in the society, 5.1 in the hand of muscles, 4.5 for the racing car, 130 for the humanoid. A moment costs half as much in football, the racing car, the hands and the humanoid (570 thousandths and
+not 2,024), and somewhat more in small worlds. What copies share they hold once: 194 MB and not 1,343 for the humanoid, 133 and not 1,046 in football. Doom has programs of its own beside it that no copy would have, so it
+comes together by its moves as before; NetHack and the worlds of this package live in their helper. *What it showed*: in the legs of Mjlab the copies of one body had never been one. Its engine gives every place of a
+batch another ground to stand on, and the first copy stands where the first copy stood, but the others stood elsewhere from the first moment on, so that what set them apart was not only what they did. Split from one
+process they are one until their hands part. *What readers found*: four of them went over the new code, each looking for faults of another kind, and three more checked what they had found against the program as it then
+stood; all of it was real when it was read and is mended. The worst: half of an address could be taken for the number of a thread, and that place in the copy would have been overwritten; a world whose engine broke down
+while it opened would have ended the whole life; a lock could have been waited for that only a halted thread could have opened; a keeper that hung was never ended, and a keeper of keepers that had died was never
+replaced. Now a small process with two threads tries at every start whether this machine lets a process be split at all, and where it does not, worlds come together by their moves as before.
+
+Dropped before a trial: *hands that swing*. Legs that run or swim move in a rhythm, and a habit knows only hands that are held. In loops without a mind, four seeds each, every copy swung its joints about the hand that
+the habit calls for, with one rate for the body and a width and a phase for every joint, and the best swing so far was varied. In spreads of what a stretch brings, above chance, from the third stretch on: Swimmer +1.77
+(.41) and not +.77 (.29), HalfCheetah +1.60 (.60) and not +1.42 (.37), Walker2d +1.77 (.53) and not +1.68 (.48); but Hopper +1.06 (.28) and not +1.62 (.19), and Ant +1.07 (.12) and not +2.88 (.43), where standing pays.
+To let the partings decide between the habit's own hand and the swings about it does not save it: +1.26 (.11), +1.52 (.10), +1.41 (.34) and +.82 (.29). There are too few partings in a visit to find out so much.
+
 Stays: *habits* (`habits.py`). When copies of one body go separate ways they stand at the same place, so what one of them gets more than the others was brought by its hand. A habit is a straight law over the words of the
 hands and how hard they press, learned by one rule in every world from nothing but the partings of the visit: what a hand of two moments has brought within eight, copy against copy. It is believed as far as it has told
 beforehand, stretch by stretch, which copy would get more. Only bodies that play for points have one. Where there is a habit, the best of the eight chances is chosen by it, and by what the ghosts foresee only among hands
@@ -379,3 +400,83 @@ read on part b. The numbers say by how much the change is ahead on the three lev
   +.002 / -.006 (.007 / .011 / .012). What it seemed to win when only read, the connections of its counterpart had learned by themselves.
 * Out, both forms, before there was anything laid aside: *the quiet of the recurrent drive* while surprise rewrites the plastic connections (`DIRECTIVE_ADDED.md`). First form (how loud a level hears itself): hope .10 %
   (.04) worse. Second form (the drive itself, slot by slot): the mind turned it down by itself to the floor, and what was left helped nothing (.01 %).
+
+**All signs at the push of chapter 2724**, still, by the mean of the latest weights (chapter 1202: the newest), beside the push before. What is what tells `aside.py`.
+
+| | part | chapter 1202 | chapter 1979, the push before | chapter 2724, now |
+|---|---|---|---|---|
+| `same` | a | .04 / .04 / .03 (+- .01) | .14 / .10 / .06 (+- .02) | .14 / .09 / .07 (+- .02) |
+|  | b | .04 / .03 / .02 (+- .01) | .19 / .10 / .07 (+- .04) | .17 / .09 / .06 (+- .03) |
+| `told` | a | .00 / .00 / .00 (+- .01) | .12 / .10 / .10 (+- .03) | .12 / .09 / .08 (+- .03) |
+|  | b | .01 / .01 / .01 (+- .01) | .13 / .11 / .11 (+- .04) | .12 / .10 / .10 (+- .04) |
+| `found` | a | .01 / .00 / .00 (+- .01) | .16 / .13 / .14 (+- .04) | .16 / .12 / .11 (+- .04) |
+|  | b | .02 / .01 / .01 (+- .01) | .17 / .14 / .14 (+- .05) | .17 / .14 / .13 (+- .05) |
+| `hand` | a | .08 / .07 / .07 (+- .05) | .15 / .10 / .08 (+- .07) | .15 / .08 / .06 (+- .05) |
+|  | b | .15 / .13 / .12 (+- .08) | .28 / .16 / .12 (+- .09) | .21 / .11 / .08 (+- .07) |
+| `ranks` | a | -.01 (+- .03) | -.01 (+- .03) | .07 (+- .03) |
+|  | b | .08 (+- .02) | -.01 (+- .03) | .03 (+- .04) |
+| `within` | a | .044 / .046 / .039 (+- .011) | .116 / .282 / .275 (+- .018) | .105 / .267 / .295 (+- .021) |
+|  | b | .036 / .040 / .034 (+- .005) | .106 / .282 / .282 (+- .030) | .097 / .251 / .277 (+- .020) |
+| `lasting` | a | .030 / .017 / .015 (+- .009) | .056 / .060 / .046 (+- .012) | .058 / .068 / .058 (+- .016) |
+|  | b | .020 / .009 / .007 (+- .003) | .051 / .066 / .062 (+- .020) | .049 / .061 / .056 (+- .017) |
+| `passed_on` | a | .022 / .014 / .010 (+- .008) | .029 / .018 / .010 (+- .014) | .025 / .013 / .015 (+- .011) |
+|  | b | .008 / .002 / .001 (+- .002) | .015 / .022 / .015 (+- .007) | .017 / .009 / .008 (+- .004) |
+| `passed_back` | a | .012 / .008 / .005 (+- .004) | .020 / .017 / .012 (+- .007) | .025 / .014 / .012 (+- .006) |
+|  | b | .010 / .003 / .002 (+- .002) | .014 / .018 / .015 (+- .004) | .018 / .010 / .012 (+- .005) |
+| `alone` | a | .32 / .09 / -.08 (+- .06) | .30 / -.05 / -.15 (+- .03) | .32 / -.07 / -.27 (+- .04) |
+|  | b | .40 / .13 / .02 (+- .03) | .37 / -.02 / -.15 (+- .06) | .36 / -.01 / -.20 (+- .04) |
+| `taught` | a | .35 / .13 / -.04 (+- .05) | .38 / .24 / .16 (+- .03) | .39 / .22 / .10 (+- .03) |
+|  | b | .43 / .17 / .05 (+- .03) | .43 / .27 / .17 (+- .04) | .42 / .24 / .13 (+- .04) |
+| `far` | a | -.03 / -.32 / -.39 (+- .10) | .12 / -.17 / -.21 (+- .03) | .15 / -.13 / -.17 (+- .03) |
+|  | b | .12 / -.17 / -.24 (+- .05) | .19 / -.11 / -.22 (+- .05) | .19 / -.08 / -.16 (+- .04) |
+| `rank` | a | 75 / 86 / 99 (+- 9) | 99 / 101 / 109 (+- 3) | 103 / 112 / 117 (+- 3) |
+|  | b | 84 / 98 / 105 (+- 6) | 93 / 100 / 108 (+- 7) | 101 / 111 / 117 (+- 6) |
+
+The same as the life has it, connections made by the weights of 100 updates before and asked by the newest:
+
+| | part | chapter 2157 | chapter 2724, now |
+|---|---|---|---|
+| `hand` | a | .15 / .08 / .07 (+- .06) | .14 / .08 / .06 (+- .05) |
+|  | b | .21 / .11 / .09 (+- .08) | .20 / .10 / .07 (+- .07) |
+| `ranks` | a | .00 (+- .04) | .04 (+- .04) |
+|  | b | .07 (+- .05) | .02 (+- .04) |
+| `within` | a | .119 / .308 / .295 (+- .021) | .110 / .271 / .301 (+- .021) |
+|  | b | .114 / .298 / .272 (+- .031) | .101 / .255 / .282 (+- .020) |
+| `lasting` | a | .058 / .063 / .036 (+- .017) | .059 / .054 / .034 (+- .014) |
+|  | b | .054 / .075 / .044 (+- .025) | .046 / .046 / .032 (+- .014) |
+| `passed_on` | a | .019 / .014 / .000 (+- .014) | .027 / .011 / .012 (+- .013) |
+|  | b | .014 / .028 / .014 (+- .015) | .015 / .007 / .003 (+- .004) |
+| `far` | a | .13 / -.18 / -.24 (+- .03) | .13 / -.15 / -.20 (+- .03) |
+|  | b | .17 / -.14 / -.25 (+- .04) | .17 / -.10 / -.19 (+- .04) |
+| `rank` | a | 100 / 108 / 114 (+- 3) | 103 / 112 / 117 (+- 3) |
+|  | b | 97 / 107 / 112 (+- 6) | 102 / 111 / 117 (+- 6) |
+
+**What was mended until chapter 2753, and what was found on the way.**
+
+* **What a visit had taught was dead before the visit ended**, see above. Between two updates a body lives some five moments, so a visit of 500 sees a hundred of them. Two thirds of the loss came from the eye, in whose
+  language connections are written. What is gone with it: the library handed on dead connections, and the law had learned to forget within some sixty moments, because what was older was worth nothing. Whether it learns
+  to keep for longer now, the readings to come will show.
+* **The breakdowns of the eye had one root** (`whole` 1.3 to 7, `rank` 100 to 55 within 50 updates, in about one of two copies). The slope of the encoders ran through the mean and spread of the part, while what they show
+  is divided by running ones. Whoever wants all to move less then pushes the loudest worlds still farther out, because that stretches the spread, and the push goes on until the running spread has come after it, some fifty
+  updates later: signs, boards and racetracks moved ten to twenty times as far as before, and all others stood nearly still. Begun just before such a breakdown, a copy with the mend goes on soundly.
+* **Laws of its own for every visit** (`other_physics` in `worlds.py`). Wherever an engine lets them be changed, masses, friction, gravity, how strongly joints are held, the number of lanes and cars, the length of a day,
+  the health of creatures and the game a machine plays are drawn anew, and time runs unevenly from the first moment. Until now only gym and a few worlds of one other family had any other physics.
+* **The diet.** While memory was short the life went only into the cheaper half of its families, and ten families of two to four worlds took half of all visits. A family of few worlds gets a smaller share now. And from
+  chapter 2342 on those worlds that take much memory have a room of their own (`choose` in `life.py`), which they enter by turns: until then small worlds filled the little there was, and Procgen, football, MetaWorld, hands,
+  muscles, Lab2D, societies and cells had 55 of the 1,822 visits between chapters 2157 and 2285.
+* The one law of this machine that cost most: with `sched_autogroup_enabled` at 1, precedence between processes of different sessions counts for nothing (`echo 0 > /proc/sys/kernel/sched_autogroup_enabled`).
+* **Pushes hundreds of millions of times too large, in chapters 1576 and 1577**, came from one body that kept falling over: the running words of its three joints flipped from bound to bound. No single moment may ask more
+  of the words now than the middle body does at its loudest (`EvenedWords` in `learn.py`; `evened` in the log, the last of the four).
+* **The runaway of chapter 1458 had a root that is mended now.** The louder the cells of a level are driven, the more they make of whatever they hear, and where a body sees a loud world, what a level hears of itself comes
+  back louder than it was. What drives a level more than three times as loud as usual is turned down as a whole (`calm` in `mind.py`; `driven` in the log). A sound mind it leaves as it is: read on part b with and without
+  it, no sign differs by more than .001. The three guards of chapter 1459 stay: hidden partners no larger than twice what they accompany, goals that bend back, and `Evened`.
+* **Half of all learning was thrown away from chapter 1342 to 1393**, because the lesson of every moment had no slope where a picture stood quite still. Mended; the log says it aloud should it ever happen again (`lost`).
+* A second round of readers found three small faults, all mended: the reading kept every table it had ever made, it lost what copies had found out when they parted in the very last moment of a stretch, and ghosts did not
+  know what the last moves had yet to show.
+* **The hand.** The first four of the sixteen slots of every level are kept for it, and every moment of every visit teaches the eye to see there in such a way that a finger does the same each time (`daily` in
+  `learn.py`). Since chapter 1979 they show, as far as that has proved itself in this visit, what is seen through the hand: whatever answers to the same fingers counts as one, wherever it lies and however it is painted
+  (`grasp.py`; `sees` in the log says how many bodies see so, `trusts` how far). Beside its table every finger has a word for what it brings about in those slots, which the levels hear with the code of a move; in the
+  straight line it has no say any more. What copies have found out about their fingers at one parting is tried at the next (`told`: with the words the mind had when they parted; `found`: with those it had found by the
+  end of the stretch before; `hand`: how much of what sets copies apart was foreseen by all of foresight). One of the eight ghosts does what the goal calls for by what is known of every finger (`led_on`, `led_to`).
+* **What a visit teaches.** Every number of every latent has a connection from a key that is always there (`EVER` in `mind.py`), beside the sheets that answer to where the body stands, with a law that every level learns
+  for itself. These do nearly all of `lasting`.
