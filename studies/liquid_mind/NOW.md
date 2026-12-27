@@ -109,6 +109,10 @@ read on part b. The numbers say by how much the change is ahead on the three lev
 
 What stays:
 
+* *The word of a finger has no part in the straight way of the hand* (`straight` in `mind.py`): in a world that is new to the mind, what a finger brings about is told truly by its table and by what is seen through the
+  hand, hardly ever by the sixteen numbers that the mind writes into its code. `told` +.005 / .004 / .003 (.002 / .002 / .001) and +.001 / .003 / .002 (.001), `found` +.005 / .004 / .004 (.002) and .000 / +.002 / +.001
+  (.001), `hand` +.001 (.001) on every level both times, `far` +.001 / .005 / .012 (.001 / .002 / .004) and -.001 / +.003 / +.015 (.003 / .002 / .004), `rank` and `slots` as they were; one step ahead, with what the visit
+  has taught, .5 % less is foreseen on the upper levels. On two new parts, laid aside at chapter 2575 (`TRIALS.md`).
 * *The slow weights are slow beside a visit* (`PACES` in `push.py`): the eye goes ten times more slowly than before, with the running numbers by which it evens out what it shows, and all else three times. As the life has
   it: `lasting` +.046 / .084 / .063 (.005 / .017 / .014) on a, +.066 / .131 / .112 (.015 / .028 / .024) on b; `passed_on` +.019 / .007 / .001 (.004 / .002 / .005) and +.034 / .037 / .024 (.015 / .013 / .012); `hand`
   +.004 / -.003 / .003 and +.031 / .016 / .024 (.009 / .007 / .010); `rank` +5.7 / 6.6 / 4.1 and +10.5 / 6.1 / 1.7; `far` +.038 / .035 / -.004 and +.038 / .029 / -.004 (.014 / .016 / .015).
@@ -122,6 +126,15 @@ What stays:
 
 What is out:
 
+* *What a hand has done wears off* (stopped before its trial was over): independent readers found that the fingers' tables feed themselves where they wear off as well; with the wear for the hand's own numbers alone the
+  same weights foresee no better: `alone` -.000 / -.003 / -.004 (.000 / .002 / .003), `far` +.001 / +.002 / .000 (.002 / .004 / .003).
+* *What only one copy sees is its own doing* (a probe): learned from that alone the code of the hand is believed less, .115 against .178 on 38 bodies in worlds of pictures.
+* *The mirror* (a probe): what first differs between the pictures of copies is oneself, and is followed from there point by point. It is found in .6 to .9 of all moments in worlds seen from outside, but lost again and
+  again; its steps are told by the fingers by -.02 / +.03 / -.03 / -.11 over 1 / 4 / 8 / 16 moments.
+* *An eye that every visit grows for itself out of what stays* (a probe): the slowest directions of the first half of a visit keep .44 to .70 of what they show in the second, the sight as a whole .51 to .87.
+* *The mind finds itself* (the colours that move in step with the hand are one's own body; its place and its walk are one piece of the sight more): `told` -.006 / -.006 / -.006 (.006 / .005 / .005), `found` -.008 / -.008
+  / -.007 (.008 / .006 / .006), `hand` -.003 / .000 / -.004 (.002 / .001 / .002), `lasting` -.001 / -.005 / -.001 (.001 / .001 / .002), `passed_on` .000 / -.002 / +.002 (.001). In one world, Starpilot, the hand woke
+  (`told` +.20 / .13 / .12); in the weather and in Doom the mind took something else for itself and said wrong things loudly.
 * *The hand sees the whole picture beside its pieces* (how far all of it is shifted, which way things move, where every colour lies): as the life has it, `told` +.003 / .002 / .002 (.002), `found` +.003 / .003 / .002
   (.002), `hand` .000 / -.001 / .000 (.002), `lasting` -.002 / -.001 / +.005 (.002 / .001 / .001), `passed_on` -.001 / .000 / +.002 (.001). Only Crafter (`told` .00 -> .04 / .04 / .03) and boards (.00 -> .03) gain by it.
 * *Every visit is seen with a contrast of its own*, and *every level takes its steps in the measure of the visit* (probes without learning): `taught` in Atari +.01 / -.30 / -.36 -> -.12 / -1.01 / -2.24, and +.03 / -.12 / -.21
@@ -183,9 +196,9 @@ What is out:
   know what the last moves had yet to show.
 * **The hand.** The first four of the sixteen slots of every level are kept for it, and every moment of every visit teaches the eye to see there in such a way that a finger does the same each time (`daily` in
   `learn.py`). Since chapter 1979 they show, as far as that has proved itself in this visit, what is seen through the hand: whatever answers to the same fingers counts as one, wherever it lies and however it is painted
-  (`grasp.py`; `sees` in the log says how many bodies see so, `trusts` how far). Beside its table every finger has a word for what it brings about in those slots, which foresight reads in a straight line. What copies
-  have found out about their fingers at one parting is tried at the next (`told`: with the words the mind had when they parted; `found`: with those it had found by the end of the stretch before; `hand`: how much of what
-  sets copies apart was foreseen by all of foresight). One of the eight ghosts does what the goal calls for by what is known of every finger (`led_on`, `led_to`).
+  (`grasp.py`; `sees` in the log says how many bodies see so, `trusts` how far). Beside its table every finger has a word for what it brings about in those slots, which the levels hear with the code of a move; in the
+  straight line it has no say any more. What copies have found out about their fingers at one parting is tried at the next (`told`: with the words the mind had when they parted; `found`: with those it had found by the
+  end of the stretch before; `hand`: how much of what sets copies apart was foreseen by all of foresight). One of the eight ghosts does what the goal calls for by what is known of every finger (`led_on`, `led_to`).
 * **What a visit teaches.** Every number of every latent has a connection from a key that is always there (`EVER` in `mind.py`), beside the sheets that answer to where the body stands, with a law that every level learns
   for itself. These do nearly all of `lasting`.
 
@@ -203,17 +216,15 @@ on the CPU, from the pushed branches to the saved end of a short session of 25 c
 are, nobody has measured. There the mind has up to 384 bodies and learns from 64 stretches at once on each GPU, gone through again as often
 as the time allows, four times at most. Once it lives there, that is the life; what goes on here serves to try changes.
 
-**Next.** *The mind finds itself.* In worlds of pictures the hand is as good as dead, and so goals and ghosts are no better than chance there. Read as a whole a picture tells little more of it (above). But what moves in
-step with the hand, against what lies behind it, is one's own body, and it is found within some fifty moments: which colours vanish here and appear there as the fingers say. Seen from there the hand shows. Foretold on
-recordings of chance hands, by a straight line and on moments that had no say in it, the next sight of what lies around one's body: .29 / .30 / .37 / .33 / .31 / .16 of what changes in Bigfish, Chaser, Heist, Leaper,
-Maze and Miner, where the same reader makes -.04 / .00 / -.18 / -.02 / -.01 / -.02 of a picture that stands still. And the hand itself wakes: with nothing but the place of one's own body, down and across, as one piece
-more, its code tells .152 bits a moment about the button after 384 moments instead of .019 (mean of 16 worlds; Maze -.46 -> .33, Miner .04 -> .45, Bigfish 0 -> .25), and foretells .114 of what it shows 16 moments ahead
-instead of .040. So one's own place is to be a piece of the sight, the same in every world of pictures, and later an eye that rests there. Since chapter 2480 every stretch in a world of pictures keeps the whole picture, each
-point by the name of its colour (`scene`, `slid`, `dyes`; about 23 KB a stretch, nothing in the mind reads it yet): so the finder can be tried on all that was lived, and the trial compares lessons with and without the place.
+**Next.** *A spot that learns to follow oneself.* In worlds of pictures the hand is as good as dead, and so goals and ghosts are no better than chance there. The key is to know where one is. Sixteen Atari games tell the
+true place of one's own figure in the memory of their machine: with it the fingers tell .1 to .55 of one's walk in twelve of them after 256 to 512 moments (Pong .55, Breakout .52, Asterix .45, Carnival .43, Freeway .38),
+and without it about nothing (`TRIALS.md`). Two finders made by hand have failed, because following is an art of its own. But copies are mirrors: where their pictures first differ after a parting, there one is, point by
+point. That happens thousands of times a day in worlds that are seen from outside, and teaches a small liquid net that lives on every cell of the picture to say where the body is, and to follow it from one mirror to the
+next. If it does, place and walk become one more piece of the sight, and the trial decides.
+
+*Hope hears what has come lately.* In a world that is new to the mind hope has the right sign and half the size of what comes, and tells .23 of it, where the plain rule that as much will come as came lately tells .32 and
+both together about .5.
 
 *Quick hands, by halves.* Since chapter 2426 half of the packs, those whose seat says `brisk`, let chance go on to another finger after a moment or two as long as nothing is known of their hands, the less so the farther
 what is seen through the hand is believed; the other half lets a finger rest as long as it likes, as before. On recordings of four copies the first know .157 / .206 bits a moment about which button was pressed after 64 /
 128 moments, the others .069 / .127, and later they are level. The halves are each other's trial: how soon the hand is believed, and then `told` and `found`, in the same families.
-
-*What the hand has done is told for too long.* The codes of the hand foretell what a move does to the sight one to four moments later, and make far too much of it after eight and more: in worlds with joints only .15 to
-.4 of what they say is still there then is there. So whatever has been lived has to tell how long it lasts.

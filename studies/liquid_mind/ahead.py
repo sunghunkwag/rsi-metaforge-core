@@ -57,11 +57,11 @@ def hands_do(one, two, at, n: int, feel, work):
 
 @torch.no_grad()
 def called_for(mind: Mind, aim, ticks, lasts, moments: int = REACH):
-    """What the goals of bodies call for: a row for each of them, (n, DEED + LAGS * SHOWS), by which what a finger is known to bring about is weighed, its words first. That gives how much of the goal it would bring about if it
-    were held for so many moments, as far as this can be told in a straight line."""
+    """What the goals of bodies call for: a row for each of them, (n, DEED + LAGS * SHOWS), by which what a finger is known to bring about is weighed; its words come first and have no say. That gives how much of the goal it
+    would bring about if it were held for so many moments, as far as this can be told in a straight line."""
     run, wish = adds_up(mind, ticks, moments) / mind.tau.sqrt().unsqueeze(-1), (aim[:, :N] @ mind.lead[1].T).unflatten(1, (len(TAU), DEED + SHOWS))
     wish = mind.left(wish, lasts)
-    return torch.cat([torch.einsum("nt,ntd->nd", run[..., 0], wish[..., :DEED]), torch.einsum("ntl,ntd->nld", run, wish[..., DEED:]).flatten(1)], 1)
+    return torch.cat([torch.zeros_like(wish[:, 0, :DEED]), torch.einsum("ntl,ntd->nld", run, wish[..., DEED:]).flatten(1)], 1)
 
 
 def go(mind: Mind, state: dict, does, far) -> tuple:

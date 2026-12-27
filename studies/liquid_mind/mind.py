@@ -317,7 +317,7 @@ class Mind(nn.Module):
 
     def straight(self, run):
         """What fingers bring about, added up along the traces that their moves have left: (.., len(TAU), DEED + SHOWS) -> (.., WAY)."""
-        return (run / self.tau.sqrt().unsqueeze(-1)).flatten(-2)
+        return (F.pad(run[..., DEED:], (DEED, 0)) / self.tau.sqrt().unsqueeze(-1)).flatten(-2)     # the words of fingers are heard with the code of a move, and have no part in the straight way
 
     @staticmethod
     def left(work, lasts):

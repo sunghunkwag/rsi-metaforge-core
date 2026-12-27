@@ -2,6 +2,121 @@
 
 What `NOW.md` tells in a line each, with all that was read. The newest come first.
 
+Stays, ahead in both trials: *the word of a finger has no part in the straight way of the hand*. What a finger brings about is told to foresight in a straight line by its table and by what is seen through the hand, and
+no longer by the sixteen numbers that the mind writes into its code; these go on being learned and are heard with the code of a move, as before. Chapter 2575, 200 updates of 32 stretches out of the life's own memory, as
+the life has it. First trial (seed 75) on a new part a (1,309 stretches, 452 partings, 66 packs in 40 worlds of 27 families), second trial (seed 77, with a counterpart of its own) on a new part b (1,308 stretches, 547
+partings, 66 packs in 38 worlds of 26 families). By how much the copy without the word is ahead:
+
+| | on a | on b |
+|---|---|---|
+| `told` | +.005 / .004 / .003 (.002 / .002 / .001) | +.001 / .003 / .002 (.001) |
+| `found` | +.005 / .004 / .004 (.002) | .000 / +.002 / +.001 (.001) |
+| `hand` | +.001 / .001 / .001 (.001) | +.001 / .001 / .002 (.001 / .000 / .001) |
+| `same` | .000 / +.001 / +.002 (.000 / .000 / .001) | +.001 / .002 / .001 (.001) |
+| `far` | +.001 / .005 / .012 (.001 / .002 / .004) | -.001 / +.003 / +.015 (.003 / .002 / .004) |
+| `alone` | +.001 / .019 / .019 (.001 / .004 / .005) | +.001 / .017 / .024 (.002 / .004 / .005) |
+| `taught` | -.002 / -.007 / -.008 (.001 / .001 / .002) | -.003 / -.007 / -.005 (.002 / .002 / .001) |
+| `within` | -.003 / -.020 / -.018 (.001 / .002 / .002) | -.006 / -.018 / -.019 (.001 / .002 / .002) |
+| `lasting` | -.002 / -.002 / +.001 (.001 / .002 / .002) | -.001 / -.001 / -.005 (.000 / .001 / .002) |
+| `passed_on` | .000 / .000 / +.001 (.001) | .000 / .000 / -.004 (.001) |
+| `rank` | -.1 / -.2 / .0 (.07) | +.1 / .2 / .0 (.09 / .15 / .07) |
+
+`ranks` +.001 (.017) and -.002 (.010), `slots` 16 in all four. It was decided beforehand that `told`, `found` and `hand` decide; over all levels `told` is ahead by .004 (.002) and .002 (.001). What it costs: one step
+ahead, with all that the visit has taught, .5 % less is foreseen on the upper levels, for the word is one of the things a visit teaches; and `within` falls because the slow weights, no longer led astray by what a word
+says in a world that is new to it, leave the connections less to mend.
+
+Probe: *would the hand wake in pictures if the mind knew where it is?* Sixteen Atari games tell the true place of one's own figure in the memory of their machine. Four copies lived in each of them for 512 moments as
+chance moves a body that knows nothing of its hand, with the wiring, the delays and the uneven time of the life. Then it was asked how much of one's walk over the next 1, 4, 8 and 16 moments the fingers tell, by the
+plainest reader there is, in stretches that had no say. After 512 moments: Pong .41 / .55 / .47 / .35, Breakout .42 / .52 / .52 / .41, Asterix .41 / .45 / .40 / .22, Carnival .42 / .43 / .42 / .39, Freeway .36 / .38 /
+.32 / .24, Boxing .06 / .26 / .24 / .15, Seaquest .03 / .21 / .24 / .23, Kangaroo .04 / .17 / .20 / .15, Riverraid .01 / .11 / .15 / .17, MsPacman .11 / .14 / .13 / .10, Space Invaders .13 / .14 / .10 / .09, Berzerk .02
+/ .13 / .12 / .11 (after 256 moments .30); nothing in Qbert, Demon Attack, Frostbite and Montezuma's Revenge. After 128 moments it is about half of that in seven of them. As the mind sees these games now it is about
+nothing. So this is the key to the hand in pictures, and what is missing is somebody who follows oneself, which no rule of a few lines could do so far.
+
+Probe: *does the mind know in a new world what will pay?* On 40,384 moments of 16 worlds laid aside, hope was held against all that really came. It has the right sign, but it is half as large as what comes (summed over
+the worlds 11 against 20; in a duel 1.83 came and .28 was hoped for, in a society 1.69 and .09, in Mr. Do .63 and .16), and tells .23 of it in the middle world, where the plain rule that as much will come as came lately
+tells .32, and both together, weighed on other worlds, about .5. The quick hope that connections move tells .15. So in a new world hope begins at nothing and has to be learned anew, though what has come lately lies
+before its eyes. That is worth a trial.
+
+Stopped before its trial was over: *what a hand has done wears off*. Foresight tells the moves of a step as if nothing had been done before them; but what a hand did a while ago goes quiet meanwhile, and so much of what
+it had brought about is gone by the end of the step. So the trace of all former moves was kept beside the trace of the present step, and what of it fades meanwhile was taken off. Over 40 worlds the numbers that are seen
+through the hand were foretold better by it at every distance (level 1, over 0-2 / 2-6 / 6-16 / 16-40 / 40-64 moments: .004 / .004 / -.006 / -.038 / -.072 -> .022 / .041 / .055 / .059 / .035), and what everyday life and
+what partings ask of the hand's loudness agreed for the first time.
+
+Three independent readers went through the change while it was learning, and found two faults that no test had shown. A span in which a life ended was told with a trace that had never been begun; that was mended and the
+trial begun anew. And what wears off was also told of the fingers' own tables: `find_out` puts back only what is done now, so a table was handed what it had itself taken off, and fed itself. With the trained weights, on
+258 stretches of 11 packs laid aside, the tables grow from .03 to 4.1 in eight stretches, and in NetHack and in the machine that runs programs foresight is lost altogether (`alone` -.12 -> -1106, +.26 -> -.70). With the
+wear for the hand's own numbers alone nothing grows, but nothing is won either: `alone` -.000 / -.003 / -.004 (.000 / .002 / .003), `taught` -.000 / -.001 / -.002, `far` +.001 / +.002 / .000 (.002 / .004 / .003). The
+slow weights know already that what stands out goes back; what the hand has to do with it adds nothing. Dropped.
+
+Probe on what only one copy of a body sees. Copies of a body live in step, and everything the world does by itself is the same for all of them, up to .9 of every step in football, checkers and Starpilot; so what sets
+them apart at the same moment is their own doing alone, and the code of the hand might be learned from that. On 38 bodies in worlds of pictures it is believed less for it, .215 against .27 after the last stretch and .115
+against .178 over all of them, for there are few partings and many moments. It is ahead in single visits only (MrDo .14, checkers .10, Starpilot .07 to .11). It is not the world's noise that keeps the hand dead there.
+Dropped.
+
+Probe on the mirror. After a parting the whole pictures of copies are the same point by point but for a few small patches, .1 to 2 % of the points in worlds seen from outside: one's own figure, paddle, shot or tank. So
+the first patch that differs was taken for oneself, the shift that brings what is rare in the one picture onto the other for the way between the two, and from there every copy was followed point by point. It is found
+again and again (in .6 to .9 of all moments in worlds seen from outside), but its steps are not told by what the fingers did: over 1 / 4 / 8 / 16 moments -.02 / +.03 / -.03 / -.11 over 19 bodies and +.08 / -.04 / -.08 /
+-.07 over 21, in stretches that had no say. In a boxing ring both boxers differ soon, a ship cannot be told from what it has shot, and a figure of ten points that is turned, shrunk and dimmed by the wiring of the visit
+changes its look at every step. Dropped as it is: to follow things is an art of its own, and no rule of a few lines has it.
+
+Probe on an eye that every visit grows for itself out of what stays. The directions in which the sight changes most slowly, beside how far it strays, are the same whatever the wires: shuffled places, turned signs and
+other units only mix the numbers, and slowness unmixes them. So what followed what in one visit might have been told to a visitor with other wires, and the upper levels might have been shown what lasts. Neither holds.
+Found in the first half of a visit and asked in the second, the four slowest directions of the sight keep .46 of what they show over sixteen moments in MrDo, .45 and .70 in two worlds of MetaWorld, .44 in Starpilot,
+where the sight as a whole keeps .77, .67, .87 and .51: what was slow in the first half was mostly a drift that did not go on. And what came after the moments most alike in the visit of another body with other wires,
+both seen through their own eight slowest directions, tells -.001 (.002) of what comes next beyond the way back to the middle, in 23 worlds; one's own past tells .036 (.014) of it, mostly where the same episode comes
+again. Dropped.
+
+Probe on what is said of a hand, taken apart by who says it. In foresight's straight line from what the fingers do to the slots kept for the hand, three voices speak: the word of every finger (sixteen numbers that the
+mind has learned to write into its code), its table (what it has been found to bring about in every number of the latent) and what is seen through the hand. How much of what sets copies apart after a parting each of them
+tells by itself, over 550 partings in 40 worlds laid aside, as a mean over worlds, with what was known when they parted, and in brackets with what was known at the end of the stretch before:
+
+| | level 1 | level 2 | level 3 |
+|---|---|---|---|
+| the word alone | -.007 (-.008) | -.004 (-.004) | -.003 (-.003) |
+| the table alone | +.004 (+.007) | -.003 (.000) | -.007 (-.006) |
+| what is seen through the hand alone | +.048 (+.066) | +.044 (+.061) | +.049 (+.067) |
+| all three together | +.049 (+.055) | +.040 (+.053) | +.042 (+.055) |
+
+* *Without the word* it would be +.004 / .004 / .003 (.002 / .002 / .001) more, and +.007 / .004 / .004 (.002) with what was known at the end of the stretch before: a voice that hardly ever says anything true in a world
+  that is new to it. That is worth a trial.
+* *Without the table* -.007 / .000 / +.004 (.005 / .003 / .003) and +.004 / .004 / .008 (.009 / .006 / .005): it stays.
+* *The table's two halves learn from runs of sixteen moments* instead of single ones, so that they agree less by chance: .000 / +.001 / +.001 (.002 / .001 / .001) and +.001 / -.001 / +.001 (.002 / .001 / .001). Dropped.
+* *Table and sight are believed as far as they came true at the partings before*: .002 beyond what is won by leaving the word out. Louder than they are they must not become: that does harm. How well they came true in the
+  moments that a body has lived since is no guide to how true they are at the next parting.
+
+Out after the first trial: *the mind finds itself*. In worlds of pictures the hand is as good as dead, because what it does shows only where the body is, and the body is now here, now there. So the mind looked for
+itself: a colour that vanishes in one place and appears in another as the fingers say is one's own; where such colours lie together one may be oneself or somebody who wears the same, five of these places are followed
+side by side, and the one whose steps the fingers foretell best is oneself. Where the world slides by under a body that stays in the middle, it is the whole picture that answers. Where one is and how far one has walked,
+down and across, were shown to the eye as one piece of the sight more, a gauge of four rows, and in the code of the hand these four numbers were learned by themselves, moment by moment, and told for only as long as they
+had held before. On the past of 109 bodies in worlds of pictures it had looked well: the hand believed .135 -> .288, and of what the sight shows 1 / 4 / 16 moments later +.024 / .025 / .024 (.007 / .008 / .009) told, on
+moments that had no say in it.
+
+Chapter 2575, 200 updates of 32 stretches (seed 75) out of the life's own memory, all its stretches gone through anew with the finder; read as the life has it on a new part a, laid aside at chapter 2575 with whole
+pictures (1,309 stretches, 452 partings, 66 packs in 40 worlds of 27 families). By how much the copy that finds itself is ahead: `told` -.006 / -.006 / -.006 (.006 / .005 / .005), `found` -.008 / -.008 / -.007 (.008 /
+.006 / .006), `hand` -.003 / .000 / -.004 (.002 / .001 / .002), `same` .000 / -.001 / +.001 (.001), `ranks` -.020 (.013), `within` .000 / +.003 / +.003 (.001 / .002 / .001), `lasting` -.001 / -.005 / -.001 (.001 / .001 /
+.002), `passed_on` .000 / -.002 / +.002 (.001), `passed_back` +.001 / -.002 / +.002 (.001), `far` +.007 / +.004 / -.003 (.003 / .003 / .005), `alone` +.006 / -.002 / .000 (.002 / .004 / .004), `taught` +.005 / +.001 /
++.004 (.002), `slots` 16 in both, `rank` -.7 / -.8 / -.8 (.5).
+
+World by world: in one, Starpilot with nothing in the way, the hand woke (`told` -.01 / .00 / .00 -> +.19 / .13 / .12, `found` -.01 / .00 / .00 -> +.24 / .16 / .15, 5 partings). In Doom (D2Navigation +.02 / -.01 / -.02
+-> -.02 / -.08 / -.05) and in a society (territory +.03 -> +.01, 72 partings) it told a little less, and in the weather, where nothing is oneself, it took something for its hand and said so loudly (+.02 -> -.50, 2
+partings). All other worlds of pictures stayed as they were, for there nothing had been found: a place was believed in 13 of 108 bodies, a walk in 29. So the finder works where a visit has a body that can be told from
+what lies about it, and that is seldom so before the visit is over.
+
+Probes of chapters 2513 to 2575 on what the code of the hand makes of what it has lived, with stretches out of the life's own memory; none of them was worth a trial.
+
+* *What the hand has done wanes as it waned in former stretches.* How much of what a code says 1, 4 and 16 moments ahead came true before is taken off what it says now: +.0004 / -.0001 / +.0007 (.0007 / .0006 / .0011)
+  and +.0017 / .0023 / .0022 (.0016 / .0018 / .0018) of what the sight shows, in two samples of 1,300 bodies of all families. Only for the four numbers of one's own body (below) it does good, and only there it is kept.
+* *What a finger does counts by the length of the moment* in which it was held, by its root or in full: belief -.012 and -.029, told over 1 / 4 / 16 moments -.008 / -.006 / .000 and -.016 / -.010 / -.003.
+* *Coming nearer and turning round*, told by how the four quarters of a picture slide apart, follow the hand in no world but by chance; *slides read off the exact colours* instead of the waves of the whole picture are
+  wrong wherever a floor repeats itself.
+* *Why the hand is read less well in worlds of numbers.* In MetaWorld the last moves and the last step of a number foretell .93 to .97 of its next step, if they are read from the engine's own numbers and in even time;
+  .54 in uneven time, .61 with the length of the moment and .73 with the pace beside it; and .19 / .12 (even, uneven time) once the numbers lie on the gauge of the sight, whose steps are as wide as a thirtieth of the
+  spread. Other ways onto the gauge are no better: a measure held still and renewed in steps, one renewed only when a reading leaves the gauge, a wider range (MetaWorld .22 -> .05 to .12, hands .21 -> .16 to .19,
+  HalfCheetah .24 -> .18 to .23). What is lost there is lost to time, and that is as the directive wants it.
+* *More pieces of a picture at once.* A body takes in 24 new pieces a moment at most, and in Doom, in the weather and in the logs of robots that many are new in .92 to .94 of all moments (Crafter .72, societies .61,
+  Procgen .44, Atari .28). But the patchwork that it sees is off by only 5 to 20 of 255. A second, coarser sight of the whole would tell more of the true picture mostly in Doom, while the eye walks.
+* *A change of mind about where one is is no step of one's own body.* Left out of what the hand is taught by the finder of the trial above: told over 1 / 4 / 16 moments -.011 / -.011 / -.020 (.008 / .009 / .009).
+
 Out after the first trial: *the hand sees the whole picture*. What a body's hand does was read at fixed places of the sight only. In this form the same rule read three more kinds of numbers off the whole of it: how far
 all of it had been shifted, which way things moved in each of its parts, and where every colour, piece of a board or sign lay; every kind was heeded as far as times that had no say in its code bore it out. Chapter 2425,
 200 updates of 32 stretches (seed 71), 5,379 of 5,901 stretches in the memory having kept these numbers, read as the life has it on a new part a, laid aside at chapter 2338 with all of them (1,340 stretches, 570
