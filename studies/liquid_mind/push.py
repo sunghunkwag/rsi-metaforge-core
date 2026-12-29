@@ -11,6 +11,7 @@ import shutil
 import signal
 import sys
 import traceback
+from collections import deque
 
 import numpy as np
 import torch
@@ -211,7 +212,7 @@ def pusher(rank: int, hands: int, orders, answers, room: dict, barrier, seed: in
 class Pushers:
     def __init__(self, mind: Mind, seed: int = 0, hands: int = 4, rate: float = 1e-3, devices: list | None = None, threads: int = 1, nice: int = 10):
         devices = devices or ["cpu"] * hands
-        self.hands, self.open = len(devices), 0
+        self.hands, self.open, self.per = len(devices), 0, [deque() for _ in devices]           # open: updates that are not made yet; per: what every process has said of those that are
         self.weights, self.buffers, n, k = plan_of(mind)
         self.room = {"weight": torch.zeros(n), "mean": torch.zeros(n), "first": torch.zeros(n), "second": torch.zeros(n), "grad": torch.zeros(self.hands, n), "buffer": torch.zeros(k), "buffers": torch.zeros(self.hands, k),
                      "norm": torch.zeros(self.hands, 2, len(self.weights), dtype=torch.float64), "steps": torch.zeros((), dtype=torch.int64), "talk": torch.zeros(self.hands, 1 << 16)}
@@ -254,15 +255,18 @@ class Pushers:
             q.put(("push", *part))
         self.open += 1
 
-    def collect(self, meanwhile=None) -> list:
-        """Waits until all updates are made; the vital signs of each."""
-        per = [[] for _ in range(self.hands)]
-        for _ in range(self.open * self.hands):
+    def collect(self, meanwhile=None, late: int = 0) -> list:
+        """Waits until no more than so many updates are still to be made; the vital signs of those that are."""
+        out = []
+        while True:
+            while all(self.per):
+                same = [q.popleft() for q in self.per]
+                out.append({k: np.mean([s[k] for s in same if k in s], 0).tolist() for k in {k: 0 for s in same for k in s}})
+                self.open -= 1
+            if self.open <= late and self.answers.empty():
+                return out
             rank, x = self._hear(meanwhile)
-            per[rank].append(x)
-        out = [{k: np.mean([s[k] for s in same if k in s], 0).tolist() for k in {k: 0 for s in same for k in s}} for same in zip(*per)]
-        self.open = 0
-        return out
+            self.per[rank].append(x)
 
     @property
     def steps(self) -> int:

@@ -83,7 +83,7 @@ def helper(pipe, name: str, seats: int, pieces: int, hand: int):
     os.chdir(place)
     Brood.here = Brood()                                                                       # before anything else lies in this memory
     room, now = share(seats, pieces, name)
-    packs, seats_of = {}, {}
+    packs, seats_of, flying, lost = {}, {}, {}, set()                                          # flying: packs that still go a long way to where the mind has been before; nobody has a seat in them yet
 
     def tell(pack: Pack) -> dict:
         e = pack.engine
@@ -97,6 +97,19 @@ def helper(pipe, name: str, seats: int, pieces: int, hand: int):
         return holds("self")
 
     def work():
+        while flying and not pipe.poll(0):                                                     # nobody waits for this helper: meanwhile the long ways are gone, one of them at a time
+            i = next(iter(flying))
+            now["busy"][hand] = i
+            try:
+                if flying[i].fly(.005):
+                    flying.pop(i)
+            except Exception:                                                                  # noqa: BLE001 - nothing but this pack has gone; the mind hears of it when it asks who has come
+                flying.pop(i)
+                lost.add(i)
+                try:
+                    packs.pop(i).close()
+                except Exception:                                                              # noqa: BLE001, S110 - what is left of it goes with the helper
+                    pass
         order = pipe.recv_bytes()
         if order[:1] == b"s":                                                                  # one moment in the packs that are named
             spent, i = [], -1
@@ -120,7 +133,7 @@ def helper(pipe, name: str, seats: int, pieces: int, hand: int):
             if what == "seat":
                 seats_of[rest[0]] = rest[1]
             elif what == "open":
-                i, name_, worlds, litter, seed, most, sights, way, quick = rest
+                i, name_, worlds, litter, seed, most, sights, way, quick = rest[:9]
                 now["busy"][hand], before, began = i, held(), time.perf_counter()
                 pack, took = Pack(name_, worlds, litter, seed, pieces, way, quick), time.perf_counter() - began
                 if pack.n > most or pack.sights > sights or pack.joints > TURNS:
@@ -128,8 +141,14 @@ def helper(pipe, name: str, seats: int, pieces: int, hand: int):
                     pack.close()
                 else:
                     packs[i] = pack
-                    answer = {**tell(pack), "ram": max(held() - before + weighs(pack), 1.), "took": took}
+                    if pack.road is not None and pack.look and rest[9:] == [True]:
+                        flying[i] = pack
+                    answer = {**tell(pack), "ram": max(held() - before + weighs(pack), 1.), "took": took, "flies": i in flying}
+            elif what == "came":                                                               # which of these have gone their way; None: it broke down there
+                answer = {i: None if i in lost else i not in flying for i in rest[0]}
+                lost.difference_update(rest[0])
             elif what == "close":
+                flying.pop(rest[0], None)
                 packs.pop(rest[0]).close()
                 gc.collect()
             elif what == "weigh":                                                              # megabytes of every pack, and of the helper with all of them

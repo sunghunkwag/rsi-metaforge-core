@@ -19,14 +19,12 @@ from .life import Life                                                          
 
 def line(life: Life, signs: list, spent: dict) -> str:
     """The vital signs of one window, to find what is dead; nothing here says how good the mind is."""
-    if not signs:
-        return f"ch{life.count['chapter']} {life.count['moments']} moments, nothing to learn from yet"
     mean = {k: np.mean([s[k] for s in signs if k in s], 0).tolist() for k in {k: 0 for s in signs for k in s}}
     show = lambda v: "/".join(f"{x:.2f}" for x in v) if isinstance(v, list) else f"{v:.3g}"                                                                                                 # noqa: E731
     c = life.count
     return (f"ch{c['chapter']} up{life.pushers.steps} {c['moments'] / 1e6:.3f}M moments {c['visits']} visits {len(life.packs)} packs {int((life.seat['visit'] >= 0).sum())} bodies {c['seconds'] / 60:.1f} min | "
             + " ".join(f"{k} {v:.2f}s" for k, v in spent.items()) + " | " + " ".join(f"{k} {a / n:.3g}" for k, (a, n) in life.signs_of.items())
-            + f" skills {int((life.skills.seen >= 3).sum())} entries {len(life.library.entries)} ways {len(life.ways.ways)} beside {len(life.beside)} elders {len(life.elders)}/{int((life.seat['who'][life.seat['visit'] >= 0] > 0).sum())} | " + " ".join(f"{k} {show(v)}" for k, v in mean.items()))
+            + f" skills {int((life.skills.seen >= 3).sum())} entries {len(life.library.entries)} ways {len(life.ways.ways)} passes {c.get('passes', 0):.2f} beside {len(life.beside)} elders {len(life.elders)}/{int((life.seat['who'][life.seat['visit'] >= 0] > 0).sum())} | " + " ".join(f"{k} {show(v)}" for k, v in mean.items()))
 
 
 def main():
@@ -39,7 +37,7 @@ def main():
     a.add_argument("--devices", default=",".join(f"cuda:{i}" for i in range(gpus)) or "cpu,cpu,cpu,cpu", help="where it learns, one process for each")
     a.add_argument("--seats", type=int, default=384 if gpus else 224)
     a.add_argument("--batch", type=int, default=64 * max(gpus, 1), help="stretches in one update; each of them takes some 45 to 60 megabytes where it is learned from")
-    a.add_argument("--again", type=float, default=0, help="how often a stretch is learned from once more; 0: as often as the machine allows while it lives, one to four times")
+    a.add_argument("--again", type=float, default=0, help="how often a stretch is learned from once more, however long it takes; 0: as often as the machine allows while the mind lives")
     a.add_argument("--room", type=float, default=4 if gpus else .8, help="gigabytes of memory for what was lived")
     a.add_argument("--leave", type=float, default=2.2, help="gigabytes of memory that new worlds leave to others")
     a.add_argument("--threads", type=int, default=2, help="for living; the worlds and the pushers have processes of their own")
@@ -62,11 +60,14 @@ def main():
     signal.signal(signal.SIGUSR1, lambda *_: print("\n".join(f"  {p['name']:50s} {p['n']:3d} bodies, {p['cost'] * 1e3:6.1f} ms, every {p['stride']}, {p['ram']:4.0f} MB, helper {p['hand']}, window {p['windows']}"
                                                              for p in sorted(life.packs, key=lambda p: -p["ram"])), flush=True))
     began = saved = time.time()
+    took = 0.
     try:
         while not stop and time.time() - began < a.minutes * 60:
-            signs, spent = life.go_on()
+            began_ = time.time()
+            signs, spent = life.go_on(last=began_ - saved > a.save * 60 - took)                # kept after this chapter, most likely
+            took = time.time() - began_
             print(line(life, signs, spent), flush=True)
-            if time.time() - saved > a.save * 60:
+            if life.hush:
                 life.keep(a.path)
                 saved = time.time()
         life.keep(a.path)

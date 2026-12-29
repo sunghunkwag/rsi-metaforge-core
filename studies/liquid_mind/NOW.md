@@ -98,7 +98,7 @@ leaves a smaller copy in parts, `home`, that can be put on `liquid-mind/life` as
 second device that stops wherever two devices meet; how fast real T4s are, nobody has measured. There the mind has up to 384 bodies and learns from 64 stretches at once on each GPU. Once it lives there, that is the life;
 what goes on here serves to try changes.
 
-**Next.** The life goes on from chapter 2936. Out since the push of chapter 2774, all of it in `TRIALS.md`:
+**Next.** The life has gone on from chapter 2936, the newest that is pushed, to chapter 3088. Out since the push of chapter 2774, all of it in `TRIALS.md`:
 
 * *A course of moves, changed every few moments* for the best of eight that were really lived: -.011 (.114) spreads in 25 worlds. This first trial was ended early, after 28 of its 52 worlds, and the second was not begun.
 * *Goals of one's own, tried for real* as points are: +.064 (.071) and +.053 (.057) spreads nearer in two times 52 worlds.
@@ -110,13 +110,15 @@ what goes on here serves to try changes.
 * *More passes through the same memory*: after one more a copy was no better in 52 new worlds (`hand` .000 (.001), `lasting` -.007 / -.009 / -.020 (.003)). What two T4s can bring has to come from worlds that cost less.
 
 *The way back to where the mind has been farthest* turns again since chapter 2917. It is the one loop in which a visit begins where an earlier one ended, and it was all but blocked since chapter 876: the library of ways
-was full, and a way gone along once in vain was forgotten. Now none is forgotten on which something was gained, the one that has just brought more is gone along again first, and 504 forgotten ways out of older
-checkpoints that still lead where they led are back: 821 ways, 403 of them to points. Two coins inside the life decide what comes next, each the other's trial: hands that are let go at the very end of the way, and packs
-that all play there and try their hands out for real.
+was full, and a way gone along once in vain was forgotten. Now none is forgotten on which something was gained, and 504 forgotten ways out of older checkpoints that still lead where they led are back. Since chapter 3047
+up to sixteen ways, one of a family, are *undertakings*: what has just been brought farther is gone along again and again until six goings in a row have brought nothing. Long ways are gone through outside the rounds, so
+that nobody sits and waits meanwhile. Three coins inside the life decide what comes next, each the other's trial: hands that are let go at the very end of the way, packs that all play there and try their hands out for
+real, and packs that stay for as long as their way becomes longer. After 55 goings none of them was decided.
 
-*The life no longer waits for its learning*, since chapter 2936 (`--again 0`, the rule that two T4s have, and the default now). Here every stretch was learned from four times, and the life stood still for more than a
-third of every chapter until the learners had done. Now a stretch is learned from as often as the machine allows while the mind lives, two to five times. No trial of its own has decided this: it rests on the reading that
-one more pass brings nothing in new worlds, and the readings of the next push will show whether the signs hold. In the first twenty chapters the life lived 10,700 moments a minute and not 8,300.
+*Living and learning no longer wait for each other*, since chapter 2936 (`--again 0`, the rule that two T4s have, and the default now) and wholly since chapter 3047, when the learners began to get one update as soon as
+less than two lie before them. Here every stretch was learned from four times, and the life stood still for more than a third of every chapter until the learners had done. Now a stretch is learned from as often as the
+machine allows while the mind lives. No trial of its own has decided this: it rests on the reading that one more pass brings nothing in new worlds, and the readings of the next push will show whether the signs hold. The
+life lived 8,300 moments a minute before, 11,200 in chapters 2950 to 3040 and 14,100 in chapters 3075 to 3088.
 
 *The law of the hand goes on moment by moment.* In worlds of numbers what a hand brings about is learned well within the visit, and half of it is lost on the way: rolled on number by number it tells .083 of what sets
 copies apart 1 to 32 moments later, as it is handed on now .048, and the mind tells .042.

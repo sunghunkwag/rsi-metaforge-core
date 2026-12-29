@@ -14,6 +14,7 @@ import os
 import re
 import shutil
 import tempfile
+import time
 
 import numpy as np
 
@@ -815,6 +816,20 @@ class Pack:
             return len(self.beats) < self.loose
         return np.broadcast_to(np.asarray(getattr(self.engine, "lent", self.led)), self.n)
 
+    def fly(self, spare: float) -> bool:
+        """The way is still long, and nobody has to sit and watch it pass: before anybody takes a seat here its moments are gone through, for so many seconds at a time. Whether its end is near now."""
+        road, until = self.road, time.perf_counter() + spare
+        if road is None or self.age:
+            return True
+        who, none = np.arange(self.n) % self.engine.players, np.zeros(self.n, np.float32)
+        while len(self.beats) < self.look:
+            t = len(self.beats)
+            sight, _, _, ended, cut, can, _, _ = self._moment(road["log"][t, who], int(road["ticks"][t]))
+            self.met = (sight, none, none.copy(), ended, cut, can)                             # what was gained on the way is not gained in this visit; but whose life has just ended there is told
+            if time.perf_counter() > until:
+                break
+        return len(self.beats) >= self.look
+
     # -- time
     def _ticks(self) -> int:
         """How many ticks of the world pass until the next moment: the pace changes within a visit, and now and then moments are dropped."""
@@ -923,7 +938,7 @@ class Pack:
         out["index"][at[:, None], np.arange(k)] = pick * news
         out["piece"][at[r], c] = piece
         out["dt"][at], out["gain"][at], out["cost"][at], out["ended"][at], out["cut"][at] = ticks, gain, cost, ended, cut
-        out["led"][at], out["did"][at], out["lent"][at], out["flew"][at] = 255, -1, self.lent(), flew
+        out["led"][at], out["did"][at], out["lent"][at], out["flew"][at], out["most"][at] = 255, -1, self.lent(), flew, self.best    # most: the most that one life has gained here
         if moves is not None and (self.led or lent.any()):                                     # somebody else led the hand: what it really did, joint by joint, or which finger was used
             if self.joints:
                 out["led"][at, :self.joints] = np.rint(4 * np.take_along_axis(did, self.perm, 1) * self.turned) + 4
@@ -1152,5 +1167,5 @@ def blank(bodies: int, pieces: int) -> dict:
     return {"count": np.zeros(bodies, np.int64), "index": np.zeros((bodies, pieces), np.int64), "piece": np.zeros((bodies, pieces, PIECE), np.uint8), "dt": np.ones(bodies, np.float32),
             "gain": np.zeros(bodies, np.float32), "cost": np.zeros(bodies, np.float32), "ended": np.zeros(bodies, bool), "cut": np.zeros(bodies, bool),
             "hand": np.full((bodies, FINGERS), -1, np.int64), "free": np.zeros((bodies, FINGERS), bool), "led": np.full((bodies, TURNS), 255, np.uint8), "did": np.full(bodies, -1, np.int32),
-            "lent": np.zeros(bodies, bool), "flew": np.zeros(bodies, bool), "glance": np.zeros((bodies, WHOLES * GLANCE), np.int8),
+            "lent": np.zeros(bodies, bool), "flew": np.zeros(bodies, bool), "most": np.zeros(bodies, np.float32), "glance": np.zeros((bodies, WHOLES * GLANCE), np.int8),
             "scene": np.zeros((bodies, Glance.SIZE ** 2), np.uint8), "slid": np.zeros((bodies, 2), np.int8), "dyes": np.zeros((bodies, Glance.KINDS), np.int16)}

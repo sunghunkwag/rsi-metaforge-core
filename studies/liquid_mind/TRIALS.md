@@ -604,3 +604,27 @@ The same as the life has it, connections made by the weights of 100 updates befo
   their own hands beside what those had brought (11 % of all looks; neither habits nor moves were led by it). After a look it was the chance that was held and not the hand, so that instinct could still move away from it,
   and what was held went on beyond the end of a life. Gains that are no numbers were not cleaned. A helper that died over a look would have ended the whole life at the next moment, a copy that hangs would never have been
   ended, and a machine on which no process can be split would have lost every pack that looks. A habit was believed for what it had already been told by the looks of the same stretch.
+
+**What was mended after chapter 2936, and what was found on the way.**
+
+* **A way is flown outside the rounds** (`fly` in `worlds.py`, `flying` in `crew.py` and `life.py`). Whoever goes on where the mind has been farthest is first led there, and until now it sat among the others meanwhile:
+  of 223 bodies 30 were being led, and a way of 11,000 moments would have held its seats for dozens of chapters. Now a helper goes along the way in what time it has left, a few thousandths of a second at a time, and the
+  pack sits down when only the last 64 to 128 moments lie before it. Those are led at the pace of life as before, so that the mind sees how it comes there. In Hopper, Atlantis, NetHackEat, HumanoidStandup and Seaquest,
+  let go at the very end or before it, a way flown outside the rounds and one flown inside led to the same best and the same sums.
+* **Undertakings** (`undertaking` in `ways.py`). There are 860 ways and less than one going in a chapter comes home, so that nothing long was ever seen through: whoever had just come farther waited for hundreds of
+  others. Now up to sixteen ways, no more than one of a family, are undertakings: they have brought something, the last going has made them longer, and one of them is gone along again as soon as it is free, until six
+  goings in a row have brought nothing more. In a small life beside the big one BattleZone went from 2,000 to 9,000 in one such going of eleven stretches. The life itself broke down once through this, at chapter 3054,
+  where a way had ended within the first stretch of a pack and nothing told how far it had come; seven chapters were lived again.
+* **A third coin** decides about leaving. Half of the packs that are led stay as long as their way becomes longer, the other half goes by the rule that holds for all. So there are three questions in the life now, each
+  going an answer to all of them: let go at the very end or before it, all play and try hands out or not, stay or go.
+* **The first 55 goings** (chapters 2919 to 2971). The way was longer afterwards after .45 of the 20 that were let go at its very end and after .50 of the 26 let go before it (-.05 (.15)); where something is gained,
+  after .40 of the 15 in which all play and try hands out and .32 of the other 19 (+.08 (.17)), and after .50 of the 12 with hands tried out for real and .27 of the 22 without (+.23 (.18)). Nothing is decided. MetaWorld
+  HandlePull went from 39 to 698 and on to 2,361 in two goings, NetHackScout with the whole keyboard from 156 to 182, KeystoneKapers from 50 to 100, SafetyHumanoidVelocity from 377 to 629, Blackjack from 12 to 20. In
+  about half of the worlds nothing was ever gained, and there a way leads to the greatest surprise and no more.
+* **Living and learning never wait for each other** (`feed` in `life.py`). The learners used to get all updates of a chapter at its beginning, and the mind waited for the last of them at its end. But stretches end in
+  waves, since bodies that came together end theirs together: in one chapter nobody waited, in the next the life stood still for 7 to 21 seconds, after the learners had stood idle before. Now they get one update as soon
+  as less than two lie before them, and how many older stretches go with the new ones follows from how many of these lie ready. In chapters 3075 to 3088 a chapter took 29.1 s and not 35.3 as in chapters 2950 to 3040,
+  with 3.0 updates and not 3.4: 14,100 moments a minute and not 11,200.
+* **The library gets a twentieth of the time.** Its search took .13 of all time of the main program, sixteen sets of connections through the last stretch of four bodies, for one sheet of one body in a chapter that
+  foresaw .029 better with what others had learned; 212 of its 240 entries have never helped anybody. It goes on, for one or two bodies in a chapter, and those with others going on beside them take turns with those who
+  foresee worst.
