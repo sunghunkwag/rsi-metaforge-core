@@ -42,12 +42,13 @@ def main():
     a.add_argument("--leave", type=float, default=2.2, help="gigabytes of memory that new worlds leave to others")
     a.add_argument("--threads", type=int, default=2, help="for living; the worlds and the pushers have processes of their own")
     a.add_argument("--workers", type=int, default=os.cpu_count())
+    a.add_argument("--scouts", type=int, default=1, help="processes that go ahead of the mind in the real worlds, each of which keeps about one processor busy whenever nobody else needs it")
     a.add_argument("--data", default=None, help="where the records of the real world lie (see fetch.py); beside the checkpoint, if nothing is said")
     a = a.parse_args()
     os.environ["LIQUID_MIND_DATA"] = os.path.abspath(a.data or os.path.join(os.path.dirname(a.path) or ".", "data"))
     torch.set_num_threads(a.threads)
     os.makedirs(os.path.dirname(a.path) or ".", exist_ok=True)
-    size = {"seats": a.seats, "batch": a.batch, "again": a.again, "room": a.room * 1e9, "leave": a.leave * 1e3, "workers": a.workers, "device": a.device, "devices": a.devices.split(",")}
+    size = {"seats": a.seats, "batch": a.batch, "again": a.again, "room": a.room * 1e9, "leave": a.leave * 1e3, "scouts": a.scouts, "workers": a.workers, "device": a.device, "devices": a.devices.split(",")}
     if os.path.exists(a.path):
         life = Life.take_up(a.path, **size)
         print(f"goes on at chapter {life.count['chapter']}", flush=True)

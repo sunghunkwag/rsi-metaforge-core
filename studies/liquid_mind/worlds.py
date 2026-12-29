@@ -758,9 +758,10 @@ def engine(name: str, seeds: list, dice: np.random.Generator, laws: int = 0):
 class Pack:
     """Bodies that live in one world. `step` takes their moves and writes what each of them meets into the rows `at` of the shared arrays `out`."""
 
-    def __init__(self, name: str, worlds: int, litter: int, seed: int, pieces: int, way: dict | None = None, quick: int = 16):
+    def __init__(self, name: str, worlds: int, litter: int, seed: int, pieces: int, way: dict | None = None, quick: int = 16, usual: float = 0.):
         """litter: so many of the first worlds are one and the same, with the same wiring and the same accidents. way: what was once done in a world of this name. All worlds of the pack are that one then, and
-        the hands are led along it; quick: how many of its moments pass in one until its end is near."""
+        the hands are led along it; quick: how many of its moments pass in one until its end is near; usual: what this world usually takes with every step, see `usually`: what is gained in a life is what comes beyond
+        that."""
         self.name, self.worlds, self.litter, self.seed, self.pieces = name, worlds, litter, seed, pieces
         self.root, self.seeds = ((seed, worlds, 1), self._seeds(seed, worlds, litter)) if way is None else (way["root"], [way["seed"]] * worlds)    # 1: by which laws; see other_physics
         self.engine = self._engine()
@@ -787,6 +788,7 @@ class Pack:
         self.queue = np.zeros((b, 4), np.int64) if self.buttons else np.zeros((b, 4, count), np.float32)
         self.dice = np.random.default_rng([seed, 1])                                           # time has dice of its own
         self.pace, self.age, self.met = int(self.dice.choice([1, 1, 1, 2, 3, 4])), 0, met        # no world waits until it is known before its time turns uneven
+        self.usual = usual if way is None else way.get("usual", 0.)
         self.total, self.best, self.when, self.over = np.zeros(b), np.zeros(b), np.zeros(b, int), np.zeros(b, bool)    # gained in this life; the most in any life, after how many moments, and whether time was up then
         self.road, self.astray, self.able = None, False, np.ones(b, bool)                      # able: whose last move could move anything
         self.done, self.anew = np.zeros(b, bool), np.zeros(b, bool)                            # whose life has just ended, so that the next sight is that of another one; and whether the present sight is
@@ -883,7 +885,7 @@ class Pack:
             if can is not None:                                                                # what may be done has changed; the same move may be forbidden now
                 break
         self.beats.append((ticks, steps))
-        self.total = self.total + gain
+        self.total = self.total + gain - self.usual * steps
         more = self.total > self.best + 1e-4 * np.abs(self.best) + 1e-9
         self.best[more], self.when[more], self.over[more] = self.total[more], len(self.beats), cut[more]
         self.sums.append(self.total.astype(np.float32))
@@ -1086,7 +1088,7 @@ class Pack:
     def way(self, mark: tuple | None = None) -> dict:
         """What this visit brings home: the way to where most was gained in one life, or, where nothing was, to the moment `mark` (a body, and how many moments it had behind it) at which the mind was most
         surprised; and what has come of the way it went itself."""
-        told = {"way": None, "back": self.went, "astray": self.astray, "returned": self.returned}
+        told = {"way": None, "back": self.went, "astray": self.astray, "returned": self.returned, "usual": self.usual + usually(np.array(self.sums), np.array(self.beats)[:, 1]) if len(self.beats) > 32 else None}
         if self.road is not None and self.went is None:                                        # whoever had to leave before the way was at its end has not missed it
             told["back"] = [(last, again) for last, again in zip(self.last.tolist(), self.again.tolist()) if last and (again or len(self.beats) >= len(self.road["ticks"]))]
         if not self.led:
@@ -1108,7 +1110,7 @@ class Pack:
         ticks, steps = np.array(self.beats[:end]).T
         log = np.stack([self.log[k].reshape((self.worlds, p) + self.log[k].shape[1:])[w] for k in np.cumsum(steps) - steps])     # one row for every moment: in all its ticks the moves are the same
         return {"root": self.root, "seed": self.seeds[w], "players": p, "body": body, "log": log if self.buttons else np.rint(4 * log).astype(np.int8), "ticks": ticks.astype(np.uint8),
-                "sums": np.array([s[i] for s in self.sums[:end]], np.float32), "best": float(self.best[i]), "over": over}
+                "sums": np.array([s[i] for s in self.sums[:end]], np.float32), "best": float(self.best[i]), "over": over, "usual": self.usual}
 
     # -- the place in the world
     LISTS, OWN = ("log", "beats", "sums", "stands"), ("queue", "total", "best", "when", "over", "able", "done", "past")    # and what belongs to one body in it
@@ -1167,6 +1169,7 @@ class Pack:
             self.glance = Glance(self.sheets, self.n)
         if "done" not in r:                                                                    # from before it was told apart whose sight is that of another life
             self.done, self.anew = np.zeros(self.n, bool), np.zeros(self.n, bool)
+        self.usual = r.get("usual", 0.)
         if "past" not in r:                                                                    # from before anybody went back within a visit
             self.returns, self.past, self.found, self.went, self.vain, self.returned, self.homing, self.landed = False, np.zeros(self.n, bool), None, None, 0, 0, False, 0
         self.engine = self._engine()
@@ -1179,6 +1182,13 @@ class Pack:
 
     def close(self):
         self.engine.close()
+
+
+def usually(sums: np.ndarray, steps: np.ndarray) -> float:
+    """What half of all steps brought less than, where that is a loss. sums: what had been gained in a life after every moment (moments, ..). Many worlds only take, a little with every step until something is reached; there
+    nothing would ever count as gained, were it not measured against what is usual."""
+    each = np.diff(sums, axis=0).reshape(len(sums) - 1, -1) / np.maximum(steps[1:], 1)[:, None]
+    return min(float(np.median(each)), 0.)
 
 
 def moment(shown, copy: int, at: int):

@@ -29,11 +29,12 @@ from .memory import HALVES, PER_LEVEL, STATE, T, Memory, fold, glimpse, mended, 
 from .mind import CODE, DEED, DEEP, EVER, GIVE, GIVEN, KEYS, KNOT, LAGS, LATE, LEVELS, LINKS, MINE, N, OFFER, PAIRS, PLASTIC, READ, SHEET_OF, SHEETS, SHOWS, SIDES, SIGHT, SIGN, SLOTS, TAU, VALUES, WAY, WAYS, WORDS, Mind
 from .push import Pushers
 from .scent import HOLDS, blank, smell
+from .scouts import Scouts
 from .skills import Skills
 from .ways import Ways
 from .notes import KINDS, Notes
 from .places import Places
-from .worlds import FINGERS, GLANCE, PIECE, TURNS, WHERE, WHOLES, beyond, catalog
+from .worlds import FINGERS, GLANCE, PIECE, TURNS, WHERE, WHOLES, beyond, catalog, usually
 
 PIECES, SIGHTS = 24, 256                # new pieces a body reads in one moment, and the most a sight may have
 LONGEST = 4096                          # moments after which a level ends its step, whatever it expects; and after which a visit ends
@@ -52,6 +53,8 @@ LOOKS = .5                              # the share of the packs in which hands 
 FLIGHTS, NEAR = 4, 128                  # packs that may be on a long way at one time, before anybody has a seat in them; and how many moments are no long way
 AHEAD, STOCK = 2, 4                     # updates that lie before the pushers at any time; and for how many updates stretches just lived may wait
 LIBRARY = .05                           # the share of its time in which the mind tries what it has learned elsewhere on what it has just lived
+SPELL, SPELLS, DRY = 60., 16, 4         # seconds a scout stays in one world; how often it goes to one that has never given anything before others have their turn, and how many of these it has in hand
+MAPS = 32e6                             # bytes that all maps of scouts may take
 GATHER, LEFT = 5., 64                   # seconds it may take to bring the futures of one life together again, and four times as many for all of them after a chapter; megabytes that may be lost over it
 ASIDE = 60                              # chapters between two checkpoints that are laid aside
 
@@ -65,11 +68,11 @@ class Life:
     learners = Pushers
     tells = False                       # whether it is written down what every hand has brought that was tried out, and where it has led: nobody learns from it, but aside.py can read how well it was foreseen
 
-    def __init__(self, seats: int = 224, seed: int = 0, room: float = 1.5e9, batch: int = 64, again: float = 3, workers: int = 4, device: str = "cpu", devices: list | None = None, leave: float = 2200):
+    def __init__(self, seats: int = 224, seed: int = 0, room: float = 1.5e9, batch: int = 64, again: float = 3, workers: int = 4, device: str = "cpu", devices: list | None = None, leave: float = 2200, scouts: int = 0):
         """batch: stretches in one update; again: how often a stretch is learned from once more, on average, after it was new, or 0 for as often as the machine allows; device: where the mind lives;
-        devices: where it learns, one process for each; leave: megabytes of memory that new worlds leave to others."""
+        devices: where it learns, one process for each; leave: megabytes of memory that new worlds leave to others; scouts: processes that go ahead of it."""
         torch.manual_seed(seed)
-        self.cfg = {"seats": seats, "seed": seed, "room": room, "batch": batch, "again": again, "leave": leave}
+        self.cfg = {"seats": seats, "seed": seed, "room": room, "batch": batch, "again": again, "leave": leave, "scouts": scouts}
         self.device = torch.device(device)
         self.mind = Mind().to(self.device)
         self.pushers = self.learners(self.mind, seed, devices=devices)
@@ -82,6 +85,8 @@ class Life:
         self.known = {}                                                                        # name -> players; family -> seconds a step of one body takes, megabytes a world takes
         self.bold = {}                                                                         # family -> how far away a goal may lie there
         self.homes = {}                                                                        # family -> helpers that have its engine
+        self.usual = {}                                                                        # name -> family, and what a step usually takes there, where nothing was ever gained otherwise; 0 for all others
+        self.scouted = {}                                                                      # name -> what scouts have done there: family, whether they can go there at all, their map, how often they went, how often in a row in vain, and how many moments they have lived
         self.been = {}                                                                         # name -> family, whether the body had joints, pieces of its sight, fingers: worlds with one body in which it has been
         self.packs, self.fresh, self.workers = [], [], workers
         self.most = seats                                                                      # so many bodies may be about; there can be more seats than that, from another machine
@@ -98,6 +103,7 @@ class Life:
         self.hands = self.workers + 1                                                          # one helper more, because now and then one of them is being emptied
         self.catalog, self.crew, self.coming, self.going, self.sealed = catalog(), Crew(self.hands, b, PIECES), [], [], None    # going: litters that are being gathered
         self.flying = []                                                                       # packs that still go a long way to where the mind has been before: they take no seats until they have come
+        self.scouts = Scouts(self.cfg.get("scouts", 0))
         self.made, self.hush, self.taught_from = [], False, 0                                  # what the pushers have told since the last chapter; whether they get nothing more for now; and from how many stretches they have learned in this one
         self.now = self.crew.now
         self.homes = {f: list(dict.fromkeys(h % self.hands for h in v)) for f, v in self.homes.items()}    # another machine may have had more of them
@@ -191,7 +197,7 @@ class Life:
         if way is not None:                                                                    # four coins, each the other's trial: whether hands are let go at the very end, whether all play there and try hands out for real, whether they stay for as long as the way goes farther
             name, ends, plays, stays, returns = way["name"], *(bool(self.dice.random() < .5 and ok) for ok in (not way["over"], *3 * (way["best"] > 0,)))
             way = {**way, "ends": ends, "returns": returns}
-            gone = {"chapter": self.count["chapter"], "name": name, "number": way["number"], "ends": ends, "plays": plays, "stays": stays, "returns": returns, "hot": way["tries"] == 0, "under": under, "over": way["over"], "best": way["best"],
+            gone = {"chapter": self.count["chapter"], "name": name, "number": way["number"], "ends": ends, "plays": plays, "stays": stays, "returns": returns, "scout": way.get("scout", False), "hot": way["tries"] == 0, "under": under, "over": way["over"], "best": way["best"],
                                                 "long": len(way["ticks"])}
         players, (slow, ram) = way["players"] if way else self.known.get(name, 1), self.known.get(family, (.001, 30.))
         most = min(room, 32)
@@ -209,7 +215,7 @@ class Life:
         one = self.dice.random() < .5 or gone.get("plays")
         p["road"], litter = len(way["ticks"]) if way else 0, worlds if one and name not in self.ways.wild else 2    # one life with several futures; or two bodies that part once, among others
         p["term"], p["asked"] = self.crew.term[p["hand"]], self.crew.ask(p["hand"], "open", p["id"], name, worlds, litter if worlds > 1 else 0, int(self.dice.integers(2 ** 31)), most, SIGHTS, way,
-                                                                       int(np.clip(.03 / max(p["cost"], 1e-6), 4, 64)), True)
+                                                                       int(np.clip(.03 / max(p["cost"], 1e-6), 4, 64)), self.usual.get(name, (family, 0.))[1], True)
         self.coming.append(p)
         return p["n"] if p["road"] <= NEAR else 0                                              # whoever has a long way to go sits down later: the seats that are free now are for others
 
@@ -285,6 +291,46 @@ class Life:
         room = len(self.free_seats()) - self.land()
         while room >= 4 and len(self.coming) < 60:
             room -= max(self.open(room), 1)
+        self.send_scouts()
+
+    def send_scouts(self):
+        """Scouts feel their way ahead in the real worlds while the mind lives, see scouts.py; nobody waits for them. They go by turns where something was gained, undertakings first, and into a few worlds that have
+        never given anything, and there for long. What they find is a way like any other."""
+        for told in self.scouts.heard():
+            name, s = told["name"], self.scouted[told["name"]]
+            if not told["fits"] or "map" not in told:                                          # its engine cannot be split, or something breaks down there
+                s.update(fits=False, map=None)
+                if told["fits"]:
+                    print("  no scout in", name, told.get("why", "it has died there"), flush=True)
+                continue
+            found = told["way"] is not None and self.ways.found(name, s["family"], told["way"])
+            s.update(map=told["map"], spells=s["spells"] + 1, vain=0 if found else s["vain"] + 1, lived=s["lived"] + told["lived"], last=self.count["chapter"])
+            kept = sorted((s for s in self.scouted.values() if s["map"]), key=lambda s: -s["last"])
+            for s, much in zip(kept, np.cumsum([len(s["map"]) for s in kept])):                # what nobody has used for long goes first
+                s["map"] = s["map"] if much <= MAPS else None
+            self.note(scouted=found)
+            if found:
+                print(f"  a scout has come to {told['way']['best']:.6g} in {name}, after {len(told['way']['ticks'])} moments", flush=True)
+        while self.scouts.idle() and machine()[1] > self.brink:
+            name = self._where_to_scout()
+            if name is None:
+                break
+            family, usual = self.usual[name]
+            way, s = self.ways.ways.get(name), self.scouted.setdefault(name, {"family": family, "fits": True, "map": None, "spells": 0, "vain": 0, "lived": 0, "last": 0})
+            self.count["scouts"] = self.count.get("scouts", 0) + 1
+            self.scouts.send(name, int(self.dice.integers(2 ** 31)), way and {k: way.get(k, 0.) for k in ("root", "seed", "players", "body", "log", "ticks", "sums", "best", "over", "usual")}, usual, s["map"], SPELL)
+
+    def _where_to_scout(self) -> str | None:
+        some, out, blind = lambda n: self.scouted.get(n, {"fits": True, "spells": 0, "vain": 0}), {o[0] for o in self.scouts.out if o}, {}                                                    # noqa: E731
+        for s in self.scouted.values():                                                        # a family of which two worlds could not be split, and none could
+            blind.setdefault(s["family"], []).append(s["fits"])
+        blind, dry = {f for f, fits in blind.items() if len(fits) > 1 and not any(fits)}, self.count.get("scouts", 0) % 2
+        fit = [n for n, (f, _) in self.usual.items() if self.known.get(n, 1) == 1 and f not in blind and n not in out | self.ways.wild and some(n)["fits"] and self.times.get("! " + n, 0) < 3]
+        here = {kind: [n for n in fit if (self.ways.ways.get(n, {"best": 0.})["best"] <= 0) == bool(kind)] for kind in (0, 1)}
+        if dry and here[1]:                                                                    # some of them, until each has had so many spells; then come others
+            begun = [n for n in here[1] if some(n)["spells"] % SPELLS]
+            return min(begun if len(begun) >= DRY else [n for n in here[1] if n not in begun] or begun, key=lambda n: (some(n)["spells"], self.dice.random()))
+        return min(here[0], key=lambda n: (some(n)["vain"] >= 4, n not in self.ways.under, some(n)["spells"], self.dice.random()), default=None)
 
     def land(self) -> int:
         """Which of the packs that went a long way have come to where its end is near; for how many bodies seats are kept."""
@@ -314,9 +360,15 @@ class Life:
         for p, i in [(p, self.crew.ask(p["hand"], "way", p["id"], p.get("mark", (0.,))[1:] or None)) for p in gone if not p.get("led")]:
             told = self.crew.answer(i)
             if isinstance(told, dict) and "way" in told and self.times.get("! " + p["name"], 0) < 3:
+                if p["name"] not in self.usual and told["usual"] is not None:
+                    best, old = told["way"]["best"] if told["way"] else 0., self.ways.ways.get(p["name"], {"best": 0.})["best"]
+                    self.usual[p["name"]] = p["family"], told["usual"] if best <= 0 and old <= 0 else 0.
+                    if self.usual[p["name"]][1] < 0:                                           # from now on it is measured otherwise
+                        self.ways.ways.pop(p["name"], None)
+                        continue
                 self.note(**self.ways.meet(p["name"], p["family"], p.get("back"), told, bool(p.get("back"))))
                 if p.get("gone"):
-                    self.ways.come({**p["gone"], "stretches": p["windows"], "looks": bool(p.get("looks")), "one": p["litter"] == p["worlds"], "worlds": p["worlds"], "returned": told.get("returned", 0)})
+                    self.ways.come({**p["gone"], "stretches": p["windows"], "looks": bool(p.get("looks")), "one": p["litter"] == p["worlds"], "worlds": p["worlds"], "returned": told.get("returned", 0)}, told["way"])
                     self.note(**{"undertaken" if p["gone"].get("under") else "gone_on": self.ways.gone[-1]["farther"]})    # how many of those that went a way have made it longer
         self._close(gone)
 
@@ -1471,7 +1523,7 @@ class Life:
         home = lambda x: {k: v.cpu() if isinstance(v, torch.Tensor) else v for k, v in x.items()}                                                                                            # noqa: E731
         kept = {"cfg": self.cfg, "slow": self.pushers.keep(), "chance": (torch.get_rng_state(), self.dice.bit_generator.state, torch.cuda.get_rng_state(self.device) if self.device.type == "cuda" else None),
                 "count": self.count, "times": self.times, "known": self.known, "bold": self.bold, "homes": self.homes, "seat": self.seat, "state": home(self.state), "paper": self.paper,
-                "fresh": self.fresh, "memory": self.memory, "skills": self.skills, "done": self.done, "library": self.library, "ways": self.ways, "been": self.been, "beside": self.beside, "places": self.places.keep(), "notes": self.lies[0].keep(), "given": self.lies[1].keep(),
+                "fresh": self.fresh, "memory": self.memory, "skills": self.skills, "done": self.done, "library": self.library, "ways": self.ways, "been": self.been, "usual": self.usual, "scouted": self.scouted, "beside": self.beside, "places": self.places.keep(), "notes": self.lies[0].keep(), "given": self.lies[1].keep(),
                 "elders": {k: (e["made"], {n: v.cpu().numpy() for n, v in e["mind"].state_dict().items()}) for k, e in self.elders.items()}}
         kept["packs"] = [({**home(p), "feats": p["feats"][p["touched"]].cpu()}, self.crew.answer(i)) for p, i in [(p, self.crew.ask(p["hand"], "keep", p["id"])) for p in self.packs]]
         kept["packs"] = [(p, place) for p, place in kept["packs"] if place is not Gone and "rest" in place]     # what a helper has taken with it cannot be kept
@@ -1490,6 +1542,15 @@ class Life:
         """What a checkpoint of an earlier program lacks is added, so that the same life goes on in the grown one. Gives back what was added."""
         grown, memory = [], kept["memory"]
         kept.setdefault("bold", {})                                                            # from before a goal could lie farther away than ghosts run
+        kept.setdefault("scouted", {})                                                         # and from before there were scouts
+        if "usual" not in kept:                                                                # and from before gains were measured against what is usual
+            kept["usual"], ways = {}, kept["ways"].ways
+            for name, w in list(ways.items()):
+                rate = usually(w["sums"], w["ticks"]) if w["best"] <= 0 and len(w["sums"]) > 32 else 0.
+                kept["usual"][name] = w["family"], rate
+                if rate < 0:
+                    del ways[name]
+            grown.append(f"what is usual in {sum(rate < 0 for _, rate in kept['usual'].values())} worlds that only take")
         kept["seat"].pop("brisk", None)                                                        # half of the packs had quick hands for a while
         kept["state"] = {k: torch.as_tensor(v) for k, v in mended(kept["state"]).items() if k in STATE}    # what the program has ceased to keep is gone
         for p, _ in kept["packs"]:
@@ -1637,7 +1698,7 @@ class Life:
 
     @classmethod
     def take_up(cls, path: str, workers: int = 4, device: str = "cpu", devices: list | None = None, **change) -> "Life":
-        """change: what is different on this machine (seats, room, batch, again, leave)."""
+        """change: what is different on this machine (seats, room, batch, again, leave, scouts)."""
         with open(path, "rb") as f:
             kept = pickle.load(f)                                                              # noqa: S301 - our own checkpoint
         self = cls.__new__(cls)
@@ -1650,7 +1711,7 @@ class Life:
         kept["memory"].shrink(np.random.default_rng(0))                                        # another machine may have had room for more
         tidy()
         kept["count"].pop("again", None)                                                       # there was a time when the mind and its learners waited for each other
-        for k in ("cfg", "count", "times", "known", "bold", "homes", "seat", "state", "paper", "fresh", "memory", "skills", "done", "library", "ways", "been", "beside"):
+        for k in ("cfg", "count", "times", "known", "bold", "homes", "seat", "state", "paper", "fresh", "memory", "skills", "done", "library", "ways", "been", "usual", "scouted", "beside"):
             setattr(self, k, kept[k])
         self.most = wished or self.cfg["seats"]
         self.seat, self.paper, self.state = {**self._blank_seat(), **self.seat}, {**self._blank_paper(), **self.paper}, {k: v.to(self.device) for k, v in self.state.items()}
@@ -1694,5 +1755,6 @@ class Life:
         return self
 
     def finish(self):
+        self.scouts.end()
         self.pushers.end()
         self.crew.end()

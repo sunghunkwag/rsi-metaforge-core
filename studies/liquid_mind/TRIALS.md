@@ -639,3 +639,18 @@ The same as the life has it, connections made by the weights of 100 updates befo
   logarithm of the best larger by .28 and by .06 (+.22 (.10)). That is ahead by more than twice the error once; the goings after chapter 3096 are the second trial. Let go at the very end or before it: .54 of 72 and .54
   of 79. Staying as long as the way becomes longer: .27 of 11 and .46 of 13 (-.19 (.20)). Undertakings have not been more fruitful than other goings: .20 of 10 and .50 of 14 (-.30 (.19)). DogTrot went from 4.2 to 18.9,
   MetaWorld Soccer from 470 to 1,840, HumanoidStandup from 91,524 to 120,223, QuadrupedWalk from 48 to 74, Bowling from 21 to 28.
+* **Scouts** (`scouts.py`, in the life since chapter 3191). What lies beyond the farthest point can be tried out at the speed of the engine. A scout is a process of its own for which nobody ever waits. It goes along a
+  way, lives 24 courses of 48 moments from there in real futures that nobody watches, goes on to where more is gained or where fewest have come by, and keeps a map of all places it has seen, each with the moves that lead
+  to it, from which it starts again (after Go-Explore, arXiv 1901.10995). What counts as one place is found out in every world by itself: of 64 ways of making a sight coarser, that one which tells about every eighth
+  sight apart, and as evenly as may be. A course is made of hands drawn by chance and held for a while, of pieces of the way that has led there, and of the same once more, as whoever walks. By turns a scout goes where
+  something was gained before and into one of four worlds that have never given anything. What it finds is a way like any other: the mind is led along its end in other clothes, learns from the hands that lead it, and
+  then goes on by itself. The mind learns nothing from what the scout has seen. This is blind search at the speed of the engine, and no skill of the mind; every way tells whether a scout has found it, whether it began as
+  a scout's, or whether the mind was alone. In one minute each, beside the life: PrivateEye from 123 to 14,800, KungFuMaster from 600 to 3,600, Qbert from 925 to 4,250, Seaquest from 200 to 520, Walker2d from 738 to
+  1,345, Hopper from 257 to 426, Frostbite from 70 to 250, Craftax-Classic from 5.1 to 6.4; no farther in Gravitar. In a small life both climbed on each other's shoulders: in BattleZone the scout came to 8,000, the mind
+  was led there and went on to 15,000, and the scout to 18,000.
+* Half as many courses of half the length, which choose oftener where to go on, were behind in 8 of 12 worlds (the logarithm of the best smaller by .49 (.40)): each round costs time of its own.
+* **What is usual** (`usually` in `worlds.py`). Many worlds only take: -1 for every step until something is reached, or the distance to it. There "most gained in one life" was the very beginning, nothing ever counted as
+  farther, and neither ways nor undertakings could work: in 81 of some 900 worlds with a way, 46 of the 48 of `robotics`, among them all that push, slide and turn things, in Pusher and Reacher, in parking, and in some
+  hands of muscles. In a world in which nothing was ever gained otherwise, a gain is now what comes beyond the loss that half of all steps stay below. It is found out in the first visit and stays. In 20 seconds a scout
+  came to a way in parking that was 123 better than usual, and to 18.8 in Reacher; pushing and turning things it had not found in that time.
+* A going counts as farther by what its own bodies have reached, whatever scouts have found meanwhile.

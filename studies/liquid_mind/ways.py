@@ -41,15 +41,25 @@ class Ways:
                 held.add(w["family"])
         return next((self.ways[n] for n in sorted(self.under, key=lambda n: self.under[n]["gone"]) if n not in busy and fits(self.ways[n])), None)
 
-    def come(self, gone: dict):
-        """Writes down what has come of a visit that had gone a way: how much is gained in that world by now, and after how many moments."""
-        now, u = self.ways.get(gone["name"], {}), self.under.get(gone["name"])
-        farther = now.get("number") not in (None, gone["number"])
-        self.gone = self.gone[1 - DIARY:] + [{**gone, "now": now.get("best"), "after": len(now.get("ticks", ())), "farther": farther}]
+    def come(self, gone: dict, way: dict | None):
+        """Writes down what has come of a visit that had gone a way: how far it has come itself, whatever others have found meanwhile. way: the farthest that it has gone."""
+        u = self.under.get(gone["name"])
+        farther = way is not None and self.farther(way, {"best": gone["best"], "ticks": range(gone["long"])})
+        self.gone = self.gone[1 - DIARY:] + [{**gone, "now": way["best"] if farther else gone["best"], "after": len(way["ticks"]) if farther else gone["long"], "farther": farther}]
         if u is not None and gone["stretches"]:
             u["gone"], u["vain"] = u["gone"] + 1, 0 if farther else u["vain"] + 1
             if u["vain"] >= VAIN:
                 del self.under[gone["name"]]
+
+    def found(self, name: str, family: str, way: dict) -> bool:
+        """What a scout brings home. Whether nobody has been farther there."""
+        if name in self.wild or not self.farther(way, self.ways.get(name)):
+            return False
+        self.many += 1
+        self.ways[name] = {**way, "name": name, "family": family, "number": self.many, "tries": 0, "early": FIRST, "scout": True}
+        if name in self.under:
+            self.under[name]["vain"] = 0
+        return True
 
     @staticmethod
     def farther(new: dict, old: dict | None) -> bool:
@@ -80,7 +90,7 @@ class Ways:
             self.many += 1
             signs["farther"] = old is not None
             tries = 0 if along and new["best"] > 0 else max(old["tries"], 1) if old else 1     # what has just brought more is gone along again first
-            self.ways[name] = {**new, "name": name, "family": family, "number": self.many, "tries": tries, "early": FIRST}
+            self.ways[name] = {**new, "name": name, "family": family, "number": self.many, "tries": tries, "early": FIRST, "scout": "in part" if along and old and old.get("scout") else False}    # whether it began as a scout's
             if len(self.ways) > MOST:
                 self.ways.pop(max(self.ways, key=lambda n: (self.ways[n]["best"] <= 0, self.ways[n]["tries"], -self.ways[n]["number"])))
         return signs

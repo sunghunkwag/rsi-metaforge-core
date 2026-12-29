@@ -138,15 +138,15 @@ def helper(pipe, name: str, seats: int, pieces: int, hand: int):
             if what == "seat":
                 seats_of[rest[0]] = rest[1]
             elif what == "open":
-                i, name_, worlds, litter, seed, most, sights, way, quick = rest[:9]
+                i, name_, worlds, litter, seed, most, sights, way, quick, usual = rest[:10]
                 now["busy"][hand], before, began = i, held(), time.perf_counter()
-                pack, took = Pack(name_, worlds, litter, seed, pieces, way, quick), time.perf_counter() - began
+                pack, took = Pack(name_, worlds, litter, seed, pieces, way, quick, usual), time.perf_counter() - began
                 if pack.n > most or pack.sights > sights or pack.joints > TURNS:
                     answer = {"n": 0, "players": pack.engine.players, "sights": pack.sights, "joints": pack.joints}
                     pack.close()
                 else:
                     packs[i] = pack
-                    if pack.road is not None and pack.look and rest[9:] == [True]:
+                    if pack.road is not None and pack.look and rest[10:] == [True]:
                         flying[i] = pack
                     answer = {**tell(pack), "ram": max(held() - before + weighs(pack), 1.), "took": took, "flies": i in flying}
             elif what == "came":                                                               # which of these have gone their way; None: it broke down there
