@@ -64,6 +64,7 @@ def told(last: np.ndarray, joints: int) -> np.ndarray:
 
 class Grasp:
     """What one body has seen its hand do in this visit, all its copies together."""
+    looks = 0                           # how often several hands were tried out for it
 
     def __init__(self, sights: int):
         self.at, self.first, wide = np.full(sights, -1), np.zeros((0, ROWS), np.float32), LAGS * WORD    # which of the places have ever changed, and what each of them showed at first: from there it is counted
@@ -101,20 +102,45 @@ class Grasp:
         stands = stands.cumsum(0)
         calm = np.convolve(r["jump"], np.ones(LAGS + 1))[:moments] == 0                        # no life ended or began in the moments from which something could still show
         ok = r["sure"] & np.append(False, r["sure"][:-1]) & calm & (t >= max(since, 1))
-        words, self.ticks = told(just_done(r), r["joints"]), self.ticks + float(r["dt"][ok].clip(1, 16).sum())
+        words = told(just_done(r), r["joints"])
         for h in range(PARTS):
             i = np.flatnonzero(ok & (t // (moments // PARTS) == h))
-            if not len(i):
-                continue
-            x, b, n, m = np.stack([step[i + 1], step[i], stands[i]]), words[i], self.n[h], len(i)
-            self.q[h] += np.stack([(x[a] * x[z]).sum(0, dtype=np.float64) for a, z in ((0, 0), (1, 1), (2, 2), (0, 1), (0, 2), (1, 2))])
-            b0, x0 = b.sum(0, dtype=np.float64), x.sum(1, dtype=np.float64)
-            off, aside, both = b0 / m - self.b[h] / max(n, 1), x0 / m - self.s[h] / max(n, 1), n * m / (n + m)
-            b, x = torch.from_numpy((b - b0 / m).astype(np.float32)), torch.from_numpy((x - x0[:, None] / m).astype(np.float32)).flatten(2)
-            self.bb[h] += (b.T @ b).numpy() + (both * np.outer(off, off)).astype(np.float32)   # about the means: where a hand does nearly the same all the time, what varies would be lost in the rounding of what does not
-            self.c[h] += (b.T @ x).numpy().reshape(self.c.shape[1:]) + np.einsum("w,anr->awnr", both * off, aside).astype(np.float32)
-            self.n[h], self.b[h], self.s[h] = n + m, self.b[h] + b0, self.s[h] + x0
+            self._sum(h, np.stack([step[i + 1], step[i], stands[i]]), words[i], float(r["dt"][i].clip(1, 16).sum()))
         self.views = np.concatenate([self.views, stands[np.flatnonzero(ok & (t % EVERY == EVERY // 2))]])[-VIEWS:]
+
+    def _sum(self, h: int, x: np.ndarray, b: np.ndarray, ticks: float):
+        """Moments of one part of the past: x, how far every number changed in them, how far just before, and where it stood, (3, moments, numbers, ROWS); b, what had been done before them, in words, (moments, words)."""
+        n, m = self.n[h], len(b)
+        if not m:
+            return
+        self.ticks += ticks
+        self.q[h] += np.stack([(x[a] * x[z]).sum(0, dtype=np.float64) for a, z in ((0, 0), (1, 1), (2, 2), (0, 1), (0, 2), (1, 2))])
+        b0, x0 = b.sum(0, dtype=np.float64), x.sum(1, dtype=np.float64)
+        off, aside, both = b0 / m - self.b[h] / max(n, 1), x0 / m - self.s[h] / max(n, 1), n * m / (n + m)
+        b, x = torch.from_numpy((b - b0 / m).astype(np.float32)), torch.from_numpy((x - x0[:, None] / m).astype(np.float32)).flatten(2)
+        self.bb[h] += (b.T @ b).numpy() + (both * np.outer(off, off)).astype(np.float32)       # about the means: where a hand does nearly the same all the time, what varies would be lost in the rounding of what does not
+        self.c[h] += (b.T @ x).numpy().reshape(self.c.shape[1:]) + np.einsum("w,anr->awnr", both * off, aside).astype(np.float32)
+        self.n[h], self.b[h], self.s[h] = n + m, self.b[h] + b0, self.s[h] + x0
+
+    def tried(self, shows: np.ndarray, last: np.ndarray, ok: np.ndarray, joints: int, ticks: float):
+        """What several hands have shown that were tried out from the same moment on, each of them held for some moments by a copy of the world that nobody watched. One finger differs there from another, and nothing else does:
+        no other moments tell as much about a hand. shows: how bright every row of every piece was, in steps of a byte, (hands, 2 + moments, places, ROWS), the first two times before any of them moved; last: what was done
+        just before every moment, as in just_done, (hands, moments, LAGS, ..); ok: which moments count, (hands, moments). All of them belong to one time, and so to one part of the past."""
+        if not ok.any():                                                                       # none of them came to its end
+            return
+        part, self.looks = self.looks % PARTS, self.looks + 1
+        z = shows.astype(np.float32) * UNIT
+        step = z[:, 1:] - z[:, :-1]
+        more = np.flatnonzero((np.abs(step).max((0, 1, 3)) > 1e-6) & (self.at[:z.shape[2]] < 0))
+        if len(more):
+            self._grow(more, z[0, 1, more])
+        place = np.flatnonzero(self.at[:z.shape[2]] >= 0)
+        i, h, t = self.at[place], *np.nonzero(ok)
+        x = np.zeros((3, len(h), len(self.first), ROWS), np.float32)
+        for out, y in zip(x, (step[h, t + 1], step[h, t], z[h, t + 1])):
+            out[:, i] = y[:, place]
+        x[2][:, i] -= self.first[i]
+        self._sum(part, x, told(last[h, t], joints), ticks * len(h))
 
     def once(self, r: dict, key: np.ndarray, new: np.ndarray, since: dict):
         """The stretches of all copies of a body, one after the other: what copies have lived as one before they parted counts for the first of them. since: a table for all of them, empty at first."""
@@ -219,12 +245,12 @@ def still_true(now, before):
 
 def grasp_all(stretches: list, unpack) -> Grasp:
     """Stretches of one body and its copies in one visit that were lived without seeing through the hand: every one of them gets the code that was to be had from those before it, and what all of them tell together is
-    given back. How the body stood at the beginning is told without a code, or by the one that was used then."""
+    given back. How the body stood at the beginning is told without a code, or by the one that was used then. What hands have shown that were tried out is not remembered: where they had a say, the code stays what it was."""
     grasp = Grasp(max(r["sights"] for r in stretches))
     for k in sorted({r["k"] for r in stretches}):
         here, code, since = [r for r in stretches if r["k"] == k], grasp.learn(), {}
         for r in here:
-            r["former"], r["grasp"] = r["former"] if "former" in r else r.get("grasp"), code
+            r["former"], r["grasp"] = r["former"] if "former" in r else r.get("grasp"), r["grasp"] if r.get("looks") else code
             grasp.once(r, unpack(r["key_b"]), unpack(r["pb"]), since)
     return grasp
 

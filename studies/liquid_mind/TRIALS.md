@@ -60,6 +60,30 @@ copy has earned more, all go on from the one that has come farthest. Worlds in w
 given in 18 with the change and in 11 without (in seven only with it, in none only without), in 42 others in 13 and in 12 (one, none). What a stretch brings from the second one on: +.105 (.097) and -.055 (.126) spreads;
 ground covered: times 1.16 (.11) and 1.16 (.10). It finds a little more, but not twice by two standard errors. On that level a place is also new when something has moved there that no hand had moved.
 
+Out: *goals of one's own are tried for real*, as points are. A body that goes after a goal had all eight hands lived by copies that nobody watches, and carried the one through that had led nearest to it. In 104 worlds,
+those of both lists, each lived twice side by side from the same seeds, a stretch came nearer by +.064 (.071) spreads more with the change on the first list and by +.053 (.057) on the second, in 57 % of all worlds; of
+all stretches .15 and .12 reached a goal, then .15 and .18. In the sixteen moments after hands were tried out bodies came nearer by .452 (.032) and not by .373 (.031). Three fifths of what the best hand had promised came
+true (.237 of .407); the hand that foresight alone would have taken led away from the goal (-.080), hardly less than the mean of the eight (-.103).
+
+Out: *foresight learns from where all tried hands have led* and from nothing else of them: from the place that eight hands have in common it is to foresee where each of them leads, and to tell it in a straight line in
+the slots kept for the hand. Ahead the first time by next to nothing (`told` and `found` by +.002 / .001 / .002 (under .0005), `hand` by +.002 / .000 / .001 (.001), `led` by +.006 / .004 / .004 (.001)), and so again the
+second time (`told` +.001 / .000 / .001 (.001), `hand` +.001 (.001), `led` +.004 / .002 / .003 (.001)), but there with fewer directions alive on every level, `rank` -.33 / -.33 / -.38 (.12 / .14 / .13), and `far` -.002
+(.001) on the lowest. Where eight hands lead is told far better by the law of the hand that a visit finds out for itself.
+
+Dropped before a trial: *more hands, or a second round of them.* Sixteen hands at once, or eight more about the best of the first eight, without a mind: what a stretch brought went from -2.7 to between -3.2 and -1.1 in
+HalfCheetah, from 226 to between 225 and 232 in Hopper, from 65 to between 63 and 78 in SpaceInvaders. To choose again sooner brings far more than to choose among more.
+
+Out: *a course of moves is carried on and changed every few moments*, each time for the best of eight that were really lived, instead of a held hand every sixteen: one is the course as it stands, the others change it for
+a while. Without a mind this was far ahead of held hands, by +1.22 (.35), +.68 (.13) and +.92 (.29) spreads of what a stretch brings in 11, 7 and 7 worlds. In the life it was not. The first trial was ended early, after
+28 of its 52 worlds, when there was next to no hope left that it could pass: it stood at -.011 (.114) spreads in the 25 worlds where anything is given, ahead in 44 % of them. The second list was not lived. On four cores
+there is no time to look every four moments: looks came every 4 to 26 moments there (9.6 in the middle) and mostly saw eight moments ahead instead of sixteen. Where they came every eight moments or sooner it stood at
++.155 (.133) in 10 worlds, elsewhere at -.122 (.162) in 15, which does not tell whether that is the reason.
+
+Dropped before a trial: *what else a body could try beside the course it is on*, without a mind, in worlds with courses that are chosen anew every four moments. Two of the eight are courses that the body or a copy of it
+has once done from the places nearest to this one, those first that brought most: +.88, +.23, -.10 and +.89 spreads in four worlds with joints, -1.46 and -.12 in two with buttons. Which kinds are tried is found out in
+the visit by how often each has been the best: from -2.05 to +1.68, and -.10 in the mean of six worlds. Two of them are what a reflex does by itself, step by step in a real future, learned within the visit from all moves
+that were chosen: in HalfCheetah 2.42 and not 2.46, and it was the best of eight in one look of ten; in Reacher -31.6 and not -33.0.
+
 Dropped before a trial: *what a hand brings about is learned only from what sets copies apart.* What copies that stand at the same place see in the same moment has everything in common but their hands, so the mean of the
 copies was taken off at every moment before the law of the hand was fitted. In 14 visits of 7 worlds of numbers (HalfCheetah, Swimmer, Walker2d, Ant, Reacher, ReachWall, PlateSlide), four copies that part and come
 together again after every 64 moments, asked at all later partings 1 to 48 moments ahead, a law of that form that has seen one, two, three, four or six stretches tells .11, .24, .32, .34 and .36 of what sets the copies
@@ -369,6 +393,14 @@ connections and asks them, with the running numbers of the eye counted anew for 
 **Decided by trial.** Two copies of one checkpoint learn from the same 200 times 32 stretches with the same dice, one with the change, and are read on part a; what is ahead there does it once more with other dice and is
 read on part b. The numbers say by how much the change is ahead on the three levels; in brackets one standard error of the difference.
 
+* Stays: *all that was tried teaches what the hand does* (`_taught` in `life.py`, `Grasp.tried` in `grasp.py`). Of eight hands that are lived for real a body carries one through, and until then only that one had told it
+  what its hand does. Now the law of the hand is learned from every moment of all eight, and still by one rule and without slow weights. Two copies learned from the same 200 times 32 stretches, six of every sixteen from
+  lives in which hands are tried out, and were read in the 52 worlds of the other list, as lived and without the mean of the weights; then once more with the lists the other way round. `told` +.036 / .033 / .030 (.011 /
+  .010 / .010) and +.036 / .038 / .038 (.011 / .010 / .010), from .02 to .05; `found` +.042 / .039 / .036 (.013 / .012 / .012) and +.044 / .046 / .046 (.013 / .012 / .012); `hand` +.009 / .004 / .006 (.002 / .003 / .002)
+  and +.010 / .010 / .009 (.002), nearly twice what it was; `far` +.016 / .013 / .015 (.005 / .007 / .007) and +.006 / .007 / .009 (.005 / .008 / .014); `rank` +1.4 / .3 / -.1 (.6) and +2.7 / 1.1 / .1 (.9); `slots` 16 of
+  16 on both sides. What sets the ends of eight tried hands apart is told in a straight line by .157 / .141 / .132 and not .073 / .058 / .052, then by .165 / .143 / .132 and not .057 / .038 / .032. On part a, where
+  nobody had tried anything out, all of these stand where they stood, `far` is ahead by +.004 / .002 / .006 (.001 / .001 / .002), and what the slow weights foresee alone is behind by .004 / .011 / .007 (.001 / .002 /
+  .003). How instinct leans among tried hands went once up and once down (+.007 (.005) and -.016 (.004)).
 * Stays: *seeing through the hand* (`grasp.py`). Every number of a sight is known by what the hand has done to it so far in this visit, in the words of the fingers, and the slots kept for the hand go over to what is seen
   through that, as far as one half of the past has foretold the other. `told` +.054 / .062 / .070 (.021 / .019 / .020) on a, +.056 / .059 / .058 (.021 / .017 / .017) on b; `found` +.078 / .088 / .101 (.028 / .025 / .025)
   and +.080 / .084 / .081 (.028 / .023 / .023); `hand` +.008 / .011 / .021 (.006 / .010 / .008) and -.001 / -.004 / -.001 (.008); `taught` .000 / -.008 / -.011 (.004 / .004 / .005) and .000 / -.002 / -.001 (.003 / .005 /

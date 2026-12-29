@@ -57,6 +57,9 @@ worse. `far` is how much of what changes is foreseen far ahead, against an oracl
 
 **What stays**, each decided by two trials (`TRIALS.md` has all of it, and everything that is out):
 
+* *All that was tried teaches what the hand does* (`_taught` in `life.py`, `Grasp.tried` in `grasp.py`). The law of the hand is learned from every moment of all eight tried hands, and not only of the one that is carried
+  through. In two times 52 worlds that neither copy had met: `told` +.036 / .033 / .030 (.011) and +.036 / .038 / .038 (.011), `found` +.042 / .039 / .036 (.013) and +.044 / .046 / .046 (.013), `hand` from .016 / .009 /
+  .007 to .025 / .013 / .013 and from .015 / .009 / .007 to .025 / .019 / .015.
 * *Hands are tried out for real* (`_try_out` in `life.py`). Every sixteen moments copies of the whole world that nobody watches live each of the eight hands a body thinks of for sixteen moments. The one that has brought
   most is taken up and carried through, and all of it teaches the habit. +.44 (.08) and +.49 (.08) spreads more of what a stretch brings than with habits alone; in the first two stretches +.71 (.13) and +.53 (.12). Half
   of the packs go without.
@@ -69,6 +72,10 @@ worse. `far` is how much of what changes is foreseen far ahead, against an oracl
 
 **What came last.**
 
+* *All that was tried teaches what the hand does*, from chapter 2774 on. Read as the life has it on part a of another laying aside, 1,309 stretches in 40 worlds where nobody had tried anything out, without and with it:
+  `hand` .042 / .020 / .020 and .042 / .020 / .021, `ranks` .016 and .031 (.020), `within` .106 / .261 / .288 and .108 / .270 / .295, `lasting` .044 / .019 / .021 and .044 / .021 / .023, `passed_on` .028 / .008 / .009
+  and .027 / .008 / .012. So nothing is lost where hands are not tried out, and nothing gained. Behind are what the slow weights foresee alone there, by .004 / .011 / .007 (.001 / .002 / .003), and in the second trial
+  how instinct leans among tried hands, by .016 (.004) in 17 worlds.
 * *Hands are tried out for real* since chapter 2774. What a stretch brings from the third one on, without and with it, the slow weights being the same: MetaWorld Push 1.7 and 29.9, CoffeeButton 90 and 315, FaucetOpen 205
   and 833; Go1 on rough ground .11 and .92, Walker2d 37 and 147, the hand of muscles with a large cube -5.5 and 11.6; SafetyRacecarRun -45 and 101; NinjaHard 0 and 9.2, LaserGates 17 and 147, MarioBros 0 and 133. Worse
   on racetracks, where a hand that is held does not follow the curve, and in a few others. These bodies search in what really comes, and their copies have the dice of the world with them: that is what a body gets that
@@ -89,16 +96,19 @@ leaves a smaller copy in parts, `home`, that can be put on `liquid-mind/life` as
 second device that stops wherever two devices meet; how fast real T4s are, nobody has measured. There the mind has up to 384 bodies and learns from 64 stretches at once on each GPU. Once it lives there, that is the life;
 what goes on here serves to try changes.
 
-**Next.** On this machine the life has stood still at chapter 2774 since the evening of 27 December: its memory does not suffice for a life and a trial at once. Two trials are over since then. Instinct and hope do not
-learn from hands that were really tried (`leans` -.019 (.007), `finds` -.015 (.004), `foretells` -.032 (.022) in new worlds), though foresight does (`led` +.011 / .009 / .008 (.002)); and to go where it is really new
-when all hands bring the same finds something in 18 worlds and not 11, then in 13 and not 12: both out.
+**Next.** The life goes on from chapter 2774 with the weights of the copy that has learned from all tried hands. Out since the push before, all of it in `TRIALS.md`:
 
-*All that was tried teaches what the hand does.* Of eight hands that are lived for real a body carries one through, and until now only that one told it what its hand does. Learned from every moment of all eight, the law
-of the hand (`grasp.py`) foretells in the second stretch of a visit .35 of what will set the ends of the next eight hands apart, and not .06 (the middle one of 15 worlds of numbers; from .02 to .63, and from .00 to .22),
-in Pong and Coinrun .43 and not .08 and .00, in four other worlds of pictures next to nothing either way. It needs no slow weights. Two copies of the newest checkpoint are to learn side by side, one of them seeing by
-such laws.
+* *A course of moves, changed every few moments* for the best of eight that were really lived: -.011 (.114) spreads in 25 worlds. This first trial was ended early, after 28 of its 52 worlds, and the second was not begun.
+* *Goals of one's own, tried for real* as points are: +.064 (.071) and +.053 (.057) spreads nearer in two times 52 worlds.
+* *Foresight learns from where tried hands have led*: `hand` +.002 / .000 / .001 (.001), then +.001 (.001) with `rank` -.33 / -.33 / -.38 (.12 / .14 / .13).
 
-*Goals of one's own are tried for real*, as points are now: of eight hands the one is taken that has really come nearest. It runs on the stage. And *the lesson of where hands lead*, by itself.
+*Going back.* A body that looks sixteen moments ahead and takes the best can get into a corner that no sixteen moments lead out of. In a loop without a mind HalfCheetah got 19.8 in its first stretch, fell on its back,
+and got 1.2, -1.6, -1.6 and -1.1 in the next four. The world as it was when copies last came together can wait in a process of its own, and life can go on from there with all that was learned since. It will help few
+worlds: what a stretch brings breaks off for two stretches or more in 59 % of 225 lives with tried hands, but in 52 % of them it would if the same stretches came in any order, which leaves +.068 (.027) for corners. So a
+loop without a mind comes first.
+
+*What is new counts only as far as the hand sets it.* Where all tried hands bring the same, the one is taken that leads farthest in those numbers that answer to the hand. In a loop without a mind that covers more ground
+than chance in 10 of 10 worlds. What is far ahead in such loops has held in the life for tried hands and not for courses, so it is no more than a reason for a trial.
 
 *The law of the hand goes on moment by moment.* In worlds of numbers what a hand brings about is learned well within the visit, and half of it is lost on the way: rolled on number by number it tells .083 of what sets
 copies apart 1 to 32 moments later, as it is handed on now .048, and the mind tells .042.

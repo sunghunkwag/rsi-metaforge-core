@@ -145,10 +145,10 @@ def helper(pipe, name: str, seats: int, pieces: int, hand: int):
                     answer.update(left=0. if swift else held() - before, spent=min(max(busy, took / 2), took))
             elif what == "futures":                                                            # what these hands would bring from here: nobody sees it, and the worlds stay where they are
                 answer = {}
-                for i, (hands, long) in rest[0].items():
+                for i, (hands, *how) in rest[0].items():
                     began, now["busy"][hand] = time.perf_counter(), i
                     try:
-                        answer[i] = *packs[i].futures(hands, long), time.perf_counter() - began
+                        answer[i] = *packs[i].futures(hands, *how), time.perf_counter() - began
                     except Broken:                                                             # the next moment will tell
                         pass
                     except Exception as e:                                                     # noqa: BLE001 - it is not asked again, and lives on

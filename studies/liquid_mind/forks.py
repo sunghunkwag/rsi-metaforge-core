@@ -31,6 +31,8 @@ import numpy as np
 BESIDE = 2                              # so many futures of one world are lived side by side
 PATIENCE = 240.                         # seconds; an engine that says nothing for that long is as good as dead
 HANGS = 20                              # seconds; and so is a copy that is to live a future
+LAST = 3                                # so many sights are kept of the end of a future: the last, the one before it, and what tells how that one had come about
+SMALL = 2 ** 17                         # bytes; of a sight no larger than that every moment of a future is kept
 
 
 class Broken(Exception):
@@ -191,7 +193,7 @@ def serve(pipe: socket.socket, forkall, name: str, seeds: list, state: dict, law
             dream = places(fds[0], pickle.loads(order[1:]), int(many))
         elif order[:1] == b"w":                                                                # so many copies make so many moves each, write down what they bring, and end
             (copies, long), living = np.frombuffer(order[1:9], np.int32).tolist(), []
-            hands, ticks, gain, cost, over, done = (x[at] for x in dream)
+            hands, ticks, gain, cost, over, done, *shown = (x[at] for x in dream)
             done[:] = False
             for i in range(copies):
                 if len(living) == BESIDE and not ends(*living.pop(0)):                         # what they have changed lies in memory once more for each of them
@@ -203,8 +205,12 @@ def serve(pipe: socket.socket, forkall, name: str, seeds: list, state: dict, law
                         for t in range(long):
                             gain[i, t], cost[i, t], over[i, t] = 0, 0, False
                             for _ in range(int(ticks[t])):
-                                _, g, c, e, u, _ = engine.step(hands[i, t].copy())
-                                gain[i, t], cost[i, t], over[i, t] = gain[i, t] + g, cost[i, t] + c, over[i, t] | e | u
+                                met = engine.step(hands[i, t].copy())
+                                gain[i, t], cost[i, t], over[i, t] = gain[i, t] + met[1], cost[i, t] + met[2], over[i, t] | met[3] | met[4]
+                            flat(met, seen := [])
+                            for place, x in zip(shown, seen):
+                                if t >= long - place.shape[1]:
+                                    place[i, t - long + place.shape[1]] = x
                         done[i] = np.isfinite(gain[i, :long]).all() and np.isfinite(cost[i, :long]).all()    # where a simulation breaks apart, nobody knows what the hand was worth
                     finally:
                         os._exit(0)
@@ -410,7 +416,8 @@ class Split:
         return self._met()
 
     def futures(self, hands: np.ndarray, ticks: np.ndarray) -> tuple:
-        """What so many moves (copies, moments, bodies[, joints]) would bring from here: copies of every world live them, and nobody sees it."""
+        """What so many moves (copies, moments, bodies[, joints]) would bring from here: copies of every world live them, and nobody watches. Gives back gain and cost and whether a life ended in every moment, what was
+        lived to its end, and the last sights of each, (copies, LAST or all moments, bodies, ..)."""
         copies, long, b = hands.shape[:3]
         if not self.pipes:
             raise Broken
@@ -418,6 +425,7 @@ class Split:
             if getattr(self, "room", (0, 0))[0] < copies or self.room[1] < long:
                 p, kind, fd = b // self.n, self.moves.dtype.str, os.memfd_create("futures")
                 plan = [((copies, long, p, *hands.shape[3:]), kind), ((long,), "<i8"), ((copies, long, p), "<f4"), ((copies, long, p), "<f4"), ((copies, long, p), "|b1"), ((copies,), "|b1")]
+                plan += [((copies, long if x[0].nbytes <= SMALL else min(LAST, long), *x.shape[1:]), x.dtype.str) for x in self.sight]
                 try:
                     dream = places(os.dup(fd), plan, self.n)
                     for pipe in self.pipes.values():
@@ -426,7 +434,7 @@ class Split:
                     os.close(fd)
                 self._wait()
                 self.dream, self.room = dream, (copies, long)
-            mine, tick, gain, cost, over, done = self.dream
+            mine, tick, gain, cost, over, done, *shown = self.dream
             mine[:, :copies, :long] = np.moveaxis(hands.reshape(copies, long, self.n, -1, *hands.shape[3:]), 2, 0)
             tick[:, :long] = ticks
             for pipe in self.pipes.values():
@@ -437,7 +445,9 @@ class Split:
             raise
         out = [np.moveaxis(x[self.at][:, :copies, :long], 0, 2).reshape(copies, long, b) for x in (gain, cost, over)]
         lived = done[self.at][:, :copies] & (mine[:, :copies, :long] == mine[self.at][:, :copies, :long]).reshape(self.n, copies, -1).all(-1)    # a keeper lives the hands of one world, and others may hold other hands
-        return *out, lived.T.repeat(b // self.n, 1)
+        shown = [np.moveaxis(x[self.at][:, :copies], 0, 2).reshape(copies, x.shape[2], len(self.at) * x.shape[3], *x.shape[4:]) for x in shown]
+        self.dream[0].base.madvise(mmap.MADV_REMOVE)                                           # pictures are large, and nobody needs them there any more
+        return *out, lived.T.repeat(b // self.n, 1), full(self.form, shown)[0]
 
     def weighs(self) -> float:
         """Megabytes that its keepers hold, and the programs they have started."""

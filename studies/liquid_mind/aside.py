@@ -34,7 +34,7 @@ from .ways import Ways                                                          
 STRETCHES, PAIRS_OF, PACKS = 1000, 150, 50                                                     # what a part has to hold at least: stretches, partings of a copy from the first of its body, and packs in which there are such
 LEARNED = ("weight", "mean", "first", "second", "buffer", "steps")
 BODIES, ASKED_AT, DONORS, TIMES = 24, 16, 3, 3                                                 # bodies gone through side by side; pairs of moments for each pair of stretches; earlier stretches, and other visitors; and how often a parting is asked
-SIGNS = ("same", "told", "found", "hand", "whose", "ranks", "points", "within", "lasting", "passed_on", "passed_back", "far", "alone", "taught", "slots", "rank")
+SIGNS = ("same", "told", "found", "hand", "whose", "ranks", "points", "leans", "finds", "stays", "foretells", "led", "drawn", "minded", "within", "lasting", "passed_on", "passed_back", "far", "alone", "taught", "slots", "rank")
 
 
 # --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- laying aside
@@ -78,6 +78,7 @@ class Nowhere(Ways):
 class Witness(Life):
     """Lives on beside the life, learns nothing, and leaves nothing behind in it. What is kept of every visit besides its stretches: its pack, the one it is a copy of, and whose past it took over."""
     learners = Resting
+    tells = True
 
     @staticmethod
     def _carry(kept: dict) -> list:
@@ -123,7 +124,8 @@ class Witness(Life):
             mine = {v for v, i in self.pack_of.items() if i in packs}
             part = {"packs": packs, "pack": {v: self.pack_of[v] for v in mine}, "first": {v: w for v, w in self.first.items() if v in mine}, "came": {key: w for key, w in self.came.items() if key[0] in mine}}
             known = lambda v, k: not k or past(part, all_, v, k) is not None                   # noqa: B023, E731
-            out.append({**part, "stretches": {(v, k): {n: x for n, x in r.items() if n not in ("state", "codes", "feats", "grasp")} if known(v, k) else r for (v, k), r in all_.items() if v in mine}})
+            drop = lambda r: ("state", "codes", "feats", *(() if r.get("looks") else ("grasp",)))    # noqa: E731
+            out.append({**part, "stretches": {(v, k): {n: x for n, x in r.items() if n not in drop(r)} if known(v, k) else r for (v, k), r in all_.items() if v in mine}})
         return out
 
 
@@ -216,11 +218,12 @@ def slow_of(path: str, mean: bool = False) -> dict:
     return kept
 
 
-def seen_anew(kept: dict):
-    """The codes by which the stretches in memory are seen through the hand, learned again from what is still remembered of every visit: so programs with different rules learn from the same past."""
-    memory, visits = kept["memory"], kept["seat"]["visit"]
+def seen_anew(memory: Memory, kept: dict | None = None):
+    """The codes by which the stretches in memory are seen through the hand, learned again from what is still remembered of every visit: so programs with different rules learn from the same past. What was only seen while hands were tried out is lost."""
     first = {r["visit"]: r["fork"][0] for ks in memory.visits.values() for r in ks.values() if "fork" in r}
-    first.update({int(v): int(visits[p["at"][g]]) for p, _ in kept["packs"] for v, g in zip(visits[p["at"]], Life._kin(p))})
+    if kept:
+        visits = kept["seat"]["visit"]
+        first.update({int(v): int(visits[p["at"][g]]) for p, _ in kept["packs"] for v, g in zip(visits[p["at"]], Life._kin(p))})
     litters, known, all_ = {}, 0, 0
     for v, ks in memory.visits.items():
         litters.setdefault(first.get(v, v), []).extend(ks.values())
@@ -230,14 +233,18 @@ def seen_anew(kept: dict):
     print(f"{all_} stretches of {len(litters)} bodies are seen anew, {known} of them with what the sight gave as a whole", flush=True)
 
 
-def learn(path: str, out: str, seed: int, updates: int, hands: int, size: int, also: int = 0, anew: bool = False):
+def learn(path: str, out: str, seed: int, updates: int, hands: int, size: int, also: int = 0, anew: bool = False, lives: str | None = None, of: int = 0):
     with open(path, "rb") as f:
         kept = pickle.load(f)                                                                  # noqa: S301 - our own checkpoint
     Life._carry(kept)
     if anew:
-        seen_anew(kept)
+        seen_anew(kept["memory"], kept)
     memory, slow, taught, now = kept["memory"], kept["slow"], kept["library"].taught(), kept["count"]["chapter"]
     del kept
+    if of:
+        with open(lives, "rb") as f:
+            other = pickle.load(f)                                                             # noqa: S301 - our own
+        print(f"{of} of every {size} stretches come from {lives}: {sum(len(ks) for ks in other.visits.values())} stretches, {sum('tried' in r for ks in other.visits.values() for r in ks.values())} with hands that were tried out", flush=True)
     slow["each"] = [{"dice": np.random.default_rng([seed, 31, r]).bit_generator.state, "torch": torch.Generator().manual_seed(1000 * seed + r).get_state(), "cuda": None} for r in range(hands)]
     pushers, draw, began = Pushers(Mind(), seed, devices=["cpu"] * hands), np.random.default_rng([seed, 32]), time.time()
     pushers.take_up(slow)
@@ -248,8 +255,12 @@ def learn(path: str, out: str, seed: int, updates: int, hands: int, size: int, a
             pickle.dump({"slow": {k: slow[k] for k in LEARNED}, "chapter": now, "updates": many, "seed": seed}, f, 5)
     try:
         for u in range(updates):
-            batches = [memory.draw(size, draw, MOST * max(1, size // 16)) for _ in range(hands)]
-            pushers.submit([(batch, [(b, glimpse(o)) for b, r in enumerate(batch) for o in memory.others(r, 2, draw)], now, taught) for batch in batches])
+            batches = []
+            for _ in range(hands):
+                mine = [(memory, size - of), (other, of)] if of else [(memory, size)]
+                drawn = [(m, r) for m, n in mine for r in m.draw(n, draw, MOST * max(1, size // 16) * n // size)]
+                batches.append(([r for _, r in drawn], [(b, glimpse(o)) for b, (m, r) in enumerate(drawn) for o in m.others(r, 2, draw)], now, taught))
+            pushers.submit(batches)
             if u % 4 == 3 or u == updates - 1:
                 signs = pushers.collect()
                 if u % 20 == 19 or u == updates - 1:
@@ -416,6 +427,7 @@ class Reading:
                 at[1] += float(sure[:, i].sum())
                 self.sights[v, k] = o["own"][:, :, i, :MINE].clone()
             self.apart(batch, b, o)
+            self.tried(batch, b, o)
         for i in packs:                                                                        # what those who leave would hand on
             left = [self.left(*max(key for key in self.ends if key[0] == v)) for v in sorted({v for v, _ in self.ends if part["pack"][v] == i and part["first"].get(v, v) == v})]
             before.setdefault(part["packs"][i]["name"], []).extend(left[:DONORS])
@@ -457,6 +469,46 @@ class Reading:
                 voice = float(torch.maximum(g.square().sum(), c.square().sum())) + .01 * len(who)    # every parting has one voice, however far apart its copies have come
                 out["ranks" if b["own"][who[0]] else "points"][key] = np.array([float((g * c).sum()), float(g.square().sum()), float(c.square().sum())]) / voice
 
+    def tried(self, batch: list, b: dict, o: dict):
+        """Where several hands were tried out from one place: what instinct would bring if it chose among them, in spreads of what they have brought (leans); what if it chose only among those that neither rest upon the hand
+        now nor are called for by a habit (finds); what it would bring to go on as before (stays); and whether the mind would have told beforehand which of them brings more (foretells)."""
+        if "lived" not in b:
+            return
+        mind, learner = self.mind, self.learner
+        o["aim"] = torch.cat([b["aim"], (b["aim"] != 0).any(-1, keepdim=True).float()], -1)
+        h, _ = learner.ponder(b, o, mind.core(mind.context(o, o["news"], o["aim"])))
+        lp, weigh = mind.lean(mind.finger_core(h).flatten(0, 1), o["code"], o["sign"], b["free"]), torch.tensor(WEIGHTS)[b["own"].long()] / mind.size
+        was = learner.lived(b, o, lp, weigh, learner.per_joint(b))
+        spot, came, until, likely, guess = (was[k] for k in ("spot", "came", "until", "likely", "guess"))
+        again = torch.stack([((came[:k] == came[k]) & (likely[:k] == likely[k])).any(0) if k else torch.zeros_like(came[0], dtype=torch.bool) for k in range(len(came))])    # two ghosts may hold the same hand
+        guess = guess - guess.mean(0)
+        def among(those):                                                                      # what instinct's own choice among them would bring
+            many = those.sum(0).clamp_min(1)
+            middle = (came * those).sum(0) / many
+            wide = (((came - middle) ** 2 * those).sum(0) / many).sqrt()
+            return ((likely.masked_fill(~those, -1e9).softmax(0) * (came - middle)).sum(0) / wide.clamp_min(1e-9), wide, (came[1] - middle) / wide.clamp_min(1e-9))
+        (leans, wide, stays), (finds, some, _) = among(~again), among(~again & (torch.arange(len(came)).view(-1, 1) > 1) & (torch.arange(len(came)).view(-1, 1) < 5))
+        off = until - until.mean(0)
+        tells = (guess * off).sum(0) / (guess.norm(dim=0) * off.norm(dim=0)).clamp_min(1e-9)
+        for i in range(len(batch)):
+            for name, x, w in (("leans", leans, wide), ("finds", finds, some), ("stays", stays, wide), ("foretells", tells, wide)):
+                at = (spot % len(batch) == i) & (w > 1e-4)
+                if at.any():                                                                   # where next to nothing is at stake a place says little
+                    say = (w / (w + .05))[at]
+                    self.out[name][batch[i]["visit"], batch[i]["k"]] = np.array([float((x[at] * say).sum() / say.sum())])
+        # and where each of them has led: how much of what set the ends apart was foreseen (led), and told in a straight line in the slots kept for the hand (drawn); and how much likelier whoever wishes for what one hand has
+        # brought about takes it than one who wishes for something else (minded)
+        led = learner.led_to(b, o, was) if "ends" in b else None
+        for i in range(len(batch)) if led is not None else ():
+            at, key = spot[led["known"]] % len(batch) == i, (batch[i]["visit"], batch[i]["k"])
+            if at.any():
+                for name, guess, came in (("led", led["ahead"], led["came"]), ("drawn", led["told"], led["came"][..., :MINE])):
+                    guess, came = guess[:, at], came[:, at]
+                    self.out[name][key] = torch.stack([(2 * came * guess - guess.square()).sum((1, 2, 3)), came.square().sum((1, 2, 3))], -1).double().numpy()
+                much = led["much"][at]
+                if much.sum() > 1e-6:
+                    self.out["minded"][key] = np.array([float((led["heeds"][at] * much).sum() / much.sum())])
+
     def every_day(self, packs: list):
         """What hands did in one part of a visit tells what they do in another: all copies of a body together."""
         whose = {}
@@ -490,7 +542,7 @@ def read(slow: dict, part: dict, older: dict | None = None) -> dict:
 
 
 # --------------------------------------------------------------------------------------------------------------------------------------------------------------------- one beside the other
-SUMS = ("within", "lasting", "passed_on", "passed_back", "hand")                               # signs that are a share of sums: of what is unforeseen in all stretches together, as in the log
+SUMS = ("within", "lasting", "passed_on", "passed_back", "hand", "led", "drawn")               # signs that are a share of sums: of what is unforeseen in all stretches together, as in the log
 WHOLE = ("far", "alone", "taught", "ranks", "points", "rank", "slots")                         # and what can only be told of all of them together
 # Of what is unforeseen there is the less to be spared the better the slow weights foresee: a share of it grows when these grow worse. So beside the shares stands how much of all that the latents do is foreseen from one
 # step to the next: by the slow weights alone, and with what the visit has taught
@@ -499,7 +551,7 @@ WHOLE = ("far", "alone", "taught", "ranks", "points", "rank", "slots")          
 def sums(r: dict, sign: str) -> dict:
     """What was spared and what there was, stretch by stretch or parting by parting: (2, LEVELS), and all levels together."""
     x = r["signs"][sign]
-    if sign == "hand":
+    if sign in ("hand", "led", "drawn"):
         x = {k: v.T for k, v in x.items()}
     else:
         x = {k: np.stack([v[1] - v[0], v[1]]) for k, v in ((k, v if sign == "within" else v.T) for k, v in x.items())}
@@ -558,7 +610,7 @@ def beside(one: dict, other: dict | None = None) -> dict:
             sure = np.sqrt((len(worlds) - 1) / len(worlds) * np.square(each - each.mean(0)).sum(0))
             out[sign] = a, z, (z - a if other else None), sure, len(worlds)
             continue
-        if len(one["signs"][sign]) < 2 or other and not other["signs"][sign]:
+        if len(one["signs"].get(sign, ())) < 2 or other and not other["signs"].get(sign):
             continue
         x, y = by_stretch(one, sign), by_stretch(other, sign) if other else None
         keys = sorted(k for k in x if y is None or k in y)
@@ -592,6 +644,8 @@ def main():
     a.add_argument("--updates", type=int, default=200)
     a.add_argument("--also", type=int, default=0, help="learn: a copy is written after so many updates as well")
     a.add_argument("--anew", action="store_true", help="learn: all codes of the hand are learned again from what is remembered, by the rule of this program")
+    a.add_argument("--lives", default=None, help="learn: the memory of other lives, as a pickle")
+    a.add_argument("--of", type=int, default=0, help="learn: so many of the stretches come from there")
     a.add_argument("--hands", type=int, default=2, help="processes that learn together")
     a.add_argument("--size", type=int, default=16, help="stretches for each of them")
     a.add_argument("--data", default=None, help="where the records of the real world lie; beside the checkpoint, if nothing is said")
@@ -601,7 +655,7 @@ def main():
     if a.what == "lay":
         lay(*a.paths, a.seed, a.chapters, a.leave * 1e3, a.workers)
     elif a.what == "learn":
-        learn(*a.paths, a.seed, a.updates, a.hands, a.size, a.also, a.anew)
+        learn(*a.paths, a.seed, a.updates, a.hands, a.size, a.also, a.anew, a.lives, a.of)
     elif a.what == "on":
         go_on_with(*a.paths)
     elif a.what == "read":

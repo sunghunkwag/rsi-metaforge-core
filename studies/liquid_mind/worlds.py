@@ -17,7 +17,7 @@ import tempfile
 
 import numpy as np
 
-from .forks import Split
+from .forks import Split, flat
 from .living import Cells, cells
 from .machines import Terminal, machines
 from .music import Room, rooms
@@ -184,19 +184,32 @@ class Readings:
         self.unit = np.stack([d.choice([-1., 1.], count) * np.exp(d.uniform(-2.3, 2.3, count)) for d in dice]).astype(np.float32)
         b = len(dice)
         self.mean, self.var, self.seen = np.zeros((b, count), np.float32), np.zeros((b, count), np.float32), np.zeros((b, 1), np.float32)
-        self.last, self.sway = np.zeros((b, count), np.float32), np.zeros((b, count), np.float32)
+        self.last, self.sway, self.prior = np.zeros((b, count), np.float32), np.zeros((b, count), np.float32), np.zeros((b, count), np.float32)
         self.n = -(-count // EDGE)
         self.where = where_code(1, self.n, sheet)
 
+    def units(self, x: np.ndarray) -> np.ndarray:
+        """In the units of this visit."""
+        return np.nan_to_num(np.take_along_axis(x.astype(np.float32), self.order, 1), nan=0., posinf=1e6, neginf=-1e6) * self.unit
+
     def raw(self, x: np.ndarray, rows) -> np.ndarray:
-        x = np.nan_to_num(np.take_along_axis(x.astype(np.float32), self.order, 1), nan=0., posinf=1e6, neginf=-1e6) * self.unit
+        x = self.units(x)
         n = self.seen = self.seen + 1
         rate = np.maximum(1 / n, .003)                                                         # the visit's own mean and spread, slowly forgetting
         off = x - self.mean
         self.mean = self.mean + rate * off
         self.var = (1 - rate) * (self.var + rate * off * off)
         step = np.where(n > 1, x - self.last, 0)
-        self.sway, self.last = (1 - rate) * self.sway + rate * step * step, x
+        self.sway, self.prior, self.last = (1 - rate) * self.sway + rate * step * step, np.where(n > 1, self.last, x), x
+        return self.gauge(x, step)
+
+    def peek(self, x: np.ndarray, before: np.ndarray) -> np.ndarray:
+        """What a sight would show of which only the end was seen: the past of this visit stays what it is. before: the sight before it."""
+        x = self.units(x)
+        return self.gauge(x, x - self.units(before))
+
+    def gauge(self, x: np.ndarray, step: np.ndarray) -> np.ndarray:
+        """Where every number stands in its own past, and how far it has just moved."""
         tiny = 1e-5 * (1 + np.abs(self.mean))
         z, s = (x - self.mean) / (np.sqrt(self.var) + tiny), step / (np.sqrt(self.sway) + tiny)
         show = np.concatenate([z[..., None] - self.MARKS, s[..., None] - self.SWAY], -1)
@@ -211,8 +224,17 @@ class Readings:
 
     def follow(self, rows):
         """Every body has from now on the past of another one."""
-        for k in ("mean", "var", "seen", "last", "sway"):
-            setattr(self, k, getattr(self, k)[rows])
+        for k in ("mean", "var", "seen", "last", "sway", "prior"):
+            setattr(self, k, getattr(self, k, self.last)[rows])
+
+    def course(self, x: np.ndarray) -> np.ndarray:
+        """What many sights would show one after the other, beginning with the last two there were: (futures, moments, bodies, count) -> (futures, 2 + moments, bodies, n, EDGE), for every row of a piece how bright it is,
+        as grasp.numbers reads it off, in steps of a byte. The past of this visit stays what it is."""
+        x = np.nan_to_num(np.take_along_axis(x.astype(np.float32), self.order[None, None], -1), nan=0., posinf=1e6, neginf=-1e6) * self.unit
+        x = np.concatenate([np.broadcast_to(np.stack([getattr(self, "prior", self.last), self.last]), (len(x), 2, *self.last.shape)), x], 1)
+        z = (x - self.mean) / (np.sqrt(self.var) + 1e-5 * (1 + np.abs(self.mean)))
+        shows = (255 / (1 + np.exp(np.clip(-4 * (z[..., None] - self.MARKS), -30, 30)))).astype(np.uint8).sum(-1, dtype=np.uint16)
+        return np.pad(shows, ((0, 0), (0, 0), (0, 0), (0, self.n * EDGE - self.count))).reshape(*shows.shape[:-1], self.n, EDGE)
 
 
 class Symbols:
@@ -870,7 +892,7 @@ class Pack:
             did = did if self.led else made
         if moves is not None:
             self.stands.append(len(self.beats))
-        self.sight = sight
+        self.earlier, self.sight = getattr(self, "sight", sight), sight
         raws = [sheet.raw(self._part(sheet, path, sight), rows) for path, sheet in self.sheets]
         late = d.random((self.worlds, self.engine.players)) < .06                              # or nothing new, where the sight comes late
         late[1:self.litter] = late[:1]
@@ -910,9 +932,9 @@ class Pack:
         self.able = out["free"][at].any(1) & ~(ended | cut)
         self.age += 1
 
-    def futures(self, hands: np.ndarray, long: int) -> tuple:
+    def futures(self, hands: np.ndarray, long: int, tells: bool = True) -> tuple:
         """What every one of several hands (copies, bodies[, joints]) would bring if it were held from here for so many moments, as long as moments last now: gain and cost and whether a life ended, (copies, moments, bodies);
-        what has been lived to its end, (copies, bodies); and how long every moment has lasted, (moments,)."""
+        what has been lived to its end, (copies, bodies); how long every moment has lasted, (moments,); what sets the ends apart, see _ends; and all that was seen on the way, see _seen."""
         rows, moves, ticks = np.arange(self.n), np.repeat(hands[:, None], long, 1), np.full(long, 1 if self.engine.turns else max(int(self.pace), 1))
         if self.road is not None:                                                              # on a way back it is known how long moments last
             known = np.asarray(self.road["ticks"][len(self.beats):][:long], int)
@@ -924,7 +946,55 @@ class Pack:
             np.put_along_axis(raw, np.broadcast_to(self.perm, moves.shape), moves * self.turned, -1)
         late = np.broadcast_to(np.moveaxis(self.queue, 0, 1)[::-1], (len(moves), 4, *raw.shape[2:]))    # what is still on its way to the world, the oldest first
         raw = np.concatenate([late.astype(raw.dtype), raw], 1)[:, (4 + np.arange(long))[:, None] - self.delay, rows]
-        return *self.engine.futures(raw, ticks), ticks
+        *told, over, done, shown = self.engine.futures(raw, ticks)
+        return *told, over, done, ticks, self._ends(shown, ~over.any(1) & done) if tells else None, self._seen(shown, long)
+
+    def _seen(self, shown, long: int) -> np.ndarray | None:
+        """What lay before the eye in the last two moments and in every moment of every future: how bright each row of each piece is, (copies, 2 + long, bodies, sights, EDGE). Nothing, where a sight is too large to be kept
+        that often."""
+        flat(shown, every := [])
+        return None if any(x.shape[1] < long for x in every) else np.concatenate([self._course(sheet, path, shown, len(every[0]), long) for path, sheet in self.sheets], 3)
+
+    def _course(self, sheet, path, shown, copies: int, long: int) -> np.ndarray:
+        """One sheet of it."""
+        if isinstance(sheet, Readings):
+            return sheet.course(np.concatenate([np.asarray(reach(shown, q))[:, -long:].reshape(copies, long, self.n, -1) for q in path], -1))
+        see = lambda sight: sheet.raw(self._part(sheet, path, sight), np.arange(self.n))       # noqa: E731
+        first = [see(getattr(self, "earlier", self.sight)), see(self.sight)]
+        raws = np.empty((copies, 2 + long, *first[1].shape), np.uint8)
+        raws[:, 0], raws[:, 1] = first
+        for c in range(copies):
+            for q in range(long):
+                raws[c, 2 + q] = see(moment(shown, c, q - long))
+        out, words = np.empty((*raws.shape[:-1], EDGE), np.uint16), raws.view(np.uint64)
+        out[:] = bright(sheet, first[1], np.arange(self.n)[:, None], np.arange(sheet.n))
+        r, i = np.nonzero((words != words[:1, 1:2]).any((0, 1, 4)))                            # most of a sight never changes
+        out[:, :, r, i] = bright(sheet, raws[:, :, r, i], r, i)
+        return out
+
+    def _ends(self, shown, whole: np.ndarray) -> dict:
+        """What sets the ends of futures apart, for every body: in which places of its sight, (bodies, places), -1 for none, the same for all copies; what lies there in the end and lay there the moment before, (copies, bodies,
+        places, PIECE); and whose life has gone on to the end, (copies, bodies). shown: the last sights, at least three, (copies, 3, bodies, ..)."""
+        copies, first, rows = len(whole), whole.argmax(0), np.arange(self.n)
+        sides, wide = [[], []], []
+        for path, sheet in self.sheets:
+            for side, q in zip(sides, (-2, -1)):                                               # the moment before, and the end
+                parts = [self._part(sheet, path, moment(shown, c, q)) for c in range(copies)]
+                side.append(np.stack([sheet.peek(x, self._part(sheet, path, moment(shown, c, q - 1))) if isinstance(sheet, Readings) else sheet.raw(x, rows) for c, x in enumerate(parts)]))
+            end = np.where(whole[:, :, None, None], sides[1][-1], sides[1][-1][first, rows])    # who has come into another life stands where the first of the others does, and sets nothing apart
+            wide.append((np.maximum.reduce(end) - np.minimum.reduce(end)).mean(-1, dtype=np.float32))
+        wide, k = np.concatenate(wide, 1), min(self.pieces, self.sights)
+        pick = np.argsort(-wide, 1, kind="stable")[:, :k]
+        use = (np.take_along_axis(wide, pick, 1) > .3) & (whole.sum(0) > 1)[:, None]
+        (r, c), start, (was, end) = np.nonzero(use), 0, np.zeros((2, copies, self.n, k, PIECE), np.uint8)
+        for s, (_, sheet) in enumerate(self.sheets):
+            i = np.flatnonzero((pick[r, c] >= start) & (pick[r, c] < start + sheet.n))
+            which = pick[r[i], c[i]] - start
+            for out, side in ((was, sides[0][s]), (end, sides[1][s])):
+                for g in range(copies):
+                    out[g, r[i], c[i]] = sheet.show(side[g][r[i], which], r[i], which)
+            start += sheet.n
+        return {"index": np.where(use, pick, -1).astype(np.int16), "was": was, "end": end, "whole": whole}
 
     def _part(self, sheet, path, sight):
         if isinstance(sheet, Readings):
@@ -1007,7 +1077,7 @@ class Pack:
         told = {"way": self.way()["way"] if self.best.max() > self.best[rows].max() + 1e-4 else None, "back": None, "astray": False}
         if new is not self.engine:
             self.engine.close()
-        self.engine, self.log, self.sight, self.sums, self.held = new, log, met[0], [x[rows] for x in self.sums], [x[rows] for x in self.held]
+        self.engine, self.log, self.earlier, self.sight, self.sums, self.held = new, log, met[0], met[0], [x[rows] for x in self.sums], [x[rows] for x in self.held]
         for k in self.OWN:
             setattr(self, k, getattr(self, k)[rows])
         if self.road is not None:
@@ -1019,7 +1089,7 @@ class Pack:
         return told
 
     def keep(self) -> dict:
-        rest = {k: v for k, v in self.__dict__.items() if k not in ("engine", "sight") and k not in self.LISTS}
+        rest = {k: v for k, v in self.__dict__.items() if k not in ("engine", "sight", "earlier") and k not in self.LISTS}
         return {"rest": rest, **{k: np.array(v) if v else None for k, v in ((k, getattr(self, k)) for k in self.LISTS)}, "turn": getattr(self.engine, "turn", None)}
 
     @classmethod
@@ -1039,11 +1109,31 @@ class Pack:
         for k in self.LISTS:
             setattr(self, k, [] if kept.get(k) is None else list(kept[k]))
         for raw in self.log:
-            self.sight = self.engine.step(raw)[0]
+            self.earlier, self.sight = self.sight, self.engine.step(raw)[0]
         return self
 
     def close(self):
         self.engine.close()
+
+
+def moment(shown, copy: int, at: int):
+    """The sight of one moment of one future."""
+    if isinstance(shown, dict):
+        return {k: moment(v, copy, at) for k, v in shown.items()}
+    return tuple(moment(v, copy, at) for v in shown) if isinstance(shown, tuple) else None if shown is None else shown[copy, at]
+
+
+def bright(sheet, raw: np.ndarray, row: np.ndarray, which: np.ndarray) -> np.ndarray:
+    """How bright the eight rows of pieces are, (.., EDGE), in steps of a byte: what grasp.numbers reads off. raw: (.., bytes), as the sheet has them, of the bodies `row` and at the places `which`."""
+    lead = raw.shape[:-1]
+    if isinstance(sheet, Picture):                                                             # without painting them first, which takes ten times as long; what rounding every point would take off is taken off on average
+        x = raw.view(np.uint32).reshape(*lead, EDGE, EDGE)
+        even, odd = (x & 0xFF00FF).sum(-1, dtype=np.uint32), (x >> 8 & 0xFF00FF).sum(-1, dtype=np.uint32)
+        parts = (even & 0xFFFF, odd & 0xFFFF, even >> 16, odd >> 16)[:sheet.c]
+        mix, off = sheet.mix[..., :2].sum(-1), EDGE * (sheet.off[:, 0, :2].sum(-1) - 1)
+        return np.rint(sum(p.astype(np.float32) * mix[row, k][..., None] for k, p in enumerate(parts)) + off[row][..., None]).clip(0).astype(np.uint16)
+    row, which = (np.broadcast_to(x, lead).ravel() for x in (row, which))
+    return sheet.show(raw.reshape(len(row), -1), row, which).reshape(*lead, EDGE, EDGE, 3)[..., :2].sum((-2, -1), dtype=np.uint16)
 
 
 def alike(sight, other, rows) -> bool:
