@@ -101,14 +101,13 @@ what goes on here serves to try changes.
 * *A course of moves, changed every few moments* for the best of eight that were really lived: -.011 (.114) spreads in 25 worlds. This first trial was ended early, after 28 of its 52 worlds, and the second was not begun.
 * *Goals of one's own, tried for real* as points are: +.064 (.071) and +.053 (.057) spreads nearer in two times 52 worlds.
 * *Foresight learns from where tried hands have led*: `hand` +.002 / .000 / .001 (.001), then +.001 (.001) with `rank` -.33 / -.33 / -.38 (.12 / .14 / .13).
+* *What is new counts only as far as the hand sets it*: something was given in 16 of 43 worlds with it and in 17 without, +.022 (.136) spreads a stretch in 27 worlds. The second trial was not begun, the first had failed.
+* *Going back to the newest of all ends, old and new*, dropped by a loop without a mind: found in .67 of the lives beside .70 with the present ends alone.
+* *Hope judges the places to which tried hands have led*, dropped by a probe: beside what the last sixteen moments brought it adds r +.03 (.03).
 
-*Going back.* A body that looks sixteen moments ahead and takes the best can get into a corner that no sixteen moments lead out of. In a loop without a mind HalfCheetah got 19.8 in its first stretch, fell on its back,
-and got 1.2, -1.6, -1.6 and -1.1 in the next four. The world as it was when copies last came together can wait in a process of its own, and life can go on from there with all that was learned since. It will help few
-worlds: what a stretch brings breaks off for two stretches or more in 59 % of 225 lives with tried hands, but in 52 % of them it would if the same stretches came in any order, which leaves +.068 (.027) for corners. So a
-loop without a mind comes first.
-
-*What is new counts only as far as the hand sets it.* Where all tried hands bring the same, the one is taken that leads farthest in those numbers that answer to the hand. In a loop without a mind that covers more ground
-than chance in 10 of 10 worlds. What is far ahead in such loops has held in the life for tried hands and not for courses, so it is no more than a reason for a trial.
+*Reflexes.* A hand that is held for sixteen moments cannot answer to what it brings about: it does not catch a pole, nor a body that tips. A reflex is a law from what is read to the joints that is asked at every moment.
+The next question, first without a mind: can it be found within one visit by nothing but futures that are really lived, a few dozen laws at a time, each a little different, and the centre going towards those that brought
+most?
 
 *The law of the hand goes on moment by moment.* In worlds of numbers what a hand brings about is learned well within the visit, and half of it is lost on the way: rolled on number by number it tells .083 of what sets
 copies apart 1 to 32 moments later, as it is handed on now .048, and the mind tells .042.

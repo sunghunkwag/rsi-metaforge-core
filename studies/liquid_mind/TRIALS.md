@@ -84,6 +84,23 @@ has once done from the places nearest to this one, those first that brought most
 the visit by how often each has been the best: from -2.05 to +1.68, and -.10 in the mean of six worlds. Two of them are what a reflex does by itself, step by step in a real future, learned within the visit from all moves
 that were chosen: in HalfCheetah 2.42 and not 2.46, and it was the best of eight in one look of ten; in Reacher -31.6 and not -33.0.
 
+Dropped before a trial: *hope judges the places to which tried hands have led.* A hand is judged by what sixteen moments bring, and what comes after them counts for nothing. The slow weights learn in every world what may
+be hoped for, and hope reads only what is seen. In 104 worlds that the mind had not learned from, copies of one body that stood at different places at the same moment were held side by side: which of them would get more
+from there on? Hope tells it with a correlation of +.12 to +.17 (.05) for the next eight moments, of +.04 to +.10 (.05) for the next sixteen and of +.06 to +.11 (.05) for the next twenty-four. What each had got in the
+sixteen moments before, which is what hands are judged by already, tells the same with +.01 to +.23 (.05); asked beside it hope adds +.03 (.03).
+
+Dropped before a trial: *life goes on from the newest of all ends that the copies have come to, old and new.* Where nobody has got more than another, the ends of the others were not forgotten but waited alive, each in a
+process of its own, up to sixteen of them, and life went on from the one that lay farthest from all that was known by then (after Go-Explore: first return, then explore). Tried without a mind, three lives in each of
+thirteen worlds where points are rare: something was found in ten of these worlds, in .30 of the lives there where chance decides which end is taken, in .70 where life goes on from the newest of the present ends, and in
+.67 where the old ones are asked as well. A stretch brings .12, .29 and .28 spreads of its world: old ends add -.015 (.078). It was worth more in six worlds and less in four, the worst of them those in which one has to
+get far in one go. In Montezuma's Revenge, in Venture and in the kitchen for two nobody found anything. How newness is told counts for much, how many ends are kept for nothing.
+
+Out: *what is new counts only as far as the hand sets it.* Where all eight hands bring the same, the one is taken that has really led farthest from every place where the copies have stood in this visit, each number of
+the sight counting by the share of its change that differs from hand to hand; and where no copy has got more, all go on from the one that has come farthest. Without a mind this was much better than chance (see the
+paragraph above). In the life as it is it adds nothing. In 43 worlds where points are rare, each lived twice side by side from the same seeds, something was given in 16 with it and in 17 without (in four only with it, in
+five only without), and a stretch brought +.007 (.131) spreads more from the second on and +.022 (.136) from the third on, in the 27 worlds where points come or go. So the first condition had failed, and the second list
+was not lived. Without it a hand is taken by what the mind foresees of it and by how little its own field of places knows of where that leads, and that finds as much.
+
 Dropped before a trial: *what a hand brings about is learned only from what sets copies apart.* What copies that stand at the same place see in the same moment has everything in common but their hands, so the mean of the
 copies was taken off at every moment before the law of the hand was fitted. In 14 visits of 7 worlds of numbers (HalfCheetah, Swimmer, Walker2d, Ant, Reacher, ReachWall, PlateSlide), four copies that part and come
 together again after every 64 moments, asked at all later partings 1 to 48 moments ahead, a law of that form that has seen one, two, three, four or six stretches tells .11, .24, .32, .34 and .36 of what sets the copies
