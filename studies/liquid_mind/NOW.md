@@ -89,15 +89,16 @@ leaves a smaller copy in parts, `home`, that can be put on `liquid-mind/life` as
 second device that stops wherever two devices meet; how fast real T4s are, nobody has measured. There the mind has up to 384 bodies and learns from 64 stretches at once on each GPU. Once it lives there, that is the life;
 what goes on here serves to try changes.
 
-**Next.** On this machine the life has stood still at chapter 2774 since the evening of 27 December: its memory does not suffice for a life and a trial at once. Two copies of the newest checkpoint learn side by side, and
-one of them is taught by all that was really tried.
+**Next.** On this machine the life has stood still at chapter 2774 since the evening of 27 December: its memory does not suffice for a life and a trial at once. Two trials are over since then. Instinct and hope do not
+learn from hands that were really tried (`leans` -.019 (.007), `finds` -.015 (.004), `foretells` -.032 (.022) in new worlds), though foresight does (`led` +.011 / .009 / .008 (.002)); and to go where it is really new
+when all hands bring the same finds something in 18 worlds and not 11, then in 13 and not 12: both out.
 
-*What was lived in futures teaches the mind.* At every look it is known what each of eight hands has really brought from one and the same place, and since this trial also where each of them has led. Foresight is to learn
-from it where hands lead, hope what they bring, instinct which hands to lean to, and how a wish finds its hand, so that the half of the packs that cannot look has something of it as well. In worlds that it has not
-learned from, the mind foresees as yet next to nothing of what sets the ends of eight hands apart after sixteen moments, though they lie .7 of the whole spread of the latents from one another.
+*All that was tried teaches what the hand does.* Of eight hands that are lived for real a body carries one through, and until now only that one told it what its hand does. Learned from every moment of all eight, the law
+of the hand (`grasp.py`) foretells in the second stretch of a visit .35 of what will set the ends of the next eight hands apart, and not .06 (the middle one of 15 worlds of numbers; from .02 to .63, and from .00 to .22),
+in Pong and Coinrun .43 and not .08 and .00, in four other worlds of pictures next to nothing either way. It needs no slow weights. Two copies of the newest checkpoint are to learn side by side, one of them seeing by
+such laws.
 
-*Goals of one's own are tried for real*, as points are now; and *where all eight hands bring the same*, as they do in nearly half of all looks and always in about every seventh world, the one is taken that has really led
-to where the body has never been.
+*Goals of one's own are tried for real*, as points are now: of eight hands the one is taken that has really come nearest. It runs on the stage. And *the lesson of where hands lead*, by itself.
 
 *The law of the hand goes on moment by moment.* In worlds of numbers what a hand brings about is learned well within the visit, and half of it is lost on the way: rolled on number by number it tells .083 of what sets
 copies apart 1 to 32 moments later, as it is handed on now .048, and the mind tells .042.

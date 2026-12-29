@@ -49,6 +49,17 @@ Dropped before a trial: *instinct taught by tried hands alone.* Only the last la
 to the hands that bring more there (+.42 and +.44 spreads beside the mean of the eight), but not in the other half (+.012 (.045) and +.018 (.059)). Which hand pays is a matter of the world; two dozen worlds are learned
 by heart. What tried hands can teach for all worlds is what they lead to, and how a wish finds its hand.
 
+Out: *instinct, hope and foresight learn from all eight hands that were really tried*, so that packs that cannot look have something of it too. Of every 32 stretches six came from lives in which hands are tried out (the
+52 worlds of the first list), and both copies were read in the 52 worlds of the other list. What foresight learns there comes across: where the eight hands have led is told by more (`led` .035 / .025 / .019 to .046 /
+.034 / .027, +.011 / .009 / .008 (.002 / .002 / .001); in a straight line from what is known of the hand, `drawn`, +.004 / .002 / .003 (.001); `hand` +.002 / .001 / .000 (.001)). What instinct and hope learn does not:
+instinct leans less to the hand that really brings more (`leans` .120 to .102, -.019 (.007); `finds` .041 to .027, -.015 (.004)), hope tells less of what comes (`foretells` .077 to .045, -.032 (.022)), and `lasting`
+moves by +.003 / -.009 / -.003 (.001 / .003 / .003). Which hand pays is a matter of the world, as the probe above had said. The lesson of where hands lead, by itself, will get a trial of its own.
+
+Out: *where all eight hands bring the same, the one is taken that has really led to the newest place*: farthest, on the second level, from every place where the copies of the body have stood in this visit; and where no
+copy has earned more, all go on from the one that has come farthest. Worlds in which points are rare, each lived twice side by side from the same seeds, both ways looking at futures. In the first 43 of them something was
+given in 18 with the change and in 11 without (in seven only with it, in none only without), in 42 others in 13 and in 12 (one, none). What a stretch brings from the second one on: +.105 (.097) and -.055 (.126) spreads;
+ground covered: times 1.16 (.11) and 1.16 (.10). It finds a little more, but not twice by two standard errors. On that level a place is also new when something has moved there that no hand had moved.
+
 Dropped before a trial: *what a hand brings about is learned only from what sets copies apart.* What copies that stand at the same place see in the same moment has everything in common but their hands, so the mean of the
 copies was taken off at every moment before the law of the hand was fitted. In 14 visits of 7 worlds of numbers (HalfCheetah, Swimmer, Walker2d, Ant, Reacher, ReachWall, PlateSlide), four copies that part and come
 together again after every 64 moments, asked at all later partings 1 to 48 moments ahead, a law of that form that has seen one, two, three, four or six stretches tells .11, .24, .32, .34 and .36 of what sets the copies
