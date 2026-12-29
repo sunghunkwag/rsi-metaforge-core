@@ -89,11 +89,15 @@ leaves a smaller copy in parts, `home`, that can be put on `liquid-mind/life` as
 second device that stops wherever two devices meet; how fast real T4s are, nobody has measured. There the mind has up to 384 bodies and learns from 64 stretches at once on each GPU. Once it lives there, that is the life;
 what goes on here serves to try changes.
 
-**Next.** *What was lived in futures teaches instinct.* At every look it is known what each of eight hands has really brought from one and the same place. Instinct is to learn from it which hands to lean to, and
-foresight to tell it beforehand, so that the half of the packs that cannot look has something of it as well. Two copies of the newest checkpoint learn with this lesson and two without it, and all four are read in worlds
-that they have not learned from.
+**Next.** On this machine the life has stood still at chapter 2774 since the evening of 27 December: its memory does not suffice for a life and a trial at once. Two copies of the newest checkpoint learn side by side, and
+one of them is taught by all that was really tried.
 
-*Habits that know where they stand.* Until now a habit is one hand for the whole visit. With eight hands tried from one place, again and again, it can be found out whether hands pay otherwise in other places.
+*What was lived in futures teaches the mind.* At every look it is known what each of eight hands has really brought from one and the same place, and since this trial also where each of them has led. Foresight is to learn
+from it where hands lead, hope what they bring, instinct which hands to lean to, and how a wish finds its hand, so that the half of the packs that cannot look has something of it as well. In worlds that it has not
+learned from, the mind foresees as yet next to nothing of what sets the ends of eight hands apart after sixteen moments, though they lie .7 of the whole spread of the latents from one another.
+
+*Goals of one's own are tried for real*, as points are now; and *where all eight hands bring the same*, as they do in nearly half of all looks and always in about every seventh world, the one is taken that has really led
+to where the body has never been.
 
 *The law of the hand goes on moment by moment.* In worlds of numbers what a hand brings about is learned well within the visit, and half of it is lost on the way: rolled on number by number it tells .083 of what sets
 copies apart 1 to 32 moments later, as it is handed on now .048, and the mind tells .042.

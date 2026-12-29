@@ -35,6 +35,20 @@ future takes long looks more seldom, and so it was in the second trial. Such bod
 tells what a body gets that can look, and not how able its instinct is. In the life only half of the packs whose copies come together again and again look at futures, so that what is found there has to pass into the slow
 weights before the others have anything of it.
 
+Three more runs, in the form that went into the life and with other dice, two in the 52 worlds of the first list and one in those of the second: from the third stretch on +.554 (.101), +.534 (.112) and +.528 (.081),
+ahead in 32 of 44, 31 of 44 and 39 of 46 worlds; in the first two +.496 (.112), +.471 (.129) and +.436 (.096). They are not to be set beside the two above. There the bodies without futures had habits; here they had next
+to none (in 3, 0 and 5 of 312 stretches a habit had a say, on the other side in 180, 185 and 197), since a habit is now believed only as far as it has held where nobody had looked. So these runs compare futures and
+habits together with neither.
+
+Dropped before a trial: *habits that know where they stand.* A habit is one hand for a whole visit. With eight hands tried from one place, again and again, it can be asked whether hands pay otherwise in other places. In
+37 worlds of the first of these three runs, in which bodies looked but did not follow, all looks before told which of the eight hands would bring more at the next one: from the hands alone with r = .445 (.042) within a
+look, and with the place as well, given as raw readings, as latents, as speed or as the time of the visit, with .034 (.015) more at best. The hand that is called for then brings .727 (.081) spreads, and with the place
+.067 (.027) more, the best of a dozen ways of telling where one stands. That does not pay for a second table in every habit.
+
+Dropped before a trial: *instinct taught by tried hands alone.* Only the last layers of instinct, taught for sixteen rounds by the looks of one half of the worlds of that same run (2,780 and 2,673 places), came to lean
+to the hands that bring more there (+.42 and +.44 spreads beside the mean of the eight), but not in the other half (+.012 (.045) and +.018 (.059)). Which hand pays is a matter of the world; two dozen worlds are learned
+by heart. What tried hands can teach for all worlds is what they lead to, and how a wish finds its hand.
+
 Dropped before a trial: *what a hand brings about is learned only from what sets copies apart.* What copies that stand at the same place see in the same moment has everything in common but their hands, so the mean of the
 copies was taken off at every moment before the law of the hand was fitted. In 14 visits of 7 worlds of numbers (HalfCheetah, Swimmer, Walker2d, Ant, Reacher, ReachWall, PlateSlide), four copies that part and come
 together again after every 64 moments, asked at all later partings 1 to 48 moments ahead, a law of that form that has seen one, two, three, four or six stretches tells .11, .24, .32, .34 and .36 of what sets the copies
