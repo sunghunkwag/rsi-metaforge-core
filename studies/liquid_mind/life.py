@@ -186,19 +186,15 @@ class Life:
 
     def open(self, room: int) -> int:
         """Sends a helper to open a world, now and then one in which the mind goes back to where it has been farthest; how many bodies it will probably take."""
-        busy, (takes, much, space), way, gone = {p["name"] for p in self.packs + self.coming + self.flying if p.get("back")}, self.space(self.catalog), None, {}
-        starts = len(self.flying) + sum(bool(p.get("back")) for p in self.coming) < FLIGHTS
-        if starts:
-            way = self.ways.undertaking(self.count["chapter"], busy, lambda w: w["players"] <= room and w["family"] in takes and (w["family"] not in much or takes[w["family"]] < space))
-        under = way is not None
-        family, name = (way["family"], way["name"]) if under else self.choose()
-        if starts and not under:
+        busy, way, gone = {p["name"] for p in self.packs + self.coming + self.flying if p.get("back")}, None, {}
+        family, name = self.choose()
+        if len(self.flying) + sum(bool(p.get("back")) for p in self.coming) < FLIGHTS:
             way = self.ways.some(family, self.dice, busy)
-        if way is not None:                                                                    # four coins, each the other's trial: whether hands are let go at the very end, whether all play there and try hands out for real, whether they stay for as long as the way goes farther
-            name, ends, plays, stays, returns = way["name"], *(bool(self.dice.random() < .5 and ok) for ok in (not way["over"], *3 * (way["best"] > 0,)))
-            way = {**way, "ends": ends, "returns": returns}
-            gone = {"chapter": self.count["chapter"], "name": name, "number": way["number"], "ends": ends, "plays": plays, "stays": stays, "returns": returns, "scout": way.get("scout", False), "hot": way["tries"] == 0, "under": under, "over": way["over"], "best": way["best"],
-                                                "long": len(way["ticks"])}
+        if way is not None:                                                                    # where something was gained all of them play, and try hands out for real; and half of them, each half the other's trial, go back within the visit
+            name, plays = way["name"], bool(way["best"] > 0)
+            returns = plays and bool(self.dice.random() < .5)
+            way = {**way, "returns": returns}
+            gone = {"chapter": self.count["chapter"], "name": name, "number": way["number"], "plays": plays, "returns": returns, "scout": way.get("scout", False), "hot": way["tries"] == 0, "over": way["over"], "best": way["best"], "long": len(way["ticks"])}
         players, (slow, ram) = way["players"] if way else self.known.get(name, 1), self.known.get(family, (.001, 30.))
         most = min(room, 32)
         if players > most:
@@ -305,6 +301,7 @@ class Life:
             found = told["way"] is not None and self.ways.found(name, s["family"], told["way"])
             self.ways.trips = self.ways.trips[1 - DIARY:] + [{"name": name, "chapter": self.count["chapter"], "best": s["best"], "now": told["way"]["best"] if told["way"] else s["best"], "vain": s["vain"], "kin": s["kin"], "lived": told["lived"]}]
             s.update(map=told["map"], spells=s["spells"] + 1, vain=0 if found else s["vain"] + 1, lived=s["lived"] + told["lived"], last=self.count["chapter"])
+            s["step"] = 0. if not found else float(np.log(told["way"]["best"] / s["best"])) if s["best"] > 0 else np.inf
             kept = sorted((s for s in self.scouted.values() if s["map"]), key=lambda s: -s["last"])
             for s, much in zip(kept, np.cumsum([len(s["map"]) for s in kept])):                # what nobody has used for long goes first
                 s["map"] = s["map"] if much <= MAPS else None
@@ -323,15 +320,18 @@ class Life:
             self.scouts.send(name, int(self.dice.integers(2 ** 31)), way and {k: way.get(k, 0.) for k in ("root", "seed", "players", "body", "log", "ticks", "sums", "best", "over", "usual")}, usual, s["map"], SPELL, kin)
 
     def _where_to_scout(self) -> str | None:
-        """By turns: where something was gained, whatever is undertaken just now, and where nothing ever was. Whoever was seldom sought in vain comes first; and in worlds that have never given anything one search goes
-        through all of them before any is searched for twice as long, and then for four times as long."""
+        """By turns: where something was gained, where the last spell has brought more, and where nothing ever was. Whoever was seldom sought in vain comes first; and in worlds that have never given anything one search
+        goes through all of them before any is searched for twice as long, and then for four times as long."""
         some, out, blind = lambda n: self.scouted.get(n, {"fits": True, "spells": 0, "vain": 0}), {o[0] for o in self.scouts.out if o}, {}                                                    # noqa: E731
         for s in self.scouted.values():                                                        # a family of which two worlds could not be split, and none could
             blind.setdefault(s["family"], []).append(s["fits"])
         blind, turn = {f for f, fits in blind.items() if len(fits) > 1 and not any(fits)}, self.count.get("scouts", 0) % 3
         fit = [n for n, (f, _) in self.usual.items() if self.known.get(n, 1) == 1 and f not in blind and n not in out | self.ways.wild and some(n)["fits"] and self.times.get("! " + n, 0) < 3]
         gives = {n for n in fit if self.ways.ways.get(n, {"best": 0.})["best"] > 0}
-        here = (gives, gives & set(self.ways.under), set(fit) - gives)[turn] or gives or set(fit)
+        hot = [n for n in gives if some(n)["spells"] and not some(n)["vain"]]
+        if turn == 1 and hot:                                                                  # and there first where it has brought most
+            return max(sorted(hot), key=lambda n: some(n).get("step", 0.))
+        here = set(fit) - gives if turn == 2 and set(fit) - gives else gives or set(fit)
         deep = lambda n: int(np.log2(some(n)["vain"] + 1))                                     # noqa: E731
         return min(sorted(here), key=lambda n: (deep(n), some(n)["spells"] if n in gives else some(n)["vain"] == 2 ** deep(n) - 1, self.dice.random()), default=None)
 
@@ -372,7 +372,7 @@ class Life:
                 self.note(**self.ways.meet(p["name"], p["family"], p.get("back"), told, bool(p.get("back"))))
                 if p.get("gone"):
                     self.ways.come({**p["gone"], "stretches": p["windows"], "looks": bool(p.get("looks")), "one": p["litter"] == p["worlds"], "worlds": p["worlds"], "returned": told.get("returned", 0)}, told["way"])
-                    self.note(**{"undertaken" if p["gone"].get("under") else "gone_on": self.ways.gone[-1]["farther"]})    # how many of those that went a way have made it longer
+                    self.note(gone_on=self.ways.gone[-1]["farther"])    # how many of those that went a way have made it longer
         self._close(gone)
 
     def gather(self):
@@ -1322,18 +1322,13 @@ class Life:
         s["k"][p["at"]] += 1
         self.times[p["family"]][1] += T * p["n"] * p["stride"]
         p["t"], at = 0, p["at"][mine]
-        most = float(self.now["most"][p["at"]].max())                                          # the most that one life has gained in this world, on the way and beyond it
         if p.get("back") is not None and s["lent"][at].any():                                  # these are still led to where one has been before; for them the visit begins when their hands are let go
-            p["best"], p["stale"], p["windows"], p["mark"], p["was"], p["far"] = np.array([1e30, -1e30]), 0, 0, (1.,), (1.,), max(most, p.get("gone", {}).get("best", most))
+            p["best"], p["stale"], p["windows"], p["mark"], p["was"] = np.array([1e30, -1e30]), 0, 0, (1.,), (1.,)
             return
         # where nothing more is learned, the pack gets ready to leave: neither foresight nor gain has been better than ever before for a while
         sure = w["sure"][:, at]
         err, gain = (w["err"][:, at, :2].mean(-1) * sure).sum() / max(sure.sum(), 1), w["raw"][:, at].sum() / w["dt"][:, at].sum()
         better = err < .95 * p["best"][0] or gain > p["best"][1] + .1 * abs(p["best"][1]) + 1e-6
-        far = p.get("far", p.get("gone", {}).get("best", most))
-        if p.get("gone", {}).get("stays"):                                                     # whoever has gone a way stays for as long as the way goes farther
-            better |= most > far + 1e-3 * abs(far) + 1e-9
-        p["far"] = max(far, most)
         p["best"] = np.array([min(p["best"][0], err), max(p["best"][1], gain)])
         p["stale"], p["windows"] = 0 if better else p["stale"] + 1, p["windows"] + 1
         if len(at):                                                                            # where the uppermost level was most surprised, once the place was known

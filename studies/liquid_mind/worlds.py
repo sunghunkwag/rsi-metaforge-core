@@ -980,7 +980,7 @@ class Pack:
         out["index"][at[:, None], np.arange(k)] = pick * news
         out["piece"][at[r], c] = piece
         out["dt"][at], out["gain"][at], out["cost"][at], out["ended"][at], out["cut"][at] = ticks, gain, cost, ended, cut
-        out["led"][at], out["did"][at], out["lent"][at], out["flew"][at], out["most"][at], out["past"][at] = 255, -1, self.lent(), flew, self.best, self.past    # most: the most that one life has gained here
+        out["led"][at], out["did"][at], out["lent"][at], out["flew"][at], out["past"][at] = 255, -1, self.lent(), flew, self.past
         if moves is not None and (self.led or lent.any()):                                     # somebody else led the hand: what it really did, joint by joint, or which finger was used
             if self.joints:
                 out["led"][at, :self.joints] = np.rint(4 * np.take_along_axis(did, self.perm, 1) * self.turned) + 4
@@ -1228,5 +1228,5 @@ def blank(bodies: int, pieces: int) -> dict:
     return {"count": np.zeros(bodies, np.int64), "index": np.zeros((bodies, pieces), np.int64), "piece": np.zeros((bodies, pieces, PIECE), np.uint8), "dt": np.ones(bodies, np.float32),
             "gain": np.zeros(bodies, np.float32), "cost": np.zeros(bodies, np.float32), "ended": np.zeros(bodies, bool), "cut": np.zeros(bodies, bool),
             "hand": np.full((bodies, FINGERS), -1, np.int64), "free": np.zeros((bodies, FINGERS), bool), "led": np.full((bodies, TURNS), 255, np.uint8), "did": np.full(bodies, -1, np.int32),
-            "lent": np.zeros(bodies, bool), "flew": np.zeros(bodies, bool), "past": np.zeros(bodies, bool), "most": np.zeros(bodies, np.float32), "glance": np.zeros((bodies, WHOLES * GLANCE), np.int8),
+            "lent": np.zeros(bodies, bool), "flew": np.zeros(bodies, bool), "past": np.zeros(bodies, bool), "glance": np.zeros((bodies, WHOLES * GLANCE), np.int8),
             "scene": np.zeros((bodies, Glance.SIZE ** 2), np.uint8), "slid": np.zeros((bodies, 2), np.int8), "dyes": np.zeros((bodies, Glance.KINDS), np.int16)}

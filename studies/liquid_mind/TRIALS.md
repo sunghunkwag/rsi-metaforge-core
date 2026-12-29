@@ -671,3 +671,32 @@ The same as the life has it, connections made by the weights of 100 updates befo
   went along what paid most should have more to teach.
 * Every world in which a scout can go gets its turn, those longest sought in vain last; where nothing was ever gained, one search goes through all worlds before any is searched for twice as long, and then for four times
   as long.
+* **190 more goings** (chapters 3096 to 3290), the second trial of three coins. Where all play and try hands out for real, in families in which that can be done, the way was longer afterwards after .38 of 53 goings and
+  after .28 of 65 others (+.10 (.09)), and a going made the logarithm of the best larger by .071 and by .059; all 373 goings together +.10 (.07) and +.09 (.04). Ahead twice, so it stays, and since chapter 3359 all packs
+  on ways with gains do so. Hands let go at the very end of the way or before it: .46 of 80 and .44 of 77 (+.02 (.08)); out. Staying as long as the way becomes longer: .31 of 39 and .26 of 39 (+.05 (.10)), the logarithm
+  +-0; out. After 265 goings nothing of this had changed.
+* **Undertakings are out.** To go along the way that has just become longer again and again until six goings in a row bring nothing was no better than to go anywhere: farther after .28 of 78 and after .28 of 64 goings,
+  and a going made the logarithm of the best larger by .03 and by .10 (-.07 (.03)). What is to be searched for again and again is searched by scouts, at the speed of the engine.
+* **Going back within the visit** has passed its first trial: farther after .37 of 75 goings with it and .18 of 67 without (+.19 (.07)), and in a hundred stretches of life 5.1 and 2.4 ways became longer (+2.7 (.9)). The
+  goings from chapter 3290 on are its second trial, and the coin goes on until then.
+* **Scouts, chapters 3191 to 3359.** Of the 81 spells since chapter 3275, when they began to be written down, 44 have brought more, and 36 of the 495 ways with gains are a scout's alone. With pieces from worlds with the
+  same hands 17 of 36 spells brought more, without them 27 of 45: that coin goes on. Farther in spells of one minute each, beside the life: MetaWorld HandInsert from 3.8 to 4,351, StickPush from 17 to 1,406 and PushWall
+  from 18 to 309, a hand of muscles that turns a key from 22 to 1,534, Alien from 530 to 5,000, NetHackEat with the whole keyboard from 951 to 1,578, Score from 26 to 102, Oracle from 2.1 to 9.4, a racetrack from 44 to
+  233, the harvest in common from 52 to 274, QuadrupedWalk from 74 to 251, Craftax-Pixels from 3.7 to 8.2; the first gains ever in Tennis, in FetchReach and FetchPickAndPlace, and in turning a block, a die or an egg in
+  the hand.
+* **Montezuma's Revenge, 500 points.** One scout that stayed in this one world for 44 minutes, beside the life, has lived 836,352 moments there and knows 560 places. Nothing for the first 13 minutes, then the key of the
+  first room (100), its door (400) and 500 after 438 moments of one life. In Craftax-Classic another one came to 11 after 498 moments and 668,160 that were lived for it. Both ways are in the library of the mind, which
+  had found 0 and 5.1 there. That is blind search with a map, at the speed of the engine; the mind is led along these ways and has not learned them.
+* **More tried hands, or longer ones?** A loop without a mind in 15 worlds, two lives each of up to 384 moments; every sixteen moments the best of the hands that were tried out in real futures is carried through. With 24
+  hands of 16 moments, and not 8, the best life brought more in 13 of the 14 worlds in which anything was gained: 121 and 37 in Ant, 115 and 35 in ReacherHard, 282 and 209 in Assembly, 1.12 and .75 for the robot G1 on
+  flat ground. 24 hands of 48 moments are far ahead where something has to be reached (Assembly 1,328, HandInsert 161 and not 40, racetrack 95 and not 26) and behind where a body walks or holds a pose. It is not in the
+  life yet.
+* **What the hand does, in worlds of pictures.** There `hand` has been about 0 all along, and two attempts to mend it had failed (chapters 2425 and 2575, above). Tried hands tell why. Sixteen times in one new visit,
+  eight hands drawn by chance were tried out for sixteen moments each, in 22 worlds of pictures and 22 worlds of numbers; the law of the hand was learned from the looks before and asked about the next, how much it tells
+  of what sets the eight hands apart, as far as it believes itself. What a body merely lives tells it next to nothing: -.03 (.02) and .04 (.01). As the life has it now, from everything that was lived and tried: -.02
+  (.04) and .24 (.04). From nothing but what sets the hands apart that began at the same moment: -.03 (.04) and .30 (.04). And if besides the rows of all pieces it reads 45 smooth sums over the whole picture, each of
+  three colours weighed by another slowly changing function of the place: .15 (.02) in the worlds of pictures, ahead of today's law in 19 of 22. A small thing that moves leaves one piece and enters another, and no row of
+  any piece can tell that; how much of a colour lies where, summed over the whole, slides along with it. Contrasts and what was lived taken together are worse than contrasts alone (.07 and .25). A trial by the rule comes
+  next.
+* **What has instinct learned from being led?** Read again at chapter 3290, on ways of which more are good: still no more than that hands go on as they were. Beyond that inertia +.13 (.06) in 54 worlds of buttons, though
+  nothing at the moments in which the hand changes, and -.49 (.05) in 49 worlds of joints.
