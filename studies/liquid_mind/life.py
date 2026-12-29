@@ -172,9 +172,11 @@ class Life:
     def open(self, room: int) -> int:
         """Sends a helper to open a world, now and then one in which the mind goes back to where it has been farthest; how many bodies it will probably take."""
         family, name = self.choose()
-        way = self.ways.some(family, self.dice)
-        if way is not None:
-            name = way["name"]
+        way = self.ways.some(family, self.dice, {p["back"] for p in self.packs + self.coming if p.get("back")})
+        gone = {}
+        if way is not None:                                                                    # two coins, each the other's trial: whether hands are let go at the very end, and whether all play there and try hands out for real
+            name, ends, plays = way["name"], bool(self.dice.random() < .5 and not way["over"]), bool(self.dice.random() < .5 and way["best"] > 0)
+            way, gone = {**way, "ends": ends}, {"chapter": self.count["chapter"], "name": name, "number": way["number"], "ends": ends, "plays": plays, "over": way["over"], "best": way["best"], "long": len(way["ticks"])}
         players, (slow, ram) = way["players"] if way else self.known.get(name, 1), self.known.get(family, (.001, 30.))
         most = min(room, 32)
         if players > most:
@@ -186,9 +188,10 @@ class Life:
         if not homes or (len(homes) < 2 and load[homes[0]] > 1.5 * load[idle] + .01):
             homes.append(idle)
         p = {"family": family, "name": name, "id": self.count["packs"], "hand": min(homes, key=lambda h: load[h]), "n": worlds * players, "cost": slow * worlds * players, "ram": ram * worlds,
-             "back": way and way["number"]}
+             "back": way and way["number"], "gone": gone}
         self.count["packs"] += 1
-        p["road"], litter = len(way["ticks"]) if way else 0, worlds if self.dice.random() < .5 and name not in self.ways.wild else 2    # one life with several futures; or two bodies that part once, among others
+        one = self.dice.random() < .5 or gone.get("plays")
+        p["road"], litter = len(way["ticks"]) if way else 0, worlds if one and name not in self.ways.wild else 2    # one life with several futures; or two bodies that part once, among others
         p["term"], p["asked"] = self.crew.term[p["hand"]], self.crew.ask(p["hand"], "open", p["id"], name, worlds, litter if worlds > 1 else 0, int(self.dice.integers(2 ** 31)), most, SIGHTS, way,
                                                                        int(np.clip(.03 / max(p["cost"], 1e-6), 4, 64)))
         self.coming.append(p)
@@ -210,10 +213,11 @@ class Life:
         p["one"] = p["litter"] == p["worlds"]
         s["part"][at] = self.dice.integers(16, 40) + (0 if p["one"] else T * min(int(self.dice.geometric(.5)) - 1, 3))    # when those that were one go separate ways: within a stretch
         s["led"][at] = p.get("led", False)                                                     # here somebody else moves the hand, at least now and then, and the mind watches
-        s["own"][at] = (self.dice.random(b) < .5) & ~s["led"][at]                              # half of the bodies have goals of their own
+        plays = p.get("gone", {}).get("plays", False)
+        s["own"][at] = (self.dice.random(b) < .5) & ~s["led"][at] & (not plays)                # half of the bodies have goals of their own
         s["bold"][at], s["pace"][at] = self.bold.get(p["family"], 1.), 1
         players = np.arange(b) % p["players"]
-        if p["players"] > 1 and self.elders and self.dice.random() < .5:                       # some of the players are what the mind was some time ago
+        if p["players"] > 1 and self.elders and self.dice.random() < .5 and not plays:         # some of the players are what the mind was some time ago
             old = self.dice.permutation(p["players"])[:self.dice.integers(1, p["players"] // 2 + 1)]
             s["who"][at[np.isin(players, old)]] = self.dice.choice(sorted(self.elders))
         copies = np.flatnonzero(p["twin"] >= 0)                                                # of a litter: whom each of them follows until then; the first follows itself
@@ -232,7 +236,7 @@ class Life:
         p["signs"] = self.put(mark).reshape(-1, SIGN)
         p["grasp"], p["sums"] = [None] * b, {g: Grasp(p["sights"]) for g in np.unique(self._kin(p)[s["who"][at] == 0]).tolist()}    # by which code every body sees, and what each and its copies have seen their hand do
         p["habits"] = {g: Habit() for g in p["sums"] if not s["own"][at[g]]}                   # and what it has brought, where they play for points
-        p["looks"] = bool(p.get("looks") and p["habits"] and not p["masked"] and not p.get("led") and not s["who"][at].any() and self.dice.random() < LOOKS)    # whether hands are tried out for real
+        p["looks"] = bool(p.get("looks") and p["habits"] and not p["masked"] and not p.get("led") and not s["who"][at].any() and (self.dice.random() < LOOKS or plays))    # whether hands are tried out for real
         p.update(t=0, last=self.count["round"], stride=1, steps=0, best=np.array([1e30, -1e30]), stale=0, windows=0, done=False, mark=(1.,), was=(1.,), rests=None, earned=(0., 1.), parted=0)
         self.remember(self.been, p)
         f, n = self.times.setdefault(p["family"], [0, 0.]), p["name"]
@@ -275,7 +279,9 @@ class Life:
         for p, i in [(p, self.crew.ask(p["hand"], "way", p["id"], p.get("mark", (0.,))[1:] or None)) for p in gone if not p.get("led")]:
             told = self.crew.answer(i)
             if isinstance(told, dict) and "way" in told and self.times.get("! " + p["name"], 0) < 3:
-                self.note(**self.ways.meet(p["name"], p["family"], p.get("back"), told))
+                self.note(**self.ways.meet(p["name"], p["family"], p.get("back"), told, bool(p.get("back"))))
+                if p.get("gone"):
+                    self.ways.come({**p["gone"], "stretches": p["windows"], "looks": bool(p.get("looks")), "one": p["litter"] == p["worlds"], "worlds": p["worlds"]})
         self._close(gone)
 
     def gather(self):
@@ -396,7 +402,7 @@ class Life:
                 if not p.get("splits"):
                     p["pace"] = told["spent"] / max(p["road"] + p["steps"], 1)
                 if self.times.get("! " + p["name"], 0) < 3:
-                    self.note(**self.ways.meet(p["name"], p["family"], None, told))
+                    self.note(**self.ways.meet(p["name"], p["family"], None, told, bool(p.get("back"))))
             elif told is None:                                                                 # a world that takes another course each time: there they go on apart
                 self.ways.wild.add(p["name"])
             elif i in self.crew.fatal or (told is not Gone and "broken" in told):

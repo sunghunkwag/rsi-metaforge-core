@@ -106,8 +106,13 @@ what goes on here serves to try changes.
 * *Hope judges the places to which tried hands have led*, dropped by a probe: beside what the last sixteen moments brought it adds r +.03 (.03).
 * *Reflexes*, laws from what is read to the joints, asked at every moment, dropped by a loop without a mind: under the conditions of the life -.03 (.14) spreads in six worlds.
 
-*How often should one lived moment be learned from?* Here a stretch is learned from about 3.5 times before it leaves the memory. On two T4s the worlds hang on four processors as they do here, and what the GPUs could
-learn beyond that is cut off at four times, for no reason that was ever measured. The next question is whether a mind that goes through the same memory more often sees more in new worlds, or learns its memory by heart.
+*The way back to where the mind has been farthest* turns again since chapter 2917. It is the one loop in which a visit begins where an earlier one ended, and it was all but blocked since chapter 876: the library of ways
+was full, and a way gone along once in vain was forgotten. Now none is forgotten on which something was gained, the one that has just brought more is gone along again first, and 504 forgotten ways out of older
+checkpoints that still lead where they led are back: 821 ways, 403 of them to points. Two coins inside the life decide what comes next, each the other's trial: hands that are let go at the very end of the way, and packs
+that all play there and try their hands out for real.
+
+*More passes through the same memory* bring nothing: after one more a copy was no better in 52 new worlds (`hand` .000 (.001), `lasting` -.007 / -.009 / -.020 (.003)). What two T4s can bring has to come from worlds that
+cost less.
 
 *The law of the hand goes on moment by moment.* In worlds of numbers what a hand brings about is learned well within the visit, and half of it is lost on the way: rolled on number by number it tells .083 of what sets
 copies apart 1 to 32 moments later, as it is handed on now .048, and the mind tells .042.

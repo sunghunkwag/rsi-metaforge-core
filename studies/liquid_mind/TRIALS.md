@@ -101,6 +101,26 @@ paragraph above). In the life as it is it adds nothing. In 43 worlds where point
 five only without), and a stretch brought +.007 (.131) spreads more from the second on and +.022 (.136) from the third on, in the 27 worlds where points come or go. So the first condition had failed, and the second list
 was not lived. Without it a hand is taken by what the mind foresees of it and by how little its own field of places knows of where that leads, and that finds as much.
 
+Mended: *the way back to where the mind has been farthest* (`ways.py`). It is the only loop in which a visit begins where an earlier one ended, and it was all but blocked since chapter 876. At most 400 ways were kept.
+When they were full, the way that had been gone in vain most often was thrown out for that of the next new world, and as all others had never been gone in vain at all, that was every way after its first try; twelve tries
+were meant. Of 3,550 ways found by chapter 2884, 400 were left, and 399 of them had never been tried. Of the 400 ways of chapter 2811, 286 were as they were at chapter 2884, 63 led farther and 51 were gone. Now there is
+one way for every world, some five kilobytes, and none on which something was gained is ever forgotten. The one that has just brought more is gone along again first, the others in turn.
+
+The checkpoints of chapters 914, 1202, 1377, 2724 and 2811 still knew 521 ways that were forgotten or had led farther than those of today, 233 of them to points. Each was gone along once more, move by move, by the
+program of today. 514 led to exactly what they had led to, one was not gone to its end within 75 seconds, and six in NetHack took another course after 44 to 1,630 moments, because the luck of its heroes hung on the true
+phase of the moon and on the hour; now it hangs on the seed. 504 were given back to the life at chapter 2917: 421 to worlds that had none, 83 in place of one that did not lead as far (Atlantis 9,700 and not 4,300,
+UpNDown 1,630 and not 530, BattleZone 7,000 and not 2,000, NetHackEat 838 and not 143, NetHackScout stays at 122). It has 821 ways now, 403 of them to points.
+
+On trial inside the life, two coins for every visit that goes along a way: whether the hands are let go at its very end, to go on from there, or before it, as until now (four moments and more, mostly many more); and
+whether all bodies there play for points, are copies of one, and try their hands out for real, or half of them have goals of their own and half of the packs look, as everywhere. What came of every visit is written down
+(`Ways.come`).
+
+Out before a trial: *one lived moment is learned from more often.* A copy of the mind of chapter 2724 had learned for 200 updates, 6,400 stretches, out of the memory of the checkpoint it came from, one more pass through
+what was there. In 52 worlds that it had never met it is no better than the mind it came from, stretch by stretch: `same` -.001 / .000 / -.003, `told` .000 / -.001 / -.002, `hand` .000 / .000 / -.001 (.001), `taught`
+-.001 / -.004 / -.016 (.002), `lasting` -.007 / -.009 / -.020 (.001 / .002 / .003); only `far` +.002 / +.009 / +.010 (.002 / .003 / .005) and `rank` +1.5 / 1.0 / 1.3 (.3) are ahead. (An update of the copy took 32
+stretches, half of what the life takes.) What one more pass teaches does not reach worlds that are new. The limit of four times stays, and it is not there that two T4s can bring a leap: the worlds hang on four processors
+there as here, 4.8 thousandths of a second of processor for every lived moment.
+
 Dropped before a trial: *a reflex instead of a held hand.* A hand that is held for sixteen moments cannot answer to what it brings about. A reflex is a straight law from what is read, and how that has just changed, to
 all joints, asked at every moment. It was looked for within the visit by futures that are really lived, 32 from the same place every sixteen moments, each with a law a little different, and the centre went towards those
 that brought most. Without a mind, with moments all of one length and controls that work at once, it was ahead of held hands by +.52 (.31) spreads in eight worlds: 27.7 a stretch and not 1.9 in HalfCheetah, 536 and not

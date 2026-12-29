@@ -660,6 +660,7 @@ class Dungeon:
         from nle import nethack
         name, _, keys = name.partition(":")
         more = {"actions": nethack.ACTIONS} if keys else {}                                    # the task's own keys, or the whole keyboard
+        more["fix_moon_phase"] = True                                                          # or the luck of a hero hangs on the true moon and the hour, and no way leads to the same place on another day
         self.envs = [gym.make(name, character="@", max_episode_steps=10 ** 6, **more).unwrapped for _ in seeds]
         self.n, self.players, self.turns, self.joints = len(seeds), 1, False, 0
         self.buttons = len(self.envs[0].actions)
@@ -790,7 +791,7 @@ class Pack:
         if way is not None:
             d, many = np.random.default_rng([seed, 3]), len(way["ticks"])
             back = d.integers(1, many + 1) if way["over"] else way["early"] / (1 - d.random())  # how long before the end the hands are let go: by a law that knows no scale; or anywhere, where the end is that of all time
-            self.last = np.clip(min(back, many) * d.uniform(.7, 1, worlds), min(4, many), many).astype(int)
+            self.last = np.clip(min(back, many) * d.uniform(.7, 1, worlds), min(4, many), many).astype(int) * (not way.get("ends"))    # ends: or at the very end, to go on from there
             self.last[1:litter] = self.last[:1]
             self.road = {"log": way["log"].astype(np.int64) if self.buttons else way["log"].astype(np.float32) / 4, **{k: way[k] for k in ("ticks", "sums", "best", "body")}}
             self.loose, self.again = (many - self.last).repeat(p), np.zeros(worlds, bool)      # after how many moments every hand is let go; whether it has then come to the end by itself
@@ -1034,7 +1035,7 @@ class Pack:
         surprised; and what has come of the way it went itself."""
         told, p = {"way": None, "back": None, "astray": self.astray}, self.engine.players
         if self.road is not None:                                                              # whoever had to leave before the way was at its end has not missed it
-            told["back"] = [(last, again) for last, again in zip(self.last.tolist(), self.again.tolist()) if again or len(self.beats) >= len(self.road["ticks"])]
+            told["back"] = [(last, again) for last, again in zip(self.last.tolist(), self.again.tolist()) if last and (again or len(self.beats) >= len(self.road["ticks"]))]
         if self.led or not self.beats:
             return told
         i, over = int(np.argmax(self.best)), False
