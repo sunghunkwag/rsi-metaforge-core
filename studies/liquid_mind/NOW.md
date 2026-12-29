@@ -104,10 +104,10 @@ what goes on here serves to try changes.
 * *What is new counts only as far as the hand sets it*: something was given in 16 of 43 worlds with it and in 17 without, +.022 (.136) spreads a stretch in 27 worlds. The second trial was not begun, the first had failed.
 * *Going back to the newest of all ends, old and new*, dropped by a loop without a mind: found in .67 of the lives beside .70 with the present ends alone.
 * *Hope judges the places to which tried hands have led*, dropped by a probe: beside what the last sixteen moments brought it adds r +.03 (.03).
+* *Reflexes*, laws from what is read to the joints, asked at every moment, dropped by a loop without a mind: under the conditions of the life -.03 (.14) spreads in six worlds.
 
-*Reflexes.* A hand that is held for sixteen moments cannot answer to what it brings about: it does not catch a pole, nor a body that tips. A reflex is a law from what is read to the joints that is asked at every moment.
-The next question, first without a mind: can it be found within one visit by nothing but futures that are really lived, a few dozen laws at a time, each a little different, and the centre going towards those that brought
-most?
+*How often should one lived moment be learned from?* Here a stretch is learned from about 3.5 times before it leaves the memory. On two T4s the worlds hang on four processors as they do here, and what the GPUs could
+learn beyond that is cut off at four times, for no reason that was ever measured. The next question is whether a mind that goes through the same memory more often sees more in new worlds, or learns its memory by heart.
 
 *The law of the hand goes on moment by moment.* In worlds of numbers what a hand brings about is learned well within the visit, and half of it is lost on the way: rolled on number by number it tells .083 of what sets
 copies apart 1 to 32 moments later, as it is handed on now .048, and the mind tells .042.

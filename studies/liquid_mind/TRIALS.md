@@ -101,6 +101,14 @@ paragraph above). In the life as it is it adds nothing. In 43 worlds where point
 five only without), and a stretch brought +.007 (.131) spreads more from the second on and +.022 (.136) from the third on, in the 27 worlds where points come or go. So the first condition had failed, and the second list
 was not lived. Without it a hand is taken by what the mind foresees of it and by how little its own field of places knows of where that leads, and that finds as much.
 
+Dropped before a trial: *a reflex instead of a held hand.* A hand that is held for sixteen moments cannot answer to what it brings about. A reflex is a straight law from what is read, and how that has just changed, to
+all joints, asked at every moment. It was looked for within the visit by futures that are really lived, 32 from the same place every sixteen moments, each with a law a little different, and the centre went towards those
+that brought most. Without a mind, with moments all of one length and controls that work at once, it was ahead of held hands by +.52 (.31) spreads in eight worlds: 27.7 a stretch and not 1.9 in HalfCheetah, 536 and not
+474 with the double pendulum, 128 and not 111 in Hopper, but 6.3 and not 10.5 in CheetahRun. Under the conditions of the life (one to four ticks a moment, controls up to three moments late, nine steps for every joint)
+nothing of that is left: with half of the futures given to laws -.51, +.06, +.34, +.28, -.02 and -.34 spreads in HalfCheetah, Hopper, CheetahRun, Cartpole, the double pendulum and Walker2d, -.03 (.14) in the mean. Of
+five kinds of futures, eight of each from the same place in six worlds, held hands had the best one in .51 of the looks, laws in .14, courses by chance in .10, courses planned in a world that least squares had learned
+within the visit in .14 and laws evolved in that world in .11.
+
 Dropped before a trial: *what a hand brings about is learned only from what sets copies apart.* What copies that stand at the same place see in the same moment has everything in common but their hands, so the mean of the
 copies was taken off at every moment before the law of the hand was fitted. In 14 visits of 7 worlds of numbers (HalfCheetah, Swimmer, Walker2d, Ant, Reacher, ReachWall, PlateSlide), four copies that part and come
 together again after every 64 moments, asked at all later partings 1 to 48 moments ahead, a law of that form that has seen one, two, three, four or six stretches tells .11, .24, .32, .34 and .36 of what sets the copies
