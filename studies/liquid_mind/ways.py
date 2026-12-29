@@ -19,10 +19,11 @@ UNDER, VAIN = 16, 6                     # undertakings at one time, no two in on
 class Ways:
     def __init__(self):
         self.ways, self.many, self.wild, self.gone = {}, 0, set(), []                          # name of a world -> the way in it; how many there have been; worlds that never take the same course again; what came of every going
+        self.trips = []                                                                        # what came of every spell of a scout
         self.under = {}                                                                        # undertakings: how often each was gone, how often in vain since it last brought more, since when, and how far the way led then
 
     def __setstate__(self, kept: dict):
-        self.__dict__.update({"wild": set(), "gone": [], "under": {}, **kept})
+        self.__dict__.update({"wild": set(), "gone": [], "under": {}, "trips": [], **kept})
 
     def some(self, family: str, dice: np.random.Generator, busy: set = frozenset()) -> dict | None:
         """Now and then one of the ways in a family that nobody is on: first of all one that has just brought more, then the one that was gone in vain least often. busy: the worlds in which somebody is who has gone one."""
@@ -60,6 +61,12 @@ class Ways:
         if name in self.under:
             self.under[name]["vain"] = 0
         return True
+
+    def kin(self, name: str, family: str, dice: np.random.Generator, many: int = 4) -> tuple:
+        """Moves that have brought something in other worlds of this family where hands are the same: a scout may try pieces of them."""
+        here = self.ways.get(name)
+        some = [w["log"] for n, w in sorted(self.ways.items()) if w["family"] == family and n != name and w["best"] > 0 and w["players"] == 1 and (here is None or w["log"].dtype == here["log"].dtype and w["log"].shape[1:] == here["log"].shape[1:])]
+        return tuple(some[i][-1024:] for i in dice.permutation(len(some))[:many])
 
     @staticmethod
     def farther(new: dict, old: dict | None) -> bool:

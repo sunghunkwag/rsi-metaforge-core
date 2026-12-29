@@ -98,7 +98,7 @@ leaves a smaller copy in parts, `home`, that can be put on `liquid-mind/life` as
 second device that stops wherever two devices meet; how fast real T4s are, nobody has measured. There the mind has up to 384 bodies and learns from 64 stretches at once on each GPU. Once it lives there, that is the life;
 what goes on here serves to try changes.
 
-**Next.** The life has gone on from chapter 2936, the newest that is pushed, to chapter 3191. Out since the push of chapter 2774, all of it in `TRIALS.md`:
+**Next.** The life has gone on from chapter 2936, the newest that is pushed, to chapter 3273. Out since the push of chapter 2774, all of it in `TRIALS.md`:
 
 * *A course of moves, changed every few moments* for the best of eight that were really lived: -.011 (.114) spreads in 25 worlds. This first trial was ended early, after 28 of its 52 worlds, and the second was not begun.
 * *Goals of one's own, tried for real* as points are: +.064 (.071) and +.053 (.057) spreads nearer in two times 52 worlds.
@@ -117,10 +117,11 @@ so that a second try knows what the first has learned. Four coins inside the lif
 hands out for real, packs that stay for as long as their way becomes longer, and packs that go back within the visit. After 170 goings the second was ahead once by more than twice the error (a going made the logarithm of
 the best larger by .28 and not by .06, +.22 (.10)); the goings since chapter 3096 are its second trial. The others are open.
 
-*Scouts go ahead of the mind* since chapter 3191 (`scouts.py`, `--scouts 1`). A process of its own, for which nobody waits, goes along a way, lives courses of moves from there in real futures at the speed of the engine,
-keeps a map of the places it has seen, and brings home ways that lead farther; by turns also into worlds that have never given anything, such as Montezuma's Revenge. The mind is led along the end of such a way and goes
-on by itself. That is blind search and no skill of the mind, and every way tells whether a scout had a hand in it. In one minute each PrivateEye went from 123 to 14,800, Qbert from 925 to 4,250 and Walker2d from 738 to
-1,345. And where a world only takes, as most robot hands do, what is gained is now measured against what is usual there: before that no way could ever begin in 81 worlds.
+*Scouts go ahead of the mind* since chapter 3191 (`scouts.py`, `--scouts 2`). Processes of their own, for which nobody waits, go along a way, live courses of moves from there in real futures at the speed of the engine,
+keep a map of the places they have seen, and bring home ways that lead farther; since chapter 3273 they also begin whole lives anew, walk through NetHack, and by turns search every world that has never given anything,
+such as Montezuma's Revenge. Half of their spells also try pieces of what has paid in worlds with the same hands, the other half's trial. The mind is led along the end of such a way and goes on by itself. That is blind
+search and no skill of the mind, and every way tells whether a scout had a hand in it. In one minute each PrivateEye went from 123 to 14,800, Qbert from 925 to 4,250 and Walker2d from 738 to 1,345. And where a world only
+takes, as most robot hands do, what is gained is now measured against what is usual there: before that no way could ever begin in 81 worlds.
 
 *Living and learning no longer wait for each other*, since chapter 2936 (`--again 0`, the rule that two T4s have, and the default now) and wholly since chapter 3047, when the learners began to get one update as soon as
 less than two lie before them. Here every stretch was learned from four times, and the life stood still for more than a third of every chapter until the learners had done. Now a stretch is learned from as often as the

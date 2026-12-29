@@ -657,6 +657,8 @@ class Pool:
 class Dungeon:
     """NetHack: the whole screen as a player sees it, another hero in every life, every world stepped in turn."""
 
+    walks = True                                                                               # it cannot be split, but it is so quick that a scout may go every way to its places again
+
     def __init__(self, name: str, seeds: list, dice: np.random.Generator):
         import gymnasium as gym
         from nle import nethack

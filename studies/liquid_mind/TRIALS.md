@@ -654,3 +654,20 @@ The same as the life has it, connections made by the weights of 100 updates befo
   hands of muscles. In a world in which nothing was ever gained otherwise, a gain is now what comes beyond the loss that half of all steps stay below. It is found out in the first visit and stays. In 20 seconds a scout
   came to a way in parking that was 123 better than usual, and to 18.8 in Reacher; pushing and turning things it had not found in that time.
 * A going counts as farther by what its own bodies have reached, whatever scouts have found meanwhile.
+* **Whole lives anew** (scouts since chapter 3273). Most known ways were gone before hands could be tried out for real, and they are poor. Whoever begins a life of its own and goes always along the best of a few courses
+  came to 4,717 in MetaWorld PlateSlideBack, where the known way had 103 and about 5,000 is the most there can be, in DialTurn to 1,912 and not 203, in PlateSlideSide to 1,780 and not 61; and a scout that starts near the
+  end of such a poor way stays poor. So a scout now has three ways to begin, each of which gets as much time: near the end of the farthest way, from a place on its map, and one whole life from the beginning, which goes
+  on in its next spell when time is up. With and without the third, one minute each: the logarithm of the best larger by .47 (.33), ahead in 6 of 9 worlds and behind in 3; six more worlds of this comparison were not
+  tried. To go on with whoever is ahead of the farthest way at the same age was undecided in five worlds and is out.
+* **Scouts walk where a world cannot be split** and is quick, as NetHack is: they go every way to their places again, up to some thousand moments a second. In two times half a minute beside the life Score went from 26.0
+  to 62.7 and Staircase from 0 to .93, and Scout stayed at 171.3.
+* **Pieces of what has paid in worlds with the same hands**, among the courses of a scout: 18 pairs of 45 seconds in 16 worlds, ahead in 10 and behind in 6, the logarithm of the best smaller by .11 (.16). Assembly came
+  to 1,939 with them and to 530 without, PickPlace to 84 and to 430. That tells nothing, so a coin goes on with it in the life: half of all spells of scouts have such pieces, and every spell is written down.
+* **Do the moves of a way hold in another visit?** The whole way gone once more in the same world with other dice and other laws, beside hands drawn by chance, three times each: it brought more in 12 of 19 worlds and
+  less in 5, by .20 (.12) of the larger of the two: 14.2 and not .08 in HalfCheetah, 11.5 and not 3.3 in SafetyHalfCheetahVelocity. In a loop without a mind in which two of eight tried hands are pieces of the way, 20
+  worlds: +.06 (.08), ahead in 12 and behind in 8. Not significant; to be asked again when ways are better.
+* **What has instinct learned from hands that lead it?** Read on 600 led stretches of chapters 2826 to 3209 with the slow weights of chapter 2936: no more than that hands go on as they were. Beyond that inertia it found
+  the hands of the ways less likely by .09 (.08) in 45 worlds of buttons and by .42 (.06) in 38 worlds of joints. Ways that blind search has made are mostly noise, and noise cannot be learned. Those of lives that always
+  went along what paid most should have more to teach.
+* Every world in which a scout can go gets its turn, those longest sought in vain last; where nothing was ever gained, one search goes through all worlds before any is searched for twice as long, and then for four times
+  as long.

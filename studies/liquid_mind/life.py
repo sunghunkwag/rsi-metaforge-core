@@ -31,7 +31,7 @@ from .push import Pushers
 from .scent import HOLDS, blank, smell
 from .scouts import Scouts
 from .skills import Skills
-from .ways import Ways
+from .ways import DIARY, Ways
 from .notes import KINDS, Notes
 from .places import Places
 from .worlds import FINGERS, GLANCE, PIECE, TURNS, WHERE, WHOLES, beyond, catalog, usually
@@ -53,7 +53,7 @@ LOOKS = .5                              # the share of the packs in which hands 
 FLIGHTS, NEAR = 4, 128                  # packs that may be on a long way at one time, before anybody has a seat in them; and how many moments are no long way
 AHEAD, STOCK = 2, 4                     # updates that lie before the pushers at any time; and for how many updates stretches just lived may wait
 LIBRARY = .05                           # the share of its time in which the mind tries what it has learned elsewhere on what it has just lived
-SPELL, SPELLS, DRY = 60., 16, 4         # seconds a scout stays in one world; how often it goes to one that has never given anything before others have their turn, and how many of these it has in hand
+SPELL = 60.                             # seconds a scout stays in one world
 MAPS = 32e6                             # bytes that all maps of scouts may take
 GATHER, LEFT = 5., 64                   # seconds it may take to bring the futures of one life together again, and four times as many for all of them after a chapter; megabytes that may be lost over it
 ASIDE = 60                              # chapters between two checkpoints that are laid aside
@@ -294,8 +294,7 @@ class Life:
         self.send_scouts()
 
     def send_scouts(self):
-        """Scouts feel their way ahead in the real worlds while the mind lives, see scouts.py; nobody waits for them. They go by turns where something was gained, undertakings first, and into a few worlds that have
-        never given anything, and there for long. What they find is a way like any other."""
+        """Scouts feel their way ahead in the real worlds while the mind lives, see scouts.py; nobody waits for them. What they find is a way like any other."""
         for told in self.scouts.heard():
             name, s = told["name"], self.scouted[told["name"]]
             if not told["fits"] or "map" not in told:                                          # its engine cannot be split, or something breaks down there
@@ -304,6 +303,7 @@ class Life:
                     print("  no scout in", name, told.get("why", "it has died there"), flush=True)
                 continue
             found = told["way"] is not None and self.ways.found(name, s["family"], told["way"])
+            self.ways.trips = self.ways.trips[1 - DIARY:] + [{"name": name, "chapter": self.count["chapter"], "best": s["best"], "now": told["way"]["best"] if told["way"] else s["best"], "vain": s["vain"], "kin": s["kin"], "lived": told["lived"]}]
             s.update(map=told["map"], spells=s["spells"] + 1, vain=0 if found else s["vain"] + 1, lived=s["lived"] + told["lived"], last=self.count["chapter"])
             kept = sorted((s for s in self.scouted.values() if s["map"]), key=lambda s: -s["last"])
             for s, much in zip(kept, np.cumsum([len(s["map"]) for s in kept])):                # what nobody has used for long goes first
@@ -318,19 +318,22 @@ class Life:
             family, usual = self.usual[name]
             way, s = self.ways.ways.get(name), self.scouted.setdefault(name, {"family": family, "fits": True, "map": None, "spells": 0, "vain": 0, "lived": 0, "last": 0})
             self.count["scouts"] = self.count.get("scouts", 0) + 1
-            self.scouts.send(name, int(self.dice.integers(2 ** 31)), way and {k: way.get(k, 0.) for k in ("root", "seed", "players", "body", "log", "ticks", "sums", "best", "over", "usual")}, usual, s["map"], SPELL)
+            kin = self.ways.kin(name, family, self.dice) if self.dice.random() < .5 else None  # half of them try pieces of what has paid elsewhere: each other's trial
+            s.update(best=way["best"] if way else 0., kin=kin is not None)
+            self.scouts.send(name, int(self.dice.integers(2 ** 31)), way and {k: way.get(k, 0.) for k in ("root", "seed", "players", "body", "log", "ticks", "sums", "best", "over", "usual")}, usual, s["map"], SPELL, kin)
 
     def _where_to_scout(self) -> str | None:
+        """By turns: where something was gained, whatever is undertaken just now, and where nothing ever was. Whoever was seldom sought in vain comes first; and in worlds that have never given anything one search goes
+        through all of them before any is searched for twice as long, and then for four times as long."""
         some, out, blind = lambda n: self.scouted.get(n, {"fits": True, "spells": 0, "vain": 0}), {o[0] for o in self.scouts.out if o}, {}                                                    # noqa: E731
         for s in self.scouted.values():                                                        # a family of which two worlds could not be split, and none could
             blind.setdefault(s["family"], []).append(s["fits"])
-        blind, dry = {f for f, fits in blind.items() if len(fits) > 1 and not any(fits)}, self.count.get("scouts", 0) % 2
+        blind, turn = {f for f, fits in blind.items() if len(fits) > 1 and not any(fits)}, self.count.get("scouts", 0) % 3
         fit = [n for n, (f, _) in self.usual.items() if self.known.get(n, 1) == 1 and f not in blind and n not in out | self.ways.wild and some(n)["fits"] and self.times.get("! " + n, 0) < 3]
-        here = {kind: [n for n in fit if (self.ways.ways.get(n, {"best": 0.})["best"] <= 0) == bool(kind)] for kind in (0, 1)}
-        if dry and here[1]:                                                                    # some of them, until each has had so many spells; then come others
-            begun = [n for n in here[1] if some(n)["spells"] % SPELLS]
-            return min(begun if len(begun) >= DRY else [n for n in here[1] if n not in begun] or begun, key=lambda n: (some(n)["spells"], self.dice.random()))
-        return min(here[0], key=lambda n: (some(n)["vain"] >= 4, n not in self.ways.under, some(n)["spells"], self.dice.random()), default=None)
+        gives = {n for n in fit if self.ways.ways.get(n, {"best": 0.})["best"] > 0}
+        here = (gives, gives & set(self.ways.under), set(fit) - gives)[turn] or gives or set(fit)
+        deep = lambda n: int(np.log2(some(n)["vain"] + 1))                                     # noqa: E731
+        return min(sorted(here), key=lambda n: (deep(n), some(n)["spells"] if n in gives else some(n)["vain"] == 2 ** deep(n) - 1, self.dice.random()), default=None)
 
     def land(self) -> int:
         """Which of the packs that went a long way have come to where its end is near; for how many bodies seats are kept."""
@@ -1542,7 +1545,7 @@ class Life:
         """What a checkpoint of an earlier program lacks is added, so that the same life goes on in the grown one. Gives back what was added."""
         grown, memory = [], kept["memory"]
         kept.setdefault("bold", {})                                                            # from before a goal could lie farther away than ghosts run
-        kept.setdefault("scouted", {})                                                         # and from before there were scouts
+        kept["scouted"] = {n: s for n, s in kept.get("scouted", {}).items() if s["fits"]}      # and from before there were scouts; where none could go this program or this machine may let them
         if "usual" not in kept:                                                                # and from before gains were measured against what is usual
             kept["usual"], ways = {}, kept["ways"].ways
             for name, w in list(ways.items()):

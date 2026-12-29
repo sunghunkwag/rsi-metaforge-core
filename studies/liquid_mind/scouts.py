@@ -1,8 +1,9 @@
 """Scouts go ahead of the mind.
 
 What comes after the farthest point can be tried out at the speed of the engine. A scout has a process of its own. It goes along a way, lives courses of moves from there in real futures that nobody watches, keeps a
-map of the places it has seen, each with the moves that lead to it, and goes on from where few have been or where most was gained. Its courses are made of what has led there: pieces of the way, the same once
-more, and hands drawn by chance and held for a while. What it finds is a way like any other: bodies are led along it, and then go on by themselves.
+map of the places it has seen, each with the moves that lead to it, and goes on from where few have been or where most was gained; or it begins a life of its own and goes always along what brings most. Its courses
+are made of what has led there: pieces of the way, the same once more, and hands drawn by chance and held for a while; half of the scouts also try pieces of what has paid in worlds with the same hands. What it
+finds is a way like any other: bodies are led along it, and then go on by themselves.
 
 A scout knows nothing of the mind, and the mind learns nothing from what a scout has seen: it learns from the way when it goes along it. What counts as one place is found out in every world by itself.
 """
@@ -112,17 +113,23 @@ def whole(way: tuple | None, long: int) -> tuple:
     return (np.concatenate(moves[::-1]), np.concatenate(ticks[::-1])) if moves else ([], np.zeros(0, int))
 
 
+def moved(log: np.ndarray) -> np.ndarray:
+    """The moves of a way, as an engine takes them."""
+    return log.astype(np.float32) / 4 if log.dtype == np.int8 else log.astype(np.int64)
+
+
 class Map:
     """Every place: the most that was gained in one life on the way to it, how long that way is, the way, how many courses have come by, and what is seen there."""
 
     def __init__(self, way: dict):
         self.code, self.places, self.vain, self.lived, self.told = None, {}, 0, 0, 0           # vain: how often it went in vain from near the end of the farthest way; told: how much had been lived when the code was made
+        self.spent, self.open = [0.] * 3, None                                                 # seconds for each way to begin; and the life from the beginning that was broken off when time was up: a chain, and how long it is
         self.lead(way)
 
     def lead(self, way: dict):
         """This is the farthest way from now on."""
         log = way["log"]
-        self.way, self.far = way, ((None, 0, log.astype(np.float32) / 4 if log.dtype == np.int8 else log.astype(np.int64), way["ticks"]), len(way["ticks"]))    # as it is kept among the ways; and as a chain
+        self.way, self.far = way, ((None, 0, moved(log), way["ticks"]), len(way["ticks"]))     # as it is kept among the ways; and as a chain
 
     def enter(self, key: bytes, total: float, long: int, way: tuple, sight: np.ndarray, count: bool = True):
         p = self.places.get(key)
@@ -154,7 +161,7 @@ class Map:
         """For keeping. What many places share is written down once."""
         while True:
             links, number = [], {}
-            for way in [self.far[0]] + [p[2] for p in self.places.values()]:
+            for way in [self.far[0]] + [p[2] for p in self.places.values()] + ([self.open[0]] if self.open else []):
                 new = []
                 while way is not None and id(way) not in number:
                     new.append(way)
@@ -164,18 +171,19 @@ class Map:
                     links.append((number.get(id(before), -1), since, x.astype(np.int16) if x.dtype.kind == "i" else np.rint(4 * x).astype(np.int8), None if n is None else np.asarray(n, np.uint8)))
                     number[id(way)] = len(links) - 1
             rows = [(k, p[0], p[1], number.get(id(p[2]), -1), p[3], p[4]) for k, p in self.places.items()]
-            out = zlib.compress(pickle.dumps((self.way, number[id(self.far[0])], self.far[1], self.code, self.vain, self.lived, self.told, links, rows), 4), 3)
+            out = zlib.compress(pickle.dumps((self.way, number[id(self.far[0])], self.far[1], self.code, self.vain, self.lived, self.told, links, rows, self.spent, self.open and (number.get(id(self.open[0]), -1), self.open[1])), 4), 3)
             if len(out) < MOST or len(self.places) < 16:
                 return out
             self.thin(len(self.places) * 2 // 3)
 
     @classmethod
     def unpack(cls, kept: bytes) -> "Map":
-        way, far, long, code, vain, lived, told, links, rows = pickle.loads(zlib.decompress(kept))
+        way, far, long, code, vain, lived, told, links, rows, *spent = pickle.loads(zlib.decompress(kept))
         self, chains = cls(way), []
         for before, since, x, n in links:
             chains.append((chains[before] if before >= 0 else None, since, x.astype(np.int64) if x.dtype == np.int16 else x.astype(np.float32) / 4, n))
-        self.far, self.code, self.vain, self.lived, self.told = (chains[far], long), code, vain, lived, told
+        self.far, self.code, self.vain, self.lived, self.told, (self.spent, on) = (chains[far], long), code, vain, lived, told, spent or (self.spent, None)
+        self.open = on and (chains[on[0]] if on[0] >= 0 else None, on[1])
         self.places = {k: [total, n, chains[at] if at >= 0 else None, seen, sight] for k, total, n, at, seen, sight in rows}
         return self
 
@@ -183,8 +191,9 @@ class Map:
 class Scout(Pack):
     """One body in one world, always the same one, that can be anywhere in it."""
 
-    def __init__(self, name: str, seed: int, way: dict | None, kept: Map | None, usual: float = 0.):
-        """way: the farthest one known in this world; usual: what a step usually takes there. The map is of no use if that is a way through another course of the world."""
+    def __init__(self, name: str, seed: int, way: dict | None, kept: Map | None, usual: float = 0., kin: tuple | None = None):
+        """way: the farthest one known in this world; usual: what a step usually takes there; kin: moves that have brought something in worlds with the same hands. The map is of no use if that is a way through
+        another course of the world."""
         if kept is not None and way is not None and (way["root"], way["seed"]) != (kept.way["root"], kept.way["seed"]):
             if way["best"] > kept.way["best"]:
                 kept = None
@@ -193,13 +202,15 @@ class Scout(Pack):
         first = way or (kept and kept.way)
         super().__init__(name, 1, 1, seed, 24, first and {**first, "early": 1., "ends": True}, usual=usual)
         self.road, self.d, self.new, self.sample, self.path, self.paces, self.seen = None, np.random.default_rng([seed, 7]), True, [], [], [], []
-        self.fits = bool(self.n == 1 and not self.masks and not self.led and getattr(self.engine, "splits", False) and hasattr(self.engine, "futures"))
+        self.walks = bool(getattr(self.engine, "walks", False))                                # no futures there: every course is really gone, one after the other
+        self.fits = bool(self.n == 1 and not self.masks and not self.led and (self.walks or getattr(self.engine, "splits", False) and hasattr(self.engine, "futures")))
         none = {"root": self.root, "seed": self.seeds[0], "players": 1, "body": 0, "log": np.zeros((0, 1) if self.buttons else (0, 1, self.joints), np.int16 if self.buttons else np.int8),
                 "ticks": np.zeros(0, np.uint8), "sums": np.zeros(0, np.float32), "best": 0., "over": False, "usual": self.usual}
         self.map = kept or Map(way or none)
         self.fresh = kept is None or way is not None and way["best"] > kept.way["best"]        # whether there is a way whose places are not on the map yet
         if self.fresh and way is not None:
             self.map.lead(way)
+        self.kin = kin if kin is None else [moved(log) for log in kin if (log.dtype.kind == "i" and log.dtype != np.int8) == bool(self.buttons) and (int(log.max(initial=0)) < self.fingers if self.buttons else log.shape[1:] == (1, self.joints))]
 
     def go(self, way: tuple | None, long: int, look: bool = False):
         """To a place, from the beginning of the world."""
@@ -218,10 +229,10 @@ class Scout(Pack):
     def courses(self, rest: np.ndarray | None) -> np.ndarray:
         """(MANY, LONG, 1[, joints]). rest: what is left of the course that it has just gone on along: that is one of them, and some others begin like it."""
         d, past = self.d, np.stack(self.path[-256:]) if self.path else self._hands(1)
-        o, out = len(past), []
+        o, out, else_ = len(past), [], [] if self.kin is None else [x for x in [moved(self.map.way["log"])] + self.kin if len(x) > 8]
         for k in range(MANY):
             x, t = np.concatenate([past, np.zeros((LONG, *past.shape[1:]), past.dtype)]), 0
-            hold, (chance, piece, again) = 2. ** d.integers(0, 6), np.cumsum(d.random(3) * (1, .6 * (len(self.path) > 8), .6 * (len(self.path) > 8)))
+            hold, (chance, piece, again) = 2. ** d.integers(0, 6), np.cumsum(d.random(3) * (1, .6 * (len(self.path) > 8 or bool(else_)), .6 * (len(self.path) > 8)))
             if rest is not None and len(rest) and k < MANY // 4:
                 t = int(d.integers(0, len(rest) + 1)) if k else len(rest)
                 x[o:o + t] = rest[:t]
@@ -230,9 +241,10 @@ class Scout(Pack):
                 if u < chance:                                                                 # a hand by chance, held for a while
                     n = int(min(d.geometric(1 / hold), left))
                     x[o + t:o + t + n] = self._hands(1)
-                elif u < piece:                                                                # a piece of the way that has led here
-                    a = int(d.integers(0, len(self.path)))
-                    c = self.path[a:a + int(min(d.geometric(1 / 16), left))]
+                elif u < piece:                                                                # a piece of the way that has led here, or of what has brought something elsewhere
+                    c = else_[d.integers(len(else_))] if else_ and (len(self.path) <= 8 or d.random() < .5) else self.path
+                    a = int(d.integers(0, len(c)))
+                    c = c[a:a + int(min(d.geometric(1 / 16), left))]
                     n = len(c)
                     x[o + t:o + t + n] = c
                 else:                                                                          # the same once more, as whoever walks
@@ -270,29 +282,64 @@ class Scout(Pack):
         if self.fresh and len(m.way["log"]):
             self._along()
         while time.monotonic() < until:
-            near = m.way["best"] > 0 and (d.random() < .5 or not m.places)
-            if near:                                                                           # from the farthest way, some moments before its end: by a law that knows no scale, and the oftener in vain, the earlier
+            can = [m.way["best"] > 0, bool(m.places), True]                                    # three ways to begin, each of which gets as much time
+            kind = min((k for k in range(3) if can[k]), key=lambda k: (m.spent[k], -k))
+            if kind == 0:                                                                      # from the farthest way, some moments before its end: by a law that knows no scale, and the oftener in vain, the earlier
                 way, long = m.far
                 long = int(max(0, long - 4 * 2 ** min(m.vain / 4, 12) / (1 - d.random())))
-            elif m.places:                                                                     # from where few have come by, and rather from where much has been gained
+            elif kind == 1:                                                                    # from where few have come by, and rather from where much has been gained
                 places = list(m.places.values())
                 much = np.array([p[0] for p in places])
                 w = np.array([p[3] ** -.5 for p in places]) * np.exp(BENT * (much - much.min()) / max(np.ptp(much), 1e-9))
                 p = places[d.choice(len(places), p=w / w.sum())]
                 way, long = p[2], p[1]
                 p[3] += MANY
-            else:
-                way, long = None, 0
+            else:                                                                              # and one whole life from its beginning, always along what brings most: where every step brings something, nothing does more
+                way, long = m.open or (None, 0)
             began, far = time.monotonic(), m.way["best"]
             self.go(way, long)
             starts += 1
-            self._go_on(way, min(until, time.monotonic() * (1 + STAY) - STAY * began), until)
-            if near:
+            stays = until if kind == 2 and not self.walks else min(until, time.monotonic() * (1 + STAY) - STAY * began)
+            end = self._walk(way, stays, until) if self.walks else self._go_on(way, stays, until, kind == 2)
+            if kind == 2:
+                m.open = None if self.done[0] or self.walks else (end, len(self.path))
+            m.spent[kind] += time.monotonic() - began
+            if kind == 0:
                 m.vain = 0 if m.way["best"] > far else m.vain + 1
         m.thin()
         return {"lived": m.lived - lived, "starts": starts, "places": len(m.places), "gained": m.way["best"] - before}
 
-    def _go_on(self, way: tuple | None, stays: float, until: float):
+    def _walk(self, way: tuple | None, stays: float, until: float) -> tuple:
+        """Where the world cannot be split: one course after the other, wherever they lead."""
+        m, i = self.map, 0
+        while not self.done[0] and time.monotonic() < (stays if i >= ROUNDS * 4 else until):
+            if i % MANY == 0:
+                courses = self.courses(None)
+            x, stood, i, met = courses[i % MANY], len(self.path), i + 1, []
+            for t in range(LONG):
+                sight = self._moment(x[t], 1)[0]
+                self.path.append(x[t])
+                self.paces.append(1)
+                if self.done[0]:                                                               # the last sight of a life may be that of the next one
+                    break
+                met.append((fine([s[None, None] for s in leaves(sight, [])])[0, 0], float(self.total[0]), stood + t + 1))
+            m.lived, chain = m.lived + LONG, (way, stood, x, None)
+            if met:
+                self._met([(*s, chain) for s in met])
+            way = chain
+            if self.best[0] > m.way["best"] + 1e-3 * abs(m.way["best"]):
+                self._write_down(way)
+        return way
+
+    def _met(self, met: list):
+        """What the scout has really gone through comes on the map: sight, what had been gained, how long the way was, and the way."""
+        m = self.map
+        self._sampled(np.stack([s[0] for s in met]))
+        for key, (sight, sum_, long, chain) in zip(m.code(np.stack([s[0] for s in met])), met) if m.code is not None else ():
+            m.enter(key, sum_, long, chain, sight)
+
+    def _go_on(self, way: tuple | None, stays: float, until: float, greedy: bool = False) -> tuple:
+        """Where it can: many courses at once, and on along one of them. Gives back the way to where it has come."""
         m, d, rest, i = self.map, self.d, None, 0
         while not self.done[0] and time.monotonic() < (stays if i >= ROUNDS else until):
             i += 1
@@ -328,8 +375,10 @@ class Scout(Pack):
             k = int((top + 1e-9 * d.random(MANY)).argmax())
             if top[k] > m.way["best"] + 1e-3 * abs(m.way["best"]) and top[k] > 0:              # farther than ever
                 n = int(at[k])
-            elif top[k] > self.total[0] + 1e-6 and d.random() < .7:
+            elif top[k] > self.total[0] + 1e-6 and (greedy or d.random() < .7):
                 n = int(min(at[k], max(1, end[k] // 2 if dead[k] else LONG // 2)))
+            elif greedy and np.ptp(total[~dead, -1]) > 1e-6 if (~dead).sum() > 1 else False:   # every step takes something: along what takes least
+                k, n = int(np.where(dead, -np.inf, total[:, -1]).argmax()), LONG // 2
             else:                                                                              # to where fewest have come by
                 k, n = divmod(int((rare * (1 + .1 * d.random(rare.shape))).argmax()), LONG)
                 n += 1
@@ -343,11 +392,10 @@ class Scout(Pack):
                 if not seen:
                     met.append((fine([s[None, None] for s in leaves(sight, [])])[0, 0], float(self.total[0]), stood + t + 1, way))
             if met:                                                                            # there only what the scout has really gone through is on the map
-                self._sampled(np.stack([s[0] for s in met]))
-                for key, (sight, sum_, long_, chain) in zip(m.code(np.stack([s[0] for s in met])), met) if m.code is not None else ():
-                    m.enter(key, sum_, long_, chain, sight)
+                self._met(met)
             if self.best[0] > m.way["best"] + 1e-3 * abs(m.way["best"]):
                 self._write_down(way)
+        return way
 
     def _write_down(self, way: tuple):
         """Nobody has gained more here in one life."""
@@ -368,10 +416,10 @@ def scout(pipe, nice: int, place: str):
     Brood.here = Brood()
     try:
         while (job := pipe.recv()) is not None:
-            name, seed, way, usual, kept, seconds = job
+            name, seed, way, usual, kept, seconds, *kin = job
             body, answer = None, {"name": name, "fits": True}
             try:
-                body = Scout(name, seed, way, Map.unpack(kept) if kept else None, usual)
+                body = Scout(name, seed, way, Map.unpack(kept) if kept else None, usual, *kin)
                 if body.fits:
                     was = body.map.way["best"]
                     answer.update(body.session(seconds))
@@ -423,11 +471,11 @@ class Scouts:
     def idle(self) -> bool:
         return any(o is None for o in self.out)
 
-    def send(self, name: str, seed: int, way: dict | None, usual: float, kept: bytes | None, seconds: float):
+    def send(self, name: str, seed: int, way: dict | None, usual: float, kept: bytes | None, seconds: float, kin: tuple | None = None):
         i = self.out.index(None)
         self.out[i] = name, time.monotonic() + seconds + 300
         try:
-            self.pipes[i].send((name, seed, way, usual, kept, seconds))
+            self.pipes[i].send((name, seed, way, usual, kept, seconds, kin))
         except OSError:
             pass                                                                               # heard will find out
 
