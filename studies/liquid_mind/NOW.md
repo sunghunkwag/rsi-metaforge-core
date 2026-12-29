@@ -98,7 +98,7 @@ leaves a smaller copy in parts, `home`, that can be put on `liquid-mind/life` as
 second device that stops wherever two devices meet; how fast real T4s are, nobody has measured. There the mind has up to 384 bodies and learns from 64 stretches at once on each GPU. Once it lives there, that is the life;
 what goes on here serves to try changes.
 
-**Next.** The life has gone on from chapter 2936, the newest that is pushed, to chapter 3088. Out since the push of chapter 2774, all of it in `TRIALS.md`:
+**Next.** The life has gone on from chapter 2936, the newest that is pushed, to chapter 3146. Out since the push of chapter 2774, all of it in `TRIALS.md`:
 
 * *A course of moves, changed every few moments* for the best of eight that were really lived: -.011 (.114) spreads in 25 worlds. This first trial was ended early, after 28 of its 52 worlds, and the second was not begun.
 * *Goals of one's own, tried for real* as points are: +.064 (.071) and +.053 (.057) spreads nearer in two times 52 worlds.
@@ -112,8 +112,10 @@ what goes on here serves to try changes.
 *The way back to where the mind has been farthest* turns again since chapter 2917. It is the one loop in which a visit begins where an earlier one ended, and it was all but blocked since chapter 876: the library of ways
 was full, and a way gone along once in vain was forgotten. Now none is forgotten on which something was gained, and 504 forgotten ways out of older checkpoints that still lead where they led are back. Since chapter 3047
 up to sixteen ways, one of a family, are *undertakings*: what has just been brought farther is gone along again and again until six goings in a row have brought nothing. Long ways are gone through outside the rounds, so
-that nobody sits and waits meanwhile. Three coins inside the life decide what comes next, each the other's trial: hands that are let go at the very end of the way, packs that all play there and try their hands out for
-real, and packs that stay for as long as their way becomes longer. After 55 goings none of them was decided.
+that nobody sits and waits meanwhile. Since chapter 3096 a pack can also go back *within its visit*: when the life in which it was led is over in all of its copies, it returns in the same clothes to the farthest point,
+so that a second try knows what the first has learned. Four coins inside the life decide what comes next, each the other's trial: hands that are let go at the very end of the way, packs that all play there and try their
+hands out for real, packs that stay for as long as their way becomes longer, and packs that go back within the visit. After 170 goings the second was ahead once by more than twice the error (a going made the logarithm of
+the best larger by .28 and not by .06, +.22 (.10)); the goings since chapter 3096 are its second trial. The others are open.
 
 *Living and learning no longer wait for each other*, since chapter 2936 (`--again 0`, the rule that two T4s have, and the default now) and wholly since chapter 3047, when the learners began to get one update as soon as
 less than two lie before them. Here every stretch was learned from four times, and the life stood still for more than a third of every chapter until the learners had done. Now a stretch is learned from as often as the

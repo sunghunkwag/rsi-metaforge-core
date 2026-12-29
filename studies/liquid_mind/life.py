@@ -188,9 +188,10 @@ class Life:
         family, name = (way["family"], way["name"]) if under else self.choose()
         if starts and not under:
             way = self.ways.some(family, self.dice, busy)
-        if way is not None:                                                                    # three coins, each the other's trial: whether hands are let go at the very end, whether all play there and try hands out for real, and whether they stay for as long as the way goes farther
-            name, ends, plays, stays = way["name"], *(bool(self.dice.random() < .5 and ok) for ok in (not way["over"], way["best"] > 0, way["best"] > 0))
-            way, gone = {**way, "ends": ends}, {"chapter": self.count["chapter"], "name": name, "number": way["number"], "ends": ends, "plays": plays, "stays": stays, "hot": way["tries"] == 0, "under": under, "over": way["over"], "best": way["best"],
+        if way is not None:                                                                    # four coins, each the other's trial: whether hands are let go at the very end, whether all play there and try hands out for real, whether they stay for as long as the way goes farther
+            name, ends, plays, stays, returns = way["name"], *(bool(self.dice.random() < .5 and ok) for ok in (not way["over"], *3 * (way["best"] > 0,)))
+            way = {**way, "ends": ends, "returns": returns}
+            gone = {"chapter": self.count["chapter"], "name": name, "number": way["number"], "ends": ends, "plays": plays, "stays": stays, "returns": returns, "hot": way["tries"] == 0, "under": under, "over": way["over"], "best": way["best"],
                                                 "long": len(way["ticks"])}
         players, (slow, ram) = way["players"] if way else self.known.get(name, 1), self.known.get(family, (.001, 30.))
         most = min(room, 32)
@@ -315,7 +316,7 @@ class Life:
             if isinstance(told, dict) and "way" in told and self.times.get("! " + p["name"], 0) < 3:
                 self.note(**self.ways.meet(p["name"], p["family"], p.get("back"), told, bool(p.get("back"))))
                 if p.get("gone"):
-                    self.ways.come({**p["gone"], "stretches": p["windows"], "looks": bool(p.get("looks")), "one": p["litter"] == p["worlds"], "worlds": p["worlds"]})
+                    self.ways.come({**p["gone"], "stretches": p["windows"], "looks": bool(p.get("looks")), "one": p["litter"] == p["worlds"], "worlds": p["worlds"], "returned": told.get("returned", 0)})
                     self.note(**{"undertaken" if p["gone"].get("under") else "gone_on": self.ways.gone[-1]["farther"]})    # how many of those that went a way have made it longer
         self._close(gone)
 
@@ -625,7 +626,7 @@ class Life:
         s["lives"][rows] += jump
         s["pace"][rows] += (dt - s["pace"][rows]) * np.maximum(1 / (s["age"][rows] + 1), 1 / 8) * ~now["flew"][rows]
         x = {"rows": rows, "dt": dt, "gain": gain, "cost": cost, "ended": ended, "jump": jump, "dead": dead, "count": now["count"][rows], "sure": ~jump & (s["age"][rows] > s["sights"][rows] // PIECES + 2)}
-        self.looking = [p for p in packs if p.get("looks") and s["age"][p["at"][0]] % seldom(p) == LOOK - 1 and not s["lent"][p["at"]].any()]
+        self.looking = [p for p in packs if p.get("looks") and s["age"][p["at"][0]] % seldom(p) == LOOK - 1 and not (s["lent"] | now["flew"])[p["at"]].any()]
         # each mind that is present takes care of its bodies
         for who in np.unique(s["who"][rows]).tolist():
             i = np.flatnonzero(s["who"][rows] == who)
@@ -1260,6 +1261,9 @@ class Life:
             p["sums"][int(kin[i])].once(r, f["keys"][i], w["piece"][pt, b, c], since)
         self._used(p, p.pop("asked", -T))
         self._fates(p)
+        if p["rests"] is not None and p.get("gone", {}).get("returns"):                        # the life in which they were led is held on to for as long as one of them still lives it
+            over = self.now["past"][p["at"]].reshape(p["worlds"], -1).all(1)
+            p["rests"] = np.where(over & ~over.all(), p["rests"].min() - 1, p["rests"])
         s["k"][p["at"]] += 1
         self.times[p["family"]][1] += T * p["n"] * p["stride"]
         p["t"], at = 0, p["at"][mine]

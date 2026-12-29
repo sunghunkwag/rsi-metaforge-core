@@ -116,10 +116,15 @@ def helper(pipe, name: str, seats: int, pieces: int, hand: int):
             try:
                 for i in np.frombuffer(order, np.int32, offset=4).tolist():
                     now["busy"][hand] = i                                                      # should this be the last thing the helper does, the mind knows where not to go
-                    began, pack, at = time.perf_counter(), packs[i], seats_of[i]
+                    began, pack, at = time.perf_counter(), packs.get(i), seats_of[i]
+                    if pack is None:                                                           # it broke down on its way back
+                        spent.append(None)
+                        continue
                     moves = None if pack.age == 0 else (np.maximum(now["finger"][at], 0) if pack.buttons else (now["turn"][at, :pack.joints].astype(np.float32) - 4) / 4)
                     try:
                         pack.step(moves, now, at)
+                        if pack.met is not None:                                               # it goes back to where it has been farthest, whenever nobody waits for this helper
+                            flying[i] = pack
                         spent.append(time.perf_counter() - began)
                     except Broken:                                                             # nothing but its own worlds has gone
                         spent.append(None)

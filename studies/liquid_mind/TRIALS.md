@@ -628,3 +628,14 @@ The same as the life has it, connections made by the weights of 100 updates befo
 * **The library gets a twentieth of the time.** Its search took .13 of all time of the main program, sixteen sets of connections through the last stretch of four bodies, for one sheet of one body in a chapter that
   foresaw .029 better with what others had learned; 212 of its 240 entries have never helped anybody. It goes on, for one or two bodies in a chapter, and those with others going on beside them take turns with those who
   foresee worst.
+* **Going back within a visit** (`returns` in `worlds.py`, a fourth coin). In eight of twelve packs that had been led and gained something the life in which they were led was soon over, and the rest of the visit was
+  lived from the beginning of the game: one try at the spot that nobody had passed yet, and then hundreds of moments elsewhere. Where this coin falls so, a pack goes back as soon as that life is over in all of its
+  copies, no sooner than sixteen moments after it has come: in the same clothes, to where the mind has been farthest, by now perhaps in this very visit, and the oftener it was in vain, the earlier the hands are let go.
+  It flies there outside the rounds, and for the mind that is a moment in which nothing comes. So one visit tries the same spot several times, and the second try knows what the first has learned. In Pacman, Hopper,
+  NetHackScout, NetHackEat with the whole keyboard, a racetrack, backgammon, Craftax-Classic and MetaWorld Soccer every return came to the very sums that its way tells. In a small life Craftax-Classic went from 4.8 to
+  5.3 in one going with four returns. In the life since chapter 3096.
+* **170 goings** (chapters 2919 to 3080, before that coin). The way was longer afterwards after .50 of the 50 in which hands were tried out for real and after .29 of the 56 without (+.21 (.09)); but in many families no
+  hand can be tried out for real, and in those where it can be done it is .50 of 50 and .32 of 22 (+.18 (.12)). The coin for `plays` alone, in the same families: .51 of 37 and .37 of 35 (+.14 (.12)), and a going made the
+  logarithm of the best larger by .28 and by .06 (+.22 (.10)). That is ahead by more than twice the error once; the goings after chapter 3096 are the second trial. Let go at the very end or before it: .54 of 72 and .54
+  of 79. Staying as long as the way becomes longer: .27 of 11 and .46 of 13 (-.19 (.20)). Undertakings have not been more fruitful than other goings: .20 of 10 and .50 of 14 (-.30 (.19)). DogTrot went from 4.2 to 18.9,
+  MetaWorld Soccer from 470 to 1,840, HumanoidStandup from 91,524 to 120,223, QuadrupedWalk from 48 to 74, Bowling from 21 to 28.
