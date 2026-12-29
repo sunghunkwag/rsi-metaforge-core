@@ -279,10 +279,9 @@ class Grasp:
         # how much has to be seen of a word before it counts is found out as well: as much as lets either half of the past foretell the other one best
         halves, got = [of(0, 1), of(2, 3)], torch.zeros(len(HOLDS))
         for (a, y), (a_, y_) in (halves, halves[::-1]):
-            size, turn = torch.linalg.eigh(a)
-            y, y_ = turn.T @ (y / wide.float()), y_ / wide.float()
+            y, y_ = y / wide.float(), y_ / wide.float()
             for i, much in enumerate(HOLDS):
-                x = turn @ (y / (size + 2 * much).unsqueeze(1))
+                x = torch.cholesky_solve(y, torch.linalg.cholesky(a + 2 * much * eye))
                 got[i] += (x * (2 * y_ - a_ @ x)).sum()
         hold = HOLDS[int(got.argmax())]
 

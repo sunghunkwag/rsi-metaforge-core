@@ -730,10 +730,11 @@ The same as the life has it, connections made by the weights of 100 updates befo
 * **Where the rest of the hand gets lost.** Every level has 128 numbers, and the first 32 of them are kept for what is seen through the hand. In 18 of those worlds, half of them of pictures, the other 96 hold .58 to
   .78 of what sets copies apart that have parted, and the mind foretells nothing of that in pictures (-.004 / -.004 / -.003) and next to nothing in numbers (.025 / .008 / .004). Of the 32 it foretells .049 / .040 /
   .028 and .204 / .166 / .151 with the new law, where it was .032 / .014 / .013 and .107 / .099 / .093 with the one before.
-* **The hand in its place: out, on recordings and without a trial.** What a hand does may be another thing in another place, so what hands have done was remembered with how the body stood, and told again where it
-  stands like that. Three forms of it in the 32 numbers of the hand, in 52 worlds: a whole law of that kind fell behind in worlds of numbers (-.084 (.025) for copies that live, -.049 (.016) for tried hands) and
-  gained nothing in pictures (-.002 (.022), +.013 (.018)); as a remainder beside the law it brought -.002 (.020) and +.025 (.014) in pictures, +.007 (.018) and -.004 (.011) in numbers. A fourth form over all 128
-  numbers, learned from where tried hands have led, foretold the ends of the next tried hands better than the mind does (.071 / .077 / .085 against -.169 / -.077 / -.061 in pictures, .193 / .135 / .104 against .118
-  / .098 / .092 in numbers); but asked about copies that live on, it tells at most .012 of the other 96 numbers in pictures after 4 and 8 moments, and less than nothing after 16.
+* **The hand in its place: out, on recordings and without a trial.** What a hand does may be another thing in another place, so what hands have done was remembered with how the body stood, and told again where it stands
+  like that. Three forms of it in the 32 numbers of the hand, in 52 worlds: a whole law of that kind fell behind in worlds of numbers (-.084 (.025) for copies that live, -.049 (.016) for tried hands) and gained nothing
+  in pictures (-.002 (.022), +.013 (.018)); as a remainder beside the law it brought -.002 (.020) and +.025 (.014) in pictures, +.007 (.018) and -.004 (.011) in numbers. A fourth form over all 128 numbers, learned from
+  where tried hands have led, foretold the ends of the next tried hands better than the mind does (.071 / .077 / .085 against -.169 / -.077 / -.061 in pictures, .193 / .135 / .104 against .118 / .098 / .092 in numbers);
+  but asked about copies that live on, it tells at most .012 of the other 96 numbers in pictures after 4 and 8 moments, and less than nothing after 16. A straight law of all 128 that is learned within the visit from
+  copies that part themselves tells no more of them (at most .001 in pictures and .006 in numbers): what the hand does there is no sum of its moves.
 * **Two more that brought nothing, on the same recordings.** A course in time of its own for every trace of every finger (+.002 to +.005 in 7 worlds). And a sight that leaves out what strays by itself: far worse in
   worlds of pictures (-.098 (.034) to -.254 (.053)).
