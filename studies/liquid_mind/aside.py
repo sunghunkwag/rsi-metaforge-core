@@ -229,7 +229,7 @@ def seen_anew(memory: Memory, kept: dict | None = None):
         litters.setdefault(first.get(v, v), []).extend(ks.values())
     for rs in litters.values():
         grasp_all(rs, unpack)
-        known, all_ = known + sum("glance" in r for r in rs), all_ + len(rs)
+        known, all_ = known + sum("whole" in r for r in rs), all_ + len(rs)
     print(f"{all_} stretches of {len(litters)} bodies are seen anew, {known} of them with what the sight gave as a whole", flush=True)
 
 
@@ -305,7 +305,7 @@ class Reading:
             if self.older is None and (mine := [r for (v, _), r in part["stretches"].items() if v in visits]):
                 grasp_all(mine, unpack)
         if self.older is None:
-            print(f"{sum('glance' in r for r in part['stretches'].values())} of {len(part['stretches'])} stretches have kept what the sight gave as a whole", flush=True)
+            print(f"{sum('whole' in r for r in part['stretches'].values())} of {len(part['stretches'])} stretches have kept what the sight gave as a whole", flush=True)
         put_on(self.mind, slow)
         self.mind.eval().requires_grad_(False)
         self.learner, self.ends, self.sights, self.left_by, self.spread, self.lost = Learner(self.mind), {}, {}, {}, {}, 0

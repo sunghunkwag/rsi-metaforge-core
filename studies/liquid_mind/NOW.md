@@ -62,9 +62,12 @@ worse. `far` is how much of what changes is foreseen far ahead, against an oracl
 
 **What stays**, each decided by two trials (`TRIALS.md` has all of it, and everything that is out):
 
-* *All that was tried teaches what the hand does* (`_taught` in `life.py`, `Grasp.tried` in `grasp.py`). The law of the hand is learned from every moment of all eight tried hands, and not only of the one that is carried
-  through. In two times 52 worlds that neither copy had met: `told` +.036 / .033 / .030 (.011) and +.036 / .038 / .038 (.011), `found` +.042 / .039 / .036 (.013) and +.044 / .046 / .046 (.013), `hand` from .016 / .009 /
-  .007 to .025 / .013 / .013 and from .015 / .009 / .007 to .025 / .019 / .015.
+* *The law of the hand learns from nothing but what sets hands apart* (`Grasp` in `grasp.py`, `_taught` in `life.py`), since chapter 3389. Hands that are tried out from the same moment on, and copies that part,
+  differ in nothing but their hands; and whatever a sight gives as a whole counts beside its pieces. In two times 52 worlds that neither copy had met: `told` +.044 / .042 / .042 (.014) and +.045 / .044 / .042
+  (.014), `found` +.053 / .051 / .051 (.017) and +.054 / .052 / .050 (.017), `hand` from .034 / .023 / .019 to .052 / .034 / .030 and from .045 / .027 / .023 to .061 / .039 / .035, `rank` +2.9 / 2.8 / 2.9 (.9) and
+  +3.0 / 3.0 / 2.2 (.6). In worlds of pictures, where the hand had been as good as dead since the beginning, `hand` has doubled and is still little: .028 / .015 / .013 and .033 / .018 / .017.
+* *All that was tried teaches it* (`_taught` in `life.py`): every moment of all eight tried hands, and not only of the one that is carried through. Before the law above, in two times 52 worlds: `told` +.036 / .033 /
+  .030 (.011) and +.036 / .038 / .038 (.011), `hand` from .016 / .009 / .007 to .025 / .013 / .013 and from .015 / .009 / .007 to .025 / .019 / .015.
 * *Hands are tried out for real* (`_try_out` in `life.py`). Every sixteen moments copies of the whole world that nobody watches live each of the eight hands a body thinks of for sixteen moments. The one that has brought
   most is taken up and carried through, and all of it teaches the habit. +.44 (.08) and +.49 (.08) spreads more of what a stretch brings than with habits alone; in the first two stretches +.71 (.13) and +.53 (.12). Half
   of the packs go without.
@@ -104,12 +107,7 @@ Pieces of what has paid in worlds with the same hands are tried by half of the s
 
 **Next.** The life has gone on from chapter 3389, the newest that is pushed. `TRIALS.md` has all that was tried.
 
-* *The hand in worlds of pictures, first form: out.* There `hand` is about 0. A law learned from nothing but what sets eight hands apart that began at the same moment, which also reads 45 smooth sums over the whole
-  picture, told .15 (.02) of what the next eight hands would do differently where the law of today tells -.02 (.04), on recordings of 22 worlds of pictures. In the mind it brought nothing: two copies learned 200 updates
-  from the same stretches, one with each law, and were read in 52 worlds that neither had met: `told` +.001 / -.000 / -.001 (.009 / .008 / .008), `found` -.002 / -.003 / -.003 (.010 / .009 / .009), `hand` -.001 / -.000 /
-  -.001 (.002). It failed the first trial, so no second one was run.
-* *Why it was too weak*, on the same recordings: what it foretold went the right way but was far too small, and it believed itself by half where it could have been believed almost wholly. The next law finds out within
-  the visit how much must be seen of a finger before it counts, believes itself as far as its forecasts have come true, and is taught by copies that part while they live as well as by hands that were tried out. It comes
-  to its first trial next.
+* *Most of the hand is not seen through the hand.* Of what sets copies apart .58 to .78 lies in the 96 numbers of a level that are not kept for the hand, and of that next to nothing is foretold, in worlds of
+  pictures and of numbers alike. That is the next thing to mend, and hope, which told less of what comes in both trials of the new law, is to be watched.
 * *More hands.* In a loop without a mind 24 tried hands bring more than eight in 13 of 14 worlds, and hands that are held three times as long are far ahead where something has to be reached. Next, where an engine is
   quick.

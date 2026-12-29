@@ -186,8 +186,8 @@ class Learner:
         own = mind.latents(torch.cat([x.flatten(0, 1), x_far, e["x"]]), torch.cat([stir.flatten(0, 1), torch.zeros_like(x_far), e["stir"]]))    # all in one, for the encoders measure what they are shown
         own, theirs = own[:, :many + far], own[:, many + far:]
         d = torch.zeros(many + far + 1, MINE, device=own.device).index_add(0, b["on"], b["shows"]).index_add(0, b["off"], b["shows"], alpha=-1)
-        shown = d[:many].view(T + 1, bodies, MINE).cumsum(0).flatten(0, 1)
-        y = mind.through(own, torch.cat([shown, d[many:-1]]), torch.cat([b["grasped"][:bodies].repeat(T + 1), b["grasped"][bodies:]]))
+        shown = (d[:many].view(T + 1, bodies, MINE).cumsum(0) + b["whole"]).flatten(0, 1)
+        y = mind.through(own, torch.cat([shown, d[many:-1] + b["far_whole"]]), torch.cat([b["grasped"][:bodies].repeat(T + 1), b["grasped"][bodies:]]))
         if "ends" in b:
             row = e["at"].repeat_interleave(GHOSTS)
             shown = shown[row + bodies] + torch.zeros(len(row), MINE, device=own.device).index_add(0, e["to"], b["shows"][e["new"]]).index_add(0, e["of"], b["shows"][e["old"]], alpha=-1)

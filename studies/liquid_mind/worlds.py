@@ -31,7 +31,7 @@ FIELD = 12                              # a picture fills at most FIELD x FIELD 
 WHERE = 20                              # numbers that say where a piece lies
 FINGERS = 128                           # fingers a body can choose from in one moment
 TURNS = 320                             # and the most joints a body may have; those not under the fingers stay as they are
-GLANCE, WHOLES = 496, 2                 # so many numbers a picture, a board or a page of signs gives as a whole; and so many of them are taken in like that
+WHOLE, WHOLES = 48, 2                   # so many numbers a picture, a board or a page of signs gives as a whole; and so many of them are taken in like that
 AGAIN = 16                              # no sooner than so many moments after it has come there does a pack go back once more to where it has been farthest
 
 OWNER = None                            # the process whose pack an engine belongs to, where that is not this one
@@ -268,165 +268,59 @@ class Symbols:
         return np.stack([self.BITS[chars], self.BITS[colours], x[..., 2:].repeat(8, -1)], -1).reshape(len(raw), PIECE)
 
 
-class Glance:
-    """What no piece shows by itself: the whole of a picture, a board or a page of signs, at every moment. How much there is of everything of one kind (a colour, a mark, a sign), and where its middle lies. Of
-    pictures also: by how much all of it has been shifted; which way things move in it, small ones and large ones, as the eye of a fly tells it (what lay here before times what lies beside it now, less the other way
-    round: what stands still counts nothing); where the weight of every colour lies, and that of what has just changed. What shifts and moves is told in sums that fade as well. Every number is shown against its own
-    past in this visit, as readings are, in steps of a thirty-second of its spread.
+def _smooth(rows: int, cols: int) -> np.ndarray:
+    """Fifteen functions of the place on a sheet that change little from one point to the next, (15, rows, cols): the same everywhere; growing downwards, or across; their squares and their product; and nine wide hills."""
+    parts = []
+    for n in (rows, cols):
+        u = np.linspace(-1, 1, n) if n > 1 else np.zeros(1)
+        parts.append([np.ones(n), u, u * u, *(np.exp(-((u - m) / .4) ** 2) for m in (-2 / 3, 0., 2 / 3))])
+    down, across = parts
+    return np.stack([np.outer(down[i], across[j]) for i, j in [(0, 0), (1, 0), (0, 1), (2, 0), (0, 2), (1, 1)] + [(i, j) for i in (3, 4, 5) for j in (3, 4, 5)]]).astype(np.float32)
 
-    Which kinds there are every visit finds out for itself: what comes into sight first has a kind of its own, the most frequent first; what comes when none is left goes to the kind that is most like it. All copies
-    of a body call them by the same names, also after they have parted: what one of them has learned about a kind holds for the others."""
 
-    SIZE, KINDS, CELLS, FADES = FIELD * EDGE, 125, 8 ** 3, np.array([4., 32., 256.], np.float32)    # a colour is told in eight steps of each of its layers
-    DIGITS = np.stack(np.unravel_index(np.arange(8 ** 3), (8, 8, 8)), 1)
-    RAMP = ((np.arange(SIZE) - (SIZE - 1) / 2) / (SIZE / 2)).astype(np.float32)
-    DOWN, ACROSS, WINDOW = np.repeat(RAMP, SIZE), np.tile(RAMP, SIZE), (np.hanning(SIZE)[:, None] * np.hanning(SIZE)).astype(np.float32)
-    GREY, NEAR = np.array([.35, .4, .25], np.float32), np.r_[0:SIZE // 4 + 1, -(SIZE // 4):0]                                              # shifts by up to a quarter of the picture are looked for
+class Whole:
+    """What no piece shows by itself: the whole of a picture, a board or a page of signs. A small thing that is moved leaves one piece and comes into another, and no row of any piece tells that it is still the same. But
+    how much of a colour there is in the whole picture, weighed by where it lies, slides along with it. So each of three colours is summed up fifteen times, each time weighed by another smooth function of the place, in steps
+    of a byte. What else moves in the picture moves these sums as well; which of them answer to the hand is told by hands that were tried out from the same moment on (see Grasp.tried)."""
 
-    def __init__(self, sheets: list, bodies: int, twin=None):
-        """twin: the first of all copies of a body, for each of them; -1 for whoever is alone."""
-        self.like = np.arange(bodies) if twin is None else np.where(twin >= 0, twin, np.arange(bodies))    # by whose names a body calls what it sees
-        self.of = [i for i, (_, sheet) in enumerate(sheets) if not isinstance(sheet, Readings)][:WHOLES]
-        many = (bodies, len(self.of))
-        self.kind, self.born = np.full((*many, self.CELLS), -1, np.int16), np.full((*many, self.KINDS), -1, np.int16)    # to which kind everything belongs, and with what each of them began
-        self.mid, self.gone, self.flow = np.zeros((*many, self.KINDS, 2), np.float32), np.zeros((*many, 3, 2), np.float32), np.zeros((*many, 48), np.float32)
-        self.old = np.zeros((*many, 3, self.SIZE ** 2), np.uint8) if any(isinstance(sheets[i][1], Picture) for i in self.of) else None    # the last picture, in the colours of this visit
-        self.mean, self.var, self.seen = np.zeros((*many, GLANCE), np.float32), np.zeros((*many, GLANCE), np.float32), 0
-        self.last, self.known = np.zeros((bodies, WHOLES * GLANCE), np.int8), {}               # known: what is reckoned from the last picture
-        self._scenes(bodies)
+    PLAN = _smooth(FIELD * EDGE, FIELD * EDGE).reshape(-1, FIELD, EDGE, FIELD, EDGE).transpose(0, 1, 3, 2, 4).reshape(15, -1)    # of a picture, point by point as its pieces hold them
 
-    def _scenes(self, bodies: int):
-        """The first picture as every body saw it last, each of its points by the name of its colour; by how much all of it had slid since the sight before; and whose sight had not come then."""
-        self.scene, self.slid, self.behind = None if self.old is None else np.zeros((bodies, self.SIZE ** 2), np.uint8), np.zeros((bodies, 2), np.int8), np.zeros(bodies, bool)
-
-    def __getstate__(self):
-        return {**self.__dict__, "known": {}}
-
-    def __setstate__(self, kept: dict):
-        self.__dict__.update({"like": np.arange(len(kept["last"])), **kept})                   # there was a time when every copy had names of its own
-        if "scene" not in kept:                                                                # and one when no picture was kept as a whole
-            self._scenes(len(kept["last"]))
-
-    def see(self, sheets: list, raws: list, ticks: int, late: np.ndarray, anew: np.ndarray) -> np.ndarray:
-        """raws: the sheets as they lie before every body; ticks: how long this moment lasted; late: whose sight has not come; anew: who has begun another life since the last sight, so that nothing has moved from
-        there to here."""
-        if not self.of:
-            return self.last
-        x, bodies, self.first = np.zeros_like(self.mean), len(self.last), next((k for k, i in enumerate(self.of) if isinstance(sheets[i][1], Picture)), 0)
-        self.gone *= np.exp(-ticks / self.FADES)[:, None]
-        self.flow *= np.exp(-ticks / self.FADES[1])
-        self.gone[anew] = self.flow[anew] = 0
-        for k, i in enumerate(self.of):
-            sheet, raw = sheets[i][1], raws[i]
+    def __init__(self, sheets: list, bodies: int):
+        self.of, self.plans = [i for i, (_, sheet) in enumerate(sheets) if not isinstance(sheet, Readings)][:WHOLES], {}
+        self.last = np.zeros((bodies, WHOLES * WHOLE), np.float32)
+        for i in self.of:
+            sheet = sheets[i][1]
             if isinstance(sheet, Symbols):
-                cells, wide = raw.reshape(bodies, -1, 3)[..., 0], sheet.cols * EDGE
-                y, across = np.divmod(np.arange(sheet.h * wide, dtype=np.float32), wide)
-            elif isinstance(sheet, Planes):
-                marks = 3 * EDGE * sheet.chunks
-                cells = raw.reshape(bodies, sheet.rows, sheet.chunks, EDGE, 3 * EDGE).transpose(0, 1, 3, 2, 4).reshape(bodies, -1)
-                mark = np.arange(cells.shape[1]) % marks % self.CELLS
-            for b in range(bodies):
-                if isinstance(sheet, Picture):
-                    scene, slid = self._picture(x[b, k], b, k, sheet, raw[b], self.seen and not anew[b])
-                    if k == self.first:                                                        # what has slid while no sight came is told with the next one
-                        self.slid[b] = np.clip(slid + self.slid[b] * (self.behind[b] and not anew[b]), -127, 127)
-                        if not late[b]:
-                            self.scene[b] = scene
-                elif isinstance(sheet, Symbols):
-                    self._kinds(x[b, k], b, k, sheet.table[b, cells[b]], y, across, (cells[b] > 0).astype(np.float32))
-                else:                                                                          # a board from before that was kept is taken for a square one
-                    y, across = np.divmod(sheet.order[b][0].repeat(marks), getattr(sheet, "wide", max(1, round(sheet.cells ** .5))))
-                    self._kinds(x[b, k], b, k, mark, y, across, cells[b] / 255)
-        self.seen += 1
-        rate = max(1 / self.seen, .003)
-        off = x - self.mean
-        self.mean += rate * off
-        self.var = (1 - rate) * (self.var + rate * off * off)
-        z = (x - self.mean) / (np.sqrt(self.var) + 1e-5 * (1 + np.abs(self.mean)))
+                self.plans[i] = _smooth(sheet.h, sheet.cols * EDGE).reshape(15, -1)
+            elif isinstance(sheet, Planes):                                                    # the marks of a board are laid upon three colours, each of them by a sign of its own
+                wide = getattr(sheet, "wide", max(1, round(sheet.cells ** .5)))                # one from before that was kept is taken for a square one
+                self.plans[i] = np.pad(_smooth(-(-sheet.cells // wide), wide).reshape(15, -1)[:, :sheet.cells], ((0, 0), (0, 1))), np.pad(np.random.default_rng(5).choice([-1., 1.], (sheet.c, 3)), ((0, 1), (0, 0))).astype(np.float32)
+
+    def sums(self, sheets: list, i: int, raw: np.ndarray) -> np.ndarray:
+        """raw: a sheet as it lies before every body, at many times, (.., bodies, pieces, bytes). (.., bodies, WHOLE)"""
+        sheet, lead, bodies = sheets[i][1], raw.shape[:-2], raw.shape[-3]
+        if isinstance(sheet, Picture):
+            x = (self.PLAN @ raw.reshape(*lead, -1, 4)[..., :sheet.c].astype(np.float32)) @ sheet.mix[:bodies]
+        elif isinstance(sheet, Symbols):
+            x = self.plans[i] @ (raw.reshape(*lead, -1, 3) * np.array([1, 16, 1], np.float32)).clip(0, 255)
+        else:
+            plan, marks = self.plans[i]
+            cells = raw.reshape(*lead, sheet.rows, sheet.chunks, EDGE, 3 * EDGE).swapaxes(-3, -2).reshape(*lead, sheet.rows * EDGE, -1).astype(np.float32)
+            x = np.stack([plan[:, sheet.order[b][0]] @ (cells[..., b, :, :] @ marks[sheet.order[b][1]]) for b in range(bodies)], -3)
+        return np.pad(np.rint(x).swapaxes(-1, -2).reshape(*lead, -1), [(0, 0)] * len(lead) + [(0, WHOLE - 45)])
+
+    def see(self, sheets: list, raws: list, late: np.ndarray) -> np.ndarray:
+        """The present sight; late: whose sight has not come, so that what was there before is still there."""
         now = np.zeros_like(self.last)
-        now[:, :len(self.of) * GLANCE] = np.rint(32 * z).clip(-127, 127).astype(np.int8).reshape(bodies, -1)
+        for k, i in enumerate(self.of):
+            now[:, k * WHOLE:(k + 1) * WHOLE] = self.sums(sheets, i, raws[i])
         now[late] = self.last[late]
-        self.last, self.behind = now, late
+        self.last = now
         return now
 
-    def dyes(self) -> np.ndarray:
-        """Which colour stands behind every name in the first picture, for every body: its number among all 512, or -1."""
-        return self.born[self.like, self.first]
 
-    def _kinds(self, out, b: int, k: int, what, y, x, much=None):
-        """what: what lies in every cell, as a number; y, x: where the cells lie; much: how much of it, where that is not the same everywhere."""
-        kind, born, many = self.kind[self.like[b], k], self.born[self.like[b], k], np.bincount(what, much, self.CELLS)
-        new = np.flatnonzero((many > 0) & (kind < 0))
-        if len(new):
-            new, free = new[np.argsort(-many[new], kind="stable")], np.flatnonzero(born < 0)
-            rest = new[len(free):]
-            born[free[:len(new)]], kind[new[:len(free)]] = new[:len(free)], free[:len(new)]
-            if len(rest):
-                kind[rest] = np.abs(self.DIGITS[rest, None] - self.DIGITS[born]).sum(-1).argmin(1)
-        what = names = kind[what]
-        if much is not None:                                                                   # where nothing is, there may be no kind for it
-            here = np.flatnonzero(much > 0)
-            what, y, x, much = what[here], np.asarray(y)[here], np.asarray(x)[here], much[here]
-        many = np.bincount(what, much, self.KINDS)
-        there = many > 0
-        for q, w in enumerate((y, x)):
-            self.mid[b, k, there, q] = np.bincount(what, w if much is None else w * much, self.KINDS)[there] / many[there]
-        out[:3 * self.KINDS:3], out[1:3 * self.KINDS:3], out[2:3 * self.KINDS:3] = many, self.mid[b, k, :, 0], self.mid[b, k, :, 1]
-        return names
-
-    def _reckon(self, x):
-        """What is asked of a picture (3, cells) of 0..255 now, and once more when the next one has come: itself, about its mean, at four sizes, with two empty columns at the right (so whatever is shifted by up to two
-        cells can be laid upon it in one go); and its waves, all colours together."""
-        n, now = self.SIZE, (x / 255).reshape(3, -1)
-        now -= np.einsum("cl->c", now)[:, None] / n ** 2
-        sizes, part = [], now.reshape(3, n, n)
-        for s in range(4):
-            wide = np.zeros((3, n >> s, (n >> s) + 2), np.float32)
-            wide[:, :, :-2] = part
-            sizes.append(wide.reshape(3, -1))
-            if s < 3:
-                part = part[:, ::2] + part[:, 1::2]
-                part = .25 * (part[:, :, ::2] + part[:, :, 1::2])
-        return np.fft.rfft2((self.GREY @ now).reshape(n, n) * self.WINDOW), sizes
-
-    def _picture(self, out, b: int, k: int, sheet, raw, goes_on: bool):
-        n, c, way = self.SIZE, sheet.c, np.zeros(2)
-        x = sheet.mix[b].T @ raw.reshape(FIELD, FIELD, EDGE, EDGE, 4).transpose(4, 0, 2, 1, 3)[:c].reshape(c, n * n).astype(np.float32) + sheet.off[b].T
-        np.floor(np.clip(x, 0, 255, out=x), out=x)
-        scene = self._kinds(out, b, k, (np.array([64, 8, 1], np.float32) @ np.floor(x / 32)).astype(np.int64), self.DOWN, self.ACROSS)
-        out, wave, sizes = out[3 * self.KINDS:], *(known := self._reckon(x))
-        rows, cols = np.einsum("chw->ch", x.reshape(3, n, n)), np.einsum("chw->cw", x.reshape(3, n, n))
-        out[106:109], out[109:112], out[112:115] = np.einsum("ch->c", rows), rows @ self.RAMP, cols @ self.RAMP
-        if goes_on:
-            wave_, sizes_ = self.known.get((b, k)) or self._reckon(self.old[b, k].astype(np.float32))
-            new = np.einsum("cl->l", np.abs(x - self.old[b, k])).reshape(n, n) / 765
-            rows = np.einsum("hw->h", new)
-            much = np.einsum("h->", rows)
-            out[115:118] = much, rows @ self.RAMP / (much + 1), np.einsum("hw->w", new) @ self.RAMP / (much + 1)
-            both = wave * np.conj(wave_)                                                       # by how much all of it has been shifted: the highest place of what two pictures have in common, however loud or faint
-            size = np.abs(both)
-            both = np.fft.irfft2(both / (size + 1e-3 * np.einsum("hw->", size) / size.size + 1e-6), (n, n))[self.NEAR][:, self.NEAR]
-            at = int(both.argmax())
-            high = both.flat[at]
-            way = self.NEAR[list(divmod(at, len(self.NEAR)))] * float(high >= .05)
-            self.gone[b, k] += way
-            out[0:2], out[8], out[9] = way, high, np.abs(way).sum()
-            flow, at = out[10:58], 0
-            for s, (one, two) in enumerate(zip(sizes_, sizes)):                                # which way things move, at four sizes, by one cell and by two, across and down
-                for d in (1, 2, (n >> s) + 2, 2 * ((n >> s) + 2)):
-                    flow[at:at + 3] = np.vecdot(one[:, :-d], two[:, d:]) - np.vecdot(one[:, d:], two[:, :-d])
-                    at += 3
-            self.flow[b, k] += flow
-        out[2:8], out[58:106] = self.gone[b, k].reshape(-1), self.flow[b, k]
-        self.old[b, k], self.known[b, k] = x, known
-        return scene, way
-
-    def follow(self, rows):
-        """Every body has from now on the past of another one."""
-        for k in (("kind", "born") if (self.like == np.arange(len(self.like))).all() else ()) + ("mid", "gone", "flow", "mean", "var", "last", "old", "scene", "slid", "behind"):
-            if (v := getattr(self, k)) is not None:
-                setattr(self, k, v[rows])
-        self.known = {}
+class Glance:
+    """Up to chapter 3400 a sight as a whole was told in other numbers; a pack that was kept then brings them along, and nothing of it is needed any more."""
 
 
 def sheets_for(sight, dice: list) -> list:
@@ -780,7 +674,7 @@ class Pack:
         self.where = np.concatenate([s.where for _, s in self.sheets]).astype(np.float32)
         self.sights = len(self.where)
         self.held = None                                                                       # what every body last read of every piece
-        self.glance = Glance(self.sheets, b, self.twin)
+        self.whole_ = Whole(self.sheets, b)
         self.buttons, self.joints, self.masks, self.led = self.engine.buttons, self.engine.joints, met[5] is not None, getattr(self.engine, "led", False)
         count = self.fingers = self.buttons or self.joints
         self.perm = np.stack([w.permutation(count) for w in wire])                             # finger -> button
@@ -909,7 +803,7 @@ class Pack:
         if self.homing:
             self._back()
         if moves is not None and self.met is not None and not self.fly(.002):                  # they are still on their way back: nothing comes meanwhile, and what they do does nothing
-            for k, v in {"count": 0, "dt": 1, "gain": 0, "cost": 0, "ended": False, "cut": True, "led": 255, "did": -1, "lent": False, "flew": True, "past": False, "slid": 0}.items():
+            for k, v in {"count": 0, "dt": 1, "gain": 0, "cost": 0, "ended": False, "cut": True, "led": 255, "did": -1, "lent": False, "flew": True, "past": False}.items():
                 out[k][at] = v
             return
         b, d, rows, road, lent = self.n, self.dice, np.arange(self.n), self.road, self.lent()
@@ -959,9 +853,7 @@ class Pack:
             self.held = [np.zeros_like(x) for x in raws]
         change = np.concatenate([(np.maximum(x, y) - np.minimum(x, y)).mean(-1, dtype=np.float32) for x, y in zip(raws, self.held)], 1)
         change[late] = 0
-        out["glance"][at] = self.glance.see(self.sheets, raws, ticks, late, self.anew | flew)
-        if self.glance.scene is not None:
-            out["scene"][at], out["slid"][at], out["dyes"][at] = self.glance.scene, self.glance.slid * ~late[:, None], self.glance.dyes()
+        out["whole"][at] = self.whole_.see(self.sheets, raws, late)
         k = min(self.pieces, self.sights)
         pick = np.sort(np.argpartition(-change, k - 1, 1)[:, :k], 1) if k < self.sights else np.tile(np.arange(k), (b, 1))
         news = np.take_along_axis(change, pick, 1) > .3
@@ -1007,14 +899,17 @@ class Pack:
         *told, over, done, shown = self.engine.futures(raw, ticks)
         return *told, over, done, ticks, self._ends(shown, ~over.any(1) & done) if tells else None, self._seen(shown, long)
 
-    def _seen(self, shown, long: int) -> np.ndarray | None:
-        """What lay before the eye in the last two moments and in every moment of every future: how bright each row of each piece is, (copies, 2 + long, bodies, sights, EDGE). Nothing, where a sight is too large to be kept
-        that often."""
+    def _seen(self, shown, long: int) -> tuple | None:
+        """What lay before the eye in the last two moments and in every moment of every future: how bright each row of each piece is, (copies, 2 + long, bodies, sights, EDGE), and what the sight gave as a whole, (.., bodies,
+        WHOLES * WHOLE). Nothing, where a sight is too large to be kept that often."""
         flat(shown, every := [])
-        return None if any(x.shape[1] < long for x in every) else np.concatenate([self._course(sheet, path, shown, len(every[0]), long) for path, sheet in self.sheets], 3)
+        if any(x.shape[1] < long for x in every):
+            return None
+        whole = np.zeros((len(every[0]), 2 + long, self.n, WHOLES * WHOLE), np.float32)
+        return np.concatenate([self._course(i, sheet, path, shown, len(every[0]), long, whole) for i, (path, sheet) in enumerate(self.sheets)], 3), whole
 
-    def _course(self, sheet, path, shown, copies: int, long: int) -> np.ndarray:
-        """One sheet of it."""
+    def _course(self, number: int, sheet, path, shown, copies: int, long: int, whole: np.ndarray) -> np.ndarray:
+        """One sheet of it; what it gives as a whole goes into `whole`."""
         if isinstance(sheet, Readings):
             return sheet.course(np.concatenate([np.asarray(reach(shown, q))[:, -long:].reshape(copies, long, self.n, -1) for q in path], -1))
         see = lambda sight: sheet.raw(self._part(sheet, path, sight), np.arange(self.n))       # noqa: E731
@@ -1024,6 +919,9 @@ class Pack:
         for c in range(copies):
             for q in range(long):
                 raws[c, 2 + q] = see(moment(shown, c, q - long))
+        if number in self.whole_.of:
+            k = self.whole_.of.index(number)
+            whole[..., k * WHOLE:(k + 1) * WHOLE] = self.whole_.sums(self.sheets, number, raws)
         out, words = np.empty((*raws.shape[:-1], EDGE), np.uint16), raws.view(np.uint64)
         out[:] = bright(sheet, first[1], np.arange(self.n)[:, None], np.arange(sheet.n))
         r, i = np.nonzero((words != words[:1, 1:2]).any((0, 1, 4)))                            # most of a sight never changes
@@ -1150,7 +1048,7 @@ class Pack:
         for _, sheet in self.sheets:
             if isinstance(sheet, Readings):
                 sheet.follow(rows)
-        self.glance.follow(rows)
+        self.whole_.last = self.whole_.last[rows]
         return told
 
     def keep(self) -> dict:
@@ -1167,8 +1065,9 @@ class Pack:
             r["litter"] = 2 * r.pop("twins")
             r["twin"] = np.where(r["twin"] < 0, -1, np.minimum(r["twin"], np.arange(r["n"])))
         self.__dict__.update(r)
-        if "glance" not in r:                                                                  # from before anything was seen as a whole
-            self.glance = Glance(self.sheets, self.n)
+        if "whole_" not in r:                                                                  # from before a sight as a whole was told in smooth sums
+            self.whole_ = Whole(self.sheets, self.n)
+            self.__dict__.pop("glance", None)
         if "done" not in r:                                                                    # from before it was told apart whose sight is that of another life
             self.done, self.anew = np.zeros(self.n, bool), np.zeros(self.n, bool)
         self.usual = r.get("usual", 0.)
@@ -1228,5 +1127,4 @@ def blank(bodies: int, pieces: int) -> dict:
     return {"count": np.zeros(bodies, np.int64), "index": np.zeros((bodies, pieces), np.int64), "piece": np.zeros((bodies, pieces, PIECE), np.uint8), "dt": np.ones(bodies, np.float32),
             "gain": np.zeros(bodies, np.float32), "cost": np.zeros(bodies, np.float32), "ended": np.zeros(bodies, bool), "cut": np.zeros(bodies, bool),
             "hand": np.full((bodies, FINGERS), -1, np.int64), "free": np.zeros((bodies, FINGERS), bool), "led": np.full((bodies, TURNS), 255, np.uint8), "did": np.full(bodies, -1, np.int32),
-            "lent": np.zeros(bodies, bool), "flew": np.zeros(bodies, bool), "past": np.zeros(bodies, bool), "glance": np.zeros((bodies, WHOLES * GLANCE), np.int8),
-            "scene": np.zeros((bodies, Glance.SIZE ** 2), np.uint8), "slid": np.zeros((bodies, 2), np.int8), "dyes": np.zeros((bodies, Glance.KINDS), np.int16)}
+            "lent": np.zeros(bodies, bool), "flew": np.zeros(bodies, bool), "past": np.zeros(bodies, bool), "whole": np.zeros((bodies, WHOLES * WHOLE), np.float32)}

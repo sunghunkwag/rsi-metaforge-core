@@ -11,9 +11,9 @@ import numpy as np
 import torch
 
 from .ahead import GHOSTS
-from .grasp import WORD, does, just_done, shown, still_true
+from .grasp import WORD, does, just_done, shown, spread, still_true, whole_of
 from .mind import CODE, KNOT, LAGS, LATE, LEVELS, MINE, MOVE, N, OFFER, SIDES, SIGHT, SIGN, TAU, Mind
-from .worlds import FINGERS, GLANCE, PIECE, WHERE, WHOLES
+from .worlds import FINGERS, PIECE, WHERE
 
 T = 64                                  # moments in a stretch
 HALVES = np.array([t.bit_count() % 2 for t in range(T)])                                       # which half of what is known of its fingers a moment teaches: never the same more than twice in a row, and each as often where a
@@ -202,34 +202,9 @@ def unpack(b: bytes) -> np.ndarray:
     return np.frombuffer(zlib.decompress(b), np.uint8).reshape(-1, PIECE)
 
 
-def pack_glance(x: np.ndarray) -> tuple:
-    """What a sight gave as a whole, (T + 1, numbers), as it is kept: only the numbers that are anything at all, and how each of them changed."""
-    seen = np.flatnonzero(x.any(0))
-    return seen.astype(np.int16), zlib.compress(np.diff(x[:, seen], axis=0, prepend=np.int8(0)).T.tobytes(), 1)
-
-
-def unpack_glance(r: dict) -> np.ndarray:
-    """And all of it again, from the moment before the stretch on; nothing, where it was not kept yet."""
-    x = np.zeros((T + 1, WHOLES * GLANCE), np.int8)
-    if "glance" in r:
-        seen, b = r["glance"]
-        x[:, seen] = np.frombuffer(zlib.decompress(b), np.int8).reshape(len(seen), T + 1).cumsum(1, dtype=np.int8).T
-    return x
-
-
-def pack_scene(x: np.ndarray) -> bytes:
-    """A picture from the moment before a stretch to its end, (T + 1, points), every point by the name of its colour: as it was, or how it changed from moment to moment, whichever takes less room."""
-    return min((sign + zlib.compress(y.tobytes(), 1) for sign, y in ((b"c", np.diff(x, axis=0, prepend=np.uint8(0))), (b"s", x))), key=len)
-
-
-def unpack_scene(b: bytes) -> np.ndarray:
-    x = np.frombuffer(zlib.decompress(b[1:]), np.uint8).reshape(T + 1, -1)
-    return x.cumsum(0, dtype=np.uint8) if b[:1] == b"c" else x
-
-
 def glimpse(r: dict) -> dict:
     """Only what is needed to see where the visit stood at the beginning of a stretch."""
-    return {k: r[k] for k in ("key_i", "key_b", "where", "sights", "state", "clock0", "lives0", "grasp", "former") if k in r}
+    return {k: r[k] for k in ("key_i", "key_b", "where", "sights", "state", "clock0", "lives0", "grasp", "former", "whole") if k in r}
 
 
 def spoken(r: dict) -> dict | None:
@@ -280,7 +255,7 @@ def put_together(batch: list, glimpses: list, now: int, born: dict, device="cpu"
     out["tick"] = torch.from_numpy(np.stack([r["tick"] for r in batch], 2)).to(device)         # (T, L, B)
     # pieces: what is held at the beginning, then what is new; a piece goes when another takes its place. And what each of them adds to what is seen through the hand, by the code of the stretch; and what was seen there
     # at first by the code in which the state is told
-    piece, where, on, off, last, was, new, stirs, many, shows, told = [], [], [], [], (T + 1) * bodies + far, [], [], [], 0, [], []
+    piece, where, on, off, last, was, new, stirs, many, shows, told, whole = [], [], [], [], (T + 1) * bodies + far, [], [], [], 0, [], [], []
     ends = {k: [] for k in ("at", "whole", "new", "to", "old", "of", "was")}                       # where hands that were tried out have led: the pieces that lay there in the end, and what they took the place of
     for b, r in enumerate(batch):
         place, time = np.concatenate([r["key_i"], r["pi"]]).astype(np.int64), np.concatenate([np.zeros(len(r["key_i"]), np.int64), r["pt"].astype(np.int64) + 1])
@@ -294,7 +269,8 @@ def put_together(batch: list, glimpses: list, now: int, born: dict, device="cpu"
         many += len(place)
         piece += [unpack(r["key_b"]), unpack(r["pb"])]
         shows.append(shown(r.get("grasp"), place, np.concatenate(piece[-2:])))
-        told.append(shown(spoken(r), r["key_i"], piece[-2]).sum(0))
+        whole.append(whole_of(r))
+        told.append(shown(spoken(r), r["key_i"], piece[-2]).sum(0) + spread(spoken(r), r["sights"], None if whole[-1] is None else whole[-1][0]))
         where.append(r["where"][place])
         on.append(time * bodies + b)
         off.append(np.where(nxt >= 0, nxt * bodies + b, last))
@@ -320,7 +296,8 @@ def put_together(batch: list, glimpses: list, now: int, born: dict, device="cpu"
     for g, (b, r) in enumerate(glimpses):
         piece.append(unpack(r["key_b"]))
         shows.append(shown(batch[b].get("grasp"), r["key_i"], piece[-1]))
-        told.append(shown(spoken(r), r["key_i"], piece[-1]).sum(0))
+        whole.append(None if (x := whole_of(r)) is None else x[:1])
+        told.append(shown(spoken(r), r["key_i"], piece[-1]).sum(0) + spread(spoken(r), r["sights"], None if x is None else x[0]))
         where.append(r["where"][r["key_i"]])
         on.append(np.full(len(r["key_i"]), (T + 1) * bodies + g))
         off.append(np.full(len(r["key_i"]), last))
@@ -328,6 +305,9 @@ def put_together(batch: list, glimpses: list, now: int, born: dict, device="cpu"
     out["on"], out["off"] = torch.from_numpy(np.concatenate(on)).to(device), torch.from_numpy(np.concatenate(off)).to(device)
     out["was"], out["new"], out["stirs"] = (torch.from_numpy(np.concatenate(x)).to(device) for x in (was, new, stirs))
     out["shows"], out["told"] = torch.from_numpy(np.concatenate(shows)).to(device), torch.from_numpy(np.stack(told)).to(device)
+    # and what the sight as a whole adds to that at every moment, and at the glimpses: (T + 1, B, WORD), (glimpses, WORD)
+    adds = [np.zeros((n, WORD), np.float32) if x is None else spread(r.get("grasp"), r["sights"], x) for x, n, r in zip(whole, [T + 1] * bodies + [1] * far, batch + [batch[b] for b, _ in glimpses])]
+    out["whole"], out["far_whole"] = torch.from_numpy(np.stack(adds[:bodies], 1)).to(device), torch.from_numpy(np.concatenate(adds[bodies:] or [np.zeros((0, WORD), np.float32)])).to(device)
     if ends["at"]:
         out["ends"] = {"at": torch.tensor(ends["at"], device=device), "whole": torch.from_numpy(np.stack(ends["whole"])).to(device), **{k: torch.from_numpy(np.concatenate(ends[k])).to(device) for k in ("new", "to", "old", "of", "was")}}
     for name, codes in (("grasped", [r.get("grasp") for r in batch] + [batch[b].get("grasp") for b, _ in glimpses]), ("told_sure", [spoken(r) for r in batch + [r for _, r in glimpses]])):

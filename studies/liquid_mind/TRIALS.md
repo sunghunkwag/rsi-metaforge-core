@@ -709,3 +709,31 @@ The same as the life has it, connections made by the weights of 100 updates befo
   and .067, .300 and .141 now. The last is lower because a few pictures change altogether late in the visit.
 * **What has instinct learned from being led?** Read again at chapter 3290, on ways of which more are good: still no more than that hands go on as they were. Beyond that inertia +.13 (.06) in 54 worlds of buttons, though
   nothing at the moments in which the hand changes, and -.49 (.05) in 49 worlds of joints.
+* **The law from contrasts, second form: it stays.** Of its first form it keeps the smooth sums over the whole picture, and that it learns from nothing but what sets tried hands apart. Six things are new, each
+  looked at first on recordings of two times 52 worlds. How much must be seen of a finger before it counts is found out from the past itself. A code is believed as far as came true what it had foretold of the next
+  tried hands, and every body has one voice in that. How a number goes on by itself is known from all that was lived, and only what hands do from what sets them apart: from contrasts alone, what copies do was
+  foretold worse after 48 moments than by the law before. How loud the hand is seen is asked of the last sights of tried hands as well, for a code that was found out in a pause was far too loud afterwards. The
+  directions in which a body sees its hand are turned anew for every visit: the first fingers have the same words everywhere, so all visits had been seen in the same few directions. And copies that part while they
+  live teach it as tried hands do. For all of this hands are tried out wherever a world can be split, sixteen times where that only teaches what a hand does; half of the packs that play go on choosing by what came
+  of it.
+* **Its two trials.** Two copies of the mind of chapter 3389 learned 200 updates side by side with the same dice, ten of every 16 stretches from 52 worlds in which hands had been tried out in nearly every pack and
+  six from the memory of the life, and were read in 52 other worlds from which nothing is learned. The first time `told` came from .079 / .073 / .072 to .122 / .115 / .113, ahead by +.044 / .042 / .042 (.014 / .013
+  / .013), `found` by +.053 / .051 / .051 (.017 / .016 / .016), `hand` from .034 / .023 / .019 to .052 / .034 / .030, by +.017 / .011 / .011 (.007 / .004 / .004), `rank` by +2.9 / 2.8 / 2.9 (.8 / .9 / .9); `slots`
+  .0 (.0), `far` -.004 / -.015 / -.016 (.009 / .012 / .013). The second time, with other worlds to learn from and 52 more to be read in, 51 of which had been on no list before, `told` came from .074 / .066 / .065 to
+  .119 / .110 / .107, by +.045 / .044 / .042 (.014 / .013 / .012), `found` by +.054 / .052 / .050 (.017 / .015 / .014), `hand` from .045 / .027 / .023 to .061 / .039 / .035, by +.016 / .011 / .012 (.004 / .004 /
+  .003), `rank` by +3.0 / 3.0 / 2.2 (.5 / .6 / .6); `slots` .0 (.0), `far` .000 / -.004 / -.018 (.007 / .008 / .018). The first trial was run with a sketch of the law and the second with the law as the program has
+  it, the same but for two small weights. In the second the changed copy had broken off, for the recording that it learned from did not hold its codes yet; it was started anew with the same stretches and dice.
+* **What it brings in pictures, and what it costs.** In the worlds of pictures `hand` doubled and is still little: from .014 / .007 / .006 to .028 / .015 / .013, by +.014 / .008 / .007 (.004 / .003 / .003) in 20
+  worlds, and from .018 / .010 / .008 to .033 / .018 / .017, by +.015 / .008 / .009 (.005 / .006 / .005) in 19. `told` hardly moved there, by +.002 / .002 / .004 (.020 / .016 / .016) and +.006 / .014 / .015 (.017 /
+  .012 / .011); in worlds of numbers it came from .121 / .110 / .108 to .191 / .176 / .172 and from .116 / .102 / .102 to .200 / .177 / .173. What hope tells of what will come fell behind both times: `foretells`
+  from .036 to -.076, by -.112 (.042), and from .040 to .013, by -.027 (.014). `lasting` lost -.004 / -.008 / .000 (.002 / .007 / .006) and -.007 / -.002 / -.002 (.001 / .004 / .005).
+* **Where the rest of the hand gets lost.** Every level has 128 numbers, and the first 32 of them are kept for what is seen through the hand. In 18 of those worlds, half of them of pictures, the other 96 hold .58 to
+  .78 of what sets copies apart that have parted, and the mind foretells nothing of that in pictures (-.004 / -.004 / -.003) and next to nothing in numbers (.025 / .008 / .004). Of the 32 it foretells .049 / .040 /
+  .028 and .204 / .166 / .151 with the new law, where it was .032 / .014 / .013 and .107 / .099 / .093 with the one before.
+* **The hand in its place: out, on recordings and without a trial.** What a hand does may be another thing in another place, so what hands have done was remembered with how the body stood, and told again where it
+  stands like that. Three forms of it in the 32 numbers of the hand, in 52 worlds: a whole law of that kind fell behind in worlds of numbers (-.084 (.025) for copies that live, -.049 (.016) for tried hands) and
+  gained nothing in pictures (-.002 (.022), +.013 (.018)); as a remainder beside the law it brought -.002 (.020) and +.025 (.014) in pictures, +.007 (.018) and -.004 (.011) in numbers. A fourth form over all 128
+  numbers, learned from where tried hands have led, foretold the ends of the next tried hands better than the mind does (.071 / .077 / .085 against -.169 / -.077 / -.061 in pictures, .193 / .135 / .104 against .118
+  / .098 / .092 in numbers); but asked about copies that live on, it tells at most .012 of the other 96 numbers in pictures after 4 and 8 moments, and less than nothing after 16.
+* **Two more that brought nothing, on the same recordings.** A course in time of its own for every trace of every finger (+.002 to +.005 in 7 worlds). And a sight that leaves out what strays by itself: far worse in
+  worlds of pictures (-.098 (.034) to -.254 (.053)).
