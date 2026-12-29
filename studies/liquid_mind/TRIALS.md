@@ -696,7 +696,16 @@ The same as the life has it, connections made by the weights of 100 updates befo
   of what sets the eight hands apart, as far as it believes itself. What a body merely lives tells it next to nothing: -.03 (.02) and .04 (.01). As the life has it now, from everything that was lived and tried: -.02
   (.04) and .24 (.04). From nothing but what sets the hands apart that began at the same moment: -.03 (.04) and .30 (.04). And if besides the rows of all pieces it reads 45 smooth sums over the whole picture, each of
   three colours weighed by another slowly changing function of the place: .15 (.02) in the worlds of pictures, ahead of today's law in 19 of 22. A small thing that moves leaves one piece and enters another, and no row of
-  any piece can tell that; how much of a colour lies where, summed over the whole, slides along with it. Contrasts and what was lived taken together are worse than contrasts alone (.07 and .25). A trial by the rule comes
+  any piece can tell that; how much of a colour lies where, summed over the whole, slides along with it. Contrasts and what was lived taken together are worse than contrasts alone (.07 and .25). A trial by the rule came
   next.
+* **The law from contrasts, with smooth sums over the whole picture: out.** Two copies of the mind of chapter 3389 learned 200 updates from the same 1,248 stretches with the same dice, one by today's law and one by this
+  one, and were read in 52 worlds that neither had met. `told` +.001 / -.000 / -.001 (.009 / .008 / .008), `found` -.002 / -.003 / -.003 (.010 / .009 / .009), `hand` -.001 / -.000 / -.001 (.002), `lasting` .000 / -.013 /
+  +.008 (.002 / .004 / .008), `rank` .0 / -.9 / -.8 (.6 / .7 / .8). In the 20 worlds of pictures among them `told` rose from -.010 / -.009 / -.008 to .006 / .005 / .008 (+- .012), in the 31 worlds of numbers it fell from
+  .110 / .096 / .095 to .100 / .086 / .084. It failed the first trial, so no second one was run.
+* **Why that law was too weak.** On the recordings of 22 worlds of pictures and 22 of numbers its forecasts went the right way and were far too small: for one that was foretold there came 5 to 18 after one moment and 1.2
+  to 3.4 after sixteen. And it believed itself by half where it could have been believed almost wholly. Two things mend that there. How much must be seen of a finger before it counts is found out from the past itself: as
+  much as lets either half of it foretell the other best. And belief is how far earlier forecasts have come true, or, before there are any, how far each quarter of the past is foretold by the three others. As it believed
+  itself, it told .126, .190 and .319 of what sets the next hands apart in worlds of numbers after 5 to 8, 9 to 12 and 13 to 16 looks, and tells .320, .410 and .479 now; in worlds of pictures .021, .119 and .220 before,
+  and .067, .300 and .141 now. The last is lower because a few pictures change altogether late in the visit.
 * **What has instinct learned from being led?** Read again at chapter 3290, on ways of which more are good: still no more than that hands go on as they were. Beyond that inertia +.13 (.06) in 54 worlds of buttons, though
   nothing at the moments in which the hand changes, and -.49 (.05) in 49 worlds of joints.

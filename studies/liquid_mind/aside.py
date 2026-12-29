@@ -40,7 +40,7 @@ SIGNS = ("same", "told", "found", "hand", "whose", "ranks", "points", "leans", "
 # --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- laying aside
 class Resting:
     """In the place of those who push: the slow weights stay what they are."""
-    hands, steps = 1, 0
+    hands, steps, open = 1, 0, 1 << 30                                                         # and they never want another update
 
     def __init__(self, mind: Mind, *_, **__):
         self.mind = mind
@@ -53,7 +53,7 @@ class Resting:
     def take(self, mind: Mind):
         pass
 
-    def collect(self, meanwhile=None) -> list:
+    def collect(self, meanwhile=None, late: int = 0) -> list:
         return []
 
     def end(self):

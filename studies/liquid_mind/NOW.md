@@ -104,8 +104,12 @@ Pieces of what has paid in worlds with the same hands are tried by half of the s
 
 **Next.** The life has gone on from chapter 3389, the newest that is pushed. `TRIALS.md` has all that was tried.
 
-* *The hand in worlds of pictures.* There `hand` is about 0. Tried hands show why: what a body merely lives tells nothing about its hand, and no row of any piece can tell that a small thing has moved from one piece into
-  the next. A law learned from nothing but what sets eight hands apart that began at the same moment, and which also reads 45 smooth sums over the whole picture, tells .15 (.02) of what the next eight hands will do
-  differently, where the law of today tells -.02 (.04), in 22 worlds of pictures; in 22 worlds of numbers .30 and .24 (.04). It is built and is now being tried by the rule.
+* *The hand in worlds of pictures, first form: out.* There `hand` is about 0. A law learned from nothing but what sets eight hands apart that began at the same moment, which also reads 45 smooth sums over the whole
+  picture, told .15 (.02) of what the next eight hands would do differently where the law of today tells -.02 (.04), on recordings of 22 worlds of pictures. In the mind it brought nothing: two copies learned 200 updates
+  from the same stretches, one with each law, and were read in 52 worlds that neither had met: `told` +.001 / -.000 / -.001 (.009 / .008 / .008), `found` -.002 / -.003 / -.003 (.010 / .009 / .009), `hand` -.001 / -.000 /
+  -.001 (.002). It failed the first trial, so no second one was run.
+* *Why it was too weak*, on the same recordings: what it foretold went the right way but was far too small, and it believed itself by half where it could have been believed almost wholly. The next law finds out within
+  the visit how much must be seen of a finger before it counts, believes itself as far as its forecasts have come true, and is taught by copies that part while they live as well as by hands that were tried out. It comes
+  to its first trial next.
 * *More hands.* In a loop without a mind 24 tried hands bring more than eight in 13 of 14 worlds, and hands that are held three times as long are far ahead where something has to be reached. Next, where an engine is
   quick.
