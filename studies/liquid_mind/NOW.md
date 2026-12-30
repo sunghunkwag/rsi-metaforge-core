@@ -140,17 +140,18 @@ Pieces of what has paid in worlds with the same hands are tried by half of the s
 hands betters what makes the hands. `TRIALS.md` has all that was tried.
 
 * *1. A hand of buttons is a course.* It stays, see above, and is in the life since chapter 3786.
-* *2. The mind betters its own hands.* The first form of the cell that writes hands piece by piece is not ahead of the kinds in real engines, and a full search with all that a visit has told by then is not either
-  (`TRIALS.md`). What helps is to learn at the place itself: with joints the copies of a body stay one, look every eight moments, and try sixteen hands in four rounds; after every round a chart of the place, made of what
-  the last hands brought there, tells which come next. In loops without a mind that brought +1.00 (.25) spreads more in whole visits than the life of today in 40 worlds with joints, ahead in 28 and behind in 12, and with
-  other dice +.95 (.28) in 34, ahead in 25 and behind in 9; with buttons no form was better than that of today. Two trials with the mind in the loop decide. After that the numbers of the chart become a law of the mind's
-  own, and the cell writes the later rounds, told at every piece what the chart says of it.
+* *2. The mind betters its own hands.* The first form of the cell that writes hands piece by piece is not ahead of the kinds in real engines. Hands made on a chart of the place, out of what the last ones have brought
+  there, are not ahead of them either as soon as the mind leans by itself: +.014 (.015) spreads in 69 worlds, out by the rule. For hands that are held for sixteen moments there is hardly any room left at one place:
+  sixteen tries find eight to nine tenths of the best of a hundred (`TRIALS.md`). So the best hand does not climb with the looks of a visit, and in this form it cannot. What did stand out is where a body looks from and
+  how often: copies that stay one and look every eight moments brought +.329 (.079) spreads more in whole visits. That is on trial by itself now, in two lists of worlds not seen before. After it the way leads over time
+  (plans that are kept from look to look and bettered) and over the price (at which places trying pays, and how many hands).
 * *3. What stays when trying stops.* One more reading at every push, in worlds never met: a body tries hands out for four stretches and then no more; what the next four bring is set beside the same visit in which it goes
   on trying and one in which it never tried (`unmet.py`, `--until`).
 * Hope is left alone until something on recordings beats what came lately. What a new world costs is read at every push.
 
 **Out since the push before**, a line each:
 
+* *Hands made on a chart of the place*: +.014 (.015) spreads beside the kinds told of every round, from the same places, in 69 worlds; loops without a mind had promised +.4.
 * *A second look*, four hands more where the first four had shown the way: +.013 (.021) spreads beside eight at once, from the same places, in 68 worlds; loops without a mind had promised +.12 to +.15.
 * *Choosing among the kinds of hands by a cell that learns within a visit*, *hands made in dreams*, *hands of joints that change on the way*: dropped after probes, see `TRIALS.md`.
 * *Sleep that the mind finds for itself*: +.031 (.014) of what is told of hands and foreseen, in 83 worlds, -.004 (.017) in 64 others.

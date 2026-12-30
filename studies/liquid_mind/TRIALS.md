@@ -985,3 +985,24 @@ The same as the life has it, connections made by the weights of 100 updates befo
   worlds. (2) Likeness of places in what the mind sees there, in 82 worlds, by regression in closed form over all earlier looks of the visit: with joints .439 by the hand alone, .452 with the raw numbers of the place,
   .441 with numbers found by learning in the other half of the worlds (+-.04); with buttons .461, .457, .379 (+-.07). (3) How the mind leans, beside what the sheet says: nothing. (4) A sheet that hears ranks and not
   spreads: the hand it calls best brings +.035 (.015) spreads of a look more with joints, +.014 (.015) with buttons; that may be worth a trial later.
+* **Hands made on a chart of the place: OUT by the first trial.** A body with joints tried sixteen hands from one place in four rounds of four. After every round a Gaussian process over the hands lived there, beside what
+  the sheet foretold of them, said what could be expected to better the best one so far, and those came next. The copies of the body stayed one for the whole visit, and it looked every eight moments instead of every
+  sixteen, with half as many hands: as many real moments as today. In loops without a mind that was ahead of the way of the life by +.996 (.249) spreads a stretch in 40 worlds, 28 ahead and 12 behind, and with other dice
+  by +.951 (.282) in 34, 25 ahead and 9 behind; from the very same place its best hand lay above the best of the kinds in 13 of 14 worlds. The trial with the mind in the loop, 69 worlds, each visited twice with the same
+  dice: from the very same place, with the same first four hands and as many real moments, the best hand of the chart lies +.014 (.015) spreads above the best of the kinds when these are told of every round as well, 37
+  ahead and 30 behind. More than twice the error had been asked for before anything was read, so it is out, and the second list was not lived. The mind leans to good hands by itself, which loops without a mind lack: that
+  is what they flattered. By looks before (0 to 3 | 4 to 7 | 8 to 15 | 16 to 31 | 32 to 63) the best hand lies above the best of eight by chance by +.40 | +.52 | +.36 | +.35 | +.41 on the chart, by +.30 | +.49 | +.38 |
+  +.34 | +.37 among the kinds: neither climbs.
+* **What the same trial showed beside that.** (1) Whole visits of the new way brought +.329 (.079) spreads more a stretch than the life of today, 45 worlds ahead and 23 behind, and +.070 (.087) beside its best line. As
+  the hands are no better, that has to come from copies that stay one and look twice as often. That is a change of its own, and it gets a trial of its own in worlds this trial has not seen. (2) What a body brings hardly
+  grows within a visit of eight stretches: +.042 (.022) spreads a stretch in the life of today, 34 worlds up and 34 down, +.033 (.024) in the new way. A body searches well from its first looks on, and learns next to
+  nothing that makes it better. (3) What looks bring is bunched: a tenth of the looks of a visit holds .74 of all that trying adds to going on as before (a fifth .87, a third .93). What earlier looks have brought tells
+  which they are only in part: the tenth it would choose holds .32, the fifth .51. (4) After every two hands a law that knows only what this look and the last ones have shown can say whether two more are worth it: with
+  5.1 hands a look it keeps .78 of what sixteen add, with 8.6 it keeps .90 (worlds left out); a fixed number needs 9 and 13 for that. With buttons nothing of the kind is to be had: the hands that pay show themselves
+  without warning, and the law is no better than a fixed number (301 visits in 91 worlds).
+* **For hands that are held there is hardly any room left at one place.** Loops without a mind have lived 104 hands from each of many places. Of the best of them all the chart has found .705 | .914 | .968 | .992 after 8
+  | 16 | 24 | 32 hands, the kinds .705 | .814 | .844 | .892, in 15 worlds with joints; with buttons, in 8 worlds, .712 | .821 | .895 | .941 and .712 | .795 | .910 | .916. So no better way of making hands that are held
+  for sixteen moments can let the best hand climb by much more than a tenth. What was tried to carry knowledge of hands from place to place: which joints matter, learned at earlier places (8 worlds ahead, 7 behind; the
+  hand it calls best brings +.028 (.027) spreads more); the hands of earlier looks on the chart as well, the older the fainter (-.206 (.107), -.202 (.119), -.118 (.074) in 17 worlds: that does harm); a nearness of hands
+  learned in other worlds (+.005 to +.010 (.003) in r); a law of motion of the body, by regression on waves of its readings and joints over all moments of all futures (beside the sheet +.05 to +.07 (.015) in r, but +.00
+  to +.02 (.02) from the eighth look on); and to judge a hand not only by what came but by where it leads (+.057 (.013) spreads of 1.736 that are to be had, when the visit itself finds how much that counts).
