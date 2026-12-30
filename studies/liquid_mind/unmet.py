@@ -49,6 +49,8 @@ class Guest(Newcomer):
                 older = pickle.load(f)                                                         # noqa: S301 - our own
             assert older["form"] == kept["count"]["form"], "a mind of another form has to be carried over first"
             kept.update({k: older[k] for k in ITSELF}, elders={})
+            for row in ("first", "second"):                                                      # what its learner had gathered was not kept, and nobody learns here
+                kept["slow"].setdefault(row, {k: np.zeros_like(v) for k, v in kept["slow"]["weight"].items()})
         return Newcomer._carry(kept)
 
     def visit(self, names: list, seed: int, stretches: int):
