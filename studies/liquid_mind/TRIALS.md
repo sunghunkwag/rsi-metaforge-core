@@ -856,3 +856,18 @@ The same as the life has it, connections made by the weights of 100 updates befo
   end is foreseen by now in the right direction: hands of which it is told that they end the life bring less, -.18 (.04) and -.08 (.04). All parts together, as ghosts are judged, -.01 (.05) and +.05 (.04) without the
   accounts and +.20 (.05) and +.31 (.05) with them; only the way and the accounts +.32 (.05) and +.36 (.05). So the other parts take away from what the mind has been told. In the life the sheet itself has the first word
   wherever it has a say, and all this comes in with a quarter of its loudness.
+* **What foresight adds to the choice of a hand, once the sheet has the first word: it spoils it.** The same looks as in the entry before, now those in which the sheet has a say (1,855 and 1,661 of them); r with what
+  came until a life ended, and what the favourite brings, in spreads. As ghosts are judged in the life, the sheet and a quarter of all parts of foresight together: .340 and .258, .393 and .304. The sheet alone: .432 and
+  .360, .420 and .367, so +.092 (.019) and +.103 (.032) beside the life in one set of worlds, +.027 (.015) and +.063 (.035) in the other. With a tenth instead of a quarter: +.058 (.010) and +.074 (.021), +.023 (.008) and
+  +.056 (.019). Where the sheet has nothing to say (518 and 344 looks) the gain on the way and the accounts are as good as everything together (+.017 (.020) and +.020 (.025)). How loud each part should be, learned in one
+  set and asked in the other, was no better than that simple rule: the sheet alone where it has a say, the way and the accounts elsewhere. The quarter was set by hand. It is not mended by hand: every part of the
+  judgement gets a gate, the mind is to find out in its sleep which of them should be quieter, and the simple rule is the yardstick for that.
+* **What gates can and cannot win: what lies at a connection, asked in other worlds.** Readings before the trial of sleep, on 2,819 looks which the life itself had in 63 worlds, cut in two halves without a common world,
+  and on the two recorded lists. Every line of the slow weights and every plastic connection gets a gate; what passed through it is set against what came true, and the gates are turned a little along that in one half and
+  asked in the other. (1) By what tried hands brought: nothing holds elsewhere (the two halves agree with r about 0). (2) By what the daily lessons ask: nothing on the whole; the weights stand in balance under them, and
+  what the lessons ask of the law of plastic change is even opposite in the two halves (r -.4 to -.7). (3) By foresight itself, one step ahead and farther: it holds. After one small turn the next moment is foreseen
+  better in both halves by .025 (.002) in the logarithm of the error, after six nights in a row by .108 (.005) and .081 (.005); farther ahead -.012 (.002) and +.010 (.003); what is told of hands stays. Nearly all of it
+  comes from the law of plastic change, which wants to be faster (the halves agree there with r +.93 to +1.00). It is bought: hidden partners are foreseen worse (+.030 (.020)), and what is left at another time in the
+  same world perhaps too (+.017 (.010)). So a night has to be judged by all three: the next moment, later ones, and another time. (4) The voices by which a hand is judged: counted by looks, shutting out what foresight
+  adds where the sheet has a say wins clearly (entry before); counted by worlds, half against half, it is only +.00 to +.05 (.02), and turning every voice as far as its own evidence goes wins nothing (-.01 to +.03
+  (.02)). (5) Entries of the library: what one has done says next to nothing of what it will do, so there is nothing there by which a gate could turn, and they get none for now.
