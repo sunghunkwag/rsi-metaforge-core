@@ -908,3 +908,10 @@ The same as the life has it, connections made by the weights of 100 updates befo
   was, how unlike the others brought, does not help to choose the kinds: +.003 (.005) in 48 worlds left out. One common order is enough. (5) Both trials were broken off once near their end because memory was short; no
   result had been looked at, the worlds that were through both ways were kept and the others lived again. (6) Not tried by itself, because it stood in both ways: as long as the copies of a body are still one, the best
   hand that any of them has tried is there for all of them. Until now only the first copy's eight counted then, and what the others had lived was thrown away.
+* **A law of what scouts try in a world: dropped by a study without the mind, by a rule fixed before its end.** Twenty-four courses of forty-eight moments are lived at every step of a scout: hands by chance held for one
+  moment up to thirty-two, pieces of the way, the same once more, half of them shaken. In 48 worlds never looked at for this, forty seconds each, it was asked whether a law found in the other worlds tells which kinds of
+  courses gain more, or come upon more new places. Gains: only in 8 worlds do courses bring unlike much in twenty steps or more, and there the law tells nothing, +.006 (.044) spreads for the best of eight beside chance.
+  New places: +.075 (.036) for the mean of eight out of twenty-four, where the best eight would be .891 ahead, in front in 15 worlds and behind in 8; it had been agreed that less than +.1 is not worth a law. What the
+  first half of a visit teaches about its second half: -.048 (.035) and -.039 (.030). Pieces of the way, courses that begin like the last one and the same once more bring a little more in every world, holding a hand for long
+  a little less, and that is all. Where scouts go, how they begin and when they leave is another matter: their first going to a world finds more in .55 of 191 cases and then on average 2.5 times as much, the second and
+  third .15 and .14 in the logarithm.
