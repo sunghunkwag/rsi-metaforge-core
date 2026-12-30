@@ -119,6 +119,8 @@ a map of the places they have seen, and bring home ways that lead farther, a min
 had any; another came to 11 in Craftax-Classic. The mind is led along the end of such a way and goes on by itself. That is blind search and no skill of the mind, and every way tells whether a scout had a hand in it.
 Pieces of what has paid in worlds with the same hands are tried by half of the spells, the other half's trial: 17 of 36 brought more, and 27 of 45 without. Since chapter 3389, a minute each: DrawerClose 4,830, Reach
 4,739, WindowOpen 3,670, Push 3,501, MrDo 20,850, ChopperCommand 4,100, Humanoid 831, Breakout 46.
+* Since chapter 3729 a coin decides whenever a scout is sent: one half goes by the rule written by hand, the other by a law found anew every time in the scouts' own diary (`forage.py`), which says where to go, how to
+  begin there and when to leave. Each half is the other's trial; what counts is what they find in a second.
 
 **Next.** What was added to the directive on 2026-12-30 (`DIRECTIVE_ADDED.md`) gives the order. Search in what really comes finds far more than the mind could; what is missing is the loop in which that makes the mind
 search and learn better in worlds it has never met. `TRIALS.md` has all that was tried.
@@ -127,8 +129,8 @@ search and learn better in worlds it has never met. `TRIALS.md` has all that was
 * *2. Sleep that the mind finds for itself*: tried twice and out, the gates are open again. A time without input, a gate on every line of connections, and cuts tried out on remembered looks as hands are tried out in the
   world: +.031 (.014) in 83 worlds, -.004 (.017) in 64 others. Both times another time in the same world was foreseen better by 3 %, the next moment worse by 2 %, and what the hand does was told less; the cell never
   learned to propose a cut that was better than its other tries.
-* *3. From the hand that writes the program to the mind's*: the first piece is decided, see above. Next are more kinds of hands, which the same law has to judge; then what scouts search for and how, for which they keep a
-  diary since chapter 3672; last the paces of the slow weights and how often a stretch is learned from.
+* *3. From the hand that writes the program to the mind's*: the first piece is decided, see above. What scouts try in a world needs no law, and paces of the slow weights that find themselves are out, see below. Where
+  scouts go, how they begin and when they leave is on trial in the life. Next the mind is to make the hands itself that are tried out, joint by joint, and not only to choose among twenty-one kinds.
 * *The sign of the leap* (`unmet.py`), at every push from the next one on: what a new world costs. 64 worlds are kept from the life for good (`unmet.txt`), and in them the real moments are counted, lived and tried
   together, until a body brings three quarters of the most it comes to bring: with the mind of now, with that of 500 chapters before, and with hands by chance.
 * *Hope is to be mended.* It is as loud as the gain on the way and tells next to nothing of what comes.
@@ -136,6 +138,8 @@ search and learn better in worlds it has never met. `TRIALS.md` has all that was
 **Out since the push before**, a line each:
 
 * *Sleep that the mind finds for itself*: +.031 (.014) of what is told of hands and foreseen, in 83 worlds, -.004 (.017) in 64 others.
+* *Paces of the slow weights that find themselves*: +.002 (.005) of the same in 83 worlds; the next moment is foreseen worse by 1.1 % (.2). What the memory asks for is not what a new world asks for.
+* *A law of what scouts try in a world*: +.006 (.044) spreads of gain and +.075 (.036) of new places beside chance, in 48 worlds without the mind; +.1 had been asked for.
 * *Pieces of known ways among the hands of a new visit*: +.169 (.082) spreads of what a stretch brings in 45 worlds, -.071 (.086) in 46 others.
 * *More hands and longer courses where an engine is quick*: +.045 (.104) spreads of what a stretch brings in 33 worlds, from the third stretch on -.066 (.140).
 * *A scout's map by the body*: +.210 (.113) in the logarithm of the best, 44 pairs of equal time.

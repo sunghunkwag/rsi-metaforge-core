@@ -22,6 +22,7 @@ import zlib
 
 import numpy as np
 
+from .forage import Nose, facts, find
 from .forks import Brood
 from .worlds import Pack
 
@@ -275,16 +276,21 @@ class Scout(Pack):
         self.known = [(self.seen[t], float(m.way["sums"][t]), t + 1, chain) for t in range(0, long, 2)]
         self.fresh = False
 
-    def session(self, seconds: float) -> dict:
-        """Goes about for so long. What it has come upon is on the map, and the farthest way with it. tale: of every start how it began, how long it took, the farthest before and after it, moments, new places, and how long the
-        farthest way is."""
-        m, d, until, starts, before, tale = self.map, self.d, time.monotonic() + seconds, 0, self.map.way["best"], []
+    def session(self, seconds: float, past: list, family: str, nose: Nose | None = None) -> dict:
+        """Goes about for so long. What it has come upon is on the map, and the farthest way with it. past: all starts in this world so far; nose: the law by which it begins and leaves (forage.py), then it stays up to four
+        times as long. told: of every start how it began, how long it took, how much was found, and what was known before."""
+        m, d, until, starts, before, past, told = self.map, self.d, time.monotonic() + seconds * (1 if nose is None else 4), 0, self.map.way["best"], list(past), []
         self.known, lived = [], m.lived
         if self.fresh and len(m.way["log"]):
             self._along()
         while time.monotonic() < until:
             can = [m.way["best"] > 0, bool(m.places), True]                                    # three ways to begin, each of which gets as much time
             kind = min((k for k in range(3) if can[k]), key=lambda k: (m.spent[k], -k))
+            if nose is not None:
+                kind, worth = nose.how(past, can[0], family, can, d)
+                if told and not worth:                                                         # elsewhere a scout finds more in the same time
+                    break
+            last, before_it = until if nose is None else min(until, time.monotonic() + seconds), facts(past, can[0])[kind]
             if kind == 0:                                                                      # from the farthest way, some moments before its end: by a law that knows no scale, and the oftener in vain, the earlier
                 way, long = m.far
                 long = int(max(0, long - 4 * 2 ** min(m.vain / 4, 12) / (1 - d.random())))
@@ -297,19 +303,20 @@ class Scout(Pack):
                 p[3] += MANY
             else:                                                                              # and one whole life from its beginning, always along what brings most: where every step brings something, nothing does more
                 way, long = m.open or (None, 0)
-            began, far, seen, much = time.monotonic(), m.way["best"], m.lived, len(m.places)
+            began, far = time.monotonic(), m.way["best"]
             self.go(way, long)
             starts += 1
-            stays = until if kind == 2 and not self.walks else min(until, time.monotonic() * (1 + STAY) - STAY * began)
-            end = self._walk(way, stays, until) if self.walks else self._go_on(way, stays, until, kind == 2)
+            stays = last if kind == 2 and not self.walks else min(last, time.monotonic() * (1 + STAY) - STAY * began)
+            end = self._walk(way, stays, last) if self.walks else self._go_on(way, stays, last, kind == 2)
             if kind == 2:
                 m.open = None if self.done[0] or self.walks else (end, len(self.path))
             m.spent[kind] += time.monotonic() - began
-            tale.append((kind, round(time.monotonic() - began, 2), float(far), float(m.way["best"]), m.lived - seen, len(m.places) - much, len(m.way["log"])))
+            past.append((kind, round(time.monotonic() - began, 2), find(far, m.way["best"])))
+            told.append((*past[-1], np.round(before_it, 4).tolist()))
             if kind == 0:
                 m.vain = 0 if m.way["best"] > far else m.vain + 1
         m.thin()
-        return {"lived": m.lived - lived, "starts": starts, "places": len(m.places), "gained": m.way["best"] - before, "tale": tale}
+        return {"lived": m.lived - lived, "starts": starts, "places": len(m.places), "gained": m.way["best"] - before, "told": told}
 
     def _walk(self, way: tuple | None, stays: float, until: float) -> tuple:
         """Where the world cannot be split: one course after the other, wherever they lead."""
@@ -418,13 +425,13 @@ def scout(pipe, nice: int, place: str):
     Brood.here = Brood()
     try:
         while (job := pipe.recv()) is not None:
-            name, seed, way, usual, kept, seconds, *kin = job
-            body, answer = None, {"name": name, "fits": True}
+            name, seed, way, usual, kept, seconds, kin, *more = job
+            body, answer, came = None, {"name": name, "fits": True}, time.monotonic()
             try:
-                body = Scout(name, seed, way, Map.unpack(kept) if kept else None, usual, *kin)
+                body = Scout(name, seed, way, Map.unpack(kept) if kept else None, usual, kin)
                 if body.fits:
                     was = body.map.way["best"]
-                    answer.update(body.session(seconds))
+                    answer.update(body.session(seconds, *more))
                     answer.update(way=body.map.way if body.map.way["best"] > was else None, map=body.map.pack())
                 answer["fits"] = body.fits
             except Exception as e:                                                             # noqa: BLE001 - told to the mind; the next world is another one
@@ -434,7 +441,7 @@ def scout(pipe, nice: int, place: str):
                     body.close()
             except Exception:                                                                  # noqa: BLE001, S110 - what is left of it goes with this process
                 pass
-            body = None
+            body, answer["took"] = None, time.monotonic() - came
             gc.collect()
             pipe.send(answer)
     except (EOFError, OSError):                                                                # the mind is gone
@@ -473,11 +480,11 @@ class Scouts:
     def idle(self) -> bool:
         return any(o is None for o in self.out)
 
-    def send(self, name: str, seed: int, way: dict | None, usual: float, kept: bytes | None, seconds: float, kin: tuple | None = None):
+    def send(self, name: str, seed: int, way: dict | None, usual: float, kept: bytes | None, seconds: float, kin: tuple | None = None, *more):
         i = self.out.index(None)
-        self.out[i] = name, time.monotonic() + seconds + 300
+        self.out[i] = name, time.monotonic() + 4 * seconds + 300
         try:
-            self.pipes[i].send((name, seed, way, usual, kept, seconds, kin))
+            self.pipes[i].send((name, seed, way, usual, kept, seconds, kin, *more))
         except OSError:
             pass                                                                               # heard will find out
 

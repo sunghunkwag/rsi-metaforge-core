@@ -32,6 +32,7 @@ from .mind import CODE, DEED, DEEP, EVER, GIVE, GIVEN, KEYS, KNOT, LAGS, LATE, L
 from .push import Pushers
 from .scent import HOLDS, blank, smell
 from .scouts import Scouts
+from .forage import ENOUGH as TOLD, Nose
 from .skills import Skills
 from .ways import DIARY, Ways
 from .notes import KINDS, Notes
@@ -320,7 +321,8 @@ class Life:
                     print("  no scout in", name, told.get("why", "it has died there"), flush=True)
                 continue
             found = told["way"] is not None and self.ways.found(name, s["family"], told["way"])
-            self.ways.trips = self.ways.trips[1 - DIARY:] + [{"name": name, "chapter": self.count["chapter"], "best": s["best"], "now": told["way"]["best"] if told["way"] else s["best"], "vain": s["vain"], "kin": s["kin"], "lived": told["lived"], "family": s["family"], "tale": told.get("tale", [])}]
+            self.ways.trips = self.ways.trips[1 - DIARY:] + [{"name": name, "chapter": self.count["chapter"], "best": s["best"], "now": told["way"]["best"] if told["way"] else s["best"], "vain": s["vain"], "kin": s["kin"], "lived": told["lived"], "family": s["family"], "told": told["told"], "took": told["took"], "nose": s["nose"]}]
+            s["past"] = (self._past(s) + [x[:3] for x in told["told"]])[-240:]
             s.update(map=told["map"], spells=s["spells"] + 1, vain=0 if found else s["vain"] + 1, lived=s["lived"] + told["lived"], last=self.count["chapter"])
             s["step"] = 0. if not found else float(np.log(told["way"]["best"] / s["best"])) if s["best"] > 0 else np.inf
             kept = sorted((s for s in self.scouted.values() if s["map"]), key=lambda s: -s["last"])
@@ -330,17 +332,27 @@ class Life:
             if found:
                 print(f"  a scout has come to {told['way']['best']:.6g} in {name}, after {len(told['way']['ticks'])} moments", flush=True)
         while self.scouts.idle() and machine()[1] > self.brink:
-            name = self._where_to_scout()
+            diary = [g for g in self.ways.trips if g.get("told")]
+            nose = Nose(diary) if len(diary) >= TOLD and self.dice.random() < .5 else None     # half of them go, begin and leave by the law of their diary, the others by the rule written by hand: each other's trial
+            name = self._where_to_scout(nose)
             if name is None:
                 break
             family, usual = self.usual[name]
             way, s = self.ways.ways.get(name), self.scouted.setdefault(name, {"family": family, "fits": True, "map": None, "spells": 0, "vain": 0, "lived": 0, "last": 0})
             self.count["scouts"] = self.count.get("scouts", 0) + 1
             kin = self.ways.kin(name, family, self.dice) if self.dice.random() < .5 else None  # half of them try pieces of what has paid elsewhere: each other's trial
-            s.update(best=way["best"] if way else 0., kin=kin is not None)
-            self.scouts.send(name, int(self.dice.integers(2 ** 31)), way and {k: way.get(k, 0.) for k in ("root", "seed", "players", "body", "log", "ticks", "sums", "best", "over", "usual")}, usual, s["map"], SPELL, kin)
+            s.update(best=way["best"] if way else 0., kin=kin is not None, nose=nose is not None)
+            self.scouts.send(name, int(self.dice.integers(2 ** 31)), way and {k: way.get(k, 0.) for k in ("root", "seed", "players", "body", "log", "ticks", "sums", "best", "over", "usual")}, usual, s["map"], SPELL, kin, self._past(s), family, nose)
 
-    def _where_to_scout(self) -> str | None:
+    @staticmethod
+    def _past(s: dict) -> list:
+        """All that scouts have begun in a world: how, for how long, and what it found. Of the goings before there was a diary it is only known how many they were, and how many of them in vain since the last find."""
+        if "past" in s:
+            return s["past"]
+        step, many = s.get("step", 0.), s.get("spells", 0)
+        return [x for i in range(many) for x in ((2, 16., min(max(step, .1), 3.) if i == many - 1 - s["vain"] else 0.), *((0, 4., 0.), (1, 4., 0.)) * 3)]
+
+    def _where_to_scout(self, nose: Nose | None = None) -> str | None:
         """By turns: where something was gained, where the last spell has brought more, and where nothing ever was. Whoever was seldom sought in vain comes first; and in worlds that have never given anything one search
         goes through all of them before any is searched for twice as long, and then for four times as long."""
         some, out, blind = lambda n: self.scouted.get(n, {"fits": True, "spells": 0, "vain": 0}), {o[0] for o in self.scouts.out if o}, {}                                                    # noqa: E731
@@ -349,6 +361,8 @@ class Life:
         blind, turn = {f for f, fits in blind.items() if len(fits) > 1 and not any(fits)}, self.count.get("scouts", 0) % 3
         fit = [n for n, (f, _) in self.usual.items() if self.known.get(n, 1) == 1 and f not in blind and n not in out | self.ways.wild and some(n)["fits"] and self.times.get("! " + n, 0) < 3]
         gives = {n for n in fit if self.ways.ways.get(n, {"best": 0.})["best"] > 0}
+        if nose is not None:
+            return nose.where({n: (self._past(self.scouted.get(n, {})), n in gives, self.usual[n][0]) for n in fit}, self.dice)
         hot = [n for n in gives if some(n)["spells"] and not some(n)["vain"]]
         if turn == 1 and hot:                                                                  # and there first where it has brought most
             return max(sorted(hot), key=lambda n: some(n).get("step", 0.))
