@@ -975,3 +975,13 @@ The same as the life has it, connections made by the weights of 100 updates befo
   -.320 (.145), -.510 (.178). Until three quarters of its own most: 4,068 | 3,386 | 3,765, +.265 (.148), +.111 (.154), -.153 (.168): that does not tell a mind from blind search, for who comes to little is there soon, and
   it is not read any more. What a moment brings, in spreads: now beside before +.067 (.046), now beside chance +.398 (.068), before beside chance +.331 (.068): that tells them apart best. So the mind is worth something
   beside blind search, and 426 chapters have not made a new world cheaper.
+* **A cell that writes hands piece by piece, first form: not ahead of the kinds.** One liquid cell for all bodies (7,239 weights) wrote the eight hands of a look one joint, or one moment, after the other. At every piece
+  it was told what the best hands of the visit did there, how much more they had brought than the others of their look and whether that had held since, what the sheet said of the piece, and what the hands already written
+  for this look did there. It was schooled on what bodies had really tried, and then in dreams made after the numbers of real visits, where it was ahead of the kinds. In real engines, from the very same places, its best
+  hand stands beside the best of the kinds at -.091 (.055) spreads in 10 worlds with joints and -.001 (.043) in 20 with buttons, -.031 (.034) in all. A full search among many hands with all that is known there, by four
+  readers together, does no better: +.004 (.037), -.069 (.050), -.044 (.036). So what a visit has told of hands by the time a body looks from a new place is used up by the law of kinds already; a better hand has to come
+  from what is learned at the place itself.
+* **What else might tell which hand will pay at a new place: nothing found.** (1) The age of the life: r within a look .268 (.052) with the hand alone, .267 and .269 when hands tried at a like age count more, in 30
+  worlds. (2) Likeness of places in what the mind sees there, in 82 worlds, by regression in closed form over all earlier looks of the visit: with joints .439 by the hand alone, .452 with the raw numbers of the place,
+  .441 with numbers found by learning in the other half of the worlds (+-.04); with buttons .461, .457, .379 (+-.07). (3) How the mind leans, beside what the sheet says: nothing. (4) A sheet that hears ranks and not
+  spreads: the hand it calls best brings +.035 (.015) spreads of a look more with joints, +.014 (.015) with buttons; that may be worth a trial later.

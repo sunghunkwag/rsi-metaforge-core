@@ -140,9 +140,11 @@ Pieces of what has paid in worlds with the same hands are tried by half of the s
 hands betters what makes the hands. `TRIALS.md` has all that was tried.
 
 * *1. A hand of buttons is a course.* It stays, see above, and is in the life since chapter 3786.
-* *2. The mind betters its own hands.* One small liquid cell among the slow weights, the same for all bodies, for joints and for time, writes a hand piece by piece. At every piece it is told what the best hands of this
-  visit did there, how much more they brought and whether that has held, what the sheet says, and what the hands already written for this look do. It is being schooled beside the life; two trials with the mind in the
-  loop decide. The law of kinds is its yardstick and stays as the way back.
+* *2. The mind betters its own hands.* The first form of the cell that writes hands piece by piece is not ahead of the kinds in real engines, and a full search with all that a visit has told by then is not either
+  (`TRIALS.md`). What helps is to learn at the place itself: with joints the copies of a body stay one, look every eight moments, and try sixteen hands in four rounds; after every round a chart of the place, made of what
+  the last hands brought there, tells which come next. In loops without a mind that brought +1.00 (.25) spreads more in whole visits than the life of today in 40 worlds with joints, ahead in 28 and behind in 12, and with
+  other dice +.95 (.28) in 34, ahead in 25 and behind in 9; with buttons no form was better than that of today. Two trials with the mind in the loop decide. After that the numbers of the chart become a law of the mind's
+  own, and the cell writes the later rounds, told at every piece what the chart says of it.
 * *3. What stays when trying stops.* One more reading at every push, in worlds never met: a body tries hands out for four stretches and then no more; what the next four bring is set beside the same visit in which it goes
   on trying and one in which it never tried (`unmet.py`, `--until`).
 * Hope is left alone until something on recordings beats what came lately. What a new world costs is read at every push.
