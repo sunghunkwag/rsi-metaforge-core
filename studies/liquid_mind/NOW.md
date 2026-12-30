@@ -1,4 +1,4 @@
-**Ready for two T4s.** `kaggle.ipynb` goes on from the newest checkpoint on the branch `liquid-mind/life` (chapter 3504); its first cell has the clicks.
+**Ready for two T4s.** `kaggle.ipynb` goes on from the newest checkpoint on the branch `liquid-mind/life` (chapter 3671); its first cell has the clicks.
 
 # Now
 
@@ -20,7 +20,9 @@ and all seven engines are coupled to it: the field, the law of learning, thought
 in the weather of the whole globe, among people reading aloud, in a real robot arm that others lead, in rooms where it makes music, in chemical reactors that it runs, in 575 living things that biologists have written
 down and that it tends, and at one terminal with machines behind it: a fenced Python interpreter, the Metamath checker, a reader of molecules, a circuit simulator.
 
-**Newest checkpoint.** On the branch `liquid-mind/life`, in parts; its README says how to put it together. On the machine where it lives: `runs/liquid_mind/mind.pkl`, and the one laid aside before it `mind.pkl.old`.
+**Newest checkpoint.** Chapter 3671 on the branch `liquid-mind/life`, in parts; its README says how to put it together. It is the first one that is told what was tried. Its readings come with the next push; the table
+below is that of chapter 3504. Beside it lie minds of earlier chapters without their lives, for what a new world costs to be asked of them again. On the machine where it lives: `runs/liquid_mind/mind.pkl`, and the one
+laid aside before it `mind.pkl.old`.
 
 **Read on what was laid aside** (`aside.py`): stretches that the mind lived without learning and has never learned from, part a with 1,222 of them and 420 partings in 42 worlds of 26 families, part b with 1,288 and 343
 in 43 worlds of 28 families. No change stays in the life unless two trials on such parts, or on lives that are lived twice side by side, have decided for it. The three numbers are the three levels, the lowest first; +-

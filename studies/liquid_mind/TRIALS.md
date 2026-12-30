@@ -871,3 +871,14 @@ The same as the life has it, connections made by the weights of 100 updates befo
   same world perhaps too (+.017 (.010)). So a night has to be judged by all three: the next moment, later ones, and another time. (4) The voices by which a hand is judged: counted by looks, shutting out what foresight
   adds where the sheet has a say wins clearly (entry before); counted by worlds, half against half, it is only +.00 to +.05 (.02), and turning every voice as far as its own evidence goes wins nothing (-.01 to +.03
   (.02)). (5) Entries of the library: what one has done says next to nothing of what it will do, so there is nothing there by which a gate could turn, and they get none for now.
+* **Which kinds of hands are worth trying (step 3, first piece).** The eight hands of a look were a rule written by hand. In 48 worlds of joints that can be split seventeen kinds of held hands were lived from the very
+  same place at every look (16 looks, four copies, no mind), and it was asked in worlds left out, in spreads of what the eight bring: what does the best of eight bring beside going on? (1) A visit does not tell which
+  kinds pay there. A set of eight found from half of the looks of the very same world, all seventeen kinds known, is no better in the other half than one common order found in other worlds (-.002 to +.003 (.005 to .007),
+  alone -.012 (.010)); with swinging hands and courses among them it is +.02 to +.03 (.012) but no higher in all. So the small liquid cell that I had built to find that out within a visit won nothing beyond a common
+  order (+.004 to +.007 (.010)), and it is out before it was in. (2) What pays everywhere is to be unlike: a fifth of the hands of a look are the very hand that the body goes on with, and passing over what lies within .1
+  of a hand already taken brings +.030 (.009), ahead in 36 worlds, behind in 11.
+* **Laws of a visit, found from everything that was seen while hands were tried: not worth an organ of their own yet.** In every look 512 moments are lived, with all that was seen in them, and only 32 sums of them teach
+  what pays. In 36 worlds of joints everything was written down for forty hands a look; from the first eight of every look two laws were found within the visit by least squares, one of where a hand leads and one of what
+  a moment there brings, and asked about the 32 others of the next look. What a moment brings is learned at once: told what was really seen, that law tells the others apart with r .56 (.05), .70 in bodies of up to four
+  joints. Where a hand leads is what is missing: with the law's own foresight r is .31 (.04), beside .36 (.03) of the sheet and .38 (.03) of both together; up to four joints .39 | .35 | .43. If four more hands could be
+  tried, the four that the laws would choose bring +.064 (.025) spreads more than the sheet's in simple bodies and nothing certain in the others.
