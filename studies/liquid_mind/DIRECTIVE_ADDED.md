@@ -265,3 +265,177 @@ All the rest stays: no attention, no transformers, no language model,
 nothing pretrained. The mind never sets its own reward and never judges
 itself: what really came, in worlds laid aside, judges. No pull request
 and no merge without my word.
+
+## 2026-12-30, later the same day
+
+This adds to the One liquid mind directive and to what was added on
+2026-12-25 and 2026-12-30. Everything else in them stays as it is. The
+mind goes on from its newest checkpoint, and what you have under way goes
+on beside this. The trial rule of 2026-12-25 holds for every change below.
+
+WHERE THIS COMES FROM
+
+"Beating Neural Nets with Code" by Jiayi Weng, who maintains EnvPool
+(https://trinkle23897.github.io/beating-neural-nets/, 2026-12-24). A
+coding agent writes plain programs that play 104 Atari games, 11 MuJoCo
+tasks and Go, and betters them by what came of them. One pair of numbers
+matters here. Spent on choosing moves, the agent's tokens won 18.75 % of
+the games against Pachi; spent on bettering the program that chooses
+them, 75 %.
+
+Nothing of it comes in as it is: no language model, nothing pretrained,
+no program per world. The question was what that loop has and this mind
+lacks. Another Claude session looked for it.
+
+WHAT THAT SESSION READ
+
+It let the mind of chapter 3671 live without learning, with your program
+at 98ce1c2, all bodies for points, no scouts: 59 worlds, 14 of them of
+families it has never been in, 2,272 stretches, 4,792 looks. And it ran
+loops without a mind in your own engines (Pack and its futures), with the
+wiring, the delays and the uneven time of the life. No world of unmet.txt
+was touched. Every world is one witness; one standard error in brackets.
+Check it on recordings of your own before you build on it.
+
+1. A body with buttons tries nothing but single buttons, held.
+   Since chapter 3672 a body with joints chooses what it tries out of
+   twenty-one kinds. Life.kinds_for leaves out bodies with buttons: their
+   eight hands are eight buttons, each held for sixteen moments. In 68
+   worlds of buttons .74 of such looks told nothing, because all eight
+   brought the same.
+   - From the very same place, eight courses that go over to another
+     button by chance every two to eight moments: the best of them lies
+     +.96 (.19) spreads above the best of eight held buttons (33 worlds
+     in which something is gained; Atari +1.40 (.29) in 16). Four held
+     and four such courses: +.56 (.12), ahead in .76 of the worlds.
+   - Other dice, more kinds, the looks after the first that had brought
+     something (29 worlds). One hand of a kind beside the mean of all that
+     were tried there: the best course of this visit once more +.42 (.10);
+     that with a piece of it changed +.26 (.06); buttons drawn by what
+     they have paid +.17 (.08); another button at every moment .00 (.07);
+     courses by chance -.11 (.04); two buttons in turns -.13 (.05); one
+     button held -.21 (.04), the least of all. Four new courses and four
+     changed ones of the best: +.65 (.16) above the best of eight held.
+   - Whole visits of eight stretches, each lived twice from the same dice,
+     once with eight held buttons, the two that had paid most among them,
+     and once with four new courses and four changed ones of the best.
+     The second way brought +.25 (.09), +.18 (.10) and +.22 (.10) spreads
+     more a stretch in three runs, +.19 (.08) world by world, ahead in
+     .67 of 42 worlds; Atari +.43 (.11) in 18. Looks that told nothing
+     fell from .68 to .59. But two worlds of MiniGrid, where standing
+     still costs nothing and running into something costs the life, lost
+     .81 (.15): some held ones have to stay among the eight. Four held and
+     four new courses, one run: +.15 (.07) in 40 worlds, and nothing lost
+     there.
+
+2. It is the changing that pays, not the looking.
+   The programs in that post look at every moment and go where the ball
+   will be. So small rules were tried as hands, in an Atari emulator with
+   the same delays and uneven time: go to the nearest thing of a kind or
+   away from it, along one axis or both, some moments ahead of it. They
+   were even told the true places of all things, out of the memory of the
+   machine. The best of eight rules beside the best of eight courses by
+   chance, one run in 30 to 38 games: -.05 (.27), +.02 (.18) and -.30
+   (.16) after 16, 32 and 64 moments. There is nothing to build on.
+
+3. It does not heed which hand ends the life, and heeding it wins nothing.
+   In 187 looks in 9 worlds some of the eight hands ended the life, others
+   did not, and all brought the same. The body's own life was over within
+   the next sixteen moments in .23 (.06) of them; the share of hands that
+   ended it was .23 (.04). It dies as if it had not looked. Yet which hand
+   will do it is told by which hands have ended lives before in the visit:
+   r = +.63 (.07) in 21 worlds, +.32 (.09) in 17 worlds of the life's own
+   diary (`looks`). Still, in whole visits without a mind it won nothing
+   to take a hand with which life goes on wherever all eight bring the
+   same: 1.38 and not 1.73 lives ended a stretch, but what a stretch
+   brought changed by -.04 (.06) spreads in 37 worlds. Make no rule of it.
+
+4. Feelings that are the same everywhere do not mend hope.
+   What comes in the next sixteen moments, in 47 worlds: hope tells it
+   with r = +.21 (.05), what came lately with +.34 (.05). Surprise,
+   newness, the age of the life, the mean of the visit and what came at
+   like places, all together with what came lately and weighed alike in
+   all worlds: +.33 (.05). Leave hope alone until something on recordings
+   beats what came lately.
+
+WHAT TO BUILD, IN THIS ORDER
+
+1. A hand of buttons is a course.
+   It says which button is pressed in each of the sixteen moments; a held
+   button is one kind of it. Pack.futures already hands the engines a
+   button for every moment: let it take a course where it now repeats a
+   finger. What was tried is carried through as it was tried, moment by
+   moment, and only its first moment is a choice of instinct. The sheet
+   hears of a course by the share of its moments that each button had, so
+   that a held button stays what it was; the law of the hand hears of it
+   moment by moment.
+   Then give bodies with buttons kinds, as bodies with joints have them:
+   held, a new course by chance, another button at every moment, buttons
+   drawn by what the sheet says, the best course of this visit, and that
+   with a piece of it changed (two to six moments go to another button, or
+   the whole comes a little earlier or later). One number for every kind,
+   and one law for how far a course is from those taken already: the share
+   of moments in which they differ. Begin with the numbers above, with at
+   least two held ones among the eight, and let the mind learn on from
+   every look (Learner.kinds passes over buttons today). One look in ten
+   goes by the old rule. Where there are more buttons than fingers, or
+   where what may be pressed changes from moment to moment, all stay held.
+   It costs nothing more: as many looks, hands and moments as now. That
+   sets it apart from the course that was out, which had to look every few
+   moments, and from more hands and longer courses. But in both of those
+   loops without a mind had promised more than the life held. So nothing
+   above decides; the trial with the mind does. Find the best form in such
+   loops first (49 worlds lived both ways take two cores five minutes) and
+   bring one form to the trial.
+   Yardsticks: the lead of its best hand from the very same place, what
+   whole visits bring, the share of looks that tell nothing. `leans` and
+   `foretells` may not fall.
+
+2. The mind betters its own hands.
+   This is the loop of that post inside the mind, and it is the piece that
+   counts. You mean to let the mind make the tried hands itself, joint by
+   joint. Let it be one law for joints and for time: a small liquid cell
+   among the slow weights, shared by all bodies, that writes a hand piece
+   by piece, one joint or one moment after the other. At every piece it is
+   told what the best hands of this visit did there, how much more they
+   brought than the others of their look and whether that has held since,
+   what the sheet says of the piece, and what the hands already written
+   for this look do there. It says what is kept and what is done
+   otherwise. All eight hands of every look teach it, and what it learns
+   is the same in every world: how to better a hand by what came of the
+   last ones. Which hand paid is no lesson for another world, as before.
+   The yardstick is the kinds of step 1, from the very same place. When it
+   does better twice by the rule, the kinds step back and stay as the way
+   back.
+   Read it by how many looks a body has had, in worlds it never met: how
+   far its best hand lies above the best of eight courses by chance. By
+   fixed kinds that stays level: +.41 (.20), +.52 (.25), +.24 (.27) and
+   +.31 (.16) after 1 to 3, 4 to 7, 8 to 11 and 12 to 15 looks. A mind
+   that only searches stays level. A mind that betters its hands climbs.
+
+3. What stays when trying stops.
+   One more reading at every push, beside what a new world costs. In
+   worlds the mind has never met let a body try hands out for four
+   stretches and then no more. What the next four stretches bring is set
+   beside the same visit in which it goes on trying, and beside one in
+   which it never tried: (stopped - never) / (going on - never). That is
+   the share of what search has found that has become the mind's own. It
+   is 18.75 against 75 asked of this mind: does trying only move the hand,
+   or does it better what moves it?
+
+THE SIGN OF THE LEAP
+
+What was said on 2026-12-30 stays: a new world costs less from push to
+push, and by a larger share each time, while the program stands still.
+Two signs come before it, and you can read them sooner. The best hand
+climbs with the looks of a visit in worlds never met. And the share that
+stays when trying stops rises from push to push. Say plainly when they do
+not.
+
+WHAT STAYS FIXED
+
+All of it. No attention, no transformers, no language model, nothing
+pretrained, no settings per world. The mind never sets its own reward and
+never judges itself: what really came, in worlds laid aside, judges. What
+is out goes into TRIALS.md with its numbers. No pull request and no merge
+without my word.
