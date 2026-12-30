@@ -738,3 +738,42 @@ The same as the life has it, connections made by the weights of 100 updates befo
   copies that part themselves tells no more of them (at most .001 in pictures and .006 in numbers): what the hand does there is no sum of its moves.
 * **Two more that brought nothing, on the same recordings.** A course in time of its own for every trace of every finger (+.002 to +.005 in 7 worlds). And a sight that leaves out what strays by itself: far worse in
   worlds of pictures (-.098 (.034) to -.254 (.053)).
+* **The mind finds itself by forks: out, before a trial.** In worlds of pictures the hand is as good as dead, because what it does shows only where the body is. An earlier form had looked for the body in what is merely
+  lived. This one looked where the courses of tried hands differ: what moves otherwise with every hand, and begins from the same spot with all of them, is the body, and between two looks it is followed. In 26 recorded
+  worlds of pictures it was found in .72 of all looks, and at the next look it was within a twelfth of the picture's width of where it had been followed to in .79 of them. In 24 of these worlds every finger was foretold
+  by what it had done in all other looks of the visit: where the body goes was told by .20 and .15 after 4 and 16 moments, what lies around it, laid upon each other by the body, by -.02 and -.02, what is seen in the same
+  spot by .03 and -.01, the whole picture by .02 and .00. So in a world of pictures nearly all that can be told of a finger is where it brings the body. As four readings more among all others the place had no weight. A
+  hand that sees nothing but the place, wherever the body is found, tells .05 and .01 of tried hands where the law tells -.16 and -.11 of what it sees (seven bodies in a small stage of eight worlds), and a plain memory
+  of what each finger did .17 and .13. The mind of chapter 3389, asked once in those eight worlds, was told +.022 (.014) more of what sets copies apart in the slots kept for the hand, which brings that from below nothing
+  to nothing, and `hand` went from .005 to .000 (-.005 (.002)). There is no knowledge there that a trial of 52 worlds could have brought to light.
+* **More hands and longer courses where an engine is quick: out.** *Without a mind*, two new visits each of up to 384 moments, one world counted once however many versions it has. 24 tried hands of 16 moments, and not 8,
+  were ahead in 20 of 26 worlds and behind in 2, by .38 (.08) of the better one, at three times the cost. 24 courses of three hands, each for 16 moments, of which the best is lived to its end where nobody dies in it,
+  were ahead in 20 and behind in 2 (.44 (.09)) at 3.2 times the cost, and ahead of 24 short ones in 13 and behind in 7 (.14 (.08)). To look anew every sixteen moments with the rest of the best course kept was ahead of 24
+  short ones by as much (.14 (.10), 16 worlds) at twice the cost. Longer courses alone bring nothing: 8 of 32, 48 and 64 moments against 8 hands of 16, at 1.0 to 1.4 times the cost, -.04 (.10), +.07 (.11) and +.06 (.10)
+  in 25 worlds. *With the mind* of chapter 3389, 33 worlds with quick engines, each lived twice side by side from the same seeds, all bodies playing and trying hands out for real, one side by such courses wherever 24
+  hands took less than a second: +.045 (.104) spreads of what a stretch brings, ahead in .52 of the worlds; in the first two stretches +.079 (.126), from the third on -.066 (.140). Things that have to be found were
+  found: a stretch of StackerStack brought 102 and not .09, ReacherHard 3.1 and not .6, HandInsert 13.7 and not 4.3, HumanoidWalk .95 and not .33. Things that pay all the time were lost: ButtonPressTopdownWall 188 and
+  not 309, Ant 79 and not 142, Go1 on rough ground .80 and not 1.02, and ManipulatorBringPeg .05 and not 22. A body in the life has habits, and its copies go four ways and come together again: what a course adds by its
+  second and third hand, drawn by chance, is worth less than another choice by habit. No second trial was run.
+* **A scout's map by the body: out.** In a picture a scout knows a place by a coarse sum of the whole sight, so whatever moves by itself makes a new place of it all the time. This map laid the body into it: where the
+  courses of the hands that are tried out differ from the same moment on is the body, and a place was where the body is, with the coarse sight beside it. Two scouts each in 44 pairs of equal time, one with the old map
+  and one with the new, the last sixteen with 100 seconds each and two pairs in Montezuma's Revenge with ten minutes: ahead in 18, behind in 11, by +.210 (.113) in the logarithm of the best, which is not twice its error.
+  For it, Montezuma's first key in one of two runs (the old map found it in none), PrivateEye 5,600 and not 536, Gravitar 3,250 and not 750, YarsRevenge 69,722 and not 23,346. Against it, SirLancelot 58,620 and not
+  105,880, WizardOfWor 4,300 and not 11,500, BankHeist 180 and not 430. The first pairs, which had looked far better, did not hold.
+* **Where hands can never be tried out the new law of the hand believes itself too much.** Its two trials had been run on worlds nearly all of which can be split. The parts a and b were lived before hands were tried out,
+  and there it shows: from chapter 3359 to 3389, with next to the same weights, `told` rose from .098 / .073 / .072 to .127 / .118 / .114 and from .075 / .066 / .065 to .090 / .084 / .082 in worlds that can be split, and
+  fell from .198 / .141 / .125 to .100 / .064 / .059 and from .265 / .211 / .193 to -.009 / -.033 / -.041 in those that cannot. One change after the other was taken back for the 22 and 29 packs of these. Neither the
+  turned directions nor the weight that a finger needs before it counts has to do with it: it is how far the law believes itself as long as no forecast of tried hands could come true. It asks every quarter of the past
+  how far it is foretold by the three others, moment by moment, and at the terminal the copies then part half as far as it says. What a key does to a line of text does not add up: the line ends, the screen moves on, and
+  what was there is gone.
+* **The older trust there: out.** Before, a code was believed as far as the quarters of the past agreed on what every finger does. With that, on part b, `told` came from .016 / -.004 / -.008 to .257 / .202 / .185, by
+  +.241 / .206 / .193 (.112 / .102 / .096) in 27 packs, and `hand` from .171 / .079 / .053 to .334 / .178 / .130. All of it is won at the terminal: chemistry, circuits, proofs and Python by +.53 / .46 / .43 (.12), and
+  the 17 other packs lost .027 / .028 / .028 (.016 / .013 / .013). The second look, at 64 packs that were laid aside at two other times, did not say the same: +.008 / -.004 / -.005 (.011 / .009 / .008) over all, +.097 /
+  .051 / .040 (.057 / .042 / .034) in the ten of the terminal, -.006 / -.013 / -.013 (.006) in cells, reactors, weather, music, NetHack and Doom. By the rule it stays out. Belief by what came true of whole courses of
+  sixteen moments that a body had lived itself brought +.084 / .074 / .069 (.064 / .052 / .049) on part b, no more than its error, and was not taken further.
+* **Pieces of known ways among the hands of a new visit: far ahead without a mind.** A loop in which life goes on, every sixteen moments, along the best of eight courses that were really lived. None, two or four of the
+  eight were pieces of the way that is known in this world, sixteen moments long, given in the world's own moves: one goes on from where the last piece that was taken had ended, or from the same time of life, the others
+  begin where most had been gained. The visits were new, with other dice and other masses, frictions and forces than those of the way, and one life of up to 384 moments each. In 46 worlds with gains two pieces were ahead
+  in 30 and behind in 14, by +.24 (.06) of the better one, and four in 30 and 16, by +.23 (.07); two pieces were taken in .41 of all choices. PenTwirl 13 and not .13, CubeLargePass 5.1 and not .04, HandInsert 464 and not
+  27, Ant 377 and not 60, Walker2d 243 and not 52, the harvest in common 92 and not 36; behind in ButtonPress (1,010 and not 1,229), PushWall (144 and not 211), and a finger that has to reach (62 and not 158). With the
+  ways of chapter 3096, most of which no scout had yet made longer, the same loop had told +.06 (.08). A trial with the mind comes next.
