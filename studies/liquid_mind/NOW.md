@@ -108,16 +108,21 @@ had any; another came to 11 in Craftax-Classic. The mind is led along the end of
 Pieces of what has paid in worlds with the same hands are tried by half of the spells, the other half's trial: 17 of 36 brought more, and 27 of 45 without. Since chapter 3389, a minute each: DrawerClose 4,830, Reach
 4,739, WindowOpen 3,670, Push 3,501, MrDo 20,850, ChopperCommand 4,100, Humanoid 831, Breakout 46.
 
-**Next.** The life has gone on from chapter 3504, the newest that is pushed. `TRIALS.md` has all that was tried.
+**Next.** What was added to the directive on 2026-12-30 (`DIRECTIVE_ADDED.md`) gives the order. Search in what really comes finds far more than the mind could; what is missing is the loop in which that makes the mind
+search and learn better in worlds it has never met. `TRIALS.md` has all that was tried.
 
-* *Pieces of known ways among the hands of a new visit.* Up to now a visit begins from what is known only when it is led along the way itself, in the same world with the same dice. In a loop without a mind two of the
-  eight tried hands were pieces of the way that is known in this world, while dice, masses and forces were others: ahead in 30 of 46 worlds and behind in 14, by +.24 (.06) of the better one. That is built next and tried
-  by the rule: what one visit has found makes the next one cheaper.
-* *Hope is to be mended.* It told less of what comes in both trials of the new law of the hand, and has lost again since. And of what sets copies apart .58 to .78 lies in the 96 numbers of a level that are not kept for
-  the hand; no law that was tried foretells any of it.
+* *1. The mind is told what was tried.* What the habit holds of every finger, and how far it is believed, goes to instinct and to the gain on the way, and both learn from what the next tried hands really bring. That is
+  in its first trial now. Then the looks themselves: a sheet of connections of its own for every body, changed at every look by a law that is learned over many worlds, instead of the habit written by hand. The habit is
+  the yardstick.
+* *2. Sleep that the mind finds for itself*: a time without input, a gate on every connection, and cuts that are tried out on remembered looks as hands are tried out in the world.
+* *3. From the hand that writes the program to the mind's*: what paid in some worlds and cost in others becomes a choice that the mind learns to make from what a visit shows it.
+* *The sign of the leap*, at every push from the next one on: what a new world costs. 64 worlds are kept from the life for good, and in them the real moments are counted, lived and tried together, until a body brings
+  three quarters of the most it comes to bring: with the mind of now, with that of 500 chapters before, and with hands by chance.
+* *Hope is to be mended.* It is as loud as the gain on the way and tells next to nothing of what comes.
 
 **Out since the push before**, a line each:
 
+* *Pieces of known ways among the hands of a new visit*: +.169 (.082) spreads of what a stretch brings in 45 worlds, -.071 (.086) in 46 others.
 * *More hands and longer courses where an engine is quick*: +.045 (.104) spreads of what a stretch brings in 33 worlds, from the third stretch on -.066 (.140).
 * *A scout's map by the body*: +.210 (.113) in the logarithm of the best, 44 pairs of equal time.
 * *The mind finds itself by forks*: `told` +.022 (.014) and `hand` -.005 (.002) in eight worlds of pictures; no trial was run.

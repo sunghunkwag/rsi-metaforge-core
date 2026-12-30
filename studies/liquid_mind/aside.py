@@ -71,7 +71,7 @@ def put_on(mind: Mind, slow: dict):
 class Nowhere(Ways):
     """Nobody goes back to where the mind has been farthest: whoever is carried there has not lived his visit from its beginning."""
 
-    def some(self, family: str, dice: np.random.Generator):
+    def some(self, family: str, dice: np.random.Generator, busy: set = frozenset()):
         return None
 
 

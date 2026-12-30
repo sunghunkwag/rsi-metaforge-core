@@ -36,6 +36,7 @@ AFTER = (0, 1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48)                               
 UNIT = 4.4 / 15 / 255                   # what one step of a byte is worth; the same in every world
 LOUD, REST = 3., WHOLES * WHOLE // ROWS                                                        # how much louder than that a sight is told as a whole; and so many places that takes
 FADES = .8                              # what came true of a code the last time counts for the most, what did before for so much less every time
+FULL = 6e4                              # half a number, in which most of the sums are kept, holds hardly more
 
 
 TWO = (0, 0), (1, 1), (2, 2), (0, 1), (0, 2), (1, 2)
@@ -188,8 +189,15 @@ class Grasp:
         off, aside, both = b0 / m - self.b[h] / max(n, 1), x0 / m - self.s[h] / max(n, 1), n * m / (n + m)
         b, x = torch.from_numpy((b - b0 / m).astype(np.float32)), torch.from_numpy((x - x0[:, None] / m).astype(np.float32)).flatten(2)
         self.bb[h] += (b.T @ b).numpy() + (both * np.outer(off, off)).astype(np.float32)       # about the means: where a hand does nearly the same all the time, what varies would be lost in the rounding of what does not
-        self.c[h] += (b.T @ x).numpy().reshape(self.c.shape[1:]) + np.einsum("w,anr->awnr", both * off, aside).astype(np.float32)
+        c = self.c[h] + (b.T @ x).numpy().reshape(self.c.shape[1:]) + np.einsum("w,anr->awnr", both * off, aside).astype(np.float32)
         self.n[h], self.b[h], self.s[h] = n + m, self.b[h] + b0, self.s[h] + x0
+        if (top := float(max(c.max(initial=0), -c.min(initial=0)))) > FULL:                    # so much was seen in a long visit that it does not fit any more: all of this part of the past counts for less from now on
+            less = FULL / 2 / top
+            self.ticks -= self.ticks * (1 - less) * self.n[h] / self.n.sum()
+            for sums in (self.n, self.b, self.bb, self.s, self.q):
+                sums[h] *= less
+            c *= less
+        self.c[h] = c
 
     def tried(self, shows: np.ndarray, last: np.ndarray, ok: np.ndarray, joints: int, ticks: float):
         """What several hands have shown that were tried out from the same moment on, each of them held for some moments by a copy of the world that nobody watched. One finger differs there from another, and nothing else does.
