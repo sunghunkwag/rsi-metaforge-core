@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from .kinds import AT_FIRST, BY_HAND
+from .kinds import AT_FIRST, BY_HAND, LOOK
 
 BODIES, ROOM = 2500, 1.2e8              # so many visits of a body and its copies are kept, and so many bytes of them; what gives way is drawn by chance, so that old and new stay mixed
 KEPT = {"age": np.int32, "copy": np.int8, "ticks": np.float16, "hands": np.int16, "worth": np.float16, "until": np.float16, "over": bool, "place": np.float16, "kinds": np.int8}
@@ -37,15 +37,14 @@ class Looks:
             much -= size_of(self.kept.pop(int(dice.integers(max(len(self.kept) * 3 // 4, 1)))))
 
     def some(self, dice: np.random.Generator, many: int = 8, long: int = 32) -> list:
-        """Some of these visits by chance, each from its beginning and no longer than so many looks at one time."""
+        """Some of these visits by chance, each from its beginning and for no more moments than so many looks last."""
         out = []
         for i in dice.permutation(len(self.kept))[:many].tolist():
             one = self.kept[i]
-            ages = np.unique(one["age"])
-            until = one["age"] <= ages[min(long, len(ages)) - 1]
+            until = one["age"] < one["age"].min() + long * LOOK
             kinds = one.get("kinds")
             if kinds is None:                                                                  # from when all of them were chosen by a rule written by hand
-                kinds = np.where((one["age"] == ages[0])[:, None], AT_FIRST, BY_HAND)
+                kinds = np.where((one["age"] == one["age"].min())[:, None], AT_FIRST, BY_HAND)
             out.append({"joints": one["joints"], "fingers": one["fingers"], "kinds": kinds[until], **{k: one[k][until] for k in ("age", "hands", "worth")}})
         return out
 

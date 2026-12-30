@@ -889,10 +889,11 @@ class Pack:
         self.able = out["free"][at].any(1) & ~(ended | cut)
         self.age += 1
 
-    def futures(self, hands: np.ndarray, long: int, tells: bool = True) -> tuple:
+    def futures(self, hands: np.ndarray, long: int, tells: bool = True, most: int | None = None) -> tuple:
         """What every one of several hands (copies, bodies[, joints]) would bring if it were held from here for so many moments, or, where it presses another button in every one of them, (copies, bodies, moments), was carried through, as long as moments last now: gain and cost and whether a life ended, (copies, moments, bodies);
         what has been lived to its end, (copies, bodies); how long every moment has lasted, (moments,); what sets the ends apart, see _ends; and all that was seen on the way, see _seen. As long as some worlds are one and the
-        same there is only one of them, and nothing is lived but what is done in the first. What would be done in the others is lived after that, by all of them, as long as it does not take too much time."""
+        same there is only one of them, and nothing is lived but what is done in the first. What would be done in the others is lived after that, by all of them, as long as it does not take too much time;
+        most: of no more than so many of them."""
         rows, ticks = np.arange(self.n), np.full(long, 1 if self.engine.turns else max(int(self.pace), 1))
         moves = np.moveaxis(hands, 2, 1) if self.buttons and hands.ndim == 3 else np.repeat(hands[:, None], long, 1)
         if self.road is not None:                                                              # on a way back it is known how long moments last
@@ -911,7 +912,7 @@ class Pack:
         *told, over, done, shown = self.engine.futures(raw, ticks)
         if (by != by[:, :, like]).any():
             met = own((*told, over, done[:, None], shown))
-            for t in range(1, turns.max() + 1):
+            for t in range(1, min(turns.max() + 1, most or self.worlds)):
                 if (time.perf_counter() - began) * (t + 1) / t > SPARE * len(hands):
                     break
                 *told, over, done, shown = self.engine.futures(in_turn(raw, like, turns, t, each), ticks)

@@ -46,7 +46,7 @@ class Mute(Habit):
 
 class Guest(Newcomer):
     """Lives for some stretches in every world of a list."""
-    tells, older, chance, until = False, None, False, None                                     # until: so many stretches long hands are tried out, and then no more
+    tells, parting, older, chance, until = False, 0., None, False, None                                     # until: so many stretches long hands are tried out, and then no more
 
     @staticmethod
     def _carry(kept: dict) -> list:
@@ -98,16 +98,20 @@ class Guest(Newcomer):
         p["looks"] = p["heeds"] = bool(can and not p["masked"] and self.until != 0)
         p["sheets"] = {} if self.chance else self.sheets_for(p)
         p["kinds"] = {} if self.chance else self.kinds_for(p, True)
-        self.met[p["guest"]] = {"name": p["name"], "family": p["family"], "joints": p["joints"], "fingers": p["fingers"], "looks": p["looks"], "n": p["n"], "raw": [], "ended": [], "asked": []}
+        self.stay(p)
+        self.met[p["guest"]] = {"name": p["name"], "family": p["family"], "joints": p["joints"], "fingers": p["fingers"], "looks": p["looks"], "n": p["n"], "raw": [], "ended": [], "asked": [], "one": []}
 
     def end(self, p: dict):
         got, w, at = self.met[p["guest"]], self.paper, p["at"]
         got["raw"].append(np.nan_to_num(w["raw"][:, at]).astype(np.float32))
         got["ended"].append(w["ended"][:, at].copy())
-        got["asked"].append([int(t) for t, *_ in p.get("tried", [])])
+        got["asked"].append(p.get("lived", []))                                                # when hands were tried out, and how many
+        got["one"].append(p["stays"])
         super().end(p)
         if self.until is not None and p["windows"] >= self.until:
             p["looks"] = False
+            if p["stays"]:
+                self.part(p)
         p["done"] = p["windows"] >= self.stretches
         if p["done"]:
             p["rests"] = None
@@ -157,14 +161,18 @@ def keep(path: str, out: str):
 
 # ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- reading
 def price(met: dict) -> np.ndarray:
-    """The real moments in one world up to every moment lived: those of all copies, and those of all hands that were tried out."""
-    n, asked = met["n"], [np.bincount(np.asarray(t, int), minlength=len(r)) for t, r in zip(met["asked"], met["raw"])]
-    return np.cumsum(n + GHOSTS * LOOK * n * np.concatenate(asked))
+    """The real moments in one world up to every moment lived: those of all copies, or of one where they stay one, and those of all hands that were tried out."""
+    n, out = met["n"], []
+    for k, (asked, raw) in enumerate(zip(met["asked"], met["raw"])):
+        asked = [x if isinstance(x, tuple) else (x, GHOSTS * n) for x in asked]                # from before their number was written down
+        out.append((1 if met.get("one", [False] * (k + 1))[k] else n) + LOOK * np.bincount([t for t, _ in asked], [many for _, many in asked], len(raw)))
+    return np.cumsum(np.concatenate(out))
 
 
 def level(met: dict, over: int) -> np.ndarray:
-    """What a body brings in a moment, all copies together, over so many moments up to every one."""
-    return np.convolve(np.concatenate(met["raw"]).astype(np.float64).mean(1), np.ones(over) / over, "valid")
+    """What each of the copies of a body brings in a moment, over so many moments up to every one, (copies, moments): where they stay one they are all alike, and where they do not each of them is as uneven as that one."""
+    sums = np.concatenate([np.zeros((1, met["n"])), np.concatenate(met["raw"]).astype(np.float64).cumsum(0)])
+    return (sums[over:] - sums[:-over]).T / over
 
 
 def costs(runs: list, over: int = OVER, part: float = PART) -> list:
@@ -176,16 +184,18 @@ def costs(runs: list, over: int = OVER, part: float = PART) -> list:
         if any(m is None or len(m["raw"]) < 3 for m in met):
             continue
         n = min(sum(map(len, m["raw"])) for m in met)
-        lines, paid = [level(m, over)[:n - over + 1] for m in met], [price(m)[over - 1:n] for m in met]
+        lines, paid = [level(m, over)[:, :n - over + 1] for m in met], [price(m)[over - 1:n] for m in met]
         if max(np.ptp(x) for x in lines) < 1e-9:
             continue
-        low, high = np.mean([x[0] for x in lines]), max(x.max() for x in lines)
+        low, high = np.mean([x[:, 0].mean() for x in lines]), max(x.max(1).mean() for x in lines)
 
         def first(x, p, bottom, top):
             there = np.flatnonzero(x >= bottom + part * (top - bottom) - 1e-12)
             return float(p[there[0]] if len(there) else p[-1]), bool(len(there))
-        own, all_ = [first(x, p, min(x[0], x.max()), x.max())[0] for x, p in zip(lines, paid)], [first(x, p, min(low, high), high) for x, p in zip(lines, paid)]
-        out.append({"family": met[0]["family"], "name": met[0]["name"], "own": own, "common": [a for a, _ in all_], "reached": [b for _, b in all_], "brings": [float(x.mean()) for x in lines], "wide": float(np.std(np.concatenate(lines)))})
+        own = [2 ** np.mean([np.log2(first(y, p, y[0], y.max())[0]) for y in x]) for x, p in zip(lines, paid)]
+        all_ = [np.array([first(y, p, min(low, high), high) for y in x]) for x, p in zip(lines, paid)]
+        out.append({"family": met[0]["family"], "name": met[0]["name"], "own": own, "common": [2 ** np.log2(x[:, 0]).mean() for x in all_], "reached": [x[:, 1].mean() for x in all_], "brings": [float(x.mean()) for x in lines],
+                    "wide": float(np.std(np.concatenate([x.ravel() for x in lines])))})
     return out
 
 

@@ -4,7 +4,8 @@ In every round some of the packs move by one moment; worlds that are slow to com
 rounds, a chapter, the slow weights learn from the stretches that were finished and from older ones, while the next worlds are opened beside them.
 
 Half of the bodies have goals of their own, latents just beyond what they can reach. Where a world takes several players, the mind plays itself, and now and then what it was some time ago.
-Where the futures of one life have parted, what each hand has brought, copy against copy, becomes a habit of that visit (`habits.py`).
+Where the futures of one life have parted, what each hand has brought, copy against copy, becomes a habit of that visit (`habits.py`). Where a body with joints tries its hands out for real, its copies stay one instead, and
+try them out twice as often from the one place where they stand.
 """
 from __future__ import annotations
 
@@ -52,11 +53,13 @@ SLOW = .25                              # seconds one moment of a pack may take
 ALWAYS = 1000.                          # megabytes that those worlds that take much may have however little memory is free
 MANY = 24                               # worlds that a family needs for a full share of the life
 ALIKE = .25                             # hands whose worth by habit lies no farther apart than this, in spreads of what copies get, are chosen by what ghosts foresee
-HEEDS, ENOUGH = .5, 16                  # the share of the packs that choose by what came of hands that were tried out for real; and how often they are tried out where that only teaches what a hand does
+HEEDS, ENOUGH = .9, 16                  # the share of the packs that choose by what came of hands that were tried out for real; and how often they are tried out where that only teaches what a hand does
 FLIGHTS, NEAR = 4, 128                  # packs that may be on a long way at one time, before anybody has a seat in them; and how many moments are no long way
 AHEAD, STOCK = 2, 4                     # updates that lie before the pushers at any time; and for how many updates stretches just lived may wait
 CHOICE = .9                             # in so many of the packs in which hands are tried out the mind itself chooses which kinds of them; in the others the rule written by hand stays, as a yardstick and as the way back
 LIBRARY = .05                           # the share of its time in which the mind tries what it has learned elsewhere on what it has just lived
+SOON, OF_ONE = LOOK // 2, 2              # copies that stay one try hands out after so many moments, and carry the best through as long; and so many of them have a turn at it: that costs what four cost that go separate ways
+NEVER = 1 << 40                         # an age that no body comes to
 SPELL = 60.                             # seconds a scout stays in one world
 MAPS = 32e6                             # bytes that all maps of scouts may take
 GATHER, LEFT = 5., 64                   # seconds it may take to bring the futures of one life together again, and four times as many for all of them after a chapter; megabytes that may be lost over it
@@ -72,11 +75,12 @@ def called_by(told: np.ndarray) -> np.ndarray:
 
 def seldom(p: dict) -> int:
     """In so many moments of a pack hands are tried out once: the longer that took, the more seldom, for all the others wait. But as long as nothing can be said of the hand, one time comes after the other."""
-    return LOOK * (1 + (min(int(4 * p.get("late", 0.) / (LOOK * SLOW)), 7) if p["often"] >= PARTS else 0))
+    return (SOON if p["stays"] else LOOK) * (1 + (min(int(4 * p.get("late", 0.) / (LOOK * SLOW)), 7) if p["often"] >= PARTS else 0))
 
 
 class Life:
     learners = Pushers
+    parting = .25                       # so many of the packs whose copies could stay one go separate ways all the same
     tells = False                       # whether it is written down what every hand has brought that was tried out, and where it has led: nobody learns from it, but aside.py can read how well it was foreseen
 
     def __init__(self, seats: int = 224, seed: int = 0, room: float = 1.5e9, batch: int = 64, again: float = 3, workers: int = 4, device: str = "cpu", devices: list | None = None, leave: float = 2200, scouts: int = 0):
@@ -270,6 +274,7 @@ class Life:
         p["heeds"], p["often"] = bool(p["looks"] and p["habits"] and (self.dice.random() < HEEDS or plays)), 0    # whether what comes of it chooses the hand, and how often it was done
         p["kinds"] = self.kinds_for(p, self.dice.random() < CHOICE)
         p["sheets"] = self.sheets_for(p)                                                       # where hands are tried out what they bring is held by connections, and not by a habit
+        self.stay(p)
         p.update(t=0, last=self.count["round"], stride=1, steps=0, best=np.array([1e30, -1e30]), stale=0, windows=0, done=False, mark=(1.,), was=(1.,), rests=None, earned=(0., 1.), parted=0)
         self.remember(self.been, p)
         f, n = self.times.setdefault(p["family"], [0, 0.]), p["name"]
@@ -285,6 +290,19 @@ class Life:
     def kinds_for(self, p: dict, may: bool) -> dict:
         """The mind may choose for itself what kinds of hands are tried out, where no hand has more fingers than it can hold and what may be pressed does not change from moment to moment."""
         return {g: (Kinds if p["joints"] else Courses)() for g in p["habits"]} if may and p["heeds"] and not p["masked"] and (p["joints"] or p["fingers"] > 1) and p["fingers"] <= FINGERS else {}
+
+    def stay(self, p: dict):
+        """Where all worlds of a pack hold copies of one body with joints, and it chooses for itself what it tries out, they stay one for as long as the visit lasts: all but some of them, for only where ways part is it seen what
+        lasts."""
+        p["stays"] = bool(p["kinds"] and p["sheets"] and p["joints"] and p["one"] and p["players"] == 1 and p["n"] > OF_ONE and p.setdefault("coin", self.dice.random()) >= self.parting)
+        if p["stays"]:
+            self.seat["part"][p["at"]] = NEVER
+        elif (self.seat["part"][p["at"]] == NEVER).any():                                       # it had been thought that they would
+            self.seat["part"][p["at"]] = self.dice.integers(16, 40)
+
+    def part(self, p: dict):
+        """After all they go separate ways, a little later."""
+        p["stays"], p["parted"], self.seat["part"][p["at"]] = False, int(self.seat["k"][p["at"][0]]), self.seat["age"][p["at"]] + self.dice.integers(1, 9)
 
     @staticmethod
     def _kin(p: dict) -> np.ndarray:
@@ -730,7 +748,7 @@ class Life:
             w["free"][t[m], rows[m]], w["hand"][t[m], rows[m]] = now["free"][rows[m]], now["hand"][rows[m]]
         s["age"][rows] += 1
         s["t"][rows] = (t + 1) % T
-        self.count["moments"] += n
+        self.count["moments"] += n - sum(p["n"] - 1 for p in packs if p["stays"])              # copies that stay one have lived it once
         for p in packs:
             p["t"] += 1
             if p["t"] == T:
@@ -1012,11 +1030,12 @@ class Life:
         real, tried, (to, i, ghost, whose) = self._try_out(mind, rows, acts, picks, turned, other, jat, which, press)
         hope[to, i], done[to, i] = hope[ghost, whose], done[ghost, whose]                      # a hand that another copy has tried, as long as they are one
         if tried.any():
-            self.note(foresaw=np.mean([np.corrcoef(good[:, i], real[:, i])[0, 1] if good[:, i].std() > 1e-6 else 0. for i in np.flatnonzero(tried)]), brings=((real.max(0) - real.mean(0)) / (real.std(0) + 1e-6))[tried].mean())
+            first = (s["twin"][rows] < 0) | (s["twin"][rows] == rows) | (s["age"][rows] >= s["part"][rows])
+            self.note(foresaw=np.mean([np.corrcoef(good[:, i], real[:, i])[0, 1] if good[:, i].std() > 1e-6 else 0. for i in np.flatnonzero(tried & first)] or [0.]), brings=((real.max(0) - real.mean(0)) / (real.std(0) + 1e-6))[tried].mean())
             good = np.where(tried, real, good)
         if tried.any():
             mean, wide = good.mean(0), good.std(0)
-            s["firm"][rows[tried]] = LOOK
+            s["firm"][rows[tried]] = np.where(np.isin(rows[tried], [b for p in self.looking if p["stays"] for b in p["at"]]), SOON, LOOK)
         due = (new | (good[1] < mean - wide / 2)) & (s["firm"][rows] <= 0) | tried
         best = np.where(due, np.where(asked & (good[1] >= good.max(0)), 1, good.argmax(0)), 1) * acts
         pressing = asked & (press[0, :, 0] >= 0)
@@ -1131,7 +1150,7 @@ class Life:
             else:
                 hands = self.now["hand"][at, picks[:, place[at]]]
             asked.setdefault(p["hand"], {})[p["id"]] = p, hands
-        for i, plan in [(self.crew.ask(h, "futures", {j: ((x.astype(np.float32) - 4) / 4 if p["joints"] else x, LOOK, self.tells) for j, (p, x) in plan.items()}), plan) for h, plan in asked.items()]:
+        for i, plan in [(self.crew.ask(h, "futures", {j: ((x.astype(np.float32) - 4) / 4 if p["joints"] else x, LOOK, self.tells, OF_ONE if p["stays"] else None) for j, (p, x) in plan.items()}), plan) for h, plan in asked.items()]:
             told = self.crew.answer(i)
             for j, (p, _) in plan.items():
                 if told is Gone and j == self.crew.fatal.get(i):
@@ -1183,6 +1202,7 @@ class Life:
                     if (account := self._account(p, g, sheet or habit)) is not None:
                         p.setdefault("accounts", {}).setdefault(g, []).append((p["t"], account))
                 p["asked"] = p["t"]
+                p.setdefault("lived", []).append((p["t"], int(done.sum())))
                 if self.tells or p["heeds"]:                                                   # and from then on whoever remembers it learns what to make of hands that were tried out
                     p.setdefault("tried", []).append((p["t"], hands.astype(np.uint8 if hands.ndim == 3 else np.int32), worth.astype(np.float32), until.astype(np.float32), np.full(len(at), ticks.mean()), fine & ~s["dead"][at], ends, hums))
         return real, tried, np.array(moved, int).reshape(-1, 4).T
@@ -1440,7 +1460,7 @@ class Life:
     def end(self, p: dict):
         """What happened goes into memory, one stretch for every body."""
         s, w, f, n, joints = self.seat, self.paper, p.pop("first"), p["fingers"], p["joints"]
-        mine, kin, since, lives, tried, accounts = np.flatnonzero(s["who"][p["at"]] == 0), self._kin(p), {}, {}, p.pop("tried", []), p.pop("accounts", {})
+        mine, kin, since, lives, tried, accounts, _ = np.flatnonzero(s["who"][p["at"]] == 0), self._kin(p), {}, {}, p.pop("tried", []), p.pop("accounts", {}), p.pop("lived", None)
         for i in mine.tolist():
             b = p["at"][i]
             if not w["sure"][:, b].any():                                                      # whoever was carried along a way in flight has nothing to remember of it
@@ -1475,18 +1495,21 @@ class Life:
                 r["free_t"], r["free_s"], r["free_f"] = ft.astype(np.int16), fs.astype(np.uint8), w["hand"][ft, b, fs]
             if not all(np.isfinite(x).all() for x in (*r["state"].values(), *(r[k] for k in ("logp", "err", "keen", "apt")))):    # nobody could ever learn from it
                 continue
-            self.ended.append((int(b), p["family"], r))
-            first, u = s["twin"][b], int(s["part"][b] - s["age"][b] + T)                       # the moment of this stretch at which the copies of one body parted
+            first, u, again = s["twin"][b], int(s["part"][b] - s["age"][b] + T), False         # the moment of this stretch at which the copies of one body parted
             if first >= 0 and u >= 0:
                 if not all(np.array_equal(w[k][:u + 1, b], w[k][:u + 1, first]) for k in ("count", "index", "piece", "dt", "gain", "cost", "ended")):
                     p["one"] = False                                                           # a world that does not keep them alike
                 elif u < T - 1:
                     r["fork"] = (int(s["visit"][first]), r["k"], u)
-                elif b != first:                                                               # what they lived as one is remembered once
-                    continue
+                elif b != first:                                                               # what they lived as one is remembered once, or once for each of them that has tried out hands of its own
+                    again = p["stays"] and "tried" in r and (kin[:i] == kin[i]).sum() < OF_ONE
+                    if not again:
+                        continue
+            if not again:
+                self.ended.append((int(b), p["family"], r))
+                p["sums"][int(kin[i])].once(r, f["keys"][i], w["piece"][pt, b, c], since)
             self.fresh.append((r["visit"], r["k"]))
             self.memory.add(r, self.dice)
-            p["sums"][int(kin[i])].once(r, f["keys"][i], w["piece"][pt, b, c], since)
             if "fork" in r:
                 lives.setdefault(int(kin[i]), []).append((r, f["keys"][i], w["piece"][pt, b, c]))
         for g, some in lives.items():
@@ -1524,12 +1547,15 @@ class Life:
             self.bold[p["family"]] = float(np.exp(.5 * np.log(self.bold.get(p["family"], 1.)) + .5 * bold))
         if p["done"]:                                                                          # what the visit has changed in the body that foresaw best goes into the library
             wrong = np.where(sure.any(0), (w["err"][:, at, :2].mean(-1) * sure).sum(0) / np.maximum(sure.sum(0), 1), np.inf)
+            wrong[~np.isin(at, [q for q, _, _ in self.ended])] = np.inf                        # of copies that are one only the first has something to tell
             b = at[int(wrong.argmin())]
             if wrong.min() < np.inf:
                 self.library.enter(self.state["links"][b].cpu().numpy(), next(r for q, _, r in reversed(self.ended) if q == b), p["family"], self.pushers.steps)
 
     def _used(self, p: dict, looked: int):
         """Where copies have gone separate ways in this stretch, it shows which hands pay. looked: when hands were last tried out in it."""
+        if p["stays"] and not (p["looks"] and p["one"]):
+            self.part(p)
         if not p["looks"]:                                                                     # this world cannot be split after all
             p["sheets"] = {}
         s, w, kin, joints = self.seat, self.paper, self._kin(p), p["joints"]
@@ -1855,6 +1881,7 @@ class Life:
             p.setdefault("habits", {g: Habit() for g in p["sums"] if not kept["seat"]["own"][p["at"][g]]})
             p.setdefault("heeds", bool(p.get("looks")))
             p.setdefault("often", PARTS if p["heeds"] else ENOUGH)
+            p.setdefault("stays", False)                                                       # the copies of visits that had begun before this go separate ways
             p.setdefault("due", 0)
             p.setdefault("kinds", {})
             p.setdefault("sheets", {})                                                         # and one when a habit had learned from hands that were tried out: until its visit ends a body keeps it

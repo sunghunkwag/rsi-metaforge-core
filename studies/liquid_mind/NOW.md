@@ -63,6 +63,10 @@ come; `rank` how many directions the latents fill. The other signs stand in `TRI
 
 **What stays**, each decided by two trials (`TRIALS.md` has all of it, and everything that is out):
 
+* *Copies that stay one and look twice as often* (`stay`, `seldom` and `_try_out` in `life.py`, `futures` in `worlds.py`), since chapter 3831. Where the four copies of a pack are one body with joints, they stay together
+  for the whole visit, and sixteen hands are tried from the one place every eight moments, where before each of four had tried eight from its own place every sixteen. In two lists of worlds, each lived twice with the
+  same dice, whole visits bring +.296 (.067) and +.342 (.067) more a stretch, 52 of 70 and 49 of 72 worlds ahead, 18 and 14 behind; beside the best of the four lines of the life before +.090 (.050) over both. It tries
+  out 11 % more hands than before. A quarter of these packs go separate ways all the same, for only there it is seen what lasts.
 * *A hand of buttons is a course* (`Courses` in `kinds.py`, `_kinds` and `_try_out` in `life.py`, `Sheet` in `habits.py`), since chapter 3786. It says which button is pressed in each of the sixteen moments; a held button
   is one kind of it among twenty-six, and the law that chooses among them goes on learning from every look. In two lists of worlds, each lived twice with the same dice, the best course lies +.474 (.080) and +.409 (.083)
   spreads above the best held button, lived from the very same place: ahead in 42 of 54 worlds and in 37 of 49, behind in 3 and in 3. Whole visits bring +.154 (.045) more a stretch in 106 worlds; looks that tell nothing
@@ -84,8 +88,8 @@ come; `rank` how many directions the latents fill. The other signs stand in `TRI
 * *All that was tried teaches it* (`_taught` in `life.py`): every moment of all eight tried hands, and not only of the one that is carried through. Before the law above, in two times 52 worlds: `told` +.036 / .033 /
   .030 (.011) and +.036 / .038 / .038 (.011), `hand` from .016 / .009 / .007 to .025 / .013 / .013 and from .015 / .009 / .007 to .025 / .019 / .015.
 * *Hands are tried out for real* (`_try_out` in `life.py`). Every sixteen moments copies of the whole world that nobody watches live each of the eight hands a body thinks of for sixteen moments. The one that has brought
-  most is taken up and carried through, and all of it teaches the habit. +.44 (.08) and +.49 (.08) spreads more of what a stretch brings than with habits alone; in the first two stretches +.71 (.13) and +.53 (.12). Half
-  of the packs go without.
+  most is taken up and carried through, and all of it teaches the habit. +.44 (.08) and +.49 (.08) spreads more of what a stretch brings than with habits alone; in the first two stretches +.71 (.13) and +.53 (.12). Since
+  chapter 3831 nine of ten packs that play for points choose their hand so, where half of them had gone without as the yardstick.
 * *Habits* (`habits.py`): what a hand has brought when the copies of a body parted leads the hand at the next choice. +.18 (.08) and +.17 (.07) spreads more of what a stretch brings; where a habit comes to be +.38 (.13)
   and +.32 (.12). Since chapter 3591 only where hands cannot be tried out; elsewhere the sheet has taken their place, which tells more: +.026 (.012) and +.056 (.013) of what the next look brings, in two halves of 156
   worlds.
@@ -143,8 +147,8 @@ hands betters what makes the hands. `TRIALS.md` has all that was tried.
 * *2. The mind betters its own hands.* The first form of the cell that writes hands piece by piece is not ahead of the kinds in real engines. Hands made on a chart of the place, out of what the last ones have brought
   there, are not ahead of them either as soon as the mind leans by itself: +.014 (.015) spreads in 69 worlds, out by the rule. For hands that are held for sixteen moments there is hardly any room left at one place:
   sixteen tries find eight to nine tenths of the best of a hundred (`TRIALS.md`). So the best hand does not climb with the looks of a visit, and in this form it cannot. What did stand out is where a body looks from and
-  how often: copies that stay one and look every eight moments brought +.329 (.079) spreads more in whole visits. That is on trial by itself now, in two lists of worlds not seen before. After it the way leads over time
-  (plans that are kept from look to look and bettered) and over the price (at which places trying pays, and how many hands).
+  how often: copies that stay one and look every eight moments. That was a trial by itself, passed twice, and is in the life. Now the way leads over time, plans that say for every coming moment where every joint stands,
+  that are kept from look to look and bettered by what came of changing them, and over the price: at which places trying pays, and how many hands.
 * *3. What stays when trying stops.* One more reading at every push, in worlds never met: a body tries hands out for four stretches and then no more; what the next four bring is set beside the same visit in which it goes
   on trying and one in which it never tried (`unmet.py`, `--until`).
 * Hope is left alone until something on recordings beats what came lately. What a new world costs is read at every push.
