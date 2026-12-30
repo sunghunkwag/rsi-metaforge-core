@@ -120,9 +120,9 @@ Pieces of what has paid in worlds with the same hands are tried by half of the s
 search and learn better in worlds it has never met. `TRIALS.md` has all that was tried.
 
 * *1. The mind is told what was tried*: decided, see above. Where, when and in what rhythm a hand was tried adds nothing to that so far, nor does anything general about hands that was learned in other worlds.
-* *2. Sleep that the mind finds for itself* is being built: a time without input, a gate on every line of connections, and cuts that are tried out on remembered looks as hands are tried out in the world. What it can hope
-  for was asked first: next to nothing in the connections of one visit and in the library, about +.02 (.01) of `foretells` in the slow weights, more in the parts of the judgement that take away from what the mind was
-  told.
+* *2. Sleep that the mind finds for itself*: tried twice and out, the gates are open again. A time without input, a gate on every line of connections, and cuts tried out on remembered looks as hands are tried out in the
+  world: +.031 (.014) in 83 worlds, -.004 (.017) in 64 others. Both times another time in the same world was foreseen better by 3 %, the next moment worse by 2 %, and what the hand does was told less; the cell never
+  learned to propose a cut that was better than its other tries.
 * *3. From the hand that writes the program to the mind's*: what paid in some worlds and cost in others becomes a choice that the mind learns to make from what a visit shows it.
 * *The sign of the leap* (`unmet.py`), at every push from the next one on: what a new world costs. 64 worlds are kept from the life for good (`unmet.txt`), and in them the real moments are counted, lived and tried
   together, until a body brings three quarters of the most it comes to bring: with the mind of now, with that of 500 chapters before, and with hands by chance.
@@ -130,6 +130,7 @@ search and learn better in worlds it has never met. `TRIALS.md` has all that was
 
 **Out since the push before**, a line each:
 
+* *Sleep that the mind finds for itself*: +.031 (.014) of what is told of hands and foreseen, in 83 worlds, -.004 (.017) in 64 others.
 * *Pieces of known ways among the hands of a new visit*: +.169 (.082) spreads of what a stretch brings in 45 worlds, -.071 (.086) in 46 others.
 * *More hands and longer courses where an engine is quick*: +.045 (.104) spreads of what a stretch brings in 33 worlds, from the third stretch on -.066 (.140).
 * *A scout's map by the body*: +.210 (.113) in the logarithm of the best, 44 pairs of equal time.
