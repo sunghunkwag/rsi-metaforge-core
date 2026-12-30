@@ -44,14 +44,20 @@ ALIAS = re.compile(r"^(MuJoCoPlayground/|MyoSuite/|PettingZoo/|Craftax/|JaxMARL/
                    r"RacetrackOval|Roundabout|RoundaboutGeneric|UTurn|Parking|ParkingActionRepeat|ParkingParked|TwoWay|HighwayFast|RandomRoad|LaneKeeping)-v|Gymnasium-v")
 
 
+def unmet(path: str = "") -> list:
+    """Family and name of the worlds that are kept from the life for good, so that it can be read what a new world costs (see unmet.py)."""
+    with open(path or os.path.join(os.path.dirname(os.path.abspath(__file__)), "unmet.txt")) as f:
+        return [tuple(x.split()) for x in f if x.strip() and not x.startswith("#")]
+
+
 def catalog() -> dict:
     """Family -> names of all worlds the mind may be put into."""
     import envpool
     from envpool.registration import registry
-    out = {}
+    out, kept = {}, {name for _, name in unmet()}
     for name in envpool.list_all_envs():
         module = str(registry.specs[name][0]).replace("envpool.", "")
-        if module.split(".")[0] in LEFT_OUT or SKIP.search(name) or ALIAS.search(name):
+        if module.split(".")[0] in LEFT_OUT or SKIP.search(name) or ALIAS.search(name) or name in kept:
             continue
         out.setdefault(module.split(".")[-1], []).append(name)
     try:

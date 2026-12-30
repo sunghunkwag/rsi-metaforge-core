@@ -5,6 +5,9 @@ several things at once. Every hand is told in the words of the fingers it uses (
 belongs to a body and all its copies, begins from nothing in every world, and is the same rule in all of them.
 
 A habit is believed as far as it has told beforehand, stretch by stretch, which of the copies would get more. Where what pays changes from place to place it tells nothing, and chance goes on as it did.
+
+Where hands can be tried out for real, a sheet of plastic connections takes its place. The habit is a rule that was written by hand; by what law a sheet changes is learned, from what such trials brought in all worlds
+(`Learner.sheets`), and in worlds that this law had not learned from it told of the next hands to be tried more than the habit.
 """
 from __future__ import annotations
 
@@ -12,7 +15,8 @@ import numpy as np
 
 from .grasp import NAMES, WORD
 
-SAYS = WORD + 1                         # the words of a hand, and how hard it presses
+SAYS, WAVES = WORD + 1, 96              # the words of a hand, and how hard it presses; so many waves run over them in a sheet
+PAID = 10                               # and what is told of every finger to the mind itself (see Habit.account)
 HELD, SPAN, LEAST = 2, 8, 8             # so many moments of a hand are taken as one, every so many moments; what comes within so many moments is held to be its work, and so many of them at least have to be seen
 LOOKS = 4                               # so many times in a stretch several hands may be tried out from one place
 FIRM, WARY, KEEPS = 3., .4, .9          # how much has to be seen of a hand before it counts; how much a habit has to have told before it is believed; and how much of that is left after a stretch
@@ -34,6 +38,7 @@ class Habit:
 
     def __init__(self):
         self.a, self.b, self.law, self.told = np.zeros((SAYS, SAYS)), np.zeros(SAYS), np.zeros(SAYS), np.zeros(2)
+        self.size, self.looks = 0., 0                                                          # how far apart hands come that are tried out, and how often they were
 
     def learn(self, hands: np.ndarray, gave: np.ndarray, joints: int, new: bool = True):
         """hands: what all copies did in every moment since they went separate ways, (moments, copies, SAYS); gave: what the moment after brought each of them, (moments, copies). new: nothing of it has been heard of before,
@@ -57,6 +62,8 @@ class Habit:
         """The same from one place where several hands were tried out, each by a copy of the whole world: hands (copies, SAYS), and what came of each, gave (copies)."""
         x, y = (hands - hands.mean(0)).astype(np.float64), (gave - gave.mean()).astype(np.float64)
         size = y.std()
+        self.looks += 1
+        self.size += (size - self.size) * max(1 / self.looks, .1)
         if not size > 1e-6:
             return
         said, y, part = x @ self.law, y / size, 1 / LOOKS                                      # part: a stretch has so many of them, and together they count as much as what copies have found out in one
@@ -65,6 +72,65 @@ class Habit:
         self.b += part * x.T @ y
         self.law = np.linalg.solve(self.a + FIRM * (WARY / joints if joints else 1) * np.eye(SAYS), self.b)
 
+    def account(self, fingers: int, joints: int) -> np.ndarray:
+        """What is told of every finger, (fingers, PAID): what it brings if it is turned, what the square of that brings, and what a hand brings that presses harder, all three as far as the habit is believed, then as they
+        are; how far that is; how much was seen of this finger, and how often hands were tried out; and how far apart they usually come. A hand is worth the sum over its fingers."""
+        e, one, all_ = NAMES[np.arange(fingers) % len(NAMES)], 1 / max(joints, 1) ** .5, np.ones(fingers)
+        sure = float(np.clip(self.told[1] / (self.told[0] + WARY), 0, 1))
+        pays, hard, none = e @ self.law[:WORD] * one, self.law[WORD] * one ** 2 * all_, 0 * all_
+        seen = .5 * np.log1p(np.einsum("fw,wv,fv->f", e, self.a[:WORD, :WORD], e))
+        return np.stack([pays * sure, none, hard * sure, pays, none, hard, sure * all_, seen, np.log1p(self.looks) / 3 * all_, self.size * all_], 1).astype(np.float32)
+
     def says(self) -> np.ndarray:
         """What a hand is worth, word by word, in spreads of what copies get; nothing as long as the habit has not told what came."""
         return (self.law * np.clip(self.told[1] / (self.told[0] + WARY), 0, 1)).astype(np.float32)
+
+
+class Sheet:
+    """What the hands of one body and all its copies have brought, wherever hands are tried out for real, held by plastic connections: one for every button; or one for how far every joint is turned, one for the square of
+    that, one for how hard a hand presses, and one for each of the waves that run over its words. Every time several hands are tried out from one place, all of them change by what they had not told, those less through which
+    much has passed, and they fade. By what law, and how loud each kind of them is, has been learned and is the same in every world: law, as Mind.sheet gives it."""
+
+    def __init__(self, fingers: int, joints: int):
+        n = 2 * joints + 1 + WAVES if joints else fingers
+        self.fingers, self.joints, self.w, self.passed, self.told, self.size, self.looks, self.age = fingers, joints, np.zeros(n), np.zeros(n), np.zeros(2), 0., 0, 0
+
+    def waves(self, law: dict, hands: np.ndarray) -> np.ndarray:
+        """hands: how far every joint is turned, (.., joints) in -1..1 -> (.., WAVES)."""
+        words_ = np.concatenate([hands @ NAMES[:self.joints] * (WORD / self.joints) ** .5, np.abs(hands).mean(-1, keepdims=True)], -1)
+        return np.cos(words_ @ law["waves"].T + law["phase"]) * (law["loud"][3] * (2 / WAVES) ** .5)
+
+    def keys(self, law: dict, hands: np.ndarray) -> np.ndarray:
+        """What passes through the connections if hands do this: (.., joints) in -1..1, or which finger is pressed, (..)."""
+        j, loud = self.joints, law["loud"]
+        if not j:
+            return np.eye(self.fingers)[hands] * loud[4]
+        return np.concatenate([hands * (loud[0] / j ** .5), hands * hands * (loud[1] / j ** .5), np.abs(hands).mean(-1, keepdims=True) * loud[2], self.waves(law, hands)], -1)
+
+    def heard(self, law: dict, tries: list, age: int):
+        """tries: for every copy that has tried out hands at this time, (hands, what each of them has brought); age: how long the body has been in this world."""
+        keep, pull = np.exp((self.age - age) / law["tau"]), 0.
+        self.w, self.passed, self.age = self.w * keep, self.passed * keep, age
+        for hands, gave in tries:
+            x, y = self.keys(law, hands), gave.astype(np.float64) - gave.mean()
+            size = y.std()
+            self.looks += 1
+            self.size += (size - self.size) * max(1 / self.looks, .1)
+            if not size > 1e-6:
+                continue
+            x, y = x - x.mean(0), y / size
+            said = x @ self.w
+            self.told = KEEPS ** (1 / LOOKS) * self.told + np.array([np.square(said).sum(), (said * y).sum()]) / LOOKS
+            pull, self.passed = pull + (y - said) @ x, self.passed + np.square(x).sum(0)
+        self.w = self.w + pull / (law["noise"] + law["slow"] * self.passed + law["all"] * self.passed.sum())
+
+    def hums(self, law: dict, hands: np.ndarray) -> np.ndarray:
+        """What the waves tell of hands, beside what is told of their fingers one by one: (..), in spreads of what hands bring."""
+        return self.waves(law, hands) @ self.w[2 * self.joints + 1:] if self.joints else np.zeros(hands.shape)
+
+    def account(self, law: dict) -> np.ndarray:
+        """As that of a habit."""
+        j, loud, one = self.joints, law["loud"], np.ones(self.fingers)
+        sure = float(np.clip(self.told[1] / (self.told[0] + WARY), 0, 1))
+        pays, bends, hard = (self.w[:j] * loud[0] / j ** .5, self.w[j:2 * j] * loud[1] / j ** .5, self.w[2 * j] * loud[2] / j * one) if j else (self.w * loud[4], 0 * one, 0 * one)
+        return np.stack([pays * sure, bends * sure, hard * sure, pays, bends, hard, sure * one, .5 * np.log1p(self.passed[:self.fingers]), np.log1p(self.looks) / 3 * one, self.size * one], 1).astype(np.float32)

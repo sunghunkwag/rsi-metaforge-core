@@ -22,6 +22,7 @@ for cache in ("LRU_CACHE_CAPACITY", "ONEDNN_PRIMITIVE_CACHE_CAPACITY"):
     os.environ.setdefault(cache, "1")
 import numpy as np                                                                             # noqa: E402
 import torch                                                                                   # noqa: E402
+import torch.nn.functional as F                                                                # noqa: E402
 
 from .grasp import grasp_all                                                                   # noqa: E402
 from .learn import WEIGHTS, Learner                                                            # noqa: E402
@@ -233,6 +234,19 @@ def seen_anew(memory: Memory, kept: dict | None = None):
     print(f"{all_} stretches of {len(litters)} bodies are seen anew, {known} of them with what the sight gave as a whole", flush=True)
 
 
+def elsewhere(memory: Memory, away: int = 10 ** 8):
+    """The visits of other lives get numbers of their own: whoever has the same number as a visit of this life would be taken for a copy of that body."""
+    memory.visits = {v + away: ks for v, ks in memory.visits.items()}
+    memory.order = [(v + away, k) for v, k in memory.order]
+    memory.began = {when: {(v + away, k) for v, k in keys} for when, keys in memory.began.items()}
+    memory.forks = {(v + away, *rest): {(w + away, k) for w, k in keys} for (v, *rest), keys in memory.forks.items()}
+    for ks in memory.visits.values():
+        for r in ks.values():
+            r["visit"] += away
+            if "fork" in r:
+                r["fork"] = (r["fork"][0] + away, *r["fork"][1:])
+
+
 def learn(path: str, out: str, seed: int, updates: int, hands: int, size: int, also: int = 0, anew: bool = False, lives: str | None = None, of: int = 0):
     with open(path, "rb") as f:
         kept = pickle.load(f)                                                                  # noqa: S301 - our own checkpoint
@@ -244,6 +258,7 @@ def learn(path: str, out: str, seed: int, updates: int, hands: int, size: int, a
     if of:
         with open(lives, "rb") as f:
             other = pickle.load(f)                                                             # noqa: S301 - our own
+        elsewhere(other)
         print(f"{of} of every {size} stretches come from {lives}: {sum(len(ks) for ks in other.visits.values())} stretches, {sum('tried' in r for ks in other.visits.values() for r in ks.values())} with hands that were tried out", flush=True)
     slow["each"] = [{"dice": np.random.default_rng([seed, 31, r]).bit_generator.state, "torch": torch.Generator().manual_seed(1000 * seed + r).get_state(), "cuda": None} for r in range(hands)]
     pushers, draw, began = Pushers(Mind(), seed, devices=["cpu"] * hands), np.random.default_rng([seed, 32]), time.time()
@@ -490,6 +505,18 @@ class Reading:
         (leans, wide, stays), (finds, some, _) = among(~again), among(~again & (torch.arange(len(came)).view(-1, 1) > 1) & (torch.arange(len(came)).view(-1, 1) < 5))
         off = until - until.mean(0)
         tells = (guess * off).sum(0) / (guess.norm(dim=0) * off.norm(dim=0)).clamp_min(1e-9)
+        # by how often hands had been tried out before in this visit; and what the habit would have told of the same hands
+        alike = lambda x, y: F.cosine_similarity(x - x.mean(0), y - y.mean(0), 0)              # noqa: E731
+        best = lambda x: ((came - came.mean(0)) / came.std(0, correction=0).clamp_min(1e-9)).gather(0, x.argmax(0, keepdim=True))[0] * (x.std(0) > 1e-9)    # noqa: E731
+        held = torch.zeros_like(came)
+        if was["paid"] is not None:
+            held.index_add_(1, was["hand"]["at"], was["turned"] * was["paid"][:, 3] + was["turned"].square() * was["paid"][:, 4] + was["turned"].abs() * was["paid"][:, 5]).add_(was["hums"])
+        every = torch.stack([leans, best(likely), tells, alike(guess, came), alike(held, until), alike(held, came), best(held), came.std(0, correction=0), alike(was["plain"], until)], 1).double().numpy()
+        for j, s in enumerate(spot.tolist()):
+            t, i = divmod(s, len(batch))
+            r = batch[i]
+            if came[:, j].std() > 1e-6 and "before" in r.get("tried", ()):
+                self.out.setdefault("by_looks", {}).setdefault((r["visit"], r["k"]), []).append([int(r["tried"]["before"][r["tried"]["t"].tolist().index(t)]), *every[j]])
         for i in range(len(batch)):
             for name, x, w in (("leans", leans, wide), ("finds", finds, some), ("stays", stays, wide), ("foretells", tells, wide)):
                 at = (spot % len(batch) == i) & (w > 1e-4)
@@ -622,6 +649,31 @@ def beside(one: dict, other: dict | None = None) -> dict:
     return out
 
 
+HOW_OFTEN = ((0, 3), (4, 7), (8, 11), (12, 999))                                                   # how often hands were tried out before in the visit
+WHAT = ("leans", "its favourite", "foretells", "foretells all", "habit foretells", "habit, all", "habit's best", None, "slow alone")
+
+
+def by_looks(one: dict, other: dict | None = None) -> str:
+    """What is asked where several hands were tried out, by how often that had been done before in the visit; every world is one witness."""
+    rows, got = [], [{(*key, i): np.array(x) for key, some in r["signs"].get("by_looks", {}).items() for i, x in enumerate(some)} for r in (one, other) if r]
+    for i, name in enumerate(WHAT):
+        line = []
+        for lo, hi in HOW_OFTEN if name else ():
+            per = {}
+            for key in got[0] if len(got) == 1 else got[0].keys() & got[1].keys():
+                if lo <= got[0][key][0] <= hi:
+                    per.setdefault(world_of(one, key[0]), []).append([g[key][1 + i] for g in got])
+            if len(per) < 2:
+                line.append("-")
+            else:
+                x = np.array([np.mean(v, 0) for v in per.values()])
+                sure = lambda v: v.std(ddof=1) / len(v) ** .5                                  # noqa: E731
+                line.append(f"{x[:, 0].mean():+.3f}({sure(x[:, 0]):.3f})" if len(got) == 1 else f"{x[:, 0].mean():+.3f} -> {x[:, 1].mean():+.3f}, {(x[:, 1] - x[:, 0]).mean():+.3f}({sure(x[:, 1] - x[:, 0]):.3f})")
+        if set(line) - {"-"}:
+            rows.append(f"{name:16s} " + " | ".join(line))
+    return "\n".join(rows)
+
+
 def table(one: dict, other: dict | None = None) -> str:
     show, rows = lambda v: "/".join(f"{x:+.3f}" if abs(x) < 10 else f"{x:.1f}" for x in v), []                                                                                                # noqa: E731
     for sign, (a, z, d, sure, many) in beside(one, other).items():
@@ -666,12 +718,14 @@ def main():
         with open(out, "wb") as f:
             pickle.dump(got, f, 5)
         print(table(got), flush=True)
+        print(by_looks(got), flush=True)
     else:
         got = []
         for path in a.paths:
             with open(path, "rb") as f:
                 got.append(pickle.load(f))                                                     # noqa: S301 - our own
         print(table(*got[:2]), flush=True)
+        print(by_looks(*got[:2]), flush=True)
 
 
 if __name__ == "__main__":

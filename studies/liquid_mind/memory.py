@@ -12,6 +12,7 @@ import torch
 
 from .ahead import GHOSTS
 from .grasp import WORD, does, just_done, shown, spread, still_true, whole_of
+from .habits import PAID
 from .mind import CODE, KNOT, LAGS, LATE, LEVELS, MINE, MOVE, N, OFFER, SIDES, SIGHT, SIGN, TAU, Mind
 from .worlds import FINGERS, PIECE, WHERE
 
@@ -335,7 +336,7 @@ def put_together(batch: list, glimpses: list, now: int, born: dict, device="cpu"
         if (left := still_true(*((c or {"sure": 0.})["sure"] for c in (r.get("grasp"), spoken(r))))) < 1:
             feats[base[b] + np.flatnonzero(touched[base[b]:base[b + 1]]), :, :, :MINE] *= np.float32(left)
     out["feats"], out["touched"] = torch.from_numpy(feats).to(device), torch.from_numpy(touched).to(device)
-    pressed, free, lived = [], [], []
+    pressed, free, lived, paid = [], [], [], []
     for b, r in enumerate(batch):
         last = just_done(r)                                                                    # (T, 1 + LATE, ..)
         if r["joints"]:
@@ -353,20 +354,24 @@ def put_together(batch: list, glimpses: list, now: int, born: dict, device="cpu"
         ways = np.zeros((len(t), GHOSTS), np.int64)                                            # how each of the hands that were tried out for real would have had it: which turn, or whether it is pressed
         if "tried" in r:
             when, hands = r["tried"]["t"].astype(int), r["tried"]["hands"].astype(np.int64)
-            lived += [(m * bodies + b, *more) for m, *more in zip(when.tolist(), r["tried"]["worth"].astype(np.float32), r["tried"]["until"].astype(np.float32), r["tried"]["ticks"].tolist())]
+            lived += [(m * bodies + b, *more) for m, *more in zip(when.tolist(), r["tried"]["worth"].astype(np.float32), r["tried"]["until"].astype(np.float32), r["tried"]["ticks"].tolist(), r["tried"].get("hums", np.zeros((len(when), GHOSTS), np.float32)).astype(np.float32))]
             order = np.full(T, -1)
             order[when] = np.arange(len(when))
             at = np.flatnonzero(order[t] >= 0)
             ways[at] = hands[order[t[at]], :, f[at]] if r["joints"] else hands[order[t[at]]] == f[at, None]
         free.append((t, np.full(len(t), b), base[b] + f, slot, np.full(len(t), r["joints"] > 0), pick, drawn, ways))
+        # what every finger was known to have brought by then when hands were tried out: a hand is chosen before it is known what comes of those that are tried out in the same moment
+        paid.append(r["paid"][np.searchsorted(r["paid_t"], t), f].astype(np.float32) if "paid" in r else np.zeros((len(t), PAID), np.float32))
     out.update(sort_pressed(pressed, T, device))
     t, b, row, slot, joint, pick, drawn, ways = (np.concatenate(x) for x in zip(*free))
     order = np.argsort(t, kind="stable")
     t, b, row, slot, joint, pick, drawn, ways = (x[order] for x in (t, b, row, slot, joint, pick, drawn, ways))
     out["free"] = {"at": t * bodies + b, "row": row, "slot": slot, "joint": np.flatnonzero(joint), "button": np.flatnonzero(~joint), "pick": pick.astype(np.int64), "drawn": drawn.astype(np.float32)}
+    if any("paid" in r for r in batch):
+        out["free"]["paid"] = np.concatenate(paid)[order]
     if lived:
         out["free"]["ways"] = ways
-        out["lived"] = tuple(torch.from_numpy(np.array(x, k)).to(device) for x, k in zip(zip(*sorted(lived, key=lambda x: x[0])), (np.int64, np.float32, np.float32, np.float32)))    # where, what each hand brought, and what until a life ended, how long a moment was
+        out["lived"] = tuple(torch.from_numpy(np.array(x, k)).to(device) for x, k in zip(zip(*sorted(lived, key=lambda x: x[0])), (np.int64, np.float32, np.float32, np.float32, np.float32)))    # where, what each hand brought, and what until a life ended, how long a moment was
     out["free"] = {k: torch.from_numpy(v).to(device) for k, v in out["free"].items()}
     out["free_cut"] = np.searchsorted(t, np.arange(T + 1)).tolist()
     # the state every body was in, and the states at the glimpses

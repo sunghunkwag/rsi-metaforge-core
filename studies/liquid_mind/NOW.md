@@ -44,9 +44,10 @@ the push before.
 | `rank` | a | 75 / 86 / 99 (+- 9) | 111 / 117 / 120 (+- 2) | 111 / 117 / 120 (+- 2) |
 |  | b | 84 / 98 / 105 (+- 6) | 111 / 117 / 120 (+- 3) | 111 / 117 / 120 (+- 3) |
 
-`hand` is how much of what sets copies of one body apart is foreseen from their hands, `ranks` whether ghosts foresee which hand leads to the better future, `within` what the connections of a visit spare one step ahead,
-`lasting` what they spare at another time of the visit, `passed_on` what they spare a body beside it whose wires run otherwise; these three are shares of what the slow weights leave unforeseen and rise when those foresee
-worse. `far` is how much of what changes is foreseen far ahead, against an oracle that knows the middle of what will come; `rank` how many directions the latents fill. The other signs stand in `TRIALS.md`.
+`hand` is how much of what sets copies of one body apart is foreseen from their hands, `ranks` whether ghosts foresee which hand leads to the better future, `within` what the connections of a visit spare one step ahead
+(on the two upper levels mostly by remembering the last moments, so there it is no sign of learning), `lasting` what they spare at another time of the visit, `passed_on` what they spare a body beside it whose wires run
+otherwise; these three are shares of what the slow weights leave unforeseen and rise when those foresee worse. `far` is how much of what changes is foreseen far ahead, against an oracle that knows the middle of what will
+come; `rank` how many directions the latents fill. The other signs stand in `TRIALS.md`.
 
 * Beside the push before, stretch by stretch: `hand` -.002 / .000 / .000 (.001) in part a and -.005 / -.001 / .000 (.003) in part b, `ranks` +.004 (.016) and +.007 (.011), `within` .000 / .000 / +.010 (.003) and -.001 /
   -.003 / +.007 (.004), `lasting` -.001 / -.001 / +.006 (.003) and -.001 / -.005 / .000 (.002), `passed_on` -.001 / .000 / +.005 (.002) and -.001 / -.001 / +.003 (.001), `far` +.003 / .014 / .046 (.029) and +.003 / .019
@@ -64,6 +65,10 @@ worse. `far` is how much of what changes is foreseen far ahead, against an oracl
 
 **What stays**, each decided by two trials (`TRIALS.md` has all of it, and everything that is out):
 
+* *The mind is told what was tried* (`Sheet` in `habits.py`, `paid_*` and `sheet_*` in `mind.py`, `looks.py`), since chapter 3591. What hands have brought whenever they were tried out in this visit is held by a sheet of
+  connections of a body's own, changed at every look by a law that was learned over many worlds. The running code of every finger says it, and instinct and the gain on the way learn from nothing but the next tried hands
+  what to make of it. In two times 52 worlds that neither copy had met: `leans` from .125 to .333 and from .147 to .257, `finds` +.161 (.036) and +.127 (.031), `foretells` from .033 to .312 and from -.001 to .251. Both
+  rise with what a visit has shown: `leans` after none to 3 | 4 to 7 | 8 to 11 | 12 looks and more .13 | .26 | .42 | .36 and .11 | .16 | .20 | .30. That is learning to learn from trying.
 * *The law of the hand learns from nothing but what sets hands apart* (`Grasp` in `grasp.py`, `_taught` in `life.py`), since chapter 3389. Hands that are tried out from the same moment on, and copies that part,
   differ in nothing but their hands; and whatever a sight gives as a whole counts beside its pieces. In two times 52 worlds that neither copy had met: `told` +.044 / .042 / .042 (.014) and +.045 / .044 / .042
   (.014), `found` +.053 / .051 / .051 (.017) and +.054 / .052 / .050 (.017), `hand` from .034 / .023 / .019 to .052 / .034 / .030 and from .045 / .027 / .023 to .061 / .039 / .035, `rank` +2.9 / 2.8 / 2.9 (.9) and
@@ -74,7 +79,8 @@ worse. `far` is how much of what changes is foreseen far ahead, against an oracl
   most is taken up and carried through, and all of it teaches the habit. +.44 (.08) and +.49 (.08) spreads more of what a stretch brings than with habits alone; in the first two stretches +.71 (.13) and +.53 (.12). Half
   of the packs go without.
 * *Habits* (`habits.py`): what a hand has brought when the copies of a body parted leads the hand at the next choice. +.18 (.08) and +.17 (.07) spreads more of what a stretch brings; where a habit comes to be +.38 (.13)
-  and +.32 (.12).
+  and +.32 (.12). Since chapter 3591 only where hands cannot be tried out; elsewhere the sheet has taken their place, which tells more: +.026 (.012) and +.056 (.013) of what the next look brings, in two halves of 156
+  worlds.
 * *Seeing through the hand* (`grasp.py`): whatever answers to the same fingers counts as one, wherever it lies and however it is painted. `told` +.05 / .06 / .07 (.02) twice, `found` +.08 / .09 / .10 (.03) twice.
 * *The slow weights are slow beside a visit* (`PACES` in `push.py`): before, what a visit had taught was dead before it ended. `lasting` +.05 / .08 / .06 and +.07 / .13 / .11 (.02).
 * *What every finger brings about is found out number by number* (`find_out`), *what others have learned with other wires is believed as far as it has held for others* (`trust`), *what copies have found out goes on with
@@ -111,13 +117,13 @@ Pieces of what has paid in worlds with the same hands are tried by half of the s
 **Next.** What was added to the directive on 2026-12-30 (`DIRECTIVE_ADDED.md`) gives the order. Search in what really comes finds far more than the mind could; what is missing is the loop in which that makes the mind
 search and learn better in worlds it has never met. `TRIALS.md` has all that was tried.
 
-* *1. The mind is told what was tried.* What the habit holds of every finger, and how far it is believed, goes to instinct and to the gain on the way, and both learn from what the next tried hands really bring. That is
-  in its first trial now. Then the looks themselves: a sheet of connections of its own for every body, changed at every look by a law that is learned over many worlds, instead of the habit written by hand. The habit is
-  the yardstick.
-* *2. Sleep that the mind finds for itself*: a time without input, a gate on every connection, and cuts that are tried out on remembered looks as hands are tried out in the world.
+* *1. The mind is told what was tried*: decided, see above. Where, when and in what rhythm a hand was tried adds nothing to that so far, nor does anything general about hands that was learned in other worlds.
+* *2. Sleep that the mind finds for itself* is being built: a time without input, a gate on every line of connections, and cuts that are tried out on remembered looks as hands are tried out in the world. What it can hope
+  for was asked first: next to nothing in the connections of one visit and in the library, about +.02 (.01) of `foretells` in the slow weights, more in the parts of the judgement that take away from what the mind was
+  told.
 * *3. From the hand that writes the program to the mind's*: what paid in some worlds and cost in others becomes a choice that the mind learns to make from what a visit shows it.
-* *The sign of the leap*, at every push from the next one on: what a new world costs. 64 worlds are kept from the life for good, and in them the real moments are counted, lived and tried together, until a body brings
-  three quarters of the most it comes to bring: with the mind of now, with that of 500 chapters before, and with hands by chance.
+* *The sign of the leap* (`unmet.py`), at every push from the next one on: what a new world costs. 64 worlds are kept from the life for good (`unmet.txt`), and in them the real moments are counted, lived and tried
+  together, until a body brings three quarters of the most it comes to bring: with the mind of now, with that of 500 chapters before, and with hands by chance.
 * *Hope is to be mended.* It is as loud as the gain on the way and tells next to nothing of what comes.
 
 **Out since the push before**, a line each:

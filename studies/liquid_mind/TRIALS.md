@@ -796,3 +796,63 @@ The same as the life has it, connections made by the weights of 100 updates befo
 * **Two small faults it had found on the way.** The sums from which the law of the hand is solved are kept in half numbers, which end at 65,504. In a long visit one of them could grow beyond that, and the law of this
   part of the past was lost. Now, when one comes near, the older past is made lighter, all sums alike, so that the law stays what it was. And a Witness, which lives in a world for a recording, stopped at the first world
   it was to enter, because it was asked for ways with one word more than it knew.
+* **The mind is told what was tried: STAYS, ahead in both of its trials.** The running code of a finger says what the finger has done. Beside it now stands what it has brought whenever hands were tried out in this visit:
+  whether turning it one way or the other paid, whether pressing it hard did, how far that is believed, how many looks there were. Instinct leans by it, the gain on the way is told with it, and both learn from nothing
+  but what the next tried hands really bring. Which hand has paid in a world is no lesson for another one, so nothing of that is taught any more; what to make of what was tried is the same everywhere. A first trial took
+  what is told from the habit, the straight law written by hand; then the law of these accounts was learned itself (next entry), and two trials were run with that. Each time two copies of the mind of chapter 3591 learned
+  for 200 updates from the same stretches, one with the accounts and one without, and were read on 52 packs in worlds that neither had met:
+
+  | | habit's accounts | learned, first | learned, second |
+  |---|---|---|---|
+  | `leans` | .078 → .268, +.190 (.044) | .125 → .333, +.208 (.041) | .147 → .257, +.110 (.017) |
+  | `finds` | .037 → .182, +.145 (.042) | .058 → .219, +.161 (.036) | .054 → .180, +.127 (.031) |
+  | `foretells` | .040 → .248, +.208 (.058) | .033 → .312, +.279 (.060) | -.001 → .251, +.252 (.049) |
+  | `far` | +.001 / -.001 / -.001 (.003) | -.001 / .000 / .000 (.001) | +.001 / -.002 / -.003 (.005) |
+  | `rank` | +.04 / -.03 / +.02 (.12) | +.02 / .00 / -.03 (.05) | +.08 / +.08 / +.09 (.16) |
+
+  By the looks a body had had before in the visit, none to 3 | 4 to 7 | 8 to 11 | 12 and more, without and with, first trial with the learned law: `leans` -.02 | .01 | .16 | .13 and .13 | .26 | .42 | .36, `foretells` -.09
+  | .01 | .07 | .01 and .03 | .22 | .44 | .28; second: `leans` -.05 | .01 | .11 | .17 and .11 | .16 | .20 | .30, `foretells` .09 | -.02 | -.02 | .01 and .21 | .15 | .13 | .28. So both rise with the looks in worlds the mind
+  has never met: that is learning to learn from trying. In the worlds in which the first two trials were read, the habit written by hand tells .04 | .27 | .38 | .35 of all that a hand brings, the mind now .04 | .23 | .43 |
+  .35: as much, not more. (The stretches laid aside and those in the checkpoint's own memory had visits of the same numbers, and in the second trial that broke both arms at the start. It was mended there. In the trials
+  before, a few stretches of unlike bodies may have been taken for copies of one, in both arms alike.)
+* **What a law that is learned makes of the same looks: the habit goes.** The habit is a law written by hand: a straight line over the fingers. In its place stands a sheet of connections of a body's own, changed at every
+  look by a law whose numbers are learned over many worlds: how much noise there is, how fast what was heard fades, how much slower a connection becomes through which much has passed, how loud the turns of the joints
+  are, their squares, how hard a hand presses, and 96 waves over what the hand does all in all. Taught on recorded looks of some worlds and asked in others, r with what the next look brings: beside the habit +.039 (.015)
+  and +.034 (.023) in the joints of two sets of worlds, and with all 156 worlds in two halves, each asked with what the other had taught, +.026 (.012) and +.056 (.013). For buttons it tells about the same (-.007 (.004)
+  and +.023 (.021)). The habit stays where hands cannot be tried out, and as the yardstick. *Something to expect before anything was tried*, learned in other worlds: hands that turn far or press hard bring less (r -.13
+  (.03) in 172 worlds with joints), those near to going on as before bring more (+.16 (.02)). Given to the sheet as what it starts from and fades back to, that was +.017 and +.021 beside the sheet without it in these two
+  sets, but only +.004 and +.005 in the two halves of all worlds (.324 to .328 and .272 to .277): too little for a trial of its own.
+* **What sleep could bring to the connections of one visit: next to nothing.** Asked on recorded looks before anything was built. *A gate on every connection* of the sheet, moved by one small liquid cell that all of them
+  share and that is told only what passed, how often, how old it is and whether what it added came true, taught straight through what the next looks brought: +.002 (.002) and +.002 (.003) in worlds of joints, +.010
+  (.004) and -.024 (.014) with buttons. *Going through all remembered looks again to the end*, the exact solution: -.010 (.012) with joints, +.013 (.005) with buttons. *More kinds of connections*, so that there would be
+  something to cut: where the body stands -.041 (.007), what it sees -.034 (.007), both crossed with the hand -.058 (.017) and -.049 (.019), what it foresees near and far -.051 (.011) and -.061 (.015); choosing among
+  them body by body by what each had told so far -.022 (.006) to -.041. *The parts of foresight as connections*: all together and very quiet +.010 (.004) with joints, -.004 (.010) with buttons, louder below nothing. So
+  what a visit teaches of its hands is hardly spoiled by anything that would have to be taken out.
+* **What the connections add on the upper levels is mostly a memory of the last moments.** `within` says that they spare a third of the error there. Asked how loud they should be, those from the key that is always there
+  wanted to be 2.3 times as loud on the second level and 2.4 times on the third, and in a closed loop that made `within` .47 instead of .35 and .51 instead of .42. It is an illusion. A level foresees from where it last
+  stood, and until its next step the connections go on learning from what it has just missed. Taken as they were when it last stood, they spare 8 % of the error on both upper levels, and there they are as loud as they
+  should be (.96 and 1.38 times). What lasts is what `lasting` says, .05 to .08, and `within` on the upper levels is no sign of learning. Louder connections also made `far` worse (-.040 (.005) and -.021 (.005)). Nothing
+  of this went into the program.
+* **Gates on the slow weights, moved by evidence: where there is slack and where there is none.** For every line that goes into or out of a sheet of slow weights, 112 and 88 batches of stretches from two sets of worlds
+  said how much would be spared or lost by closing it a little. For foresight the two sets agree (r .77 over 8,749 gates), and there is nothing to cut: moving the gates by 6 % of that evidence made foresight in the other
+  set 9 % worse at one step. The slow weights stand where they have to stand. For what is told of tried hands the two sets hardly agree (r .11). Still, moving all gates by 6 % of what is sure in one set made the mind
+  that was told nothing tell more of the hands in the other one: +.102 (.025), at the price of 2.6 % at one step. The mind that is told what was tried gains +.021 (.010) by 5 % and pays .6 %; with the gates of the
+  judgement alone +.008 (.006) and nothing lost. That is what sleep can hope for in the slow weights.
+* **General knowledge about hands has nothing to add once the mind is told what was tried.** One straight reading of the 512 numbers before the judgement, taught by what tried hands had brought in other worlds, tells
+  +.16 (.05) and +.23 (.04) of hands in worlds that it was not taught in, where the mind that was told nothing said +.05 and +.10; plain facts about how far and how hard a hand turns tell as much. Beside what the mind
+  says now (.36 (.05), and .33 (.05) in worlds from which that copy itself had learned) both only disturb: -.06 (.02) to -.15 (.04), however quietly they are mixed in.
+* **When trying hands pays, and why eight at every look stay.** 17,883 looks. Some hand brings more than going on as before in .56 of them, and in .23 all bring the same. In worlds of joints a look brings 2.38 times what
+  hands bring on the average in the first 32 moments of a visit, .97 in the next 32, .36 up to 128 and .22 after that; with buttons 2.6 and 2.6, then 2.2, 1.2 and .9. The life looks at the same pace all the time. A small
+  law that is told what was found so far, how sure it is, how long ago the last look was and what the sheet promises, and that decides for every hand whether it is worth its price, keeps .93 of what eight hands bring
+  with 4.9 of them in the first 64 moments and .67 with 2.5 later on: on recordings, in worlds it has not learned from. In real loops at equal price it was no better than always eight: 18 worlds, until three quarters of
+  the most +.05 (.20) doublings, a moment brought -.14 (.09) spreads; with 2.1 hands a look +.06 (.27) and -.48 (.14). What fewer hands spare at once they lose later. Dropped before a trial.
+* **The library holds no entries that do harm by staying.** That 212 of its 240 entries had never helped anybody is true, and it says nothing against them. Ten entries come for every three chapters, and what comes last
+  pushes out what was there, so an entry has been tried three or four times by the time it goes. A try helps in 31 to 35 of a thousand cases, and with so few of them nine entries in ten are gone before their turn.
+  Between chapters 3389 and 3504 and again up to 3591 those that had helped before did so in 60 and in 35 of a thousand further tries, those that never had in 31 and in 35. What an entry has done so far tells next to
+  nothing of what it will do. Gates there could at best make a search a little shorter.
+* **What the parts of the judgement say, once the mind is told what was tried.** Asked of the two copies that were told, each in the worlds it had not learned from, 2,373 looks in 43 worlds and 2,005 in 40; r with what
+  tried hands brought until a life ended, and what the favourite of a part brings, in spreads. The gain on the way without the accounts +.03 (.05) and +.05 (.05), hope of gain +.05 (.04) and +.11 (.03), what can still be
+  learned -.08 (.04) and -.02 (.04), its favourite -.32 (.10) and -.23 (.07); what is done of a goal -.03 (.06) and -.04 (.04), its favourite -.24 (.09) and -.32 (.09). What the accounts say +.29 (.05) and +.33 (.05). An
+  end is foreseen by now in the right direction: hands of which it is told that they end the life bring less, -.18 (.04) and -.08 (.04). All parts together, as ghosts are judged, -.01 (.05) and +.05 (.04) without the
+  accounts and +.20 (.05) and +.31 (.05) with them; only the way and the accounts +.32 (.05) and +.36 (.05). So the other parts take away from what the mind has been told. In the life the sheet itself has the first word
+  wherever it has a say, and all this comes in with a quarter of its loudness.

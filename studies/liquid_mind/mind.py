@@ -43,6 +43,10 @@ HEARD = TOUCH + DEED                    # a move as they hear of it: that, and w
 SHOWS, LAGS = N + MINE, 1 + LATE        # and after it the same number by number, as the lowest level sees it, and as it is seen through the hand (see grasp.py); and in so many moments it may show: at once, or in those after
 MOVE = HEARD + SHOWS
 TAU = (1., 6., 40., 250.)               # how long the traces of moves last
+PAID, SUMS, WAVES = 10, 4, 96           # what a finger is told of what it has brought when hands were tried out (see habits.py), what of that is told of a whole hand, and how many waves run over its words
+SHEET = (4.4, 234., .69, .03, 2.17, 1.24, 2.59, .6, 1.29)    # the law by which that is learned within a visit, as it begins: how much noise there is, after how many moments it fades, how much slower connections become
+                                                       # through which much has passed, and all of them together; and how loud the turns of joints are, their squares, how hard a hand presses, the waves, and buttons
+PLAIN = (10., 10., 10., 10., 10., 10., 1., 1., 1.)    # how loud it is
 WAY = len(TAU) * (MOVE - TOUCH)         # and the traces of the latter go beside that code: what hands bring about adds up, finger by finger
 TURNED, GAIN = [0, 3, 4, 5], .075       # where it is written how far a finger was turned now, and in the moments before; and how much of what was not foreseen of a moment goes into what is known of a finger
 SIDES = 1 + LEVELS                      # what is known of its work: two halves, each learned from moments of its own; and what was believed of it when the steps began that the upper levels are in
@@ -113,6 +117,10 @@ class Mind(nn.Module):
         # from the core to moves and to what they are worth
         self.core_in, self.core_mid = nn.Linear(CONTEXT, WIDE), nn.Linear(WIDE, WIDE)
         self.finger_core, self.finger_code, self.finger_out = nn.Linear(WIDE, HAND), nn.Linear(CODE + SIGN, 2 * HAND), nn.Linear(HAND, 2)
+        self.paid_out, self.paid_in, self.paid_more = nn.Linear(PAID - 1, 2, bias=False), nn.Linear(PAID - 1, KNOT, bias=False), nn.Linear(KNOT, 2, bias=False)    # how it leans to a finger for what that has brought in this visit
+        self.paid_hand, self.paid_calm = nn.Linear(SUMS, 1, bias=False), nn.Linear(3, 1, bias=False)    # and what a hand will bring, as that tells it; and how loud all else is that is foreseen of it
+        self.sheet_law, self.sheet_phase = nn.Parameter(torch.tensor(SHEET).log()), nn.Parameter(2 * math.pi * torch.rand(WAVES))    # the law itself
+        self.sheet_waves = nn.Parameter(torch.randn(WAVES, MINE + 1) * torch.tensor([2.] * MINE + [.3]))
         self.between = Column(4 * N, WIDE, HAND)                                               # from states to the moves that lay between them
         self.kin = nn.Parameter(torch.tensor([1.5, 0.]))                                       # how sharply moves are told by their likes, and how far the likes are trusted
         self.scale = Scale()
@@ -158,6 +166,8 @@ class Mind(nn.Module):
                 head.weight.mul_(.05)
                 head.bias.zero_()
             self.fares.bias[-1] = -4
+            for layer in (self.paid_out, self.paid_more, self.paid_hand, self.paid_calm):      # nothing is made of it before that has been learned
+                layer.weight.zero_()
             nn.init.normal_(self.key_here.weight, std=1 / math.sqrt(N))
             self.law_out.weight.zero_()                                                        # the law begins without a word, and finds out for itself what to make of what it is told
             self.law_out.bias.copy_(torch.tensor([0.] * PLASTIC + [-2.] * (PLASTIC - 1) + [-3.]))
@@ -550,17 +560,42 @@ class Mind(nn.Module):
         x = self.call_out(F.silu(self.call_core(h).unsqueeze(1) + a) * (1 + 2 * gate)).squeeze(-1)
         return F.pad(x.masked_fill(codes.abs().amax(-1) == 0, -1e9), (1, 0)).log_softmax(-1)
 
-    def fingers(self, wish, code, sign, row):
+    def fingers(self, wish, code, sign, row, paid=None):
         """How much a body would like to use a finger, or how far to turn it: a * v + b * v^2 for a turn of v (a button is turned by 1). What a finger has turned out to do is a gate for what is wished."""
         a, gate = self.finger_code(torch.cat([code, sign], 1)).chunk(2, 1)
-        return self.finger_out(F.silu(wish.index_select(0, row) + a) * (1 + 2 * gate)) * 4
+        ab = self.finger_out(F.silu(wish.index_select(0, row) + a) * (1 + 2 * gate))
+        return (ab if paid is None else ab + self.pays(paid)) * 4
+
+    def pays(self, paid):
+        """How much more a body leans to a finger for what that has brought in this visit whenever hands were tried out."""
+        x = paid[:, :-1] * paid.new_tensor(PLAIN)
+        return self.paid_out(x) + self.paid_more(F.silu(self.paid_in(x)))
+
+    def sheet(self) -> dict:
+        """The law by which a body learns within a visit what its hands bring, in plain numbers (habits.py: Sheet)."""
+        noise, tau, slow, every, *loud = self.sheet_law.detach().double().exp().tolist()
+        return {"noise": noise, "tau": tau, "slow": slow, "all": every, "loud": loud, "waves": self.sheet_waves.detach().double().cpu().numpy(), "phase": self.sheet_phase.detach().double().cpu().numpy()}
+
+    def reckons(self, guess, paid, turned, at, hums=None):
+        """What hands will bring: what is foreseen of them otherwise, guess (K, n), and what may be expected of their fingers after all that was tried out in this visit. turned: how far every finger is turned or whether it is
+        pressed, (K, fingers); at: whose finger it is; hums: what is told of a hand beside that of its fingers, (K, n)."""
+        n, body = guess.shape[1], torch.zeros(guess.shape[1], PAID, device=guess.device).index_put((at,), paid)
+        hand = torch.zeros(len(guess), n, 2, device=guess.device).index_add(1, at, torch.stack([turned * paid[:, i] + turned.square() * paid[:, i + 1] + turned.abs() * paid[:, i + 2] for i in (0, 3)], -1))
+        if hums is not None:
+            hand = hand + hums.unsqueeze(-1) * torch.cat([body[:, 6:7], torch.ones_like(body[:, :1])], 1)
+        hand = hand - hand.mean(0)
+        hand = torch.cat([hand, hand * body[:, 8:9]], -1)                                      # and the more it counts the more often hands were tried out
+        calm = self.paid_calm(torch.cat([torch.ones_like(body[:, :1]), body[:, 6:7], body[:, 8:9]], 1) * (body[:, 8:9] > 0)).squeeze(-1)
+        middle = guess.mean(0)
+        calm = torch.where(calm < 0, torch.tanh(calm), .2 * torch.tanh(5 * calm))              # at most next to nothing is heard of it, or a few times as much; and it can always be learned to hear it again
+        return middle + (guess - middle) * torch.exp(5 * calm) + body[:, 9] * 5 * self.paid_hand(hand).squeeze(-1)
 
     def values_of(self, h):
         return self.worth(h).unflatten(-1, (STREAMS, self.scale.n))
 
     def lean(self, wish, code, sign, free: dict):
         """What the bodies are inclined to do. Buttons: log-chances of the fingers under the hand, (rows of wish, FINGERS). Joints: log-chances of the turns of every joint, (joints, values)."""
-        ab = self.fingers(wish, code, sign, free["at"])
+        ab = self.fingers(wish, code, sign, free["at"], free.get("paid"))
         b, j = free["button"], free["joint"]
         x = torch.full((wish.shape[0], FINGERS), -1e9, device=wish.device)
         x = x.index_put((free["at"][b], free["slot"][b]), ab[b].sum(1))

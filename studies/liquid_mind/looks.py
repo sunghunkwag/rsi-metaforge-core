@@ -1,0 +1,46 @@
+"""Looks: whenever several hands were tried out from one and the same place, what each of them was, where that was, and what it brought. Visit by visit, in the order in which they came.
+
+Which hand pays a body finds out anew in every world. How that is best found out is the same in all of them, and so it can be learned: from what was tried before in a visit the next look can be told, and it shows at once
+how much was made of it. Here lies what such lessons are taken from.
+"""
+from __future__ import annotations
+
+import numpy as np
+
+BODIES, ROOM = 2500, 1.2e8              # so many visits of a body and its copies are kept, and so many bytes of them; what gives way is drawn by chance, so that old and new stay mixed
+KINDS = {"age": np.int32, "copy": np.int8, "ticks": np.float16, "hands": np.int16, "worth": np.float16, "until": np.float16, "over": bool, "place": np.float16}
+
+
+def size_of(one: dict) -> int:
+    return sum(v.nbytes for v in one.values() if isinstance(v, np.ndarray))
+
+
+class Looks:
+    def __init__(self):
+        self.kept = []
+
+    def add(self, name: str, family: str, joints: int, fingers: int, chapter: int, looks: list, dice: np.random.Generator):
+        """looks: in the order in which they came, {age: how long the body had been there; copy: which of its copies it was; ticks; hands: which finger each hand presses, (hands,), or which of its turns every joint takes,
+        (hands, joints); worth, until: what each has brought, in all and until its life ended; over: whether it did; place: what the mind saw there, (levels, numbers)}."""
+        if len(looks) < 2:                                                                     # the first tells what the next will bring
+            return
+        one = {k: np.stack([x[k] for x in looks]).astype(kind) for k, kind in KINDS.items()}
+        one["hands"] = one["hands"].astype(np.uint8) if joints else one["hands"]
+        one = {"name": name, "family": family, "joints": joints, "fingers": fingers, "chapter": chapter, **one}
+        self.kept.append(one)
+        much = self.size()
+        while len(self.kept) > BODIES or much > ROOM and len(self.kept) > 1:                   # the newest quarter stays
+            much -= size_of(self.kept.pop(int(dice.integers(max(len(self.kept) * 3 // 4, 1)))))
+
+    def some(self, dice: np.random.Generator, many: int = 8, long: int = 32) -> list:
+        """Some of these visits by chance, each from its beginning and no longer than so many looks at one time."""
+        out = []
+        for i in dice.permutation(len(self.kept))[:many].tolist():
+            one = self.kept[i]
+            ages = np.unique(one["age"])
+            until = one["age"] <= ages[min(long, len(ages)) - 1]
+            out.append({"joints": one["joints"], "fingers": one["fingers"], **{k: one[k][until] for k in ("age", "hands", "worth")}})
+        return out
+
+    def size(self) -> int:
+        return sum(map(size_of, self.kept))

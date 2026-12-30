@@ -17,14 +17,16 @@ import torch.nn.functional as F
 
 from .ahead import AFTER_END, BEYOND, FADE, GHOSTS, LOOK, NEARER, REACH, ask, changes, go, hands_do, held, how_good
 from .cells import SIGReg
+from .grasp import NAMES, WORD
 from .memory import HALVES, PER_LEVEL, T, put_together
-from .mind import CODE, DEED, HEARD, KEYS, KNOT, LAGS, LATE, LEVELS, MINE, N, NOTE, OFFER, PAIRS, READ, SHEETS, SHOWS, SIGHT, SLOTS, STREAMS, TURNED, WAY, Mind
+from .mind import CODE, DEED, HEARD, KEYS, KNOT, LAGS, LATE, LEVELS, MINE, N, NOTE, OFFER, PAIRS, READ, SHEETS, SHOWS, SIGHT, SLOTS, STREAMS, TURNED, WAVES, WAY, Mind
 from .notes import KINDS, Rewritten
 from .places import Within
 from .worlds import FINGERS
 
 CHAIN = .95                                                                                    # how far credit is handed back
 WEIGHTS = ((1., -.5, .3, 0.), (0., -.5, .3, 1.))                                               # utility, cost, what can still be learned, own goals: how they are weighed by a body that plays the game, and by one that has goals of its own
+STOOD = 8                                                                                      # so many copies of a body may try out hands at the same time
 FAR = ((1, 16), (4, 63), (16, 63))                                                             # moments ahead a level is asked about, besides its own steps
 SAMPLES, IFS, TWO, LATER, SPANS = 384, 256, 8, 24, 8                                          # the first three for every 16 stretches of a part: a machine that takes more of them at once asks as much about each
 ASKED = 16                                                                                     # so often a body is asked what may be hoped for where it was foreseen to come to
@@ -559,8 +561,8 @@ class Learner:
             err[t // 4] += torch.cat([(o["wrong"].mean(-1) / mind.spread[:, None]), o["moved"].square().unsqueeze(0)]).view(SHEETS, many, n).movedim(0, -1) * sure.unsqueeze(-1)
         return err[T // 16:].cpu(), s["links"].view(links.shape).cpu()
 
-    def gradient(self, batch: list, glimpses: list, now: int, taught: tuple | None = None) -> dict:
-        """What these stretches want of the slow weights is added to their gradients. taught: what has helped in unrelated worlds. Gives back the vital signs."""
+    def gradient(self, batch: list, glimpses: list, now: int, taught: tuple | None = None, looks: list = ()) -> dict:
+        """What these stretches want of the slow weights is added to their gradients. taught: what has helped in unrelated worlds; looks: visits in which hands were tried out (looks.py). Gives back the vital signs."""
         mind, dev = self.mind, self.device
         mind.train()
         b = self._put(batch, glimpses, now)
@@ -630,7 +632,7 @@ class Learner:
         later, y = torch.arange(T, device=dev), o["y"][0, 1:]
         seen = [y] + [y[(later + k).clamp_max(T - 1)] - y for k in (1, 2, 4)]
         effect = mind.between(torch.cat(seen, -1).flatten(0, 1))
-        lean = mind.lean(effect, o["code"], o["sign"], free)
+        lean = mind.lean(effect, o["code"], o["sign"], {**free, "paid": None})              # what a move has brought about does not tell what it was worth
         told, _ = self.told(lean, free, T * bodies, free["drawn"])
         same = (acts | b["led"]) & torch.cat([~jump[1:], torch.zeros_like(jump[:1])]) & b["sure"]    # also those of a hand that somebody else led
         # a move that chance has only let go on says nothing new, and could be told from what was done a moment ago: what counts is where a choice was made
@@ -655,6 +657,8 @@ class Learner:
         # what kept helping in worlds that have nothing in common becomes what every body is born with
         loss["born"] = .5 * (taught[1].to(dev) * (mind.born - mind.lent(taught[0].to(dev)).detach()).square()).sum() / LEVELS if taught is not None else torch.zeros((), device=dev)
         loss.update(more)
+        if (law := self.sheets(looks)) is not None:
+            loss["law"] = law
         sum(loss[k] for k in RECKONED).backward(inputs=self.skill, retain_graph=True)          # what was only reckoned teaches skill and thought, and nothing of it gets into the world model
         self.asks[1:] = 0
         sum(v for k, v in loss.items() if k not in RECKONED).backward()
@@ -819,6 +823,7 @@ class Learner:
         loss["hope"] = .1 * (o["hope"][:-1] - goal[:-1, :, 0]).square().mean()
         loss["fates"], fated = self.fates(b, (mind.scale.value(worth) * weigh).sum(-1), came)
         loss["ghosts"], ranks = self.ghosts(b, o, apart, value, fade, weigh)
+        loss["tries"], tries = self.tries(b, o, wish, weigh, per)
         (loss["way"], loss["there"]), fared, agrees = self.asked(b, o, goal, value)
         loss["skill"] = -.2 * ((choice[:-1] * per[:-1] * pull * ok).sum() / (chose[:-1] * ok).sum().clamp_min(1) + (called[:-1] * pull * ok).sum() / (asked[:-1] * ok).sum().clamp_min(1))
         loss["open"] = -.004 * (wide * acts).sum() / acts.sum().clamp_min(1)
@@ -847,7 +852,7 @@ class Learner:
         loss["what_if"], loss["practice"], also = self.what_if(b, o, lp, weigh, per)
         # and what was learned at quite another time of the visit
         loss["later"], apart = self.later(b, o, goal, whose)
-        also.update({**apart, **made_up})
+        also.update({**apart, **made_up, **tries})
         with torch.no_grad():
             can, joints = (torch.zeros(T * bodies, device=dev).index_add(0, free["at"], torch.ones(len(free["at"]), device=dev)).view(T, bodies).clamp_min(1), joints.view(T, bodies))
             lift = torch.where(joints > 0, told / can + math.log(len(mind.values)), told + can.log())
@@ -976,7 +981,7 @@ class Learner:
         aim = torch.where(skill.view(1, -1, 1), o["aim"], aim)
         ok = (torch.where(skill, end >= 0, (then > t) & (o["life"][then, all_] == o["life"])) & (b["acts"] | b["led"])).float()
         h = mind.core(mind.context({**o, "want": want}, o["news"], aim))
-        told, _ = self.told(mind.lean(mind.finger_core(h.flatten(0, 1)), o["code"], o["sign"], free), free, T * bodies, free["drawn"])    # only choices: to imitate what chance let go on would make a habit of it
+        told, _ = self.told(mind.lean(mind.finger_core(h.flatten(0, 1)), o["code"], o["sign"], {**free, "paid": None}), free, T * bodies, free["drawn"])    # only choices: to imitate what chance let go on would make a habit of it
         return -.1 * (told.view(T, bodies) * per * ok).sum() / (ok * self.chosen(free, T * bodies)[0]).sum().clamp_min(1)
 
     def dream(self, b: dict, o: dict) -> tuple:
@@ -1070,18 +1075,99 @@ class Learner:
         """Several hands were held for some moments each, from one and the same place, by copies of the world that nobody watched. Gives back where that was (spot); how much every one of them has brought, in all (came) and
         until its life ended (until); how much instinct leans to each (likely); and what the mind tells beforehand that it would gain and cost (guess), (GHOSTS, places) each; and what else it takes to ask more."""
         mind, dev, bodies = self.mind, self.device, b["bodies"]
-        spot, came, until, ticks = b["lived"]
+        spot, came, until, ticks, hums = b["lived"]
         if len(spot) > IFS * self.many:
             i = torch.linspace(0, len(spot) - 1, IFS * self.many, device=dev).long()
-            spot, came, until, ticks = spot[i], came[i], until[i], ticks[i]
+            spot, came, until, ticks, hums = spot[i], came[i], until[i], ticks[i], hums[i]
         hand, rows, lp, feel, own = self.under(spot, b, o, lp, per)
         hands, told = self.hold(lp, hand, feel, own[hand["at"][hand["joint"]]], b["free"]["ways"][rows])
         does, far = held.__wrapped__(mind, hands, ticks, b["lasts"][spot % bodies], LOOK)      # what they have brought was lived, and may teach what their fingers are like
         here = {key: o[key].transpose(1, 2).flatten(0, 1)[spot].transpose(0, 1) if key in PER_LEVEL else o[key].flatten(0, 1)[spot] for key in ("re", "im", "q", "want", "since", "clock", "read", "heed", "links", "hint")}
         re, _, (fares, _) = go(mind, here, does, far)
         gain, cost, _ = fares.split((mind.scale.n, mind.scale.n, 1), -1)
-        return {"spot": spot, "came": came.T, "until": until.T, "likely": told(lp) * own, "guess": (torch.stack([mind.scale.value(gain), mind.scale.value(cost)], -1) * weigh[spot % bodies, :2]).sum(-1),
+        guess = (torch.stack([mind.scale.value(gain), mind.scale.value(cost)], -1) * weigh[spot % bodies, :2]).sum(-1)
+        paid, ways = b["free"]["paid"][rows] if "paid" in b["free"] else None, b["free"]["ways"][rows]
+        turned = torch.where(torch.zeros(len(rows), dtype=torch.bool, device=dev).index_fill(0, hand["joint"], True).unsqueeze(1), mind.values[ways], ways.float()).T
+        guess, plain = guess if paid is None else mind.reckons(guess, paid, turned, hand["at"], hums.T), guess
+        return {"spot": spot, "came": came.T, "until": until.T, "likely": told(lp) * own, "guess": guess, "plain": plain, "paid": paid, "turned": turned, "hums": hums.T,
                 "does": does, "far": far, "here": here, "ahead": re, "hand": hand, "rows": rows, "told": told, "own": own}
+
+    def sheets(self, looks: list):
+        """By what law connections should change within a visit that hold what its hands bring (habits.py: Sheet). Visits are gone through from their beginning just as the living do it, and at every time that hands were tried
+        out it is asked, before it is heard what came, how well it was told which of them would bring more. What is learned from it holds for all worlds: how to learn from trying. A hand counts the same whichever way a
+        joint is turned, so in every lesson some of them are taken the other way round."""
+        lost, many, law = 0., 0, self.mind.sheet_law.exp()
+        noise, tau, slow, every, loud = law[0], law[1], law[2], law[3], law[4:]
+        for kind in (True, False):
+            some = [x for x in looks if (x["joints"] > 0) == kind and x["fingers"] <= FINGERS]
+            if not some:
+                continue
+            ages = [np.unique(x["age"], return_inverse=True) for x in some]
+            long, wide = max(len(a) for a, _ in ages), max(x["joints"] or x["fingers"] for x in some)
+            hands, came, there = np.zeros((len(some), long, STOOD, GHOSTS, wide), np.float32), np.zeros((len(some), long, STOOD, GHOSTS), np.float32), np.zeros((len(some), long, STOOD), np.float32)
+            age = np.zeros((len(some), long), np.float32)
+            for i, (x, (a, of)) in enumerate(zip(some, ages)):
+                age[i] = np.pad(a, (0, long - len(a)), mode="edge")
+                which = np.arange(len(of)) - np.searchsorted(of, of)                           # copies of a body that have tried out hands at the same time
+                on = which < STOOD
+                t, c, h, y = of[on], which[on], x["hands"][on], x["worth"][on].astype(np.float32)
+                if kind:
+                    hands[i, t, c, :, :x["joints"]] = (h.astype(np.float32) - 4) / 4 * self.dice.choice([-1., 1.], x["joints"])
+                else:
+                    hands[i, t[:, None], c[:, None], np.arange(GHOSTS), h.astype(int)] = 1
+                y = y - y.mean(1, keepdims=True)
+                size = y.std(1, keepdims=True)
+                came[i, t, c], there[i, t, c] = np.where(size > 1e-6, y / np.maximum(size, 1e-6), 0), size[:, 0] > 1e-6
+            x, y, ok, age = (torch.from_numpy(v).to(self.device) for v in (hands, came, there, age))
+            if kind:
+                joints = torch.tensor([float(v["joints"]) for v in some], device=self.device).view(-1, 1, 1, 1, 1)
+                hard = x.abs().sum(-1, keepdim=True) / joints
+                words = torch.cat([x @ torch.from_numpy(NAMES[:wide] * WORD ** .5).to(self.device) / joints.sqrt(), hard], -1)
+                keys = torch.cat([x * loud[0] / joints.sqrt(), x.square() * loud[1] / joints.sqrt(), hard * loud[2],
+                                  torch.cos(words @ self.mind.sheet_waves.T + self.mind.sheet_phase) * loud[3] * (2 / WAVES) ** .5], -1)
+            else:
+                keys = x * loud[4]
+            keys = (keys - keys.mean(3, keepdim=True)) * ok[..., None, None]
+            w, passed, told = keys.new_zeros(len(some), keys.shape[-1]), keys.new_zeros(len(some), keys.shape[-1]), []
+            for t in range(long):
+                keep = torch.exp(-(age[:, t] - age[:, max(t - 1, 0)]) / tau).unsqueeze(1)
+                w, passed, f = w * keep, passed * keep, keys[:, t].flatten(1, 2)
+                said = (f @ w.unsqueeze(-1)).squeeze(-1)
+                told.append(said.view(len(some), STOOD, GHOSTS))
+                passed = passed + f.square().sum(1)
+                w = w + ((y[:, t].flatten(1) - said).unsqueeze(1) @ f).squeeze(1) / (noise + slow * passed + every * passed.sum(1, keepdim=True))
+            before = (ok.sum(2) > 0).float().cumsum(1) - (ok.sum(2) > 0).float()
+            counts = ok * (before > 0).unsqueeze(-1)
+            r = F.cosine_similarity(torch.stack(told, 1), y, -1, eps=1e-3)
+            has = counts.sum((1, 2)) > 0
+            lost, many = lost - ((r * counts).sum((1, 2)) / counts.sum((1, 2)).clamp_min(1)).sum(), many + int(has.sum())
+        return .1 * lost / many if many else None
+
+    def tries(self, b: dict, o: dict, wish, weigh, per) -> tuple:
+        """Whenever hands are tried out it comes to light what each of them brings, and what was known of their fingers by then was learned in this very visit, from the hands tried out before. So what is learned here is the
+        same in every world: what to make of what was tried. Nothing but that is learned here: which hand has paid in a world is no lesson for another one."""
+        if "lived" not in b or "paid" not in b["free"]:
+            return torch.zeros((), device=self.device), {}
+        mind, n = self.mind, None
+        with torch.no_grad():
+            flat = wish.detach().flatten(0, 1)
+            was = self.lived(b, o, mind.lean(flat, o["code"], o["sign"], b["free"]), weigh, per)
+            n, hand, rows = len(was["spot"]), was["hand"], was["rows"]
+            bare = mind.fingers(flat[was["spot"]], o["code"][rows], o["sign"][rows], hand["at"]) / 4
+            came, until = (x - x.mean(0) for x in (was["came"], was["until"]))
+            wide, known = came.square().mean(0).sqrt(), was["paid"].new_zeros(n, 2).index_put((hand["at"],), was["paid"][:, 8:])
+            much, usual = wide / (wide + .05) * (known[:, 0] > 0), .05 + known[:, 1]           # how far apart hands come is measured by what was seen of that before, for nobody knows it beforehand
+            seen = known[:, 1] / usual * (known[:, 0] > 0)
+        ab = (bare + mind.pays(was["paid"])) * 4
+        joint, button = hand["joint"], hand["button"]
+        pressed = torch.full((n, FINGERS), -1e9, device=ab.device).index_put((hand["at"][button], hand["slot"][button]), ab[button].sum(1)).log_softmax(-1)
+        turned = (ab[joint, :1] * mind.values + ab[joint, 1:] * mind.values.square()).log_softmax(-1)
+        likely = was["told"]((pressed, turned)) * was["own"]
+        lean = -(likely.softmax(0) * came / (wide + 1e-6) * much).sum() / much.sum().clamp_min(1)
+        guess = mind.reckons(was["plain"], was["paid"], was["turned"], hand["at"], was["hums"])
+        r = F.cosine_similarity((guess - guess.mean(0)) / usual, until / usual, 0, eps=.1)
+        miss = F.smooth_l1_loss((guess - guess.mean(0)) / usual, until / usual, reduction="none").mean(0)
+        return .2 * (lean + (miss * seen).sum() / seen.sum().clamp_min(1) - .3 * (r * much).sum() / much.sum().clamp_min(1)), {"tried_leans": float(-lean), "tried_tells": float((r.detach() * much).sum() / much.sum().clamp_min(1))}
 
     def led_to(self, b: dict, o: dict, was: dict) -> dict | None:
         """Nobody has lived where the hands have led that were tried out. But it came to that, and what sets the ends apart was done by the hand that was held. Gives back at which of the places that is known, and whose life
