@@ -330,7 +330,7 @@ class Crew:
                 pass
         for hand, pipe in enumerate(self.pipes):
             try:
-                end = time.monotonic() + 300
+                end = time.monotonic() + 120                                                   # one moment in all of its worlds: who is not through by then never will be
                 while not pipe.poll(2):
                     if not self.jobs[hand].is_alive() or time.monotonic() > end:
                         raise EOFError
