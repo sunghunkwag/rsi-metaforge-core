@@ -91,6 +91,7 @@ class Guest(Newcomer):
         p["habits"] = {g: (Mute if self.chance else Habit)() for g in p["sums"]}
         p["looks"] = p["heeds"] = bool(can and not p["masked"])
         p["sheets"] = {} if self.chance else self.sheets_for(p)
+        p["kinds"] = {} if self.chance else self.kinds_for(p, True)
         self.met[p["guest"]] = {"name": p["name"], "family": p["family"], "joints": p["joints"], "fingers": p["fingers"], "looks": p["looks"], "n": p["n"], "raw": [], "ended": [], "asked": []}
 
     def end(self, p: dict):

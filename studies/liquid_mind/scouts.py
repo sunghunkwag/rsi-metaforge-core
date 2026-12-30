@@ -276,8 +276,9 @@ class Scout(Pack):
         self.fresh = False
 
     def session(self, seconds: float) -> dict:
-        """Goes about for so long. What it has come upon is on the map, and the farthest way with it."""
-        m, d, until, starts, before = self.map, self.d, time.monotonic() + seconds, 0, self.map.way["best"]
+        """Goes about for so long. What it has come upon is on the map, and the farthest way with it. tale: of every start how it began, how long it took, the farthest before and after it, moments, new places, and how long the
+        farthest way is."""
+        m, d, until, starts, before, tale = self.map, self.d, time.monotonic() + seconds, 0, self.map.way["best"], []
         self.known, lived = [], m.lived
         if self.fresh and len(m.way["log"]):
             self._along()
@@ -296,7 +297,7 @@ class Scout(Pack):
                 p[3] += MANY
             else:                                                                              # and one whole life from its beginning, always along what brings most: where every step brings something, nothing does more
                 way, long = m.open or (None, 0)
-            began, far = time.monotonic(), m.way["best"]
+            began, far, seen, much = time.monotonic(), m.way["best"], m.lived, len(m.places)
             self.go(way, long)
             starts += 1
             stays = until if kind == 2 and not self.walks else min(until, time.monotonic() * (1 + STAY) - STAY * began)
@@ -304,10 +305,11 @@ class Scout(Pack):
             if kind == 2:
                 m.open = None if self.done[0] or self.walks else (end, len(self.path))
             m.spent[kind] += time.monotonic() - began
+            tale.append((kind, round(time.monotonic() - began, 2), float(far), float(m.way["best"]), m.lived - seen, len(m.places) - much, len(m.way["log"])))
             if kind == 0:
                 m.vain = 0 if m.way["best"] > far else m.vain + 1
         m.thin()
-        return {"lived": m.lived - lived, "starts": starts, "places": len(m.places), "gained": m.way["best"] - before}
+        return {"lived": m.lived - lived, "starts": starts, "places": len(m.places), "gained": m.way["best"] - before, "tale": tale}
 
     def _walk(self, way: tuple | None, stays: float, until: float) -> tuple:
         """Where the world cannot be split: one course after the other, wherever they lead."""

@@ -7,8 +7,10 @@ from __future__ import annotations
 
 import numpy as np
 
+from .kinds import AT_FIRST, BY_HAND
+
 BODIES, ROOM = 2500, 1.2e8              # so many visits of a body and its copies are kept, and so many bytes of them; what gives way is drawn by chance, so that old and new stay mixed
-KINDS = {"age": np.int32, "copy": np.int8, "ticks": np.float16, "hands": np.int16, "worth": np.float16, "until": np.float16, "over": bool, "place": np.float16}
+KEPT = {"age": np.int32, "copy": np.int8, "ticks": np.float16, "hands": np.int16, "worth": np.float16, "until": np.float16, "over": bool, "place": np.float16, "kinds": np.int8}
 
 
 def size_of(one: dict) -> int:
@@ -21,10 +23,10 @@ class Looks:
 
     def add(self, name: str, family: str, joints: int, fingers: int, chapter: int, looks: list, dice: np.random.Generator):
         """looks: in the order in which they came, {age: how long the body had been there; copy: which of its copies it was; ticks; hands: which finger each hand presses, (hands,), or which of its turns every joint takes,
-        (hands, joints); worth, until: what each has brought, in all and until its life ended; over: whether it did; place: what the mind saw there, (levels, numbers)}."""
+        (hands, joints); worth, until: what each has brought, in all and until its life ended; over: whether it did; place: what the mind saw there, (levels, numbers); kinds: of what kind every hand was (kinds.py), (hands,)}."""
         if len(looks) < 2:                                                                     # the first tells what the next will bring
             return
-        one = {k: np.stack([x[k] for x in looks]).astype(kind) for k, kind in KINDS.items()}
+        one = {k: np.stack([x[k] for x in looks]).astype(kind) for k, kind in KEPT.items()}
         one["hands"] = one["hands"].astype(np.uint8) if joints else one["hands"]
         one = {"name": name, "family": family, "joints": joints, "fingers": fingers, "chapter": chapter, **one}
         self.kept.append(one)
@@ -39,7 +41,10 @@ class Looks:
             one = self.kept[i]
             ages = np.unique(one["age"])
             until = one["age"] <= ages[min(long, len(ages)) - 1]
-            out.append({"joints": one["joints"], "fingers": one["fingers"], **{k: one[k][until] for k in ("age", "hands", "worth")}})
+            kinds = one.get("kinds")
+            if kinds is None:                                                                  # from when all of them were chosen by a rule written by hand
+                kinds = np.where((one["age"] == ages[0])[:, None], AT_FIRST, BY_HAND)
+            out.append({"joints": one["joints"], "fingers": one["fingers"], "kinds": kinds[until], **{k: one[k][until] for k in ("age", "hands", "worth")}})
         return out
 
     def size(self) -> int:

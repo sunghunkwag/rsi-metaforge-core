@@ -20,6 +20,7 @@ from .cells import SIGReg
 from .grasp import NAMES, WORD
 from .memory import HALVES, PER_LEVEL, T, put_together
 from .mind import CODE, DEED, HEARD, KEYS, KNOT, LAGS, LATE, LEVELS, MINE, N, NOTE, OFFER, PAIRS, READ, SHEETS, SHOWS, SIGHT, SLOTS, STREAMS, TURNED, WAVES, WAY, Mind
+from .kinds import GOES
 from .notes import KINDS, Rewritten
 from .places import Within
 from .worlds import FINGERS
@@ -659,6 +660,8 @@ class Learner:
         loss.update(more)
         if (law := self.sheets(looks)) is not None:
             loss["law"] = law
+        if (law := self.kinds(looks)) is not None:
+            loss["kinds"] = law
         sum(loss[k] for k in RECKONED).backward(inputs=self.skill, retain_graph=True)          # what was only reckoned teaches skill and thought, and nothing of it gets into the world model
         self.asks[1:] = 0
         sum(v for k, v in loss.items() if k not in RECKONED).backward()
@@ -1141,6 +1144,24 @@ class Learner:
             r = F.cosine_similarity(torch.stack(told, 1), y, -1, eps=1e-3)
             has = counts.sum((1, 2)) > 0
             lost, many = lost - ((r * counts).sum((1, 2)) / counts.sum((1, 2)).clamp_min(1)).sum(), many + int(has.sum())
+        return .1 * lost / many if many else None
+
+    def kinds(self, looks: list):
+        """What is worth trying out (kinds.py). Of every look it is known what each of its hands has brought. So they are taken one after the other, going on as before first and the others by chance, and every time it is asked which of
+        the rest adds most to the best of those taken: it counts as much as it adds, in spreads of what hands bring at that look."""
+        lost, many = 0., 0
+        for x in looks:
+            if not x["joints"]:
+                continue
+            hands, came, kinds = (torch.from_numpy(x[k]).to(self.device) for k in ("hands", "worth", "kinds"))
+            order = torch.where(kinds == GOES, -1., torch.rand(kinds.shape, device=self.device)).argsort(1)
+            hands, came, kinds = hands.gather(1, order.unsqueeze(-1).expand_as(hands)).float() / 4 - 1, came.float().gather(1, order), kinds.long().gather(1, order)
+            far = (hands.unsqueeze(1) - hands.unsqueeze(2)).abs().mean(-1).cummin(1).values[:, :-1]    # (looks, how many are taken but one, hands)
+            wide = came.std(1, unbiased=False)
+            adds = ((came.unsqueeze(1) - came.cummax(1).values[:, :-1].unsqueeze(-1)).clamp_min(0) / (wide + .1 * wide.square().mean().sqrt() + 1e-9).view(-1, 1, 1)).clamp_max(3)
+            left = torch.ones(adds.shape[1:], dtype=torch.bool, device=self.device).triu(1)
+            told = self.mind.worth_trying(kinds.unsqueeze(1).expand_as(far), far).masked_fill(~left, -1e9).log_softmax(-1)
+            lost, many = lost - (adds * told.masked_fill(~left, 0.)).sum() / adds.shape[1], many + len(came)
         return .1 * lost / many if many else None
 
     def tries(self, b: dict, o: dict, wish, weigh, per) -> tuple:

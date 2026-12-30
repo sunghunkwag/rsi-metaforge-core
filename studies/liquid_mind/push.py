@@ -24,7 +24,7 @@ from .mind import Mind
 BETAS, EPS, DECAY, LIMIT = (.9, .98), 1e-8, 1e-3, 3.
 SOON = 50                                                                                      # the mean of the weights is taken over the last fiftieth of all updates
 # What a visit teaches is written in what the slow weights show and say, and a visit sees about a hundred updates. So these must hardly change while it lasts, above all the eye, or it means nothing by the end of it.
-PACES = {"lead": 1., "deed_": 1., "paid_": 1., "sheet_": 1., "eye.": .1, "stir.": .1, "encoders.": .1, "": .3}
+PACES = {"lead": 1., "deed_": 1., "paid_": 1., "sheet_": 1., "kind_": 1., "eye.": .1, "stir.": .1, "encoders.": .1, "": .3}
 
 
 def plan_of(mind: Mind) -> tuple:

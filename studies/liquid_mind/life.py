@@ -24,6 +24,7 @@ from .crew import Crew, Gone, machine, tidy
 from .grasp import LOUD, NAMES, PARTS, REST, ROWS, Eyes, Grasp, does, grasp_all, numbers, pack_whole, still_true
 from .habits import PAID, Habit, Sheet, word, words
 from .learn import WEIGHTS, Learner, fade_of, news_of
+from .kinds import AT_FIRST, BY_HAND, Kinds
 from .library import AGED, DOUBT, Library, lead
 from .looks import Looks
 from .memory import HALVES, PER_LEVEL, STATE, T, Memory, fold, glimpse, mended, pack, rows_of_buttons, rows_of_joints, sort_pressed, thin, unpack
@@ -53,6 +54,7 @@ ALIKE = .25                             # hands whose worth by habit lies no far
 HEEDS, ENOUGH = .5, 16                  # the share of the packs that choose by what came of hands that were tried out for real; and how often they are tried out where that only teaches what a hand does
 FLIGHTS, NEAR = 4, 128                  # packs that may be on a long way at one time, before anybody has a seat in them; and how many moments are no long way
 AHEAD, STOCK = 2, 4                     # updates that lie before the pushers at any time; and for how many updates stretches just lived may wait
+CHOICE = .9                             # in so many of the packs in which hands are tried out the mind itself chooses which kinds of them; in the others the rule written by hand stays, as a yardstick and as the way back
 LIBRARY = .05                           # the share of its time in which the mind tries what it has learned elsewhere on what it has just lived
 SPELL = 60.                             # seconds a scout stays in one world
 MAPS = 32e6                             # bytes that all maps of scouts may take
@@ -264,6 +266,7 @@ class Life:
         p["habits"] = {g: Habit() for g in p["sums"] if not s["own"][at[g]]}                   # and what it has brought, where they play for points
         p["looks"], p["due"] = bool(p.get("looks") and not p["masked"] and not p.get("led") and not s["who"][at].any()), LOOK - 1    # whether hands are tried out for real, and when for the first time
         p["heeds"], p["often"] = bool(p["looks"] and p["habits"] and (self.dice.random() < HEEDS or plays)), 0    # whether what comes of it chooses the hand, and how often it was done
+        p["kinds"] = self.kinds_for(p, self.dice.random() < CHOICE)
         p["sheets"] = self.sheets_for(p)                                                       # where hands are tried out what they bring is held by connections, and not by a habit
         p.update(t=0, last=self.count["round"], stride=1, steps=0, best=np.array([1e30, -1e30]), stale=0, windows=0, done=False, mark=(1.,), was=(1.,), rests=None, earned=(0., 1.), parted=0)
         self.remember(self.been, p)
@@ -276,6 +279,10 @@ class Life:
     @staticmethod
     def sheets_for(p: dict) -> dict:
         return {g: Sheet(p["fingers"], p["joints"]) for g in p["habits"]} if p["heeds"] and p["fingers"] <= FINGERS else {}
+
+    def kinds_for(self, p: dict, may: bool) -> dict:
+        """Where joints are turned the mind may choose for itself what kinds of hands are tried out."""
+        return {g: Kinds() for g in p["habits"]} if may and p["heeds"] and p["joints"] and p["fingers"] <= FINGERS else {}
 
     @staticmethod
     def _kin(p: dict) -> np.ndarray:
@@ -313,7 +320,7 @@ class Life:
                     print("  no scout in", name, told.get("why", "it has died there"), flush=True)
                 continue
             found = told["way"] is not None and self.ways.found(name, s["family"], told["way"])
-            self.ways.trips = self.ways.trips[1 - DIARY:] + [{"name": name, "chapter": self.count["chapter"], "best": s["best"], "now": told["way"]["best"] if told["way"] else s["best"], "vain": s["vain"], "kin": s["kin"], "lived": told["lived"]}]
+            self.ways.trips = self.ways.trips[1 - DIARY:] + [{"name": name, "chapter": self.count["chapter"], "best": s["best"], "now": told["way"]["best"] if told["way"] else s["best"], "vain": s["vain"], "kin": s["kin"], "lived": told["lived"], "family": s["family"], "tale": told.get("tale", [])}]
             s.update(map=told["map"], spells=s["spells"] + 1, vain=0 if found else s["vain"] + 1, lived=s["lived"] + told["lived"], last=self.count["chapter"])
             s["step"] = 0. if not found else float(np.log(told["way"]["best"] / s["best"])) if s["best"] > 0 else np.inf
             kept = sorted((s for s in self.scouted.values() if s["map"]), key=lambda s: -s["last"])
@@ -952,6 +959,7 @@ class Life:
                 turned = np.rint((much * pays / np.maximum(best[jat[k]], 1e-9) + 1) / 2 * (len(VALUES) - 1)).astype(int)
                 sways[ghost, k, turned] = (turns + sways[ghost])[k].max(1) - turns[k, turned] + 1
         picks, turned = (buttons + lucks).argmax(-1), (turns + sways).argmax(-1)
+        self._kinds(mind, rows, turns, sways, turned, other, jat, which)
         hand = self._hands(mind, rows, free, row, jat, picks, turned)
         how = torch.zeros(GHOSTS, len(row), device=self.device)                             # how far every finger is turned by each of the hands, or whether it is pressed
         how[:, free["button"]] = (free["slot"][free["button"]] == self.put(picks)[:, free["at"][free["button"]]]).float()
@@ -966,7 +974,8 @@ class Life:
             good = np.where(used, paid + ALIKE * (hope - mean) / (wide + .05), good)
             self.note(habits=used[acts].mean() if acts.any() else 0., pays=(paid.max(0) - paid.mean(0))[used].mean())
         mean, wide = good.mean(0), good.std(0)
-        real, tried = self._try_out(mind, rows, acts, picks, turned, jat, which)
+        real, tried, (to, i, ghost, whose) = self._try_out(mind, rows, acts, picks, turned, other, jat, which)
+        hope[to, i], done[to, i] = hope[ghost, whose], done[ghost, whose]                      # a hand that another copy has tried, as long as they are one
         if tried.any():
             self.note(foresaw=np.mean([np.corrcoef(good[:, i], real[:, i])[0, 1] if good[:, i].std() > 1e-6 else 0. for i in np.flatnonzero(tried)]), brings=((real.max(0) - real.mean(0)) / (real.std(0) + 1e-6))[tried].mean())
             good = np.where(tried, real, good)
@@ -990,6 +999,38 @@ class Life:
         s["good"][rows] = (hope - NEARER * done)[best, all_]                                   # what is done of a goal counts from no particular place
         return keen, hope[best, all_]
 
+    def _kinds(self, mind: Mind, rows, turns, sways, turned, other, jat, which):
+        """What hands the bodies with joints are about to try out, where that is for the mind to choose (kinds.py): it goes in the place of the ghosts' own, changes sways, turned and other."""
+        s, law, place = self.seat, None, np.full(self.cfg["seats"], -1)
+        each, slope = mind.kind_worth.detach().cpu().numpy(), mind.kind_far.detach().cpu().numpy()
+
+        def worth(kinds, far):                                                                 # Mind.worth_trying
+            x = np.log(np.clip(far, 0, 2) + .02) / 2
+            return each[kinds] + x * slope[0] + x * x * slope[1] / 2
+        place[rows] = np.arange(len(rows))
+        since = s["age"] - s["part"]
+        self.looking = [p for p in self.looking if (place[p["at"]] >= 0).all() and not ((s["twin"][p["at"]] >= 0) & (since[p["at"]] >= 0) & (since[p["at"]] < REACH)).any()]    # who has just gone a way of its own goes on with it
+        for p in self.looking:
+            p.pop("picked", None)
+            if not p["kinds"] or not p["sheets"]:
+                continue
+            law, at, kin, joints, n = law or mind.sheet(), p["at"], self._kin(p), p["joints"], len(p["at"])
+            k, of = np.flatnonzero(np.isin(jat, place[at])), np.full(len(rows), -1)
+            of[place[at]] = np.arange(n)
+            b, j = of[jat[k]], which[k]
+            leans, chance, now, one = np.zeros((n, joints, len(VALUES))), s["turn"][at, :joints].astype(int), s["turn"][at, :joints].astype(int), (s["twin"][at] >= 0) & (s["age"][at] < s["part"][at])
+            leans[b, j], chance[b, j] = turns[k], turned[0, k]
+            hands, picked = np.repeat(now[None], GHOSTS, 0), np.full((GHOSTS, n), -1)
+            for g, held in p["kinds"].items():
+                i = np.flatnonzero(kin == g)
+                every, may = zip(*(held.hands(self.dice, now[c], chance[c], leans[c], law, p["sheets"][g]) for c in i))
+                picked[:, i] = held.pick(self.dice, worth, np.stack(every), may[0], GHOSTS, one[i]).T
+                for c, x in zip(i, every):
+                    hands[:, c] = x[picked[:, c]]
+            to, ghost, p["picked"] = hands[:, b, j], np.arange(GHOSTS)[:, None], picked
+            sways[ghost, k, to] = (turns + sways)[:, k].max(2) - turns[k, to] + 1
+            turned[:, k], other[:, k] = to, to != now[b, j]
+
     def _hums(self, rows, jat, which, turned) -> np.ndarray:
         """What the waves of the sheets tell of several hands of these bodies, (GHOSTS, rows): see habits.py."""
         out, place, law = np.zeros((GHOSTS, len(rows)), np.float32), np.full(self.cfg["seats"], -1), None
@@ -1008,16 +1049,15 @@ class Life:
                     out[:, i] = sheet.hums(law, hands[:, i, :p["joints"]])
         return out
 
-    def _try_out(self, mind: Mind, rows, acts, picks, turned, jat, which) -> tuple:
+    def _try_out(self, mind: Mind, rows, acts, picks, turned, other, jat, which) -> tuple:
         """Where a world can be split the hands of all ghosts are lived for a while, each by a copy of the whole world that nobody watches. What comes of it is no foresight: it is what comes. It teaches the law of the hand,
-        and in some of the packs it chooses the hand and goes into the habit of the body as well. Gives back how good it was, (GHOSTS, rows), and for whom that counts, is known and sets the hands apart."""
-        s, n, real, tried, asked = self.seat, len(rows), np.zeros(picks.shape, np.float32), np.zeros(len(rows), bool), {}
+        and in some of the packs it chooses the hand and goes into the habit of the body as well. As long as copies are one the best that any of them has tried is there for all: it takes the place of the worst of their own, in picks,
+        turned and other. Gives back how good it was, (GHOSTS, rows), and for whom that counts, is known and sets the hands apart; and what took whose place: (ghost, row, ghost it was, row it was of)."""
+        s, n, real, tried, asked, moved = self.seat, len(rows), np.zeros(picks.shape, np.float32), np.zeros(len(rows), bool), {}, []
         place = np.full(self.cfg["seats"], -1)
         place[rows] = np.arange(n)
         for p in self.looking:
-            at, since = p["at"], s["age"][p["at"]] - s["part"][p["at"]]
-            if (place[at] < 0).any() or ((s["twin"][at] >= 0) & (since >= 0) & (since < REACH)).any():    # who has just gone a way of its own goes on with it
-                continue
+            at = p["at"]
             if joints := p["joints"]:
                 hands, k = np.repeat(s["turn"][at, :joints][None], GHOSTS, 0), np.flatnonzero(np.isin(jat, place[at]))
                 hands[:, np.searchsorted(at, rows[jat[k]]) if (np.diff(at) > 0).all() else [int(np.flatnonzero(at == b)[0]) for b in rows[jat[k]]], which[k]] = turned[:, k]
@@ -1033,37 +1073,52 @@ class Life:
             for j, (gain, cost, over, done, ticks, ends, seen, late) in [(j, told[j]) for j, (p, _) in plan.items() if p["looks"]]:
                 (p, hands), kin = plan[j], self._kin(plan[j][0])
                 at, i = p["at"], place[p["at"]]
-                raw, unit = np.stack([gain, cost], -1), np.sqrt(s["square"][at]) + 1e-8
-                brought = np.clip(raw / np.where(s["met"][at] > 0, unit, np.abs(raw).max((0, 1)) + 1e-8), -5, 5)
+                raw, unit, most = np.stack([gain, cost], -1), np.sqrt(s["square"][at]) + 1e-8, np.zeros((len(at), 2))
+                np.maximum.at(most, kin, np.abs(raw).max((0, 1)))                              # as long as a body has met nothing, its copies measure what comes by the most that any of them was brought
+                brought = np.clip(raw / np.where(s["met"][at] > 0, unit, most[kin] + 1e-8), -5, 5)
                 gone = np.cumsum(over, 1) - over > 0
                 own = s["own"][at]
                 each = (brought * (np.array(WEIGHTS)[own.astype(int), :2] / mind.size[:2].cpu().numpy())).sum(-1) * (FADE ** (np.cumsum(ticks) - ticks))[:, None]
                 worth, until = (each * np.where(gone, AFTER_END, 1)).sum(1), (each * ~gone).sum(1)
                 fine = done.all(0)
                 tried[i], real[:, i], p["late"] = p["heeds"] & fine & ~own & acts[i] & (worth.std(0) > 1e-6), worth, late
-                one = (s["twin"][at] >= 0) & (s["age"][at] < s["part"][at])                    # they are still one: what the first of them has tried counts for all
+                one = (s["twin"][at] >= 0) & (s["age"][at] < s["part"][at])                    # they are still one: what any of them has tried counts for all
+                for g in np.unique(kin[one]):
+                    c = np.flatnonzero(one & (kin == g))
+                    if len(c) < 2 or not p["heeds"] or own[c[0]] or not acts[i[c]].all() or not fine[c[0]]:
+                        continue
+                    came = np.where(done[:, c], worth[:, c], -np.inf)                          # time may have been up before all of them had lived to the end
+                    (ghost, whose), to = np.unravel_index(came.argmax(), came.shape), came[:, 0].argmin()
+                    tried[i[c]], real[:, i[c]] = came[done[:, c]].std() > 1e-6, np.where(np.arange(GHOSTS) == to, came[ghost, whose], came[:, 0])[:, None]
+                    picks[to, i[c]] = picks[ghost, i[c[whose]]]
+                    moved += [(to, b, ghost, i[c[whose]]) for b in i[c]]
+                    if p["joints"]:
+                        k = np.flatnonzero(np.isin(jat, i[c]))
+                        other[to, k], turned[to, k] = True, hands[ghost, c[whose], which[k]]
                 if seen is not None:
-                    self._taught(p, hands, over, done, seen, float(ticks.mean()), acts[i] & ~s["dead"][at] & (~one | (np.arange(len(at)) == kin)))
+                    self._taught(p, hands, over, done, seen, float(ticks.mean()), acts[i] & ~s["dead"][at])
                 p["often"] += 1
                 p["due"], p["looks"] = s["age"][at[0]] + seldom(p), p["heeds"] or seen is not None    # sights that are too large were not brought along, and teach nothing
                 law, held, hums = self.mind.sheet(), (hands - 4.) / 4 if p["joints"] else hands, np.zeros(worth.shape, np.float16)
                 for g, habit in p["habits"].items() if p["heeds"] else ():
-                    who, sheet = np.flatnonzero((kin == g) & fine & ~own & (~one | (np.arange(len(at)) == g))), p["sheets"].get(g)
+                    who, sheet, kinds = np.flatnonzero((kin == g) & fine & ~own), p["sheets"].get(g), np.tile(AT_FIRST, (len(at), 1))
                     if sheet is None:
                         for b in who:
                             habit.tried(words(held[:, b].astype(np.float32)) if p["joints"] else word(hands[:, b]), worth[:, b], p["joints"])
                     else:
-                        hums[:, kin == g] = sheet.hums(law, held[:, kin == g])                 # what it told of them before it heard what came
+                        hums[:, kin == g], kinds = sheet.hums(law, held[:, kin == g]), p["picked"].T if "picked" in p else np.tile(BY_HAND if sheet.told[1] > 0 else AT_FIRST, (len(at), 1))    # what it told of them before it heard what came
                         sheet.heard(law, [(held[:, b], worth[:, b]) for b in who], int(s["age"][at[kin == g][0]]))
+                    if g in p["kinds"] and "picked" in p and len(who):
+                        p["kinds"][g].heard(hands[:, who].swapaxes(0, 1).astype(int), worth[:, who].T)
                     for b in who:
                         p.setdefault("tries", {}).setdefault(g, []).append({"age": s["age"][at[b]], "copy": b, "ticks": ticks.mean(), "hands": hands[:, b], "worth": worth[:, b],
-                                                                            "until": until[:, b], "over": over.any(1)[:, b], "place": self.y[:2, int(at[b])].cpu().numpy().astype(np.float16)})
+                                                                            "until": until[:, b], "over": over.any(1)[:, b], "kinds": kinds[b], "place": self.y[:2, int(at[b])].cpu().numpy().astype(np.float16)})
                     if (account := self._account(p, g, sheet or habit)) is not None:
                         p.setdefault("accounts", {}).setdefault(g, []).append((p["t"], account))
                 p["asked"] = p["t"]
                 if self.tells or p["heeds"]:                                                   # and from then on whoever remembers it learns what to make of hands that were tried out
                     p.setdefault("tried", []).append((p["t"], hands.astype(np.uint8 if p["joints"] else np.int32), worth.astype(np.float32), until.astype(np.float32), np.full(len(at), ticks.mean()), fine & ~s["dead"][at], ends, hums))
-        return real, tried
+        return real, tried, np.array(moved, int).reshape(-1, 4).T
 
     def _taught(self, p: dict, hands: np.ndarray, over: np.ndarray, done: np.ndarray, seen: np.ndarray, ticks: float, who: np.ndarray):
         """All that was seen while hands were tried out tells what a hand does, and not what the body has lived itself: over, seen, (GHOSTS, moments, bodies, ..), hands, done, (GHOSTS, bodies, ..), as Pack.futures gives
@@ -1733,6 +1788,7 @@ class Life:
             p.setdefault("heeds", bool(p.get("looks")))
             p.setdefault("often", PARTS if p["heeds"] else ENOUGH)
             p.setdefault("due", 0)
+            p.setdefault("kinds", {})
             p.setdefault("sheets", {})                                                         # and one when a habit had learned from hands that were tried out: until its visit ends a body keeps it
             p["tried"] = [x if len(x) > 7 else (*x, np.zeros(x[2].shape, np.float16)) for x in p.get("tried", [])]
             many = len(p["codes"])

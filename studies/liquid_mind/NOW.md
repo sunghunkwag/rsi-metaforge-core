@@ -67,6 +67,10 @@ come; `rank` how many directions the latents fill. The other signs stand in `TRI
 
 **What stays**, each decided by two trials (`TRIALS.md` has all of it, and everything that is out):
 
+* *The mind learns which hands are worth trying* (`kinds.py`, `kind_*` in `mind.py`, `Learner.kinds`), since chapter 3672. The eight hands of a look were a rule written by hand; now a law of the slow weights takes them
+  out of twenty-one kinds, one after the other, each for what it may add to those taken before it, and it goes on learning from every look. In two lists of worlds the life had never met, each lived twice with the same
+  dice, its best hand lies +.316 (.049) and +.226 (.046) spreads above the best of the eight by hand, lived from the very same place: ahead in 41 of 50 worlds and in 38 of 45. Whole visits bring +.210 (.084) and +.137
+  (.086) more. One look in ten still goes by the old rule, as the yardstick and as the way back.
 * *The mind is told what was tried* (`Sheet` in `habits.py`, `paid_*` and `sheet_*` in `mind.py`, `looks.py`), since chapter 3591. What hands have brought whenever they were tried out in this visit is held by a sheet of
   connections of a body's own, changed at every look by a law that was learned over many worlds. The running code of every finger says it, and instinct and the gain on the way learn from nothing but the next tried hands
   what to make of it. In two times 52 worlds that neither copy had met: `leans` from .125 to .333 and from .147 to .257, `finds` +.161 (.036) and +.127 (.031), `foretells` from .033 to .312 and from -.001 to .251. Both
@@ -123,7 +127,8 @@ search and learn better in worlds it has never met. `TRIALS.md` has all that was
 * *2. Sleep that the mind finds for itself*: tried twice and out, the gates are open again. A time without input, a gate on every line of connections, and cuts tried out on remembered looks as hands are tried out in the
   world: +.031 (.014) in 83 worlds, -.004 (.017) in 64 others. Both times another time in the same world was foreseen better by 3 %, the next moment worse by 2 %, and what the hand does was told less; the cell never
   learned to propose a cut that was better than its other tries.
-* *3. From the hand that writes the program to the mind's*: what paid in some worlds and cost in others becomes a choice that the mind learns to make from what a visit shows it.
+* *3. From the hand that writes the program to the mind's*: the first piece is decided, see above. Next are more kinds of hands, which the same law has to judge; then what scouts search for and how, for which they keep a
+  diary since chapter 3672; last the paces of the slow weights and how often a stretch is learned from.
 * *The sign of the leap* (`unmet.py`), at every push from the next one on: what a new world costs. 64 worlds are kept from the life for good (`unmet.txt`), and in them the real moments are counted, lived and tried
   together, until a body brings three quarters of the most it comes to bring: with the mind of now, with that of 500 chapters before, and with hands by chance.
 * *Hope is to be mended.* It is as loud as the gain on the way and tells next to nothing of what comes.

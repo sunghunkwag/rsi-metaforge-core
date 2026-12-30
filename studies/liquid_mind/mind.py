@@ -27,6 +27,7 @@ import torch.nn.functional as F
 from torch.utils.checkpoint import checkpoint
 
 from .cells import Column, Projector, Scale, drift, flow
+from .kinds import FAR, WORTH
 from .worlds import FINGERS, PIECE, WHERE
 
 LEVELS, SLOTS, PAIRS = 3, 16, 8
@@ -121,6 +122,7 @@ class Mind(nn.Module):
         self.paid_hand, self.paid_calm = nn.Linear(SUMS, 1, bias=False), nn.Linear(3, 1, bias=False)    # and what a hand will bring, as that tells it; and how loud all else is that is foreseen of it
         self.sheet_law, self.sheet_phase = nn.Parameter(torch.tensor(SHEET).log()), nn.Parameter(2 * math.pi * torch.rand(WAVES))    # the law itself
         self.sheet_waves = nn.Parameter(torch.randn(WAVES, MINE + 1) * torch.tensor([2.] * MINE + [.3]))
+        self.kind_worth, self.kind_far = nn.Parameter(torch.tensor(WORTH)), nn.Parameter(torch.tensor(FAR))    # what kinds of hands are worth trying out, and what it counts how far a hand is from those taken already
         self.between = Column(4 * N, WIDE, HAND)                                               # from states to the moves that lay between them
         self.kin = nn.Parameter(torch.tensor([1.5, 0.]))                                       # how sharply moves are told by their likes, and how far the likes are trusted
         self.scale = Scale()
@@ -575,6 +577,11 @@ class Mind(nn.Module):
         """The law by which a body learns within a visit what its hands bring, in plain numbers (habits.py: Sheet)."""
         noise, tau, slow, every, *loud = self.sheet_law.detach().double().exp().tolist()
         return {"noise": noise, "tau": tau, "slow": slow, "all": every, "loud": loud, "waves": self.sheet_waves.detach().double().cpu().numpy(), "phase": self.sheet_phase.detach().double().cpu().numpy()}
+
+    def worth_trying(self, kinds, far):
+        """What it is worth to try a hand of such a kind, when the nearest of those taken already is so far from it (the mean over its joints, which go from -1 to 1): any shape, the same for both."""
+        x = torch.log(far.clamp(0, 2) + .02) / 2
+        return self.kind_worth[kinds] + x * self.kind_far[0] + x * x * self.kind_far[1] / 2
 
     def reckons(self, guess, paid, turned, at, hums=None):
         """What hands will bring: what is foreseen of them otherwise, guess (K, n), and what may be expected of their fingers after all that was tried out in this visit. turned: how far every finger is turned or whether it is
