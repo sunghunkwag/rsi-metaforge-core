@@ -33,6 +33,7 @@ FINGERS = 128                           # fingers a body can choose from in one 
 TURNS = 320                             # and the most joints a body may have; those not under the fingers stay as they are
 WHOLE, WHOLES = 48, 2                   # so many numbers a picture, a board or a page of signs gives as a whole; and so many of them are taken in like that
 AGAIN = 16                              # no sooner than so many moments after it has come there does a pack go back once more to where it has been farthest
+SPARE = .5                              # seconds a hand that is tried out may take for all the copies that are still one
 
 OWNER = None                            # the process whose pack an engine belongs to, where that is not this one
 
@@ -889,9 +890,11 @@ class Pack:
         self.age += 1
 
     def futures(self, hands: np.ndarray, long: int, tells: bool = True) -> tuple:
-        """What every one of several hands (copies, bodies[, joints]) would bring if it were held from here for so many moments, as long as moments last now: gain and cost and whether a life ended, (copies, moments, bodies);
-        what has been lived to its end, (copies, bodies); how long every moment has lasted, (moments,); what sets the ends apart, see _ends; and all that was seen on the way, see _seen."""
-        rows, moves, ticks = np.arange(self.n), np.repeat(hands[:, None], long, 1), np.full(long, 1 if self.engine.turns else max(int(self.pace), 1))
+        """What every one of several hands (copies, bodies[, joints]) would bring if it were held from here for so many moments, or, where it presses another button in every one of them, (copies, bodies, moments), was carried through, as long as moments last now: gain and cost and whether a life ended, (copies, moments, bodies);
+        what has been lived to its end, (copies, bodies); how long every moment has lasted, (moments,); what sets the ends apart, see _ends; and all that was seen on the way, see _seen. As long as some worlds are one and the
+        same there is only one of them, and nothing is lived but what is done in the first. What would be done in the others is lived after that, by all of them, as long as it does not take too much time."""
+        rows, ticks = np.arange(self.n), np.full(long, 1 if self.engine.turns else max(int(self.pace), 1))
+        moves = np.moveaxis(hands, 2, 1) if self.buttons and hands.ndim == 3 else np.repeat(hands[:, None], long, 1)
         if self.road is not None:                                                              # on a way back it is known how long moments last
             known = np.asarray(self.road["ticks"][len(self.beats):][:long], int)
             ticks[:len(known)] = np.maximum(known, 1)
@@ -902,8 +905,31 @@ class Pack:
             np.put_along_axis(raw, np.broadcast_to(self.perm, moves.shape), moves * self.turned, -1)
         late = np.broadcast_to(np.moveaxis(self.queue, 0, 1)[::-1], (len(moves), 4, *raw.shape[2:]))    # what is still on its way to the world, the oldest first
         raw = np.concatenate([late.astype(raw.dtype), raw], 1)[:, (4 + np.arange(long))[:, None] - self.delay, rows]
+        like, began = self._same(), time.perf_counter()
+        turns = np.array([(like[:w] == like[w]).sum() for w in range(self.worlds)])            # the how manieth of those that are one with it every world is
+        by, each = raw.reshape(*raw.shape[:2], self.worlds, -1), self.n // self.worlds
         *told, over, done, shown = self.engine.futures(raw, ticks)
+        if (by != by[:, :, like]).any():
+            met = own((*told, over, done[:, None], shown))
+            for t in range(1, turns.max() + 1):
+                if (time.perf_counter() - began) * (t + 1) / t > SPARE * len(hands):
+                    break
+                *told, over, done, shown = self.engine.futures(in_turn(raw, like, turns, t, each), ticks)
+                take_over(met, (*told, over, done[:, None], shown), np.repeat(turns, each) == t)
+            *told, over, done, shown = met
+            done = done[:, 0]
         return *told, over, done, ticks, self._ends(shown, ~over.any(1) & done) if tells else None, self._seen(shown, long)
+
+    def _same(self) -> np.ndarray:
+        """For every world the first of those that are one with it, (worlds,): of a litter those in which just the same has been done so far."""
+        one = np.eye(self.worlds, dtype=bool)
+        one[:self.litter, :self.litter] = True
+        for raw in reversed(self.log):
+            if one.sum() == self.worlds:
+                break
+            x = raw.reshape(self.worlds, -1)
+            one &= (x[:, None] == x[None]).all(-1)
+        return one.argmax(1)
 
     def _seen(self, shown, long: int) -> tuple | None:
         """What lay before the eye in the last two moments and in every moment of every future: how bright each row of each piece is, (copies, 2 + long, bodies, sights, EDGE), and what the sight gave as a whole, (.., bodies,
@@ -1103,6 +1129,35 @@ def moment(shown, copy: int, at: int):
     if isinstance(shown, dict):
         return {k: moment(v, copy, at) for k, v in shown.items()}
     return tuple(moment(v, copy, at) for v in shown) if isinstance(shown, tuple) else None if shown is None else shown[copy, at]
+
+
+def in_turn(moves: np.ndarray, like: np.ndarray, turns: np.ndarray, t: int, each: int) -> np.ndarray:
+    """What is done in every world, each of so many bodies, (futures, moments, bodies, ..), when it is the turn of the t-th of those that are one: they all do what it would do. like: the first of those that are one with it; turns:
+    the how manieth of them it is."""
+    out = moves.copy()
+    for w in np.flatnonzero(turns == t):
+        for v in np.flatnonzero(like == like[w]):
+            out[:, :, v * each:(v + 1) * each] = moves[:, :, w * each:(w + 1) * each]
+    return out
+
+
+def take_over(met, told, who: np.ndarray):
+    """What these bodies have met in some futures, (futures, moments, bodies, ..), goes into the place of what was written down of them."""
+    if isinstance(met, dict):
+        for k in met:
+            take_over(met[k], told[k], who)
+    elif isinstance(met, tuple):
+        for a, b in zip(met, told):
+            take_over(a, b, who)
+    elif met is not None:
+        met[:, :, who] = told[:, :, who]
+
+
+def own(told):
+    """A copy of what was told or shown, for an engine may write over what it has given."""
+    if isinstance(told, dict):
+        return {k: own(v) for k, v in told.items()}
+    return tuple(own(v) for v in told) if isinstance(told, tuple) else None if told is None else np.array(told)
 
 
 def bright(sheet, raw: np.ndarray, row: np.ndarray, which: np.ndarray) -> np.ndarray:

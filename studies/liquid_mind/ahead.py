@@ -16,11 +16,11 @@ import math
 
 import torch
 
+from .kinds import LOOK                                                                        # noqa: F401 - whoever runs ahead asks for it here
 from .mind import DEED, HEARD, LAGS, N, SHOWS, TAU, TURNED, Mind
 
 FADE, AFTER_END = math.exp(-1 / 100), .3                                                       # how much a tick of waiting costs, and what a new life counts for the old one
 GHOSTS, REACH = 8, 8                    # ghosts of a body, the first of which goes on as the hand does now; and how many moments they run ahead
-LOOK = 16                               # for so many moments a hand is tried out for real, and as long the best of them is carried through then
 BEYOND = 1.5                            # a goal is this much more than what a ghost has brought about
 NEARER, FRESH = 2., 1.                  # what it counts to bring a goal about; and to stand where one has never been
 
@@ -35,6 +35,23 @@ def held(mind: Mind, hand, ticks, lasts, moments: int = REACH, late=None) -> tup
     if late is not None:
         way = way + torch.exp(-(moments - torch.arange(1, LAGS, device=ticks.device)) * ticks.view(-1, 1, 1) / mind.tau.unsqueeze(-1)) @ late
     return mind.stretch(torch.cat([heard.unsqueeze(2) * run[..., :1], mind.left(way, lasts)], -1), far), far
+
+
+def carried(mind: Mind, press, at, n: int, feel, work, ticks, lasts, late=None) -> tuple:
+    """As held, of hands with buttons that change on the way. press: in which of the coming moments each finger is pressed, (K, fingers, moments); at, feel, work: see hands_do."""
+    many, moments, traces = len(press), press.shape[-1], len(TAU)
+    ago = moments - 1 - torch.arange(moments, device=ticks.device) - torch.arange(LAGS, device=ticks.device).unsqueeze(1)    # how many moments ago it has shown when all of them are over, (LAGS, moments)
+    left = torch.exp(-ago.clamp_min(0) * ticks.view(-1, 1, 1, 1) / mind.tau.view(-1, 1, 1)) * (ago >= 0)    # (n, len(TAU), LAGS, moments)
+    k, i = torch.nonzero(press.any(-1), as_tuple=True)
+    run = torch.einsum("pm,ptlm->ptl", press[k, i].to(left.dtype), left[at[i]])                # of every finger that is pressed at all, (pairs, len(TAU), LAGS)
+    to = ((k * n + at[i]).unsqueeze(1) * traces + torch.arange(traces, device=k.device)).flatten()    # one row for every trace of every hand
+    said = torch.sparse_coo_tensor(torch.stack([to, i.repeat_interleave(traces)]), run[..., 0].flatten(), (many * n * traces, len(at)), check_invariants=False)
+    does = torch.stack([to.repeat_interleave(LAGS), (i.view(-1, 1, 1) * LAGS + torch.arange(LAGS, device=k.device)).expand(-1, traces, -1).flatten()])
+    way = torch.sparse_coo_tensor(does, run.flatten(), (many * n * traces, len(at) * LAGS), check_invariants=False) @ work.reshape(len(at) * LAGS, SHOWS)
+    way, far = way.view(many, n, traces, SHOWS), (moments * ticks).expand(many, n)
+    if late is not None:
+        way = way + torch.exp(-(moments - torch.arange(1, LAGS, device=ticks.device)) * ticks.view(-1, 1, 1) / mind.tau.unsqueeze(-1)) @ late
+    return mind.stretch(torch.cat([(said @ (feel[:, :HEARD] + feel[:, HEARD:])).view(many, n, traces, HEARD), mind.left(way, lasts)], -1), far), far
 
 
 def still_to_show(w, work, at, n: int):

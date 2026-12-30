@@ -907,7 +907,8 @@ The same as the life has it, connections made by the weights of 100 updates befo
   it: until a body brings three quarters of the most that either way brought there, .29 (.22) and .28 (.17) of a doubling fewer real moments. (4) Knowing how the last look went, how late it is, how good the hand of now
   was, how unlike the others brought, does not help to choose the kinds: +.003 (.005) in 48 worlds left out. One common order is enough. (5) Both trials were broken off once near their end because memory was short; no
   result had been looked at, the worlds that were through both ways were kept and the others lived again. (6) Not tried by itself, because it stood in both ways: as long as the copies of a body are still one, the best
-  hand that any of them has tried is there for all of them. Until now only the first copy's eight counted then, and what the others had lived was thrown away.
+  hand that any of them has tried is there for all of them. (Found on 2026-12-30: what the others would have tried was not lived at all then, so this had no effect in either way until it was mended; see the entry near
+  the end.)
 * **A law of what scouts try in a world: dropped by a study without the mind, by a rule fixed before its end.** Twenty-four courses of forty-eight moments are lived at every step of a scout: hands by chance held for one
   moment up to thirty-two, pieces of the way, the same once more, half of them shaken. In 48 worlds never looked at for this, forty seconds each, it was asked whether a law found in the other worlds tells which kinds of
   courses gain more, or come upon more new places. Gains: only in 8 worlds do courses bring unlike much in twenty steps or more, and there the law tells nothing, +.006 (.044) spreads for the best of eight beside chance.
@@ -929,3 +930,48 @@ The same as the life has it, connections made by the weights of 100 updates befo
   diary allows, and the scout goes where the next start brings most; it leaves when that is less than scouts found in a second lately. In a made-up country with the numbers of the diary it finds .64 (.03) in a minute
   during the first four hours, the rule by hand .54 (.04), the law's own advantage being that it goes to new worlds first; over twelve hours .38 beside .39. A first form that added gains up instead of multiplying rates
   was worse than the rule there (.33 to .52 beside .48 to .53). Half of all goings follow the law, the other half the rule: decided by what either finds in a second, in two halves of the diary, one after the other.
+* **A look that looks twice: out, by the first trial.** Of the eight hands of a look four were lived first. What they had brought at this very place was laid as quick connections over the sheet of the visit, and four
+  more hands were drawn where both pointed: as many real moments as before. Loops without a mind had been ahead with it four times, by +.147 (.020), +.156 (.036), +.119 (.023) and +.123 (.029) spreads for the best of the
+  eight. With the mind, every world was lived twice with the same dice, and at every look the four of the other way were lived beside them from the very same place: +.013 (.021) spreads in 68 worlds, ahead in 31, behind
+  in 36; whole visits +.023 (.079). The first stretches of 71 other worlds, lived for the next entry, say the same: +.022 (.026). Why the loops had flattered it: the second look finds in the life what it found there,
+  +.170 (.021) above the best of the first four, but so do the next four hands of the law of kinds, +.156 (.016). A large part of them are drawn from what the mind itself leans to, and those lie .22 to .26 above the mean
+  of all; in the loops nothing leaned. From now on an idea about hands is held against the life's own hands, with the mind in the loop, before anything is built on it.
+* **As long as copies are one, only the first of them is there: mended, and it stays, both trials passed.** Copies of a body that have all done the same are one world, and its engine lives only what the first of them
+  does. So in the first looks of a visit, and later whenever copies had taken the same hand, what the others would have tried was never lived. It was known that it did not count, so nothing wrong was learned from it; but
+  the rule that the best hand any of them has tried is there for all had nothing to hand out. Now what the others would do is lived as well, by all that are one, one after the other, as long as a hand takes no more than
+  half a second (`Pack.futures`, `in_turn`). Every hand then brings to the last digit what it brings when it is lived alone: checked in worlds with litters of two and of four, before they part, while what they do is
+  still on its way to the world, and when they have parted only two by two. From the very same place the best hand of all four copies lies +.417 (.095) spreads above the best of the first one's eight in 61 worlds, and
+  +.309 (.050) in 69 others.
+* **Choosing better among the twenty-one kinds, and hands made in dreams: dropped by studies without the mind.** (1) Of twenty-one hands that were really lived from one place, one of every kind, in 42 visits, the eight
+  that the law of kinds takes bring 1.359 spreads more than going on as before, and the best of all twenty-one 1.427. So by choosing better among these kinds at most .068 (.014) can be won. (2) One who holds every hand
+  against all that were ever tried in the visit (a Gaussian process with the usual numbers of 49 visits) foretells real hands no better than the learned sheet does: r = .437 beside .433 in 15 visits. What earlier looks
+  can tell of a hand is told. (3) A liquid cell for every joint that makes the eight hands itself learns quickly in a country made up from the numbers of 49 visits: +.122 (.028) spreads beyond the law of kinds after a
+  few minutes. In 16 real worlds it was about .08 behind. In dreams the hand of now stands 1.25 and 1.50 spreads above hands all anew, in the world .48 early in a visit and 1.01 later; what a dream leaves out is what the
+  school learned to use.
+* **Hands that change on the way, and a law of motion found within the visit: dropped by studies without the mind.** (1) Courses that change after eight moments, made out of what four held hands had just brought: the
+  four kinds chosen in the other worlds add +.360 (.046) spreads to those four, four more held hands +.295 (.035); that is +.065 (.029) in 35 worlds, ahead in 21, behind in 14, where +.15 had been asked for. (2) Swings
+  between two hands, two to eight moments each: seven kinds chosen in the other worlds bring +.123 (.029) more than seven held hands in 25 worlds, but nothing leaned in this loop either, and a swing that a body goes on
+  with brings about one spread less than the best of the held ones. (3) A law of motion: from everything that was seen in a visit it is found by least squares (the readings, the joints, two hundred waves of both) where a
+  hand leads and what comes on the way, and hundreds of hands could be thought of with it. Of hands that nobody has tried it tells r = .312 (.041) in 35 worlds, the sheet .361 (.045), and the quick connections that have
+  just heard what four other hands brought at this place .590 (.031); motion laid over these makes them worse, .534 (.034). It is ahead only in a few simple bodies.
+* **A hand of buttons is a course: STAYS.** Until chapter 3785 a body with buttons tried out nothing but single buttons, each held for sixteen moments. Now a hand says which button is pressed in each of the sixteen
+  moments, and there are twenty-six kinds of them (`Courses` in `kinds.py`): nine that are held; new courses by chance, by what the mind leans to and by what the sheet says; another button at every moment; the best
+  course of this visit, that with a piece of two to six moments changed, a little earlier or later, the next best, a crossing of the two, and the best of many by the sheet. One number says what each kind is worth beside
+  those taken already, one law how far a course is from them (the share of moments in which they differ), both found first in the records of 36 worlds and learned on from every look; at least two of the eight are held.
+  What was tried is carried through moment by moment. The sheet hears of a course by the share of its moments that each button had, and by how often it goes over to another. Where there are more buttons than fingers, or
+  where what may be pressed changes from moment to moment, all stay held; one pack in ten goes by the old rule. Two trials with the mind in the loop, every world visited twice with the same dice, at every look sixteen
+  hands from the very same place, the eight held ones of before and the eight courses: the best course lies above the best held button by +.474 (.080) spreads in 54 worlds, ahead in 42, behind in 3, and by +.409 (.083)
+  in 49 others, ahead in 37, behind in 3. Whole visits bring +.214 (.057) more a stretch in 53 worlds and +.093 (.070) in 53 (both lists together +.154 (.045) in 106). Looks in which all eight bring the same fall from
+  .760 to .689 and from .812 to .748. By looks before (none | 1 to 3 | 4 to 7 | 8 to 11 | 12 and more) the first list stands at +.45 | +.59 | +.64 | +.40 | +.46, the second at +.31 | +.43 | +.41 | +.59 | +.40: it does
+  not climb. What the mind leans to tells as much among courses as among held ones: `leans` -.012 (.040) beside them in 76 worlds, .202 and .214; what it foretells of the hands is as good as nothing among both
+  (`foretells` .013 (.019) and -.059 (.034)).
+* **What the review of the courses found, mended with them.** (1) A ghost chosen by foresight after a look that told nothing was not carried out. (2) What rested on a body from the last look was louder than the best hand
+  of all its copies while copies are one: in 331 of 900 later looks of bodies with joints the best hand was not lived as it was tried, and so it had been in the life until now. (3) At looks that told nothing the kind
+  picked second was taken instead of going on. (4) Bodies that play for goals of their own had eight ghosts all alike at looks when their pack held others that play for points. (5) Bodies with exactly one joint would
+  have lost their kinds. In the mended program every one of 129 moments of tried courses was pressed as chosen, and no best hand was left out.
+* **What a new world costs: first reading, the leap has not begun.** In 63 worlds that are kept from the life for good (`unmet.txt`), eight stretches each, real moments are counted, lived and tried together, with the
+  mind of chapter 3785, with that of chapter 3359, and with hands by chance and no mind, all under the program of today. Four forms were read. Until a body brings three quarters of the most that any of the three brought
+  there: 5,395 | 5,218 | 6,854 moments, now beside before +.048 (.201) doublings, now beside chance -.345 (.185), before beside chance -.393 (.199); over 64 instead of 32 moments 7,404 | 6,490 | 9,242, +.190 (.166),
+  -.320 (.145), -.510 (.178). Until three quarters of its own most: 4,068 | 3,386 | 3,765, +.265 (.148), +.111 (.154), -.153 (.168): that does not tell a mind from blind search, for who comes to little is there soon, and
+  it is not read any more. What a moment brings, in spreads: now beside before +.067 (.046), now beside chance +.398 (.068), before beside chance +.331 (.068): that tells them apart best. So the mind is worth something
+  beside blind search, and 426 chapters have not made a new world cheaper.

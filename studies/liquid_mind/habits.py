@@ -86,14 +86,36 @@ class Habit:
         return (self.law * np.clip(self.told[1] / (self.told[0] + WARY), 0, 1)).astype(np.float32)
 
 
+def shares(courses: np.ndarray, fingers: int) -> np.ndarray:
+    """For how much of its moments a hand presses each finger: (.., moments) -> (.., fingers)."""
+    out = np.zeros((*courses.shape[:-1], fingers))
+    for m in np.moveaxis(courses, -1, 0):
+        out += np.eye(fingers)[m]
+    return out / courses.shape[-1]
+
+
+def pressed(courses: np.ndarray, fingers: int) -> np.ndarray:
+    """What the sheet hears of courses, (.., moments): for how much of its moments a hand presses each finger, and how often it goes over to another, (.., fingers + 1). For one that is held on to the last is 0."""
+    return np.concatenate([shares(courses, fingers), (courses[..., 1:] != courses[..., :-1]).mean(-1, keepdims=True)], -1)
+
+
 class Sheet:
-    """What the hands of one body and all its copies have brought, wherever hands are tried out for real, held by plastic connections: one for every button; or one for how far every joint is turned, one for the square of
+    """What the hands of one body and all its copies have brought, wherever hands are tried out for real, held by plastic connections: one for every button, and one for how often a hand goes over to another; or one for how far every joint is turned, one for the square of
     that, one for how hard a hand presses, and one for each of the waves that run over its words. Every time several hands are tried out from one place, all of them change by what they had not told, those less through which
     much has passed, and they fade. By what law, and how loud each kind of them is, has been learned and is the same in every world: law, as Mind.sheet gives it."""
 
     def __init__(self, fingers: int, joints: int):
-        n = 2 * joints + 1 + WAVES if joints else fingers
+        n = 2 * joints + 1 + WAVES if joints else fingers + 1
         self.fingers, self.joints, self.w, self.passed, self.told, self.size, self.looks, self.age = fingers, joints, np.zeros(n), np.zeros(n), np.zeros(2), 0., 0, 0
+
+    def __setstate__(self, state: dict):
+        self.__dict__.update(state)
+        if not self.joints and len(self.w) == self.fingers:                                    # from before hands of buttons changed on the way
+            self.w, self.passed = np.append(self.w, 0.), np.append(self.passed, 0.)
+
+    def hears(self, courses: np.ndarray) -> np.ndarray:
+        """What it hears of courses of this body, (.., moments)."""
+        return pressed(courses, self.fingers)
 
     def waves(self, law: dict, hands: np.ndarray) -> np.ndarray:
         """hands: how far every joint is turned, (.., joints) in -1..1 -> (.., WAVES)."""
@@ -101,10 +123,10 @@ class Sheet:
         return np.cos(words_ @ law["waves"].T + law["phase"]) * (law["loud"][3] * (2 / WAVES) ** .5)
 
     def keys(self, law: dict, hands: np.ndarray) -> np.ndarray:
-        """What passes through the connections if hands do this: (.., joints) in -1..1, or which finger is pressed, (..)."""
+        """What passes through the connections if hands do this: (.., joints) in -1..1; or which finger is pressed, (..), or for how much of the time each of them is, (.., fingers + 1), see pressed."""
         j, loud = self.joints, law["loud"]
         if not j:
-            return np.eye(self.fingers)[hands] * loud[4]
+            return (hands if hands.dtype.kind == "f" else np.eye(self.fingers + 1)[hands]) * np.append(np.full(self.fingers, loud[4]), loud[4] * law["tempo"])
         return np.concatenate([hands * (loud[0] / j ** .5), hands * hands * (loud[1] / j ** .5), np.abs(hands).mean(-1, keepdims=True) * loud[2], self.waves(law, hands)], -1)
 
     def heard(self, law: dict, tries: list, age: int):
@@ -125,12 +147,14 @@ class Sheet:
         self.w = self.w + pull / (law["noise"] + law["slow"] * self.passed + law["all"] * self.passed.sum())
 
     def hums(self, law: dict, hands: np.ndarray) -> np.ndarray:
-        """What the waves tell of hands, beside what is told of their fingers one by one: (..), in spreads of what hands bring."""
-        return self.waves(law, hands) @ self.w[2 * self.joints + 1:] if self.joints else np.zeros(hands.shape)
+        """What the waves tell of hands, beside what is told of their fingers one by one, or what is told of how often they go over to another button: (..), in spreads of what hands bring."""
+        if self.joints:
+            return self.waves(law, hands) @ self.w[2 * self.joints + 1:]
+        return hands[..., -1] * (law["loud"][4] * law["tempo"] * self.w[-1]) if hands.dtype.kind == "f" else np.zeros(hands.shape)
 
     def account(self, law: dict) -> np.ndarray:
         """As that of a habit."""
         j, loud, one = self.joints, law["loud"], np.ones(self.fingers)
         sure = float(np.clip(self.told[1] / (self.told[0] + WARY), 0, 1))
-        pays, bends, hard = (self.w[:j] * loud[0] / j ** .5, self.w[j:2 * j] * loud[1] / j ** .5, self.w[2 * j] * loud[2] / j * one) if j else (self.w * loud[4], 0 * one, 0 * one)
+        pays, bends, hard = (self.w[:j] * loud[0] / j ** .5, self.w[j:2 * j] * loud[1] / j ** .5, self.w[2 * j] * loud[2] / j * one) if j else (self.w[:self.fingers] * loud[4], 0 * one, 0 * one)
         return np.stack([pays * sure, bends * sure, hard * sure, pays, bends, hard, sure * one, .5 * np.log1p(self.passed[:self.fingers]), np.log1p(self.looks) / 3 * one, self.size * one], 1).astype(np.float32)

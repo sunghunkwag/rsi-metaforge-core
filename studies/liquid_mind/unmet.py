@@ -7,6 +7,12 @@ bring in this visit.
     python -m studies.liquid_mind.unmet live CHECKPOINT OUT --chance           with hands by chance and no mind: nothing but what was really tried has a say
     python -m studies.liquid_mind.unmet keep CHECKPOINT MIND                   the mind of a checkpoint without its life, to be asked again when it has grown older
     python -m studies.liquid_mind.unmet beside NAME=OUT NAME=OUT ..            how they compare, world by world
+
+And what stays when trying stops: does trying out hands only move the hand, or does it better what moves it? The same visits once more, in one of them no hands are tried out any more after four stretches, in the other never.
+What the stretches after that bring, stopped beside never as a part of going on beside never, is the share of what search has found that has become the mind's own.
+
+    python -m studies.liquid_mind.unmet live CHECKPOINT OUT --until 4          hands are tried out for four stretches and then no more; 0: never
+    python -m studies.liquid_mind.unmet stays GOING_ON STOPPED NEVER           three such runs with the same seeds; or several of each, with commas between them
 """
 from __future__ import annotations
 
@@ -40,7 +46,7 @@ class Mute(Habit):
 
 class Guest(Newcomer):
     """Lives for some stretches in every world of a list."""
-    tells, older, chance = False, None, False
+    tells, older, chance, until = False, None, False, None                                     # until: so many stretches long hands are tried out, and then no more
 
     @staticmethod
     def _carry(kept: dict) -> list:
@@ -89,7 +95,7 @@ class Guest(Newcomer):
         at = p["at"]
         self.seat["own"][at], self.seat["who"][at] = False, 0
         p["habits"] = {g: (Mute if self.chance else Habit)() for g in p["sums"]}
-        p["looks"] = p["heeds"] = bool(can and not p["masked"])
+        p["looks"] = p["heeds"] = bool(can and not p["masked"] and self.until != 0)
         p["sheets"] = {} if self.chance else self.sheets_for(p)
         p["kinds"] = {} if self.chance else self.kinds_for(p, True)
         self.met[p["guest"]] = {"name": p["name"], "family": p["family"], "joints": p["joints"], "fingers": p["fingers"], "looks": p["looks"], "n": p["n"], "raw": [], "ended": [], "asked": []}
@@ -100,6 +106,8 @@ class Guest(Newcomer):
         got["ended"].append(w["ended"][:, at].copy())
         got["asked"].append([int(t) for t, *_ in p.get("tried", [])])
         super().end(p)
+        if self.until is not None and p["windows"] >= self.until:
+            p["looks"] = False
         p["done"] = p["windows"] >= self.stretches
         if p["done"]:
             p["rests"] = None
@@ -120,8 +128,8 @@ class Guest(Newcomer):
         return likely, np.zeros(len(rows), int), np.zeros(len(rows), bool), np.zeros(len(rows), np.float32)
 
 
-def live(path: str, out: str, older: str | None, chance: bool, seed: int, stretches: int, worlds: str, every: int, leave: float, workers: int):
-    Guest.older, Guest.chance = older, chance
+def live(path: str, out: str, older: str | None, chance: bool, seed: int, stretches: int, worlds: str, every: int, leave: float, workers: int, until: int | None = None):
+    Guest.older, Guest.chance, Guest.until = older, chance, until
     life = Guest.take_up(path, workers=workers, room=5e8, leave=leave, scouts=0)
     names, began, k = unmet(worlds)[::every], time.time(), 0
     life.visit(names, seed, stretches)
@@ -130,7 +138,7 @@ def live(path: str, out: str, older: str | None, chance: bool, seed: int, stretc
             life.go_on()
             k += 1
             with open(out, "wb") as f:
-                pickle.dump({"names": names, "met": life.met, "seed": seed, "chance": chance, "older": older, "chapter": life.count["chapter"]}, f, 5)
+                pickle.dump({"names": names, "met": life.met, "seed": seed, "chance": chance, "older": older, "until": until, "chapter": life.count["chapter"]}, f, 5)
             print(f"{time.time() - began:.0f} s | {len(life.packs)} worlds open, {len(life.script)} to come, {sum(len(v['raw']) for v in life.met.values())} stretches", flush=True)
             if k > 400:
                 break
@@ -200,12 +208,39 @@ def beside(names: list, runs: list, over: int = OVER, part: float = PART, worlds
     return lines
 
 
+def stays(going: list, stopped: list, never: list) -> list:
+    """Runs in the same worlds with the same dice, in as many visits of each kind. After the stretch in which one of them has stopped, world by world: what a stretch brings, in spreads between bodies and stretches there."""
+    until, worlds = next(r["until"] for r in stopped), {}
+    for runs in zip(going, stopped, never):
+        for i, one in enumerate(runs[0]["names"]):
+            met = [r["met"].get(i) for r in runs]
+            if any(m is None or len(m["raw"]) <= until for m in met) or not met[0]["looks"]:
+                continue
+            long = min(len(m["raw"]) for m in met)
+            x = np.stack([[y.sum(0) for y in m["raw"][:long]] for m in met]).astype(np.float64)    # (3, stretches, bodies)
+            worlds.setdefault(tuple(one), []).append(x)
+    rows = []
+    for x in worlds.values():
+        wide = np.std(np.concatenate([y.reshape(3, -1) for y in x], 1))
+        if wide > 1e-9:
+            rows.append(np.mean([[y[:, until:].mean((1, 2)) / wide, y[:, :until].mean((1, 2)) / wide] for y in x], 0))
+    rows = np.array(rows)                                                                      # (worlds, after and before, the three)
+    said = lambda v: f"{v.mean():+.3f} ({v.std(ddof=1) / len(v) ** .5:.3f})"                   # noqa: E731
+    lines = [f"{len(rows)} worlds in which something came; hands were tried out for {until} stretches"]
+    for k, what in ((1, "until then"), (0, "from then on")):
+        on, off = rows[:, k, 0] - rows[:, k, 2], rows[:, k, 1] - rows[:, k, 2]
+        less = np.array([np.delete(off, i).mean() / np.delete(on, i).mean() for i in range(len(on))])    # the share without each of the worlds in turn
+        lines.append(f"  {what}, in spreads beside never: going on {said(on)}, stopped {said(off)}; the share that stays {off.mean() / on.mean():.2f} ({((len(on) - 1) * less.var()) ** .5:.2f})")
+    return lines
+
+
 def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    a.add_argument("what", choices=("live", "keep", "beside"))
+    a.add_argument("what", choices=("live", "keep", "beside", "stays"))
     a.add_argument("paths", nargs="+")
     a.add_argument("--older")
     a.add_argument("--chance", action="store_true")
+    a.add_argument("--until", type=int, default=None, help="try hands out for so many stretches and then no more")
     a.add_argument("--seed", type=int, default=1)
     a.add_argument("--stretches", type=int, default=STRETCHES)
     a.add_argument("--worlds", default="", help="another list than unmet.txt")
@@ -217,9 +252,18 @@ def main():
     a.add_argument("--all", action="store_true", help="world by world")
     x = a.parse_args()
     if x.what == "live":
-        live(*x.paths, x.older, x.chance, x.seed, x.stretches, x.worlds, x.every, x.leave, x.workers)
+        live(*x.paths, x.older, x.chance, x.seed, x.stretches, x.worlds, x.every, x.leave, x.workers, x.until)
     elif x.what == "keep":
         keep(*x.paths)
+    elif x.what == "stays":
+        runs = []
+        for some in x.paths:
+            runs.append([])
+            for path in some.split(","):
+                with open(path, "rb") as f:
+                    runs[-1].append(pickle.load(f))                                            # noqa: S301 - our own
+        assert all(r["names"] == runs[0][0]["names"] and r["seed"] == q["seed"] for three in zip(*runs) for q, r in zip(three[:1] * 3, three)), "they were in other worlds"
+        print("\n".join(stays(*runs)))
     else:
         names, runs = [p.partition("=")[0] for p in x.paths], []
         for p in x.paths:

@@ -18,13 +18,13 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-from .ahead import AFTER_END, FADE, FRESH, GHOSTS, LOOK, NEARER, REACH, called_for, changes, go, hands_do, held, how_good, still_to_show
+from .ahead import AFTER_END, FADE, FRESH, GHOSTS, LOOK, NEARER, REACH, called_for, carried, changes, go, hands_do, held, how_good, still_to_show
 from .course import settle
 from .crew import Crew, Gone, machine, tidy
 from .grasp import LOUD, NAMES, PARTS, REST, ROWS, Eyes, Grasp, does, grasp_all, numbers, pack_whole, still_true
-from .habits import PAID, Habit, Sheet, word, words
+from .habits import PAID, Habit, Sheet, pressed, word, words
 from .learn import WEIGHTS, Learner, fade_of, news_of
-from .kinds import AT_FIRST, BY_HAND, Kinds
+from .kinds import AT_FIRST, BY_HAND, Courses, Kinds
 from .library import AGED, DOUBT, Library, lead
 from .looks import Looks
 from .memory import HALVES, PER_LEVEL, STATE, T, Memory, fold, glimpse, mended, pack, rows_of_buttons, rows_of_joints, sort_pressed, thin, unpack
@@ -143,6 +143,7 @@ class Life:
                 "offer_of": np.full((b, OFFER), -1), "run": np.zeros((LEVELS, b), f), "own": np.zeros(b, bool), "aim": np.zeros((b, N), f), "aim_left": np.zeros(b, f), "aimed": np.zeros(b, bool), "along": np.zeros(b, f), "bold": np.ones(b, f), **blank(b),
                 "good": np.zeros(b, f),                                                        # how good it is to be where the chosen ghost has come to
                 "firm": np.zeros(b, f),                                                        # for how many moments a hand that was tried out is still carried through
+                "course": np.full((b, LOOK), -1), "beat": np.zeros(b, int),                    # of a hand that changes on the way: which finger it presses in every moment, and which of these moments is now
                 # how long a moment lasted lately, and what was seen moving in the last one
                 "pace": np.ones(b, f), "moved": np.zeros((b, SIGHT), f),
                 # what chance favours, of the buttons and of the turns of every joint, and for how much longer
@@ -236,7 +237,7 @@ class Life:
             self.beside.pop(seat, None)
         for k in ("sights", "fingers", "joints", "masked"):
             s[k][at] = p[k]
-        s["last"][at], s["turn"][at], s["turned"][at], s["lost"][:, at], s["run"][:, at] = -1, 4, 4, False, 0
+        s["last"][at], s["turn"][at], s["turned"][at], s["lost"][:, at], s["run"][:, at], s["course"][at] = -1, 4, 4, False, 0, -1
         s["where"][at, :p["sights"]] = p["where"]
         p["one"] = p["litter"] == p["worlds"]
         s["part"][at] = self.dice.integers(16, 40) + (0 if p["one"] else T * min(int(self.dice.geometric(.5)) - 1, 3))    # when those that were one go separate ways: within a stretch
@@ -282,8 +283,8 @@ class Life:
         return {g: Sheet(p["fingers"], p["joints"]) for g in p["habits"]} if p["heeds"] and p["fingers"] <= FINGERS else {}
 
     def kinds_for(self, p: dict, may: bool) -> dict:
-        """Where joints are turned the mind may choose for itself what kinds of hands are tried out."""
-        return {g: Kinds() for g in p["habits"]} if may and p["heeds"] and p["joints"] and p["fingers"] <= FINGERS else {}
+        """The mind may choose for itself what kinds of hands are tried out, where no hand has more fingers than it can hold and what may be pressed does not change from moment to moment."""
+        return {g: (Kinds if p["joints"] else Courses)() for g in p["habits"]} if may and p["heeds"] and not p["masked"] and (p["joints"] or p["fingers"] > 1) and p["fingers"] <= FINGERS else {}
 
     @staticmethod
     def _kin(p: dict) -> np.ndarray:
@@ -866,6 +867,13 @@ class Life:
             told["deep"] = self._ponder(mind, h, seat, state, like)
         buttons, turns = mind.lean(mind.finger_core(h), self.codes[row, :CODE], self.signs[row], {**free, "paid": self.paid[row]})
         buttons, turns, spent = buttons.cpu().numpy(), turns.cpu().numpy(), x["dt"] * mind.quicken(state["q"][0].mean(1)).cpu().numpy()
+        if present and len(i := np.flatnonzero(s["course"][rows, 0] >= 0)):                    # a hand that changes on the way comes to its next moment
+            on, was = rows[i], s["course"][rows[i], s["beat"][rows[i]]]
+            s["beat"][on] = np.minimum(s["beat"][on] + 1, LOOK - 1)
+            to, firm = s["course"][on, s["beat"][on]], s["firm"][on] > 0                       # what was tried out is carried through; everything else as chance rests on a hand
+            s["luck"][on[firm]] = np.where(np.arange(FINGERS) == to[firm, None], 1e3, 0)
+            k = np.flatnonzero(~firm & (to != was))
+            s["luck"][on[k], to[k]] = (buttons[i[k]] + s["luck"][on[k]]).max(1) - buttons[i[k], to[k]] + 1
         which, was = now["hand"][rows[jat], slot[joint]], [s["luck"][rows].copy()]
         was.append(s["sway"][rows[jat], which].copy())
         if present:                                                                            # what was tried out is carried through for just as many moments, in the life it was tried in
@@ -875,6 +883,7 @@ class Life:
             over = rows[(firm > 0) & (s["firm"][rows] == 0)]
             s["luck_left"][over], s["sway_left"][over] = 0, 0
         (luck, new), (sway, moved) = self._luck("luck", (rows,), spent), self._luck("sway", (rows[jat], which), spent[jat])
+        s["course"][rows[new | apart | x["jump"]]] = -1
         if present:
             keen, far = self._ghosts(mind, rows, acts, state, news, aim, free, row, was, (buttons, luck, new), (turns, sway, moved, jat, which), apart & (twin != rows))
             told["keen"] = keen[like]
@@ -887,6 +896,7 @@ class Life:
                 score[i, taken] = -np.inf
                 pick[i] = score[i].argmax()
                 s["luck"][rows[i], pick[i]] = (buttons[i] + luck[i]).max() - buttons[i, pick[i]] + 1
+                s["course"][rows[i]] = -1
         firm = REACH * s["pace"][rows[apart]].clip(1, 16)                                      # and goes on with it for a while
         s["luck_left"][rows[apart]] = np.maximum(s["luck_left"][rows[apart]], firm)
         s["sway_left"][rows[apart]] = np.maximum(s["sway_left"][rows[apart]], firm[:, None])
@@ -973,13 +983,24 @@ class Life:
                 turned = np.rint((much * pays / np.maximum(best[jat[k]], 1e-9) + 1) / 2 * (len(VALUES) - 1)).astype(int)
                 sways[ghost, k, turned] = (turns + sways[ghost])[k].max(1) - turns[k, turned] + 1
         picks, turned = (buttons + lucks).argmax(-1), (turns + sways).argmax(-1)
-        self._kinds(mind, rows, turns, sways, turned, other, jat, which)
-        hand = self._hands(mind, rows, free, row, jat, picks, turned)
+        press, asked = self._kinds(mind, rows, (buttons, lucks, picks), turns, sways, turned, other, jat, which)
+        course, i = press.copy(), np.flatnonzero((s["course"][rows, 0] >= 0) & ~asked)         # who is on the way goes on with what is left of it; every other hand is held on to
+        course[:, i] = picks[:, i, None]
+        course[1, i] = s["course"][rows[i, None], np.minimum(s["beat"][rows[i], None] + np.arange(LOOK), LOOK - 1)]
+        does, far = held(mind, self._hands(mind, rows, free, row, jat, picks, turned), self._ticks(rows), self._lasts(rows), late=free["late"])
         how = torch.zeros(GHOSTS, len(row), device=self.device)                             # how far every finger is turned by each of the hands, or whether it is pressed
         how[:, free["button"]] = (free["slot"][free["button"]] == self.put(picks)[:, free["at"][free["button"]]]).float()
         how[:, free["joint"]] = self.put(np.asarray(VALUES, np.float32)[turned])
-        hums = self.put(self._hums(rows, jat, which, turned))
-        good, done, more = self._ahead(mind, rows, state, news, aim, *held(mind, hand, self._ticks(rows), self._lasts(rows), late=free["late"]), known=(self.paid[row], how, free["at"], hums))
+        i = np.flatnonzero((course[0, :, 0] >= 0) & acts)
+        if len(i):                                                                             # and those that change on the way press each of them for a part of the time
+            of = torch.full((n,), -1, dtype=torch.long, device=self.device).index_put((self.put(i),), torch.arange(len(i), device=self.device))[free["at"]]
+            k = torch.nonzero(of >= 0).squeeze(-1)
+            when = self.put(course[:, i])[:, of[k]] == free["slot"][k].view(1, -1, 1)           # (GHOSTS, their fingers, LOOK)
+            how[:, k], more = when.float().mean(-1), self.put(i)
+            does[:, more] = carried(mind, when[..., :REACH], of[k], len(i), mind.feel(self.codes[row[k], :CODE], self.signs[row[k]]), self._work(mind, free, row)[k], self._ticks(rows)[more], self._lasts(rows)[more],
+                                    free["late"][more])[0]
+        hums = self.put(self._hums(rows, jat, which, turned, course))
+        good, done, more = self._ahead(mind, rows, state, news, aim, does, far, known=(self.paid[row], how, free["at"], hums))
         hope, mean, wide, good = good, good.mean(0), good.std(0), good + more                  # a habit knows by itself what is told of the fingers, and a skill is foreseen without it
         if used.any():
             each = self.paid[row]
@@ -988,7 +1009,7 @@ class Life:
             good = np.where(used, paid + ALIKE * (hope - mean) / (wide + .05), good)
             self.note(habits=used[acts].mean() if acts.any() else 0., pays=(paid.max(0) - paid.mean(0))[used].mean())
         mean, wide = good.mean(0), good.std(0)
-        real, tried, (to, i, ghost, whose) = self._try_out(mind, rows, acts, picks, turned, other, jat, which)
+        real, tried, (to, i, ghost, whose) = self._try_out(mind, rows, acts, picks, turned, other, jat, which, press)
         hope[to, i], done[to, i] = hope[ghost, whose], done[ghost, whose]                      # a hand that another copy has tried, as long as they are one
         if tried.any():
             self.note(foresaw=np.mean([np.corrcoef(good[:, i], real[:, i])[0, 1] if good[:, i].std() > 1e-6 else 0. for i in np.flatnonzero(tried)]), brings=((real.max(0) - real.mean(0)) / (real.std(0) + 1e-6))[tried].mean())
@@ -997,13 +1018,19 @@ class Life:
             mean, wide = good.mean(0), good.std(0)
             s["firm"][rows[tried]] = LOOK
         due = (new | (good[1] < mean - wide / 2)) & (s["firm"][rows] <= 0) | tried
-        best = np.where(due, good.argmax(0), 1) * acts
-        i, j = np.flatnonzero(best | tried & acts), np.flatnonzero((best | tried & acts)[jat])
-        lucks[best[i], i, picks[best[i], i]] += np.where(tried[i], 1e3, 0)                     # and nothing that the body would rather do meanwhile comes in between
-        sways[best[jat[j]], j, turned[best[jat[j]], j]] += np.where(tried[jat[j]], 1e3, 0)
+        best = np.where(due, np.where(asked & (good[1] >= good.max(0)), 1, good.argmax(0)), 1) * acts
+        pressing = asked & (press[0, :, 0] >= 0)
+        taken = ((best != 0) | tried | asked) & (due | ~pressing) & acts                       # where nothing is due, a body goes on with what is left of its course
+        i, j = np.flatnonzero(taken), np.flatnonzero(taken[jat])
+        on, of = i[tried[i]], j[tried[jat[j]]]                                                 # what was tried out is lived, and nothing that rested there before or that the body would rather do meanwhile comes in between
+        lucks[best[on], on] = np.where(np.arange(FINGERS) == picks[best[on], on, None], 1e3, 0)
+        sways[best[jat[of]], of] = np.where(np.arange(len(VALUES)) == turned[best[jat[of]], of, None], 1e3, 0)
         for_ = np.where(tried, np.inf, np.where(due, 2 * self._while(n), s["luck_left"][rows])).astype(np.float32)
         luck[i] = s["luck"][rows[i]] = lucks[best[i], i]
-        s["luck_left"][rows[i]], new[i] = for_[i], np.where(best[i], best[i] > 1, new[i])
+        k = i[(best[i] != 1) | asked[i]]
+        s["course"][rows[k]], s["beat"][rows[k]] = np.where(pressing[k, None], press[best[k], k], -1), 0
+        chosen = (press[best, all_] != s["last"][rows, :1]).any(1)                             # to go on is no choice; to begin a course is one, at its first moment
+        s["luck_left"][rows[i]], new[i] = for_[i], np.where(pressing[i], chosen[i], np.where(best[i] != 0, best[i] > 1, new[i]))
         sway[j] = s["sway"][rows[jat[j]], which[j]] = sways[best[jat[j]], j]
         s["sway_left"][rows[jat[j]], which[j]], moved[j] = for_[jat[j]] + 1, other[best[jat[j]], j]
         keen, aimed = (good.max(0) - mean) / (wide + .05) / 2 * acts, np.flatnonzero(acts & s["own"][rows] & s["aimed"][rows])
@@ -1013,14 +1040,20 @@ class Life:
         s["good"][rows] = (hope - NEARER * done)[best, all_]                                   # what is done of a goal counts from no particular place
         return keen, hope[best, all_]
 
-    def _kinds(self, mind: Mind, rows, turns, sways, turned, other, jat, which):
-        """What hands the bodies with joints are about to try out, where that is for the mind to choose (kinds.py): it goes in the place of the ghosts' own, changes sways, turned and other."""
-        s, law, place = self.seat, None, np.full(self.cfg["seats"], -1)
-        each, slope = mind.kind_worth.detach().cpu().numpy(), mind.kind_far.detach().cpu().numpy()
+    def _kinds(self, mind: Mind, rows, press: tuple, turns, sways, turned, other, jat, which) -> tuple:
+        """What hands the bodies are about to try out, where that is for the mind to choose (kinds.py): it goes in the place of the ghosts' own, changes sways, turned and other, or lucks and picks. Gives back which finger they
+        press in each of the coming moments, (GHOSTS, rows, LOOK), or -1 where a hand holds on to one; and for whom hands were chosen so, (rows,)."""
+        s, law, place, (buttons, lucks, picks) = self.seat, None, np.full(self.cfg["seats"], -1), press
+        courses, asked = np.full((GHOSTS, len(rows), LOOK), -1), np.zeros(len(rows), bool)
 
-        def worth(kinds, far):                                                                 # Mind.worth_trying
-            x = np.log(np.clip(far, 0, 2) + .02) / 2
-            return each[kinds] + x * slope[0] + x * x * slope[1] / 2
+        def by(each, slope):                                                                   # Mind.worth_trying
+            each, slope = each.detach().cpu().numpy(), slope.detach().cpu().numpy()
+
+            def worth(kinds, far):
+                x = np.log(np.clip(far, 0, 2) + .02) / 2
+                return each[kinds] + x * slope[0] + x * x * slope[1] / 2
+            return worth
+        turning, pressing = by(mind.kind_worth, mind.kind_far), by(mind.kind_pays, mind.kind_apart)
         place[rows] = np.arange(len(rows))
         since = s["age"] - s["part"]
         self.looking = [p for p in self.looking if (place[p["at"]] >= 0).all() and not ((s["twin"][p["at"]] >= 0) & (since[p["at"]] >= 0) & (since[p["at"]] < REACH)).any()]    # who has just gone a way of its own goes on with it
@@ -1029,7 +1062,22 @@ class Life:
             if not p["kinds"] or not p["sheets"]:
                 continue
             law, at, kin, joints, n = law or mind.sheet(), p["at"], self._kin(p), p["joints"], len(p["at"])
-            k, of = np.flatnonzero(np.isin(jat, place[at])), np.full(len(rows), -1)
+            asked[place[at[np.isin(kin, list(p["kinds"]))]]] = True
+            if not joints:
+                i, f, picked = place[at], p["fingers"], np.full((GHOSTS, n), -1)
+                leans, now, one = buttons[i, :f], s["last"][at, 0], (s["twin"][at] >= 0) & (s["age"][at] < s["part"][at])
+                now, hands = np.where(now < 0, leans.argmax(1), now), np.repeat(picks[:, i, None], LOOK, 2)    # who goes for goals of its own holds on to what its ghosts do
+                for g, held in p["kinds"].items():
+                    c = np.flatnonzero(kin == g)
+                    every, may = zip(*(held.hands(self.dice, now[b], picks[0, i[b]], leans[b], law, p["sheets"][g]) for b in c))
+                    picked[:, c] = held.pick(self.dice, pressing, np.stack(every), may[0], GHOSTS, one[c]).T
+                    for b, x in zip(c, every):
+                        hands[:, b] = x[picked[:, b]]
+                ghost, first = np.arange(GHOSTS)[:, None], hands[:, :, 0]
+                lucks[ghost, i, first] = (buttons + lucks)[:, i].max(2) - buttons[i, first] + 1
+                picks[:, i], courses[:, i], p["picked"] = first, hands, picked
+                continue
+            k, of = np.flatnonzero(np.isin(jat, place[at[np.isin(kin, list(p["kinds"]))]])), np.full(len(rows), -1)    # who goes for goals of its own keeps its ghosts
             of[place[at]] = np.arange(n)
             b, j = of[jat[k]], which[k]
             leans, chance, now, one = np.zeros((n, joints, len(VALUES))), s["turn"][at, :joints].astype(int), s["turn"][at, :joints].astype(int), (s["twin"][at] >= 0) & (s["age"][at] < s["part"][at])
@@ -1038,35 +1086,38 @@ class Life:
             for g, held in p["kinds"].items():
                 i = np.flatnonzero(kin == g)
                 every, may = zip(*(held.hands(self.dice, now[c], chance[c], leans[c], law, p["sheets"][g]) for c in i))
-                picked[:, i] = held.pick(self.dice, worth, np.stack(every), may[0], GHOSTS, one[i]).T
+                picked[:, i] = held.pick(self.dice, turning, np.stack(every), may[0], GHOSTS, one[i]).T
                 for c, x in zip(i, every):
                     hands[:, c] = x[picked[:, c]]
             to, ghost, p["picked"] = hands[:, b, j], np.arange(GHOSTS)[:, None], picked
             sways[ghost, k, to] = (turns + sways)[:, k].max(2) - turns[k, to] + 1
             turned[:, k], other[:, k] = to, to != now[b, j]
+        return courses, asked
 
-    def _hums(self, rows, jat, which, turned) -> np.ndarray:
-        """What the waves of the sheets tell of several hands of these bodies, (GHOSTS, rows): see habits.py."""
+    def _hums(self, rows, jat, which, turned, press) -> np.ndarray:
+        """What the sheets tell of several hands of these bodies beside what they tell of their fingers one by one, (GHOSTS, rows): see habits.py. press, (GHOSTS, rows, LOOK), are those that change on the way; -1: held on to."""
         out, place, law = np.zeros((GHOSTS, len(rows)), np.float32), np.full(self.cfg["seats"], -1), None
         place[rows] = np.arange(len(rows))
-        for p in self.packs if len(jat) else ():
-            if not (p["joints"] and p["sheets"] and any(x.looks for x in p["sheets"].values()) and (place[p["at"]] >= 0).any()):
+        for p in self.packs:
+            if not ((p["joints"] or p["kinds"]) and p["sheets"] and any(x.looks for x in p["sheets"].values()) and (place[p["at"]] >= 0).any()):
                 continue
             if law is None:
-                law, hands = self.mind.sheet(), np.zeros((GHOSTS, len(rows), int(which.max()) + 1))
+                law, hands = self.mind.sheet(), np.zeros((GHOSTS, len(rows), int(which.max()) + 1 if len(jat) else 0))
                 hands[:, jat, which] = np.asarray(VALUES)[turned]
             kin = self._kin(p)
             for g, sheet in p["sheets"].items():
                 i = place[p["at"][kin == g]]
                 i = i[i >= 0]
+                if not p["joints"]:
+                    i = i[press[0, i, 0] >= 0]
                 if sheet.looks and len(i):
-                    out[:, i] = sheet.hums(law, hands[:, i, :p["joints"]])
+                    out[:, i] = sheet.hums(law, hands[:, i, :p["joints"]] if p["joints"] else pressed(press[:, i], p["fingers"]))
         return out
 
-    def _try_out(self, mind: Mind, rows, acts, picks, turned, other, jat, which) -> tuple:
+    def _try_out(self, mind: Mind, rows, acts, picks, turned, other, jat, which, press) -> tuple:
         """Where a world can be split the hands of all ghosts are lived for a while, each by a copy of the whole world that nobody watches. What comes of it is no foresight: it is what comes. It teaches the law of the hand,
         and in some of the packs it chooses the hand and goes into the habit of the body as well. As long as copies are one the best that any of them has tried is there for all: it takes the place of the worst of their own, in picks,
-        turned and other. Gives back how good it was, (GHOSTS, rows), and for whom that counts, is known and sets the hands apart; and what took whose place: (ghost, row, ghost it was, row it was of)."""
+        turned, other and press. Gives back how good it was, (GHOSTS, rows), and for whom that counts, is known and sets the hands apart; and what took whose place: (ghost, row, ghost it was, row it was of)."""
         s, n, real, tried, asked, moved = self.seat, len(rows), np.zeros(picks.shape, np.float32), np.zeros(len(rows), bool), {}, []
         place = np.full(self.cfg["seats"], -1)
         place[rows] = np.arange(n)
@@ -1075,6 +1126,8 @@ class Life:
             if joints := p["joints"]:
                 hands, k = np.repeat(s["turn"][at, :joints][None], GHOSTS, 0), np.flatnonzero(np.isin(jat, place[at]))
                 hands[:, np.searchsorted(at, rows[jat[k]]) if (np.diff(at) > 0).all() else [int(np.flatnonzero(at == b)[0]) for b in rows[jat[k]]], which[k]] = turned[:, k]
+            elif press[0, place[at[0]], 0] >= 0:
+                hands = press[:, place[at]]                                                    # a copy: what is carried through may change yet
             else:
                 hands = self.now["hand"][at, picks[:, place[at]]]
             asked.setdefault(p["hand"], {})[p["id"]] = p, hands
@@ -1104,7 +1157,7 @@ class Life:
                     came = np.where(done[:, c], worth[:, c], -np.inf)                          # time may have been up before all of them had lived to the end
                     (ghost, whose), to = np.unravel_index(came.argmax(), came.shape), came[:, 0].argmin()
                     tried[i[c]], real[:, i[c]] = came[done[:, c]].std() > 1e-6, np.where(np.arange(GHOSTS) == to, came[ghost, whose], came[:, 0])[:, None]
-                    picks[to, i[c]] = picks[ghost, i[c[whose]]]
+                    picks[to, i[c]], press[to, i[c]] = picks[ghost, i[c[whose]]], press[ghost, i[c[whose]]]
                     moved += [(to, b, ghost, i[c[whose]]) for b in i[c]]
                     if p["joints"]:
                         k = np.flatnonzero(np.isin(jat, i[c]))
@@ -1113,7 +1166,7 @@ class Life:
                     self._taught(p, hands, over, done, seen, float(ticks.mean()), acts[i] & ~s["dead"][at])
                 p["often"] += 1
                 p["due"], p["looks"] = s["age"][at[0]] + seldom(p), p["heeds"] or seen is not None    # sights that are too large were not brought along, and teach nothing
-                law, held, hums = self.mind.sheet(), (hands - 4.) / 4 if p["joints"] else hands, np.zeros(worth.shape, np.float16)
+                law, held, hums = self.mind.sheet(), (hands - 4.) / 4 if p["joints"] else pressed(hands, p["fingers"]) if hands.ndim == 3 else hands, np.zeros(worth.shape, np.float16)
                 for g, habit in p["habits"].items() if p["heeds"] else ():
                     who, sheet, kinds = np.flatnonzero((kin == g) & fine & ~own), p["sheets"].get(g), np.tile(AT_FIRST, (len(at), 1))
                     if sheet is None:
@@ -1131,7 +1184,7 @@ class Life:
                         p.setdefault("accounts", {}).setdefault(g, []).append((p["t"], account))
                 p["asked"] = p["t"]
                 if self.tells or p["heeds"]:                                                   # and from then on whoever remembers it learns what to make of hands that were tried out
-                    p.setdefault("tried", []).append((p["t"], hands.astype(np.uint8 if p["joints"] else np.int32), worth.astype(np.float32), until.astype(np.float32), np.full(len(at), ticks.mean()), fine & ~s["dead"][at], ends, hums))
+                    p.setdefault("tried", []).append((p["t"], hands.astype(np.uint8 if hands.ndim == 3 else np.int32), worth.astype(np.float32), until.astype(np.float32), np.full(len(at), ticks.mean()), fine & ~s["dead"][at], ends, hums))
         return real, tried, np.array(moved, int).reshape(-1, 4).T
 
     def _taught(self, p: dict, hands: np.ndarray, over: np.ndarray, done: np.ndarray, seen: np.ndarray, ticks: float, who: np.ndarray):
@@ -1144,7 +1197,8 @@ class Life:
                 continue
             b = p["at"][i]
             before = np.concatenate([s["turn"][b, None, :joints], s["turned"][b, :, :joints]], 1) if joints else s["last"][b]    # the newest comes first
-            seq = np.concatenate([np.repeat(before[None, :, ::-1], copies, 0), np.repeat(hands[:, i, None], long, 2)], 2).astype(np.int64)    # (GHOSTS, bodies, LAGS + long, ..)
+            coming = hands[:, i] if not joints and hands.ndim == 3 else np.repeat(hands[:, i, None], long, 2)
+            seq = np.concatenate([np.repeat(before[None, :, ::-1], copies, 0), coming], 2).astype(np.int64)    # (GHOSTS, bodies, LAGS + long, ..)
             last = np.stack([seq[:, :, LAGS - n:LAGS + long - n] for n in range(LAGS)], 3)
             ok = done[:, i, None] & (over[:, :, i].cumsum(1) == 0).swapaxes(1, 2) & (np.arange(long) >= LAGS - (s["age"][b] - s["born"][b])[:, None])    # no life may have ended or begun in the moments from which something could still show
             shows = np.concatenate([rows[:, :, i].astype(np.float32), whole[:, :, i].reshape(copies, 2 + long, len(i), REST, ROWS) * LOUD], 3).swapaxes(1, 2)

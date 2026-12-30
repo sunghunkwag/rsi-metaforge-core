@@ -15,9 +15,10 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-from .ahead import AFTER_END, BEYOND, FADE, GHOSTS, LOOK, NEARER, REACH, ask, changes, go, hands_do, held, how_good
+from .ahead import AFTER_END, BEYOND, FADE, GHOSTS, LOOK, NEARER, REACH, ask, carried, changes, go, hands_do, held, how_good
 from .cells import SIGReg
 from .grasp import NAMES, WORD
+from .habits import pressed
 from .memory import HALVES, PER_LEVEL, T, put_together
 from .mind import CODE, DEED, HEARD, KEYS, KNOT, LAGS, LATE, LEVELS, MINE, N, NOTE, OFFER, PAIRS, READ, SHEETS, SHOWS, SIGHT, SLOTS, STREAMS, TURNED, WAVES, WAY, Mind
 from .kinds import GOES
@@ -41,6 +42,11 @@ SKILL = ("core_", "finger_", "op_", "seen.", "recall.", "ask.", "more.", "call_c
 
 def news_of(gain, cost, ended, jump, dt, count, age):
     return torch.stack([gain, gain.abs().sqrt(), cost, ended.float(), jump.float(), torch.log1p(dt) - .7, torch.log1p(count.float()) / 3, torch.log1p(age) / 8], -1)
+
+
+def pressed_in(ways):
+    """In which of its moments a hand presses a finger, one bit for each: (..) -> (.., LOOK)."""
+    return (ways.unsqueeze(-1) >> torch.arange(LOOK, device=ways.device)) & 1 > 0
 
 
 def fade_of(dt, ended):
@@ -1053,24 +1059,26 @@ class Learner:
 
     def hold(self, lp: tuple, hand: dict, feel, scale, ways=None) -> tuple:
         """Several hands of every body, each of which holds on to something that it might do now. lp: what the bodies are inclined to do; hand: what lies under theirs; feel: what the moves of each finger are like, and what
-        it has been found to bring about; scale: how much one joint of many counts; ways: what every hand does with every finger, where that is no matter of chance, (fingers, GHOSTS). Gives back what the hands do in every moment, (GHOSTS, n, HEARD + LAGS * SHOWS), and a function that tells how likely each of them is,
+        it has been found to bring about; scale: how much one joint of many counts; ways: what every hand does with every finger, where that is no matter of chance, (fingers, GHOSTS), see memory.py. Gives back what the hands do in every moment, (GHOSTS, n, HEARD + LAGS * SHOWS), and a function that tells how likely each of them is,
         (GHOSTS, n)."""
         dev, at, joint, button, n = self.device, hand["at"], hand["joint"], hand["button"], len(lp[0])
         with torch.no_grad():
             if ways is None:
                 pressed, turned = ((x - torch.log(-torch.log(torch.rand(GHOSTS, *x.shape, device=dev).clamp(1e-9, 1 - 1e-7)))).argmax(-1) for x in lp)
                 ghost, hit = torch.nonzero(hand["slot"][button] == pressed[:, at[button]], as_tuple=True)
+                part = torch.ones(len(hit), device=dev)
             else:
                 (ghost, hit), turned = torch.nonzero(ways[button].T, as_tuple=True), ways[joint].T
+                part = pressed_in(ways[button][hit, ghost]).float().mean(-1)                   # for how much of the time it is pressed
             hit = button[hit]
             one = torch.zeros(GHOSTS, len(at), device=dev)
-            one[ghost, hit] = 1
+            one[ghost, hit] = part
             two, v = one.clone(), self.mind.values[turned]
             one[:, joint], two[:, joint] = v * scale, v * v * scale
         does = hands_do(one, two, at, n, *feel)
 
         def told(lp):
-            out = torch.zeros(GHOSTS, n, device=dev).index_put((ghost, at[hit]), lp[0][at[hit], hand["slot"][hit]])
+            out = torch.zeros(GHOSTS, n, device=dev).index_put((ghost, at[hit]), lp[0][at[hit], hand["slot"][hit]] * part, accumulate=True)
             return out.index_add(1, at[joint], lp[1].expand(GHOSTS, -1, -1).gather(-1, turned.unsqueeze(-1)).squeeze(-1))
         return does, told
 
@@ -1083,14 +1091,20 @@ class Learner:
             i = torch.linspace(0, len(spot) - 1, IFS * self.many, device=dev).long()
             spot, came, until, ticks, hums = spot[i], came[i], until[i], ticks[i], hums[i]
         hand, rows, lp, feel, own = self.under(spot, b, o, lp, per)
-        hands, told = self.hold(lp, hand, feel, own[hand["at"][hand["joint"]]], b["free"]["ways"][rows])
+        ways, button = b["free"]["ways"][rows], torch.ones(len(rows), dtype=torch.bool, device=dev).index_fill(0, hand["joint"], False)
+        hands, told = self.hold(lp, hand, feel, own[hand["at"][hand["joint"]]], ways)
         does, far = held.__wrapped__(mind, hands, ticks, b["lasts"][spot % bodies], LOOK)      # what they have brought was lived, and may teach what their fingers are like
+        turns = torch.zeros(len(spot), device=dev).index_add(0, hand["at"], (button & ((ways > 0) & (ways != (1 << LOOK) - 1)).any(1)).float()) > 0
+        if turns.any():                                                                        # hands that have changed on the way, moment by moment
+            i, k = torch.nonzero(turns).squeeze(-1), torch.nonzero(turns[hand["at"]] & button).squeeze(-1)
+            of = torch.full((len(spot),), -1, dtype=torch.long, device=dev).index_put((i,), torch.arange(len(i), device=dev))[hand["at"][k]]
+            does = does.index_copy(1, i, carried(mind, pressed_in(ways[k]).transpose(0, 1), of, len(i), feel[0][k], feel[1][k], ticks[i], b["lasts"][spot % bodies][i])[0])
         here = {key: o[key].transpose(1, 2).flatten(0, 1)[spot].transpose(0, 1) if key in PER_LEVEL else o[key].flatten(0, 1)[spot] for key in ("re", "im", "q", "want", "since", "clock", "read", "heed", "links", "hint")}
         re, _, (fares, _) = go(mind, here, does, far)
         gain, cost, _ = fares.split((mind.scale.n, mind.scale.n, 1), -1)
         guess = (torch.stack([mind.scale.value(gain), mind.scale.value(cost)], -1) * weigh[spot % bodies, :2]).sum(-1)
-        paid, ways = b["free"]["paid"][rows] if "paid" in b["free"] else None, b["free"]["ways"][rows]
-        turned = torch.where(torch.zeros(len(rows), dtype=torch.bool, device=dev).index_fill(0, hand["joint"], True).unsqueeze(1), mind.values[ways], ways.float()).T
+        paid = b["free"]["paid"][rows] if "paid" in b["free"] else None
+        turned = torch.where(button.unsqueeze(1), pressed_in(ways).float().mean(-1), mind.values[ways.clamp_max(len(mind.values) - 1)]).T
         guess, plain = guess if paid is None else mind.reckons(guess, paid, turned, hand["at"], hums.T), guess
         return {"spot": spot, "came": came.T, "until": until.T, "likely": told(lp) * own, "guess": guess, "plain": plain, "paid": paid, "turned": turned, "hums": hums.T,
                 "does": does, "far": far, "here": here, "ahead": re, "hand": hand, "rows": rows, "told": told, "own": own}
@@ -1106,7 +1120,7 @@ class Learner:
             if not some:
                 continue
             ages = [np.unique(x["age"], return_inverse=True) for x in some]
-            long, wide = max(len(a) for a, _ in ages), max(x["joints"] or x["fingers"] for x in some)
+            long, wide = max(len(a) for a, _ in ages), max(x["joints"] or x["fingers"] + 1 for x in some)    # a hand of buttons: how much of each, and at the end how often it goes over to another
             hands, came, there = np.zeros((len(some), long, STOOD, GHOSTS, wide), np.float32), np.zeros((len(some), long, STOOD, GHOSTS), np.float32), np.zeros((len(some), long, STOOD), np.float32)
             age = np.zeros((len(some), long), np.float32)
             for i, (x, (a, of)) in enumerate(zip(some, ages)):
@@ -1117,7 +1131,8 @@ class Learner:
                 if kind:
                     hands[i, t, c, :, :x["joints"]] = (h.astype(np.float32) - 4) / 4 * self.dice.choice([-1., 1.], x["joints"])
                 else:
-                    hands[i, t[:, None], c[:, None], np.arange(GHOSTS), h.astype(int)] = 1
+                    said = pressed(h.astype(int), x["fingers"]) if h.ndim == 3 else np.eye(x["fingers"] + 1)[h.astype(int)]
+                    hands[i, t, c, :, :x["fingers"]], hands[i, t, c, :, -1] = said[..., :-1], said[..., -1]
                 y = y - y.mean(1, keepdims=True)
                 size = y.std(1, keepdims=True)
                 came[i, t, c], there[i, t, c] = np.where(size > 1e-6, y / np.maximum(size, 1e-6), 0), size[:, 0] > 1e-6
@@ -1129,7 +1144,7 @@ class Learner:
                 keys = torch.cat([x * loud[0] / joints.sqrt(), x.square() * loud[1] / joints.sqrt(), hard * loud[2],
                                   torch.cos(words @ self.mind.sheet_waves.T + self.mind.sheet_phase) * loud[3] * (2 / WAVES) ** .5], -1)
             else:
-                keys = x * loud[4]
+                keys = torch.cat([x[..., :-1], x[..., -1:] * self.mind.sheet_tempo.exp()], -1) * loud[4]
             keys = (keys - keys.mean(3, keepdim=True)) * ok[..., None, None]
             w, passed, told = keys.new_zeros(len(some), keys.shape[-1]), keys.new_zeros(len(some), keys.shape[-1]), []
             for t in range(long):
@@ -1151,16 +1166,17 @@ class Learner:
         the rest adds most to the best of those taken: it counts as much as it adds, in spreads of what hands bring at that look."""
         lost, many = 0., 0
         for x in looks:
-            if not x["joints"]:
+            if x["hands"].ndim < 3:                                                            # all of them held on to one button
                 continue
             hands, came, kinds = (torch.from_numpy(x[k]).to(self.device) for k in ("hands", "worth", "kinds"))
             order = torch.where(kinds == GOES, -1., torch.rand(kinds.shape, device=self.device)).argsort(1)
-            hands, came, kinds = hands.gather(1, order.unsqueeze(-1).expand_as(hands)).float() / 4 - 1, came.float().gather(1, order), kinds.long().gather(1, order)
-            far = (hands.unsqueeze(1) - hands.unsqueeze(2)).abs().mean(-1).cummin(1).values[:, :-1]    # (looks, how many are taken but one, hands)
+            hands, came, kinds = hands.gather(1, order.unsqueeze(-1).expand_as(hands)).float(), came.float().gather(1, order), kinds.long().gather(1, order)
+            far = hands.unsqueeze(1) - hands.unsqueeze(2)
+            far = (far.abs() / 4 if x["joints"] else (far != 0).float()).mean(-1).cummin(1).values[:, :-1]    # (looks, how many are taken but one, hands)
             wide = came.std(1, unbiased=False)
             adds = ((came.unsqueeze(1) - came.cummax(1).values[:, :-1].unsqueeze(-1)).clamp_min(0) / (wide + .1 * wide.square().mean().sqrt() + 1e-9).view(-1, 1, 1)).clamp_max(3)
             left = torch.ones(adds.shape[1:], dtype=torch.bool, device=self.device).triu(1)
-            told = self.mind.worth_trying(kinds.unsqueeze(1).expand_as(far), far).masked_fill(~left, -1e9).log_softmax(-1)
+            told = self.mind.worth_trying(kinds.unsqueeze(1).expand_as(far), far, not x["joints"]).masked_fill(~left, -1e9).log_softmax(-1)
             lost, many = lost - (adds * told.masked_fill(~left, 0.)).sum() / adds.shape[1], many + len(came)
         return .1 * lost / many if many else None
 
@@ -1225,7 +1241,8 @@ class Learner:
         pressed, turned = mind.lean(mind.finger_core(h).flatten(0, 1), o["code"][rows].repeat(GHOSTS, 1), o["sign"][rows].repeat(GHOSTS, 1), free)
         ways, likely = b["free"]["ways"][rows], torch.zeros(GHOSTS, n, GHOSTS, device=dev)     # (goals, places, hands)
         finger, ghost = torch.nonzero(ways * ~joint.unsqueeze(1), as_tuple=True)
-        likely = likely.index_put((torch.arange(GHOSTS, device=dev).unsqueeze(1), at[finger], ghost), pressed.view(GHOSTS, n, -1)[:, at[finger], slot[finger]])
+        part = pressed_in(ways[finger, ghost]).float().mean(-1)
+        likely = likely.index_put((torch.arange(GHOSTS, device=dev).unsqueeze(1), at[finger], ghost), pressed.view(GHOSTS, n, -1)[:, at[finger], slot[finger]] * part, accumulate=True)
         likely = likely.index_add(1, at[joint], turned.view(GHOSTS, -1, turned.shape[-1]).gather(-1, ways[joint].expand(GHOSTS, -1, -1)))
         likely = (likely * was["own"][known].view(1, -1, 1)).masked_fill(ok == 0, -1e4).masked_fill((ok == 0).T.unsqueeze(-1), -1e4)
         takes, tells = likely.log_softmax(-1), likely.log_softmax(0)                           # whoever only leaned to hands that do much, whatever is wished, would do well in the first and not in the second

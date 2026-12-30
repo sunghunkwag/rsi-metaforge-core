@@ -171,8 +171,7 @@ def pusher(rank: int, hands: int, orders, answers, room: dict, barrier, seed: in
                     room["buffer"].copy_(room["buffers"].mean(0))
             barrier.wait()
             fetch()
-        if int(room["steps"]) % 8 == 0:
-            tidy()
+        tidy()
         if not np.isfinite(norm) and (bad := [k for k, x in weights.items() if not cut(room["grad"][rank], x).isfinite().all()]):
             print(f"an update was thrown away: what is asked of {len(bad)} weights is no number, {bad[0]} the first of them", flush=True)
         if rank == 0 and np.isfinite(norm) and not calm:
