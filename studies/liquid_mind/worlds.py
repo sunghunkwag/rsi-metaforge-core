@@ -198,7 +198,7 @@ class Readings:
 
     def units(self, x: np.ndarray) -> np.ndarray:
         """In the units of this visit."""
-        return np.nan_to_num(np.take_along_axis(x.astype(np.float32), self.order, 1), nan=0., posinf=1e6, neginf=-1e6) * self.unit
+        return np.nan_to_num(np.take_along_axis(x.astype(np.float32), self.order, 1), nan=0., posinf=1e6, neginf=-1e6).clip(-1e12, 1e12) * self.unit
 
     def raw(self, x: np.ndarray, rows) -> np.ndarray:
         x = self.units(x)

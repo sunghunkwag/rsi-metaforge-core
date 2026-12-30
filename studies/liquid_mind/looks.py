@@ -26,6 +26,8 @@ class Looks:
         (hands, joints); worth, until: what each has brought, in all and until its life ended; over: whether it did; place: what the mind saw there, (levels, numbers); kinds: of what kind every hand was (kinds.py), (hands,)}."""
         if len(looks) < 2:                                                                     # the first tells what the next will bring
             return
+        first = min((int(x["age"]) for x in looks), default=0)
+        looks = [x if "kinds" in x else {**x, "kinds": AT_FIRST if x["age"] == first else BY_HAND} for x in looks]    # a visit may have begun when all of them were chosen by a rule written by hand
         one = {k: np.stack([x[k] for x in looks]).astype(kind) for k, kind in KEPT.items()}
         one["hands"] = one["hands"].astype(np.uint8) if joints else one["hands"]
         one = {"name": name, "family": family, "joints": joints, "fingers": fingers, "chapter": chapter, **one}
