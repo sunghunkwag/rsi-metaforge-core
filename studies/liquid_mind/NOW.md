@@ -115,9 +115,13 @@ A mind is worth more beside blind search than at the first reading (-.35 (.19) d
 has not become cheaper by what the mind has learned in 561 chapters; until half of the most it costs more, by two and a half times the error. The leap has not begun.**
 
 **What stays when trying stops** (`unmet.py`, `--until`), first reading: does trying only move the hand, or does it better what moves it? In 64 worlds never met a body tries hands out for four stretches and then no more.
-Going on brings +.739 (.103) spreads more a stretch than never having tried; having stopped brings -.066 (.080). **The share that stays is -.09 (.12): nothing.** A part of that is a mistake of the program, found by this
-reading: a stretch after the last look the sheet, all that trying had taught the body, was thrown away as if its world could not be split. It is mended and will be read again. In loops without a mind the sheet alone
-keeps .3 to .5 of what trying brings.
+Going on brings +.754 (.104) spreads more a stretch than never having tried; having stopped brings +.251 (.078). **The share that stays is .33 (.08).** The first time it was read it was -.09 (.12), nothing at all: a
+stretch after the last look the sheet, all that trying had taught the body, was thrown away as if its world could not be split. That was a mistake of the program and is mended; the worlds and the dice are the same. In
+loops without a mind the sheet alone keeps .3 to .5 of what trying brings, so what stays is what the sheet holds, and no more. Instinct has no connections of its own in which a visit could write down what paid where.
+
+**What the mind is worth by itself**, in the same worlds, in spreads a stretch: its own hand, when nothing is ever tried out, stands +.21 (.08) beside hands by chance that try nothing either, ahead in 36 worlds and
+behind in 28. Hands by chance that are tried out stand +.43 (.05) beside those, 60 ahead and 3 behind, and the mind that tries out +.54 (.08) beside these again. So blind trying is worth twice as much as all that
+instinct knows of a new world, and most of what the mind adds it adds by trying better.
 
 **What it stands on.** The field has places, and at each lies what was not foreseen there, what the world gave there and took, and notes in a code that nobody has chosen (`places.py`, `notes.py`). Ghosts run ahead before
 a hand moves, one for each of eight chances, and the one that gets to the best place moves it (`ahead.py`); real forks of one life, in which several copies of a body do different things and then go on from the best,

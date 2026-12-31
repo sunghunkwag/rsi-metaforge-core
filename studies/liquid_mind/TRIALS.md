@@ -1031,7 +1031,8 @@ The same as the life has it, connections made by the weights of 100 updates befo
   together that is even, so no trial was asked for it.
 * **A habit that answers to what is read: even, in loops without a mind.** A body learned within the visit, by regression on its readings and its last moves, what it did when a try had paid, and its own plan was tried
   beside the held hands. It lies above .67 | .71 | .75 | .76 | .68 | .69 | .70 | .78 of eight held hands from stretch to stretch, as good as the best of three of them. Whole visits bring +.023 (.119) spreads in their
-  first and +.036 (.045) in their second half beside the way of today, in 10 worlds. When trying stops it keeps .41 of what trying had found, the hand that the sheet calls best .49.
+  first and +.036 (.045) in their second half beside the way of today, in 10 worlds. When trying stops it keeps .41 of what trying had found, the hand that the sheet calls best .49. (Seen later: this habit could see its
+  own last moves, and with that it learned above all to repeat them. What a habit keeps that sees only the place stands below.)
 * **Plans that are thought out before they are tried: out, in loops without a mind.** A law of motion of the body was found within the visit, by regression over all moments lived and tried (what is read, how it has just
   changed, which moves reach the body, and 300 waves of these); it said what hundreds of plans would bring, and only the best of them were tried. In simple bodies it foresees nearly everything (r = .96 in Reacher, .90 in
   Pusher, .82 in Swimmer), and there nothing is left to be found; where much is left, in bodies with many joints that run, it tells next to nothing (.03 in SafetyAntRace, .19 in HumanoidRun, -.03 in HumanoidStand). In 21
@@ -1042,3 +1043,35 @@ The same as the life has it, connections made by the weights of 100 updates befo
   every sixteen moments .56. Three times two hands with a small law that knows when to stop keep .59 with 3.3 hands a look, .78 with 5.1, .90 with 8.6. Where trying will pay is told by what the last looks brought (r =
   .395 (.035) with joints, .176 (.046) with buttons), and what the mind sees adds nothing to it. In half of the worlds with joints sixteen tries find nearly all that sixteen moments can give; what is missing there lies
   farther ahead than they look.
+* **Mended: what trying had taught was thrown away with the last look.** The first reading of what stays when trying stops said that nothing does: in 64 worlds never met, by the mind of chapter 3920, a visit in which
+  hands were tried out for four stretches and then no more brought -.066 (.080) spreads a stretch from then on, beside one in which nothing was ever tried out, and one in which trying went on +.739 (.103): a share of
+  -.09 (.12). One stretch after the last look the program took a body that tries nothing out any more for one whose world cannot be split, and let go of its sheet. Now the sheet stays with whoever has looked. The same
+  worlds with the same dice: +.251 (.078) and +.754 (.104), a share of .33 (.08). Until trying stopped, both ways of the visit had brought the same as before (+.764 (.106) and +.805 (.099)). In the life it can have
+  struck only packs whose looks ended before the visit did.
+* **What the mind is worth by itself**, in the same 64 worlds: hands by chance that try nothing out, as a floor. The mind's own hand without any trying stands +.214 (.084) above them, 36 worlds ahead and 28 behind; hands
+  by chance that are tried out +.434 (.053), 60 and 3; the mind that tries out +.544 (.083) above these, 54 and 9.
+* **Long tries that sway: not brought to a trial.** Beside eight quick looks of sixteen moments, a few tries of 32 or 64 moments in which every joint swings about a hand of its own, with a beat, a width and a place in
+  the beat of its own; the best of them were kept in the visit, changed a little, crossed with each other and tried again. In 13 worlds of legs and swings: +.201 (.240) spreads beside quick looks alone at the same price,
+  two of them beside quick looks +.051 (.085), kept plans +.018 (.309), nothing tried out -.946 (.167). In 13 worlds of the general list: -.044 (.064), -.064 (.061), -.241 (.165) and -.459 (.159). What a swing gives to
+  one body in some worlds it costs in others.
+* **Gaits kept from visit to visit: no climb but in one body.** The best swings of a body were kept with what each joint had been seen to do, so that they fit another visit with other wires, and tried first the next
+  time: six visits each of ten bodies. HalfCheetah came from 57 to 271, WalkerWalk from 64 to 175, by way of 360; CheetahRun, Walker2d, Hopper, Ant, Swimmer, SafetyCarRun, HopperHop and Go1 did not climb. So it is not a
+  rule for bodies.
+* **What to do when trying stops: nothing beats the sheet by much.** Four stretches with trying, then four without, in 34 worlds without a mind, 28 in which anything sets the ways apart. Going on trying brings +.211
+  (.043) spreads more than the hand that the sheet calls for; the last hand that was held +.025 (.030), the mean of the last ones -.013 (.039), the best ever tried -.032 (.046), the mean of the best ones +.015 (.025),
+  one hand by the sheet for good +.008 (.007). A habit that sees the place, its readings and how they change, and nothing of its own moves, learned within the visit from all that was lived: -.121 (.112), the later the
+  more -.054 (.075), from the best hands of all looks -.039 (.040). Of all that trying brings, .75 stays with the sheet in this list, and .84 with the last hand. The habit was the means to make search the mind's own; it
+  is not found in regression within one visit.
+* **What the place tells of the next hands.** In the stretches laid aside, 30 worlds with joints, it was asked how much of what a body did in its next stretch, led by its tries, a habit could have told that sees nothing
+  but the place and has learned from the stretches before: going on with the last hand -.355 (.074) of what sets the moves apart; by what the mind's levels hold of the place +.134 (.029), from stretch to stretch +.06
+  +.12 +.18 +.14 +.17; by the field +.127 (.030); by the raw readings +.048 (.023). In the mind's eye the place does tell something of the hand, three times as much as in the readings, but far from enough to stand in for
+  trying.
+* **A law of when to try: no better than a fixed number.** From the records of the tempo trials (145 visits with joints, 7,990 looks of sixteen hands): in the order in which the kinds are chosen two hands hold .32 of
+  what sixteen add, four .65, eight .84, twelve .93. A law that sees what the first hands of a look and the last looks have brought, and says whether four more are worth it, learned in one half of the worlds and asked in
+  the other, keeps .69 with 5.0 hands a look, .77 with 7.0, .84 with 9.7; and .50 with 2.1. One who knew beforehand would need 1.6 hands for .88. What the last looks brought tells r = +.39 (.02) of what the next one
+  will, what was lived lately +.29, what the last look had promised +.33, all together +.33. This takes back what was written above, that a law keeps .78 with 5.1 hands: that was for hands in a random order.
+* **Moves that rise by themselves out of what is felt: not ahead, in 15 running bodies without a mind.** After ninety-six moments of hands by chance each of four copies was led for 64 moments by a way of its own, then
+  all went on from the best, eight times: a held hand, a swing, a random law from readings to moves, and a law that does together again what has just moved together, by way of what each joint has been seen to do
+  (differential extrinsic plasticity, after Der and Martius). The best three of 32 tries lie +1.29 (.34) spreads above the mean of held hands with held ones, +1.17 (.24) with swings, +2.12 (.40) with random laws, +1.90
+  (.33) with those that rise by themselves. But lived once more by all four copies, the best random law and the best one that has risen by itself bring no more than the best held hand (+.00 (.50) and +.00 (.34),
+  clipped), and only the best swing does (+.95 (.44)).
