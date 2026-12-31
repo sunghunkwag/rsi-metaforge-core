@@ -1020,4 +1020,25 @@ The same as the life has it, connections made by the weights of 100 updates befo
   in which copies are parted after all it was not known since when. (3) Lessons of the law of the hand took so many looks of a visit, and not so many moments, so that visits with more looks would have weighed more. (4) A
   body whose copies are one entered the list of ended stretches four times. (5) What a new world costs was read from the mean of the copies, which is smoother where they differ: now every copy counts for itself. Read
   anew, the first reading says the same as before: 5,840 real moments now, 5,567 with the mind of before, 6,726 with chance (now beside before +.069 (.162) doublings, now beside chance -.204 (.156)). (6) A quarter of the
-  packs that could stay one go separate ways all the same, by a coin at the beginning of a visit: only where ways part is it seen what lasts, and the lessons of what is worth learning live on that.
+  packs that could stay one go separate ways all the same, by a coin at the beginning of a visit: only where ways part is it seen what lasts, and the lessons of what is worth learning live on that. (7) Of the hands
+  counted for the life before some 4 % were the same as a hand of another copy and lived only once, so the new way has tried about 15 % more hands and not 11 %. (8) That nine of ten packs that play for points choose
+  their hand by trying, where it had been five of ten, went in together with the tempo: that number was set by hand and had no trial of its own.
+* **Plans that change from moment to moment, kept from look to look and bettered: not brought to a trial.** At one place there is far more to be found among plans than among hands that are held: what 512 tries add to the
+  first few is with plans fifteen times as much as with held hands in WalkerWalk, five times in Ant, four times in CheetahRun, three times in SafetyAntFading, one and a half times in Hopper and MetaWorld PushWall, and as
+  much in BinPicking and Go1Getup. Simple changing by chance of the best plan so far finds it faster than Gaussian processes, and nothing that is known beforehand (the sheet, the slope of the last tries, the last look)
+  tells which change will pay. But at the price of today, 32 tried moments for a lived one, half held hands and half changed plans bring no more than sixteen held hands. Ten ways of sharing out the tries went on for 48
+  moments from the very same places: in 8 worlds the first form was ahead in all of them, in 14 others it stood at -.06 (.06) in rank and the simplest form at -.01 (.08), each ahead in 7 and behind in 6. In 22 worlds
+  together that is even, so no trial was asked for it.
+* **A habit that answers to what is read: even, in loops without a mind.** A body learned within the visit, by regression on its readings and its last moves, what it did when a try had paid, and its own plan was tried
+  beside the held hands. It lies above .67 | .71 | .75 | .76 | .68 | .69 | .70 | .78 of eight held hands from stretch to stretch, as good as the best of three of them. Whole visits bring +.023 (.119) spreads in their
+  first and +.036 (.045) in their second half beside the way of today, in 10 worlds. When trying stops it keeps .41 of what trying had found, the hand that the sheet calls best .49.
+* **Plans that are thought out before they are tried: out, in loops without a mind.** A law of motion of the body was found within the visit, by regression over all moments lived and tried (what is read, how it has just
+  changed, which moves reach the body, and 300 waves of these); it said what hundreds of plans would bring, and only the best of them were tried. In simple bodies it foresees nearly everything (r = .96 in Reacher, .90 in
+  Pusher, .82 in Swimmer), and there nothing is left to be found; where much is left, in bodies with many joints that run, it tells next to nothing (.03 in SafetyAntRace, .19 in HumanoidRun, -.03 in HumanoidStand). In 21
+  worlds eight plans thought out go +.310 (.115) spreads beyond the best of sixteen from the same place, eight changed by chance +.282 (.113), eight more held hands +.087 (.039); searching longer in the head makes it
+  worse, +.111 (.042) for four. When it only has to choose among 57 plans, its eight bring .22 of what all of them bring and eight by chance .29. Whole visits: +.104 (.080) in 21 worlds, 9 ahead and 10 behind. When
+  trying stops, a body led by its thoughts alone keeps .04 of what trying had found, one led by its sheet .46. What such a law says of plans it has itself pushed to the edge of what it knows is not to be trusted.
+* **What trying costs, and where it pays.** In 37 worlds without a mind sixteen hands every eight moments bring +1.650 (.139) spreads more than going on by chance; two hands bring .16 of that, four .61, eight .73, eight
+  every sixteen moments .56. Three times two hands with a small law that knows when to stop keep .59 with 3.3 hands a look, .78 with 5.1, .90 with 8.6. Where trying will pay is told by what the last looks brought (r =
+  .395 (.035) with joints, .176 (.046) with buttons), and what the mind sees adds nothing to it. In half of the worlds with joints sixteen tries find nearly all that sixteen moments can give; what is missing there lies
+  farther ahead than they look.
