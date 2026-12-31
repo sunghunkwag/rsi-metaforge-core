@@ -1091,3 +1091,18 @@ The same as the life has it, connections made by the weights of 100 updates befo
   beside -280). It learns at places that search has led to, and by itself it does not come to those. On the way nothing was won by: teaching by chance from moment to moment alone (-.222 (.192) and -.170 (.190) in 14
   bodies), mixing by their ranks what the copies have grown (one body), teaching on top of the evolved law (one body), a judge of places found by least squares (one body), and, in today's way, letting the end of a try
   count for more (-.029 (.060) and +.020 (.095) in 14 bodies).
+* **A memory of bodies, first as a hand: even with today's way in loops without a mind, not brought to a trial.** What a hand has learned in a visit is thrown away at its end, for the next visit has other wires. So hands
+  were practised at home, at the engine's own speed and with nobody watching: a small net from what a body feels to its joints, two judges of what comes after a move, and a net that foresees how the body moves. They
+  learn again and again from all moments that are remembered, in 32 worlds under four sets of laws at once, 150 seconds of one core for a body. That is 33,000 to 655,000 moments, half of the bodies below 110,000, and no
+  count of a visit shows them. In a visit 32 copies that nobody watches move by chance for 64 moments; the body is known again, and its wires are laid, by how its readings stand, by how they answer to every joint, and by
+  how well what comes next would have been foreseen; then the best few guesses are lived against one another. That costs 4,096 to 6,144 real moments. In five bodies and fifteen visits the wires found in this way lead as
+  well as the true ones (a moment brings .68 beside .67 in CheetahRun, 15.6 beside 15.8 in Reach, 11.6 beside 12.0 in FaucetOpen, 2.74 beside 2.60 in SafetyCarRun, 4.15 beside 3.99 in Walker2d). Whole visits, every body
+  one witness, in spreads a stretch beside today's sixteen held hands every eight moments: where the judge from home says at every look whether the hand leads or one of the held ones, +.254 (.168) in nine bodies with a
+  first form, and -.051 (.181) with the second one in eleven of 24 bodies drawn by lot, 5 ahead and 5 behind; the hand alone, with nothing tried, -.188 (.272) and -.364 (.249). It had been fixed beforehand that it goes
+  to a trial only if it is ahead by more than twice the error; when that was out of reach, after eleven of the 24, it was ended by me. It wins where a body runs (HalfCheetah .49 a moment and not .06) and loses in the
+  poses of arms and hands, where sixteen held hands are as good as a hand after so short a practice. In the nine bodies of the first form a mistake of the loop judged the end of a try by its second moment and not by its
+  last.
+* **A hand that learns from nothing within one visit: out, in loops without a mind.** The same learning, begun anew in every visit by 32 copies that sway about the hand and learn again and again from all they live, at
+  the price of today's tries: -.626 (.164) spreads a stretch beside today's way in ten bodies, two visits each, behind in all ten. Four times as many lessons do not help (Walker2d 2.79 a moment and not 3.03, Hopper 3.19
+  and 3.15). The sixteen thousand moments of a visit are too few to learn a hand from nothing. And the hand in the middle that all copies teach, carried on from visit to visit with its wires told, in the one body where
+  that was tried, comes no farther than today's way by the third visit (Hopper .66, 3.47 and 4.91 a moment beside 1.79, 3.69 and 4.86).
