@@ -152,18 +152,21 @@ Pieces of what has paid in worlds with the same hands are tried by half of the s
 hands betters what makes the hands. `TRIALS.md` has all that was tried.
 
 * *1. A hand of buttons is a course.* It stays, see above, and is in the life since chapter 3786.
-* *2. The mind betters its own hands.* The first form of the cell that writes hands piece by piece is not ahead of the kinds in real engines, and hands made on a chart of the place are not either. For hands that are held
-  for sixteen moments there is hardly any room left at one place: sixteen tries find eight to nine tenths of the best of a hundred. So the best hand does not climb with the looks of a visit, and in this form it cannot.
-  Plans in pieces, a habit that answers to what is read and plans thought out beforehand are even with the way of today in loops without a mind (`TRIALS.md`). What stands out in them now is a hand that rests and sways,
-  on one beat for all joints, looked for over sixty-four moments beside the quick looks: where a body has to swing or to run, held hands stand still. It is being tried in many worlds without a mind; one form of it goes
-  to the trial.
-* *3. What stays when trying stops.* Read at every push from now on, see above. In loops without a mind a habit that sees nothing but the place, learned within the visit from what was lived, keeps more than the sheet;
-  that is being looked at.
+* *2. The mind betters its own hands.* The first form of the cell that writes hands piece by piece is not ahead of the kinds in real engines, and hands made on a chart of the place are not either. For hands that are
+  held for sixteen moments there is hardly any room left at one place: sixteen tries find eight to nine tenths of the best of a hundred. So the best hand does not climb with the looks of a visit, and in this form it
+  cannot. Plans in pieces, habits, plans thought out beforehand, long tries that sway, gaits, moves that rise by themselves, and hands that feel, whether they grow by an evolved law or are taught by thirty-two copies
+  moment by moment, are even with the way of today, or too little ahead of it, in loops without a mind (`TRIALS.md`). What is looked at now: every visit throws away what its hands have learned. If a body that is met
+  again under other wires could be known again, by how its readings go together and how they answer to its joints, then what it has learned could go on growing from visit to visit, and from one task of a body to the
+  next. First the wires are told, only to see what that would be worth.
+* *3. What stays when trying stops.* Read at every push from now on, see above. In loops without a mind, in 29 bodies with joints, the hand that the sheet likes best keeps .55 (.10) of what trying brings, and a hand
+  that feels and was taught by all copies .30 (.08).
 * Hope is left alone until something on recordings beats what came lately. What a new world costs is read at every push.
 
 **Out since the push before**, a line each; everything that is out stands in `TRIALS.md`:
 
 * *Hands made on a chart of the place*: +.014 (.015) spreads beside the kinds told of every round, from the same places, in 69 worlds; loops without a mind had promised +.4.
 * *A second look*, four hands more where the first four had shown the way: +.013 (.021) spreads beside eight at once, from the same places, in 68 worlds; loops without a mind had promised +.12 to +.15.
+* *Tried hands that feel*, by a law that evolution has found, +.21 to +.30 (.16) and -.00 to +.12 (.14) spreads beside today's way in two lists of bodies it had not seen, and *one hand in the middle that all copies
+  teach*, +.32 (.23) and -.10 (.07): loops without a mind, neither was brought to a trial.
 * *Plans that change on the way, kept and bettered*, *a habit that sees the place and its own last moves*, *plans thought out before they are tried*: even with the life of today in loops without a mind (+.02 (.12) to
   +.10 (.08) spreads), so none was brought to a trial.

@@ -1075,3 +1075,19 @@ The same as the life has it, connections made by the weights of 100 updates befo
   (differential extrinsic plasticity, after Der and Martius). The best three of 32 tries lie +1.29 (.34) spreads above the mean of held hands with held ones, +1.17 (.24) with swings, +2.12 (.40) with random laws, +1.90
   (.33) with those that rise by themselves. But lived once more by all four copies, the best random law and the best one that has risen by itself bring no more than the best held hand (+.00 (.50) and +.00 (.34),
   clipped), and only the best swing does (+.95 (.44)).
+* **Tried hands that feel, by a law that evolution has found: ahead by too little to be brought to a trial.** Beside hands that are held, thirty-two copies of one body went on from one place, each led by connections of
+  its own from everything it reads to everything it can turn. How such connections grow out of what is felt, done and brought was one law of 92 numbers, the same for all bodies, evolved over 36 of them in loops without
+  a mind, with the wires, the delays and the uneven time of the life; which kind of hand holds how many of the copies was left to what they had brought. At the same price of real moments as today's way, in bodies that
+  the evolution had never seen: +.210 (.157) to +.304 (.170) spreads a stretch in 32 of them, -.003 (.132) to +.119 (.144) in 31 others, nothing tried out -1.129 (.102) and -1.179 (.119). Copies that hand on a law a
+  little changed, where theirs has brought most: +.282 (.157) and +.106 (.106). What there is of a lead is won in the first half of a visit (+.230 (.162), then -.039 (.124)), so these hands do not climb either. The two
+  kinds win in different bodies: hands that feel where a body walks, hops or spins, held ones at dials, boxes, buttons and in the poses of an arm. Both lists were ended by me before all of their bodies had been lived,
+  and about twenty of these bodies had stood in earlier loops of mine, though in none that the law was evolved in.
+* **One hand in the middle, taught by all copies moment by moment: even with today's way, and less of it stays.** Thirty-two copies go on from one place, and in the middle stands one hand of connections. Every copy
+  departs from it in a way of its own: by chance from moment to moment, by connections a little different, by another hand to rest on, by swinging, by feeling louder or not at all, or it holds one of today's hands. What
+  a departure has brought beside the other copies is written into the hand in the middle, for every moment. Whole visits beside today's way at the same price, without a mind: +.315 (.230) spreads in the first 14 bodies,
+  -.104 (.069) in the next 29, 12 ahead and 17 behind; with looks of sixteen moments instead of eight +.222 (.247) and +.267 (.187), 15 ahead and 14 behind. What stays when trying stops at half time, in the 29 bodies:
+  with today's way, led by the hand that the sheet likes best, .55 (.10) of what going on trying brings, with the hand in the middle alone .30 (.08) of what it brings itself. In a few bodies nearly all of it stays
+  (reaching with an arm 3,890 of 3,970, where today's way keeps 1,700 of 3,980; hopping about .9 beside .3), but where a body has to stand or to hold still the hand in the middle loses it (Ant 390 of 745, Pusher -1,290
+  beside -280). It learns at places that search has led to, and by itself it does not come to those. On the way nothing was won by: teaching by chance from moment to moment alone (-.222 (.192) and -.170 (.190) in 14
+  bodies), mixing by their ranks what the copies have grown (one body), teaching on top of the evolved law (one body), a judge of places found by least squares (one body), and, in today's way, letting the end of a try
+  count for more (-.029 (.060) and +.020 (.095) in 14 bodies).
