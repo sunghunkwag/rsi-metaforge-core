@@ -300,7 +300,7 @@ class Life:
         elif (self.seat["part"][p["at"]] == NEVER).any():                                       # it had been thought that they would
             self.seat["part"][p["at"]] = self.dice.integers(16, 40)
 
-    def part(self, p: dict):
+    def go_apart(self, p: dict):
         """After all they go separate ways, a little later."""
         p["stays"], p["parted"], self.seat["part"][p["at"]] = False, int(self.seat["k"][p["at"][0]]), self.seat["age"][p["at"]] + self.dice.integers(1, 9)
 
@@ -1555,9 +1555,9 @@ class Life:
     def _used(self, p: dict, looked: int):
         """Where copies have gone separate ways in this stretch, it shows which hands pay. looked: when hands were last tried out in it."""
         if p["stays"] and not (p["looks"] and p["one"]):
-            self.part(p)
-        if not p["looks"]:                                                                     # this world cannot be split after all
-            p["sheets"] = {}
+            self.go_apart(p)
+        if not p["looks"]:                                                                     # nothing is tried out any more, or this world cannot be split after all: what was found out until then stays
+            p["sheets"] = {g: sheet for g, sheet in p["sheets"].items() if sheet.looks}
         s, w, kin, joints = self.seat, self.paper, self._kin(p), p["joints"]
         for g, habit in p["habits"].items():
             if g in p["sheets"]:                                                               # it learns from what is tried out for real

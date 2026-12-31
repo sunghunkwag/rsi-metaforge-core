@@ -1,4 +1,4 @@
-**Ready for two T4s.** `kaggle.ipynb` goes on from the newest checkpoint on the branch `liquid-mind/life` (chapter 3671); its first cell has the clicks.
+**Ready for two T4s.** `kaggle.ipynb` goes on from the newest checkpoint on the branch `liquid-mind/life` (chapter 3920); its first cell has the clicks.
 
 # Now
 
@@ -20,46 +20,44 @@ and all seven engines are coupled to it: the field, the law of learning, thought
 in the weather of the whole globe, among people reading aloud, in a real robot arm that others lead, in rooms where it makes music, in chemical reactors that it runs, in 575 living things that biologists have written
 down and that it tends, and at one terminal with machines behind it: a fenced Python interpreter, the Metamath checker, a reader of molecules, a circuit simulator.
 
-**Newest checkpoint.** Chapter 3671 on the branch `liquid-mind/life`, in parts; its README says how to put it together. Beside it lie the minds of chapters 2936 and 3359 without their lives, for what a new world costs to
-be asked of them again. On the machine where it lives: `runs/liquid_mind/mind.pkl`, and the one laid aside before it `mind.pkl.old`.
+**Newest checkpoint.** Chapter 3920 on the branch `liquid-mind/life`, in parts; its README says how to put it together. Beside it lie the minds of chapters 2936, 3359 and 3671 without their lives, for what a new world
+costs to be asked of them again. On the machine where it lives: `runs/liquid_mind/mind.pkl`, and the one laid aside before it `mind.pkl.old`.
 
 **Read on what was laid aside** (`aside.py`): stretches that the mind lived without learning and has never learned from, part a with 1,309 of them and 305 partings in 40 worlds of 27 families, part b with 1,308 and 330
 in 38 worlds of 26 families. No change stays in the life unless two trials on such parts, or on lives that are lived twice side by side, have decided for it. The three numbers are the three levels, the lowest first; +-
-is one standard error of the least sure of them, every world one witness. Both chapters are read with the mean of their latest weights; the mind of now has learned 279 updates more than that of the push before. Both
-parts are new, lived with the hands that are tried out today, and both chapters were read anew on them: `hand` and the lower levels of `lasting` stand lower here than in the tables before, for chapter 3504 just as for
-chapter 3671.
+is one standard error of the least sure of them, every world one witness. Both chapters are read with the mean of their latest weights; the mind of now has learned 355 updates more than that of the push before.
 
-| | part | chapter 3504, the push before | chapter 3671, now |
+| | part | chapter 3671, the push before | chapter 3920, now |
 |---|---|---|---|
 | `hand` | a | .04 / .02 / .02 (+- .01) | .04 / .02 / .02 (+- .01) |
 |  | b | .04 / .02 / .02 (+- .01) | .04 / .02 / .02 (+- .01) |
-| `ranks` | a | .07 (+- .07) | .09 (+- .07) |
+| `ranks` | a | .09 (+- .07) | .06 (+- .06) |
 |  | b | .04 (+- .04) | .04 (+- .04) |
-| `within` | a | .102 / .269 / .352 (+- .022) | .105 / .274 / .375 (+- .022) |
-|  | b | .095 / .266 / .338 (+- .017) | .098 / .270 / .358 (+- .017) |
-| `lasting` | a | .051 / .020 / .038 (+- .012) | .049 / .019 / .044 (+- .012) |
-|  | b | .041 / .016 / .034 (+- .009) | .039 / .015 / .040 (+- .008) |
-| `passed_on` | a | .033 / .004 / .015 (+- .005) | .032 / .004 / .026 (+- .006) |
-|  | b | .034 / .005 / .029 (+- .005) | .031 / .005 / .038 (+- .004) |
-| `far` | a | .17 / -.11 / -.20 (+- .03) | .17 / -.11 / -.18 (+- .03) |
-|  | b | .18 / -.11 / -.18 (+- .03) | .18 / -.10 / -.17 (+- .03) |
-| `rank` | a | 116 / 118 / 121 (+- 2) | 116 / 118 / 120 (+- 2) |
-|  | b | 114 / 119 / 121 (+- 1) | 114 / 119 / 120 (+- 1) |
+| `within` | a | .105 / .274 / .375 (+- .022) | .106 / .277 / .384 (+- .023) |
+|  | b | .098 / .270 / .358 (+- .017) | .098 / .272 / .369 (+- .017) |
+| `lasting` | a | .049 / .019 / .044 (+- .012) | .044 / .020 / .049 (+- .011) |
+|  | b | .039 / .015 / .040 (+- .008) | .036 / .016 / .050 (+- .009) |
+| `passed_on` | a | .032 / .004 / .026 (+- .006) | .028 / .004 / .034 (+- .007) |
+|  | b | .031 / .005 / .038 (+- .004) | .027 / .006 / .045 (+- .006) |
+| `far` | a | .17 / -.11 / -.18 (+- .03) | .17 / -.11 / -.18 (+- .03) |
+|  | b | .18 / -.11 / -.17 (+- .03) | .18 / -.10 / -.17 (+- .03) |
+| `rank` | a | 116 / 118 / 120 (+- 2) | 116 / 118 / 119 (+- 2) |
+|  | b | 114 / 119 / 120 (+- 1) | 114 / 119 / 120 (+- 1) |
 
 `hand` is how much of what sets copies of one body apart is foreseen from their hands, `ranks` whether ghosts foresee which hand leads to the better future, `within` what the connections of a visit spare one step ahead
 (on the two upper levels mostly by remembering the last moments, so there it is no sign of learning), `lasting` what they spare at another time of the visit, `passed_on` what they spare a body beside it whose wires run
 otherwise; these three are shares of what the slow weights leave unforeseen and rise when those foresee worse. `far` is how much of what changes is foreseen far ahead, against an oracle that knows the middle of what will
 come; `rank` how many directions the latents fill. The other signs stand in `TRIALS.md`.
 
-* Beside the push before, stretch by stretch: `hand` -.002 / .000 / .000 (.001) in part a and .000 / .000 / .000 (.000) in part b, `ranks` +.017 (.011) and +.001 (.012), `within` +.003 / .005 / .023 (.003) and +.003 /
-  .004 / .021 (.002), `lasting` -.002 / -.001 / +.007 (.002) and -.002 / -.001 / +.006 (.002), `passed_on` -.001 / .000 / +.011 (.001) and -.002 / -.001 / +.009 (.003), `far` -.002 / +.003 / +.016 (.018) and .000 / +.002
-  / +.006 (.010), `rank` +.2 / +.1 / -.7 (.2) twice. What a visit teaches the top level has grown in both parts, by three times its error and more; everything else stands where it stood.
-* In 104 other worlds, never learned from, where hands are tried out as they are in the life: `leans` from .139 to .189 (+.050 (.012)) and from .114 to .207 (+.092 (.024)), `finds` from .038 to .115 (+.077 (.024)) and
-  from .049 to .143 (+.093 (.034)), `foretells` from .040 to .162 (+.122 (.031)) and from .025 to .245 (+.220 (.057)). That is what being told of what was tried has brought since chapter 3591. After none to 3 | 4 to 7 |
-  8 to 11 | 12 looks and more `leans` stands at -.02 | .08 | .13 | .23 and .06 | .11 | .28 | .23. The sheet of a visit alone, without the mind, tells more of what comes than hope does: .15 | .23 | .25 | .38 and .05 | .21
-  | .45 | .32 beside .19 | .15 | .07 | .16 and .05 | .24 | .39 | .20.
-* What a visit teaches is near the most that connections can spare with this eye (.06 to .09 of `lasting`). What a hand finds out in one stroke within the visit, its code and its habits, has brought far more than
-  anything the slow weights were taught in the same time. And what is found does not get lost any more: see the way back, below.
+* Beside the push before, stretch by stretch: `hand` -.001 / .000 / .000 (.000) in part a and .000 / .000 / .000 (.001) in part b, `ranks` -.028 (.012) and -.002 (.011), `within` .000 / +.003 / +.009 (.002) and .000 /
+  +.002 / +.011 (.002), `lasting` -.005 / .000 / +.005 (.002) and -.003 / .000 / +.010 (.003), `passed_on` -.004 / +.001 / +.008 (.002) and -.004 / +.001 / +.007 (.003), `far` +.002 / .000 / -.004 (.004) and +.003 /
+  +.006 / .000 (.004), `rank` -.1 / -.2 / -.9 (.1) and -.3 / -.1 / -.5 (.1). What a visit teaches the top level has grown again in both parts, what it teaches the lowest has shrunk by as much; the rest stands where it
+  stood. In this the slow weights hardly move any more.
+* **What does grow from push to push is what the mind makes of what was tried.** In 104 other worlds, never learned from, where hands are tried out as they are in the life, `leans` stood at .139 | .189 | .238 and .114 |
+  .207 | .327 in chapters 3504 | 3671 | 3920 (+.049 (.012) and +.120 (.029) beside the push before), `finds` at .038 | .115 | .175 and .049 | .143 | .213 (+.060 (.012) and +.070 (.016)), `foretells` at .040 | .162 | .260
+  and .025 | .245 | .309 (+.098 (.037) and +.064 (.032)). It rises with the looks of a visit: `leans` after none to 3 | 4 to 7 | 8 to 11 | 12 looks and more .07 | .18 | .15 | .29 and .13 | .23 | .41 | .36, `foretells`
+  .21 | .15 | .14 | .29 and .03 | .20 | .45 | .28. The sheet of a visit alone tells .15 | .23 | .25 | .38 and .05 | .21 | .45 | .32, so the mind has come close to it and is not ahead of it. What `leans` says of the hands
+  of the next look has not yet made a new world cheaper, see below.
 
 **What stays**, each decided by two trials (`TRIALS.md` has all of it, and everything that is out):
 
@@ -103,17 +101,23 @@ second. When they come together, the others are let go. That is what trying hand
 since chapter 2774 (MetaWorld Push 29.9 and not 1.7, CoffeeButton 315 and not 90, LaserGates 147 and not 17) is what a body gets that can look, and not how able its instinct is. An engine that breaks down takes nothing
 with it but its own worlds. Doom, NetHack and the worlds of this package are not split.
 
-**What a new world costs** (`unmet.py`), the sign of the leap, first reading. In 63 worlds that are kept from the life for good the real moments are counted, lived and tried together, until a body brings three quarters
-of the most that is ever brought there in eight stretches: with the mind of now (chapter 3785), with that of 426 chapters before (3359), and with hands by chance and no mind.
+**What a new world costs** (`unmet.py`), the sign of the leap, second reading. In 63 worlds that are kept from the life for good the real moments are counted, lived and tried together, until a body brings three quarters,
+or half, of the most that is ever brought there in eight stretches: with the mind of now (chapter 3920), with that of 561 chapters before (3359), and with hands by chance and no mind, all three under the program of
+today.
 
 | | now | before | chance | now beside before | now beside chance |
 |---|---|---|---|---|---|
-| real moments until three quarters of the most that any of the three brought | 5,395 | 5,218 | 6,854 | +.05 (.20) doublings | -.35 (.19) |
-| real moments until three quarters of the most it brings itself | 4,068 | 3,386 | 3,765 | +.27 (.15) | +.11 (.15) |
-| what a moment brings, in spreads | | | | +.07 (.05) | +.40 (.07) |
+| real moments until three quarters of the most that any of the three brought | 5,034 | 4,531 | 8,234 | +.15 (.15) doublings | -.71 (.17) |
+| until half of it | 3,457 | 2,725 | 5,291 | +.34 (.14) | -.61 (.18) |
+| what a moment brings, in spreads | | | | -.02 (.04) | +.53 (.08) |
 
-So the mind is worth something beside blind search, and a new world has not become cheaper for it in 426 chapters: **the leap has not begun.** The time until three quarters of one's own most does not tell the mind from
-chance, for who comes to little is there soon; from now on the first line and the third are the reading.
+A mind is worth more beside blind search than at the first reading (-.35 (.19) doublings and +.40 (.07) spreads in chapter 3785), and that is the work of the program, for the older mind has as much of it. **A new world
+has not become cheaper by what the mind has learned in 561 chapters; until half of the most it costs more, by two and a half times the error. The leap has not begun.**
+
+**What stays when trying stops** (`unmet.py`, `--until`), first reading: does trying only move the hand, or does it better what moves it? In 64 worlds never met a body tries hands out for four stretches and then no more.
+Going on brings +.739 (.103) spreads more a stretch than never having tried; having stopped brings -.066 (.080). **The share that stays is -.09 (.12): nothing.** A part of that is a mistake of the program, found by this
+reading: a stretch after the last look the sheet, all that trying had taught the body, was thrown away as if its world could not be split. It is mended and will be read again. In loops without a mind the sheet alone
+keeps .3 to .5 of what trying brings.
 
 **What it stands on.** The field has places, and at each lies what was not foreseen there, what the world gave there and took, and notes in a code that nobody has chosen (`places.py`, `notes.py`). Ghosts run ahead before
 a hand moves, one for each of eight chances, and the one that gets to the best place moves it (`ahead.py`); real forks of one life, in which several copies of a body do different things and then go on from the best,
@@ -144,25 +148,18 @@ Pieces of what has paid in worlds with the same hands are tried by half of the s
 hands betters what makes the hands. `TRIALS.md` has all that was tried.
 
 * *1. A hand of buttons is a course.* It stays, see above, and is in the life since chapter 3786.
-* *2. The mind betters its own hands.* The first form of the cell that writes hands piece by piece is not ahead of the kinds in real engines. Hands made on a chart of the place, out of what the last ones have brought
-  there, are not ahead of them either as soon as the mind leans by itself: +.014 (.015) spreads in 69 worlds, out by the rule. For hands that are held for sixteen moments there is hardly any room left at one place:
-  sixteen tries find eight to nine tenths of the best of a hundred (`TRIALS.md`). So the best hand does not climb with the looks of a visit, and in this form it cannot. What did stand out is where a body looks from and
-  how often: copies that stay one and look every eight moments. That was a trial by itself, passed twice, and is in the life. Now the way leads over time, plans that say for every coming moment where every joint stands,
-  that are kept from look to look and bettered by what came of changing them, and over the price: at which places trying pays, and how many hands.
-* *3. What stays when trying stops.* One more reading at every push, in worlds never met: a body tries hands out for four stretches and then no more; what the next four bring is set beside the same visit in which it goes
-  on trying and one in which it never tried (`unmet.py`, `--until`).
+* *2. The mind betters its own hands.* The first form of the cell that writes hands piece by piece is not ahead of the kinds in real engines, and hands made on a chart of the place are not either. For hands that are held
+  for sixteen moments there is hardly any room left at one place: sixteen tries find eight to nine tenths of the best of a hundred. So the best hand does not climb with the looks of a visit, and in this form it cannot.
+  Plans in pieces, a habit that answers to what is read and plans thought out beforehand are even with the way of today in loops without a mind (`TRIALS.md`). What stands out in them now is a hand that rests and sways,
+  on one beat for all joints, looked for over sixty-four moments beside the quick looks: where a body has to swing or to run, held hands stand still. It is being tried in many worlds without a mind; one form of it goes
+  to the trial.
+* *3. What stays when trying stops.* Read at every push from now on, see above. In loops without a mind a habit that sees nothing but the place, learned within the visit from what was lived, keeps more than the sheet;
+  that is being looked at.
 * Hope is left alone until something on recordings beats what came lately. What a new world costs is read at every push.
 
-**Out since the push before**, a line each:
+**Out since the push before**, a line each; everything that is out stands in `TRIALS.md`:
 
 * *Hands made on a chart of the place*: +.014 (.015) spreads beside the kinds told of every round, from the same places, in 69 worlds; loops without a mind had promised +.4.
 * *A second look*, four hands more where the first four had shown the way: +.013 (.021) spreads beside eight at once, from the same places, in 68 worlds; loops without a mind had promised +.12 to +.15.
-* *Choosing among the kinds of hands by a cell that learns within a visit*, *hands made in dreams*, *hands of joints that change on the way*: dropped after probes, see `TRIALS.md`.
-* *Sleep that the mind finds for itself*: +.031 (.014) of what is told of hands and foreseen, in 83 worlds, -.004 (.017) in 64 others.
-* *Paces of the slow weights that find themselves*: +.002 (.005) of the same in 83 worlds; the next moment is foreseen worse by 1.1 % (.2). What the memory asks for is not what a new world asks for.
-* *A law of what scouts try in a world*: +.006 (.044) spreads of gain and +.075 (.036) of new places beside chance, in 48 worlds without the mind; +.1 had been asked for.
-* *Pieces of known ways among the hands of a new visit*: +.169 (.082) spreads of what a stretch brings in 45 worlds, -.071 (.086) in 46 others.
-* *More hands and longer courses where an engine is quick*: +.045 (.104) spreads of what a stretch brings in 33 worlds, from the third stretch on -.066 (.140).
-* *A scout's map by the body*: +.210 (.113) in the logarithm of the best, 44 pairs of equal time.
-* *The mind finds itself by forks*: `told` +.022 (.014) and `hand` -.005 (.002) in eight worlds of pictures; no trial was run.
-* *The older belief of the hand's law where hands are never tried out*: `told` +.241 / .206 / .193 (.112) in 27 packs, +.008 / -.004 / -.005 (.011) in 64 others.
+* *Plans that change on the way, kept and bettered*, *a habit that sees the place and its own last moves*, *plans thought out before they are tried*: even with the life of today in loops without a mind (+.02 (.12) to
+  +.10 (.08) spreads), so none was brought to a trial.

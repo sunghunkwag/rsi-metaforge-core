@@ -111,7 +111,7 @@ class Guest(Newcomer):
         if self.until is not None and p["windows"] >= self.until:
             p["looks"] = False
             if p["stays"]:
-                self.part(p)
+                self.go_apart(p)
         p["done"] = p["windows"] >= self.stretches
         if p["done"]:
             p["rests"] = None
