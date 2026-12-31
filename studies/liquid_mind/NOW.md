@@ -159,10 +159,12 @@ hands betters what makes the hands. `TRIALS.md` has all that was tried.
   Plans in pieces, habits, plans thought out beforehand, long tries that sway, gaits, moves that rise by themselves, hands that feel, whether they grow by an evolved law or are taught by thirty-two copies, and hands
   practised at home and remembered from visit to visit are even with the way of today, or too little ahead of it, in loops without a mind (`TRIALS.md`). What had been looked at last, that a body which is known goes
   through its plans in a law of motion practised at home before it tries any, went to a trial with the mind and is out: -.05 (.07) spreads a stretch in 48 worlds, for as many real moments as today. The next form is being
-  chosen. Three things are known for it. All that the earlier looks of a visit can tell of a hand is used by now, so what betters the hands has to come from other visits. Seeing ahead has stood still for a thousand
+  chosen. Four things are known for it. All that the earlier looks of a visit can tell of a hand is used by now, so what betters the hands has to come from other visits. Seeing ahead has stood still for a thousand
   updates while what is made of tries has grown, so more of the same lessons will not do. And instinct is dead: a newborn that was given nothing but the small laws of the hand does as well as the mind of chapter 4344 in
-  worlds never met (+.056 (.042) spreads a moment), and, with nothing tried out, in the 48 worlds in which the life has been most often (+.058 (.099) spreads a stretch, 22 ahead and 22 behind). So before a next form is
-  chosen the cause is looked for: whether the exact worth of tried hands, kept for good, teaches instinct a world that it comes back to, and after how many visits.
+  worlds never met (+.056 (.042) spreads a moment), and, with nothing tried out, in the 48 worlds in which the life has been most often (+.058 (.099) spreads a stretch, 22 ahead and 22 behind). And exact lessons do not
+  wake it: taught again and again by the real worth of all hands tried in up to 270 other worlds it leans no better in a world it has not seen, and taught by a world itself, for which four to eight visits are enough, it
+  leans better there but brings hardly more when it lives by itself (+.027 (.122) spreads a stretch). So what is being looked at now is a hand that learns from what it does itself, moment by moment, at the engines' own
+  speed.
 * *3. What stays when trying stops.* Read at every push, see above. In loops without a mind, in 29 bodies with joints, the hand that the sheet likes best keeps .55 (.10) of what trying brings, and a hand that feels and
   was taught by all copies .30 (.08).
 * Hope is left alone until something on recordings beats what came lately. What a new world costs is read at every push.

@@ -1140,3 +1140,12 @@ The same as the life has it, connections made by the weights of 100 updates befo
   +.247 (.093), the other +.189 (.090). So whatever the mind has won for acting lies in the small laws, which learn from what tried hands have really brought and are the same in every world. Instinct, the levels and the
   library add nothing to it that could be shown, not even where the mind has been hundreds of times. Counted out it could hardly be otherwise: 18,600 updates of 4,096 moments in some 1,670 worlds are eleven updates for
   each world, and a rule that learns from what came of its own moves needs hundreds of them for one world alone.
+* **Exact lessons, kept for good, do not make a hand of instinct.** The cause of that was looked for with 27,297 looks in 361 worlds, out of what was laid aside and out of the memories of three checkpoints: at each of
+  them it is known what every one of eight hands has really brought. The last layers of instinct, those by which it knows a finger, were taught by all of them again and again, and each of the 254 worlds in which there
+  was enough to ask was asked by a learner that had not seen it. *Other worlds* teach nothing that the sheet does not know: beside the mind of now, and with the word of the sheet, its leaning to the better hands changed
+  by -.118 (.021) | -.023 (.013) | +.002 (.008) | +.007 (.009) spreads after 16 | 64 | 256 | 270 worlds; by itself by -.147 (.032) | +.001 (.017) | +.067 (.014) | +.056 (.015). *The same world* does teach: in 96 visits
+  of three worlds, wired otherwise every time, by itself -.023 (.024) | +.052 (.017) | +.085 (.014) | +.108 (.010) after 1 | 4 | 8 | 24 other visits, with the sheet +.004 (.013) | +.054 (.009) | +.075 (.008) | +.066
+  (.006), at last ahead in 89 of the 96. One hand can hold the three worlds, but not 187 at once (with the sheet -.020 (.010) to -.027 (.012)); more layers, or all that the eye sees, are no better. But then these hands
+  were let live by themselves, nothing tried out, in 24 new visits of the three worlds: the hand taught by them brought +.027 (.122) spreads a stretch more than the mind of now, 15 ahead and 9 behind, the one taught by
+  187 worlds +.086 (.131), 14 and 10. To know the better hand at places to which trying has led is not yet to get to such places by oneself. It is not brought to a trial. To weigh the words of sheet and instinct by how
+  well each has told what came in this visit is worse, or changes nothing. Three of six worlds that had been recorded for this were lost by a mistake in the recorder, which is mended.
