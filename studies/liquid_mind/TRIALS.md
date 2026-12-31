@@ -1132,3 +1132,11 @@ The same as the life has it, connections made by the weights of 100 updates befo
   stretches alone, half as many in each, move it the same way: `leans` +.019 (.012), `foretells` +.025 (.026), `told` -.005 (.002). So, as far as these readings tell, a mind of this make sees by now what it can see ahead
   of worlds like these, and more of the same lessons will not make it see more. The life has also come to learn seldom, without anybody having decided it: some 1,060 updates in 200 chapters before chapter 3000 and 295
   since chapter 3200, every stretch .9 times on average and no longer three to four times, because trying hands out takes the machine.
+* **What the big net has learned does not reach the hand.** A newborn was made whose slow weights are those of a mind that has never lived, but for the small laws by which hands are tried out, weighed and taken (3,526 of
+  2,174,345 numbers): these are the ones of chapter 4344. Its library and its skills are empty. In the 64 worlds that the mind has never met, where hands are tried out as always, a moment brings the mind of now +.056
+  (.042) spreads more than this newborn, and the newborn +.592 (.069) more than hands by chance. Three quarters of the most that any of them brings there cost the mind of now 5,112 real moments, the newborn 4,383 and
+  chance 8,333 (now beside newborn +.222 (.161) doublings). And in the 48 worlds in which the life has been most often, three of each of sixteen families, some of them hundreds of times, where nothing is tried out and
+  the hand goes by itself: now beside newborn +.058 (.099) spreads a stretch, ahead in 22 and behind in 22 of the 45 in which something came, in the second half of the visits +.026 (.123); beside hands by chance the one
+  +.247 (.093), the other +.189 (.090). So whatever the mind has won for acting lies in the small laws, which learn from what tried hands have really brought and are the same in every world. Instinct, the levels and the
+  library add nothing to it that could be shown, not even where the mind has been hundreds of times. Counted out it could hardly be otherwise: 18,600 updates of 4,096 moments in some 1,670 worlds are eleven updates for
+  each world, and a rule that learns from what came of its own moves needs hundreds of them for one world alone.
