@@ -1,0 +1,308 @@
+{
+"forms": [
+{
+"kind": "course",
+"act": "lim / - f h v h",
+"symbol": "for v + z * h f z",
+"asked": 24,
+"answered": 17,
+"right": 17
+},
+{
+"kind": "course",
+"act": "lim / - v f h h",
+"symbol": "for v - z * h f z",
+"asked": 24,
+"answered": 17,
+"right": 17
+},
+{
+"kind": "course",
+"act": "lim / - f h f 0 h",
+"symbol": "for v + z * h f z",
+"asked": 24,
+"answered": 14,
+"right": 14
+},
+{
+"kind": "course",
+"act": "lim / - f 0 f h h",
+"symbol": "for v - z * h f z",
+"asked": 24,
+"answered": 14,
+"right": 14
+},
+{
+"kind": "course",
+"act": "lim / h - f h f 0",
+"symbol": "for v + z / h f z",
+"asked": 24,
+"answered": 10,
+"right": 10
+},
+{
+"kind": "course",
+"act": "lim / h - f 0 f h",
+"symbol": "for v - z / h f z",
+"asked": 24,
+"answered": 14,
+"right": 14
+},
+{
+"kind": "level",
+"act": "until 1 + z - w f z",
+"symbol": "until 1 + z - w f z",
+"asked": 24,
+"answered": 15,
+"right": 15
+},
+{
+"kind": "level",
+"act": "until 2 + z - w f z",
+"symbol": "until 2 + z - w f z",
+"asked": 24,
+"answered": 16,
+"right": 15
+},
+{
+"kind": "level",
+"act": "until pi + z - w f z",
+"symbol": "until pi + z - w f z",
+"asked": 24,
+"answered": 16,
+"right": 14
+},
+{
+"kind": "level",
+"act": "until w + z - w f z",
+"symbol": "until w + z - w f z",
+"asked": 24,
+"answered": 16,
+"right": 15
+},
+{
+"kind": "level",
+"act": "until v + z - w f z",
+"symbol": "until v + z - w f z",
+"asked": 24,
+"answered": 16,
+"right": 16
+},
+{
+"kind": "level",
+"act": "until 1 / * z w f z",
+"symbol": "until 1 / * z w f z",
+"asked": 24,
+"answered": 14,
+"right": 14
+},
+{
+"kind": "level",
+"act": "until 2 / * z w f z",
+"symbol": "until 2 / * z w f z",
+"asked": 24,
+"answered": 14,
+"right": 14
+},
+{
+"kind": "level",
+"act": "until pi / * z w f z",
+"symbol": "until pi / * z w f z",
+"asked": 24,
+"answered": 14,
+"right": 14
+},
+{
+"kind": "level",
+"act": "until w / * z w f z",
+"symbol": "until w / * z w f z",
+"asked": 24,
+"answered": 14,
+"right": 14
+},
+{
+"kind": "level",
+"act": "until v / * z w f z",
+"symbol": "until v / * z w f z",
+"asked": 24,
+"answered": 10,
+"right": 10
+},
+{
+"kind": "level",
+"act": "until 1 + z - f z w",
+"symbol": "until 1 + z - f z w",
+"asked": 24,
+"answered": 13,
+"right": 13
+},
+{
+"kind": "level",
+"act": "until 2 + z - f z w",
+"symbol": "until 2 + z - f z w",
+"asked": 24,
+"answered": 14,
+"right": 14
+},
+{
+"kind": "level",
+"act": "until pi + z - f z w",
+"symbol": "until pi + z - f z w",
+"asked": 24,
+"answered": 15,
+"right": 14
+},
+{
+"kind": "level",
+"act": "until w + z - f z w",
+"symbol": "until w + z - f z w",
+"asked": 24,
+"answered": 14,
+"right": 12
+},
+{
+"kind": "level",
+"act": "until v + z - f z w",
+"symbol": "until v + z - f z w",
+"asked": 24,
+"answered": 15,
+"right": 15
+},
+{
+"kind": "level",
+"act": "until 1 / * z f z w",
+"symbol": "until 1 / * z f z w",
+"asked": 24,
+"answered": 15,
+"right": 15
+},
+{
+"kind": "level",
+"act": "until 2 / * z f z w",
+"symbol": "until 2 / * z f z w",
+"asked": 24,
+"answered": 15,
+"right": 15
+},
+{
+"kind": "level",
+"act": "until pi / * z f z w",
+"symbol": "until pi / * z f z w",
+"asked": 24,
+"answered": 15,
+"right": 15
+},
+{
+"kind": "level",
+"act": "until w / * z f z w",
+"symbol": "until w / * z f z w",
+"asked": 24,
+"answered": 15,
+"right": 15
+},
+{
+"kind": "level",
+"act": "until v / * z f z w",
+"symbol": "until v / * z f z w",
+"asked": 24,
+"answered": 10,
+"right": 10
+},
+{
+"kind": "total",
+"act": "lim / f + v h h",
+"symbol": "from 0 + z * h f s",
+"asked": 24,
+"answered": 17,
+"right": 17
+},
+{
+"kind": "total",
+"act": "lim / f - v h h",
+"symbol": "from 0 - z * h f s",
+"asked": 24,
+"answered": 17,
+"right": 17
+}
+],
+"questions": {
+"level": {
+"11552": 0.95,
+"12162": 0.0,
+"13242": 0.7,
+"13574": 0.9,
+"13001": 0.7,
+"13011": 0.9,
+"11690": 1.0,
+"12165": 1.0,
+"12576": 0.85,
+"12679": 0.8,
+"12926": 1.0,
+"12929": 0.0,
+"13580": 1.0,
+"11661": 0.0,
+"13687": 1.0,
+"14209": 0.9,
+"12949": 0.6,
+"13416": 0.0,
+"11554": 0.75,
+"11578": 0.9,
+"11581": 0.0,
+"11648": 0.0,
+"14357": 0.0,
+"14451": 0.0
+},
+"course": {
+"11691": 1.0,
+"12950": 0.0,
+"13282": 1.0,
+"13532": 0.33,
+"13553": 1.0,
+"13733": 0.0,
+"13335": 1.0,
+"11662": 0.0,
+"11902": 1.0,
+"11979": 0.67,
+"13758": 0.0,
+"13926": 1.0,
+"13858": 0.0,
+"13897": 0.0,
+"13923": 1.0,
+"14178": 0.83,
+"14290": 0.67,
+"14452": 0.0,
+"12055": 0.83,
+"13685": 0.83,
+"14287": 0.5,
+"14396": 1.0,
+"14184": 0.67,
+"14254": 1.0
+},
+"total": {
+"13013": 1.0,
+"13576": 1.0,
+"13418": 1.0,
+"13689": 1.0,
+"11583": 1.0,
+"11748": 1.0,
+"11663": 1.0,
+"12167": 1.0,
+"11825": 1.0,
+"13354": 1.0,
+"14453": 0.0,
+"11580": 1.0,
+"12311": 1.0,
+"12434": 1.0,
+"11644": 0.0,
+"12210": 1.0,
+"13524": 1.0,
+"13586": 0.0,
+"12653": 0.0,
+"12806": 1.0,
+"14436": 0.0,
+"14445": 0.0,
+"13731": 1.0,
+"14442": 0.0
+}
+}
+}

@@ -334,7 +334,7 @@ class Bag:
         A = np.array(L.arity, np.int32)
         self.at = ctypes.c_void_p(lib().bag_new(ctypes.c_int(n), C.ctypes.data_as(ctypes.c_void_p), A.ctypes.data_as(ctypes.c_void_p), K.ctypes.data_as(ctypes.c_void_p), ctypes.c_long(cap), ctypes.c_int(most)))
         m = lib().bag_size(self.at)
-        self.full, self.n = m < 0, abs(m)
+        self.full, self.n, self.done = m < 0, abs(m), int(lib().bag_done(self.at))
 
     def count_next(self, inner: int, way: str, cap: int = 60_000_000) -> tuple:
         v = ctypes.c_long(0)

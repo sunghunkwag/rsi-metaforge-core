@@ -19,11 +19,10 @@ from rsi14.engine import lib
 WAYS = ("lim", "until", "for", "from")                            # only programs with a loop, or a limit, are looked for
 LEAVES = {"lim": "h w v", "until": "z h w v", "for": "z s h w v", "from": "z s h w v"}
 STARS = {"level": ("level: root", "level: odd root"), "course": ("course: curve",), "total": ("total: area",)}
-# What opens the kinds: pairs of an act and a symbol. f, -f, 1/f and -1/f say the same of a rate, each with a symbol of its own. The ones that turn a question round are found in the list itself (``Bag.turns_round``); each of them is its own symbol.
-PAIRS = {"course": [(("lim", "", a.replace("V", v)), ("for", "v", b)) for v in ("v", "f 0") for a, b in
-                    (("/ - f h V h", "+ z * h f z"), ("/ - V f h h", "- z * h f z"), ("/ h - f h V", "+ z / h f z"), ("/ h - V f h", "- z / h f z"))],
-         "total": [(("lim", "", a), ("from", "0", b)) for a, b in
-                   (("/ f + v h h", "+ z * h f s"), ("/ f - v h h", "- z * h f s"), ("/ h f + v h", "+ z / h f s"), ("/ h f - v h", "- z / h f s"))]}
+# What opens the kinds: pairs of an act and a symbol. f and -f say the same of a rate, each with a symbol of its own (1/f and -1/f do too, but h / (F(h) - v) is no limit for every F, and such programs are not in the lists). The programs that
+# turn a question round are found in the list itself (``Bag.turns_round``); each of them is its own symbol. Every form has been tried: byhand/forms.py.
+PAIRS = {"course": [(("lim", "", a.replace("V", v)), ("for", "v", b)) for v in ("v", "f 0") for a, b in (("/ - f h V h", "+ z * h f z"), ("/ - V f h h", "- z * h f z"))],
+         "total": [(("lim", "", a), ("from", "0", b)) for a, b in (("/ f + v h h", "+ z * h f s"), ("/ f - v h h", "- z * h f s"))]}
 KINDS = ("level", "course", "total")
 ENDS = {-2: "not asked", -1: "no program", 0: "no values", 1: "nothing new", 2: "loses a variable", 3: "stays open", 4: "answered"}
 PURSE = 12500
@@ -118,7 +117,7 @@ def found(kind: str, lot: int = 0) -> list:
     """The pair that the search finds: one of those that are right and cost the same, by lot."""
     if kind == "level":
         return [P.whole(*ROUND[lot % len(ROUND)])] * 2
-    return [P.whole(*x) for x in PAIRS[kind][lot % 4]]
+    return [P.whole(*x) for x in PAIRS[kind][lot % 2]]
 
 
 def language(before, setting: str, lot: int = 0) -> "P.Language":
@@ -140,22 +139,20 @@ def kept_in(trees: list, setting: str) -> "P.Language":
 
 # ---------------------------------------------------------------- the lists of a language, as far as they are needed
 def lists(L, top: int, cap: int = 25_000_000) -> dict:
-    """{way: (bag, programs that cost at most `top`, whole or cut off)}"""
+    """{way: (bag, programs that cost at most `top`, up to which cost none is missing)}"""
     out, inf = {}, 10 ** 6
     for way in WAYS:
         w = P.ID[way]
         own = int(L.C[0, w])
         row = lambda place: min(int(L.C[1 + 3 * w + place, s]) for s in range(L.nsym))
-        rest = top - own - (row(0) if way == "lim" else row(0) + row(1))
+        least = own + (row(0) if way == "lim" else row(0) + row(1))
+        rest = top - least
         if rest < 0:
             continue
         bag = L.bag(rest, cap, LEAVES[way])
         X = bag.programs(top, True, cap, (way,))
-        whole = not (bag.full or bag.lack)
-        if not whole:                                            # only what is listed without a gap counts
-            seen = int(X["total"].max()) if len(X) else 0
-            X = X[X["total"] < seen]
-        out[way] = (bag, X, whole)
+        upto = min(top, least + bag.done if bag.full else top, int(X["total"].max()) - 1 if bag.lack and len(X) else top)
+        out[way] = (bag, X[X["total"] <= upto], upto)            # only what is listed without a gap counts: up to this cost
     return out
 
 
@@ -256,7 +253,17 @@ def right_ones(L, Ls: dict, kind: str) -> list:
     return out
 
 
-def price(L, kind: str, questions, chain_mind, nact: int = 600, nans: int = 12, nsym: int = 150, seed: int = 1, Ls: dict | None = None) -> dict:
+SAMPLE = {"level": {"lim": 1500, "until": 1000, "for": 150, "from": 100}, "total": {"lim": 1500, "until": 1000, "for": 150, "from": 100}, "course": {"lim": 400, "until": 120, "for": 12, "from": 8}}      # programs by lot that are really tried as acts, on every question
+ASKED = {"level": 4, "total": 4, "course": 3}                    # questions of the kind, by lot from the 24 smallest: the same in all arms
+
+
+def questions_of(kind: str) -> list:
+    """By lot, of the 24 smallest stuck ones, from those on which at least half of the forms of the right pair are found with the purse of one try (byhand/forms.py)."""
+    good = [int(k) for k, v in json.load(open(RESULTS / "price_forms.json"))["questions"][kind].items() if v >= 0.5]
+    return [good[z] for z in np.random.default_rng([1414, KINDS.index(kind)]).permutation(len(good))[:ASKED[kind]]]
+
+
+def price(L, kind: str, questions, chain_mind, nans: int = 12, nsym: int = 150, seed: int = 1, Ls: dict | None = None) -> dict:
     """Units that the search pays until it has the right pair, by the order of byhand/PROTOCOL.md: cost by cost; acts of that cost, each answered one with the symbols that are cheaper, then the symbols of that cost on all that were answered. In the mean
     over the lot among programs of equal cost."""
     t0, rng = time.time(), np.random.default_rng(seed)
@@ -267,28 +274,29 @@ def price(L, kind: str, questions, chain_mind, nact: int = 600, nans: int = 12, 
     pairs = [(a, b) for a, b in pairs if max(a[2], b[2]) == last]
     acts = [a for a, _ in pairs]
     own = kind == "level"
-    lack = [w for w, (_, _, whole) in Ls.items() if not whole]
+    lack = [w for w, (_, _, upto) in Ls.items() if last is None or upto < last]
     below, at = {}, {}
     for w, (bag, X, _) in Ls.items():
         below[w], at[w] = (int((X["total"] < last).sum()), int((X["total"] == last).sum())) if last else (len(X), 0)
+    within = {w: below[w] + at[w] for w in Ls}                   # the lists are sorted: what stands behind the right pair is never tried
     out = {"cost": last, "right pairs": [(a[2], b[2], Ls[a[0]][0].text(Ls[a[0]][1][a[1]]), Ls[b[0]][0].text(Ls[b[0]][1][b[1]])) for a, b in pairs], "below": below, "at": at, "cut": lack}
     with C.mp.get_context("fork").Pool(C.cores()) as pool:
         per = {}
         for k in questions:
             jobs = []
             for w, (bag, X, _) in Ls.items():
-                n = len(X)
+                n = within[w]
                 if n:
-                    rows = np.sort(rng.permutation(n)[:nact]) if n > nact else np.arange(n)
+                    rows = np.sort(rng.permutation(n)[:SAMPLE[kind][w]])
                     jobs += [(w, rows[a:a + 10], k, seed) for a in range(0, len(rows), 10)]
             got, answered = {w: [] for w in Ls}, {w: [] for w in Ls}
             for w, a, b in pool.imap_unordered(_acts, [jobs[z] for z in rng.permutation(len(jobs))], chunksize=1):
                 got[w] += a
                 answered[w] += b
             A = {w: (float(np.mean([g[1] for g in v])), float(np.mean([g[2] for g in v])), len(v), int(sum(g[3] for g in v))) for w, v in got.items() if v}       # units a program, answered a program
-            wrong = [(x, A[x[0]][1] * len(Ls[x[0]][1]) / max(1, len(answered[x[0]]))) for w in answered for x in answered[w] if (x[0], x[1]) not in {a[:2] for a in acts}]
+            wrong = [(x, A[x[0]][1] * within[x[0]] / max(1, len(answered[x[0]]))) for w in answered for x in answered[w] if (x[0], x[1]) not in {a[:2] for a in acts}]
             some = [wrong[z] for z in rng.permutation(len(wrong))[:nans]]
-            rows = {w: np.sort(rng.permutation(len(X))[:nsym]) for w, (_, X, _) in Ls.items() if len(X)}
+            rows = {w: np.sort(rng.permutation(within[w])[:nsym]) for w in Ls if within[w]}
             Y = []
             for (act, u, right), (_, weight) in zip(pool.map(_symbols, [(x, k, seed, rows) for x, _ in some], chunksize=1), some):
                 if u is not None:
@@ -301,9 +309,21 @@ def price(L, kind: str, questions, chain_mind, nact: int = 600, nans: int = 12, 
             if last is None:
                 total = {"acts": Alo, "symbols": Wlo * Ylo}
             else:
-                new, nt = sum(own or a[2] == last for a, _ in pairs), sum(at.values())       # right acts that are only met at this cost; the others wait for their symbol
-                f = (nt + 1) / (new + 1) / max(1, nt)
-                total = {"acts": Alo + f * Aat, "symbols": (Wlo + f * Wat) * Ylo + (0 if own else Yat)} if new else {"acts": Alo, "symbols": Wlo * (Ylo + Yat / (len(pairs) + 1))}
+                waits = [] if own else [p for p in pairs if p[0][2] < last]          # right acts that were met before and only wait for their symbol
+                mine = (0.0, 0.0)
+                if not own:                                      # the symbols on the right act itself
+                    a, d = (waits or pairs)[0][0], W.law("curated", int(k)).d
+                    u = pool.apply(_symbols, (((a[0], a[1], d - 1, enter()["rows"][k]["solve"][0]), k, seed, rows),))[1]
+                    mine = tuple(sum(n(b, w) * float(v.mean()) for w, v in u.items()) for b in (below, at)) if u else (Ylo, Yat)
+                met = [p for p in pairs if own or p[1][2] < last]                     # right acts of this cost whose symbol is cheaper
+                nt = sum(at.values())
+                f = (nt + 1) / (len(met) + 1) / max(1, nt)
+                if waits:
+                    total = {"acts": Alo, "symbols": Wlo * (Ylo + Yat / (len(waits) + 1)) + mine[0] + mine[1] / 2}
+                elif met:
+                    total = {"acts": Alo + f * Aat, "symbols": (Wlo + f * Wat) * Ylo + mine[0]}
+                else:                                            # both cost the same
+                    total = {"acts": Alo + Aat, "symbols": (Wlo + Wat) * (Ylo + Yat / (len(pairs) + 1)) + mine[0] + mine[1] / 2}
             per[int(k)] = {**{z: float(v) for z, v in total.items()}, "price": float(sum(total.values())), "acts made": {w: A[w] for w in A}, "wrong answered": (float(Wlo), float(Wat)), "symbols on one": (float(Ylo), float(Yat)), "answers tried": len(Y), "symbols that fitted": sum(v[2] for v in Y)}
     return {**out, "whole": not lack and last is not None, "price": float(np.exp(np.mean([np.log(v["price"] + 1) for v in per.values()]))), "questions": per, "seconds": round(time.time() - t0)}
 
@@ -313,25 +333,19 @@ def free(Ls: dict) -> None:
         bag.free()
 
 
-def arms(chain: str, before, setting: str, lot: int, out: str, asked: int = 2, nact: int = 600) -> None:
+def arms(chain: str, before, setting: str, lot: int, out: str, kinds=KINDS) -> None:
     """The prices of the kinds that are not open yet, after those of `before`."""
     L, mind = language(before, setting, lot), mind_of(chain)[0]
-    rng = np.random.default_rng(1414)
-    for kind in [k for k in KINDS if k not in before]:
-        questions = [int(pile(kind)[z]) for z in rng.permutation(24)[:asked]] if kind else []
+    Ls = lists(L, max(max(cheapest(L, k)) for k in kinds if k not in before))
+    for kind in [k for k in kinds if k not in before]:
         c = max(cheapest(L, kind))
-        if arms.made is None or arms.made[0] is not L or arms.made[1] != c:
-            if arms.made:
-                free(arms.made[2])
-            arms.made = (L, c, lists(L, c))
-        r = price(L, kind, questions, mind, nact // 2 if kind == "course" else nact, Ls=arms.made[2])
+        r = price(L, kind, questions_of(kind), mind, Ls=Ls)
         row = {"chain": chain, "setting": setting, "before": list(before), "lot": lot, "kind": kind, "expected": c, "kept": [P.text_of(t) for t in L.kept], **r}
         with open(out, "a") as f:
             f.write(json.dumps(row) + "\n")
         say(**{k: v for k, v in row.items() if k not in ("questions", "kept", "right pairs")}, first=row["right pairs"][:1])
 
-
-arms.made = None
+    free(Ls)
 
 
 if __name__ == "__main__":
@@ -347,4 +361,4 @@ if __name__ == "__main__":
         say(**{k: v if not isinstance(v, dict) or "answered" not in v else {**v, "answered": v["answered"][:12], "n": len(v["answered"])} for k, v in r.items()})
     if what == "arms":
         chain, before, setting, lot, out = sys.argv[2], [x for x in sys.argv[3].split("+") if x != "nothing"], sys.argv[4], int(sys.argv[5]), sys.argv[6]
-        arms(chain, before, setting, lot, out)
+        arms(chain, before, setting, lot, out, sys.argv[7].split(",") if len(sys.argv) > 7 else KINDS)

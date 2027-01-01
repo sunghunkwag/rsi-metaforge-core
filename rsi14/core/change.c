@@ -90,7 +90,7 @@ static int prog_value(const Prog *p, const double *w, const double *v, Given *f,
         for (int i = 0; i < n; i++) { if (ACTS_STOP && NOW->left <= 0) { ALL out[r] = NAN; return (int)ceil(rounds + i); } if (moves) ALL s[r] = from[r] + i * h[r]; Row x; body_value(&p->body, z, s, h, w, v, f, who, x, y); memcpy(z, x, sizeof z); } rounds += (double)n * (R - done) / R;
         memcpy(T[k][0], z, sizeof z); int top = k < WIDE_ - 1 ? k : WIDE_ - 1;
         for (int l = 1; l <= top; l++) { double q = (double)STEPS[k] / STEPS[k - l] - 1; ALL T[k][l][r] = T[k][l - 1][r] + (T[k][l - 1][r] - T[k - 1][l - 1][r]) / q; }
-        if (ROUGHLY && (k == 3 || k == 5)) { int far = 0; ALL far += isfinite(ROUGHLY[r]) && !(fabs(T[k][top][r] - ROUGHLY[r]) <= (k == 3 ? 0.3 : 0.01) * fabs(ROUGHLY[r])); if (far > R / 4) { ALL out[r] = NAN; return (int)ceil(rounds); } }
+        if (ROUGHLY && (k == 3 || k == 5 || k == 8)) { int near_ = 0; ALL near_ += fabs(T[k][top][r] - ROUGHLY[r]) <= (k == 3 ? 0.3 : k == 5 ? 0.03 : 0.003) * fabs(ROUGHLY[r]); if (near_ < (k == 8 ? R / 4 : 2)) { ALL out[r] = NAN; return (int)ceil(rounds); } }      /* the rows with a short way to go come near first */
         if (k < 3) continue;
         done = 0; ALL { double d = fabs(T[k][top][r] - T[k][top - 1][r]); if (isfinite(d) && d < last[r]) { last[r] = d; out[r] = T[k][top][r]; off[r] = d; } if (last[r] <= 1e-7 * fabs(out[r]) || !isfinite(w[r]) || !isfinite(from[r]) || !isfinite(z0[r])) done++; }
     }

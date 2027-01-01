@@ -20,7 +20,7 @@ typedef struct {
     int nsym; int cost[PLACES][MOSTSYM]; int arity[MOSTSYM]; Kept kept[MOSTSYM];
     Node *node; double *val; long n, cap; uint64_t *seen; long mask;
     long *from[MOSTSYM], *to[MOSTSYM]; int top;                  /* nodes with this symbol on top and this inner cost */
-    int full;
+    int full, done;                                              /* done: up to this inner cost nothing is missing */
 } Bag;
 static double LEAF[9][N];
 static double given(int k, double x) { return k ? 0.7 * log(fabs(x) + 1.3) + 0.21 * x + 0.13 * sin(1.1 * x) + 0.9 : 1.9 * atan(0.8 * x + 0.35) + 0.05 * x * fabs(x) + 1.234; }
@@ -77,12 +77,13 @@ Bag *bag_new(int nsym, const int *cost, const int *arity, const Kept *kept, long
                     for (int t = 0; t < nsym; t++) { int m = C - c0[r] - k - c1[q] - l - c2[t]; if (m < 0) continue;
                         for (long i = B->from[r][k]; i < B->to[r][k] && !B->full; i++) for (long j = B->from[q][l]; j < B->to[q][l]; j++) for (long g = B->from[t][m]; g < B->to[t][m]; g++) { int has = B->node[i].has | B->node[j].has | B->node[g].has; const double *kid[3] = {B->val + i * N, B->val + j * N, B->val + g * N}; kept_value(K, kid, out, &has); put(B, s, (int)i, (int)j, (int)g, C, has, out); } } } }
         }
-        B->to[s][C] = B->n;
+        B->to[s][C] = B->n; if (!B->full && s == nsym - 1) B->done = C;
     }
     return B;
 }
 void bag_free(Bag *B) { for (int s = 0; s < B->nsym; s++) { free(B->from[s]); free(B->to[s]); } free(B->node); free(B->val); free(B->seen); free(B); }
 long bag_size(const Bag *B) { return B->full ? -B->n : B->n; }
+int bag_done(const Bag *B) { return B->done; }
 const Node *bag_nodes(const Bag *B) { return B->node; }
 const double *bag_values(const Bag *B) { return B->val; }
 
