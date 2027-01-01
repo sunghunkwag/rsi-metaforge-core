@@ -1,0 +1,32 @@
+{"chain": "wide_2", "in place": "root+total", "kind": "odd root", "purse": 100000.0, "found": 0.0, "asked": 64, "times": 3, "wrong": 0, "seconds": 1}
+{"chain": "wide_2", "in place": "root+total", "kind": "course", "purse": 100000.0, "found": 0.0, "asked": 150, "times": 3, "wrong": 0, "seconds": 51}
+{"chain": "wide_2", "in place": "root+course", "kind": "odd root", "purse": 100000.0, "found": 0.0, "asked": 64, "times": 3, "wrong": 0, "seconds": 1}
+{"chain": "wide_2", "in place": "root+course", "kind": "total", "purse": 100000.0, "found": 0.0, "asked": 73, "times": 3, "wrong": 0, "seconds": 7}
+{"chain": "wide_2", "in place": "root", "kind": "odd root", "purse": 100000.0, "found": 0.0, "asked": 64, "times": 3, "wrong": 0, "seconds": 1}
+{"chain": "wide_2", "in place": "root", "kind": "course", "purse": 100000.0, "found": 0.0, "asked": 150, "times": 3, "wrong": 0, "seconds": 51}
+{"chain": "wide_2", "in place": "root", "kind": "total", "purse": 100000.0, "found": 0.0, "asked": 73, "times": 3, "wrong": 0, "seconds": 8}
+{"chain": "wide_2", "in place": "total", "kind": "level", "purse": 100000.0, "found": 0.0, "asked": 151, "times": 3, "wrong": 0, "seconds": 3}
+{"chain": "wide_2", "in place": "total", "kind": "course", "purse": 100000.0, "found": 0.0, "asked": 150, "times": 3, "wrong": 0, "seconds": 56}
+{"chain": "wide_2", "in place": "course", "kind": "level", "purse": 100000.0, "found": 0.0, "asked": 151, "times": 3, "wrong": 0, "seconds": 3}
+{"chain": "wide_2", "in place": "course", "kind": "total", "purse": 100000.0, "found": 0.0, "asked": 73, "times": 3, "wrong": 0, "seconds": 8}
+{"chain": "wide_2", "in place": "level", "kind": "course", "purse": 100000.0, "found": 0.0, "asked": 150, "times": 3, "wrong": 0, "seconds": 432}
+{"chain": "wide_2", "in place": "level", "kind": "total", "purse": 100000.0, "found": 0.0, "asked": 73, "times": 3, "wrong": 0, "seconds": 9}
+{"chain": "wide_2", "in place": "root+total", "kind": "odd root", "purse": 10000000.0, "found": 0.0, "asked": 40, "times": 1, "wrong": 0, "seconds": 28}
+{"chain": "wide_2", "in place": "root+total", "kind": "course", "purse": 10000000.0, "found": 0.0, "asked": 40, "times": 1, "wrong": 0, "seconds": 91}
+{"chain": "wide_2", "in place": "root+course", "kind": "odd root", "purse": 10000000.0, "found": 0.0, "asked": 40, "times": 1, "wrong": 0, "seconds": 24}
+{"chain": "wide_2", "in place": "root+course", "kind": "total", "purse": 10000000.0, "found": 0.0, "asked": 40, "times": 1, "wrong": 0, "seconds": 77}
+{"chain": "wide_2", "in place": "total", "kind": "level", "purse": 10000000.0, "found": 0.0, "asked": 40, "times": 1, "wrong": 0, "seconds": 28}
+{"chain": "wide_2", "in place": "total", "kind": "course", "purse": 10000000.0, "found": 0.0, "asked": 40, "times": 1, "wrong": 0, "seconds": 101}
+{"chain": "wide_2", "in place": "course", "kind": "level", "purse": 10000000.0, "found": 0.0, "asked": 40, "times": 1, "wrong": 0, "seconds": 28}
+{"chain": "wide_2", "in place": "course", "kind": "total", "purse": 10000000.0, "found": 0.0, "asked": 40, "times": 1, "wrong": 0, "seconds": 63}
+{"chain": "wide_1", "in place": "root+total", "kind": "odd root", "purse": 100000.0, "found": 0.0, "asked": 64, "times": 3, "wrong": 0, "seconds": 1}
+{"chain": "wide_1", "in place": "root+total", "kind": "course", "purse": 100000.0, "found": 0.0, "asked": 150, "times": 3, "wrong": 0, "seconds": 16}
+{"chain": "wide_1", "in place": "root+course", "kind": "odd root", "purse": 100000.0, "found": 0.0, "asked": 64, "times": 3, "wrong": 0, "seconds": 1}
+{"chain": "wide_1", "in place": "root+course", "kind": "total", "purse": 100000.0, "found": 0.0, "asked": 73, "times": 3, "wrong": 0, "seconds": 4}
+{"chain": "wide_1", "in place": "root", "kind": "odd root", "purse": 100000.0, "found": 0.0, "asked": 64, "times": 3, "wrong": 0, "seconds": 1}
+{"chain": "wide_1", "in place": "root", "kind": "course", "purse": 100000.0, "found": 0.0, "asked": 150, "times": 3, "wrong": 0, "seconds": 14}
+{"chain": "wide_1", "in place": "root", "kind": "total", "purse": 100000.0, "found": 0.0, "asked": 73, "times": 3, "wrong": 0, "seconds": 4}
+{"chain": "wide_1", "in place": "total", "kind": "level", "purse": 100000.0, "found": 0.0, "asked": 151, "times": 3, "wrong": 0, "seconds": 2}
+{"chain": "wide_1", "in place": "total", "kind": "course", "purse": 100000.0, "found": 0.0, "asked": 150, "times": 3, "wrong": 0, "seconds": 23}
+{"chain": "wide_1", "in place": "course", "kind": "level", "purse": 100000.0, "found": 0.0, "asked": 151, "times": 3, "wrong": 0, "seconds": 2}
+{"chain": "wide_1", "in place": "course", "kind": "total", "purse": 100000.0, "found": 0.0, "asked": 73, "times": 3, "wrong": 0, "seconds": 4}

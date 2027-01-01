@@ -10,8 +10,12 @@ environments are published benchmark families from operations research and predi
 as data and scored against their published references; a third form, formal proof, reads the
 Metamath database `set.mm` and accepts a proof only if the checking rule of the language does.
 
-## Status (2026-12-23)
+## Status (2027-01-01)
 
+* **RSI-14 (2027-01-01, instructions 50 and 51): can a system lift its own ceiling, and then do it again? Not in this frame. Stopped before anything was built, by the order's own rule.** A new package, [`rsi14/`](rsi14/README.md), on the system that finds whole quantities by asking. The order asked first for a step by hand: play the perfect
+  system, open three kinds of questions that are shut for a chain at rest (nothing found with a hundred times the usual units), and measure what its own search would pay for each change, with and without those before it. The first opening, a raised limit and the symbol "the value at which this expression is nothing", costs half a million units.
+  The next one costs about 41 billion whether the first was found or not, and at least 1.2 billion if half of it is given away. Each opening for fewer units than the one before, as the order's test asks, cannot begin that way: what is cheap is found first, and it has little in common with what is dear. Measured on open quantities only, with one
+  rested chain; no sealed quantity was read. On a draft pull request, not merged.
 * **RSI-12 (2026-12-23, instruction 48): a system that improves what it improves itself with. Gate R3, the only thing that this repository calls recursive self-improvement, is passed by the rule of the plan, for the first time and by no more than the
   rule asks: in two of eight chains. It comes to rest after four levels; there is no take-off.** A new package, [`rsi12/`](rsi12/README.md). The system is given nothing but the values of a quantity, at points that it chooses, and finds out what the
   quantity is made of; the quantities are the rates of published models of living cells written out in full, with 2 to 300 variables. It finds its own rules for taking a question apart. The improver is the same system turned on itself: it explores, makes a
@@ -559,6 +563,8 @@ rsi11/                 RSI-11: a system that finds laws of nature and improves h
                        data/: 2,155 published laws; results/)
 rsi12/                 RSI-12: a system that improves what it improves itself with (README.md; PLAN.md; core/inquire.c; data/: 14,872 quantities of
                        published cell models; results/)
+rsi14/                 RSI-14: can a system lift its own ceiling? stopped after the step by hand (README.md; byhand/: PROTOCOL.md, README.md,
+                       results/; core/inquire.c; data/)
 studies/               development studies outside the rsi6 package (recursive_optimizer/)
 latent/                Track B: latent-space reasoning around one small recursive network without attention
                        (PyTorch, CPU; ARCHITECTURE.md)

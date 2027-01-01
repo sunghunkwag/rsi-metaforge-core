@@ -1,0 +1,9 @@
+after a level on the other road 0 ['until 1 + z f z'] [1, 22, 129, 232, 60, 0] {} 0.4
+after a level on the other road 1 ['until 1 - z f z'] [1, 22, 129, 232, 60, 0] {} 0.4
+after a course 0 ['lim / - f h v h', 'for v + z * h f z'] [2, 53, 453, 1788, 4049, 5981] {'level': {'shell': 3, 'expected position': 1402, 'right ones in it': 1}, 'total symbol': {'shell': 3, 'expected position': 1402, 'right ones in it': 1}} 4.2
+after a course 1 ['lim / - v f h h', 'for v - z * h f z'] [2, 53, 457, 1880, 4380, 6472] {'level': {'shell': 3, 'expected position': 1452, 'right ones in it': 1}, 'total symbol': {'shell': 3, 'expected position': 1452, 'right ones in it': 1}} 4.2
+after a total 0 ['lim / f + v h h', 'from 0 + z * h f s'] [2, 44, 312, 1190, 3043, 5498] {'course symbol': {'shell': 3, 'expected position': 954, 'right ones in it': 1}, 'level': {'shell': 5, 'expected position': 5508, 'right ones in it': 5}} 4.4
+after a total 2 ['lim / f - v h h', 'from 0 - z * h f s'] [2, 43, 325, 1252, 3111, 5803] {'course symbol': {'shell': 3, 'expected position': 996, 'right ones in it': 1}, 'level': {'shell': 5, 'expected position': 5700, 'right ones in it': 5}} 4.9
+after a level 0 ['until 1 + z - w f z'] [1, 32, 339, 1736, 4738, 6656] {'course symbol': {'shell': 4, 'expected position': 4478, 'right ones in it': 1}, 'total symbol': {'shell': 5, 'expected position': 10174, 'right ones in it': 1}} 3.5
+after a level 1 ['until pi / * z w f z'] [1, 31, 313, 1506, 3888, 5406] {} 3.4
+after a level 2 ['until v + z - f z w'] [1, 31, 355, 1867, 4825, 6416] {'course symbol': {'shell': 3, 'expected position': 1321, 'right ones in it': 1}, 'total symbol': {'shell': 5, 'expected position': 10288, 'right ones in it': 1}} 3.6

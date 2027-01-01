@@ -38,7 +38,7 @@ A change is a pair: an **act** makes a simpler question G out of the question F,
 | course* | for ever smaller h: `(F(h) - v) / h`: how fast it starts | FOR the time w, from v: `z + h * G(z)` |
 | total* | for ever smaller h: `F(v + h) / h`: how much goes through at v | FROM v TO w, from 0: `z + h * G(s)` |
 
-None of the three opens anything of the other two kinds (0 of 480 tries): by the letter of the rule they are three kinds. But course* and total* are near relatives, and count as one here.
+None of the three opens anything of the other two kinds (0 of 480 tries; made again and saved later the same day, results/across.jsonl): by the letter of the rule they are three kinds. But course* and total* are near relatives, and count as one here.
 
 **What the forms open**, percent of the whole kind found with 100,000 units (body first, in reading order; `g` is the answer with the other variable put at what follows):
 
@@ -163,7 +163,7 @@ Nothing above is changed: not the kinds, not the settings, not the order, not th
   hold the question at a place, which is the reason given above for leaving out programs without a loop, and came into the list by a fault of the session's); with the same simpler question charged with symbols only once (*asked once*); and both. If these
   do not lie on the same side of a third as *all*, that is told, and the answer to A is not called firm. B stays as it is.
   What had been seen of this count when it was written down: two totals after the other road (1.5e10 and 1.6e11 units) and one from nothing (1.3e10).
-* **The third step, counted the same way** (17:05 UTC; byhand/arms_4.json). By the letter of the order level, course and total are three kinds, and it asks for the price of each with and without those before it. So the last one is counted too: a course after
+* **The third step, counted the same way** (17:01 UTC; byhand/arms_4.json). By the letter of the order level, course and total are three kinds, and it asks for the price of each with and without those before it. So the last one is counted too: a course after
   the other road and a total, and a total after the other road and a course. It has no vote, because the two are near relatives and count as one kind in what is decided. Of the third run one arm was in by then (a course after the other road, one question:
   3.4e11 units). Also tried by then, on the computer of the session: the symbol of the other road as the search finds it, instead of the session's routine for a root (byhand/powers.py); whether any relation at all closes for a course or a total
   (byhand/relations.py); and what an act must cost at the very least (byhand/floor.py).

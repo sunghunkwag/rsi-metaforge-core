@@ -1,0 +1,1906 @@
+{
+ "from nothing": {
+  "level": {
+   "units": 47100000000.0,
+   "lives": 94.1,
+   "bits": 36.25,
+   "draws": 3,
+   "each draw": [
+    74800000000.0,
+    54800000000.0,
+    47400000000.0
+   ],
+   "acts first": 47100000000.0,
+   "symbols first": 688000000000.0,
+   "draws pooled": 56700000000.0,
+   "wrong answers pooled": 155000000000.0,
+   "questions": [
+    25500000000.0,
+    31700000000.0,
+    42100000000.0,
+    43600000000.0,
+    50500000000.0,
+    67500000000.0,
+    220000000000.0,
+    289000000000.0
+   ]
+  },
+  "course": {
+   "units": 21100000000.0,
+   "lives": 42.1,
+   "bits": 36.25,
+   "draws": 5,
+   "each draw": [
+    34700000000.0,
+    20400000000.0,
+    20700000000.0,
+    22100000000.0,
+    21700000000.0
+   ],
+   "acts first": 1210000000000.0,
+   "symbols first": 21100000000.0,
+   "draws pooled": 140000000000.0,
+   "wrong answers pooled": 351000000000.0,
+   "questions": [
+    14900000000.0,
+    17100000000.0,
+    19800000000.0,
+    20500000000.0,
+    21600000000.0,
+    22300000000.0,
+    82600000000.0,
+    1640000000000.0
+   ]
+  },
+  "total": {
+   "units": 30600000000.0,
+   "lives": 61.2,
+   "bits": 36.25,
+   "draws": 5,
+   "each draw": [
+    49000000000.0,
+    14200000000.0,
+    146000000000.0,
+    23300000000.0,
+    22000000000.0
+   ],
+   "acts first": 873000000000.0,
+   "symbols first": 30600000000.0,
+   "draws pooled": 68200000000.0,
+   "wrong answers pooled": 156000000000.0,
+   "questions": [
+    8110000000.0,
+    8330000000.0,
+    10600000000.0,
+    20000000000.0,
+    41300000000.0,
+    58500000000.0,
+    71500000000.0,
+    198000000000.0
+   ]
+  }
+ },
+ "the other road": {
+  "nothing": {
+   "units": 493000.0,
+   "lives": 0.000985,
+   "bits": 27.25,
+   "questions": [
+    451000.0,
+    453000.0,
+    478000.0,
+    492000.0,
+    493000.0,
+    497000.0,
+    500000.0,
+    635000.0
+   ]
+  },
+  "course 0": {
+   "units": 436000.0,
+   "lives": 0.000871,
+   "bits": 28.75,
+   "questions": [
+    406000.0,
+    413000.0,
+    426000.0,
+    431000.0,
+    440000.0,
+    441000.0,
+    441000.0,
+    695000.0
+   ]
+  },
+  "course 1": {
+   "units": 429000.0,
+   "lives": 0.000858,
+   "bits": 28.75,
+   "questions": [
+    392000.0,
+    398000.0,
+    406000.0,
+    428000.0,
+    431000.0,
+    431000.0,
+    432000.0,
+    505000.0
+   ]
+  },
+  "total 0": {
+   "units": 479000.0,
+   "lives": 0.000957,
+   "bits": 28.75,
+   "questions": [
+    444000.0,
+    451000.0,
+    469000.0,
+    472000.0,
+    485000.0,
+    486000.0,
+    486000.0,
+    783000.0
+   ]
+  },
+  "total 1": {
+   "units": 479000.0,
+   "lives": 0.000957,
+   "bits": 28.75,
+   "questions": [
+    444000.0,
+    451000.0,
+    469000.0,
+    472000.0,
+    485000.0,
+    486000.0,
+    486000.0,
+    783000.0
+   ]
+  },
+  "level 0": {
+   "units": 1680000.0,
+   "lives": 0.00336,
+   "bits": 28.5,
+   "questions": [
+    1470000.0,
+    1470000.0,
+    1500000.0,
+    1680000.0,
+    1680000.0,
+    1690000.0,
+    1700000.0,
+    2140000.0
+   ]
+  },
+  "level 1": {
+   "units": 1590000.0,
+   "lives": 0.00318,
+   "bits": 28.5,
+   "questions": [
+    1370000.0,
+    1390000.0,
+    1410000.0,
+    1590000.0,
+    1590000.0,
+    1590000.0,
+    1590000.0,
+    2010000.0
+   ]
+  }
+ },
+ "after": [
+  {
+   "setting": "open",
+   "before": "course",
+   "kind": "level",
+   "bits": 33.5,
+   "histories": 2,
+   "draws": 6,
+   "units": 15100000000.0,
+   "times nothing": 0.35,
+   "at most a third": 3,
+   "of": 8,
+   "each history": {
+    "0": 0.39,
+    "1": 0.33
+   },
+   "acts first": 0.35,
+   "symbols first": 0.28,
+   "questions": [
+    0.14,
+    0.3,
+    0.32,
+    0.34,
+    0.36,
+    0.39,
+    0.49,
+    1.14
+   ],
+   "draws pooled": {
+    "units": 16400000000.0,
+    "times nothing": 0.35,
+    "at most a third": 4
+   },
+   "wrong answers pooled": {
+    "units": 38800000000.0,
+    "times nothing": 0.27,
+    "at most a third": 7
+   }
+  },
+  {
+   "setting": "open",
+   "before": "course",
+   "kind": "total",
+   "bits": 33.5,
+   "histories": 2,
+   "draws": 2,
+   "units": 90500000000.0,
+   "times nothing": 3.93,
+   "at most a third": 0,
+   "of": 8,
+   "each history": {
+    "0": 3.63,
+    "1": 3.4
+   },
+   "acts first": 0.1,
+   "symbols first": 39.6,
+   "questions": [
+    0.46,
+    0.58,
+    1.82,
+    2.18,
+    5.67,
+    5.94,
+    10.39,
+    11.25
+   ],
+   "draws pooled": {
+    "units": 90500000000.0,
+    "times nothing": 1.45,
+    "at most a third": 1
+   },
+   "wrong answers pooled": {
+    "units": 99300000000.0,
+    "times nothing": 0.71,
+    "at most a third": 0
+   }
+  },
+  {
+   "setting": "open",
+   "before": "course+total",
+   "kind": "level",
+   "bits": 33.5,
+   "histories": 4,
+   "draws": 4,
+   "units": 30800000000.0,
+   "times nothing": 0.65,
+   "at most a third": 0,
+   "of": 8,
+   "each history": {
+    "0": 0.47,
+    "1": 0.86,
+    "2": 0.83,
+    "3": 0.45
+   },
+   "acts first": 0.65,
+   "symbols first": 0.61,
+   "questions": [
+    0.46,
+    0.53,
+    0.53,
+    0.64,
+    0.66,
+    0.66,
+    1.32,
+    1.65
+   ],
+   "draws pooled": {
+    "units": 30800000000.0,
+    "times nothing": 0.58,
+    "at most a third": 0
+   },
+   "wrong answers pooled": {
+    "units": 71000000000.0,
+    "times nothing": 0.53,
+    "at most a third": 1
+   }
+  },
+  {
+   "setting": "open",
+   "before": "level",
+   "kind": "course",
+   "bits": 38.0,
+   "histories": 4,
+   "draws": 4,
+   "units": 2280000000000.0,
+   "times nothing": 60.99,
+   "at most a third": 0,
+   "of": 8,
+   "each history": {
+    "0": 2.98,
+    "1": 60.11,
+    "2": 2.8,
+    "3": 60.11
+   },
+   "acts first": 4.48,
+   "symbols first": 60.99,
+   "questions": [
+    2.37,
+    2.69,
+    3.63,
+    4.96,
+    117.02,
+    131.13,
+    420.94,
+    1162.96
+   ],
+   "draws pooled": {
+    "units": 2280000000000.0,
+    "times nothing": 8.63,
+    "at most a third": 1
+   },
+   "wrong answers pooled": {
+    "units": 12500000000000.0,
+    "times nothing": 41.76,
+    "at most a third": 0
+   }
+  },
+  {
+   "setting": "open",
+   "before": "level",
+   "kind": "total",
+   "bits": 38.0,
+   "histories": 4,
+   "draws": 4,
+   "units": 435000000000.0,
+   "times nothing": 8.43,
+   "at most a third": 0,
+   "of": 8,
+   "each history": {
+    "0": 14.79,
+    "1": 4.5,
+    "2": 41.31,
+    "3": 4.5
+   },
+   "acts first": 4.14,
+   "symbols first": 8.43,
+   "questions": [
+    2.83,
+    2.99,
+    3.01,
+    7.17,
+    9.7,
+    18.97,
+    148.28,
+    221.82
+   ],
+   "draws pooled": {
+    "units": 435000000000.0,
+    "times nothing": 6.25,
+    "at most a third": 0
+   },
+   "wrong answers pooled": {
+    "units": 1600000000000.0,
+    "times nothing": 11.32,
+    "at most a third": 0
+   }
+  },
+  {
+   "setting": "open",
+   "before": "level+course",
+   "kind": "total",
+   "bits": 33.5,
+   "histories": 2,
+   "draws": 2,
+   "units": 145000000000.0,
+   "times nothing": 6.64,
+   "at most a third": 0,
+   "of": 8,
+   "each history": {
+    "0": 6.88,
+    "1": 5.2
+   },
+   "acts first": 0.13,
+   "symbols first": 112.5,
+   "questions": [
+    0.53,
+    1.21,
+    2.27,
+    3.82,
+    9.47,
+    10.41,
+    22.11,
+    25.15
+   ],
+   "draws pooled": {
+    "units": 145000000000.0,
+    "times nothing": 1.96,
+    "at most a third": 0
+   },
+   "wrong answers pooled": {
+    "units": 161000000000.0,
+    "times nothing": 1.02,
+    "at most a third": 0
+   }
+  },
+  {
+   "setting": "open",
+   "before": "level+total",
+   "kind": "course",
+   "bits": 28.75,
+   "histories": 2,
+   "draws": 2,
+   "units": 3680000000.0,
+   "times nothing": 0.18,
+   "at most a third": 8,
+   "of": 8,
+   "each history": {
+    "0": 0.18,
+    "1": 0.18
+   },
+   "acts first": 0.0,
+   "symbols first": 0.25,
+   "questions": [
+    0.0,
+    0.04,
+    0.17,
+    0.18,
+    0.18,
+    0.2,
+    0.2,
+    0.21
+   ],
+   "draws pooled": {
+    "units": 3680000000.0,
+    "times nothing": 0.02,
+    "at most a third": 8
+   },
+   "wrong answers pooled": {
+    "units": 3570000000.0,
+    "times nothing": 0.01,
+    "at most a third": 8
+   }
+  },
+  {
+   "setting": "open",
+   "before": "root",
+   "kind": "course",
+   "bits": 33.25,
+   "histories": 2,
+   "draws": 6,
+   "units": 94600000000.0,
+   "times nothing": 2.09,
+   "at most a third": 1,
+   "of": 8,
+   "each history": {
+    "0": 1.11,
+    "1": 1.0
+   },
+   "acts first": 0.08,
+   "symbols first": 2.09,
+   "questions": [
+    0.18,
+    0.54,
+    0.99,
+    2.03,
+    2.15,
+    7.72,
+    8.48,
+    15.77
+   ],
+   "draws pooled": {
+    "units": 93700000000.0,
+    "times nothing": 0.72,
+    "at most a third": 2
+   },
+   "wrong answers pooled": {
+    "units": 139000000000.0,
+    "times nothing": 0.38,
+    "at most a third": 3
+   }
+  },
+  {
+   "setting": "open",
+   "before": "root",
+   "kind": "level",
+   "bits": 33.25,
+   "histories": 2,
+   "draws": 4,
+   "units": 3320000000.0,
+   "times nothing": 0.07,
+   "at most a third": 8,
+   "of": 8,
+   "each history": {
+    "0": 0.08,
+    "1": 0.06
+   },
+   "acts first": 0.07,
+   "symbols first": 0.03,
+   "questions": [
+    0.02,
+    0.02,
+    0.06,
+    0.07,
+    0.07,
+    0.08,
+    0.09,
+    0.1
+   ],
+   "draws pooled": {
+    "units": 3620000000.0,
+    "times nothing": 0.06,
+    "at most a third": 8
+   },
+   "wrong answers pooled": {
+    "units": 3850000000.0,
+    "times nothing": 0.03,
+    "at most a third": 8
+   }
+  },
+  {
+   "setting": "open",
+   "before": "root",
+   "kind": "total",
+   "bits": 33.25,
+   "histories": 2,
+   "draws": 6,
+   "units": 33600000000.0,
+   "times nothing": 2.02,
+   "at most a third": 1,
+   "of": 8,
+   "each history": {
+    "0": 1.76,
+    "1": 2.29
+   },
+   "acts first": 0.06,
+   "symbols first": 2.02,
+   "questions": [
+    0.28,
+    0.35,
+    0.38,
+    1.54,
+    2.51,
+    4.78,
+    5.73,
+    8.56
+   ],
+   "draws pooled": {
+    "units": 37000000000.0,
+    "times nothing": 0.73,
+    "at most a third": 2
+   },
+   "wrong answers pooled": {
+    "units": 90100000000.0,
+    "times nothing": 0.55,
+    "at most a third": 0
+   }
+  },
+  {
+   "setting": "open",
+   "before": "root+level",
+   "kind": "course",
+   "bits": 33.5,
+   "histories": 2,
+   "draws": 4,
+   "units": 124000000000.0,
+   "times nothing": 2.78,
+   "at most a third": 0,
+   "of": 8,
+   "each history": {
+    "0": 1.94,
+    "1": 3.73
+   },
+   "acts first": 0.12,
+   "symbols first": 2.78,
+   "questions": [
+    0.62,
+    1.03,
+    1.77,
+    1.82,
+    3.74,
+    7.6,
+    45.53,
+    70.05
+   ],
+   "draws pooled": {
+    "units": 183000000000.0,
+    "times nothing": 1.16,
+    "at most a third": 2
+   },
+   "wrong answers pooled": {
+    "units": 587000000000.0,
+    "times nothing": 1.67,
+    "at most a third": 0
+   }
+  },
+  {
+   "setting": "open",
+   "before": "root+level",
+   "kind": "total",
+   "bits": 33.5,
+   "histories": 2,
+   "draws": 4,
+   "units": 137000000000.0,
+   "times nothing": 4.04,
+   "at most a third": 0,
+   "of": 8,
+   "each history": {
+    "0": 3.78,
+    "1": 2.69
+   },
+   "acts first": 0.16,
+   "symbols first": 4.04,
+   "questions": [
+    0.74,
+    1.02,
+    1.68,
+    3.43,
+    4.65,
+    14.57,
+    15.61,
+    36.1
+   ],
+   "draws pooled": {
+    "units": 143000000000.0,
+    "times nothing": 1.69,
+    "at most a third": 0
+   },
+   "wrong answers pooled": {
+    "units": 265000000000.0,
+    "times nothing": 1.63,
+    "at most a third": 0
+   }
+  },
+  {
+   "setting": "open",
+   "before": "root+level+course",
+   "kind": "total",
+   "bits": 33.5,
+   "histories": 2,
+   "draws": 2,
+   "units": 122000000000.0,
+   "times nothing": 8.23,
+   "at most a third": 0,
+   "of": 8,
+   "each history": {
+    "0": 9.3,
+    "1": 6.33
+   },
+   "acts first": 0.15,
+   "symbols first": 67.2,
+   "questions": [
+    0.54,
+    2.04,
+    2.16,
+    7.13,
+    9.33,
+    10.85,
+    11.83,
+    13.34
+   ],
+   "draws pooled": {
+    "units": 122000000000.0,
+    "times nothing": 2.64,
+    "at most a third": 0
+   },
+   "wrong answers pooled": {
+    "units": 165000000000.0,
+    "times nothing": 1.17,
+    "at most a third": 0
+   }
+  },
+  {
+   "setting": "open",
+   "before": "root+level+total",
+   "kind": "course",
+   "bits": 28.75,
+   "histories": 1,
+   "draws": 1,
+   "units": 4230000000.0,
+   "times nothing": 0.21,
+   "at most a third": 8,
+   "of": 8,
+   "each history": {
+    "0": 0.21
+   },
+   "acts first": 0.0,
+   "symbols first": 0.21,
+   "questions": [
+    0.0,
+    0.05,
+    0.18,
+    0.2,
+    0.21,
+    0.22,
+    0.26,
+    0.26
+   ],
+   "draws pooled": {
+    "units": 4230000000.0,
+    "times nothing": 0.03,
+    "at most a third": 8
+   },
+   "wrong answers pooled": {
+    "units": 4070000000.0,
+    "times nothing": 0.01,
+    "at most a third": 8
+   }
+  },
+  {
+   "setting": "open",
+   "before": "total",
+   "kind": "course",
+   "bits": 28.75,
+   "histories": 2,
+   "draws": 2,
+   "units": 3030000000.0,
+   "times nothing": 0.14,
+   "at most a third": 8,
+   "of": 8,
+   "each history": {
+    "0": 0.15,
+    "2": 0.14
+   },
+   "acts first": 0.0,
+   "symbols first": 0.17,
+   "questions": [
+    0.0,
+    0.03,
+    0.13,
+    0.14,
+    0.14,
+    0.15,
+    0.15,
+    0.16
+   ],
+   "draws pooled": {
+    "units": 3030000000.0,
+    "times nothing": 0.02,
+    "at most a third": 8
+   },
+   "wrong answers pooled": {
+    "units": 2760000000.0,
+    "times nothing": 0.01,
+    "at most a third": 8
+   }
+  },
+  {
+   "setting": "open",
+   "before": "total",
+   "kind": "level",
+   "bits": 33.5,
+   "histories": 2,
+   "draws": 6,
+   "units": 15600000000.0,
+   "times nothing": 0.31,
+   "at most a third": 4,
+   "of": 8,
+   "each history": {
+    "0": 0.31,
+    "2": 0.32
+   },
+   "acts first": 0.31,
+   "symbols first": 0.23,
+   "questions": [
+    0.14,
+    0.16,
+    0.25,
+    0.27,
+    0.35,
+    0.36,
+    0.54,
+    1.04
+   ],
+   "draws pooled": {
+    "units": 14900000000.0,
+    "times nothing": 0.28,
+    "at most a third": 5
+   },
+   "wrong answers pooled": {
+    "units": 28300000000.0,
+    "times nothing": 0.19,
+    "at most a third": 8
+   }
+  },
+  {
+   "setting": "open and own",
+   "before": "course",
+   "kind": "level",
+   "bits": 29.5,
+   "histories": 2,
+   "draws": 2,
+   "units": 1170000000000.0,
+   "times nothing": 22.55,
+   "at most a third": 0,
+   "of": 8,
+   "each history": {
+    "0": 25.69,
+    "1": 23.02
+   },
+   "acts first": 22.55,
+   "symbols first": 1.78,
+   "questions": [
+    13.43,
+    21.27,
+    21.41,
+    22.41,
+    22.7,
+    27.33,
+    41.78,
+    707.83
+   ],
+   "draws pooled": {
+    "units": 1170000000000.0,
+    "times nothing": 23.43,
+    "at most a third": 0
+   },
+   "wrong answers pooled": {
+    "units": 5190000000000.0,
+    "times nothing": 32.88,
+    "at most a third": 0
+   }
+  },
+  {
+   "setting": "open and own",
+   "before": "course+total",
+   "kind": "level",
+   "bits": 32.0,
+   "histories": 2,
+   "draws": 2,
+   "units": 39800000000000.0,
+   "times nothing": 321.53,
+   "at most a third": 0,
+   "of": 8,
+   "each history": {
+    "0": 109.98,
+    "3": 267.29
+   },
+   "acts first": 321.53,
+   "symbols first": 16.44,
+   "questions": [
+    70.13,
+    83.76,
+    91.16,
+    300.71,
+    342.35,
+    638.84,
+    866.43,
+    4035.75
+   ],
+   "draws pooled": {
+    "units": 39800000000000.0,
+    "times nothing": 271.94,
+    "at most a third": 0
+   },
+   "wrong answers pooled": {
+    "units": 52800000000000.0,
+    "times nothing": 339.97,
+    "at most a third": 0
+   }
+  },
+  {
+   "setting": "open and own",
+   "before": "level",
+   "kind": "course",
+   "bits": 35.25,
+   "a lower bound": true,
+   "histories": 2,
+   "draws": 2,
+   "units": 304000000000.0,
+   "times nothing": 14.45,
+   "at most a third": 0,
+   "of": 8,
+   "each history": {
+    "0": 11.43,
+    "2": 17.5
+   },
+   "acts first": 0.27,
+   "symbols first": 14.45,
+   "questions": [
+    1.48,
+    8.0,
+    14.14,
+    14.17,
+    14.73,
+    14.74,
+    15.31,
+    15.94
+   ],
+   "draws pooled": {
+    "units": 304000000000.0,
+    "times nothing": 1.8,
+    "at most a third": 0
+   },
+   "wrong answers pooled": {
+    "units": 607000000000.0,
+    "times nothing": 1.72,
+    "at most a third": 0
+   }
+  },
+  {
+   "setting": "open and own",
+   "before": "level+course",
+   "kind": "total",
+   "bits": 31.75,
+   "a lower bound": true,
+   "histories": 1,
+   "draws": 1,
+   "units": 21300000000000.0,
+   "times nothing": 351.7,
+   "at most a third": 0,
+   "of": 8,
+   "each history": {
+    "0": 351.7
+   },
+   "acts first": 11.4,
+   "symbols first": 383.15,
+   "questions": [
+    91.69,
+    196.82,
+    283.35,
+    328.37,
+    375.03,
+    507.53,
+    1221.1,
+    3917.27
+   ],
+   "draws pooled": {
+    "units": 21300000000000.0,
+    "times nothing": 220.84,
+    "at most a third": 0
+   },
+   "wrong answers pooled": {
+    "units": 26700000000000.0,
+    "times nothing": 189.98,
+    "at most a third": 0
+   }
+  },
+  {
+   "setting": "open and own",
+   "before": "level+total",
+   "kind": "course",
+   "bits": 27.5,
+   "histories": 1,
+   "draws": 1,
+   "units": 121000000000.0,
+   "times nothing": 4.76,
+   "at most a third": 0,
+   "of": 8,
+   "each history": {
+    "0": 4.76
+   },
+   "acts first": 0.15,
+   "symbols first": 4.77,
+   "questions": [
+    1.33,
+    1.66,
+    4.29,
+    4.69,
+    4.82,
+    4.9,
+    11.76,
+    81.2
+   ],
+   "draws pooled": {
+    "units": 121000000000.0,
+    "times nothing": 1.21,
+    "at most a third": 0
+   },
+   "wrong answers pooled": {
+    "units": 521000000000.0,
+    "times nothing": 1.54,
+    "at most a third": 0
+   }
+  },
+  {
+   "setting": "open and own",
+   "before": "root",
+   "kind": "course",
+   "bits": 36.0,
+   "a lower bound": true,
+   "histories": 2,
+   "draws": 2,
+   "units": 455000000000.0,
+   "times nothing": 21.63,
+   "at most a third": 0,
+   "of": 8,
+   "each history": {
+    "0": 23.82,
+    "1": 18.59
+   },
+   "acts first": 0.6,
+   "symbols first": 21.63,
+   "questions": [
+    9.23,
+    20.15,
+    20.52,
+    20.9,
+    22.36,
+    22.93,
+    25.86,
+    225.03
+   ],
+   "draws pooled": {
+    "units": 455000000000.0,
+    "times nothing": 4.88,
+    "at most a third": 0
+   },
+   "wrong answers pooled": {
+    "units": 48800000000000.0,
+    "times nothing": 150.05,
+    "at most a third": 0
+   }
+  },
+  {
+   "setting": "open and own",
+   "before": "root",
+   "kind": "level",
+   "bits": 17.5,
+   "histories": 2,
+   "draws": 2,
+   "units": 12300000.0,
+   "times nothing": 0.0,
+   "at most a third": 8,
+   "of": 8,
+   "each history": {
+    "0": 0.0,
+    "1": 0.0
+   },
+   "acts first": 0.0,
+   "symbols first": 0.0,
+   "questions": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "draws pooled": {
+    "units": 12300000.0,
+    "times nothing": 0.0,
+    "at most a third": 8
+   },
+   "wrong answers pooled": {
+    "units": 12600000.0,
+    "times nothing": 0.0,
+    "at most a third": 8
+   }
+  },
+  {
+   "setting": "open and own",
+   "before": "root",
+   "kind": "total",
+   "bits": 36.0,
+   "a lower bound": true,
+   "histories": 2,
+   "draws": 2,
+   "units": 7590000000000.0,
+   "times nothing": 48.77,
+   "at most a third": 0,
+   "of": 8,
+   "each history": {
+    "0": 27.89,
+    "1": 26.14
+   },
+   "acts first": 3.68,
+   "symbols first": 48.91,
+   "questions": [
+    25.97,
+    26.0,
+    27.4,
+    32.65,
+    64.88,
+    230.37,
+    671.16,
+    3341.73
+   ],
+   "draws pooled": {
+    "units": 7590000000000.0,
+    "times nothing": 50.12,
+    "at most a third": 0
+   },
+   "wrong answers pooled": {
+    "units": 17600000000000.0,
+    "times nothing": 107.01,
+    "at most a third": 0
+   }
+  },
+  {
+   "setting": "open and own",
+   "before": "root+level",
+   "kind": "course",
+   "bits": 36.25,
+   "a lower bound": true,
+   "histories": 2,
+   "draws": 2,
+   "units": 443000000000.0,
+   "times nothing": 20.96,
+   "at most a third": 0,
+   "of": 8,
+   "each history": {
+    "0": 13.45,
+    "2": 28.25
+   },
+   "acts first": 0.55,
+   "symbols first": 20.96,
+   "questions": [
+    1.72,
+    8.17,
+    20.34,
+    20.81,
+    21.1,
+    21.54,
+    25.45,
+    2490.67
+   ],
+   "draws pooled": {
+    "units": 443000000000.0,
+    "times nothing": 4.5,
+    "at most a third": 0
+   },
+   "wrong answers pooled": {
+    "units": 5360000000000.0,
+    "times nothing": 16.75,
+    "at most a third": 0
+   }
+  },
+  {
+   "setting": "open and own",
+   "before": "root+level",
+   "kind": "total",
+   "bits": 38.5,
+   "a lower bound": true,
+   "histories": 2,
+   "draws": 2,
+   "units": 713000000000.0,
+   "times nothing": 38.55,
+   "at most a third": 0,
+   "of": 8,
+   "each history": {
+    "0": 26.52,
+    "2": 34.62
+   },
+   "acts first": 1.3,
+   "symbols first": 38.55,
+   "questions": [
+    7.14,
+    9.86,
+    17.65,
+    35.79,
+    41.3,
+    42.5,
+    1357.73,
+    1550.04
+   ],
+   "draws pooled": {
+    "units": 713000000000.0,
+    "times nothing": 14.1,
+    "at most a third": 0
+   },
+   "wrong answers pooled": {
+    "units": 8150000000000.0,
+    "times nothing": 54.3,
+    "at most a third": 0
+   }
+  },
+  {
+   "setting": "open and own",
+   "before": "root+level+course",
+   "kind": "total",
+   "bits": 33.25,
+   "a lower bound": true,
+   "histories": 1,
+   "draws": 1,
+   "units": 28700000000000.0,
+   "times nothing": 518.98,
+   "at most a third": 0,
+   "of": 8,
+   "each history": {
+    "0": 518.98
+   },
+   "acts first": 27.21,
+   "symbols first": 575.06,
+   "questions": [
+    17.32,
+    105.19,
+    305.11,
+    429.58,
+    608.38,
+    2059.95,
+    7322.33,
+    9835.15
+   ],
+   "draws pooled": {
+    "units": 28700000000000.0,
+    "times nothing": 334.34,
+    "at most a third": 0
+   },
+   "wrong answers pooled": {
+    "units": 79000000000000.0,
+    "times nothing": 517.1,
+    "at most a third": 0
+   }
+  },
+  {
+   "setting": "open and own",
+   "before": "root+level+total",
+   "kind": "course",
+   "bits": 30.0,
+   "histories": 1,
+   "draws": 1,
+   "units": 720000000000.0,
+   "times nothing": 17.16,
+   "at most a third": 0,
+   "of": 8,
+   "each history": {
+    "0": 17.16
+   },
+   "acts first": 0.93,
+   "symbols first": 17.16,
+   "questions": [
+    10.62,
+    12.98,
+    15.23,
+    16.35,
+    17.98,
+    18.53,
+    145.85,
+    2100.32
+   ],
+   "draws pooled": {
+    "units": 720000000000.0,
+    "times nothing": 9.96,
+    "at most a third": 0
+   },
+   "wrong answers pooled": {
+    "units": 9260000000000.0,
+    "times nothing": 25.13,
+    "at most a third": 0
+   }
+  },
+  {
+   "setting": "open and own",
+   "before": "total",
+   "kind": "level",
+   "bits": 38.5,
+   "a lower bound": true,
+   "histories": 2,
+   "draws": 2,
+   "units": 353000000000000.0,
+   "times nothing": 2414.85,
+   "at most a third": 0,
+   "of": 8,
+   "each history": {
+    "0": 3069.78,
+    "2": 3973.68
+   },
+   "acts first": 2414.85,
+   "symbols first": 172.88,
+   "questions": [
+    1945.29,
+    2062.23,
+    2158.01,
+    2341.5,
+    2488.2,
+    8641.41,
+    13418.29,
+    13418.72
+   ],
+   "draws pooled": {
+    "units": 353000000000000.0,
+    "times nothing": 2409.84,
+    "at most a third": 0
+   },
+   "wrong answers pooled": {
+    "units": 350000000000000.0,
+    "times nothing": 2327.23,
+    "at most a third": 0
+   }
+  },
+  {
+   "setting": "own",
+   "before": "level",
+   "kind": "course",
+   "bits": 37.0,
+   "a lower bound": true,
+   "histories": 1,
+   "draws": 1,
+   "units": 416000000000.0,
+   "times nothing": 20.37,
+   "at most a third": 0,
+   "of": 8,
+   "each history": {
+    "0": 20.37
+   },
+   "acts first": 0.35,
+   "symbols first": 20.37,
+   "questions": [
+    2.88,
+    12.66,
+    19.08,
+    20.29,
+    20.44,
+    20.84,
+    21.61,
+    22.09
+   ],
+   "draws pooled": {
+    "units": 416000000000.0,
+    "times nothing": 2.75,
+    "at most a third": 0
+   },
+   "wrong answers pooled": {
+    "units": 1030000000000.0,
+    "times nothing": 2.87,
+    "at most a third": 0
+   }
+  },
+  {
+   "setting": "own",
+   "before": "root",
+   "kind": "course",
+   "bits": 36.0,
+   "a lower bound": true,
+   "histories": 1,
+   "draws": 1,
+   "units": 619000000000.0,
+   "times nothing": 30.08,
+   "at most a third": 0,
+   "of": 8,
+   "each history": {
+    "0": 30.08
+   },
+   "acts first": 1.03,
+   "symbols first": 30.1,
+   "questions": [
+    6.25,
+    28.44,
+    28.62,
+    29.23,
+    30.93,
+    32.37,
+    129.18,
+    12085.3
+   ],
+   "draws pooled": {
+    "units": 619000000000.0,
+    "times nothing": 11.24,
+    "at most a third": 0
+   },
+   "wrong answers pooled": {
+    "units": 47200000000000.0,
+    "times nothing": 148.5,
+    "at most a third": 0
+   }
+  },
+  {
+   "setting": "own",
+   "before": "root",
+   "kind": "total",
+   "bits": 38.0,
+   "a lower bound": true,
+   "histories": 1,
+   "draws": 1,
+   "units": 835000000000.0,
+   "times nothing": 50.56,
+   "at most a third": 0,
+   "of": 8,
+   "each history": {
+    "0": 50.56
+   },
+   "acts first": 1.33,
+   "symbols first": 50.56,
+   "questions": [
+    7.76,
+    17.68,
+    44.93,
+    48.25,
+    52.87,
+    95.22,
+    168.02,
+    1300.89
+   ],
+   "draws pooled": {
+    "units": 835000000000.0,
+    "times nothing": 23.53,
+    "at most a third": 0
+   },
+   "wrong answers pooled": {
+    "units": 16000000000000.0,
+    "times nothing": 109.54,
+    "at most a third": 0
+   }
+  },
+  {
+   "setting": "own, once",
+   "before": "course",
+   "kind": "level",
+   "bits": 29.25,
+   "histories": 2,
+   "draws": 2,
+   "units": 171000000000.0,
+   "times nothing": 1.65,
+   "at most a third": 0,
+   "of": 8,
+   "each history": {
+    "0": 2.04,
+    "1": 0.85
+   },
+   "acts first": 1.65,
+   "symbols first": 0.11,
+   "questions": [
+    0.93,
+    0.93,
+    0.96,
+    1.37,
+    1.93,
+    1.98,
+    5.04,
+    11.69
+   ],
+   "draws pooled": {
+    "units": 171000000000.0,
+    "times nothing": 1.31,
+    "at most a third": 0
+   },
+   "wrong answers pooled": {
+    "units": 242000000000.0,
+    "times nothing": 1.52,
+    "at most a third": 0
+   }
+  },
+  {
+   "setting": "own, once",
+   "before": "root",
+   "kind": "course",
+   "bits": 34.25,
+   "histories": 1,
+   "draws": 1,
+   "units": 586000000000.0,
+   "times nothing": 23.23,
+   "at most a third": 0,
+   "of": 8,
+   "each history": {
+    "0": 23.23
+   },
+   "acts first": 0.52,
+   "symbols first": 23.68,
+   "questions": [
+    0.68,
+    7.55,
+    21.9,
+    22.73,
+    23.73,
+    24.56,
+    1150.8,
+    5384.78
+   ],
+   "draws pooled": {
+    "units": 586000000000.0,
+    "times nothing": 9.9,
+    "at most a third": 0
+   },
+   "wrong answers pooled": {
+    "units": 13400000000000.0,
+    "times nothing": 38.83,
+    "at most a third": 0
+   }
+  },
+  {
+   "setting": "own, once",
+   "before": "root+level",
+   "kind": "course",
+   "bits": 33.75,
+   "a lower bound": true,
+   "histories": 1,
+   "draws": 1,
+   "units": 10800000000.0,
+   "times nothing": 0.52,
+   "at most a third": 2,
+   "of": 8,
+   "each history": {
+    "0": 0.52
+   },
+   "acts first": 0.01,
+   "symbols first": 0.52,
+   "questions": [
+    0.01,
+    0.1,
+    0.51,
+    0.52,
+    0.52,
+    0.55,
+    0.56,
+    0.57
+   ],
+   "draws pooled": {
+    "units": 10800000000.0,
+    "times nothing": 0.07,
+    "at most a third": 7
+   },
+   "wrong answers pooled": {
+    "units": 10700000000.0,
+    "times nothing": 0.03,
+    "at most a third": 8
+   }
+  },
+  {
+   "setting": "two pieces",
+   "before": "course",
+   "kind": "level",
+   "bits": 28.75,
+   "histories": 2,
+   "draws": 2,
+   "units": 395000000.0,
+   "times nothing": 0.01,
+   "at most a third": 8,
+   "of": 8,
+   "each history": {
+    "0": 0.01,
+    "1": 0.01
+   },
+   "acts first": 0.01,
+   "symbols first": 0.0,
+   "questions": [
+    0.0,
+    0.0,
+    0.01,
+    0.01,
+    0.01,
+    0.01,
+    0.01,
+    0.02
+   ],
+   "draws pooled": {
+    "units": 395000000.0,
+    "times nothing": 0.01,
+    "at most a third": 8
+   },
+   "wrong answers pooled": {
+    "units": 412000000.0,
+    "times nothing": 0.0,
+    "at most a third": 8
+   }
+  },
+  {
+   "setting": "two pieces",
+   "before": "level",
+   "kind": "course",
+   "bits": 33.5,
+   "histories": 2,
+   "draws": 2,
+   "units": 155000000000.0,
+   "times nothing": 2.92,
+   "at most a third": 2,
+   "of": 8,
+   "each history": {
+    "0": 1.31,
+    "2": 2.57
+   },
+   "acts first": 0.41,
+   "symbols first": 2.92,
+   "questions": [
+    0.18,
+    0.25,
+    1.92,
+    1.96,
+    3.88,
+    12.27,
+    18.28,
+    28.75
+   ],
+   "draws pooled": {
+    "units": 155000000000.0,
+    "times nothing": 0.32,
+    "at most a third": 4
+   },
+   "wrong answers pooled": {
+    "units": 182000000000.0,
+    "times nothing": 0.51,
+    "at most a third": 0
+   }
+  },
+  {
+   "setting": "two pieces",
+   "before": "level",
+   "kind": "total",
+   "bits": 33.5,
+   "histories": 2,
+   "draws": 2,
+   "units": 38800000000.0,
+   "times nothing": 1.37,
+   "at most a third": 1,
+   "of": 8,
+   "each history": {
+    "0": 1.47,
+    "2": 1.2
+   },
+   "acts first": 0.05,
+   "symbols first": 1.37,
+   "questions": [
+    0.3,
+    0.49,
+    0.53,
+    1.23,
+    1.51,
+    1.81,
+    5.59,
+    17.54
+   ],
+   "draws pooled": {
+    "units": 38800000000.0,
+    "times nothing": 0.43,
+    "at most a third": 2
+   },
+   "wrong answers pooled": {
+    "units": 74600000000.0,
+    "times nothing": 0.49,
+    "at most a third": 0
+   }
+  },
+  {
+   "setting": "two pieces",
+   "before": "root",
+   "kind": "course",
+   "bits": 33.5,
+   "histories": 1,
+   "draws": 1,
+   "units": 4040000000.0,
+   "times nothing": 0.14,
+   "at most a third": 6,
+   "of": 8,
+   "each history": {
+    "1": 0.14
+   },
+   "acts first": 0.12,
+   "symbols first": 0.14,
+   "questions": [
+    0.02,
+    0.06,
+    0.14,
+    0.14,
+    0.15,
+    0.16,
+    1.83,
+    2.0
+   ],
+   "draws pooled": {
+    "units": 4040000000.0,
+    "times nothing": 0.03,
+    "at most a third": 7
+   },
+   "wrong answers pooled": {
+    "units": 13600000000.0,
+    "times nothing": 0.04,
+    "at most a third": 8
+   }
+  },
+  {
+   "setting": "two pieces",
+   "before": "root",
+   "kind": "total",
+   "bits": 33.5,
+   "histories": 1,
+   "draws": 1,
+   "units": 66100000000.0,
+   "times nothing": 4.96,
+   "at most a third": 0,
+   "of": 8,
+   "each history": {
+    "1": 4.96
+   },
+   "acts first": 0.1,
+   "symbols first": 5.22,
+   "questions": [
+    0.84,
+    0.9,
+    0.92,
+    2.99,
+    6.92,
+    8.12,
+    18.9,
+    19.4
+   ],
+   "draws pooled": {
+    "units": 66100000000.0,
+    "times nothing": 2.09,
+    "at most a third": 0
+   },
+   "wrong answers pooled": {
+    "units": 203000000000.0,
+    "times nothing": 1.38,
+    "at most a third": 0
+   }
+  },
+  {
+   "setting": "two pieces",
+   "before": "root+level",
+   "kind": "course",
+   "bits": 33.5,
+   "histories": 2,
+   "draws": 2,
+   "units": 155000000000.0,
+   "times nothing": 2.92,
+   "at most a third": 2,
+   "of": 8,
+   "each history": {
+    "0": 1.31,
+    "2": 2.57
+   },
+   "acts first": 0.41,
+   "symbols first": 2.92,
+   "questions": [
+    0.18,
+    0.25,
+    1.92,
+    1.96,
+    3.88,
+    12.27,
+    18.28,
+    28.75
+   ],
+   "draws pooled": {
+    "units": 155000000000.0,
+    "times nothing": 0.32,
+    "at most a third": 4
+   },
+   "wrong answers pooled": {
+    "units": 182000000000.0,
+    "times nothing": 0.51,
+    "at most a third": 0
+   }
+  },
+  {
+   "setting": "two pieces",
+   "before": "root+level",
+   "kind": "total",
+   "bits": 33.5,
+   "histories": 2,
+   "draws": 2,
+   "units": 38800000000.0,
+   "times nothing": 1.37,
+   "at most a third": 1,
+   "of": 8,
+   "each history": {
+    "0": 1.47,
+    "2": 1.2
+   },
+   "acts first": 0.05,
+   "symbols first": 1.37,
+   "questions": [
+    0.3,
+    0.49,
+    0.53,
+    1.23,
+    1.51,
+    1.81,
+    5.59,
+    17.54
+   ],
+   "draws pooled": {
+    "units": 38800000000.0,
+    "times nothing": 0.43,
+    "at most a third": 2
+   },
+   "wrong answers pooled": {
+    "units": 74600000000.0,
+    "times nothing": 0.49,
+    "at most a third": 0
+   }
+  },
+  {
+   "setting": "two pieces",
+   "before": "root+level+course",
+   "kind": "total",
+   "bits": 28.75,
+   "histories": 1,
+   "draws": 1,
+   "units": 15600000000.0,
+   "times nothing": 0.92,
+   "at most a third": 3,
+   "of": 8,
+   "each history": {
+    "0": 0.92
+   },
+   "acts first": 0.02,
+   "symbols first": 4.35,
+   "questions": [
+    0.03,
+    0.19,
+    0.31,
+    0.63,
+    1.21,
+    1.5,
+    1.62,
+    1.73
+   ],
+   "draws pooled": {
+    "units": 15600000000.0,
+    "times nothing": 0.27,
+    "at most a third": 5
+   },
+   "wrong answers pooled": {
+    "units": 17200000000.0,
+    "times nothing": 0.12,
+    "at most a third": 8
+   }
+  },
+  {
+   "setting": "two pieces",
+   "before": "root+level+total",
+   "kind": "course",
+   "bits": 28.75,
+   "histories": 1,
+   "draws": 1,
+   "units": 20000000000.0,
+   "times nothing": 0.95,
+   "at most a third": 2,
+   "of": 8,
+   "each history": {
+    "0": 0.95
+   },
+   "acts first": 0.02,
+   "symbols first": 1.04,
+   "questions": [
+    0.02,
+    0.21,
+    0.85,
+    0.93,
+    0.98,
+    1.11,
+    1.17,
+    1.26
+   ],
+   "draws pooled": {
+    "units": 20000000000.0,
+    "times nothing": 0.13,
+    "at most a third": 6
+   },
+   "wrong answers pooled": {
+    "units": 20200000000.0,
+    "times nothing": 0.06,
+    "at most a third": 8
+   }
+  },
+  {
+   "setting": "two pieces",
+   "before": "total",
+   "kind": "level",
+   "bits": 33.5,
+   "histories": 2,
+   "draws": 2,
+   "units": 9640000000.0,
+   "times nothing": 0.21,
+   "at most a third": 8,
+   "of": 8,
+   "each history": {
+    "0": 0.12,
+    "2": 0.29
+   },
+   "acts first": 0.21,
+   "symbols first": 0.14,
+   "questions": [
+    0.05,
+    0.09,
+    0.13,
+    0.21,
+    0.21,
+    0.21,
+    0.24,
+    0.3
+   ],
+   "draws pooled": {
+    "units": 9640000000.0,
+    "times nothing": 0.17,
+    "at most a third": 8
+   },
+   "wrong answers pooled": {
+    "units": 11900000000.0,
+    "times nothing": 0.08,
+    "at most a third": 8
+   }
+  }
+ ]
+}
