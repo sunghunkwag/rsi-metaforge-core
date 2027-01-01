@@ -1,0 +1,2237 @@
+{
+"alone": {
+"level": [
+36.25,
+36.25
+],
+"course": [
+31.75,
+36.25
+],
+"total": [
+31.75,
+36.25
+]
+},
+"rows": [
+{
+"before": "root",
+"kind": "level",
+"lot": 0,
+"act": 33.5,
+"symbol": 33.5,
+"pieces": [
+"+ z _0",
+"+ _0 f _1"
+],
+"by lot as well": 0.05
+},
+{
+"before": "root",
+"kind": "level",
+"lot": 1,
+"act": 28.75,
+"symbol": 28.75,
+"pieces": [
+"- z _0",
+"- _0 f z"
+],
+"by lot as well": 0.05
+},
+{
+"before": "root",
+"kind": "level",
+"lot": -1,
+"act": 38.0,
+"symbol": 38.0,
+"pieces": [
+"f inv _0"
+]
+},
+{
+"before": "root",
+"kind": "level",
+"lot": -2,
+"act": 38.25,
+"symbol": 38.25,
+"pieces": [
+"cos sin _0",
+"f cos _0"
+]
+},
+{
+"before": "root",
+"kind": "level",
+"lot": -3,
+"act": 38.0,
+"symbol": 38.0,
+"pieces": [
+"f f _0"
+]
+},
+{
+"before": "root",
+"kind": "level",
+"lot": -4,
+"act": 38.25,
+"symbol": 38.25,
+"pieces": [
+"/ _0 pi",
+"/ z _0"
+]
+},
+{
+"before": "root",
+"kind": "level",
+"lot": -5,
+"act": 38.25,
+"symbol": 38.25,
+"pieces": [
+"f sqrt _0",
+"sqrt log _0"
+]
+},
+{
+"before": "root",
+"kind": "level",
+"lot": -6,
+"act": 38.25,
+"symbol": 38.25,
+"pieces": [
+"f log _0",
+"sqrt f _0"
+]
+},
+{
+"before": "root",
+"kind": "level",
+"lot": -7,
+"act": 38.25,
+"symbol": 38.25,
+"pieces": [
+"cos f _0",
+"neg cos _0"
+]
+},
+{
+"before": "root",
+"kind": "level",
+"lot": -8,
+"act": 38.25,
+"symbol": 38.25,
+"pieces": [
+"f sq _0",
+"sq sq _0"
+]
+},
+{
+"before": "root",
+"kind": "level",
+"lot": -9,
+"act": 38.0,
+"symbol": 38.0,
+"pieces": [
+"tanh sqrt _0"
+]
+},
+{
+"before": "root",
+"kind": "level",
+"lot": -10,
+"act": 38.25,
+"symbol": 38.25,
+"pieces": [
+"f sin _0",
+"neg f _0"
+]
+},
+{
+"before": "root",
+"kind": "level",
+"lot": -11,
+"act": 38.0,
+"symbol": 38.0,
+"pieces": [
+"exp sin _0"
+]
+},
+{
+"before": "root",
+"kind": "level",
+"lot": -12,
+"act": 38.0,
+"symbol": 38.0,
+"pieces": [
+"exp sq _0"
+]
+},
+{
+"before": "root",
+"kind": "level",
+"lot": -13,
+"act": 38.25,
+"symbol": 38.25,
+"pieces": [
+"f tanh _0",
+"sin f _0"
+]
+},
+{
+"before": "root",
+"kind": "level",
+"lot": -14,
+"act": 38.25,
+"symbol": 38.25,
+"pieces": [
+"cos exp _0",
+"f cos _0"
+]
+},
+{
+"before": "root",
+"kind": "level",
+"lot": -15,
+"act": 38.0,
+"symbol": 38.0,
+"pieces": [
+"sin sin _0"
+]
+},
+{
+"before": "root",
+"kind": "level",
+"lot": -16,
+"act": 38.25,
+"symbol": 38.25,
+"pieces": [
+"/ _0 w",
+"/ z _0"
+]
+},
+{
+"before": "root",
+"kind": "level",
+"lot": -17,
+"act": 38.25,
+"symbol": 38.25,
+"pieces": [
+"cos f _0",
+"sin cos _0"
+]
+},
+{
+"before": "root",
+"kind": "level",
+"lot": -18,
+"act": 28.75,
+"symbol": 28.75,
+"pieces": [
+"- 1 _0",
+"- _0 f z"
+]
+},
+{
+"before": "root",
+"kind": "level",
+"lot": -19,
+"act": 38.25,
+"symbol": 38.25,
+"pieces": [
+"f inv _0",
+"inv tanh _0"
+]
+},
+{
+"before": "root",
+"kind": "level",
+"lot": -20,
+"act": 38.0,
+"symbol": 38.0,
+"pieces": [
+"f sqrt _0"
+]
+},
+{
+"before": "root",
+"kind": "course",
+"lot": 0,
+"act": 33.5,
+"symbol": 33.5,
+"pieces": [
+"+ z _0",
+"+ _0 f _1"
+],
+"by lot as well": 0.1
+},
+{
+"before": "root",
+"kind": "course",
+"lot": 1,
+"act": 28.75,
+"symbol": 33.5,
+"pieces": [
+"- z _0",
+"- _0 f _1"
+],
+"by lot as well": 0.0
+},
+{
+"before": "root",
+"kind": "course",
+"lot": -1,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"f neg _0",
+"neg sin _0"
+]
+},
+{
+"before": "root",
+"kind": "course",
+"lot": -2,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"+ _0 pi",
+"+ f _0 _1"
+]
+},
+{
+"before": "root",
+"kind": "course",
+"lot": -3,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"f sq _0",
+"inv f _0"
+]
+},
+{
+"before": "root",
+"kind": "course",
+"lot": -4,
+"act": 33.5,
+"symbol": 33.5,
+"pieces": [
+"* _0 z",
+"* f _0 _1"
+]
+},
+{
+"before": "root",
+"kind": "course",
+"lot": -5,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"f log _0",
+"log f _0"
+]
+},
+{
+"before": "root",
+"kind": "course",
+"lot": -6,
+"act": 33.25,
+"symbol": 38.0,
+"pieces": [
+"sq f _0"
+]
+},
+{
+"before": "root",
+"kind": "course",
+"lot": -7,
+"act": 33.25,
+"symbol": 38.0,
+"pieces": [
+"neg f _0"
+]
+},
+{
+"before": "root",
+"kind": "course",
+"lot": -8,
+"act": 33.25,
+"symbol": 38.0,
+"pieces": [
+"f f _0"
+]
+},
+{
+"before": "root",
+"kind": "course",
+"lot": -9,
+"act": 33.25,
+"symbol": 38.0,
+"pieces": [
+"cos tanh _0"
+]
+},
+{
+"before": "root",
+"kind": "course",
+"lot": -10,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"f neg _0",
+"neg f _0"
+]
+},
+{
+"before": "root",
+"kind": "course",
+"lot": -11,
+"act": 28.75,
+"symbol": 38.25,
+"pieces": [
+"- _0 v",
+"- pi _0"
+]
+},
+{
+"before": "root",
+"kind": "course",
+"lot": -12,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"f f _0",
+"f tanh _0"
+]
+},
+{
+"before": "root",
+"kind": "course",
+"lot": -13,
+"act": 33.5,
+"symbol": 33.5,
+"pieces": [
+"+ _0 z",
+"+ f _0 _1"
+]
+},
+{
+"before": "root",
+"kind": "course",
+"lot": -14,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"exp sin _0",
+"sin f _0"
+]
+},
+{
+"before": "root",
+"kind": "course",
+"lot": -15,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"inv f _0",
+"sin inv _0"
+]
+},
+{
+"before": "root",
+"kind": "course",
+"lot": -16,
+"act": 33.25,
+"symbol": 38.0,
+"pieces": [
+"f inv _0"
+]
+},
+{
+"before": "root",
+"kind": "course",
+"lot": -17,
+"act": 33.25,
+"symbol": 38.0,
+"pieces": [
+"f sq _0"
+]
+},
+{
+"before": "root",
+"kind": "course",
+"lot": -18,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"/ _0 z",
+"/ pi _0"
+]
+},
+{
+"before": "root",
+"kind": "course",
+"lot": -19,
+"act": 33.25,
+"symbol": 38.0,
+"pieces": [
+"f neg _0"
+]
+},
+{
+"before": "root",
+"kind": "course",
+"lot": -20,
+"act": 33.25,
+"symbol": 38.0,
+"pieces": [
+"sq f _0"
+]
+},
+{
+"before": "root",
+"kind": "total",
+"lot": 0,
+"act": 33.5,
+"symbol": 33.5,
+"pieces": [
+"+ z _0",
+"+ _0 f _1"
+],
+"by lot as well": 0.05
+},
+{
+"before": "root",
+"kind": "total",
+"lot": 1,
+"act": 33.5,
+"symbol": 33.5,
+"pieces": [
+"- z _0",
+"- _0 f _1"
+],
+"by lot as well": 0.05
+},
+{
+"before": "root",
+"kind": "total",
+"lot": -1,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"- v _0",
+"- _0 f _1"
+]
+},
+{
+"before": "root",
+"kind": "total",
+"lot": -2,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"f sqrt _0",
+"sqrt f _0"
+]
+},
+{
+"before": "root",
+"kind": "total",
+"lot": -3,
+"act": 33.25,
+"symbol": 38.0,
+"pieces": [
+"exp f _0"
+]
+},
+{
+"before": "root",
+"kind": "total",
+"lot": -4,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"f f _0",
+"f f f _0"
+]
+},
+{
+"before": "root",
+"kind": "total",
+"lot": -5,
+"act": 33.25,
+"symbol": 38.0,
+"pieces": [
+"f sqrt _0"
+]
+},
+{
+"before": "root",
+"kind": "total",
+"lot": -6,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"- _0 z",
+"- f 1 _0"
+]
+},
+{
+"before": "root",
+"kind": "total",
+"lot": -7,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"log f _0",
+"tanh log _0"
+]
+},
+{
+"before": "root",
+"kind": "total",
+"lot": -8,
+"act": 33.25,
+"symbol": 38.0,
+"pieces": [
+"inv cos _0"
+]
+},
+{
+"before": "root",
+"kind": "total",
+"lot": -9,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"exp sq _0",
+"sq f _0"
+]
+},
+{
+"before": "root",
+"kind": "total",
+"lot": -10,
+"act": 33.25,
+"symbol": 38.0,
+"pieces": [
+"f exp _0"
+]
+},
+{
+"before": "root",
+"kind": "total",
+"lot": -11,
+"act": 33.5,
+"symbol": 33.5,
+"pieces": [
+"* _0 2",
+"* f _0 _1"
+]
+},
+{
+"before": "root",
+"kind": "total",
+"lot": -12,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"exp f _0",
+"f exp _0"
+]
+},
+{
+"before": "root",
+"kind": "total",
+"lot": -13,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"f tanh _0",
+"tanh inv _0"
+]
+},
+{
+"before": "root",
+"kind": "total",
+"lot": -14,
+"act": 33.25,
+"symbol": 38.0,
+"pieces": [
+"exp sq _0"
+]
+},
+{
+"before": "root",
+"kind": "total",
+"lot": -15,
+"act": 33.25,
+"symbol": 38.0,
+"pieces": [
+"f neg _0"
+]
+},
+{
+"before": "root",
+"kind": "total",
+"lot": -16,
+"act": 33.25,
+"symbol": 38.0,
+"pieces": [
+"f sqrt _0"
+]
+},
+{
+"before": "root",
+"kind": "total",
+"lot": -17,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"exp sqrt _0",
+"f exp _0"
+]
+},
+{
+"before": "root",
+"kind": "total",
+"lot": -18,
+"act": 33.25,
+"symbol": 38.0,
+"pieces": [
+"cos f _0"
+]
+},
+{
+"before": "root",
+"kind": "total",
+"lot": -19,
+"act": 33.25,
+"symbol": 38.0,
+"pieces": [
+"inv f _0"
+]
+},
+{
+"before": "root",
+"kind": "total",
+"lot": -20,
+"act": 33.25,
+"symbol": 38.0,
+"pieces": [
+"f sq _0"
+]
+},
+{
+"before": "course",
+"kind": "level",
+"lot": 0,
+"act": 28.75,
+"symbol": 28.75,
+"pieces": [
+"+ z _0",
+"- f _0 _1"
+],
+"by lot as well": 0.0
+},
+{
+"before": "course",
+"kind": "level",
+"lot": 1,
+"act": 28.75,
+"symbol": 28.75,
+"pieces": [
+"- _0 f _1",
+"- z * h _0"
+],
+"by lot as well": 0.0
+},
+{
+"before": "course",
+"kind": "level",
+"lot": -1,
+"act": 38.25,
+"symbol": 38.25,
+"pieces": [
+"- z _0",
+"/ _0 h"
+]
+},
+{
+"before": "course",
+"kind": "level",
+"lot": -2,
+"act": 38.25,
+"symbol": 38.25,
+"pieces": [
+"/ _0 h",
+"/ _0 w"
+]
+},
+{
+"before": "course",
+"kind": "level",
+"lot": -3,
+"act": 33.5,
+"symbol": 33.5,
+"pieces": [
+"* _0 w",
+"+ _0 z"
+]
+},
+{
+"before": "course",
+"kind": "level",
+"lot": -4,
+"act": 38.25,
+"symbol": 38.25,
+"pieces": [
+"cos f _0",
+"+ _0 log _1"
+]
+},
+{
+"before": "course",
+"kind": "level",
+"lot": -5,
+"act": 38.25,
+"symbol": 38.25,
+"pieces": [
+"/ _0 h",
+"/ z _0"
+]
+},
+{
+"before": "course",
+"kind": "level",
+"lot": -6,
+"act": 38.25,
+"symbol": 38.25,
+"pieces": [
+"- z _0",
+"/ pi _0"
+]
+},
+{
+"before": "course",
+"kind": "level",
+"lot": -7,
+"act": 33.5,
+"symbol": 33.5,
+"pieces": [
+"+ _0 h",
+"/ _0 f _1"
+]
+},
+{
+"before": "course",
+"kind": "level",
+"lot": -8,
+"act": 38.25,
+"symbol": 38.25,
+"pieces": [
+"- _0 z",
+"/ _0 h"
+]
+},
+{
+"before": "course",
+"kind": "level",
+"lot": -9,
+"act": 38.25,
+"symbol": 38.25,
+"pieces": [
+"/ _0 z",
+"exp f _0"
+]
+},
+{
+"before": "course",
+"kind": "level",
+"lot": -10,
+"act": 38.25,
+"symbol": 38.25,
+"pieces": [
+"/ _0 pi",
+"f inv _0"
+]
+},
+{
+"before": "course",
+"kind": "level",
+"lot": -11,
+"act": 38.25,
+"symbol": 38.25,
+"pieces": [
+"+ _0 1",
+"/ _0 z"
+]
+},
+{
+"before": "course",
+"kind": "level",
+"lot": -12,
+"act": 33.5,
+"symbol": 33.5,
+"pieces": [
+"/ _0 h",
+"/ _0 f _1"
+]
+},
+{
+"before": "course",
+"kind": "level",
+"lot": -13,
+"act": 38.25,
+"symbol": 38.25,
+"pieces": [
+"f log _0",
+"log sqrt _0"
+]
+},
+{
+"before": "course",
+"kind": "level",
+"lot": -14,
+"act": 33.5,
+"symbol": 33.5,
+"pieces": [
+"/ _0 h",
+"/ _0 f _1"
+]
+},
+{
+"before": "course",
+"kind": "level",
+"lot": -15,
+"act": 33.5,
+"symbol": 33.5,
+"pieces": [
+"+ _0 z",
+"exp f _0"
+]
+},
+{
+"before": "course",
+"kind": "level",
+"lot": -16,
+"act": 33.5,
+"symbol": 33.5,
+"pieces": [
+"+ _0 h",
+"/ _0 f _1"
+]
+},
+{
+"before": "course",
+"kind": "level",
+"lot": -17,
+"act": 33.5,
+"symbol": 33.5,
+"pieces": [
+"+ _0 w",
+"+ _0 z"
+]
+},
+{
+"before": "course",
+"kind": "level",
+"lot": -18,
+"act": 33.5,
+"symbol": 33.5,
+"pieces": [
+"/ _0 h",
+"- _0 f _1"
+]
+},
+{
+"before": "course",
+"kind": "level",
+"lot": -19,
+"act": 38.25,
+"symbol": 38.25,
+"pieces": [
+"* _0 h",
+"/ _0 h"
+]
+},
+{
+"before": "course",
+"kind": "level",
+"lot": -20,
+"act": 38.25,
+"symbol": 38.25,
+"pieces": [
+"/ _0 h",
+"/ z _0"
+]
+},
+{
+"before": "course",
+"kind": "total",
+"lot": 0,
+"act": 28.75,
+"symbol": 19.25,
+"pieces": [
+"/ _0 h",
+"+ z * h f _0"
+],
+"by lot as well": 0.0
+},
+{
+"before": "course",
+"kind": "total",
+"lot": 1,
+"act": 28.75,
+"symbol": 19.25,
+"pieces": [
+"- v _0",
+"- z * h f _0"
+],
+"by lot as well": 0.0
+},
+{
+"before": "course",
+"kind": "total",
+"lot": -1,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"f log _0",
+"log f _0"
+]
+},
+{
+"before": "course",
+"kind": "total",
+"lot": -2,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"- _0 h",
+"cos f _0"
+]
+},
+{
+"before": "course",
+"kind": "total",
+"lot": -3,
+"act": 24.0,
+"symbol": 38.25,
+"pieces": [
+"- h _0",
+"/ f _0 h"
+]
+},
+{
+"before": "course",
+"kind": "total",
+"lot": -4,
+"act": 28.75,
+"symbol": 38.25,
+"pieces": [
+"/ _0 h",
+"/ z _0"
+]
+},
+{
+"before": "course",
+"kind": "total",
+"lot": -5,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"* _0 z",
+"cos f _0"
+]
+},
+{
+"before": "course",
+"kind": "total",
+"lot": -6,
+"act": 24.0,
+"symbol": 38.25,
+"pieces": [
+"- _0 h",
+"/ f _0 h"
+]
+},
+{
+"before": "course",
+"kind": "total",
+"lot": -7,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"/ w _0",
+"f sq _0"
+]
+},
+{
+"before": "course",
+"kind": "total",
+"lot": -8,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"/ h _0",
+"f inv _0"
+]
+},
+{
+"before": "course",
+"kind": "total",
+"lot": -9,
+"act": 33.5,
+"symbol": 33.5,
+"pieces": [
+"- _0 h",
+"* f _0 _1"
+]
+},
+{
+"before": "course",
+"kind": "total",
+"lot": -10,
+"act": 28.75,
+"symbol": 33.5,
+"pieces": [
+"- z _0",
+"f - _0 _1"
+]
+},
+{
+"before": "course",
+"kind": "total",
+"lot": -11,
+"act": 28.75,
+"symbol": 38.25,
+"pieces": [
+"/ _0 h",
+"asin sin _0"
+]
+},
+{
+"before": "course",
+"kind": "total",
+"lot": -12,
+"act": 28.75,
+"symbol": 33.5,
+"pieces": [
+"* h _0",
+"/ f _0 _1"
+]
+},
+{
+"before": "course",
+"kind": "total",
+"lot": -13,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"- h _0",
+"cos sq _0"
+]
+},
+{
+"before": "course",
+"kind": "total",
+"lot": -14,
+"act": 28.75,
+"symbol": 38.25,
+"pieces": [
+"/ _0 f 0",
+"/ f _0 _1"
+]
+},
+{
+"before": "course",
+"kind": "total",
+"lot": -15,
+"act": 33.5,
+"symbol": 33.5,
+"pieces": [
+"- z _0",
+"f f _0"
+]
+},
+{
+"before": "course",
+"kind": "total",
+"lot": -16,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"f neg _0",
+"inv tanh _0"
+]
+},
+{
+"before": "course",
+"kind": "total",
+"lot": -17,
+"act": 28.75,
+"symbol": 38.25,
+"pieces": [
+"/ _0 h",
+"/ _0 v"
+]
+},
+{
+"before": "course",
+"kind": "total",
+"lot": -18,
+"act": 24.0,
+"symbol": 38.25,
+"pieces": [
+"/ _0 h",
+"/ f _0 h"
+]
+},
+{
+"before": "course",
+"kind": "total",
+"lot": -19,
+"act": 33.5,
+"symbol": 33.5,
+"pieces": [
+"* _0 z",
+"* f _0 _1"
+]
+},
+{
+"before": "course",
+"kind": "total",
+"lot": -20,
+"act": 28.75,
+"symbol": 33.5,
+"pieces": [
+"- _0 h",
+"- z _0"
+]
+},
+{
+"before": "total",
+"kind": "level",
+"lot": 0,
+"act": 33.5,
+"symbol": 33.5,
+"pieces": [
+"* h _0",
+"+ z _0"
+],
+"by lot as well": 0.55
+},
+{
+"before": "total",
+"kind": "level",
+"lot": 2,
+"act": 33.5,
+"symbol": 33.5,
+"pieces": [
+"* h _0",
+"- z * h _0"
+],
+"by lot as well": 0.55
+},
+{
+"before": "total",
+"kind": "level",
+"lot": -1,
+"act": 33.5,
+"symbol": 33.5,
+"pieces": [
+"cos exp _0",
+"- _0 f _1"
+]
+},
+{
+"before": "total",
+"kind": "level",
+"lot": -2,
+"act": 28.75,
+"symbol": 28.75,
+"pieces": [
+"- h _0",
+"- _0 f z"
+]
+},
+{
+"before": "total",
+"kind": "level",
+"lot": -3,
+"act": 28.75,
+"symbol": 28.75,
+"pieces": [
+"asin sqrt _0",
+"- f z _0"
+]
+},
+{
+"before": "total",
+"kind": "level",
+"lot": -4,
+"act": 33.5,
+"symbol": 33.5,
+"pieces": [
+"* _0 pi",
+"/ _0 f _1"
+]
+},
+{
+"before": "total",
+"kind": "level",
+"lot": -5,
+"act": 38.25,
+"symbol": 38.25,
+"pieces": [
+"/ _0 h",
+"/ h _0"
+]
+},
+{
+"before": "total",
+"kind": "level",
+"lot": -6,
+"act": 28.75,
+"symbol": 28.75,
+"pieces": [
+"/ _0 h",
+"/ _0 f z"
+]
+},
+{
+"before": "total",
+"kind": "level",
+"lot": -7,
+"act": 38.25,
+"symbol": 38.25,
+"pieces": [
+"asin sin _0",
+"f log _0"
+]
+},
+{
+"before": "total",
+"kind": "level",
+"lot": -8,
+"act": 33.5,
+"symbol": 33.5,
+"pieces": [
+"- _0 z",
+"- f _0 _1"
+]
+},
+{
+"before": "total",
+"kind": "level",
+"lot": -9,
+"act": 38.25,
+"symbol": 38.25,
+"pieces": [
+"/ _0 h",
+"/ z _0"
+]
+},
+{
+"before": "total",
+"kind": "level",
+"lot": -10,
+"act": 38.25,
+"symbol": 38.25,
+"pieces": [
+"- _0 z",
+"- h _0"
+]
+},
+{
+"before": "total",
+"kind": "level",
+"lot": -11,
+"act": 38.25,
+"symbol": 38.25,
+"pieces": [
+"cos sin _0",
+"exp exp _0"
+]
+},
+{
+"before": "total",
+"kind": "level",
+"lot": -12,
+"act": 38.25,
+"symbol": 38.25,
+"pieces": [
+"* _0 h",
+"/ _0 h"
+]
+},
+{
+"before": "total",
+"kind": "level",
+"lot": -13,
+"act": 33.5,
+"symbol": 33.5,
+"pieces": [
+"/ h _0",
+"/ _0 f _1"
+]
+},
+{
+"before": "total",
+"kind": "level",
+"lot": -14,
+"act": 33.5,
+"symbol": 33.5,
+"pieces": [
+"+ _0 h",
+"/ _0 f _1"
+]
+},
+{
+"before": "total",
+"kind": "level",
+"lot": -15,
+"act": 38.25,
+"symbol": 38.25,
+"pieces": [
+"/ z _0",
+"asin cos _0"
+]
+},
+{
+"before": "total",
+"kind": "level",
+"lot": -16,
+"act": 38.25,
+"symbol": 38.25,
+"pieces": [
+"/ v _0",
+"cos cos _0"
+]
+},
+{
+"before": "total",
+"kind": "level",
+"lot": -17,
+"act": 38.25,
+"symbol": 38.25,
+"pieces": [
+"* _0 h",
+"* _0 pi"
+]
+},
+{
+"before": "total",
+"kind": "level",
+"lot": -18,
+"act": 33.5,
+"symbol": 33.5,
+"pieces": [
+"- z _0",
+"* - _0 _1 h"
+]
+},
+{
+"before": "total",
+"kind": "level",
+"lot": -19,
+"act": 33.5,
+"symbol": 33.5,
+"pieces": [
+"- z _0",
+"- _0 f _1"
+]
+},
+{
+"before": "total",
+"kind": "level",
+"lot": -20,
+"act": 33.5,
+"symbol": 33.5,
+"pieces": [
+"f f _0",
+"- f _0 _1"
+]
+},
+{
+"before": "total",
+"kind": "course",
+"lot": 0,
+"act": 28.75,
+"symbol": 19.25,
+"pieces": [
+"/ _0 h",
+"+ z * h f _0"
+],
+"by lot as well": 0.0
+},
+{
+"before": "total",
+"kind": "course",
+"lot": 2,
+"act": 28.75,
+"symbol": 19.25,
+"pieces": [
+"- v _0",
+"- z * h f _0"
+],
+"by lot as well": 0.0
+},
+{
+"before": "total",
+"kind": "course",
+"lot": -1,
+"act": 28.75,
+"symbol": 38.25,
+"pieces": [
+"/ _0 h",
+"/ h _0"
+]
+},
+{
+"before": "total",
+"kind": "course",
+"lot": -2,
+"act": 28.75,
+"symbol": 38.25,
+"pieces": [
+"/ 2 _0",
+"/ _0 h"
+]
+},
+{
+"before": "total",
+"kind": "course",
+"lot": -3,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"- _0 z",
+"cos inv _0"
+]
+},
+{
+"before": "total",
+"kind": "course",
+"lot": -4,
+"act": 28.75,
+"symbol": 38.25,
+"pieces": [
+"- _0 v",
+"- _0 z"
+]
+},
+{
+"before": "total",
+"kind": "course",
+"lot": -5,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"- v _0",
+"f inv _0"
+]
+},
+{
+"before": "total",
+"kind": "course",
+"lot": -6,
+"act": 28.75,
+"symbol": 38.25,
+"pieces": [
+"sqrt f _0",
+"- f _0 _1"
+]
+},
+{
+"before": "total",
+"kind": "course",
+"lot": -7,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"/ h _0",
+"f sq _0"
+]
+},
+{
+"before": "total",
+"kind": "course",
+"lot": -8,
+"act": 33.5,
+"symbol": 33.5,
+"pieces": [
+"* _0 z",
+"* h _0"
+]
+},
+{
+"before": "total",
+"kind": "course",
+"lot": -9,
+"act": 28.75,
+"symbol": 38.25,
+"pieces": [
+"- h _0",
+"/ _0 h"
+]
+},
+{
+"before": "total",
+"kind": "course",
+"lot": -10,
+"act": 33.5,
+"symbol": 33.5,
+"pieces": [
+"- _0 h",
+"- z _0"
+]
+},
+{
+"before": "total",
+"kind": "course",
+"lot": -11,
+"act": 33.5,
+"symbol": 28.75,
+"pieces": [
+"log asin _0",
+"* f z _0"
+]
+},
+{
+"before": "total",
+"kind": "course",
+"lot": -12,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"- _0 z",
+"asin sq _0"
+]
+},
+{
+"before": "total",
+"kind": "course",
+"lot": -13,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"f log _0",
+"f sin _0"
+]
+},
+{
+"before": "total",
+"kind": "course",
+"lot": -14,
+"act": 28.75,
+"symbol": 38.25,
+"pieces": [
+"/ _0 h",
+"f sin _0"
+]
+},
+{
+"before": "total",
+"kind": "course",
+"lot": -15,
+"act": 28.75,
+"symbol": 33.5,
+"pieces": [
+"* h _0",
+"/ _0 h"
+]
+},
+{
+"before": "total",
+"kind": "course",
+"lot": -16,
+"act": 33.5,
+"symbol": 33.5,
+"pieces": [
+"* _0 h",
+"* v _0"
+]
+},
+{
+"before": "total",
+"kind": "course",
+"lot": -17,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"/ _0 2",
+"/ z _0"
+]
+},
+{
+"before": "total",
+"kind": "course",
+"lot": -18,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"f log _0",
+"log sin _0"
+]
+},
+{
+"before": "total",
+"kind": "course",
+"lot": -19,
+"act": 28.75,
+"symbol": 38.25,
+"pieces": [
+"- _0 h",
+"- f _0 _1"
+]
+},
+{
+"before": "total",
+"kind": "course",
+"lot": -20,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"* _0 z",
+"exp f _0"
+]
+},
+{
+"before": "level",
+"kind": "course",
+"lot": 0,
+"act": 33.5,
+"symbol": 33.5,
+"pieces": [
+"+ z _0",
+"- w _0"
+],
+"by lot as well": 0.2
+},
+{
+"before": "level",
+"kind": "course",
+"lot": 1,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"* _0 w",
+"* z _0"
+],
+"by lot as well": 1.0
+},
+{
+"before": "level",
+"kind": "course",
+"lot": 2,
+"act": 28.75,
+"symbol": 33.5,
+"pieces": [
+"+ z _0",
+"- f _0 _1"
+],
+"by lot as well": 0.1
+},
+{
+"before": "level",
+"kind": "course",
+"lot": 3,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"* _0 w",
+"* z _0"
+],
+"by lot as well": 1.0
+},
+{
+"before": "level",
+"kind": "course",
+"lot": -1,
+"act": 28.75,
+"symbol": 33.5,
+"pieces": [
+"- z _0",
+"- _0 f _1"
+]
+},
+{
+"before": "level",
+"kind": "course",
+"lot": -2,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"exp sin _0",
+"f tanh _0"
+]
+},
+{
+"before": "level",
+"kind": "course",
+"lot": -3,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"* _0 z",
+"sin f _0"
+]
+},
+{
+"before": "level",
+"kind": "course",
+"lot": -4,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"exp sq _0",
+"f exp _0"
+]
+},
+{
+"before": "level",
+"kind": "course",
+"lot": -5,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"/ _0 z",
+"/ w _0"
+]
+},
+{
+"before": "level",
+"kind": "course",
+"lot": -6,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"/ z _0",
+"/ _0 f _1"
+]
+},
+{
+"before": "level",
+"kind": "course",
+"lot": -7,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"f sqrt _0",
+"inv f _0"
+]
+},
+{
+"before": "level",
+"kind": "course",
+"lot": -8,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"f sq _0",
+"/ _0 f _1"
+]
+},
+{
+"before": "level",
+"kind": "course",
+"lot": -9,
+"act": 33.5,
+"symbol": 33.5,
+"pieces": [
+"+ _0 z",
+"cos cos _0"
+]
+},
+{
+"before": "level",
+"kind": "course",
+"lot": -10,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"- _0 z",
+"f tanh _0"
+]
+},
+{
+"before": "level",
+"kind": "course",
+"lot": -11,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"f sin _0",
+"sin tanh _0"
+]
+},
+{
+"before": "level",
+"kind": "course",
+"lot": -12,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"/ h _0",
+"f f _0"
+]
+},
+{
+"before": "level",
+"kind": "course",
+"lot": -13,
+"act": 28.75,
+"symbol": 38.25,
+"pieces": [
+"- _0 z",
+"- f _0 _1"
+]
+},
+{
+"before": "level",
+"kind": "course",
+"lot": -14,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"* _0 pi",
+"sqrt f _0"
+]
+},
+{
+"before": "level",
+"kind": "course",
+"lot": -15,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"asin tanh _0",
+"exp f _0"
+]
+},
+{
+"before": "level",
+"kind": "course",
+"lot": -16,
+"act": 28.75,
+"symbol": 33.5,
+"pieces": [
+"- z _0",
+"- _0 f _1"
+]
+},
+{
+"before": "level",
+"kind": "course",
+"lot": -17,
+"act": 33.5,
+"symbol": 33.5,
+"pieces": [
+"- z _0",
+"f log _0"
+]
+},
+{
+"before": "level",
+"kind": "course",
+"lot": -18,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"sin f _0",
+"sq tanh _0"
+]
+},
+{
+"before": "level",
+"kind": "course",
+"lot": -19,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"f sin _0",
+"neg sq _0"
+]
+},
+{
+"before": "level",
+"kind": "course",
+"lot": -20,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"/ z _0",
+"sqrt f _0"
+]
+},
+{
+"before": "level",
+"kind": "total",
+"lot": 0,
+"act": 33.5,
+"symbol": 33.5,
+"pieces": [
+"+ z _0",
+"- w _0"
+],
+"by lot as well": 0.25
+},
+{
+"before": "level",
+"kind": "total",
+"lot": 1,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"* _0 w",
+"* z _0"
+],
+"by lot as well": 1.0
+},
+{
+"before": "level",
+"kind": "total",
+"lot": 2,
+"act": 33.5,
+"symbol": 33.5,
+"pieces": [
+"+ z _0",
+"- _0 w"
+],
+"by lot as well": 0.25
+},
+{
+"before": "level",
+"kind": "total",
+"lot": 3,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"* _0 w",
+"* z _0"
+],
+"by lot as well": 1.0
+},
+{
+"before": "level",
+"kind": "total",
+"lot": -1,
+"act": 28.75,
+"symbol": 33.5,
+"pieces": [
+"+ _0 z",
+"f + _0 _1"
+]
+},
+{
+"before": "level",
+"kind": "total",
+"lot": -2,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"f f _0",
+"f sqrt _0"
+]
+},
+{
+"before": "level",
+"kind": "total",
+"lot": -3,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"- _0 z",
+"f cos _0"
+]
+},
+{
+"before": "level",
+"kind": "total",
+"lot": -4,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"- _0 z",
+"asin asin _0"
+]
+},
+{
+"before": "level",
+"kind": "total",
+"lot": -5,
+"act": 33.5,
+"symbol": 33.5,
+"pieces": [
+"- z _0",
+"f exp _0"
+]
+},
+{
+"before": "level",
+"kind": "total",
+"lot": -6,
+"act": 28.75,
+"symbol": 38.25,
+"pieces": [
+"+ 1 _0",
+"+ _0 v"
+]
+},
+{
+"before": "level",
+"kind": "total",
+"lot": -7,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"/ v _0",
+"asin tanh _0"
+]
+},
+{
+"before": "level",
+"kind": "total",
+"lot": -8,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"- _0 z",
+"- h _0"
+]
+},
+{
+"before": "level",
+"kind": "total",
+"lot": -9,
+"act": 28.75,
+"symbol": 38.25,
+"pieces": [
+"/ _0 pi",
+"/ f _0 _1"
+]
+},
+{
+"before": "level",
+"kind": "total",
+"lot": -10,
+"act": 33.5,
+"symbol": 33.5,
+"pieces": [
+"* _0 h",
+"sqrt f _0"
+]
+},
+{
+"before": "level",
+"kind": "total",
+"lot": -11,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"/ _0 2",
+"/ z _0"
+]
+},
+{
+"before": "level",
+"kind": "total",
+"lot": -12,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"cos f _0",
+"f inv _0"
+]
+},
+{
+"before": "level",
+"kind": "total",
+"lot": -13,
+"act": 33.5,
+"symbol": 28.75,
+"pieces": [
+"* _0 h",
+"* f _0 h"
+]
+},
+{
+"before": "level",
+"kind": "total",
+"lot": -14,
+"act": 33.5,
+"symbol": 28.75,
+"pieces": [
+"* _0 h",
+"* f _0 h"
+]
+},
+{
+"before": "level",
+"kind": "total",
+"lot": -15,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"/ z _0",
+"sqrt f _0"
+]
+},
+{
+"before": "level",
+"kind": "total",
+"lot": -16,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"- _0 z",
+"- exp _0 _1"
+]
+},
+{
+"before": "level",
+"kind": "total",
+"lot": -17,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"/ w _0",
+"neg f _0"
+]
+},
+{
+"before": "level",
+"kind": "total",
+"lot": -18,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"exp f _0",
+"f tanh _0"
+]
+},
+{
+"before": "level",
+"kind": "total",
+"lot": -19,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"f inv _0",
+"sin tanh _0"
+]
+},
+{
+"before": "level",
+"kind": "total",
+"lot": -20,
+"act": 33.5,
+"symbol": 38.25,
+"pieces": [
+"f f _0",
+"f neg _0"
+]
+}
+]
+}

@@ -1,0 +1,3 @@
+{"chain": "wide_2", "assumed error of a level": 1e-15, "highest power": 11, "purse": 10000000.0, "found": {"level: odd root": 0.0}, "questions": {"level: odd root": 40}, "seconds": 41.3}
+{"chain": "wide_2", "assumed error of a level": 1e-15, "highest power": 11, "purse": 10000000.0, "found": {"total: area": 0.0}, "questions": {"total: area": 40}, "seconds": 182.4}
+{"chain": "wide_2", "assumed error of a level": 1e-15, "highest power": 11, "purse": 10000000.0, "found": {"course: curve": 0.0}, "questions": {"course: curve": 40}, "seconds": 162.3}

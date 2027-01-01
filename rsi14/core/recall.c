@@ -57,6 +57,9 @@ static int flat_tree(Flat *z, const Tree *t, int root, const int *env, int x, in
         if (o == T_X) at[i] = x >= 0 ? (t->a[i] ? y : x) : flat_var(z, env, t->a[i]);
         else if (o == T_G) at[i] = G; else if (o == T_P) at[i] = part ? part[t->a[i]] : -1;
         else if (o == T_NUM) at[i] = flat_put(z, T_NUM, 0, 0, t->num[2 * i]);
+#ifdef PERFECT
+        else if (o == T_HOLD || o == T_ROOT) at[i] = -1;             /* no formula in the old symbols */
+#endif
         else if (o == T_LINE) at[i] = flat_put(z, ADD, flat_put(z, MUL, flat_put(z, T_NUM, 0, 0, t->num[2 * i]), at[t->a[i]], 0), flat_put(z, T_NUM, 0, 0, t->num[2 * i + 1]), 0);
         else { int p = o >= NEG ? at[t->a[i]] : 0, q = o >= ADD ? at[t->b[i]] : 0; at[i] = p < 0 || q < 0 ? -1 : flat_put(z, o, p, q, 0); }
     }
@@ -66,6 +69,7 @@ static int flatten(Flat *z, const Answer *a, int *env, int depth) {
     if (!a) return flat_put(z, T_NUM, 0, 0, 0);
     if (depth > 380) return -1;
     if (a->kind == A_NUM) return flat_put(z, T_NUM, 0, 0, a->num);
+    if (a->kind == A_TRUE || a->kind == A_LOOP) return -1;          /* nobody knows its formula; or it is none */
     if (a->kind == A_SAID) return flat_tree(z, a->said, a->said->root, env, -1, -1, -1, 0);
     if (a->kind == A_WHOLE) {
         const Form *f = a->form; const int *op = F_INT(f, off_op), *l = F_INT(f, off_a), *m = F_INT(f, off_b); const double *num = F_NUM(f, off_num); int *at = malloc(f->len * sizeof(int));

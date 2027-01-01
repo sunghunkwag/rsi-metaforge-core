@@ -1,0 +1,437 @@
+[
+{
+"question": 14443,
+"degree": 11,
+"terms": 4
+},
+{
+"question": 14429,
+"degree": 11,
+"terms": 4
+},
+{
+"question": 14434,
+"degree": 11,
+"terms": 4
+},
+{
+"question": 14457,
+"degree": 11,
+"terms": 4
+},
+{
+"question": 11796,
+"degree": 3,
+"terms": 4
+},
+{
+"question": 14454,
+"degree": 5,
+"terms": 6
+},
+{
+"question": 11961,
+"degree": 3,
+"terms": 3
+},
+{
+"question": 14464,
+"degree": 11,
+"terms": 4
+},
+{
+"question": 13635,
+"degree": 5,
+"terms": 6
+},
+{
+"question": 14440,
+"degree": 11,
+"terms": 4
+},
+{
+"question": 13641,
+"degree": 5,
+"terms": 6
+},
+{
+"question": 12092,
+"degree": 3,
+"terms": 4
+},
+{
+"question": 14451,
+"degree": 11,
+"terms": 4
+},
+{
+"question": 14446,
+"degree": 3,
+"terms": 4
+},
+{
+"question": 13662,
+"degree": 4,
+"terms": 5
+},
+{
+"question": 13644,
+"degree": 3,
+"terms": 4
+},
+{
+"question": 13656,
+"degree": 3,
+"terms": 4
+},
+{
+"question": 11648,
+"degree": 3,
+"terms": 4
+},
+{
+"question": 11703,
+"degree": 3,
+"terms": 4
+},
+{
+"question": 12611,
+"degree": 3,
+"terms": 4
+},
+{
+"question": 11661,
+"degree": 9,
+"terms": 4
+},
+{
+"question": 12162,
+"degree": 3,
+"terms": 4
+},
+{
+"question": 13608,
+"degree": 3,
+"terms": 4
+},
+{
+"question": 14200,
+"degree": 3,
+"terms": 4
+},
+{
+"question": 13587,
+"degree": 3,
+"terms": 4
+},
+{
+"question": 12932,
+"degree": 3,
+"terms": 4
+},
+{
+"question": 14209,
+"degree": 3,
+"terms": 4
+},
+{
+"question": 12460,
+"degree": 3,
+"terms": 4
+},
+{
+"question": 11820,
+"degree": 3,
+"terms": 4
+},
+{
+"question": 13729,
+"degree": 5,
+"terms": 6
+},
+{
+"question": 13001,
+"degree": 3,
+"terms": 4
+},
+{
+"question": 12923,
+"degree": 3,
+"terms": 4
+},
+{
+"question": 11712,
+"degree": 3,
+"terms": 4
+},
+{
+"question": 13629,
+"degree": 3,
+"terms": 4
+},
+{
+"question": 13717,
+"degree": 3,
+"terms": 4
+},
+{
+"question": 14064,
+"degree": 4,
+"terms": 5
+},
+{
+"question": 12588,
+"degree": 3,
+"terms": 4
+},
+{
+"question": 13869,
+"degree": 6,
+"terms": 5
+},
+{
+"question": 12148,
+"degree": 3,
+"terms": 4
+},
+{
+"question": 13258,
+"degree": 3,
+"terms": 3
+},
+{
+"question": 11706,
+"degree": 5,
+"terms": 4
+},
+{
+"question": 13599,
+"degree": 5,
+"terms": 6
+},
+{
+"question": 14380,
+"degree": 3,
+"terms": 4
+},
+{
+"question": 12742,
+"degree": 3,
+"terms": 4
+},
+{
+"question": 12929,
+"degree": 3,
+"terms": 4
+},
+{
+"question": 12935,
+"degree": 3,
+"terms": 4
+},
+{
+"question": 11658,
+"degree": 3,
+"terms": 4
+},
+{
+"question": 11998,
+"degree": 3,
+"terms": 4
+},
+{
+"question": 14082,
+"degree": 3,
+"terms": 4
+},
+{
+"question": 12375,
+"degree": 3,
+"terms": 4
+},
+{
+"question": 11613,
+"degree": 3,
+"terms": 4
+},
+{
+"question": 12745,
+"degree": 3,
+"terms": 4
+},
+{
+"question": 11693,
+"degree": 3,
+"terms": 4
+},
+{
+"question": 12378,
+"degree": 3,
+"terms": 4
+},
+{
+"question": 13596,
+"degree": 3,
+"terms": 4
+},
+{
+"question": 11895,
+"degree": 3,
+"terms": 4
+},
+{
+"question": 11672,
+"degree": 4,
+"terms": 5
+},
+{
+"question": 11715,
+"degree": 3,
+"terms": 4
+},
+{
+"question": 12614,
+"degree": 3,
+"terms": 4
+},
+{
+"question": 12130,
+"degree": 3,
+"terms": 4
+},
+{
+"question": 12926,
+"degree": 3,
+"terms": 4
+},
+{
+"question": 11709,
+"degree": 3,
+"terms": 4
+},
+{
+"question": 13373,
+"degree": 3,
+"terms": 4
+},
+{
+"question": 12652,
+"degree": 5,
+"terms": 4
+},
+{
+"question": 13626,
+"degree": 3,
+"terms": 4
+},
+{
+"question": 12798,
+"degree": 3,
+"terms": 4
+},
+{
+"question": 11669,
+"degree": 3,
+"terms": 4
+},
+{
+"question": 13564,
+"degree": 4,
+"terms": 5
+},
+{
+"question": 13574,
+"degree": 5,
+"terms": 4
+},
+{
+"question": 12920,
+"degree": 3,
+"terms": 4
+},
+{
+"question": 13242,
+"degree": 3,
+"terms": 3
+},
+{
+"question": 13617,
+"degree": 5,
+"terms": 6
+},
+{
+"question": 13011,
+"degree": 5,
+"terms": 4
+},
+{
+"question": 14172,
+"degree": 3,
+"terms": 4
+},
+{
+"question": 13571,
+"degree": 4,
+"terms": 5
+},
+{
+"question": 12654,
+"degree": 3,
+"terms": 4
+},
+{
+"question": 12949,
+"degree": 3,
+"terms": 4
+},
+{
+"question": 12417,
+"degree": 4,
+"terms": 5
+},
+{
+"question": 11690,
+"degree": 3,
+"terms": 4
+},
+{
+"question": 11717,
+"degree": 3,
+"terms": 4
+},
+{
+"question": 13605,
+"degree": 5,
+"terms": 6
+},
+{
+"question": 14247,
+"degree": 7,
+"terms": 6
+},
+{
+"question": 14079,
+"degree": 3,
+"terms": 4
+},
+{
+"question": 14177,
+"degree": 3,
+"terms": 4
+},
+{
+"question": 13580,
+"degree": 3,
+"terms": 4
+},
+{
+"question": 12576,
+"degree": 3,
+"terms": 4
+},
+{
+"question": 13179,
+"degree": 3,
+"terms": 3
+}
+]

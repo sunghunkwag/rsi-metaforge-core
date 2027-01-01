@@ -1,0 +1,44 @@
+[
+{
+"kind": "level",
+"question": 11554,
+"units": 6107396,
+"seconds": 1.0,
+"units a second": 5850000.0
+},
+{
+"kind": "level",
+"question": 11578,
+"units": 5951132,
+"seconds": 0.8,
+"units a second": 7730000.0
+},
+{
+"kind": "total",
+"question": 11825,
+"units": 4311792,
+"seconds": 2.4,
+"units a second": 1790000.0
+},
+{
+"kind": "total",
+"question": 12210,
+"units": 4305266,
+"seconds": 1.8,
+"units a second": 2420000.0
+},
+{
+"kind": "course",
+"question": 14184,
+"units": 1232767,
+"seconds": 2.2,
+"units a second": 566000.0
+},
+{
+"kind": "course",
+"question": 13923,
+"units": 2367556,
+"seconds": 10.1,
+"units a second": 234000.0
+}
+]

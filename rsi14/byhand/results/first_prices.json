@@ -1,0 +1,266 @@
+{
+ "from nothing": {
+  "level": {
+   "units": 51900000000.0,
+   "lives": 104.0,
+   "bits": 36.25,
+   "whole": true,
+   "acts first": 51900000000.0,
+   "symbols first": 728000000000.0,
+   "questions": [
+    16700000000.0,
+    17900000000.0,
+    26900000000.0,
+    49600000000.0,
+    54200000000.0,
+    79700000000.0,
+    138000000000.0,
+    345000000000.0
+   ]
+  },
+  "course": {
+   "units": 18700000000.0,
+   "lives": 37.5,
+   "bits": 36.25,
+   "whole": true,
+   "acts first": 349000000000.0,
+   "symbols first": 18700000000.0,
+   "questions": [
+    17400000000.0,
+    17600000000.0,
+    18100000000.0,
+    18700000000.0,
+    18800000000.0,
+    22400000000.0,
+    122000000000.0,
+    516000000000.0
+   ]
+  },
+  "total": {
+   "units": 48300000000.0,
+   "lives": 96.7,
+   "bits": 36.25,
+   "whole": true,
+   "acts first": 841000000000.0,
+   "symbols first": 48300000000.0,
+   "questions": [
+    7830000000.0,
+    11100000000.0,
+    45600000000.0,
+    47600000000.0,
+    49100000000.0,
+    55900000000.0,
+    125000000000.0,
+    232000000000.0
+   ]
+  },
+  "root": {
+   "units": 510000.0,
+   "lives": 0.00102,
+   "bits": 27.25,
+   "questions": [
+    453000.0,
+    497000.0,
+    499000.0,
+    500000.0,
+    519000.0,
+    534000.0,
+    540000.0,
+    635000.0
+   ]
+  }
+ },
+ "after": [
+  {
+   "setting": "open",
+   "before": "course",
+   "kind": "level",
+   "bits": 33.5,
+   "whole": true,
+   "histories": 2,
+   "units": 18500000000.0,
+   "times nothing": 0.48,
+   "at most a third": 3,
+   "of": 8,
+   "each history": [
+    0.45,
+    0.5
+   ],
+   "acts first": 0.48,
+   "symbols first": 0.5,
+   "questions": [
+    0.17,
+    0.23,
+    0.3,
+    0.47,
+    0.48,
+    0.86,
+    1.05,
+    1.12
+   ]
+  },
+  {
+   "setting": "open",
+   "before": "course",
+   "kind": "total",
+   "bits": 33.5,
+   "whole": true,
+   "histories": 2,
+   "units": 71900000000.0,
+   "times nothing": 2.51,
+   "at most a third": 0,
+   "of": 8,
+   "each history": [
+    3.17,
+    1.85
+   ],
+   "acts first": 0.15,
+   "symbols first": 27.6,
+   "questions": [
+    0.36,
+    0.57,
+    0.67,
+    2.04,
+    2.98,
+    4.43,
+    4.89,
+    9.95
+   ]
+  },
+  {
+   "setting": "open",
+   "before": "root",
+   "kind": "course",
+   "bits": 33.25,
+   "whole": true,
+   "histories": 1,
+   "units": 23300000000.0,
+   "times nothing": 1.06,
+   "at most a third": 1,
+   "of": 8,
+   "each history": [
+    1.06
+   ],
+   "acts first": 0.11,
+   "symbols first": 1.06,
+   "questions": [
+    0.2,
+    0.38,
+    0.91,
+    1.02,
+    1.1,
+    1.18,
+    1.38,
+    2.97
+   ]
+  },
+  {
+   "setting": "open",
+   "before": "root",
+   "kind": "level",
+   "bits": 33.25,
+   "whole": true,
+   "histories": 1,
+   "units": 3640000000.0,
+   "times nothing": 0.08,
+   "at most a third": 8,
+   "of": 8,
+   "each history": [
+    0.08
+   ],
+   "acts first": 0.08,
+   "symbols first": 0.06,
+   "questions": [
+    0.02,
+    0.04,
+    0.05,
+    0.06,
+    0.11,
+    0.14,
+    0.15,
+    0.15
+   ]
+  },
+  {
+   "setting": "open",
+   "before": "root",
+   "kind": "total",
+   "bits": 33.25,
+   "whole": true,
+   "histories": 1,
+   "units": 55800000000.0,
+   "times nothing": 2.29,
+   "at most a third": 1,
+   "of": 8,
+   "each history": [
+    2.29
+   ],
+   "acts first": 0.18,
+   "symbols first": 2.29,
+   "questions": [
+    0.24,
+    0.45,
+    0.92,
+    1.22,
+    3.37,
+    4.34,
+    4.52,
+    7.38
+   ]
+  },
+  {
+   "setting": "open",
+   "before": "total",
+   "kind": "course",
+   "bits": 28.75,
+   "whole": true,
+   "histories": 1,
+   "units": 2960000000.0,
+   "times nothing": 0.14,
+   "at most a third": 8,
+   "of": 8,
+   "each history": [
+    0.14
+   ],
+   "acts first": 0.01,
+   "symbols first": 0.14,
+   "questions": [
+    0.01,
+    0.02,
+    0.13,
+    0.14,
+    0.14,
+    0.14,
+    0.16,
+    0.18
+   ]
+  },
+  {
+   "setting": "open",
+   "before": "total",
+   "kind": "level",
+   "bits": 33.5,
+   "whole": true,
+   "histories": 1,
+   "units": 15100000000.0,
+   "times nothing": 0.37,
+   "at most a third": 4,
+   "of": 8,
+   "each history": [
+    0.37
+   ],
+   "acts first": 0.37,
+   "symbols first": 0.53,
+   "questions": [
+    0.11,
+    0.18,
+    0.19,
+    0.21,
+    0.53,
+    0.57,
+    0.73,
+    2.16
+   ]
+  }
+ ]
+}

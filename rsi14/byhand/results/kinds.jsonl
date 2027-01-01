@@ -1,0 +1,16 @@
+{"kind": "formula", "chain": "shut_lab_1", "questions": 1590, "models": 136, "variables": 14, "found, % with 1e5, 1e6, 1e7": [82.2, 91.1, 94.3], "how many with 1e7": 1500}
+{"kind": "formula", "chain": "shut_lab_2", "questions": 1590, "models": 136, "variables": 14, "found, % with 1e5, 1e6, 1e7": [83.3, 91.8, 95.3], "how many with 1e7": 1516}
+{"kind": "formula with |..| of both signs", "chain": "shut_lab_1", "questions": 115, "models": 6, "variables": 164, "found, % with 1e5, 1e6, 1e7": [0.9, 1.7, 2.6], "how many with 1e7": 3}
+{"kind": "formula with |..| of both signs", "chain": "shut_lab_2", "questions": 115, "models": 6, "variables": 164, "found, % with 1e5, 1e6, 1e7": [1.7, 1.7, 2.6], "how many with 1e7": 3}
+{"kind": "level: a straight line", "chain": "shut_lab_1", "questions": 589, "models": 105, "variables": 15, "found, % with 1e5, 1e6, 1e7": [77.1, 91.7, 94.9], "how many with 1e7": 559}
+{"kind": "level: a straight line", "chain": "shut_lab_2", "questions": 589, "models": 105, "variables": 15, "found, % with 1e5, 1e6, 1e7": [77.2, 91.5, 95.4], "how many with 1e7": 562}
+{"kind": "level: other powers, exp, ln", "chain": "shut_lab_1", "questions": 46, "models": 17, "variables": 22, "found, % with 1e5, 1e6, 1e7": [0.0, 0.0, 0.0], "how many with 1e7": 0}
+{"kind": "level: other powers, exp, ln", "chain": "shut_lab_2", "questions": 46, "models": 17, "variables": 22, "found, % with 1e5, 1e6, 1e7": [0.0, 0.0, 0.0], "how many with 1e7": 0}
+{"kind": "level: polynomial of degree 3 or more", "chain": "shut_lab_1", "questions": 82, "models": 29, "variables": 30, "found, % with 1e5, 1e6, 1e7": [0.0, 0.0, 0.0], "how many with 1e7": 0}
+{"kind": "level: polynomial of degree 3 or more", "chain": "shut_lab_2", "questions": 82, "models": 29, "variables": 30, "found, % with 1e5, 1e6, 1e7": [0.0, 0.0, 0.0], "how many with 1e7": 0}
+{"kind": "level: pure power", "chain": "shut_lab_1", "questions": 5, "models": 2, "variables": 13, "found, % with 1e5, 1e6, 1e7": [40.0, 80.0, 100.0], "how many with 1e7": 5}
+{"kind": "level: pure power", "chain": "shut_lab_2", "questions": 5, "models": 2, "variables": 13, "found, % with 1e5, 1e6, 1e7": [40.0, 100.0, 100.0], "how many with 1e7": 5}
+{"kind": "level: quadratic", "chain": "shut_lab_1", "questions": 213, "models": 69, "variables": 19, "found, % with 1e5, 1e6, 1e7": [32.4, 46.5, 52.6], "how many with 1e7": 112}
+{"kind": "level: quadratic", "chain": "shut_lab_2", "questions": 213, "models": 69, "variables": 19, "found, % with 1e5, 1e6, 1e7": [39.4, 67.1, 80.3], "how many with 1e7": 171}
+{"kind": "level: unsorted", "chain": "shut_lab_1", "questions": 2, "models": 1, "variables": 15, "found, % with 1e5, 1e6, 1e7": [0.0, 0.0, 0.0], "how many with 1e7": 0}
+{"kind": "level: unsorted", "chain": "shut_lab_2", "questions": 2, "models": 1, "variables": 15, "found, % with 1e5, 1e6, 1e7": [0.0, 0.0, 0.0], "how many with 1e7": 0}

@@ -1,0 +1,276 @@
+{
+"forms": [
+{
+"kind": "course",
+"act": "lim / - f h v h",
+"symbol": "for v + z * h f z",
+"asked": 24,
+"answered": 17,
+"right": 17
+},
+{
+"kind": "course",
+"act": "lim / - v f h h",
+"symbol": "for v - z * h f z",
+"asked": 24,
+"answered": 17,
+"right": 17
+},
+{
+"kind": "course",
+"act": "lim / - f h f 0 h",
+"symbol": "for v + z * h f z",
+"asked": 24,
+"answered": 14,
+"right": 14
+},
+{
+"kind": "course",
+"act": "lim / - f 0 f h h",
+"symbol": "for v - z * h f z",
+"asked": 24,
+"answered": 14,
+"right": 14
+},
+{
+"kind": "level",
+"act": "until 1 + z - w f z",
+"symbol": "until 1 + z - w f z",
+"asked": 24,
+"answered": 20,
+"right": 20
+},
+{
+"kind": "level",
+"act": "until 2 + z - w f z",
+"symbol": "until 2 + z - w f z",
+"asked": 24,
+"answered": 20,
+"right": 20
+},
+{
+"kind": "level",
+"act": "until pi + z - w f z",
+"symbol": "until pi + z - w f z",
+"asked": 24,
+"answered": 20,
+"right": 20
+},
+{
+"kind": "level",
+"act": "until w + z - w f z",
+"symbol": "until w + z - w f z",
+"asked": 24,
+"answered": 20,
+"right": 20
+},
+{
+"kind": "level",
+"act": "until v + z - w f z",
+"symbol": "until v + z - w f z",
+"asked": 24,
+"answered": 19,
+"right": 19
+},
+{
+"kind": "level",
+"act": "until 1 / * z w f z",
+"symbol": "until 1 / * z w f z",
+"asked": 24,
+"answered": 14,
+"right": 14
+},
+{
+"kind": "level",
+"act": "until 2 / * z w f z",
+"symbol": "until 2 / * z w f z",
+"asked": 24,
+"answered": 14,
+"right": 14
+},
+{
+"kind": "level",
+"act": "until pi / * z w f z",
+"symbol": "until pi / * z w f z",
+"asked": 24,
+"answered": 14,
+"right": 14
+},
+{
+"kind": "level",
+"act": "until w / * z w f z",
+"symbol": "until w / * z w f z",
+"asked": 24,
+"answered": 14,
+"right": 14
+},
+{
+"kind": "level",
+"act": "until v / * z w f z",
+"symbol": "until v / * z w f z",
+"asked": 24,
+"answered": 10,
+"right": 10
+},
+{
+"kind": "level",
+"act": "until 1 + z - f z w",
+"symbol": "until 1 + z - f z w",
+"asked": 24,
+"answered": 18,
+"right": 18
+},
+{
+"kind": "level",
+"act": "until 2 + z - f z w",
+"symbol": "until 2 + z - f z w",
+"asked": 24,
+"answered": 20,
+"right": 20
+},
+{
+"kind": "level",
+"act": "until pi + z - f z w",
+"symbol": "until pi + z - f z w",
+"asked": 24,
+"answered": 20,
+"right": 20
+},
+{
+"kind": "level",
+"act": "until w + z - f z w",
+"symbol": "until w + z - f z w",
+"asked": 24,
+"answered": 20,
+"right": 20
+},
+{
+"kind": "level",
+"act": "until v + z - f z w",
+"symbol": "until v + z - f z w",
+"asked": 24,
+"answered": 20,
+"right": 20
+},
+{
+"kind": "level",
+"act": "until 0 + z - w f z",
+"symbol": "until 0 + z - w f z",
+"asked": 24,
+"answered": 17,
+"right": 13
+},
+{
+"kind": "level",
+"act": "until 0 + z - f z w",
+"symbol": "until 0 + z - f z w",
+"asked": 24,
+"answered": 4,
+"right": 1
+},
+{
+"kind": "level",
+"act": "until 1 / * z f z w",
+"symbol": "until 1 / * z f z w",
+"asked": 24,
+"answered": 15,
+"right": 15
+},
+{
+"kind": "total",
+"act": "lim / f + v h h",
+"symbol": "from 0 + z * h f s",
+"asked": 24,
+"answered": 17,
+"right": 17
+},
+{
+"kind": "total",
+"act": "lim / f - v h h",
+"symbol": "from 0 - z * h f s",
+"asked": 24,
+"answered": 17,
+"right": 17
+}
+],
+"questions": {
+"level": {
+"11552": 0.89,
+"12162": 0.0,
+"13242": 0.94,
+"13574": 0.83,
+"13001": 0.56,
+"13011": 0.78,
+"13580": 0.94,
+"11661": 0.5,
+"12576": 0.89,
+"12679": 0.89,
+"12926": 0.94,
+"12929": 0.67,
+"11690": 0.94,
+"12165": 0.94,
+"13687": 0.94,
+"14209": 0.89,
+"12949": 0.67,
+"13416": 0.61,
+"11554": 0.89,
+"11578": 0.89,
+"14357": 0.0,
+"14451": 0.0,
+"11581": 0.61,
+"11648": 0.0
+},
+"course": {
+"11691": 1.0,
+"12950": 0.0,
+"13282": 1.0,
+"13532": 0.5,
+"13553": 1.0,
+"13733": 0.0,
+"11902": 1.0,
+"11979": 0.5,
+"13335": 1.0,
+"11662": 0.0,
+"13758": 0.0,
+"13926": 1.0,
+"13858": 0.0,
+"13897": 0.0,
+"13923": 1.0,
+"14178": 1.0,
+"14290": 1.0,
+"14452": 0.0,
+"12055": 1.0,
+"13685": 1.0,
+"14287": 0.5,
+"14396": 1.0,
+"14184": 1.0,
+"14254": 1.0
+},
+"total": {
+"13013": 1.0,
+"13576": 1.0,
+"13418": 1.0,
+"13689": 1.0,
+"11583": 1.0,
+"11748": 1.0,
+"11663": 1.0,
+"12167": 1.0,
+"11644": 0.0,
+"12210": 1.0,
+"14436": 0.0,
+"14445": 0.0,
+"12311": 1.0,
+"12434": 1.0,
+"12653": 0.0,
+"12806": 1.0,
+"13731": 1.0,
+"14442": 0.0,
+"14453": 0.0,
+"11580": 1.0,
+"11825": 1.0,
+"13354": 1.0,
+"13524": 1.0,
+"13586": 0.0
+}
+}
+}

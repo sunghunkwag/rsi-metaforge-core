@@ -1,0 +1,44 @@
+{"chain": "wide_2", "kind": "level", "form": "until 1 * z / w f z", "found": 51.5, "screen": 38.1, "life": 55.5, "asked": 151, "wrong": 4, "seconds": 2}
+{"chain": "wide_2", "kind": "level", "form": "until w * z / w f z", "found": 51.4, "screen": 40.0, "life": 54.9, "asked": 151, "wrong": 2, "seconds": 2}
+{"chain": "wide_2", "kind": "level", "form": "until 1 * z / f z w", "found": 47.2, "screen": 40.0, "life": 49.4, "asked": 151, "wrong": 0, "seconds": 2}
+{"chain": "wide_2", "kind": "level", "form": "until w * z / f z w", "found": 47.0, "screen": 40.0, "life": 49.1, "asked": 151, "wrong": 3, "seconds": 2}
+{"chain": "wide_2", "kind": "level", "form": "until 1 + z - w f z", "found": 55.0, "screen": 41.9, "life": 58.9, "asked": 151, "wrong": 1, "seconds": 2}
+{"chain": "wide_2", "kind": "level", "form": "until w + z - w f z", "found": 55.7, "screen": 41.0, "life": 60.1, "asked": 151, "wrong": 2, "seconds": 2}
+{"chain": "wide_2", "kind": "level", "form": "until 1 + z - f z w", "found": 55.0, "screen": 41.9, "life": 58.9, "asked": 151, "wrong": 1, "seconds": 2}
+{"chain": "wide_2", "kind": "level", "form": "until w + z - f z w", "found": 52.8, "screen": 37.1, "life": 57.5, "asked": 151, "wrong": 4, "seconds": 2}
+{"chain": "wide_2", "kind": "level", "form": "until 1 + z * h - w f z", "found": 51.6, "screen": 44.8, "life": 53.7, "asked": 151, "wrong": 2, "seconds": 3}
+{"chain": "wide_2", "kind": "level", "form": "until w + z * h - w f z", "found": 53.0, "screen": 45.7, "life": 55.2, "asked": 151, "wrong": 2, "seconds": 3}
+{"chain": "wide_2", "kind": "level", "form": "until 1 + z * h - f z w", "found": 50.3, "screen": 39.0, "life": 53.7, "asked": 151, "wrong": 3, "seconds": 2}
+{"chain": "wide_2", "kind": "level", "form": "until w + z * h - f z w", "found": 52.3, "screen": 38.1, "life": 56.6, "asked": 151, "wrong": 1, "seconds": 2}
+{"chain": "wide_2", "kind": "total", "form": "lim / - f + w h f w h, from 0 + z * h f s", "found": 51.6, "screen": 22.2, "life": 63.5, "asked": 73, "wrong": 0, "seconds": 2}
+{"chain": "wide_1", "kind": "level", "form": "until 1 * z / w f z", "found": 52.5, "screen": 38.1, "life": 56.9, "asked": 151, "wrong": 2, "seconds": 2}
+{"chain": "wide_1", "kind": "level", "form": "until w * z / w f z", "found": 52.1, "screen": 38.1, "life": 56.3, "asked": 151, "wrong": 1, "seconds": 2}
+{"chain": "wide_1", "kind": "level", "form": "until 1 * z / f z w", "found": 47.9, "screen": 35.2, "life": 51.7, "asked": 151, "wrong": 2, "seconds": 2}
+{"chain": "wide_1", "kind": "level", "form": "until w * z / f z w", "found": 46.8, "screen": 36.2, "life": 50.0, "asked": 151, "wrong": 1, "seconds": 2}
+{"chain": "wide_1", "kind": "level", "form": "until 1 + z - w f z", "found": 53.0, "screen": 41.9, "life": 56.3, "asked": 151, "wrong": 1, "seconds": 2}
+{"chain": "wide_1", "kind": "level", "form": "until w + z - w f z", "found": 54.8, "screen": 44.8, "life": 57.8, "asked": 151, "wrong": 1, "seconds": 2}
+{"chain": "wide_1", "kind": "level", "form": "until 1 + z - f z w", "found": 52.8, "screen": 41.0, "life": 56.3, "asked": 151, "wrong": 2, "seconds": 2}
+{"chain": "wide_1", "kind": "level", "form": "until w + z - f z w", "found": 51.2, "screen": 36.2, "life": 55.7, "asked": 151, "wrong": 4, "seconds": 2}
+{"chain": "wide_1", "kind": "level", "form": "until 1 + z * h - w f z", "found": 49.9, "screen": 42.9, "life": 52.0, "asked": 151, "wrong": 2, "seconds": 2}
+{"chain": "wide_1", "kind": "level", "form": "until w + z * h - w f z", "found": 52.8, "screen": 43.8, "life": 55.5, "asked": 151, "wrong": 0, "seconds": 2}
+{"chain": "wide_1", "kind": "level", "form": "until 1 + z * h - f z w", "found": 49.7, "screen": 39.0, "life": 52.9, "asked": 151, "wrong": 1, "seconds": 2}
+{"chain": "wide_1", "kind": "level", "form": "until w + z * h - f z w", "found": 49.7, "screen": 33.3, "life": 54.6, "asked": 151, "wrong": 1, "seconds": 2}
+{"chain": "wide_1", "kind": "total", "form": "lim / - f + w h f w h, from 0 + z * h f s", "found": 46.6, "screen": 17.5, "life": 58.3, "asked": 73, "wrong": 0, "seconds": 2}
+{"chain": "wide_2", "kind": "course", "form": "lim / - f h v h, for v + z * h g z", "found": 60.0, "screen": 50.9, "life": 74.9, "asked": 150, "wrong": 1, "seconds": 6}
+{"chain": "wide_2", "kind": "course", "form": "lim / - v f h h, for v - z * h g z", "found": 60.3, "screen": 51.3, "life": 74.9, "asked": 150, "wrong": 1, "seconds": 7}
+{"chain": "wide_2", "kind": "course", "form": "lim / - f h f 0 h, for v + z * h g z", "found": 52.2, "screen": 45.2, "life": 63.7, "asked": 150, "wrong": 1, "seconds": 7}
+{"chain": "wide_2", "kind": "course", "form": "lim / - f 0 f h h, for v - z * h g z", "found": 52.4, "screen": 45.5, "life": 63.7, "asked": 150, "wrong": 1, "seconds": 7}
+{"chain": "wide_1", "kind": "course", "form": "lim / - f h v h, for v + z * h g z", "found": 57.3, "screen": 50.2, "life": 69.0, "asked": 150, "wrong": 3, "seconds": 7}
+{"chain": "wide_1", "kind": "course", "form": "lim / - v f h h, for v - z * h g z", "found": 58.2, "screen": 50.2, "life": 71.3, "asked": 150, "wrong": 3, "seconds": 6}
+{"chain": "wide_1", "kind": "course", "form": "lim / - f h f 0 h, for v + z * h g z", "found": 50.0, "screen": 43.4, "life": 60.8, "asked": 150, "wrong": 2, "seconds": 7}
+{"chain": "wide_1", "kind": "course", "form": "lim / - f 0 f h h, for v - z * h g z", "found": 50.5, "screen": 43.4, "life": 62.0, "asked": 150, "wrong": 2, "seconds": 6}
+{"chain": "wide_2", "kind": "total", "form": "lim / f + v h h, from 0 + z * h g s", "found": 56.2, "screen": 33.3, "life": 65.4, "asked": 73, "wrong": 0, "seconds": 3}
+{"chain": "wide_2", "kind": "total", "form": "lim / f - v h h, from 0 - z * h g s", "found": 56.6, "screen": 33.3, "life": 66.0, "asked": 73, "wrong": 0, "seconds": 1}
+{"chain": "wide_2", "kind": "total", "form": "lim / - f + w h f w h, from 0 + z * h f s", "found": 51.6, "screen": 22.2, "life": 63.5, "asked": 73, "wrong": 0, "seconds": 3}
+{"chain": "wide_1", "kind": "total", "form": "lim / f + v h h, from 0 + z * h g s", "found": 49.8, "screen": 22.2, "life": 60.9, "asked": 73, "wrong": 0, "seconds": 2}
+{"chain": "wide_1", "kind": "total", "form": "lim / f - v h h, from 0 - z * h g s", "found": 49.8, "screen": 22.2, "life": 60.9, "asked": 73, "wrong": 0, "seconds": 1}
+{"chain": "wide_1", "kind": "total", "form": "lim / - f + w h f w h, from 0 + z * h f s", "found": 46.6, "screen": 17.5, "life": 58.3, "asked": 73, "wrong": 0, "seconds": 2}
+{"chain": "wide_2", "kind": "level", "form": "until 0 + z - w f z", "found": 33.4, "screen": 12.4, "life": 39.7, "asked": 151, "wrong": 1}
+{"chain": "wide_2", "kind": "level", "form": "until 0 + z - f z w", "found": 6.1, "screen": 0.0, "life": 8.0, "asked": 151, "wrong": 0}
+{"chain": "wide_1", "kind": "level", "form": "until 0 + z - w f z", "found": 32.2, "screen": 19.0, "life": 36.2, "asked": 151, "wrong": 1}
+{"chain": "wide_1", "kind": "level", "form": "until 0 + z - f z w", "found": 5.1, "screen": 0.0, "life": 6.6, "asked": 151, "wrong": 0}
