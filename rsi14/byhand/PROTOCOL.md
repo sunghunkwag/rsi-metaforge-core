@@ -1,55 +1,74 @@
-# The step by hand: what is measured, and how it is decided (draft, before any price is measured)
+# The step by hand: what is measured, and how it is decided
 
-Ordered by the owner (rsi6/OWNER_DIRECTIVE.md, Instruction 51): *Before building, play the perfect system yourself: open three shut kinds, one after the other. For each, measure what the system's own search would pay to find that change, with and without the changes before
-it. If one opening does not make the next one cheaper to find, report that and stop: there is no leap in this frame.* A kind is **shut** if the rested chain finds none of it with 100 times the usual 100,000 units; it is **open** when at least half of it is found with the usual units.
-Kinds that one and the same change opens count as one. If the world holds fewer than three shut kinds, the world is widened, not the rule.
+Ordered by the owner (rsi6/OWNER_DIRECTIVE.md, Instruction 51): *Before building, play the perfect system yourself: open three shut kinds, one after the other. For each, measure what the system's own search would pay to find that change, with and
+without the changes before it. If one opening does not make the next one cheaper to find, report that and stop: there is no leap in this frame.* A kind is **shut** if the rested chain finds none of it with 100 times the usual 100,000 units; **open**
+when at least half of it is found with the usual units. Kinds that one and the same change opens count as one. If the world holds fewer than three shut kinds, the world is widened, not the rule.
 
-## What is known already (results/kinds.jsonl)
+This is the second version. The first (e9318aa) was attacked by three reviewers who did not know of each other, before any price was measured. All three said that with it neither a yes nor a no would be believable. What changed after them: the search is
+really run wherever it can be; found programs are kept with open places, by the system's own rule; the order of the openings is not chosen but follows from the prices; a margin; programs by lot as a control; what was given by the session is named. The
+reviewers counted programs themselves, by other rules than the ones below, so what comes out is not wholly unknown to the one who writes this: after one opening a kind that is its near relative was cheaper in their counts, a kind that is not was
+between 2 times dearer and 40,000 times cheaper, depending on how what was found is kept. That is why this is fixed here first.
 
-Two rested chains, 2,642 open questions of the screen, 10,000,000 units each: exactly two kinds are shut, levels that are the root of a polynomial of degree three or more (0 of 82) and levels whose balance holds powers that are no whole numbers, exponentials or
-logarithms (0 of 46). The old symbols cannot say either of them, and one and the same symbol ("the value at which this expression is nothing") can say both: one kind by the rule. They have 30 and 22 variables in the median; linear levels of that size are found in 55% of the cases with
-the usual units, quadratic ones in 13%. So they could hardly be *opened* in the sense of the order, whatever is changed. The world has to be widened, with smaller questions too.
+## The kinds
 
-## The wider world
+Two chains that had come to rest (wide_1 after 552 million units, wide_2 after 852 million), up to 100 questions of every kind, 10,000,000 units each (results/shut_wide_*.json.xz). Nothing at all was found of
 
-Every published rate law of the curated models (one process, 2 to 10 variables) in which a substance stands that the process uses up or makes. The substance sits in a vessel: it comes in at a constant rate u and flows out in proportion, k*A. So dA/dt = f(A) = u - k*A -+ v(A, ..).
-Three questions that no model file answers, the three that every course of pharmacokinetics begins with:
+| kind | what is asked | shut |
+| --- | --- | --- |
+| level* | where does a substance settle, if the old symbols cannot say it (a polynomial of degree three or more, or powers that are no whole numbers) | 0 of 151, twice |
+| course* | how much is there a time t after there was a, if the old symbols cannot say it | 0 of 100, twice |
+| total* | how much goes through a process while the substance runs from a to b, if the old symbols cannot say it | 0 of 73, twice |
 
-* **level**: where does A settle?   * **course**: how much A is there a time t after there was a?   * **total**: how much goes through the process while A runs from a to b (the integral of v from a to b)?
-
-Each has 3 to 14 variables. Whether the old symbols can say the answer is decided by rule from the formula (byhand/closed.py and its like for courses and totals), not from what the chain finds. The rested chains first live on in the wider world until they rest there. Then: which kinds are shut?
-Expected: level*, course*, total* (the star: what the old symbols cannot say).
-
-## What a change is
-
-A question is taken apart when a simpler question G can be made of it and the answer can be said with G. So a change is a pair: an **act** (a program that makes G out of the question F) and a **symbol** (a program that says F's answer out of G's). Both are written in one language:
-
-    F(e)            the question, or the answer to G, with the variable under study put at e
-    w               the value of that variable          0 1 2       h  a small step (how small is a limit that can be raised)
-    + - * / neg inv sq sqrt exp log                    the old symbols
-    LOOP(start, body, end)    z := start; z := body, again and again; until z stays, or until s = h, 2h, .. has reached w
-    every symbol that was added before, as one symbol
-
-What I would write by hand:
+A change is a pair: an **act** makes a simpler question G out of the question F, a **symbol** says F's answer out of G's. By hand:
 
 | kind | act | symbol |
 | --- | --- | --- |
-| level* | the x at which the level is w: LOOP(1, z * sqrt(w / F(z)), stays) | the same program, on G |
-| course* | the slope at the start: (F(h) - F(0)) / h | follow it: LOOP(F(0), z + h * G(z + h/2 * G(z)), t) |
-| total* | the slope: (F(w + h) - F(w)) / h | add it up: LOOP(0, z + h * G(s + h/2), b) |
+| level* | UNTIL z stays, from 1: `z + (w - F(z))`, or `z * w / F(z)`: the inflow at which the level is w | the same on G |
+| course* | for ever smaller h: `(F(h) - v) / h`: how fast it starts | FOR the time w, from v: `z + h * G(z)` |
+| total* | for ever smaller h: `F(v + h) / h`: how much goes through at v | FROM v TO w, from 0: `z + h * G(s)` |
 
-**Opened by hand** means: these acts and symbols are put into the core, every asked value inside a loop is paid for, and a panel of the kind is asked with the usual units: at least half found.
+None of the three opens anything of the other two kinds (0 of 480 tries): by the letter of the rule they are three kinds. But course* and total* are near relatives: a loop "follow" whose start, end and rate are all open could say both, and the
+reviewers would count them as one. Both counts are reported.
 
-## The price
+## What the session gives and the search does not find
 
-The system looks for a change as it looks for everything: programs from cheap to dear, the cost of a program being the sum of the bits of its symbols, each in its place (rsi11/tongue.py: at first all alike; then learnt from the programs that were found, with the formula that the system already uses). Programs that
-give the same values as an earlier one are not tried again. A try costs units like everything else. An act is taken up when G answers to all other variables that the question answered to and is found out for at least two of eight stuck questions; a symbol when it gives back the 16 values of the
-question. So price = units of all tries before the right act + units of all tries before the right symbol. Cheap programs are enumerated and really tried; where there are too many, they are counted, and the units of a try are measured on a sample.
+The language (below); four ways of running a loop; that a limit "for ever smaller h" and a loop with ever more steps are extrapolated; that "until z stays" goes by the secant and not over to the other side of nothing at one go; that an act asks F at
+another value of one variable; that an act is dropped if what it makes no longer answers to a variable that the act does not name (a symbol could not bring it back); the purse for a try. All arms share them.
 
-For every kind i and every set S of the other kinds opened before: price(i | S). "With the changes before it" means that their symbols and acts are symbols of the language and that the costs were learnt from them.
+    F(e)      the question, or the answer to G, with one variable put at e          w  the value of that variable      v  the value of a second one
+    z  the running value      s  the clock      h  a small step      0 1 2 pi      + - * / neg inv sq sqrt exp log sin cos tanh asin
+    ways of running: once | for ever smaller h | UNTIL z stays, from a start | FOR w, from a start | FROM v TO w, from a start
+
+28 symbols. Programs that are the same function are one program (core/change.c, byhand/programs.c).
+
+## The search, as it is really run (core/price.c)
+
+One stuck question, drawn by lot from the 24 smallest of its kind. Programs from cheap to dear, in the order of what it costs to write them; every program with every choice of the variables that it names. A try of an act: 16 values of G (every value of
+F that is asked for is paid), the tests above, then an inquiry into G with 12,500 units. When one is answered: programs as symbols on that answer, from cheap to dear, until one gives back the 16 values of F; if none does up to the cost at which the
+search for acts stands, the search goes on. A pair counts as the change if with it at least half of the kind is found with the usual units.
+
+price(i | S) = the units of all tries up to the right pair, when the changes of the kinds S were found before. Of programs that cost the same the order is by lot: the mean over the lot is worked out and not drawn. Up to six symbols every program is
+really tried (about 290,000, with about 7 choices of variables each), in the larger classes those that loop, and of the others a sample by lot; where a class is too large to be run it is counted exactly and its units are those of the sample.
+
+## How what was found is kept
+
+* **own** (this decides): the rule by which the system learns its tongue now (rsi11/tongue.py), on a record of the programs of the changes that were found, each three times, as the system enters a sentence that it found again and again
+  (rsi14/learn.py). Pairs of symbols that shorten the record become new symbols with open places; the costs are read off the record.
+* own, each program once; own, each twelve times (rules are entered 2 to 12 times).
+* **open**: every program found is kept as a symbol whose part that holds F is open ("the value at which *this expression* stays"); all symbols cost the same.
+* open and own together.
+
+Without anything found before, all symbols cost the same in every setting.
 
 ## How it is decided
 
-1. Fewer than three shut kinds that take different changes, also after widening: widen once more by the same rule (two substances instead of one), then report.
-2. In the best order of three: price(2 | 1) must be less than price(2 | nothing), and price(3 | 1, 2) less than price(3 | nothing). If not: reported, and RSI-14 stops.
-3. PASS also asks that each is opened *for fewer units than the one before*. If no order gives price(1) > price(2 | 1) > price(3 | 1, 2), the perfect system fails PASS: that is reported, and RSI-14 stops as well.
+The order: first the kind whose change is cheapest from nothing; then always the one that is cheapest given those before. Is the next kind still shut when its turn comes? (0 found with the changes before it in place.)
+
+1. **One opening makes the next one cheaper**, if in the setting *own* the second costs at most a third of what it costs from nothing, and the third as well, and the same holds in at least three of the five settings; and if programs by lot, as long and with the
+   same way of running, in the place of those found, make them that much cheaper in at most one of 20 draws.
+2. **It does not**, if in the setting *own* the second or the third costs more than a third of what it costs from nothing, and this holds in at least three of the five settings. Then it is reported and RSI-14 stops, as ordered.
+3. Anything else is undecided and goes to the owner as it is.
+
+And since the system itself would have to pass: PASS asks that each kind is opened *for fewer units than the one before*. So is price(1) > price(2 | 1) > price(3 | 1, 2)? If the perfect system cannot do that, nothing is built, and that is reported too.
+
+Expected by the one who writes this: total* much cheaper after course*; level* cheaper in the settings *open* and *own*, because its act can use `z + h * (.)`; the prices not falling from each to the next. The weak point is the third.

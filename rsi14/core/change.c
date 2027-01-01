@@ -21,6 +21,7 @@ typedef void Given(void *who, const double *one, const double *two, double *y, d
 static __thread const double *FIRST;                                   /* what the first program said */
 typedef struct Last { Row lx, lw, slope; } Last;                       /* where the loop ended the last time: a better place to begin than the start, as the value at which it stays is the same */
 static __thread double ENOUGH = 1e-6;                                   /* when it is near enough: one step more, and the value is off by far less than the step */
+static __thread double ENOUGH_ADD = 1e-7, SMALL = 0.01; void enough_set(double a, double b, double c) { ENOUGH = a; ENOUGH_ADD = b; SMALL = c; }      /* how near is near enough; the first of the smaller and smaller steps */
 static __thread int WANT = R;                                          /* rows that are still asked for: a value that is not wanted any more is not asked and not paid */
 static Change CHANGE[8]; static int NCHANGE; static double CHANGE_AFTER = 4000, CHANGE_FRESH = 1; static long long CHANGE_USED[8][4];
 void changes_set(int n, const Change *c, double after, double fresh) { NCHANGE = n < 8 ? n : 8; CHANGE_FRESH = fresh; memcpy(CHANGE, c, NCHANGE * sizeof *c); CHANGE_AFTER = after; memset(CHANGE_USED, 0, sizeof CHANGE_USED); for (int k = 0; k < NCHANGE; k++) { memset(&CHANGE[k].rule, 0, sizeof(Tree)); CHANGE[k].rule.own = 9; CHANGE[k].rule.root2 = -1; } }
@@ -52,7 +53,7 @@ static int prog_value(const Prog *p, const double *w, const double *v, Given *f,
         if (!names(&p->body, E_H)) { body_value(&p->body, 0, 0, 0, w, v, f, who, out, off); return 1; }
         Row T[9][9], last; int done = 0; ALL { out[r] = NAN; off[r] = INFINITY; last[r] = INFINITY; }
         for (int k = 0; k < 9 && done < R; k++) {
-            ALL h[r] = (w && w[r] != 0 ? fabs(w[r]) : 1) * 0.1 / (1 << k); WANT = R - done; body_value(&p->body, 0, 0, h, w, v, f, who, T[k][0], e); WANT = R; rounds++;
+            ALL h[r] = (w && w[r] != 0 ? fabs(w[r]) : 1) * SMALL / (1 << k); WANT = R - done; body_value(&p->body, 0, 0, h, w, v, f, who, T[k][0], e); WANT = R; rounds++;
             for (int l = 1; l <= k; l++) ALL T[k][l][r] = T[k][l - 1][r] + (T[k][l - 1][r] - T[k - 1][l - 1][r]) / ((1 << l) - 1);
             if (k < 2) continue;
             done = 0; ALL { double d = fabs(T[k][k][r] - T[k][k - 1][r]) + 4 * e[r]; if (!isfinite(d)) { done++; continue; } if (d < last[r]) { last[r] = d; out[r] = T[k][k][r]; off[r] = d; } if (last[r] <= 1e-8 * fabs(out[r]) || d > 30 * last[r]) done++; }
@@ -65,17 +66,18 @@ static int prog_value(const Prog *p, const double *w, const double *v, Given *f,
         int top = p->body.op[p->body.root], logs = top == MUL || top == DIV; Row lx, lx0, lr0, sl; signed char state[R]; int left = 0;
         #define TO(u) (logs ? log(u) : (u))
         #define FROM(u) (logs ? exp(u) : (u))
-        ALL { state[r] = isfinite(z[r]) && (!logs || z[r] > 0) ? 0 : 2; left += !state[r]; lx[r] = state[r] ? 0 : TO(z[r]); out[r] = NAN; off[r] = INFINITY; sl[r] = -1; lx0[r] = lr0[r] = 0; }
+        ALL { state[r] = isfinite(z[r]) && (!logs || z[r] > 0) ? 0 : 2; left += !state[r]; lx[r] = state[r] ? 0 : TO(z[r]); out[r] = NAN; off[r] = INFINITY; sl[r] = -1; lx0[r] = lr0[r] = 0; h[r] = 0.0625; }
         if (last_) ALL if (!state[r] && isfinite(last_->lx[r])) { double d = w ? TO(w[r]) - last_->lw[r] : 0; if (isfinite(d) && fabs(d) < 90) { lx[r] = last_->lx[r] + (logs ? d : 0); sl[r] = last_->slope[r]; } }
-        for (int k = 0; k < 16 && left > (k < 9 ? 0 : R / 4); k++) {
+        for (int k = 0; k < 24 && left > (k < 9 ? 0 : R / 4); k++) {
+            if (ACTS_STOP && NOW->left <= 0) break;
             ALL z[r] = FROM(lx[r]); WANT = left; body_value(&p->body, z, s, h, w, v, f, who, y, e); WANT = R; rounds++;
             ALL if (!state[r]) {
                 double g = logs ? log(y[r] / z[r]) : y[r] - z[r], size = logs ? 1 : fmax(fabs(z[r]), 1e-6);
                 if (!isfinite(g)) { if (!k) { if (last_ && lx[r] != TO(1)) { lx0[r] = lx[r] = TO(1); sl[r] = -1; continue; } state[r] = 2; left--; continue; } if (lx[r] == lx0[r]) { state[r] = 2; left--; continue; } lx[r] = 0.5 * (lx[r] + lx0[r]); continue; }      /* too far: half the way */
                 if (k && lx[r] != lx0[r]) { double slope = (g - lr0[r]) / (lx[r] - lx0[r]); if (slope != 0 && fabs(g) > 1e-13 * size) sl[r] = slope; } double step = -g / sl[r]; if (logs && fabs(step) > 60) step = step > 0 ? 60 : -60;
                 if (!logs && fabs(z[r]) < 1e-9 && z[r] != 0) { lx0[r] = lx[r]; lr0[r] = g; lx[r] = 0; continue; }       /* is it nothing? */
-                if (fabs(g) < ENOUGH * size || (k > 3 && fabs(step) < 1e-12 * size)) { double u = lx[r] + step; out[r] = FROM(u); double err = e[r] / (logs ? fabs(y[r]) : 1) / fmax(fabs(sl[r]), 1e-3) + 1e-3 * fabs(step); off[r] = logs ? fabs(out[r]) * (err + 1e-13) : err + 1e-13 * fabs(out[r]); if (last_) { last_->lx[r] = u; last_->lw[r] = w ? TO(w[r]) : 0; last_->slope[r] = sl[r]; } state[r] = 1; left--; continue; }
-                lx0[r] = lx[r]; lr0[r] = g; lx[r] += step;
+                if (g == 0 || (fabs(step) < (logs ? ENOUGH : ENOUGH_ADD) * size && (k || logs))) { double u = lx[r] + step; out[r] = FROM(u); double err = e[r] / (logs ? fabs(y[r]) : 1) / fmax(fabs(sl[r]), 1e-3) + 1e-3 * fabs(step); off[r] = logs ? fabs(out[r]) * (err + 1e-13) : err + 1e-13 * fabs(out[r]); if (last_) { last_->lx[r] = u; last_->lw[r] = w ? TO(w[r]) : 0; last_->slope[r] = sl[r]; } state[r] = 1; left--; continue; }
+                lx0[r] = lx[r]; lr0[r] = g; lx[r] = !logs && (z[r] + step) * z[r] < 0 ? z[r] / 16 : lx[r] + step;      /* not over to the other side of nothing at one go */
             }
         }
         return rounds;
@@ -84,7 +86,7 @@ static int prog_value(const Prog *p, const double *w, const double *v, Given *f,
     Row T[SIZES][WIDE_], from, last, z0; int done = 0, moves = names(&p->body, E_S); memcpy(z0, z, sizeof z0); ALL { from[r] = p->loop == FROM_V ? v[r] : 0; out[r] = NAN; off[r] = INFINITY; last[r] = INFINITY; }
     for (int k = 0; k < SIZES && done < R; k++) {
         int n = STEPS[k]; memcpy(z, z0, sizeof z); ALL { h[r] = (w[r] - from[r]) / n; e[r] = 0; }
-        for (int i = 0; i < n; i++) { if (moves) ALL s[r] = from[r] + i * h[r]; Row x; body_value(&p->body, z, s, h, w, v, f, who, x, y); memcpy(z, x, sizeof z); } rounds += n;
+        for (int i = 0; i < n; i++) { if (ACTS_STOP && NOW->left <= 0) { ALL out[r] = NAN; return rounds + i; } if (moves) ALL s[r] = from[r] + i * h[r]; Row x; body_value(&p->body, z, s, h, w, v, f, who, x, y); memcpy(z, x, sizeof z); } rounds += n;
         memcpy(T[k][0], z, sizeof z); int top = k < WIDE_ - 1 ? k : WIDE_ - 1;
         for (int l = 1; l <= top; l++) { double q = (double)STEPS[k] / STEPS[k - l] - 1; ALL T[k][l][r] = T[k][l - 1][r] + (T[k][l - 1][r] - T[k - 1][l - 1][r]) / q; }
         if (k < 3) continue;

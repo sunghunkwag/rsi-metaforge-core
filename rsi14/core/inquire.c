@@ -261,6 +261,15 @@ static int class_of(int n) { return n <= 1 ? 0 : n == 2 ? 1 : n == 3 ? 2 : n == 
 static int step_of(int n) { int k = 0; for (; n > 0 && k < NSTEP - 1; n = (n - 1) / 2) k++; return k; }       /* 0; 1, 2; 3 .. 6; 7 .. 14; 15 .. 30; more */
 static int fails_(int n) { return n < 2 ? n : n < 4 ? 2 : n < 8 ? 3 : n < 16 ? 4 : 5; }
 
+static void grow_told(Inq *I) {
+    uint64_t m = 2 * I->tmask + 1; Told *t = calloc(m + 1, sizeof *t);
+    for (uint64_t u = 0; u <= I->tmask; u++) if (I->told[u].key) { uint64_t v = I->told[u].key & m; while (t[v].key) v = (v + 1) & m; t[v] = I->told[u]; }
+    free(I->told); I->told = t; I->tmask = m;
+}
+#ifdef PERFECT
+static __thread int ACTS_STOP;                                       /* an act that is only tried (core/price.c) stops when the purse is empty */
+static void world_kept(const Law *w, const double *const *col, double *out);
+#endif
 /* 16 values of the quantity: asked for, or looked up when the very same were asked before */
 static void ask(Inq *I, const double **col, double *y) {
 #ifdef PERFECT
@@ -273,14 +282,13 @@ static void ask(Inq *I, const double **col, double *y) {
         if (I->payer && I->told[at].when >= I->since && I->told[at].payer != I->payer) { I->borrowed += ASK - 1 - I->d / 16; I->told[at].payer = I->payer; }
         return;
     }
+#ifdef PERFECT
+    if (ACTS_STOP) { world_kept(I->law, col, y); pay(I, ASK); I->asked += R; double *k = take(I, sizeof(Row)); memcpy(k, y, sizeof(Row)); I->told[at] = (Told){h, k, I->ntold, I->payer}; if (++I->ntold * 2 > I->tmask) grow_told(I); return; }
+#endif
     struct timespec t0, t1; clock_gettime(CLOCK_MONOTONIC, &t0); world_value(I->law, col, y); clock_gettime(CLOCK_MONOTONIC, &t1);
     I->world += (t1.tv_sec - t0.tv_sec) * 1000000000LL + (t1.tv_nsec - t0.tv_nsec); pay(I, ASK); I->asked += R;
     double *k = take(I, sizeof(Row)); memcpy(k, y, sizeof(Row)); I->told[at] = (Told){h, k, I->ntold, I->payer};
-    if (++I->ntold * 2 > I->tmask) {
-        uint64_t m = 2 * I->tmask + 1; Told *t = calloc(m + 1, sizeof *t);
-        for (uint64_t u = 0; u <= I->tmask; u++) if (I->told[u].key) { uint64_t v = I->told[u].key & m; while (t[v].key) v = (v + 1) & m; t[v] = I->told[u]; }
-        free(I->told); I->told = t; I->tmask = m;
-    }
+    if (++I->ntold * 2 > I->tmask) grow_told(I);
 }
 static void said_value(const Answer *a, const double **col, double *out);
 #ifdef PERFECT
@@ -1178,6 +1186,9 @@ int inquire(const Law *law, const Mind *mind, const double *lo, const double *hi
     free(I->told); free(I->known); free(I);
     return ret;
 }
+#ifdef PERFECT
+#include "price.c"
+#endif
 long long inquire_sizeof(int k) {
     const long long s[] = {sizeof(Tree), sizeof(Mind), sizeof(Record), MAXN, MAXP, NPLACE, NSAY, NLOOK, NMENU, SAYMOST, NCLASS, NSTEP, MAXV, R, ASK, SEARCH, sizeof(Form), LOOKP};
     return k < (int)(sizeof s / sizeof *s) ? s[k] : -1;
