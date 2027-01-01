@@ -109,20 +109,29 @@ def run_tries(chain: str, kind: str, k: int, classes: dict, seed: int = 1, chunk
 
 
 # ---------------------------------------------------------------- how what was found is kept
-SETTINGS = ("own", "own, once", "own, twelve times", "open", "open and own")
-ROUND = [("until", a, b) for b in ("+ z - w f z", "/ * z w f z", "+ z - f z w", "/ * z f z w") for a in ("1", "2", "pi", "w", "v")]
+SETTINGS = ("open", "best piece", "own", "own, once", "own, twelve times", "open and own")
+ROUND = [("until", a, b) for b in ("+ z - w f z", "/ * z w f z", "+ z - f z w") for a in ("1", "2", "pi", "w", "v")]
 
 
 def found(kind: str, lot: int = 0) -> list:
     """The pair that the search finds: one of those that are right and cost the same. Lots 0 to 3 are all four combinations of the forms of a course and a total, each with another form of a level."""
     if kind == "level":
         return [P.whole(*ROUND[7 * lot % len(ROUND)])] * 2
+    if kind == "root":                                           # levels on the other road: a relation that may hold higher powers, and "the value at which this expression is nothing" (byhand/PROTOCOL.md)
+        return [P.whole("until", "1", ("+ z f z", "- z f z")[lot % 2])]
     return [P.whole(*x) for x in PAIRS[kind][(lot if kind == "course" else lot // 2) % 2]]
 
 
-def language(before, setting: str, lot: int = 0) -> "P.Language":
+def language(before, setting: str, lot: int = 0, kind: str | None = None) -> "P.Language":
     """The language after the kinds `before` were opened."""
-    return kept_in([t for k in before for t in found(k, lot)], setting)
+    trees = [t for k in before for t in found(k, lot)]
+    return best_piece(trees, kind) if setting == "best piece" and trees else kept_in(trees, setting)
+
+
+def best_piece(trees: list, kind: str) -> "P.Language":
+    """Chosen in hindsight: the one piece of what was found before that makes this kind cheapest, as the only new symbol. Of those that make it equally cheap the smallest."""
+    all_ = sorted({x for t in trees for x in P.pieces(t)}, key=lambda x: (P.size(x), P.text_of(x)))
+    return min((P.Language([x]) for x in all_), key=lambda L: max(cheapest(L, kind)))
 
 
 def kept_in(trees: list, setting: str) -> "P.Language":
@@ -158,7 +167,7 @@ def lists(L, top: int, cap: int = 25_000_000) -> dict:
 def cheapest(L, kind: str) -> tuple:
     """(cost of the cheapest right act, of its symbol), in quarter bits, as they are written in this language."""
     if kind == "level":
-        c = min(L.price(P.whole("until", a, b)) for a in ("1", "2", "pi", "w", "v") for b in ("+ z - w f z", "/ * z w f z", "+ z - f z w", "/ * z f z w", "+ z * h - w f z", "+ z * h - f z w", "+ z / - w f z h", "- z * h - w f z"))
+        c = min(L.price(P.whole("until", a, b)) for a in ("1", "2", "pi", "w", "v") for b in ("+ z - w f z", "/ * z w f z", "+ z - f z w", "+ z * h - w f z", "+ z * h - f z w", "+ z / - w f z h", "- z * h - w f z"))
         return c, c
     return min(((L.price(P.whole(*a)), L.price(P.whole(*b))) for a, b in PAIRS[kind]), key=max)
 
@@ -229,6 +238,29 @@ def answer(k: int, way: str, t, i: int, j: int, seed: int):
 
 
 # ---------------------------------------------------------------- the price of one kind in one language
+def opens(start: str, body: str) -> bool:
+    """Of the loops that stay where F(z) = w: does this one open half of the levels (byhand/openings.py)? Those that add do, and z * w / F(z) does; z * F(z) / w finds 47 in 100, and those that start at nothing find a third at most."""
+    if start == "0":
+        return False
+    if body.split()[0] in "+-":
+        return True
+    try:
+        return abs(_value(P.parse(body), {"z": 1.0, "w": 2.0, "f": 3.0, "h": 0.0625, "v": 5.0}) - 2 / 3) < 1e-9
+    except (ZeroDivisionError, ValueError, OverflowError, KeyError):
+        return False
+
+
+def _value(t: tuple, at: dict) -> float:
+    """A body worked out at one point, with F a number that does not change."""
+    import math
+    if t[0] == "f":
+        return at["f"]
+    k = [_value(x, at) for x in t[1:]]
+    one = {"neg": lambda a: -a, "inv": lambda a: 1 / a, "sq": lambda a: a * a, "sqrt": math.sqrt, "exp": math.exp, "log": math.log, "sin": math.sin, "cos": math.cos, "tanh": math.tanh, "asin": math.asin}
+    two = {"+": lambda a, b: a + b, "-": lambda a, b: a - b, "*": lambda a, b: a * b, "/": lambda a, b: a / b}
+    return one[t[0]](*k) if t[0] in one else two[t[0]](*k) if t[0] in two else {"0": 0.0, "1": 1.0, "2": 2.0, "pi": math.pi}[t[0]] if t[0] in ("0", "1", "2", "pi") else at[t[0]]
+
+
 def right_ones(L, Ls: dict, kind: str) -> list:
     """The right pairs that stand in the lists: [(act, symbol)], each (way, index, cost); the symbol of an act that turns a question round is the act's own program."""
     out = []
@@ -236,7 +268,8 @@ def right_ones(L, Ls: dict, kind: str) -> list:
         if "until" in Ls:
             bag, X, _ = Ls["until"]
             for t in np.flatnonzero(bag.turns_round(X)):
-                if bag.text(X[t]).split(" ; ")[0].split()[1:] != ["0"]:          # a start at nothing serves only a body that adds
+                start, body = bag.text(X[t]).split(" ; ")
+                if opens(start.split(" ", 1)[1], body):
                     out.append((("until", int(t), int(X["total"][t])),) * 2)
         return out
     for pair in PAIRS[kind]:
@@ -253,7 +286,7 @@ def right_ones(L, Ls: dict, kind: str) -> list:
 
 
 SAMPLE = {"level": {"lim": 1500, "until": 1000, "for": 150, "from": 100}, "total": {"lim": 1500, "until": 1000, "for": 150, "from": 100}, "course": {"lim": 400, "until": 120, "for": 12, "from": 8}}      # programs by lot that are really tried as acts, on every question
-ASKED = {"level": 4, "total": 4, "course": 3}                    # questions of the kind, by lot from the 24 smallest: the same in all arms
+ASKED = {"level": 8, "total": 8, "course": 8}                    # questions of the kind, by lot from the 24 smallest: the same in all arms
 
 
 def questions_of(kind: str) -> list:
@@ -335,9 +368,13 @@ def free(Ls: dict) -> None:
 def arms(chain: str, before, setting: str, lot: int, out: str, kinds=KINDS) -> None:
     """The prices of the kinds that are not open yet, after those of `before`."""
     enter()
-    L, mind = language(before, setting, lot), mind_of(chain)[0]
-    Ls = lists(L, max(max(cheapest(L, k)) for k in kinds if k not in before))
-    for kind in [k for k in kinds if k not in before]:
+    mind, kinds, Ls = mind_of(chain)[0], [k for k in kinds if k not in before], None
+    for kind in kinds:
+        if Ls is None or setting == "best piece":                # a piece that was chosen in hindsight is chosen for one kind
+            if Ls:
+                free(Ls)
+            L = language(before, setting, lot, kind)
+            Ls = lists(L, max(max(cheapest(L, k)) for k in ([kind] if setting == "best piece" else kinds)))
         c = max(cheapest(L, kind))
         r = price(L, kind, questions_of(kind), mind, Ls=Ls)
         row = {"chain": chain, "setting": setting, "before": list(before), "lot": lot, "kind": kind, "expected": c, "kept": [P.text_of(t) for t in L.kept], **r}

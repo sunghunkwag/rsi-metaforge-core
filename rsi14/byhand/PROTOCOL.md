@@ -4,10 +4,21 @@ Ordered by the owner (rsi6/OWNER_DIRECTIVE.md, Instruction 51): *Before building
 without the changes before it. If one opening does not make the next one cheaper to find, report that and stop: there is no leap in this frame.* A kind is **shut** if the rested chain finds none of it with 100 times the usual 100,000 units; **open**
 when at least half of it is found with the usual units. Kinds that one and the same change opens count as one. If the world holds fewer than three shut kinds, the world is widened, not the rule.
 
-This is the second version. The first (e9318aa) was attacked by three reviewers who did not know of each other, before any price was measured. All three said that with it neither a yes nor a no would be believable. What changed after them: the search is
-really run wherever it can be; found programs are kept with open places, by the system's own rule; the order of the openings is not chosen but follows from the prices; a margin; programs by lot as a control; what was given by the session is named. The
-reviewers counted programs themselves, by other rules than the ones below, so what comes out is not wholly unknown to the one who writes this: after one opening a kind that is its near relative was cheaper in their counts, a kind that is not was
-between 2 times dearer and 40,000 times cheaper, depending on how what was found is kept. That is why this is fixed here first.
+This is the third version, written at 14:50 UTC on 2027-01-01. The first (e9318aa) was attacked by three reviewers who did not know of each other; the second (e27ca91) by a fourth who read their reports and it. What was known when the third was
+written: the prices from nothing of all three kinds (about 1e10 to 2e11 units, by a core that has been repaired since), what the right programs cost in bits after every opening and in every setting (results/price_bits.json), and one trial of a price
+after an opening (a total after a course, kept "own, once": 1.3e12). No other price after an opening had been measured. The run that had been started under the second version was stopped before its first one.
+
+What the third version changes, and why:
+
+* **What opens was measured before anything is priced** (results/openings.jsonl): every form on the whole of its kind, both chains. This showed a fault of the session's: "until z stays" was worked out badly for bodies that add something to z
+  (32% of the levels found with `z + (w - F(z))`, 51% with `z * w / F(z)`). Repaired (core/change.c, `until_adds`): 54% and 52%. Only a form that opens half by itself counts as right (table below).
+* **Course* and total* count as one kind** in what is decided ("follow": both take a rate for ever smaller h and add up small steps of it). The count by the letter (each change opens nothing of the other kind) is told beside it.
+* **The setting *open* decides**: what was found is kept as a new symbol with the place of F open, and all symbols cost the same. That is what the order's BUILD says. In the settings *own* the price hangs on how often a program stands in the record and on
+  what else stands there; they are told without a vote.
+* **The best piece in hindsight**: of all pieces of what was found before, the one that makes the next kind cheapest, as the only new symbol. No way of keeping does better with one symbol: that is the perfect maker of symbols.
+* **The other road to a level**, the one in the order's own example: raise the highest power of Q that a relation may hold, and add the symbol "the value at which this expression is nothing" (UNTIL z stays: `z + E(z)`). See below.
+* Eight questions of every kind instead of three or four, the same in all arms, by lot from those of the 24 smallest on which most forms are found.
+* Prices are also told in lives of a chain (500 million units) and in hours of a core.
 
 ## The kinds
 
@@ -27,12 +38,44 @@ A change is a pair: an **act** makes a simpler question G out of the question F,
 | course* | for ever smaller h: `(F(h) - v) / h`: how fast it starts | FOR the time w, from v: `z + h * G(z)` |
 | total* | for ever smaller h: `F(v + h) / h`: how much goes through at v | FROM v TO w, from 0: `z + h * G(s)` |
 
-None of the three opens anything of the other two kinds (0 of 480 tries): by the letter of the rule they are three kinds. But course* and total* are near relatives: a loop "follow" whose start, end and rate are all open could say both, and the
-reviewers would count them as one. Both counts are reported.
+None of the three opens anything of the other two kinds (0 of 480 tries): by the letter of the rule they are three kinds. But course* and total* are near relatives, and count as one here.
+
+**What the forms open**, percent of the whole kind found with 100,000 units (body first, in reading order; `g` is the answer with the other variable put at what follows):
+
+| kind | form | wide_1 | wide_2 | both |
+| --- | --- | --- | --- | --- |
+| level | UNTIL 1 * z / w f z | 52.5 | 51.5 | 52.0 |
+| level | UNTIL w * z / w f z | 52.1 | 51.4 | 51.8 |
+| level | UNTIL 1 * z / f z w | 47.9 | 47.2 | 47.5 |
+| level | UNTIL w * z / f z w | 46.8 | 47.0 | 46.9 |
+| level | UNTIL 1 + z - w f z | 53.0 | 55.0 | 54.0 |
+| level | UNTIL w + z - w f z | 54.8 | 55.7 | 55.2 |
+| level | UNTIL 1 + z - f z w | 52.8 | 55.0 | 53.9 |
+| level | UNTIL w + z - f z w | 51.2 | 52.8 | 52.0 |
+| level | UNTIL 1 + z * h - w f z | 49.9 | 51.6 | 50.8 |
+| level | UNTIL w + z * h - w f z | 52.8 | 53.0 | 52.9 |
+| level | UNTIL 1 + z * h - f z w | 49.7 | 50.3 | 50.0 |
+| level | UNTIL w + z * h - f z w | 49.7 | 52.3 | 51.0 |
+| total | LIM / - f + w h f w h, FROM..TO from 0 + z * h f s | 46.6 | 51.6 | 49.1 |
+| course | LIM / - f h v h, FOR from v + z * h g z | 57.3 | 60.0 | 58.6 |
+| course | LIM / - v f h h, FOR from v - z * h g z | 58.2 | 60.3 | 59.2 |
+| course | LIM / - f h f 0 h, FOR from v + z * h g z | 50.0 | 52.2 | 51.1 |
+| course | LIM / - f 0 f h h, FOR from v - z * h g z | 50.5 | 52.4 | 51.5 |
+| total | LIM / f + v h h, FROM..TO from 0 + z * h g s | 49.8 | 56.2 | 53.0 |
+| total | LIM / f - v h h, FROM..TO from 0 - z * h g s | 49.8 | 56.6 | 53.2 |
+| level | UNTIL 0 + z - w f z | 32.2 | 33.4 | 32.8 |
+| level | UNTIL 0 + z - f z w | 5.1 | 6.1 | 5.6 |
+
+So for a level `z + (w - F)` and `z + (F - w)`, also with a step h, and `z * w / F` count, from 1, 2, pi, w and v; `z * F / w` and all that start at nothing do not. All forms of a course and of a total in the lists count.
+
+**The other road to a level.** In a relation between terms f(x) * Q^b the power b may be 0, 1 or 2, a set holds up to ten terms, a relation that closes up to seven. If b may be 3, most levels that are polynomials (87 of the 151) have such a relation, and
+what is missing is a way to say Q out of it: "the value at which this expression is nothing", UNTIL z stays: `z + E(z)`, six symbols instead of eight, and it is tried on the relation, which costs little, and not as an act on the question. It counts as a
+change of its own kind of price if with it at least half of the polynomial levels are found with the usual units. Price: every limit that the order names raised by one step (powers of Q, terms, sets, values, functions of x), each tried with the purse of one
+try, and then the symbols, from cheap to dear, on each relation that closes. What it leaves behind in the setting *open* is the symbol `z + (.)`.
 
 ## What the session gives and the search does not find
 
-The language (below); four ways of running a loop; that a limit "for ever smaller h" and a loop with ever more steps are extrapolated; that "until z stays" goes by the secant and not over to the other side of nothing at one go; that an act asks F at
+The language (below); four ways of running a loop; that a limit "for ever smaller h" and a loop with ever more steps are extrapolated; that "until z stays" is found by the false position and between two values, whatever the body; that an act asks F at
 another value of one variable; that an act is dropped if what it makes no longer answers to a variable that the act does not name (a symbol could not bring it back); the purse for a try. All arms share them.
 
     F(e)      the question, or the answer to G, with one variable put at e          w  the value of that variable      v  the value of a second one
@@ -47,7 +90,7 @@ questions with a variable held at 0, 1 or 2. A body with h that has a value at h
 
 ## The search, as it is really run (core/price.c)
 
-One stuck question, drawn by lot from the 24 smallest of its kind on which the right pair is found with the purse of one try (16, 16 and 17 of the 24: results/price_forms.json; if it were another one, the next question would have to be taken, in all arms alike). Programs from cheap to dear, in the order of what it costs to write them; every program with every choice of the variables that it names. A try of an act: 16 values of G (every value of
+Eight stuck questions of the kind, by lot from those of the 24 smallest on which at least half of the forms are found with the purse of one try (results/price_forms.json); the price is worked out for each. Programs from cheap to dear, in the order of what it costs to write them; every program with every choice of the variables that it names. A try of an act: 16 values of G (every value of
 F that is asked for is paid), the tests above, then an inquiry into G with 12,500 units. When one is answered: programs as symbols on that answer, from cheap to dear, until one gives back the 16 values of F; if none does up to the cost at which the
 search for acts stands, the search goes on. A pair counts as the change if with it at least half of the kind is found with the usual units.
 
@@ -65,25 +108,30 @@ lower bound: what the programs cost that are certainly cheaper than the right pa
 
 ## How what was found is kept
 
-Which of the right pairs was found before is by lot too. Four histories are priced: all four combinations of the two forms of a course and of a total, each with another of the 20 forms of a level; the middle of the four decides.
+Which of the right pairs was found before is by lot too: up to four histories, all combinations of the two forms of a course and of a total, each with another form of a level; the middle of them counts.
 
-* **own** (this decides): the rule by which the system learns its tongue now (rsi11/tongue.py), on a record of the programs of the changes that were found, each three times, as the system enters a sentence that it found again and again
-  (rsi14/learn.py). Pairs of symbols that shorten the record become new symbols with open places; the costs are read off the record.
-* own, each program once; own, each twelve times (rules are entered 2 to 12 times).
-* **open**: every program found is kept as a symbol whose part that holds F is open ("the value at which *this expression* stays"); all symbols cost the same.
-* open and own together.
+* **open** (this decides): every program found is kept as a symbol whose part that holds F is open ("z + h * (.)", "((.) - v) / h"); all symbols cost the same.
+* **best piece** (the most that one symbol can do): see above.
+* **own**: the rule by which the system learns its tongue now (rsi11/tongue.py), on a record of the programs of the changes that were found, each three times, as the system enters a sentence that it found again and again (rsi14/learn.py). Pairs of
+  symbols that shorten the record become new symbols with open places; the costs are read off the record. Also each once, and each twelve times (rules are entered 2 to 12 times). *Open* and *own* together.
 
 Without anything found before, all symbols cost the same in every setting.
 
 ## How it is decided
 
-The order: first the kind whose change is cheapest from nothing; then always the one that is cheapest given those before. Is the next kind still shut when its turn comes? (0 found with the changes before it in place.)
+The order is the one that the search itself takes: first what is cheapest from nothing, on whichever road; then always what is cheapest given that. The other order is priced too and told.
 
-1. **One opening makes the next one cheaper**, if in the setting *own* the second costs at most a third of what it costs from nothing, and the third as well, and the same holds in at least three of the five settings; and if programs by lot, as long and with the
-   same way of running, in the place of those found, make them that much cheaper in at most one of 20 draws.
-2. **It does not**, if in the setting *own* the second or the third costs more than a third of what it costs from nothing, and this holds in at least three of the five settings. Then it is reported and RSI-14 stops, as ordered.
-3. Anything else is undecided and goes to the owner as it is.
+**A. Does one opening make the next one cheaper to find?** "Next" is the next kind by the strict count: after a level a course or a total, after a course or a total a level. Yes, if in the setting *open* it costs at most a third of what it costs from
+nothing, in the middle of the eight questions and in at least six of them, and if programs by lot, as long and with the same way of running, in the place of those that were found, do as well in at most one of 20 draws. No, if it costs more than a third; the
+no is firm if the best piece in hindsight does not reach a third either, or does not reach it more often than the best piece of programs by lot. Is the next kind still shut when its turn comes (0 found with 10,000,000 units, with the changes before it in
+place, and with a change inside a change allowed)?
 
-And since the system itself would have to pass: PASS asks that each kind is opened *for fewer units than the one before*. So is price(1) > price(2 | 1) > price(3 | 1, 2)? If the perfect system cannot do that, nothing is built, and that is reported too.
+**B. Could the perfect system pass?** PASS asks that each kind is opened *for fewer units than the one before*. Is price(first) > price(second, given the first), and so on, in the order that the search takes?
 
-Expected by the one who writes this: total* much cheaper after course*; level* cheaper in the settings *open* and *own*, because its act can use `z + h * (.)`; the prices not falling from each to the next. The weak point is the third.
+* A no: one opening does not make the next one cheaper. It is reported and RSI-14 stops, as ordered.
+* A yes, B no: the next one is cheaper than it was, but not cheaper than the one before. The perfect system cannot pass. Nothing is built, and that is reported as it is.
+* Both yes: this world holds two kinds by the strict count, so it is widened first, by a rule that is fixed beforehand, until it holds a third one; then the plan.
+* Yes only with the piece chosen in hindsight, or only in the other order: told to the owner as it is; nothing is built before the answer.
+
+Expected by the one who writes this: about one symbol is saved, whatever was opened before, so the next one is three to ten times cheaper in the setting *open* and about as dear as before or dearer in *own*; B fails, because the cheapest kind comes first and
+the next one costs a thousand times more on the other road, or about the same on this one.

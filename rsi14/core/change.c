@@ -26,6 +26,8 @@ static __thread const double *ROUGHLY;                                 /* a symb
 static __thread int WANT = R;                                          /* rows that are still asked for: a value that is not wanted any more is not asked and not paid */
 static Change CHANGE[8]; static int NCHANGE; static double CHANGE_AFTER = 4000, CHANGE_FRESH = 1; static long long CHANGE_USED[8][4];
 void changes_set(int n, const Change *c, double after, double fresh) { NCHANGE = n < 8 ? n : 8; CHANGE_FRESH = fresh; memcpy(CHANGE, c, NCHANGE * sizeof *c); CHANGE_AFTER = after; memset(CHANGE_USED, 0, sizeof CHANGE_USED); for (int k = 0; k < NCHANGE; k++) { memset(&CHANGE[k].rule, 0, sizeof(Tree)); CHANGE[k].rule.own = 9; CHANGE[k].rule.root2 = -1; } }
+static int OLD_WAY; void old_way(int k) { OLD_WAY = k; }
+static long long MISSED[6]; void missed(long long *out) { memcpy(out, MISSED, sizeof MISSED); memset(MISSED, 0, sizeof MISSED); }      /* of the values of G: lists, rows, rows without a value, rows that may be off by more than 1e-12, 1e-10, 1e-8 of it */
 static long long LOOPS[4];                                       /* loops over an answer and their rounds; values of G and the rounds that they took */
 void changes_used(long long *out) { memcpy(out, CHANGE_USED, sizeof CHANGE_USED); }
 long long change_sizeof(void) { return (long long)sizeof(Change); }
@@ -47,6 +49,44 @@ static void body_value(const Body *b, const double *z, const double *s, const do
     }
     memcpy(out, y[b->root], sizeof(Row)); memcpy(off, e[b->root], sizeof(Row));
 }
+/* "Until z stays" for a body that adds something to z: where body(z) - z is nothing. Looked for on both sides of nothing: first to where the body says, then by the false position (through three values, if there are), and as soon as
+ * the place lies between two values never outside of them, and never where there is no value. How far a step goes is measured by the logarithm of how large z is */
+#define WARP(u) ((u) < 0 ? -log1p(-1e3 * (u)) : log1p(1e3 * (u)))
+#define BACK(x) ((x) < 0 ? -1e-3 * expm1(-(x)) : 1e-3 * expm1(x))
+static int until_adds(const Prog *p, const double *w, const double *v, Given *f, void *who, const double *start, double *out, double *off, Last *last_) {
+    Row z, s, h, y, e, x, x1, z1, g1, z2, g2, below_, above_, slope, move, before, walla, wallb; signed char state[R], sides[R], points[R], bad[R], warm[R]; int left = 0; double rounds = 0;      /* state 0: looked for, 1: found, 2: lost; sides: 1 below seen, 2 above seen; slope: in z */
+    ALL { s[r] = 0; h[r] = 0.0625; out[r] = NAN; off[r] = INFINITY; sides[r] = points[r] = bad[r] = warm[r] = 0; slope[r] = move[r] = 0; before[r] = 1e300; walla[r] = -INFINITY; wallb[r] = INFINITY; x1[r] = z1[r] = g1[r] = z2[r] = g2[r] = below_[r] = above_[r] = 0;
+        z[r] = start[r]; x[r] = WARP(z[r]); state[r] = isfinite(x[r]) ? 0 : 2; left += !state[r]; if (last_ && !state[r] && isfinite(last_->lx[r])) { z[r] = last_->lx[r]; x[r] = WARP(z[r]); slope[r] = last_->slope[r]; warm[r] = 1; } }
+    for (int k = 0; k < 24 && left > (k < 12 ? 0 : R / 4); k++) {
+        if (ACTS_STOP && NOW->left <= 0) break;
+        WANT = left; body_value(&p->body, z, s, h, w, v, f, who, y, e); WANT = R; rounds += (double)left / R;
+        ALL if (!state[r]) {
+            double g = y[r] - z[r], at = x[r], to;
+            if (!isfinite(g)) {                                  /* no value here: from the start again, or half the way back */
+                if (!points[r]) { if (warm[r]) { warm[r] = 0; slope[r] = 0; z[r] = start[r]; x[r] = WARP(z[r]); } else { state[r] = 2; left--; } continue; }
+                if (++bad[r] > 12) { state[r] = 2; left--; continue; } if (at > x1[r]) wallb[r] = fmin(wallb[r], at); else walla[r] = fmax(walla[r], at); x[r] = 0.5 * (at + x1[r]); z[r] = BACK(x[r]); continue;
+            }
+            double m = points[r] && z[r] != z1[r] ? (g - g1[r]) / (z[r] - z1[r]) : 0; if (m != 0 && isfinite(m)) slope[r] = m;
+            double dz = slope[r] != 0 ? -g / slope[r] : y[r] - z[r];
+            if (points[r] > 1 && m != 0 && g1[r] != g2[r] && g != g2[r] && g != g1[r]) {      /* z as a square function of what is left, through three values */
+                double a = g, b = g1[r], c = g2[r], q = z[r] * b * c / ((a - b) * (a - c)) + z1[r] * a * c / ((b - a) * (b - c)) + z2[r] * a * b / ((c - a) * (c - b)) - z[r]; if (isfinite(q) && fabs(q - dz) < 0.5 * fabs(dz)) dz = q; }
+            if (g == 0 || (m != 0 && fabs(g / slope[r]) < ENOUGH_ADD * fmax(fabs(z[r]), 1e-6))) {
+                if (g == 0) dz = 0; double sl = fmax(fabs(slope[r]), 1e-3); out[r] = z[r] + dz; off[r] = e[r] / sl + 1e-3 * fabs(dz) + 1e-13 * fabs(out[r]); state[r] = 1; left--; if (last_ && slope[r] != 0) { last_->lx[r] = out[r]; last_->slope[r] = slope[r]; } continue;
+            }
+            if (g < 0) { below_[r] = at; sides[r] |= 1; } else { above_[r] = at; sides[r] |= 2; }
+            to = WARP(z[r] + dz); double step = to - at;
+            if (sides[r] == 3) {                                 /* between two: not outside, and the steps have to shrink */
+                double a = fmin(below_[r], above_[r]), b = fmax(below_[r], above_[r]); if (!(to > a && to < b) || fabs(step) > 0.5 * before[r]) step = 0.5 * (a + b) - at; }
+            else {
+                double most = points[r] ? fmin(8, fmax(2, 3 * fabs(move[r]))) : warm[r] ? 4 : 2.5; if (fabs(step) > most) step = step < 0 ? -most : most; if (!(fabs(step) > 1e-9)) step = step < 0 ? -0.1 : 0.1;
+                if (at + step >= wallb[r]) step = 0.5 * (wallb[r] - at); if (at + step <= walla[r]) step = 0.5 * (walla[r] - at);
+            }
+            z2[r] = z1[r]; g2[r] = g1[r]; x1[r] = at; z1[r] = z[r]; g1[r] = g; if (points[r] < 2) points[r]++; before[r] = sides[r] == 3 && move[r] != 0 ? fabs(move[r]) : 1e300; move[r] = step; x[r] = at + step; z[r] = step == to - at ? z[r] + dz : BACK(x[r]);
+            if (fabs(x[r]) > 60) { state[r] = 2; left--; }
+        }
+    }
+    return (int)ceil(rounds);
+}
 /* what a program says; returns the rounds that it took */
 static int prog_value(const Prog *p, const double *w, const double *v, Given *f, void *who, double *out, double *off, Last *last_) {
     Row z, s, h, y, e; double rounds = 0; ALL s[r] = h[r] = 0;      /* a round for a row whose value stands already is not made and not paid */
@@ -63,6 +103,7 @@ static int prog_value(const Prog *p, const double *w, const double *v, Given *f,
     }
     body_value(&p->start, 0, 0, 0, w, v, f, who, z, e);
     if (p->loop == UNTIL) {                                          /* z := body(z): where the logarithm of body(z) / z is nothing */
+        if (p->body.op[p->body.root] != MUL && p->body.op[p->body.root] != DIV && !OLD_WAY) return until_adds(p, w, v, f, who, z, out, off, last_);
         /* a body that is z times something is gone through by logarithms, any other as it is */
         int top = p->body.op[p->body.root], logs = top == MUL || top == DIV; Row lx, lx0, lr0, sl; signed char state[R]; int left = 0;
         #define TO(u) (logs ? log(u) : (u))
@@ -140,6 +181,7 @@ static void made_value(Inq *I, const Question *q, const double **col, double *y,
     Who who = {I, q, 0, col}; const Change *H = &CHANGE[q->how]; const double *v = q->place >= 0 ? col[q->place] : 0; Row first, off; int rounds = 0;
     if (H->first.loop >= 0) { rounds = prog_value(&H->first, col[q->i], v, asked_, &who, first, off, q->last); pay(I, rounds * H->first.body.n); FIRST = first; }
     int more = prog_value(&H->act, col[q->i], v, asked_, &who, y, e, H->first.loop >= 0 ? 0 : q->last); pay(I, more * H->act.body.n); rounds += more; if (H->first.loop >= 0) ALL if (isfinite(y[r])) e[r] += 1e-12 * fabs(y[r]); LOOPS[2]++; LOOPS[3] += rounds;
+    MISSED[0]++; ALL { MISSED[1]++; MISSED[2] += !isfinite(y[r]); MISSED[3] += e[r] > 1e-12 * fabs(y[r]); MISSED[4] += e[r] > 1e-10 * fabs(y[r]); MISSED[5] += e[r] > 1e-8 * fabs(y[r]); }
     Made *m = take(I, sizeof *m); m->key = key; memcpy(m->y, y, sizeof(Row)); memcpy(m->e, e, sizeof(Row)); m->next = MADE[key >> 20 & 1023]; MADE[key >> 20 & 1023] = m;
 }
 static int size_of(const Answer *a); void loops_used(long long *out) { memcpy(out, LOOPS, sizeof LOOPS); }

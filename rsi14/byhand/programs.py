@@ -314,6 +314,28 @@ def opened(t: tuple) -> list:
     return [out] if 1 <= holes(out) <= MOSTOPEN and size(out) > 1 and out[0] != "_" else []
 
 
+def pieces(t: tuple) -> list:
+    """Every connected piece of a found program that could be kept as a symbol: one to three open places, more than one symbol, no way of running in it."""
+    def cuts(t):
+        """The pieces that have this symbol on top, the open places not numbered."""
+        out = [(t[0],)]
+        for k in t[1:]:
+            out = [o + (x,) for o in out for x in [("_", 0)] + cuts(k)]
+        return out
+
+    def parts(t):
+        return [t] + [x for k in t[1:] for x in parts(k)]
+    out = []
+    for k in parts(t):
+        if k[0] in WAYS:
+            continue
+        for c in cuts(k):
+            c = _renumber(c)
+            if 1 <= holes(c) <= MOSTOPEN and size(c) - holes(c) > 1 and c not in out:
+                out.append(c)
+    return out
+
+
 class Bag:
     """All functions whose inner cost is at most `most` quarter bits."""
 

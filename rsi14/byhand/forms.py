@@ -10,8 +10,7 @@ from rsi14.byhand.common import C, N, W, enter, np, one_of, say
 from rsi14.byhand.price import P
 
 enter()
-FORMS = {"level": [(x, x) for x in R.ROUND] + [((w, s, "+ z * h - w f z"),) * 2 for w, s in (("until", "1"),)], "course": R.PAIRS["course"], "total": R.PAIRS["total"]}
-FORMS["level"] = FORMS["level"][:20]                            # "+ z * h - w f z" has ten symbols: its list is too long to be looked through here
+FORMS = {"level": [(x, x) for x in R.ROUND + [("until", "0", "+ z - w f z"), ("until", "0", "+ z - f z w"), ("until", "1", "/ * z f z w")]], "course": R.PAIRS["course"], "total": R.PAIRS["total"]}      # the last one does not count (``R.opens``)
 
 
 def job(a):

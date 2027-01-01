@@ -51,6 +51,16 @@ int act_try(const Law *law, const Mind *mind, const double *lo, const double *hi
 done:
     ACTS_STOP = 0; if (!out[0]) out[0] = I->spent; end(I); NOW = 0; return end_;
 }
+/* what an act says at the 16 rows of an inquiry with this seed: x [variable][16] the rows, y the question's values there, g those of what is made out of it (to look at where a loop ends, and where not) */
+int act_values(const Law *law, const Mind *mind, const double *lo, const double *hi, uint64_t seed, const Prog *act, int i, int j, double *x, double *y, double *g_) {
+    make_relations(); Inq *I = begin(law, 1LL << 40); if (!I) return -1; I->lo = lo; I->hi = hi; I->mind = mind; int d = law->d; NOW = I; FREE = 0; WANT = R; memset(MADE, 0, sizeof MADE);
+    uint64_t z = seed; for (int k = 0; k < 4; k++) { z += 0x9E3779B97F4A7C15ULL; uint64_t v = z; v = (v ^ (v >> 30)) * 0xBF58476D1CE4E5B9ULL; v = (v ^ (v >> 27)) * 0x94D049BB133111EBULL; I->rng[k] = v ^ (v >> 31); }
+    for (int b = 0; b <= BLOCKS; b++) { Row *t = take(I, d * sizeof(Row)); for (int k = 0; k < d; k++) ALL t[k][r] = lo[k] + (hi[k] - lo[k]) * unit(I); if (b < BLOCKS) I->X[b] = t; else I->Y = t; }
+    for (int k = 0; k < d; k++) I->col[k] = I->X[0][k];
+    Question root = {0, 0, 0, 0, 0, -1}, *g = take(I, sizeof *g); Row e; value_of(I, &root, I->col, y, e);
+    NCHANGE = 1; CHANGE[0].act = *act; CHANGE[0].first.loop = -1; memset(g, 0, sizeof *g); g->kind = 5; g->up = &root; g->i = i; g->place = j; g->how = 0; g->from = -1; g->last = take(I, sizeof(Last)); ALL g->last->lx[r] = NAN;
+    I->spent = 0; I->left = 1LL << 40; value_of(I, g, I->col, g_, e); int spent = (int)I->spent; for (int k = 0; k < d; k++) memcpy(x + R * k, I->col[k], sizeof(Row)); end(I); NOW = 0; return spent;
+}
 long long said_sizeof(void) { return (long long)sizeof(Spoken); } long long prog_sizeof(void) { return (long long)sizeof(Prog); }
 /* many acts on one question: program k (way, start, body) for the variables i, j of `pair`; ends and units of each. Returns how many were tried */
 long acts_try(const Law *law, const Mind *mind, const double *lo, const double *hi, long long purse, uint64_t seed, Spell sp, const void *bag, const int *prog, const int *pair, long m, signed char *ends, int *units) {
