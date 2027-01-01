@@ -114,16 +114,15 @@ ROUND = [("until", a, b) for b in ("+ z - w f z", "/ * z w f z", "+ z - f z w", 
 
 
 def found(kind: str, lot: int = 0) -> list:
-    """The pair that the search finds: one of those that are right and cost the same, by lot."""
+    """The pair that the search finds: one of those that are right and cost the same. Lots 0 to 3 are all four combinations of the forms of a course and a total, each with another form of a level."""
     if kind == "level":
-        return [P.whole(*ROUND[lot % len(ROUND)])] * 2
-    return [P.whole(*x) for x in PAIRS[kind][lot % 2]]
+        return [P.whole(*ROUND[7 * lot % len(ROUND)])] * 2
+    return [P.whole(*x) for x in PAIRS[kind][(lot if kind == "course" else lot // 2) % 2]]
 
 
 def language(before, setting: str, lot: int = 0) -> "P.Language":
     """The language after the kinds `before` were opened."""
-    trees = [t for z, k in enumerate(before) for t in found(k, lot + 7 * z if lot else 0)]
-    return kept_in(trees, setting)
+    return kept_in([t for k in before for t in found(k, lot)], setting)
 
 
 def kept_in(trees: list, setting: str) -> "P.Language":
@@ -335,6 +334,7 @@ def free(Ls: dict) -> None:
 
 def arms(chain: str, before, setting: str, lot: int, out: str, kinds=KINDS) -> None:
     """The prices of the kinds that are not open yet, after those of `before`."""
+    enter()
     L, mind = language(before, setting, lot), mind_of(chain)[0]
     Ls = lists(L, max(max(cheapest(L, k)) for k in kinds if k not in before))
     for kind in [k for k in kinds if k not in before]:

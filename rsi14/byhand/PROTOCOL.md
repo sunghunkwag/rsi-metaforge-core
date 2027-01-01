@@ -65,7 +65,7 @@ lower bound: what the programs cost that are certainly cheaper than the right pa
 
 ## How what was found is kept
 
-Which of the right pairs was found before is by lot too (20 forms of the level's, 2 of each other); three draws.
+Which of the right pairs was found before is by lot too. Four histories are priced: all four combinations of the two forms of a course and of a total, each with another of the 20 forms of a level; the middle of the four decides.
 
 * **own** (this decides): the rule by which the system learns its tongue now (rsi11/tongue.py), on a record of the programs of the changes that were found, each three times, as the system enters a sentence that it found again and again
   (rsi14/learn.py). Pairs of symbols that shorten the record become new symbols with open places; the costs are read off the record.
