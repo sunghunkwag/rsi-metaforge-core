@@ -1,0 +1,14 @@
+hand62_q1.pkl: a hand of 49550 lessons; not led, for its practice has brought nothing there: Ant-v3 DmcSoccerBoxhead-v1 H1JoystickGaitTracking-v1 HumanoidStand-v1 HumanoidWalk-v1 ManipulatorInsertBall-v1 MetaWorld/ButtonPressTopdown-v3 QuadrupedWalk-v1 StackerStack4-v1 sisl/multiwalker-v9
+WHOLE VISITS beside the life of today: -0.046 (0.080, 8) | 3:5 | middle -0.018 | first half -0.019 (0.100, 8), second half -0.074 (0.086, 8) | nothing came in 0 visits, and 0 do not count: 
+the practised hand led 0.52 of the time | real moments a visit: today 16596, new 12508, 0.75 of it | second half of the visit beside the first: today +0.193 (0.045, 8) new +0.138 (0.104, 8)
+with the 8 worlds in which both ways are the same: -0.023 (0.039, 16) without a price
+by the yardstick: +0.071 (0.047, 16) is left after -0.094 for the real moments, 1.5 errors -> not passed | without any price it is not behind
+   by family: dmc -0.13 (1) | gym -0.10 (1) | metaworld -0.063 (0.162, 4) | myosuite -0.02 (1) | robotics +0.13 (1)
+      MetaWorld/StickPush-v3                       whole +0.20  first half +0.47 second -0.07  led 0.52  brings a moment 1.79 -> 2.82
+      FetchReachDense-v4                           whole +0.13  first half +0.18 second +0.08  led 0.50  brings a moment -0.228 -> -0.216
+      MetaWorld/LeverPull-v3                       whole +0.10  first half +0.04 second +0.16  led 0.67  brings a moment 5.43 -> 7.23
+      myoFatiElbowPose1D6MRandom-v0                whole -0.02  first half -0.00 second -0.03  led 0.47  brings a moment 11.5 -> 11.8
+      MetaWorld/DoorClose-v3                       whole -0.02  first half -0.18 second +0.14  led 0.51  brings a moment 16.9 -> 16.4
+      Pusher-v2                                    whole -0.10  first half -0.17 second -0.03  led 0.43  brings a moment -0.792 -> -0.837
+      WalkerStand-v1                               whole -0.13  first half +0.01 second -0.28  led 0.55  brings a moment 0.82 -> 0.792
+      MetaWorld/CoffeePush-v3                      whole -0.53  first half -0.49 second -0.57  led 0.48  brings a moment 5.8 -> 2.88

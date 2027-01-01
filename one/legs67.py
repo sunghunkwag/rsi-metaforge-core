@@ -1,0 +1,19 @@
+"""How much of what the one hand gets wrong in a walker is only which leg is which: what it does is set beside its teacher's word, and beside the word the same teacher would have if the two legs had changed places. argv: PROGRAM NET LOOKSDIR TEACHER.pkl.. ; env WORLDS=64 LONG=256 MANY=8 (looks)"""
+import os, sys, pickle, zlib
+if __name__ == "__main__":
+    E = os.environ.get; open("/proc/self/oom_score_adj", "w").write("990"); sys.path[:0] = [sys.argv[1], "/tmp/claude-0/s/727497978870/scratchpad/one"]; sys.dont_write_bytecode = True
+    import numpy as np, torch, torch.nn.functional as F
+    from studies.liquid_mind import practice as P, forks
+    import hand67 as h
+    forks.Brood.here = forks.Brood(); torch.set_num_threads(1); N, T, MANY = int(E("WORLDS", 64)), int(E("LONG", 256)), int(E("MANY", 8)); known = pickle.load(open(sys.argv[2], "rb")); net = h.One(); net.load_state_dict({n: torch.from_numpy(v) for n, v in known["net"].items()}); weigh = (1., -1.27)
+    R = lambda *a: [i for lo, hi in a for i in range(lo, hi)]; SWAP = {17: R((0, 2), (5, 8), (2, 5), (8, 11), (14, 17), (11, 14)), 24: R((0, 2), (8, 14), (2, 8), (14, 18), (21, 24), (18, 21))}; JS = [3, 4, 5, 0, 1, 2]
+    for f in sys.argv[4:]:
+        looks = h.Looks(f"{sys.argv[3]}/{os.path.basename(f)}"); s = looks.some(np.zeros(1), np.full(1, 12)); tie = (s["S"][:, :6].sum(1) / (s["N"][:, :6].sum(1)[..., None] * s["M"][:, :6].sum(1)[:, None] + 1e-30).sqrt())[0].abs(); best = tie.argmax(0).tolist()
+        q = pickle.load(open(f, "rb")); w = {n: torch.from_numpy(np.array(v)) for n, v in q["hand"].items()}; d = np.random.default_rng(5); h.d = np.random.default_rng(6); g = P.Ground(q["name"], N, 4, 991 + zlib.crc32(q["name"].encode()) % 1000); n, J, D = g.n, g.joints, g.x.shape[1]; hand, unit = P.Hand(D, J, np.random.default_rng(0), q["know"]), q["unit"]; SX = np.array(SWAP[D] + [D, D + 1])
+        x = last = np.concatenate([g.x, np.zeros((n, P.CAME))], 1); did, wait, clock, dt, fresh, sway = np.zeros((n, 6, J)), d.choice(P.WAITS, n, p=P.WAIT), d.random(n), 1., np.zeros(n), d.normal(size=(n, J)); one = h.Acts(net, n, D, J); one.hear(looks.some(wait, np.full(n, MANY))); off = np.zeros((3, T, n)); led = np.arange(n) % 2 == 0
+        def teacher(x, last, did): y = torch.from_numpy(hand.feel(x, (x - last) / dt ** .5, clock, did, dt, wait)); return torch.tanh(F.linear(F.silu(F.linear(F.silu(F.linear(y, w["a.weight"], w["a.bias"])), w["b.weight"], w["b.bias"])), w["c.weight"], w["c.bias"])).numpy().astype(float)
+        for t in range(T):
+            with torch.no_grad(): b, c = teacher(x, last, did), teacher(x[:, SX], last[:, SX], did[:, :, JS])[:, JS]
+            a = one.moves(x[:, :D], last[:, :D], dt, clock, x[:, D:] * unit, fresh, np.concatenate([did[:, :3], np.zeros((n, 2, J))], 1), np.zeros((n, 2)))[0]; off[0, t], off[1, t], off[2, t] = ((a - b) ** 2).mean(1), ((a - c) ** 2).mean(1), ((b - c) ** 2).mean(1); sway = P.sway(sway, dt, d); do = P.quarters(np.where(led[:, None], a, b) + .1 * sway); did = np.concatenate([do[:, None], did[:, :-1]], 1)
+            ticks, gain, cost, over, cut = g.step(did[np.arange(n), wait].astype(np.float32)); got = gain * weigh[0] + cost * weigh[1]; new = g.anew; came = P.tasted(x[:, D:], got / unit, ticks, new); now = np.concatenate([g.x, came], 1); last = np.where(new[:, None], now, x); x, dt, clock, fresh = now, float(ticks), clock + ticks / hand.beat, new.astype(float); did[new, 1:] = 0
+        g.close(); m = off[:, 16:].mean(1); print(f"{q['name']:16s} the reading every joint moves most {best} | off from the teacher {m[0].mean():.3f}, from the teacher with the legs changed {m[1].mean():.3f}, the nearer of both in every visit {np.minimum(m[0], m[1]).mean():.3f} (the first in {(m[0] < m[1]).mean():.2f}) | the two words lie {m[2].mean():.3f} apart, a quarter of it {m[2].mean() / 4:.3f}", flush=True)

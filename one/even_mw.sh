@@ -1,0 +1,5 @@
+#!/bin/bash
+# the search in the arms of MetaWorld, several side by side share the work ; argv: HOWMANY
+S=/tmp/claude-0/s/727497978870/scratchpad; M=$S/master; cd $S/one/here; mkdir -p $S/one/even_mw
+L="judged/MetaWorld_CoffeeButton-v3 new/MetaWorld_LeverPull-v3 new/MetaWorld_Push-v3 judged/MetaWorld_Hammer-v3 new/MetaWorld_CoffeePush-v3 judged/MetaWorld_PlateSlideSide-v3 new/MetaWorld_StickPush-v3 judged/MetaWorld_HandlePressSide-v3 new/MetaWorld_DoorClose-v3 judged/MetaWorld_ButtonPress-v3 new/MetaWorld_ButtonPressTopdown-v3 judged/MetaWorld_PickOutOfHole-v3 new/MetaWorld_Basketball-v3 judged/MetaWorld_StickPull-v3 new/MetaWorld_DrawerClose-v3 new/MetaWorld_PushWall-v3 new/MetaWorld_HandlePress-v3 new/MetaWorld_DoorUnlock-v3"
+for i in $(seq 1 $1); do (for f in $L; do mkdir $S/one/even_mw/$(basename $f) 2>/dev/null || continue; NICE=-2 LONG=128 TRY=3 DOUBTS=5 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 /home/user/venv/bin/python -u -W ignore $S/one/even78.py $S/ways/next55 $S/one/even_mw/$(basename $f)/even.pkl $M/$f.pkl > $S/one/even_mw/$(basename $f)/log 2>&1; done > /dev/null 2>&1 &); sleep .5; done

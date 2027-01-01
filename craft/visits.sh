@@ -1,0 +1,5 @@
+#!/bin/bash
+# visits without a mind in the building bodies ; argv: PROGRAM NET OUTDIR HOWMANY(side by side) ; env FROM VISITS WAYS NICE QUICK NAMES
+S=/tmp/claude-0/s/727497978870/scratchpad; D=/home/user/rsi-metaforge-core/runs/liquid_mind; cd $S/craft/here
+N=${NAMES:-Hopper-v3 MetaWorld/CoffeeButton-v3 MetaWorld/PlateSlideSide-v3 Walker2d-v3 MetaWorld/StickPull-v3 PandaOpenCabinet-v1 WalkerRun-v1 MetaWorld/ButtonPress-v3 ReacherHard-v1 MetaWorld/PickOutOfHole-v3 SafetyAntVelocity-v1 MetaWorld/HandlePressSide-v3 MetaWorld/Hammer-v3 MetaWorld/ButtonPressTopdownWall-v3 MetaWorld/DoorLock-v3 SwimmerSwimmer15-v1 SafetyCarCircle1-v0 myoFatiFingerReachRandom-v0 SwimmerSwimmer6-v1 SafetyAntFadingEasy0-v0}
+for i in $(seq 1 $4); do (LIQUID_MIND_DATA=$D/data OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 FROM=${FROM:-4} VISITS=${VISITS:-2} WAYS="${WAYS:-quick seldom teacherseldom}" NICE=${NICE:-5} setsid nohup /home/user/venv/bin/python -u -W ignore $S/craft/visit85.py $1 $2 $3 $N >> $3.log 2>&1 &); sleep 2; done

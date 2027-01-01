@@ -1,0 +1,25 @@
+"""looks68.py also keeps what was lived in the looks, with the teacher's word and with what the look has shown (applied once)."""
+p = "/tmp/claude-0/s/727497978870/scratchpad/one/looks68.py"; s = open(p).read()
+def put(a, b):
+    global s
+    assert s.count(a) == 1, (s.count(a), a[:80]); s = s.replace(a, b)
+put("writes OUTDIR/looks/NAME.pkl, in the order and the units of home, like gather67.py", "writes OUTDIR/looks/NAME.pkl, in the order and the units of home, like gather67.py ; and OUTDIR/near/NAME.pkl.*: 32 moments of every look, with what the look has shown and the teacher's word, as if they had been lived after it")
+put("    from studies.liquid_mind import bodies as B, forks, practice as P, worlds as W\n", "    from studies.liquid_mind import bodies as B, forks, practice as P, worlds as W\n    import hand67 as h\n")
+put('for x in ("/looks", "/took")]', 'for x in ("/looks", "/took", "/near")]')
+put("w = {n: torch.from_numpy(np.array(v)) for n, v in k[\"hand\"].items()}; net = lambda x: torch.tanh(F.linear(F.silu(F.linear(F.silu(F.linear(torch.from_numpy(x), w[\"a.weight\"], w[\"a.bias\"])), w[\"b.weight\"], w[\"b.bias\"])), w[\"c.weight\"], w[\"c.bias\"])).numpy().astype(float);",
+    "w, jd = ({n: torch.from_numpy(np.array(v)) for n, v in k[i].items()} for i in (\"hand\", \"judge\")); three = lambda x, w, a, b, c: F.linear(F.silu(F.linear(F.silu(F.linear(torch.from_numpy(x), w[a + \".weight\"], w[a + \".bias\"])), w[b + \".weight\"], w[b + \".bias\"])), w[c + \".weight\"], w[c + \".bias\"]); net, judge = lambda x: torch.tanh(three(x, w, \"a\", \"b\", \"c\")).numpy().astype(float), lambda x: three(x, jd, *(\"abc\" if \"a.weight\" in jd else \"024\"))[:, 0].numpy().astype(float); near = []; PER = h.VISIT // LOOKS;")
+put("ages = np.sort(", "X, M, Q, L = np.zeros((G, h.VISIT, 2 * D), np.float32), np.zeros((G, h.VISIT, 8), np.float32), np.zeros((G, h.VISIT, 5, J), np.float32), np.zeros((G, h.VISIT, J), np.float32); ages = np.sort(")
+put("y = (g_[g] * P.FADE_ ** (ticks * np.arange(LONG))[None]).sum(1); still[g].heard(", """r_ = g_[g] / ticks; late = np.zeros((16, LONG)); q_ = np.exp(-ticks / P.LATELY)
+                        for t in range(LONG): late[:, t] = q_ * (late[:, t - 1] if t else now[g, D + 1] * unit) + (1 - q_) * r_[:, t]
+                        path = np.concatenate([np.repeat(x0[g, :1, None], 16, 0), z[g]], 1); word = lambda a, b, c_, dt_, cl, dd: (lambda f: (net(f), judge(f) * unit))(know.feel(np.concatenate([a, c_ / unit], 1), np.concatenate([a - b, np.zeros((len(a), P.CAME))], 1) / dt_ ** .5, cl, np.concatenate([dd, dd], 1), dt_, np.full(len(a), wait[g])))
+                        end = word(path[:, LONG], path[:, LONG - 1], np.stack([r_[:, -1], late[:, -1]], 1), float(ticks), np.full(16, clock[g] + LONG * ticks / 20.), np.repeat(hands[g][:, None], 3, 1))[1]
+                        y = (g_[g] * P.FADE_ ** (ticks * np.arange(LONG))[None]).sum(1) + P.FADE_ ** (ticks * LONG) * end * alive[:, -1] * ~ov[g][:, -1]; best, grad, told = h.last_look(hands[g], y); fine = alive & ~ov[g]
+                        who, when = np.r_[np.full(7, int(np.argmax(y))), d.integers(0, 16, PER - 8)], np.r_[np.arange(7), d.integers(0, LONG - 1, PER - 8)]; ok = fine[who, when]; at = slice(look * PER, (look + 1) * PER)
+                        a, b = np.concatenate([x0[g, :1], np.where(ok[:, None], path[who, when + 1], x0[g, 0])]), np.concatenate([last[g, None, :D], np.where(ok[:, None], path[who, when], last[g, :D])]); c_ = np.concatenate([now[g, None, D:] * unit, np.where(ok[:, None], np.stack([r_[who, when], late[who, when]], 1), now[g, D:] * unit)]); cl = np.r_[clock[g], np.where(ok, clock[g] + (when + 1) * ticks / 20., clock[g])]; dts = np.r_[dt, np.where(ok, float(ticks), dt)]
+                        dd = np.stack([did[g, :3]] + [np.stack([hands[g, i] if t >= j else did[g, j - t - 1] for j in range(3)]) if k_ else did[g, :3] for i, t, k_ in zip(who, when, ok)]); A, V = np.zeros((PER, J)), np.zeros(PER)
+                        for q in np.unique(dts): i = dts == q; A[i], V[i] = word(a[i], b[i], c_[i], q, cl[i], dd[i])
+                        X[g, at], M[g, at], Q[g, at], L[g, at] = np.concatenate([a, b], 1), np.concatenate([np.stack([dts, cl], 1), c_, np.zeros((PER, 1)), np.repeat(told[None], PER, 0), V[:, None] * (1 - P.FADE_)], 1), np.concatenate([dd, np.repeat(best[None, None], PER, 0), np.repeat(grad[None, None], PER, 0)], 1), A
+                        still[g].heard(""")
+put("                visit += G; [e.e.close() for e in es]\n", "                visit += G; [e.e.close() for e in es]; near.append((X, M, Q, wait.copy(), L))\n")
+put("            pickle.dump({\"name\": name,", "            X, M, Q, W_, L = (np.concatenate([q[j] for q in near]) for j in range(5)); [os.remove(f\"{outdir}/near/{f_}{x}\") for x in (\".x\", \".m\", \".q\", \".w\", \".l\", \".n\") if os.path.exists(f\"{outdir}/near/{f_}{x}\")]; h.Lived(f\"{outdir}/near/{f_}\", D, J, len(X)).put(X[..., :D], X[..., D:], M, Q, W_, L); open(f\"{outdir}/near/{f_}.size\", \"w\").write(f\"{D} {J} {len(X)}\")\n            pickle.dump({\"name\": name,")
+open(p, "w").write(s)

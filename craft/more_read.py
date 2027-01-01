@@ -1,0 +1,19 @@
+"""Reads what more87.py has written: for every body (its mean over visits is one witness) what each way brought beside what was found, in the spreads of what the found hand brings in a choice of that visit; what the best of several ways brings; and whether b climbs with the age of the visit. argv: DIRS.. [-v]"""
+import sys, glob, pickle, collections, itertools, numpy as np
+files = [f for d in sys.argv[1:] if d[0] != "-" for f in glob.glob(d + "/*.pkl")]; rows = collections.defaultdict(list); say = lambda x: (lambda v: f"{v.mean():+.3f} ({v.std(ddof=1) / max(len(v), 2) ** .5:.3f})")(np.array([y for y in x if np.isfinite(y)]))    # noqa: E731
+for f in files:
+    D = pickle.load(open(f, "rb"))
+    for v, x in D["got"].items():
+        if not x: continue
+        k = x[3]; brought, worth = np.stack([q[2] for q in k]), np.stack([q[3] for q in k]); rows[D["name"]].append((np.array([q[0] for q in k]), np.array([q[1] for q in k]), brought, brought + worth, x))
+sets = {"now 0456": [0, 4, 5, 6], "b 0123": [0, 1, 2, 3], "0457": [0, 4, 5, 7], "0456 with 7 for 6": [0, 4, 5, 7], "0147": [0, 1, 4, 7], "0 4 5": [0, 4, 5], "0 4": [0, 4], "0 1": [0, 1], "0 8": [0, 8], "0 7": [0, 7], "0 4 7 8": [0, 4, 7, 8], "0 1 2 5": [0, 1, 2, 5], "all": list(range(9))}
+unit = lambda b: b[:, 0].std() + 1e-9 + .02 * np.abs(b).max()    # noqa: E731
+for what, j in (("brought in eight moments", 2), ("with what the place is said to be worth", 3)):
+    print(what); way = {n: np.mean([((r[j] - r[j][:, :1]) / unit(r[j])).mean(0) for r in rs], 0) for n, rs in rows.items()}; a = np.stack(list(way.values())); print("  ways beside what was found:", " | ".join(f"{i} {say(a[:, i])}" for i in range(1, 9)))
+    print("  beside the practised hand as it is (4):", " | ".join(f"{i} {say(a[:, i] - a[:, 4])}" for i in (1, 2, 3, 5, 6, 7, 8)))
+    for s, i in sets.items(): b = np.array([np.mean([((r[j][:, i].max(1) - r[j][:, 0]) / unit(r[j])).mean() for r in rs]) for rs in rows.values()]); c = np.array([np.mean([((r[j][:, i].max(1) - r[j][:, [0, 4, 5, 6]].max(1)) / unit(r[j])).mean() for r in rs]) for rs in rows.values()]); print(f"  best of {s:18s} {say(b)} beside that of now {say(c)}")
+    edges = [0, 64, 128, 256, 384, 512]; print("  b beside no b, by the age of the visit:", " | ".join(f"{p}-{q}: {say([np.nanmean([np.mean(((r[j][:, 1] - r[j][:, 4]) / unit(r[j]))[(r[0] >= p) & (r[0] < q)]) for r in rs]) for rs in rows.values()])}" for p, q in zip(edges, edges[1:])))
+best = np.mean([[np.mean(r[3][:, [0, 4, 5, 6]].argmax(1) == i) for i in range(4)] for rs in rows.values() for r in rs], 0); print("who wins among those of now (found, as it is, .25, .5):", best.round(2), "| among 0-3:", np.mean([[np.mean(r[3][:, :4].argmax(1) == i) for i in range(4)] for rs in rows.values() for r in rs], 0).round(2), "|", len(rows), "bodies,", sum(map(len, rows.values())), "visits")
+fresh = {n: (np.nanmean([((r[3][:, 4] >= r[3][:, 0])[r[1] == 0]).mean() for r in rs]), np.nanmean([((r[3][:, 4] - r[3][:, 0]) / unit(r[3]))[r[1] == 0].mean() for r in rs]), np.nanmean([((r[3][:, 4] - r[3][:, 0]) / unit(r[3]))[r[1] > 0].mean() if (r[1] > 0).any() else np.nan for r in rs])) for n, rs in rows.items()}; print("just after a look the practised hand is not behind in", say([x[0] for x in fresh.values()]), "of the choices and brings", say([x[1] for x in fresh.values()]), "more than the fresh hand; later", say([x[2] for x in fresh.values()]))
+if "-v" in sys.argv:
+    for n, rs in sorted(rows.items()): a = np.mean([((r[3] - r[3][:, :1]) / unit(r[3])).mean(0) for r in rs], 0); print(f"{n[:30]:30s}", " ".join(f"{x:+.2f}" for x in a[1:]), "| best of now", f"{np.mean([((r[3][:, [0, 4, 5, 6]].max(1) - r[3][:, 0]) / unit(r[3])).mean() for r in rs]):+.2f}", "b", f"{np.mean([((r[3][:, :4].max(1) - r[3][:, 0]) / unit(r[3])).mean() for r in rs]):+.2f}", "looks", np.mean([r[4][2][1] for r in rs]).round(0), "fresh", f"{fresh[n][0]:.2f} {fresh[n][1]:+.2f} later {fresh[n][2]:+.2f}")

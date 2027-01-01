@@ -1,0 +1,4 @@
+#!/bin/bash
+# looks of new visits for the bodies named, one after the other, several of these side by side share the work ; argv: OUTDIR NAMES(files without .pkl).. ; env DICE ROUNDS GROUPS LOOKS SPELL NICE ; arms of MetaWorld: 4 visits side by side ; stop file OUTDIR/stop
+S=/tmp/claude-0/s/727497978870/scratchpad; export LIQUID_MIND_DATA=/home/user/rsi-metaforge-core/runs/liquid_mind/data OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1; cd $S/one/here; out=$1; shift; mkdir -p $out; G=${SIDE:-8}
+for f in "$@"; do [ -e $out/stop ] && break; [ -e $out/took/$f.pkl ] && continue; [ -e $out/looks/$f.pkl ] && continue; p=$S/master/new/$f.pkl; [ -e $p ] || p=$S/master/judged/$f.pkl; case $f in MetaWorld*|Safety*|Quad*) g=4;; *) g=$G;; esac; SIDE=$g timeout 1500 /home/user/venv/bin/python -u -W ignore $S/one/looks72.py $S/ways/next55 $out $p >> $out/run.txt 2>&1; done; echo end >> $out/run.txt
