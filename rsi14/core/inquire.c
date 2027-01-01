@@ -210,9 +210,9 @@ typedef struct {
 } Mind;
 static int remembers(const Mind *M) { return M->whole[0].n + M->whole[1].n > 0; }
 struct Answer; struct Order;
-typedef struct Question { int kind; struct Question *up; int i, place; const Tree *rule; int from; const struct Answer *known[MAXP]; double sure[MAXP]; int size[MAXP]; struct Order *order; struct Question *other; int how; } Question;    /* 0: the quantity; 1: held; 2: made. from: origin - 1. known: parts that were found out already, how far off they may be, and the operations in them */
-enum { A_NUM = 0, A_SAID, A_RULE, A_JOIN, A_WHOLE, A_TRUE };      /* A_TRUE: only in a core that was compiled with -DPERFECT (core/perfect.c) */
-typedef struct Answer { int kind; double num, shift; Tree *said; const Tree *rule; int act, i, j; struct Answer *G, *part[MAXP]; const Form *form; const int *who; char wrong; const struct Question *told; } Answer;      /* a whole: num * form + shift, with variable who[r] in place r */
+typedef struct Question { int kind; struct Question *up; int i, place; const Tree *rule; int from; const struct Answer *known[MAXP]; double sure[MAXP]; int size[MAXP]; struct Order *order; struct Question *other; int how; struct Last *last; } Question;    /* 0: the quantity; 1: held; 2: made. from: origin - 1. known: parts that were found out already, how far off they may be, and the operations in them */
+enum { A_NUM = 0, A_SAID, A_RULE, A_JOIN, A_WHOLE, A_TRUE, A_LOOP };      /* A_TRUE, A_LOOP: only in a core that was compiled with -DPERFECT (core/perfect.c, core/change.c) */
+typedef struct Answer { int kind; double num, shift; Tree *said; const Tree *rule; int act, i, j; struct Answer *G, *part[MAXP]; const Form *form; const int *who; char wrong; const struct Question *told; const struct Plain *plain; } Answer;      /* a whole: num * form + shift, with variable who[r] in place r */
 typedef struct { double tried, won; } Done;     /* won: the share of the toil that the act saved, summed over its tries */
 typedef struct Block { struct Block *next; size_t used; char room[]; } Block;
 typedef struct { uint64_t key; double *y; uint64_t when, payer; } Told;     /* when: the how manieth question to the world it was; payer: the rule in a study that was last charged for it */
@@ -283,10 +283,14 @@ static void ask(Inq *I, const double **col, double *y) {
     }
 }
 static void said_value(const Answer *a, const double **col, double *out);
+#ifdef PERFECT
+static void made_value(Inq *I, const Question *q, const double **col, double *y, double *e);
+#endif
 /* units to work the question out once */
 static double cost_of(const Question *q) {
     if (q->kind == 0) return ASK;
     double c = cost_of(q->up); if (q->kind == 1) return c;
+    if (q->kind == 5) return 7 * c;                                  /* made by a change (core/change.c) */
     if (q->kind == 4) return c * q->rule->np + q->rule->np * q->rule->np;
     if (q->kind == 3) return c + (q->known[0] && !q->known[0]->wrong ? q->size[0] : cost_of(q->other));
     double z = c; for (int k = 0; k < q->rule->np; k++) z += q->known[k] && !q->known[k]->wrong ? q->size[k] : c;
@@ -340,6 +344,9 @@ static void value_of(Inq *I, const Question *q, const double **col, double *y, d
         m = n ? s[n / 2] : 0; if (I->law->solve >= 0) { ALL e[r] = 1e-12 * fabs(y[r]); return; } ALL e[r] = 1e-14 * fmax(fabs(y[r]), m); return;
     }
     if (q->kind == 1) { const double *was = col[q->i]; col[q->i] = I->at[q->place]; value_of(I, q->up, col, y, e); col[q->i] = was; return; }
+#ifdef PERFECT
+    if (q->kind == 5) { made_value(I, q, col, y, e); return; }
+#endif
     if (q->kind == 4) { Row num[MAXP], off[MAXP]; numbers_of(I, q->up, q->rule, q->i, col, num, off); memcpy(y, num[q->place], sizeof(Row)); memcpy(e, off[q->place], sizeof(Row)); return; }
     if (q->kind == 3) {                                              /* made of two questions */
         Row u, eu, k, ek; value_of(I, q->up, col, u, eu);
@@ -732,7 +739,7 @@ static Tree *look_for(Inq *I, Question *q, const int *rel, int n, long long unit
 typedef struct Node {
     struct Node *next; Question *q; int n0, n, c, kind, tries, have, open, dead, said; long long again; int *rel0, *rel, *ord, *turn, *fails; unsigned char *gone; Probe *pr;
     Row y, e; double diag[4], *prof, off; int seen;                  /* its print, as far as it was asked for */
-    double once, own, T, V, total; const double *rate, *dear, *doing, *menu; size_t cell; Split alt[NALT]; Answer *a; char tested, busy, listed; int looked, lined; int no[4], nno; uint64_t key;      /* busy: it is being worked on, so a way that leads back to it leads nowhere; no: forms that it turned out not to be */
+    double once, own, T, V, total; const double *rate, *dear, *doing, *menu; size_t cell; Split alt[NALT]; Answer *a; char tested, busy, listed; int looked, lined, changed, nchanges; int no[4], nno; uint64_t key;      /* busy: it is being worked on, so a way that leads back to it leads nowhere; no: forms that it turned out not to be */
 } Node;
 
 static double toil_of(const Mind *M, int n) { return n <= 0 ? 0 : M->toil[n]; }
@@ -751,12 +758,13 @@ static double part_costs(const Inq *I, const Split *s, int k) {
     return toil_of(I->mind, s->nrel[k]);
 }
 static double split_costs(const Inq *I, const Split *s) {
-    double z = 0; if (s->bad) return 1e300; for (int k = 0; k <= s->rule->np; k++) { if (s->kid[k] && (s->kid[k]->dead || s->kid[k]->busy)) return 1e300; z += part_costs(I, s, k); } return z;
+    double z = 0; if (s->bad) return 1e300; if (s->rule->own == 9) return s->kid[0] && (s->kid[0]->dead || s->kid[0]->busy) ? 1e300 : s->kid[0] && s->kid[0]->a ? 0 : fmax(part_costs(I, s, 0), s->kid[0] ? s->kid[0]->total : 0);      /* made by a change: it is expected to take as much again as it took */ for (int k = 0; k <= s->rule->np; k++) { if (s->kid[k] && (s->kid[k]->dead || s->kid[k]->busy)) return 1e300; z += part_costs(I, s, k); } return z;
 }
 static int size_of(const Answer *a) {
     if (a->kind == A_NUM) return 1;
     if (a->kind == A_WHOLE) return (int)a->form->cost + 2;
     if (a->kind == A_TRUE) return 3 * a->act + 3;
+    if (a->kind == A_LOOP) return 30 * size_of(a->part[0]);
     if (a->kind == A_SAID) return a->said->n;
     int n = a->rule->n + (a->G ? size_of(a->G) : 0); for (int k = 0; k < a->rule->np; k++) n += size_of(a->part[k]);
     return n;
@@ -781,6 +789,7 @@ static int at_of(const Node *o, int var) { int k = 0; while (o->rel0[k] != var) 
 #include "recall.c"
 #ifdef PERFECT
 #include "perfect.c"
+#include "change.c"
 #endif
 
 static void open_node(Inq *I, Node *o);
@@ -960,8 +969,11 @@ static void go_on(Inq *I, Node *o, Split *s) {
         }
         for (int z = 0; z <= s->rule->np; z++) if (s->q[z] && !(s->kid[z] && s->kid[z]->a)) return;
     }
-    Answer *a = take(I, sizeof *a); memset(a, 0, sizeof *a); a->kind = s->rule->own == 2 ? A_JOIN : A_RULE; a->rule = s->rule; a->act = s->act; a->i = s->i; a->j = s->j;
+    Answer *a = take(I, sizeof *a); memset(a, 0, sizeof *a); a->kind = s->rule->own == 2 ? A_JOIN : s->rule->own == 9 ? A_LOOP : A_RULE; a->rule = s->rule; a->act = s->act; a->i = s->i; a->j = s->j;
     if (s->q[0]) a->G = s->kid[0]->a;
+#ifdef PERFECT
+    if (a->kind == A_LOOP) { a->part[0] = a->G; loop_made(I, a); }
+#endif
     for (int z = 1; z <= s->rule->np; z++) if (s->q[z]) a->part[z - 1] = s->kid[z]->a;
     o->a = a;
 }
@@ -976,6 +988,7 @@ static void work_on(Inq *I, Node *o) {
         if ((M->relates & 1) && o->pr && o->looked < I->nsolved) { int had_ = o->have; relate(I, o); if (o->have != had_) continue; }
 #ifdef PERFECT
         if (perfect_key(I, o) || replayed(I, o)) break;
+        if (NCHANGE && (o->own >= CHANGE_AFTER * (1 + o->nchanges) || (b >= 0 && o->alt[b].rule->own == 9 && C > CHANGE_FRESH * toil_of(M, o->n)))) { long long w0 = I->spent; int got = try_change(I, o); o->own += I->spent - w0; if (got) continue; }
 #endif
         if (b >= 0 && C <= mine && I->depth < 380) { go_on(I, o, &o->alt[b]); break; }
         long long v0 = I->spent; int had = o->have;
@@ -1001,6 +1014,7 @@ static void said_value(const Answer *a, const double **col, double *out) {
     if (a->kind == A_WHOLE) { whole_value(a->form, a->who, a->num, a->shift, col, out); return; }
 #ifdef PERFECT
     if (a->kind == A_TRUE) { Row off; int was = NOW->plain; FREE++; NOW->plain = 1; value_of(NOW, a->told, col, out, off); NOW->plain = was; FREE--; return; }
+    if (a->kind == A_LOOP) { loop_value(a, col, out); return; }
 #endif
     if (a->kind == A_JOIN) {
         const double *two[2] = {col[a->i], col[a->j]}, *was = col[a->j]; Row z[1] = {{0}}; forward(a->rule, two, 0, 0, (const Row *)z, G, v); col[a->j] = G; said_value(a->part[0], col, out); col[a->j] = was;
@@ -1098,6 +1112,15 @@ int question_values(const Law *law, const double *way, int L, const double *x, d
     Question root = {0, 0, 0, 0, 0, -1}; for (int j = 0; j < I->d; j++) { Row *c = take(I, sizeof(Row)); memcpy(c, x + (size_t)j * R, sizeof(Row)); I->col[j] = *c; }
     Row u, v; value_of(I, way_to(I, &root, way, L), I->col, u, v); memcpy(y, u, sizeof u); memcpy(e, v, sizeof v); end(I); return 0;
 }
+#ifdef PERFECT
+/* for tests: the values of the question that change c makes, for variable i (and j), at 16 rows (x: [variable][16]), how far off they may be; returns the units that it took */
+long long change_values(const Law *law, int c, int i, int j, const double *x, double *y, double *e) {
+    Inq *I = begin(law, 1LL << 40); if (!I) return -1;
+    NOW = I; FREE = 0; WANT = R; memset(MADE, 0, sizeof MADE); Question root = {0, 0, 0, 0, 0, -1}, *g = take(I, sizeof *g); memset(g, 0, sizeof *g); g->kind = 5; g->up = &root; g->i = i; g->place = j; g->how = c; g->from = -1; g->last = take(I, sizeof(Last)); ALL g->last->lx[r] = NAN;
+    for (int k = 0; k < I->d; k++) { Row *l = take(I, sizeof(Row)); memcpy(l, x + (size_t)k * R, sizeof(Row)); I->col[k] = *l; }
+    Row u, v; value_of(I, g, I->col, u, v); memcpy(y, u, sizeof u); memcpy(e, v, sizeof v); long long s = I->spent; end(I); return s;
+}
+#endif
 /* Returns 1: answered, and right at 128 fresh points; 0: no answer; -1: answered and wrong.
  * result: units, values asked, questions, length of the answer, variables that matter, looked up, nanoseconds of the world, nanoseconds in all */
 int inquire(const Law *law, const Mind *mind, const double *lo, const double *hi, long long purse, uint64_t seed, Record *rec, double *text, int mosttext, long long *result) {
@@ -1105,7 +1128,7 @@ int inquire(const Law *law, const Mind *mind, const double *lo, const double *hi
     struct timespec t0, t1; clock_gettime(CLOCK_THREAD_CPUTIME_ID, &t0);
     make_relations(); Inq *I; if (posix_memalign((void **)&I, 64, sizeof *I)) return -2;
 #ifdef PERFECT
-    NOW = I; FREE = 0;
+    NOW = I; FREE = 0; memset(MADE, 0, sizeof MADE);
 #endif
     memset(I, 0, sizeof *I); I->lo = lo; I->hi = hi; I->law = law; I->mind = mind; I->rec = rec; I->d = law->d; I->left = purse;
     I->tmask = 1023; I->told = calloc(1024, sizeof(Told)); I->kmask = 4095; I->known = calloc(4096, sizeof(Known));

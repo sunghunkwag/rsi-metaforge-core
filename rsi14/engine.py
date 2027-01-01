@@ -15,7 +15,7 @@ import numpy as np
 from rsi11 import engine as E, tongue as T
 
 HERE = Path(__file__).resolve().parent
-SOURCES = [*(HERE / "core" / f for f in ("inquire.c", "vessel.c", "wholes.c", "recall.c", "perfect.c")), HERE.parent / "rsi12" / "core" / "seek.c"]
+SOURCES = [*(HERE / "core" / f for f in ("inquire.c", "vessel.c", "wholes.c", "recall.c", "perfect.c", "change.c")), HERE.parent / "rsi12" / "core" / "seek.c"]
 PERFECT = os.environ.get("RSI14_PERFECT") == "1"                 # the core with the oracles of core/perfect.c: for rsi14/perfect/ alone
 FLAGS = [*E.FLAGS, *(["-DPERFECT", "-DOPENMOST=60"] if PERFECT else [])]
 _LIB = None
