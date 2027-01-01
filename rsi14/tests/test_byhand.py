@@ -4,7 +4,7 @@ import unittest
 
 import numpy as np
 
-from rsi14.byhand import price as R, programs as P
+from rsi14.byhand import counted as K, price as R, programs as P
 
 
 def played(case, n, first, rng, acts=(7, 30), wrong=(3, 8), symbols=(20, 25)):
@@ -71,6 +71,23 @@ class Prices(unittest.TestCase):
             (a, b), (c, d) = R.cheapest(L, kind), R.cheapest(K, kind)
             self.assertGreater(c, a)
             self.assertLess(d, b)
+
+    def test_every_program_stands_in_one_lot(self):
+        """Of the third run: what is tried for a lot counts for all its programs, so the lots have to hold every program once, and no body whose F moves may stand among those in which it stands still."""
+        L = P.Language()
+        last = R.cheapest(L, "course")[0]
+        Ls = R.lists(L, last)
+        by, still = K.lots(Ls, last)
+        for c, which in ((0, lambda t: t < last), (1, lambda t: t == last)):
+            for way, (_, X, _) in Ls.items():
+                self.assertEqual(sum(int(n.sum()) for name, (_, _, n) in by[c].items() if name.split()[0] == way), int(which(X["total"]).sum()), (way, c))
+        bag, X, _ = Ls["until"]
+        seen = {bag.text(X[t]).split(" ; ")[1]: still["until"][int(X["body"][t])] for t in range(len(X))}
+        self.assertTrue(seen["- f 0 z"])
+        self.assertTrue(seen["/ f 1 z"])
+        self.assertFalse(seen["- w f z"])
+        self.assertFalse(seen["f f z"])
+        R.free(Ls)
 
 
 if __name__ == "__main__":

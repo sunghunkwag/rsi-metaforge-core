@@ -1,0 +1,287 @@
+{
+"before": "course",
+"lot": 0,
+"shells": [
+2,
+53,
+453,
+1788
+],
+"right": [
+"until v + z - w f z"
+],
+"questions": {
+"11554": {
+"units by shell": [
+390970.0,
+10729344.0,
+83032392.0,
+308826879.0
+],
+"wrong answers by shell": [
+0,
+5,
+24,
+90
+],
+"right ones answered": 1,
+"right ones that give the question back": 1,
+"right ones by shell": [
+0,
+0,
+0,
+1
+],
+"back by shell": [
+0,
+0,
+0,
+1
+],
+"symbols on a wrong answer, by shell": [
+9007.85,
+206499.375,
+1464172.275,
+5433496.85
+]
+},
+"11578": {
+"units by shell": [
+393065.0,
+10724567.0,
+80175678.0,
+305835888.0
+],
+"wrong answers by shell": [
+0,
+0,
+0,
+2
+],
+"right ones answered": 1,
+"right ones that give the question back": 1,
+"right ones by shell": [
+0,
+0,
+0,
+1
+],
+"back by shell": [
+0,
+0,
+0,
+1
+],
+"symbols on a wrong answer, by shell": [
+5623.5,
+145244.5,
+1020600.5,
+3796684.5
+]
+},
+"13687": {
+"units by shell": [
+263437.0,
+7370618.0,
+57009369.0,
+215948730.0
+],
+"wrong answers by shell": [
+0,
+0,
+0,
+16
+],
+"right ones answered": 1,
+"right ones that give the question back": 1,
+"right ones by shell": [
+0,
+0,
+0,
+1
+],
+"back by shell": [
+0,
+0,
+0,
+1
+],
+"symbols on a wrong answer, by shell": [
+7408.1875,
+178611.125,
+1285589.8125,
+4731220.6875
+]
+},
+"13580": {
+"units by shell": [
+158521.0,
+4182268.0,
+34001732.0,
+133525073.0
+],
+"wrong answers by shell": [
+0,
+8,
+48,
+176
+],
+"right ones answered": 1,
+"right ones that give the question back": 1,
+"right ones by shell": [
+0,
+0,
+0,
+1
+],
+"back by shell": [
+0,
+0,
+0,
+1
+],
+"symbols on a wrong answer, by shell": [
+2131.4,
+57056.0,
+415525.275,
+1548369.225
+]
+},
+"12926": {
+"units by shell": [
+262643.0,
+6684686.0,
+53316100.0,
+207745898.0
+],
+"wrong answers by shell": [
+0,
+3,
+6,
+36
+],
+"right ones answered": 1,
+"right ones that give the question back": 1,
+"right ones by shell": [
+0,
+0,
+0,
+1
+],
+"back by shell": [
+0,
+0,
+0,
+1
+],
+"symbols on a wrong answer, by shell": [
+4671.95,
+119528.15,
+878982.975,
+3307051.35
+]
+},
+"12949": {
+"units by shell": [
+265329.0,
+6743056.0,
+52931732.0,
+208390807.0
+],
+"wrong answers by shell": [
+0,
+2,
+6,
+57
+],
+"right ones answered": 1,
+"right ones that give the question back": 1,
+"right ones by shell": [
+0,
+0,
+0,
+1
+],
+"back by shell": [
+0,
+0,
+0,
+1
+],
+"symbols on a wrong answer, by shell": [
+3819.1,
+105104.55,
+758635.125,
+2804733.375
+]
+},
+"11661": {
+"units by shell": [
+266818.0,
+6399994.0,
+51379666.0,
+204818855.0
+],
+"wrong answers by shell": [
+0,
+0,
+8,
+27
+],
+"right ones answered": 1,
+"right ones that give the question back": 1,
+"right ones by shell": [
+0,
+0,
+0,
+1
+],
+"back by shell": [
+0,
+0,
+0,
+1
+],
+"symbols on a wrong answer, by shell": [
+2820.057142857143,
+69166.91428571429,
+542055.6571428571,
+2084427.9714285715
+]
+},
+"13416": {
+"units by shell": [
+265644.0,
+7218952.0,
+56928740.0,
+212092555.0
+],
+"wrong answers by shell": [
+0,
+8,
+45,
+122
+],
+"right ones answered": 1,
+"right ones that give the question back": 1,
+"right ones by shell": [
+0,
+0,
+0,
+1
+],
+"back by shell": [
+0,
+0,
+0,
+1
+],
+"symbols on a wrong answer, by shell": [
+6033.0,
+140200.85,
+965033.4,
+3551511.25
+]
+}
+}
+}

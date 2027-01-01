@@ -35,15 +35,15 @@
      "tried": 213,
      "of that cost": 4532,
      "right ones": 10,
-     "symbols": 201698.9090909091,
-     "price": 453324.90909090906
+     "symbols": 201863.54545454544,
+     "price": 453489.5454545454
     },
     "14177": {
-     "looks": 3252,
+     "looks": 1626,
      "closes": [
-      5,
+      6,
       3,
-      5,
+      4,
       3
      ],
      "right": [
@@ -53,6 +53,7 @@
       "until 1 ; - z f z",
       "until 2 ; + f z z",
       "until 2 ; - z f z",
+      "until pi ; + f z z",
       "until pi ; - z f z",
       "until w ; + f z z",
       "until w ; - z f z"
@@ -60,9 +61,9 @@
      "cost": 109,
      "tried": 213,
      "of that cost": 4532,
-     "right ones": 9,
-     "symbols": 266009.5,
-     "price": 519261.5
+     "right ones": 10,
+     "symbols": 199590.18181818182,
+     "price": 451216.1818181818
     },
     "11661": {
      "looks": 65562,
@@ -89,14 +90,15 @@
      "price": 635183.75
     },
     "13011": {
-     "looks": 19166,
+     "looks": 17284,
      "closes": [
-      3,
+      4,
       5,
-      5,
+      4,
       5
      ],
      "right": [
+      "until 0 ; + f z z",
       "until 0 ; - z f z",
       "until 1 ; + f z z",
       "until 1 ; - z f z",
@@ -110,14 +112,14 @@
      "cost": 109,
      "tried": 213,
      "of that cost": 4532,
-     "right ones": 9,
-     "symbols": 271157.5,
-     "price": 540323.5
+     "right ones": 10,
+     "symbols": 210991.9090909091,
+     "price": 478275.90909090906
     },
     "11690": {
-     "looks": 4878,
+     "looks": 1626,
      "closes": [
-      4,
+      0,
       3,
       5,
       3
@@ -138,15 +140,15 @@
      "tried": 213,
      "of that cost": 4532,
      "right ones": 10,
-     "symbols": 244480.18181818182,
-     "price": 499358.1818181818
+     "symbols": 240477.9090909091,
+     "price": 492103.90909090906
     },
     "12949": {
-     "looks": 3252,
+     "looks": 1626,
      "closes": [
-      4,
+      0,
       3,
-      6,
+      5,
       3
      ],
      "right": [
@@ -165,8 +167,8 @@
      "tried": 213,
      "of that cost": 4532,
      "right ones": 10,
-     "symbols": 280999.1818181818,
-     "price": 534251.1818181819
+     "symbols": 241337.72727272726,
+     "price": 492963.7272727273
     },
     "14209": {
      "looks": 3252,
@@ -194,9 +196,9 @@
      "price": 497037.0
     },
     "11717": {
-     "looks": 4878,
+     "looks": 1626,
      "closes": [
-      5,
+      0,
       3,
       5,
       3
@@ -217,12 +219,1440 @@
      "tried": 213,
      "of that cost": 4532,
      "right ones": 10,
-     "symbols": 245611.18181818182,
-     "price": 500489.1818181818
+     "symbols": 248462.0909090909,
+     "price": 500088.09090909094
     }
    },
-   "price": 509875.34090909094,
-   "seconds": 37
+   "price": 492533.8181818182,
+   "seconds": 45
+  },
+  "course 0": {
+   "cost": 115,
+   "programs": {
+    "lim": 7038,
+    "until": 7640,
+    "for": 4678,
+    "from": 4678
+   },
+   "questions": {
+    "12576": {
+     "looks": 1626,
+     "closes": [
+      5,
+      3,
+      4,
+      3
+     ],
+     "right": [
+      "until 0 ; + f z z",
+      "until 0 ; + z * h f z",
+      "until 0 ; + z * h neg f z",
+      "until 0 ; + z * h tanh f z",
+      "until 0 ; - z f z",
+      "until 1 ; + f z z",
+      "until 1 ; + z * h f z",
+      "until 1 ; + z * h neg f z",
+      "until 1 ; + z * h tanh f z",
+      "until 1 ; - z f z",
+      "until 2 ; + f z z",
+      "until 2 ; + z * h f z"
+     ],
+     "cost": 96,
+     "tried": 21,
+     "of that cost": 841,
+     "right ones": 5,
+     "symbols": 161226.16666666666,
+     "price": 412852.1666666666
+    },
+    "14177": {
+     "looks": 1626,
+     "closes": [
+      6,
+      3,
+      4,
+      3
+     ],
+     "right": [
+      "until 0 ; + f z z",
+      "until 0 ; + z * h f z",
+      "until 0 ; + z * h neg f z",
+      "until 0 ; + z * h tanh f z",
+      "until 0 ; - z f z",
+      "until 1 ; + f z z",
+      "until 1 ; + z * h f z",
+      "until 1 ; + z * h neg f z",
+      "until 1 ; + z * h tanh f z",
+      "until 1 ; - z f z",
+      "until 2 ; + f z z",
+      "until 2 ; + z * h f z"
+     ],
+     "cost": 96,
+     "tried": 21,
+     "of that cost": 841,
+     "right ones": 5,
+     "symbols": 154133.33333333334,
+     "price": 405759.3333333334
+    },
+    "11661": {
+     "looks": 65562,
+     "closes": [
+      4,
+      9,
+      5,
+      9
+     ],
+     "right": [
+      "until 0 ; + f z z",
+      "until 0 ; + z * h f z",
+      "until 0 ; + z * h neg f z",
+      "until 0 ; - z f z",
+      "until 1 ; + f z z",
+      "until 1 ; + z * h f z",
+      "until 1 ; + z * h neg f z",
+      "until 1 ; - z f z",
+      "until 2 ; + z * h neg f z",
+      "until 2 ; - z f z",
+      "until cos 1 ; + z * h f z",
+      "until cos 2 ; + z * h f z"
+     ],
+     "cost": 96,
+     "tried": 21,
+     "of that cost": 841,
+     "right ones": 2,
+     "symbols": 378992.6666666667,
+     "price": 694554.6666666667
+    },
+    "13011": {
+     "looks": 17284,
+     "closes": [
+      4,
+      5,
+      4,
+      5
+     ],
+     "right": [
+      "until 0 ; + f z z",
+      "until 0 ; + z * h f z",
+      "until 0 ; + z * h neg f z",
+      "until 0 ; + z * h tanh f z",
+      "until 0 ; - z f z",
+      "until 1 ; + f z z",
+      "until 1 ; + z * h f z",
+      "until 1 ; + z * h neg f z",
+      "until 1 ; - z f z",
+      "until 2 ; + f z z",
+      "until 2 ; + z * h f z",
+      "until 2 ; + z * h neg f z"
+     ],
+     "cost": 96,
+     "tried": 21,
+     "of that cost": 841,
+     "right ones": 5,
+     "symbols": 163492.5,
+     "price": 430776.5
+    },
+    "11690": {
+     "looks": 1626,
+     "closes": [
+      0,
+      3,
+      5,
+      3
+     ],
+     "right": [
+      "until 0 ; + f z z",
+      "until 0 ; + z * h f z",
+      "until 0 ; + z * h neg f z",
+      "until 0 ; + z * h tanh f z",
+      "until 0 ; - z f z",
+      "until 1 ; + f z z",
+      "until 1 ; + z * h f z",
+      "until 1 ; + z * h neg f z",
+      "until 1 ; + z * h tanh f z",
+      "until 1 ; - z f z",
+      "until 2 ; + f z z",
+      "until 2 ; + z * h f z"
+     ],
+     "cost": 96,
+     "tried": 21,
+     "of that cost": 841,
+     "right ones": 5,
+     "symbols": 188647.66666666666,
+     "price": 440273.6666666666
+    },
+    "12949": {
+     "looks": 1626,
+     "closes": [
+      0,
+      3,
+      5,
+      3
+     ],
+     "right": [
+      "until 0 ; + f z z",
+      "until 0 ; + z * h f z",
+      "until 0 ; + z * h neg f z",
+      "until 0 ; + z * h tanh f z",
+      "until 0 ; - z f z",
+      "until 1 ; + f z z",
+      "until 1 ; + z * h f z",
+      "until 1 ; + z * h neg f z",
+      "until 1 ; + z * h tanh f z",
+      "until 1 ; - z f z",
+      "until 2 ; + f z z",
+      "until 2 ; + z * h f z"
+     ],
+     "cost": 96,
+     "tried": 21,
+     "of that cost": 841,
+     "right ones": 5,
+     "symbols": 189246.33333333334,
+     "price": 440872.3333333334
+    },
+    "14209": {
+     "looks": 3252,
+     "closes": [
+      2,
+      3,
+      4,
+      3
+     ],
+     "right": [
+      "until 0 ; + f z z",
+      "until 0 ; + z * h f z",
+      "until 0 ; + z * h neg f z",
+      "until 0 ; + z * h sin f z",
+      "until 0 ; + z * h tanh f z",
+      "until 0 ; - z f z",
+      "until 1 ; + f z z",
+      "until 1 ; + z * h f z",
+      "until 1 ; + z * h neg f z",
+      "until 1 ; + z * h tanh f z",
+      "until 1 ; - z f z",
+      "until 2 ; + z * h f z"
+     ],
+     "cost": 96,
+     "tried": 21,
+     "of that cost": 841,
+     "right ones": 4,
+     "symbols": 173059.0,
+     "price": 426311.0
+    },
+    "11717": {
+     "looks": 1626,
+     "closes": [
+      0,
+      3,
+      5,
+      3
+     ],
+     "right": [
+      "until 0 ; + f z z",
+      "until 0 ; + z * h f z",
+      "until 0 ; + z * h neg f z",
+      "until 0 ; + z * h tanh f z",
+      "until 0 ; - z f z",
+      "until 1 ; + f z z",
+      "until 1 ; + z * h f z",
+      "until 1 ; + z * h neg f z",
+      "until 1 ; + z * h tanh f z",
+      "until 1 ; - z f z",
+      "until 2 ; + f z z",
+      "until 2 ; + z * h f z"
+     ],
+     "cost": 96,
+     "tried": 21,
+     "of that cost": 841,
+     "right ones": 5,
+     "symbols": 189536.83333333334,
+     "price": 441162.8333333334
+    }
+   },
+   "price": 435525.0833333333,
+   "seconds": 167
+  },
+  "course 1": {
+   "cost": 115,
+   "programs": {
+    "lim": 7174,
+    "until": 7562,
+    "for": 4600,
+    "from": 4600
+   },
+   "questions": {
+    "12576": {
+     "looks": 1626,
+     "closes": [
+      5,
+      3,
+      4,
+      3
+     ],
+     "right": [
+      "until 0 ; + f z z",
+      "until 0 ; - z * h f z",
+      "until 0 ; - z * h neg f z",
+      "until 0 ; - z * h tanh f z",
+      "until 0 ; - z f z",
+      "until 1 ; + f z z",
+      "until 1 ; - z * h f z",
+      "until 1 ; - z * h neg f z",
+      "until 1 ; - z * h tanh f z",
+      "until 1 ; - z f z",
+      "until 2 ; + f z z",
+      "until 2 ; - z * h f z"
+     ],
+     "cost": 96,
+     "tried": 21,
+     "of that cost": 836,
+     "right ones": 5,
+     "symbols": 154425.16666666666,
+     "price": 406051.1666666666
+    },
+    "14177": {
+     "looks": 1626,
+     "closes": [
+      6,
+      3,
+      4,
+      3
+     ],
+     "right": [
+      "until 0 ; + f z z",
+      "until 0 ; - z * h f z",
+      "until 0 ; - z * h neg f z",
+      "until 0 ; - z * h tanh f z",
+      "until 0 ; - z f z",
+      "until 1 ; + f z z",
+      "until 1 ; - z * h f z",
+      "until 1 ; - z * h neg f z",
+      "until 1 ; - z * h tanh f z",
+      "until 1 ; - z f z",
+      "until 2 ; + f z z",
+      "until 2 ; - z * h f z"
+     ],
+     "cost": 96,
+     "tried": 21,
+     "of that cost": 836,
+     "right ones": 5,
+     "symbols": 146636.33333333334,
+     "price": 398262.3333333334
+    },
+    "11661": {
+     "looks": 65562,
+     "closes": [
+      4,
+      9,
+      5,
+      9
+     ],
+     "right": [
+      "until 0 ; + f z z",
+      "until 0 ; - z * h f z",
+      "until 0 ; - z * h neg f z",
+      "until 0 ; - z f z",
+      "until 1 ; + f z z",
+      "until 1 ; - z * h f z",
+      "until 1 ; - z * h neg f z",
+      "until 1 ; - z f z",
+      "until 2 ; - z * h f z",
+      "until 2 ; - z f z",
+      "until asin 1 ; - z * h f z",
+      "until cos 1 ; - z * h f z"
+     ],
+     "cost": 96,
+     "tried": 21,
+     "of that cost": 836,
+     "right ones": 5,
+     "symbols": 189759.83333333334,
+     "price": 505321.8333333334
+    },
+    "13011": {
+     "looks": 17284,
+     "closes": [
+      4,
+      5,
+      4,
+      5
+     ],
+     "right": [
+      "until 0 ; + f z z",
+      "until 0 ; - z * h f z",
+      "until 0 ; - z * h neg f z",
+      "until 0 ; - z f z",
+      "until 1 ; + f z z",
+      "until 1 ; - z * h f z",
+      "until 1 ; - z * h neg f z",
+      "until 1 ; - z * h tanh f z",
+      "until 1 ; - z f z",
+      "until 2 ; + f z z",
+      "until 2 ; - z * h f z",
+      "until 2 ; - z * h neg f z"
+     ],
+     "cost": 96,
+     "tried": 21,
+     "of that cost": 836,
+     "right ones": 5,
+     "symbols": 163432.5,
+     "price": 430716.5
+    },
+    "11690": {
+     "looks": 1626,
+     "closes": [
+      0,
+      3,
+      5,
+      3
+     ],
+     "right": [
+      "until 0 ; + f z z",
+      "until 0 ; - z * h f z",
+      "until 0 ; - z * h neg f z",
+      "until 0 ; - z * h tanh f z",
+      "until 0 ; - z f z",
+      "until 1 ; + f z z",
+      "until 1 ; - z * h f z",
+      "until 1 ; - z * h neg f z",
+      "until 1 ; - z * h tanh f z",
+      "until 1 ; - z f z",
+      "until 2 ; + f z z",
+      "until 2 ; - z * h f z"
+     ],
+     "cost": 96,
+     "tried": 21,
+     "of that cost": 836,
+     "right ones": 5,
+     "symbols": 179747.16666666666,
+     "price": 431373.1666666666
+    },
+    "12949": {
+     "looks": 1626,
+     "closes": [
+      0,
+      3,
+      5,
+      3
+     ],
+     "right": [
+      "until 0 ; + f z z",
+      "until 0 ; - z * h f z",
+      "until 0 ; - z * h neg f z",
+      "until 0 ; - z * h tanh f z",
+      "until 0 ; - z f z",
+      "until 1 ; + f z z",
+      "until 1 ; - z * h f z",
+      "until 1 ; - z * h neg f z",
+      "until 1 ; - z * h tanh f z",
+      "until 1 ; - z f z",
+      "until 2 ; + f z z",
+      "until 2 ; - z * h f z"
+     ],
+     "cost": 96,
+     "tried": 21,
+     "of that cost": 836,
+     "right ones": 5,
+     "symbols": 180457.83333333334,
+     "price": 432083.8333333334
+    },
+    "14209": {
+     "looks": 3252,
+     "closes": [
+      2,
+      3,
+      4,
+      3
+     ],
+     "right": [
+      "until 0 ; + f z z",
+      "until 0 ; - z * h f z",
+      "until 0 ; - z * h neg f z",
+      "until 0 ; - z * h sin f z",
+      "until 0 ; - z * h tanh f z",
+      "until 0 ; - z f z",
+      "until 1 ; + f z z",
+      "until 1 ; - z * h f z",
+      "until 1 ; - z * h neg f z",
+      "until 1 ; - z * h tanh f z",
+      "until 1 ; - z f z",
+      "until 2 ; - z * h f z"
+     ],
+     "cost": 96,
+     "tried": 21,
+     "of that cost": 836,
+     "right ones": 5,
+     "symbols": 138506.66666666666,
+     "price": 391758.6666666666
+    },
+    "11717": {
+     "looks": 1626,
+     "closes": [
+      0,
+      3,
+      5,
+      3
+     ],
+     "right": [
+      "until 0 ; + f z z",
+      "until 0 ; - z * h f z",
+      "until 0 ; - z * h neg f z",
+      "until 0 ; - z * h tanh f z",
+      "until 0 ; - z f z",
+      "until 1 ; + f z z",
+      "until 1 ; - z * h f z",
+      "until 1 ; - z * h neg f z",
+      "until 1 ; - z * h sin f z",
+      "until 1 ; - z * h tanh f z",
+      "until 1 ; - z f z",
+      "until 2 ; + f z z"
+     ],
+     "cost": 96,
+     "tried": 21,
+     "of that cost": 836,
+     "right ones": 5,
+     "symbols": 176142.33333333334,
+     "price": 427768.3333333334
+    }
+   },
+   "price": 429242.4166666667,
+   "seconds": 174
+  },
+  "total 0": {
+   "cost": 115,
+   "programs": {
+    "lim": 6162,
+    "until": 7520,
+    "for": 4594,
+    "from": 4594
+   },
+   "questions": {
+    "12576": {
+     "looks": 1626,
+     "closes": [
+      5,
+      3,
+      4,
+      3
+     ],
+     "right": [
+      "until 0 ; + f z z",
+      "until 0 ; + z * h f z",
+      "until 0 ; + z * h neg f z",
+      "until 0 ; + z * h tanh f z",
+      "until 0 ; - z f z",
+      "until 1 ; + f z z",
+      "until 1 ; + z * h f z",
+      "until 1 ; + z * h neg f z",
+      "until 1 ; + z * h tanh f z",
+      "until 1 ; - z f z",
+      "until 2 ; + f z z",
+      "until 2 ; + z * h f z"
+     ],
+     "cost": 96,
+     "tried": 19,
+     "of that cost": 809,
+     "right ones": 5,
+     "symbols": 199217.16666666666,
+     "price": 450843.1666666666
+    },
+    "14177": {
+     "looks": 1626,
+     "closes": [
+      6,
+      3,
+      4,
+      3
+     ],
+     "right": [
+      "until 0 ; + f z z",
+      "until 0 ; + z * h f z",
+      "until 0 ; + z * h neg f z",
+      "until 0 ; + z * h tanh f z",
+      "until 0 ; - z f z",
+      "until 1 ; + f z z",
+      "until 1 ; + z * h f z",
+      "until 1 ; + z * h neg f z",
+      "until 1 ; + z * h tanh f z",
+      "until 1 ; - z f z",
+      "until 2 ; + f z z",
+      "until 2 ; + z * h f z"
+     ],
+     "cost": 96,
+     "tried": 19,
+     "of that cost": 809,
+     "right ones": 5,
+     "symbols": 192085.83333333334,
+     "price": 443711.8333333334
+    },
+    "11661": {
+     "looks": 65562,
+     "closes": [
+      4,
+      9,
+      5,
+      9
+     ],
+     "right": [
+      "until 0 ; + f z z",
+      "until 0 ; + z * h f z",
+      "until 0 ; + z * h neg f z",
+      "until 0 ; - z f z",
+      "until 1 ; + f z z",
+      "until 1 ; + z * h f z",
+      "until 1 ; + z * h neg f z",
+      "until 1 ; - z f z",
+      "until 2 ; + z * h neg f z",
+      "until 2 ; - z f z",
+      "until cos 1 ; + z * h f z",
+      "until cos 2 ; + z * h f z"
+     ],
+     "cost": 96,
+     "tried": 19,
+     "of that cost": 809,
+     "right ones": 2,
+     "symbols": 467766.0,
+     "price": 783328.0
+    },
+    "13011": {
+     "looks": 17284,
+     "closes": [
+      4,
+      5,
+      4,
+      5
+     ],
+     "right": [
+      "until 0 ; + f z z",
+      "until 0 ; + z * h f z",
+      "until 0 ; + z * h neg f z",
+      "until 0 ; + z * h tanh f z",
+      "until 0 ; - z f z",
+      "until 1 ; + f z z",
+      "until 1 ; + z * h f z",
+      "until 1 ; + z * h neg f z",
+      "until 1 ; - z f z",
+      "until 2 ; + f z z",
+      "until 2 ; + z * h f z",
+      "until 2 ; + z * h neg f z"
+     ],
+     "cost": 96,
+     "tried": 19,
+     "of that cost": 809,
+     "right ones": 5,
+     "symbols": 201463.83333333334,
+     "price": 468747.8333333334
+    },
+    "11690": {
+     "looks": 1626,
+     "closes": [
+      0,
+      3,
+      5,
+      3
+     ],
+     "right": [
+      "until 0 ; + f z z",
+      "until 0 ; + z * h f z",
+      "until 0 ; + z * h neg f z",
+      "until 0 ; + z * h tanh f z",
+      "until 0 ; - z f z",
+      "until 1 ; + f z z",
+      "until 1 ; + z * h f z",
+      "until 1 ; + z * h neg f z",
+      "until 1 ; + z * h tanh f z",
+      "until 1 ; - z f z",
+      "until 2 ; + f z z",
+      "until 2 ; + z * h f z"
+     ],
+     "cost": 96,
+     "tried": 19,
+     "of that cost": 809,
+     "right ones": 5,
+     "symbols": 233701.5,
+     "price": 485327.5
+    },
+    "12949": {
+     "looks": 1626,
+     "closes": [
+      0,
+      3,
+      5,
+      3
+     ],
+     "right": [
+      "until 0 ; + f z z",
+      "until 0 ; + z * h f z",
+      "until 0 ; + z * h neg f z",
+      "until 0 ; + z * h tanh f z",
+      "until 0 ; - z f z",
+      "until 1 ; + f z z",
+      "until 1 ; + z * h f z",
+      "until 1 ; + z * h neg f z",
+      "until 1 ; + z * h tanh f z",
+      "until 1 ; - z f z",
+      "until 2 ; + f z z",
+      "until 2 ; + z * h f z"
+     ],
+     "cost": 96,
+     "tried": 19,
+     "of that cost": 809,
+     "right ones": 5,
+     "symbols": 234325.0,
+     "price": 485951.0
+    },
+    "14209": {
+     "looks": 3252,
+     "closes": [
+      2,
+      3,
+      4,
+      3
+     ],
+     "right": [
+      "until 0 ; + f z z",
+      "until 0 ; + z * h f z",
+      "until 0 ; + z * h neg f z",
+      "until 0 ; + z * h sin f z",
+      "until 0 ; + z * h tanh f z",
+      "until 0 ; - z f z",
+      "until 1 ; + f z z",
+      "until 1 ; + z * h f z",
+      "until 1 ; + z * h neg f z",
+      "until 1 ; + z * h tanh f z",
+      "until 1 ; - z f z",
+      "until 2 ; + z * h f z"
+     ],
+     "cost": 96,
+     "tried": 19,
+     "of that cost": 809,
+     "right ones": 4,
+     "symbols": 218463.2,
+     "price": 471715.2
+    },
+    "11717": {
+     "looks": 1626,
+     "closes": [
+      0,
+      3,
+      5,
+      3
+     ],
+     "right": [
+      "until 0 ; + f z z",
+      "until 0 ; + z * h f z",
+      "until 0 ; + z * h neg f z",
+      "until 0 ; + z * h tanh f z",
+      "until 0 ; - z f z",
+      "until 1 ; + f z z",
+      "until 1 ; + z * h f z",
+      "until 1 ; + z * h neg f z",
+      "until 1 ; + z * h tanh f z",
+      "until 1 ; - z f z",
+      "until 2 ; + f z z",
+      "until 2 ; + z * h f z"
+     ],
+     "cost": 96,
+     "tried": 19,
+     "of that cost": 809,
+     "right ones": 5,
+     "symbols": 234601.16666666666,
+     "price": 486227.1666666666
+    }
+   },
+   "price": 478521.35,
+   "seconds": 169
+  },
+  "total 1": {
+   "cost": 115,
+   "programs": {
+    "lim": 6162,
+    "until": 7520,
+    "for": 4594,
+    "from": 4594
+   },
+   "questions": {
+    "12576": {
+     "looks": 1626,
+     "closes": [
+      5,
+      3,
+      4,
+      3
+     ],
+     "right": [
+      "until 0 ; + f z z",
+      "until 0 ; + z * h f z",
+      "until 0 ; + z * h neg f z",
+      "until 0 ; + z * h tanh f z",
+      "until 0 ; - z f z",
+      "until 1 ; + f z z",
+      "until 1 ; + z * h f z",
+      "until 1 ; + z * h neg f z",
+      "until 1 ; + z * h tanh f z",
+      "until 1 ; - z f z",
+      "until 2 ; + f z z",
+      "until 2 ; + z * h f z"
+     ],
+     "cost": 96,
+     "tried": 19,
+     "of that cost": 809,
+     "right ones": 5,
+     "symbols": 199217.16666666666,
+     "price": 450843.1666666666
+    },
+    "14177": {
+     "looks": 1626,
+     "closes": [
+      6,
+      3,
+      4,
+      3
+     ],
+     "right": [
+      "until 0 ; + f z z",
+      "until 0 ; + z * h f z",
+      "until 0 ; + z * h neg f z",
+      "until 0 ; + z * h tanh f z",
+      "until 0 ; - z f z",
+      "until 1 ; + f z z",
+      "until 1 ; + z * h f z",
+      "until 1 ; + z * h neg f z",
+      "until 1 ; + z * h tanh f z",
+      "until 1 ; - z f z",
+      "until 2 ; + f z z",
+      "until 2 ; + z * h f z"
+     ],
+     "cost": 96,
+     "tried": 19,
+     "of that cost": 809,
+     "right ones": 5,
+     "symbols": 192085.83333333334,
+     "price": 443711.8333333334
+    },
+    "11661": {
+     "looks": 65562,
+     "closes": [
+      4,
+      9,
+      5,
+      9
+     ],
+     "right": [
+      "until 0 ; + f z z",
+      "until 0 ; + z * h f z",
+      "until 0 ; + z * h neg f z",
+      "until 0 ; - z f z",
+      "until 1 ; + f z z",
+      "until 1 ; + z * h f z",
+      "until 1 ; + z * h neg f z",
+      "until 1 ; - z f z",
+      "until 2 ; + z * h neg f z",
+      "until 2 ; - z f z",
+      "until cos 1 ; + z * h f z",
+      "until cos 2 ; + z * h f z"
+     ],
+     "cost": 96,
+     "tried": 19,
+     "of that cost": 809,
+     "right ones": 2,
+     "symbols": 467766.0,
+     "price": 783328.0
+    },
+    "13011": {
+     "looks": 17284,
+     "closes": [
+      4,
+      5,
+      4,
+      5
+     ],
+     "right": [
+      "until 0 ; + f z z",
+      "until 0 ; + z * h f z",
+      "until 0 ; + z * h neg f z",
+      "until 0 ; + z * h tanh f z",
+      "until 0 ; - z f z",
+      "until 1 ; + f z z",
+      "until 1 ; + z * h f z",
+      "until 1 ; + z * h neg f z",
+      "until 1 ; - z f z",
+      "until 2 ; + f z z",
+      "until 2 ; + z * h f z",
+      "until 2 ; + z * h neg f z"
+     ],
+     "cost": 96,
+     "tried": 19,
+     "of that cost": 809,
+     "right ones": 5,
+     "symbols": 201463.83333333334,
+     "price": 468747.8333333334
+    },
+    "11690": {
+     "looks": 1626,
+     "closes": [
+      0,
+      3,
+      5,
+      3
+     ],
+     "right": [
+      "until 0 ; + f z z",
+      "until 0 ; + z * h f z",
+      "until 0 ; + z * h neg f z",
+      "until 0 ; + z * h tanh f z",
+      "until 0 ; - z f z",
+      "until 1 ; + f z z",
+      "until 1 ; + z * h f z",
+      "until 1 ; + z * h neg f z",
+      "until 1 ; + z * h tanh f z",
+      "until 1 ; - z f z",
+      "until 2 ; + f z z",
+      "until 2 ; + z * h f z"
+     ],
+     "cost": 96,
+     "tried": 19,
+     "of that cost": 809,
+     "right ones": 5,
+     "symbols": 233701.5,
+     "price": 485327.5
+    },
+    "12949": {
+     "looks": 1626,
+     "closes": [
+      0,
+      3,
+      5,
+      3
+     ],
+     "right": [
+      "until 0 ; + f z z",
+      "until 0 ; + z * h f z",
+      "until 0 ; + z * h neg f z",
+      "until 0 ; + z * h tanh f z",
+      "until 0 ; - z f z",
+      "until 1 ; + f z z",
+      "until 1 ; + z * h f z",
+      "until 1 ; + z * h neg f z",
+      "until 1 ; + z * h tanh f z",
+      "until 1 ; - z f z",
+      "until 2 ; + f z z",
+      "until 2 ; + z * h f z"
+     ],
+     "cost": 96,
+     "tried": 19,
+     "of that cost": 809,
+     "right ones": 5,
+     "symbols": 234325.0,
+     "price": 485951.0
+    },
+    "14209": {
+     "looks": 3252,
+     "closes": [
+      2,
+      3,
+      4,
+      3
+     ],
+     "right": [
+      "until 0 ; + f z z",
+      "until 0 ; + z * h f z",
+      "until 0 ; + z * h neg f z",
+      "until 0 ; + z * h sin f z",
+      "until 0 ; + z * h tanh f z",
+      "until 0 ; - z f z",
+      "until 1 ; + f z z",
+      "until 1 ; + z * h f z",
+      "until 1 ; + z * h neg f z",
+      "until 1 ; + z * h tanh f z",
+      "until 1 ; - z f z",
+      "until 2 ; + z * h f z"
+     ],
+     "cost": 96,
+     "tried": 19,
+     "of that cost": 809,
+     "right ones": 4,
+     "symbols": 218463.2,
+     "price": 471715.2
+    },
+    "11717": {
+     "looks": 1626,
+     "closes": [
+      0,
+      3,
+      5,
+      3
+     ],
+     "right": [
+      "until 0 ; + f z z",
+      "until 0 ; + z * h f z",
+      "until 0 ; + z * h neg f z",
+      "until 0 ; + z * h tanh f z",
+      "until 0 ; - z f z",
+      "until 1 ; + f z z",
+      "until 1 ; + z * h f z",
+      "until 1 ; + z * h neg f z",
+      "until 1 ; + z * h tanh f z",
+      "until 1 ; - z f z",
+      "until 2 ; + f z z",
+      "until 2 ; + z * h f z"
+     ],
+     "cost": 96,
+     "tried": 19,
+     "of that cost": 809,
+     "right ones": 5,
+     "symbols": 234601.16666666666,
+     "price": 486227.1666666666
+    }
+   },
+   "price": 478521.35,
+   "seconds": 123
+  },
+  "level 0": {
+   "cost": 114,
+   "programs": {
+    "lim": 959,
+    "until": 6710,
+    "for": 578,
+    "from": 578
+   },
+   "questions": {
+    "12576": {
+     "looks": 1626,
+     "closes": [
+      5,
+      3,
+      4,
+      3
+     ],
+     "right": [
+      "until 0 ; + f z z",
+      "until 0 ; - z f z",
+      "until 1 ; + f z z",
+      "until 1 ; - z f z",
+      "until 2 ; + f z z",
+      "until 2 ; - z f z",
+      "until pi ; + f z z",
+      "until pi ; - z f z",
+      "until w ; + f z z",
+      "until w ; - z f z"
+     ],
+     "cost": 114,
+     "tried": 321,
+     "of that cost": 8504,
+     "right ones": 10,
+     "symbols": 1219629.7272727273,
+     "price": 1471255.7272727273
+    },
+    "14177": {
+     "looks": 1626,
+     "closes": [
+      6,
+      3,
+      4,
+      3
+     ],
+     "right": [
+      "until 0 ; + f z z",
+      "until 0 ; - z f z",
+      "until 1 ; + f z z",
+      "until 1 ; - z f z",
+      "until 2 ; + f z z",
+      "until 2 ; - z f z",
+      "until pi ; + f z z",
+      "until pi ; - z f z",
+      "until w ; + f z z",
+      "until w ; - z f z"
+     ],
+     "cost": 114,
+     "tried": 321,
+     "of that cost": 8504,
+     "right ones": 10,
+     "symbols": 1214626.6363636362,
+     "price": 1466252.6363636362
+    },
+    "11661": {
+     "looks": 65562,
+     "closes": [
+      4,
+      9,
+      5,
+      9
+     ],
+     "right": [
+      "until 0 ; + f z z",
+      "until 0 ; - z f z",
+      "until 1 ; + f z z",
+      "until 1 ; - z f z",
+      "until 2 ; - z f z",
+      "until pi ; - z f z",
+      "until w ; - z f z"
+     ],
+     "cost": 114,
+     "tried": 321,
+     "of that cost": 8504,
+     "right ones": 7,
+     "symbols": 1820004.875,
+     "price": 2135566.875
+    },
+    "13011": {
+     "looks": 17284,
+     "closes": [
+      4,
+      5,
+      4,
+      5
+     ],
+     "right": [
+      "until 0 ; + f z z",
+      "until 0 ; - z f z",
+      "until 1 ; + f z z",
+      "until 1 ; - z f z",
+      "until 2 ; + f z z",
+      "until 2 ; - z f z",
+      "until pi ; + f z z",
+      "until pi ; - z f z",
+      "until w ; + f z z",
+      "until w ; - z f z"
+     ],
+     "cost": 114,
+     "tried": 321,
+     "of that cost": 8504,
+     "right ones": 10,
+     "symbols": 1230833.3636363638,
+     "price": 1498117.3636363638
+    },
+    "11690": {
+     "looks": 1626,
+     "closes": [
+      0,
+      3,
+      5,
+      3
+     ],
+     "right": [
+      "until 0 ; + f z z",
+      "until 0 ; - z f z",
+      "until 1 ; + f z z",
+      "until 1 ; - z f z",
+      "until 2 ; + f z z",
+      "until 2 ; - z f z",
+      "until pi ; + f z z",
+      "until pi ; - z f z",
+      "until w ; + f z z",
+      "until w ; - z f z"
+     ],
+     "cost": 114,
+     "tried": 321,
+     "of that cost": 8504,
+     "right ones": 10,
+     "symbols": 1424344.9090909092,
+     "price": 1675970.9090909092
+    },
+    "12949": {
+     "looks": 1626,
+     "closes": [
+      0,
+      3,
+      5,
+      3
+     ],
+     "right": [
+      "until 0 ; + f z z",
+      "until 0 ; - z f z",
+      "until 1 ; + f z z",
+      "until 1 ; - z f z",
+      "until 2 ; + f z z",
+      "until 2 ; - z f z",
+      "until pi ; + f z z",
+      "until pi ; - z f z",
+      "until w ; + f z z",
+      "until w ; - z f z"
+     ],
+     "cost": 114,
+     "tried": 321,
+     "of that cost": 8504,
+     "right ones": 10,
+     "symbols": 1432291.8181818181,
+     "price": 1683917.8181818181
+    },
+    "14209": {
+     "looks": 3252,
+     "closes": [
+      2,
+      3,
+      4,
+      3
+     ],
+     "right": [
+      "until 0 ; + f z z",
+      "until 0 ; - z f z",
+      "until 1 ; + f z z",
+      "until 1 ; - z f z",
+      "until 2 ; - z f z",
+      "until pi ; - z f z",
+      "until w ; + f z z",
+      "until w ; - z f z"
+     ],
+     "cost": 114,
+     "tried": 321,
+     "of that cost": 8504,
+     "right ones": 8,
+     "symbols": 1439043.6666666667,
+     "price": 1692295.6666666667
+    },
+    "11717": {
+     "looks": 1626,
+     "closes": [
+      0,
+      3,
+      5,
+      3
+     ],
+     "right": [
+      "until 0 ; + f z z",
+      "until 0 ; - z f z",
+      "until 1 ; + f z z",
+      "until 1 ; - z f z",
+      "until 2 ; + f z z",
+      "until 2 ; - z f z",
+      "until pi ; + f z z",
+      "until pi ; - z f z",
+      "until w ; + f z z",
+      "until w ; - z f z"
+     ],
+     "cost": 114,
+     "tried": 321,
+     "of that cost": 8504,
+     "right ones": 10,
+     "symbols": 1447707.3636363635,
+     "price": 1699333.3636363635
+    }
+   },
+   "price": 1679944.3636363638,
+   "seconds": 57
+  },
+  "level 1": {
+   "cost": 114,
+   "programs": {
+    "lim": 959,
+    "until": 6448,
+    "for": 566,
+    "from": 566
+   },
+   "questions": {
+    "12576": {
+     "looks": 1626,
+     "closes": [
+      5,
+      3,
+      4,
+      3
+     ],
+     "right": [
+      "until 0 ; + f z z",
+      "until 0 ; - z f z",
+      "until 1 ; + f z z",
+      "until 1 ; - z f z",
+      "until 2 ; + f z z",
+      "until 2 ; - z f z",
+      "until pi ; + f z z",
+      "until pi ; - z f z",
+      "until w ; + f z z",
+      "until w ; - z f z"
+     ],
+     "cost": 114,
+     "tried": 315,
+     "of that cost": 8224,
+     "right ones": 10,
+     "symbols": 1138694.6363636362,
+     "price": 1390320.6363636362
+    },
+    "14177": {
+     "looks": 1626,
+     "closes": [
+      6,
+      3,
+      4,
+      3
+     ],
+     "right": [
+      "until 0 ; + f z z",
+      "until 0 ; - z f z",
+      "until 1 ; + f z z",
+      "until 1 ; - z f z",
+      "until 2 ; + f z z",
+      "until 2 ; - z f z",
+      "until pi ; + f z z",
+      "until pi ; - z f z",
+      "until w ; + f z z",
+      "until w ; - z f z"
+     ],
+     "cost": 114,
+     "tried": 315,
+     "of that cost": 8224,
+     "right ones": 10,
+     "symbols": 1122980.4545454546,
+     "price": 1374606.4545454546
+    },
+    "11661": {
+     "looks": 65562,
+     "closes": [
+      4,
+      9,
+      5,
+      9
+     ],
+     "right": [
+      "until 0 ; + f z z",
+      "until 0 ; - z f z",
+      "until 1 ; + f z z",
+      "until 1 ; - z f z",
+      "until 2 ; - z f z",
+      "until pi ; - z f z",
+      "until w ; - z f z"
+     ],
+     "cost": 114,
+     "tried": 315,
+     "of that cost": 8224,
+     "right ones": 7,
+     "symbols": 1690960.75,
+     "price": 2006522.75
+    },
+    "13011": {
+     "looks": 17284,
+     "closes": [
+      4,
+      5,
+      4,
+      5
+     ],
+     "right": [
+      "until 0 ; + f z z",
+      "until 0 ; - z f z",
+      "until 1 ; + f z z",
+      "until 1 ; - z f z",
+      "until 2 ; + f z z",
+      "until 2 ; - z f z",
+      "until pi ; + f z z",
+      "until pi ; - z f z",
+      "until w ; + f z z",
+      "until w ; - z f z"
+     ],
+     "cost": 114,
+     "tried": 315,
+     "of that cost": 8224,
+     "right ones": 10,
+     "symbols": 1140742.0909090908,
+     "price": 1408026.0909090908
+    },
+    "11690": {
+     "looks": 1626,
+     "closes": [
+      0,
+      3,
+      5,
+      3
+     ],
+     "right": [
+      "until 0 ; + f z z",
+      "until 0 ; - z f z",
+      "until 1 ; + f z z",
+      "until 1 ; - z f z",
+      "until 2 ; + f z z",
+      "until 2 ; - z f z",
+      "until pi ; + f z z",
+      "until pi ; - z f z",
+      "until w ; + f z z",
+      "until w ; - z f z"
+     ],
+     "cost": 114,
+     "tried": 315,
+     "of that cost": 8224,
+     "right ones": 10,
+     "symbols": 1334362.2727272727,
+     "price": 1585988.2727272727
+    },
+    "12949": {
+     "looks": 1626,
+     "closes": [
+      0,
+      3,
+      5,
+      3
+     ],
+     "right": [
+      "until 0 ; + f z z",
+      "until 0 ; - z f z",
+      "until 1 ; + f z z",
+      "until 1 ; - z f z",
+      "until 2 ; + f z z",
+      "until 2 ; - z f z",
+      "until pi ; + f z z",
+      "until pi ; - z f z",
+      "until w ; + f z z",
+      "until w ; - z f z"
+     ],
+     "cost": 114,
+     "tried": 315,
+     "of that cost": 8224,
+     "right ones": 10,
+     "symbols": 1337732.2727272727,
+     "price": 1589358.2727272727
+    },
+    "14209": {
+     "looks": 3252,
+     "closes": [
+      2,
+      3,
+      4,
+      3
+     ],
+     "right": [
+      "until 0 ; + f z z",
+      "until 0 ; - z f z",
+      "until 1 ; + f z z",
+      "until 1 ; - z f z",
+      "until 2 ; - z f z",
+      "until pi ; - z f z",
+      "until w ; + f z z",
+      "until w ; - z f z"
+     ],
+     "cost": 114,
+     "tried": 315,
+     "of that cost": 8224,
+     "right ones": 8,
+     "symbols": 1341548.111111111,
+     "price": 1594800.111111111
+    },
+    "11717": {
+     "looks": 1626,
+     "closes": [
+      0,
+      3,
+      5,
+      3
+     ],
+     "right": [
+      "until 0 ; + f z z",
+      "until 0 ; - z f z",
+      "until 1 ; + f z z",
+      "until 1 ; - z f z",
+      "until 2 ; + f z z",
+      "until 2 ; - z f z",
+      "until pi ; + f z z",
+      "until pi ; - z f z",
+      "until w ; + f z z",
+      "until w ; - z f z"
+     ],
+     "cost": 114,
+     "tried": 315,
+     "of that cost": 8224,
+     "right ones": 10,
+     "symbols": 1338729.0909090908,
+     "price": 1590355.0909090908
+    }
+   },
+   "price": 1587673.2727272727,
+   "seconds": 74
   }
  }
 }

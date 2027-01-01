@@ -1,0 +1,229 @@
+{
+ "chain": "wide_2",
+ "cost": 109,
+ "programs": {
+  "lim": 959,
+  "until": 3570,
+  "for": 108,
+  "from": 108
+ },
+ "questions": {
+  "12679": {
+   "looks": 1754,
+   "closes": [
+    5,
+    3,
+    3,
+    22
+   ],
+   "right": [
+    "until 0 ; - z f z",
+    "until 1 ; + f z z",
+    "until 1 ; - z f z",
+    "until 2 ; + f z z",
+    "until 2 ; - z f z",
+    "until pi ; + f z z",
+    "until pi ; - z f z",
+    "until w ; + f z z",
+    "until w ; - z f z"
+   ],
+   "cost": 109,
+   "tried": 213,
+   "of that cost": 4532,
+   "right ones": 9,
+   "symbols": 191320.9,
+   "price": 443074.9,
+   "after the first": 252041.18237766437
+  },
+  "12804": {
+   "looks": 2010,
+   "closes": [
+    7,
+    3,
+    6,
+    25
+   ],
+   "right": [
+    "until 0 ; - z f z",
+    "until 1 ; + f z z",
+    "until 1 ; - z f z",
+    "until 2 ; + f z z",
+    "until 2 ; - z f z",
+    "until pi ; + f z z",
+    "until pi ; - z f z",
+    "until w ; + f z z",
+    "until w ; - z f z"
+   ],
+   "cost": 109,
+   "tried": 213,
+   "of that cost": 4532,
+   "right ones": 9,
+   "symbols": 310939.6,
+   "price": 562949.6,
+   "after the first": 252476.7361152807
+  },
+  "11746": {
+   "looks": 1882,
+   "closes": [
+    1,
+    3,
+    5,
+    23
+   ],
+   "right": [
+    "until 0 ; - z f z",
+    "until 1 ; + f z z",
+    "until 1 ; - z f z",
+    "until 2 ; + f z z",
+    "until 2 ; - z f z",
+    "until pi ; + f z z",
+    "until pi ; - z f z",
+    "until w ; - z f z"
+   ],
+   "cost": 109,
+   "tried": 213,
+   "of that cost": 4532,
+   "right ones": 8,
+   "symbols": 303409.3333333333,
+   "price": 555291.3333333333,
+   "after the first": 252305.4275081408
+  },
+  "11581": {
+   "looks": 3764,
+   "closes": [
+    0,
+    3,
+    5,
+    25
+   ],
+   "right": [
+    "until 1 ; + f z z",
+    "until 1 ; - z f z",
+    "until 2 ; + f z z",
+    "until 2 ; - z f z",
+    "until pi ; + f z z",
+    "until pi ; - z f z",
+    "until w ; + f z z",
+    "until w ; - z f z"
+   ],
+   "cost": 109,
+   "tried": 213,
+   "of that cost": 4532,
+   "right ones": 8,
+   "symbols": 311536.6666666667,
+   "price": 565300.6666666667,
+   "after the first": 254198.76973174134
+  },
+  "11556": {
+   "looks": 8552,
+   "closes": [
+    8,
+    3,
+    3,
+    20
+   ],
+   "right": [
+    "until 0 ; - z f z",
+    "until 1 ; + f z z",
+    "until 1 ; - z f z",
+    "until 2 ; + f z z",
+    "until 2 ; - z f z",
+    "until pi ; + f z z",
+    "until pi ; - z f z",
+    "until w ; + f z z",
+    "until w ; - z f z"
+   ],
+   "cost": 109,
+   "tried": 213,
+   "of that cost": 4532,
+   "right ones": 9,
+   "symbols": 189838.4,
+   "price": 448390.4,
+   "after the first": 258836.95706994896
+  },
+  "11578": {
+   "looks": 1882,
+   "closes": [
+    0,
+    3,
+    5,
+    25
+   ],
+   "right": [
+    "until 0 ; - z f z",
+    "until 1 ; + f z z",
+    "until 1 ; - z f z",
+    "until 2 ; + f z z",
+    "until 2 ; - z f z",
+    "until pi ; + f z z",
+    "until pi ; - z f z",
+    "until w ; + f z z",
+    "until w ; - z f z"
+   ],
+   "cost": 109,
+   "tried": 213,
+   "of that cost": 4532,
+   "right ones": 9,
+   "symbols": 274071.2,
+   "price": 525953.2,
+   "after the first": 252293.39477634343
+  },
+  "12310": {
+   "looks": 4020,
+   "closes": [
+    1,
+    3,
+    5,
+    27
+   ],
+   "right": [
+    "until 0 ; - z f z",
+    "until 1 ; + f z z",
+    "until 1 ; - z f z",
+    "until 2 ; + f z z",
+    "until 2 ; - z f z",
+    "until pi ; + f z z",
+    "until pi ; - z f z",
+    "until w ; + f z z",
+    "until w ; - z f z"
+   ],
+   "cost": 109,
+   "tried": 213,
+   "of that cost": 4532,
+   "right ones": 9,
+   "symbols": 272637.7,
+   "price": 526657.7,
+   "after the first": 254429.24302011408
+  },
+  "12432": {
+   "looks": 2010,
+   "closes": [
+    7,
+    3,
+    5,
+    27
+   ],
+   "right": [
+    "until 0 ; - z f z",
+    "until 1 ; + f z z",
+    "until 1 ; - z f z",
+    "until 2 ; + f z z",
+    "until 2 ; - z f z",
+    "until pi ; + f z z",
+    "until pi ; - z f z",
+    "until w ; + f z z",
+    "until w ; - z f z"
+   ],
+   "cost": 109,
+   "tried": 213,
+   "of that cost": 4532,
+   "right ones": 9,
+   "symbols": 268420.6,
+   "price": 520430.6,
+   "after the first": 252412.91293905734
+  }
+ },
+ "price": 526305.45,
+ "seconds": 27,
+ "after the first": 252444.82452716902
+}
