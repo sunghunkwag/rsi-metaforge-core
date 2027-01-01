@@ -181,31 +181,45 @@ def counted(L, kind: str, questions, chain_mind, seed: int = 1, plan: dict | Non
     return {"cost": last, "right pairs": [(a[2], b[2], Ls[a[0]][0].text(Ls[a[0]][1][a[1]]), Ls[b[0]][0].text(Ls[b[0]][1][b[1]])) for a, b in pairs], "case": case, "right": n_right, "below": size[0], "at": size[1], "questions": per, "seconds": round(time.time() - t0)}
 
 
-def table(f) -> dict:
-    """{kind: {what: units from nothing, and after every opening how many times that, in the middle of the eight questions, and on how many it is at most a third}}"""
-    got = {}
+def apart(alone: dict, after: dict, right: int) -> float:
+    """What if acts and symbols had tongues of their own? After the cheap road the new symbol shortens the symbol of a course or a total, but makes its act dearer, because both are written in one tongue. Here the act is looked for as from nothing, and
+    its symbol in the tongue that holds the new one. Nobody has built that; put together from the same tries: the acts and the wrong answers of the arm from nothing, the units of symbols on a wrong answer and on the right one of the arm after."""
+    return R.orders("waits", right, 1, (alone["units of the acts"][0], float("nan")), (alone["wrong answered"][0], float("nan")), after["symbols on one"], after["symbols on the right one"])[1]
+
+
+def table(f) -> list:
+    """Of every kind, from nothing and after every opening: units, and how many times the price from nothing of the same question, in the middle of the eight questions, and on how many it is at most a third."""
+    got, n = {}, {}
     for line in open(f):
         r = json.loads(line)
-        q = got.setdefault((r["kind"], "+".join(r["before"])), {}).setdefault(r["lot"], {})
+        key = r["kind"], "+".join(r["before"]), r["lot"]
+        n[key] = r["right"]
         for k, v in r["questions"].items():
-            q.setdefault(k, []).append({z: (v if z == "all" else v[z])["price"] for z in FOUR})
+            got.setdefault(key, {}).setdefault(k, {})[r["seed"]] = {z: v if z == "all" else v[z] for z in FOUR}
     middle, out = lambda v: float(np.median(list(v))), []
-    for (kind, before), lots_ in sorted(got.items()):
-        one = {z: {k: middle(middle(d[z] for d in q[k]) for q in lots_.values() if k in q) for k in sorted({k for q in lots_.values() for k in q})} for z in FOUR}      # the middle over the draws, then over the histories
-        row = {"kind": kind, "before": before or "nothing", "histories": len(lots_), "questions": len(one["all"])}
-        for z in FOUR:
-            row[z] = {"units": float(f"{middle(one[z].values()):.3g}"), "each": {k: float(f"{v:.3g}") for k, v in one[z].items()}}
-            if before and (kind, "") in got:
-                alone = {k: middle(d[z] for d in v) for k, v in got[kind, ""][0].items()}
-                t = {k: v / alone[k] for k, v in one[z].items() if k in alone}
-                row[z].update({"times nothing": round(middle(t.values()), 3), "at most a third": sum(x <= 1 / 3 for x in t.values()), "of": len(t), "each, times nothing": {k: round(x, 3) for k, x in t.items()}})
+    for kind, before in sorted({k[:2] for k in got}):
+        had = {lot: q for (a, b, lot), q in got.items() if (a, b) == (kind, before)}
+        zero = got.get((kind, "", 0), {})
+        ks, row = sorted({k for q in had.values() for k in q}), {"kind": kind, "before": before or "nothing", "histories": len(had), "draws": max(len(v) for q in had.values() for v in q.values())}
+        ways = {z: lambda k, lot, z=z: [d[z]["price"] for d in had[lot][k].values()] for z in FOUR}
+        if before == "root" and kind != "level":
+            for z in FOUR:
+                ways["tongues apart" + ("" if z == "all" else ", " + z)] = lambda k, lot, z=z: [apart(zero[k][s][z], d[z], n[kind, before, lot]) for s, d in had[lot][k].items() if s in zero.get(k, {})]
+        for z, price in ways.items():
+            units = {k: middle(w) for k in ks for w in [[middle(u) for lot in had if k in had[lot] for u in [price(k, lot)] if u]] if w}                                   # the middle over the draws, then over the histories
+            row[z] = {"units": middle(units.values()) if units else None, "questions": len(units), "each": units}
+            plain = z.split(", ")[-1] if ", " in z else z if z in FOUR else "all"
+            t = {k: u / middle(d[plain]["price"] for d in zero[k].values()) for k, u in units.items() if k in zero} if before else {}
+            if t:
+                row[z].update({"times nothing": middle(t.values()), "at most a third": sum(x <= 1 / 3 for x in t.values()), "of": len(t), "each, times nothing": t})
         out.append(row)
     return out
 
 
 if __name__ == "__main__":
     if sys.argv[1] == "table":
-        rows = table(sys.argv[2])
+        short = lambda v: {a: short(b) for a, b in v.items()} if isinstance(v, dict) else float(f"{v:.3g}") if isinstance(v, float) else v
+        rows = [short(r) for r in table(sys.argv[2])]
         for r in rows:
             say(**{k: ({a: b for a, b in v.items() if not isinstance(b, dict)} if isinstance(v, dict) else v) for k, v in r.items()})
         if len(sys.argv) > 3:

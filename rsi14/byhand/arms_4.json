@@ -1,0 +1,8 @@
+[
+ {"n": 155, "before": "root+total", "setting": "open", "lot": 0, "kind": "course", "seed": 1, "places": "0,1,2,3,4,5,6,7"},
+ {"n": 156, "before": "root+total", "setting": "open", "lot": 1, "kind": "course", "seed": 1, "places": "0,1,2,3,4,5,6,7"},
+ {"n": 157, "before": "root+total", "setting": "open", "lot": 2, "kind": "course", "seed": 1, "places": "0,1,2,3,4,5,6,7"},
+ {"n": 158, "before": "root+total", "setting": "open", "lot": 3, "kind": "course", "seed": 1, "places": "0,1,2,3,4,5,6,7"},
+ {"n": 159, "before": "root+course", "setting": "open", "lot": 0, "kind": "total", "seed": 1, "places": "0,1,2,3,4,5,6,7"},
+ {"n": 160, "before": "root+course", "setting": "open", "lot": 3, "kind": "total", "seed": 1, "places": "0,1,2,3,4,5,6,7"}
+]
