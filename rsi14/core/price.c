@@ -12,7 +12,7 @@ static int body_of(Spell sp, const void *bag, int node, Body *o) {
 }
 static int prog_of(Spell sp, const void *bag, const int *p, Prog *o) { static const int HOW[] = {ONCE, ONCE, UNTIL, FOR_W, FROM_V}; o->loop = HOW[p[0]]; return body_of(sp, bag, p[0] > 1 ? p[1] : -1, &o->start) && body_of(sp, bag, p[2], &o->body); }
 int prog_from(Spell sp, const void *bag, const int *p, Prog *o) { return prog_of(sp, bag, p, o); }
-int prog_names_v(const Prog *p) { return names(&p->start, E_V) || names(&p->body, E_V); }
+int prog_names_v(const Prog *p) { return p->loop == FROM_V || names(&p->start, E_V) || names(&p->body, E_V); }
 
 /* what the world said once it need not work out again: saves time, not units */
 typedef struct { uint64_t key; Row y; } Seen; static __thread Seen *WORLD; enum { SEEN = 1 << 19 };
@@ -54,7 +54,7 @@ done:
 long long said_sizeof(void) { return (long long)sizeof(Spoken); } long long prog_sizeof(void) { return (long long)sizeof(Prog); }
 /* many acts on one question: program k (way, start, body) for the variables i, j of `pair`; ends and units of each. Returns how many were tried */
 long acts_try(const Law *law, const Mind *mind, const double *lo, const double *hi, long long purse, uint64_t seed, Spell sp, const void *bag, const int *prog, const int *pair, long m, signed char *ends, int *units) {
-    for (long k = 0; k < m; k++) { Prog p; long long o[4]; ends[k] = -1; units[k] = 0; if (!prog_of(sp, bag, prog + 3 * k, &p)) continue; ends[k] = (signed char)act_try(law, mind, lo, hi, purse, seed, &p, pair[2 * k], pair[2 * k + 1], o, 0); units[k] = (int)(o[0] + o[1]); }
+    for (long k = 0; k < m; k++) { Prog p; long long o[4]; ends[k] = -1; units[k] = 0; if (!prog_of(sp, bag, prog + 3 * k, &p) || (pair[2 * k + 1] < 0 && prog_names_v(&p))) continue; ends[k] = (signed char)act_try(law, mind, lo, hi, purse, seed, &p, pair[2 * k], pair[2 * k + 1], o, 0); units[k] = (int)(o[0] + o[1]); }
     return m;
 }
 /* Symbols on an answer: x [variable][16] the rows, want the question's values there. The variable of the answer that stands where the program names F: at; w, v: values of variables i and j. right[k]: rows that are right less rows that are wrong */
@@ -63,9 +63,9 @@ long symbols_try(const Spoken *s, int d, const double *x, const double *want, in
     const double *c[MAXV]; for (int k = 0; k < d; k++) c[k] = col[k]; char *hangs = malloc(s->n); int ops = 0, turns = 0;
     for (int k = 0; k < s->n; k++) { int o = s->op[k]; hangs[k] = o == T_X ? s->a[k] == at : o >= NEG && (hangs[s->a[k]] || (o >= ADD && hangs[s->b[k]])); if (o >= NEG) { if (hangs[k]) turns++; else ops++; } }
     Plain p = {s->n, s->root, ops, turns, (int *)s->op, (int *)s->a, (int *)s->b, (double *)s->num, hangs}; Answer a; memset(&a, 0, sizeof a); a.plain = &p; a.i = at; a.j = -1;
-    Inq *I = begin(0, 1LL << 40); NOW = I; for (int k = 0; k < d; k++) I->col[k] = c[k];
+    Law none; memset(&none, 0, sizeof none); none.d = d; Inq *I = begin(&none, 1LL << 40); if (!I) return -1; NOW = I; for (int k = 0; k < d; k++) I->col[k] = c[k];
     for (long k = 0; k < m; k++) {
-        Prog q; right[k] = -128; units[k] = 0; if (!prog_of(sp, bag, prog + 3 * k, &q)) continue;
+        Prog q; right[k] = -128; units[k] = 0; if (!prog_of(sp, bag, prog + 3 * k, &q) || (j < 0 && prog_names_v(&q))) continue;
         Who who = {I, 0, &a, c, v, 0}; Row y, off; ROUGHLY = want; int rounds = prog_value(&q, c[i], j >= 0 ? c[j] : 0, said_, &who, y, off, 0), good = 0, bad = 0;
         ALL if (isfinite(want[r])) { if (isfinite(y[r]) && fabs(y[r] - want[r]) <= near_ * fabs(want[r])) good++; else bad++; } right[k] = (signed char)(good - bad); units[k] = ops + rounds * (turns + q.body.n);
     }

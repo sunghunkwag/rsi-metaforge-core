@@ -51,13 +51,21 @@ One stuck question, drawn by lot from the 24 smallest of its kind. Programs from
 F that is asked for is paid), the tests above, then an inquiry into G with 12,500 units. When one is answered: programs as symbols on that answer, from cheap to dear, until one gives back the 16 values of F; if none does up to the cost at which the
 search for acts stands, the search goes on. A pair counts as the change if with it at least half of the kind is found with the usual units.
 
-price(i | S) = the units of all tries up to the right pair, when the changes of the kinds S were found before. Of programs that cost the same the order is by lot: the mean over the lot is worked out and not drawn. Up to six symbols every program is
-really tried (about 5,000, with about 7 choices of variables each), and those of seven (92,000) as far as the time allows, otherwise a sample by lot; a class that is too large to be run is counted exactly and its units are those of the sample.
+price(i | S) = the units of all tries up to the right pair, when the changes of the kinds S were found before. Of programs that cost the same the order is by lot: the mean over the lot is worked out and not drawn.
 
-Many acts are answered and still wrong: the question held at a place is simpler, but the answer does not come back from it. The system cannot know that before it has looked for a symbol in vain. So every answered act before the right one is charged with all
-symbols up to the cost of the right one. The program of the act itself is tried as a symbol first. A symbol is tried roughly first (a few steps, off by less than a hundredth) and then to the end.
+Many acts are answered and still wrong: the question held at a place is simpler, but the answer does not come back from it. The system cannot know that before it has looked for a symbol in vain. So every answered act before the right one is charged with
+symbols too. A symbol is tried roughly first (a few steps, off by less than a hundredth) and then to the end. The program of an act is itself tried as a symbol as soon as the act is answered.
+
+**The order, exactly** (written down at 14:14 UTC, when the code had been tried on one case, a total after a course in the setting *own, once*, 1.3e12 units): cost by cost. At each cost first the new acts of that cost, each answered one with the symbols that
+cost less; then the symbols of that cost on everything that was answered so far. If the right act was met at a lower cost and only its symbol is waited for, the symbols of that cost come first. The same in all arms; it is the cheaper of the two orders in each case.
+
+**What is run and what is counted.** All programs of up to six symbols are really tried on one question of every kind (4,743 programs, about 27,000 tries each). For a price, the lists of the language are made in full, and programs drawn by lot from them are
+really tried, as acts with every choice of variables, and as symbols on the wrong answers that came out; units and shares from the tries, numbers from the lists. Where a list up to the right pair is too long to be made (25 million functions), the price is a
+lower bound: what the programs cost that are certainly cheaper than the right pair. The right pairs are looked up in the lists, in every spelling and in the forms that say the same (f, -f, 1/f, -1/f of a rate; every program that stays where F(z) = w).
 
 ## How what was found is kept
+
+Which of the right pairs was found before is by lot too (20 forms of the level's, 4 of each other); three draws.
 
 * **own** (this decides): the rule by which the system learns its tongue now (rsi11/tongue.py), on a record of the programs of the changes that were found, each three times, as the system enters a sentence that it found again and again
   (rsi14/learn.py). Pairs of symbols that shorten the record become new symbols with open places; the costs are read off the record.

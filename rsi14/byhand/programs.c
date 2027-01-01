@@ -157,3 +157,17 @@ static int spell_(const Bag *B, int i, int *op, int *a, int *b, int most, int *n
     return at[K->root];
 }
 int spell(const Bag *B, int i, int *op, int *a, int *b, int most, int *root) { int n = 0; *root = spell_(B, i, op, a, b, most, &n); return *root < 0 ? -1 : n; }
+
+/* a node's value with other leaves */
+static void with_leaves(const Bag *B, int i, const double leaf[9][N], double *out) {
+    const Node *q = &B->node[i]; double v[3][N]; const double *kid[3] = {v[0], v[1], v[2]}; for (int k = 0; k < B->arity[q->sym]; k++) with_leaves(B, q->kid[k], leaf, v[k]);
+    if (q->sym <= PPI) { memcpy(out, leaf[q->sym], N * sizeof(double)); return; }
+    if (q->sym < NBASE) { apply(q->sym, v[0], v[1], out); return; }
+    const Kept *K = &B->kept[q->sym]; double u[24][N]; for (int z = 0; z < K->n; z++) { int o = K->op[z]; if (o < 0) memcpy(u[z], kid[-1 - o], sizeof u[z]); else if (o <= PPI) memcpy(u[z], leaf[o], sizeof u[z]); else apply(o, u[K->a[z]], u[K->b[z]], u[z]); } memcpy(out, u[K->root], N * sizeof(double));
+}
+/* which programs that run until z stays, stay where F(z) = w and not elsewhere? They are the ones that turn a question round (the level of a balance, and back), whatever way they are written */
+void turns_round(const Bag *B, const Program *p, long n, signed char *right) {
+    double leaf[9][N]; memcpy(leaf, LEAF, sizeof leaf); for (int r = 0; r < N; r++) leaf[PW][r] = given(r >= N / 2, leaf[PZ][r]);
+    for (long k = 0; k < n; k++) { right[k] = 0; if (p[k].way != 2) continue; double a[N]; with_leaves(B, p[k].body, leaf, a); int at = 0, else_ = 0; const double *b = B->val + (long)p[k].body * N;
+        for (int r = 0; r < N; r++) { at += fabs(a[r] - leaf[PZ][r]) <= 1e-9 * fabs(leaf[PZ][r]); else_ += fabs(b[r] - LEAF[PZ][r]) <= 1e-9 * fabs(LEAF[PZ][r]); } right[k] = at >= N - 2 && else_ <= 2; }
+}
