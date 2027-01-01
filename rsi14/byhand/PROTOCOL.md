@@ -150,3 +150,6 @@ Nothing above is changed: not the kinds, not the settings, not the order, not th
 * **Two pieces in hindsight**, told without a vote: a pair is two programs, and the one best piece shortens but one of them, so it is no bound for a system that keeps more than one. The setting *two pieces* keeps the two that help the next kind most,
   chosen with its right pair in view.
 * The arms (byhand/arms.json, 67 of them) run on GitHub-hosted runners from the commit that holds this text, one arm a job (.github/workflows/rsi14-byhand.yml), with the rested chain wide_2.
+* **A second run** (16:15 UTC, when 35 of the 67 arms had been seen; byhand/arms_2.json, the same commit): more draws where it decides, because two draws of the same price differ by up to 3.5 times (a total from nothing: 4.9e10 and 1.4e10); and the
+  settings without a vote for every step along the order that the search takes, because how what was found is kept turned out to matter more than the one writing this had thought: a level after a course costs 0.4 of its price from nothing in the
+  setting *open* and 0.01 with the right two pieces. *Open* decides, as before.
