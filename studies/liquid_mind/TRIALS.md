@@ -1149,3 +1149,30 @@ The same as the life has it, connections made by the weights of 100 updates befo
   were let live by themselves, nothing tried out, in 24 new visits of the three worlds: the hand taught by them brought +.027 (.122) spreads a stretch more than the mind of now, 15 ahead and 9 behind, the one taught by
   187 worlds +.086 (.131), 14 and 10. To know the better hand at places to which trying has led is not yet to get to such places by oneself. It is not brought to a trial. To weigh the words of sheet and instinct by how
   well each has told what came in this visit is worse, or changes nothing. Three of six worlds that had been recorded for this were lost by a mistake in the recorder, which is mended.
+* **A hand that has practised at the engines' own speed is worth something beside the tries, not in their place.** Since nothing that the slow weights learn from the life reaches the hand, hands were let practise apart:
+  64 worlds of the plain engine under four sets of laws, nobody watching, a small hand and a judge of what comes later for one body at a time, taught by what their own moves really brought (steps along the gradient,
+  clipped; the uneven time, the delays and the quarter steps of the life). 24 bodies practised .09 to .51 M moments, two 3 M, three lost their practice by a time limit of mine. Then whole visits of eight stretches
+  without a mind, two a body (four in Hopper and Walker2d), four copies and the same dice in all ways, its wires told to the practised hand, beside today's sixteen tries every eight moments, in 15 of these bodies. The
+  practised hand in place of the tries: +.086 (.140) spreads a stretch, ahead in 7. Beside the tries, all copies going on every sixteen moments from where the best of them stands: +.303 (.068), ahead in 12. The same
+  going ahead with nothing but the found hand, swayed: +.029 (.062), ahead in 10; in SafetyCarCircle1 all of the gain is its (+.55 beside +.53). When the word of the judge about the place reached helps to choose which
+  copy is followed, nothing more comes of it: +.385 (.154) in seven bodies, and without that word +.428 (.072) in the same seven. All earlier comparisons of practised hands had set one copy beside four, which lives
+  through another course of time, and are worth nothing.
+* **What a visit does not show of a body's units.** The readings of a visit come in units and signs of their own, and a practised hand whose wires are told still has to find these. Told everything it brings 2.92 a moment
+  in Hopper, 2.69 in Walker2d, 2.31 in PandaOpenCabinet, 16.4 in PlateSlideSide, 12.7 in CoffeeButton, 11.2 in ButtonPressTopdownWall. If it takes the units from how large the readings have been in the visit, it keeps
+  .78 | .98 | .77 | .32 | .10 | .02 of what it brings more than standing still; from how much they have swayed .22 | .78 | .20 | .12 | .05 | .02. A reading that stands still tells neither its unit nor its sign, so an arm
+  cannot know where a thing lies before something has been touched. Bodies that run can be known at once, arms have to search.
+* **One hand for all bodies: looks learned by heart.** One small liquid net (582,457 numbers) was taught to do in every body what the practised hand of that body does, and to find the wires, the units and the delay by
+  itself out of sums over what has been tried in the visit; the order of readings and joints makes no difference to it. Taught from the 6 to 12 recorded visits of a body it learned these looks by heart: off from its
+  teacher (mean square of the moves) after 1 | 4 | 12 looks by .023 | .023 | .018 in Hopper with looks it had learned from, by .127 | .068 | .036 with new ones; in Walker2d .052 | .075 | .047 and .342 | .241 | .150.
+  Looks can be had without end out of the plain engine: sixteen worlds with the same seed stand in the same place, so that sixteen hands are tried there at once (16 to 24 more visits a body, 20 to 1,100 seconds). With
+  these it stands, in visits it has never seen, at .035 and .168 instead of .089 and .249 after twice as many lessons.
+* **Hands of kin work at once in bodies that never practised.** Before a new body practises, the practised hands of bodies with as many readings and joints are let try in it for 256 moments. In DoorClose the hand of
+  HandlePressSide brings 17.3 a moment from the first moment on, that of ButtonPressTopdownWall 16.4, that of PickOutOfHole 16.1, standing still .13; in DrawerClose the hand of ButtonPress 9.9; in ButtonPressTopdown that
+  of ButtonPressTopdownWall 4.9 beside .12; in Push that of StickPull 3.6 beside .16; in StickPush that of StickPull 3.2 beside .07; in CoffeePush that of PickOutOfHole 3.0 beside .06. No lesson in the new body is needed
+  for that, only its wires.
+* **Tries may become rarer as long as the practised hand does no worse than the found one.** Every eight moments four copies go ahead, one with the hand that was found by trying, three with the practised one (still, or
+  swayed a little), and all go on from the best; each time the practised hand has done no worse and it made a difference what was done, the time until the next sixteen tries doubles, from 8 up to 64 moments, and
+  otherwise it falls back to 8. In visits without a mind, two a body, with the hand that practised in the body itself: +.322 (.168) for .45 of the real moments of today in eight bodies, and in other visits of nine bodies
+  +.118 (.246) for .55. With the one hand for all, which finds its wires itself: -.043 (.211) for .48 and -.079 (.198) for .56. So trying can be halved and nothing is lost, if the hand is good; the one hand is not yet as
+  good as its teachers. Two forms of the rule were wrong. The first asked the mean of the three swayed copies to beat the found hand, which never happens where both do the same, as in standing still; the second took it
+  for a success when nothing at all came, and in an empty visit tries became rare. Two visits a body are far too few to read any of this by body, and no trial with the mind has been made of it.
