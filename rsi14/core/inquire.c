@@ -60,7 +60,7 @@ typedef double Row[R];
 /* ---------------------------------------------------------------- the world: a quantity as a list of operations, each on what came before it */
 #define NUMBERS 1000000                        /* what an operation is done with: a >= 0 the result of operation a, -1 - a a variable, -NUMBERS - a a number */
 typedef struct { int n, d, root, solve, sense; const int *code; const double *num; } Law;      /* code: rows of operation and two arguments; num: every number 16 times. solve >= 0: what is asked for is the value of this
-                                                                  * variable at which the formula is nothing (sense 1: it is positive below that, -1: negative) */
+                                                                  * variable at which the formula is nothing (sense 1: it is positive below that, -1: negative); sense 2, 3: see vessel.c */
 enum { L_ADD = 2, L_SUB, L_MUL, L_DIV, L_POW, L_NEG, L_EXP, L_LN, L_SQRT, L_SIN, L_COS, L_TAN, L_TANH, L_ABS, L_ASIN, L_ACOS };
 static __thread Row *LV; static __thread int LVROOM;
 static void law_value(const Law *w, const double *const *col, double *out) {
@@ -113,7 +113,8 @@ static void balance(const Law *w, const double *const *all, double *out) {
     }
     ALL if (state[r] == 1) out[r] = hi[r] - lo[r] <= 1e-13 * hi[r] ? 0.5 * (lo[r] + hi[r]) : NAN;
 }
-static void world_value(const Law *w, const double *const *col, double *out) { if (w->solve >= 0) balance(w, col, out); else law_value(w, col, out); }
+#include "vessel.c"
+static void world_value(const Law *w, const double *const *col, double *out) { if (w->solve < 0) law_value(w, col, out); else if (w->sense == 2) course(w, col, out); else if (w->sense == 3) total(w, col, out); else balance(w, col, out); }
 int world_values(const Law *w, const double *x, double *y) { const double *col[MAXV]; Row *c; if (posix_memalign((void **)&c, 64, w->d * sizeof(Row))) return -1; memcpy(c, x, w->d * sizeof(Row)); for (int j = 0; j < w->d; j++) col[j] = c[j]; world_value(w, col, y); free(c); return 0; }
 /* Has the formula one balance in variable j at every one of m rows (x: [variable][m], m a multiple of 16), between 1e-4 and 1e4, and always the same way round? 1 or -1: the sense; 0: no */
 int one_balance(const Law *w, int j, const double *x, int m) {

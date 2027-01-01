@@ -4,19 +4,13 @@ KINDS.json: of byhand/closed.py; SHUT.json: of byhand/shut.py. Levels by kind; q
 """
 import collections
 import json
-import lzma
 import sys
 
 import numpy as np
 
-from rsi14.byhand.common import world
+from rsi14.byhand.common import load, world
 
 OPS = {"exp": np.exp, "ln": np.log, "sqrt": np.sqrt, "sin": np.sin, "cos": np.cos, "tan": np.tan, "tanh": np.tanh, "asin": np.arcsin, "acos": np.arccos}
-
-
-def load(f: str):
-    """A .json or .json.xz file."""
-    return json.loads((lzma.open if f.endswith(".xz") else open)(f, "rb").read())
 
 
 def one_of(a: str, b: str) -> str:
@@ -44,7 +38,7 @@ def both_signs(q: dict, n: int = 400) -> bool:
 
 
 def kind_of(w: dict, K: list, k: int) -> str:
-    base = len(w["rows"]) - len(K)
+    base = w["vessel"] - len(K)
     if k >= base:
         return "level: " + {"1": "a straight line", "2": "quadratic", "power": "pure power", "3+": "polynomial of degree 3 or more", "odd": "other powers, exp, ln"}.get(one_of(*K[k - base]), "unsorted")
     q = w["rows"][k]
