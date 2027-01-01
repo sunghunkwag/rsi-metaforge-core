@@ -50,6 +50,7 @@ nothing (31, 47 and 21 billion); from ... to are three ways of putting the draws
 | the first opening | a level, on the second road | 3.3 billion | 0.03 to 0.07 | eight of eight | by lot |
 | the first opening and a level on the second road | a course | 124 billion | 1.2 to 2.8 | none to two of eight | by lot |
 | the first opening and a level on the second road | a total | 137 billion | 1.6 to 4.0 | none of eight | by lot |
+| the first opening and a course | a total | 109 billion | 1.92 | none of eight | counted |
 | a total | a course | 3.0 billion | 0.01 to 0.14 | eight of eight | by lot |
 | a total and a course | a level, on the second road | 31 billion | 0.53 to 0.65 | none to one of eight | by lot |
 | a total | a level, on the second road | 15.7 billion | 0.31 | five of eight | counted in part |
@@ -62,6 +63,7 @@ nothing (31, 47 and 21 billion); from ... to are three ways of putting the draws
 
 * **The first opening does help the second road to its own kind**, a level: a fourteenth of the price and less. There one program is act and symbol at once, so the new symbol shortens the whole change and not half of it. It opens no new kind.
 * A dear opening can help the next one: a total brings a level on the second road down to about a third, and a course, its near relative, far below.
+* Between the two near relatives the help goes one way. What a total leaves behind, "_ / h", fits into the act of a course. What a course leaves, "(_ - v) / h", does not fit into the act of a total, which holds no difference; that act then stands further back in the list than before. So in the order level, course, total the third step costs 109 billion, 1.92 times its price from nothing (cheaper on three of eight).
 * A level on the second road helps neither of the others. Its symbol only makes the language larger.
 
 | after the first opening | a total | a course | |
@@ -128,7 +130,7 @@ nothing (31, 47 and 21 billion); from ... to are three ways of putting the draws
 ## How it was run
 
 * On GitHub-hosted runners, one arm a job, from the branches `rsi14/run-prices` (arms 1 to 67, commit 947fe83, run 53160880408), `-2` (68 to 119, the same code, run 53163802439), `-3` (120 to 154, the count that decides, commit ed83bc9, run 53168324420) and `-4` (155 to 160, the third step, commit ec02d38, run 53170021243). Arms 65 and 66 (a level after a
-  course or a total, in the setting *own*, no vote) ended twice without a number when the runner went down. Arms 159 and 160 (a total after the first opening and a course, no vote) were still running when this was written.
+  course or a total, in the setting *own*, no vote) ended twice without a number when the runner went down.
 * On the session's machine: what opens, what is shut, the other road, `floor.py`, `powers.py`, `relations.py`, `across.py`, `review/`.
 * The two rested chains lie on the branch `rsi14/rested-chains`. They were grown with `python -m rsi14.perfect.grow lab 1 11 1 2,10,40,100 100 12` and `python -m rsi14.byhand.live lab_1 wide_1 1 100 8`, and the same with 2 for 1 (`rsi14/perfect/results/grow_lab_*.jsonl`, `results/live_wide_*.jsonl`).
 * `relations.py`, `powers.py`, `floor.py` and `review/` came from three reviewers who attacked the arithmetic, the first opening and the verdict while the prices were being made. Three more went through this text, its numbers and its commands; what they found is corrected in it.
