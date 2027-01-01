@@ -136,6 +136,13 @@ int one_balance(const Law *w, int j, const double *x, int m) {
 #define T_P (-3)                               /* a[i]: which of the rule's places */
 #define T_LINE (-4)                            /* num[2i] * a + num[2i+1] */
 #define T_NUM (-5)
+#ifdef PERFECT
+#define T_HOLD (-6)                             /* a sum of a relation (a) and the power of the quantity that it goes with (b) */
+#define T_ROOT (-7)                             /* where the a sums that stand before it, each times its power of z, come to nothing together (core/change.c) */
+static void root_of(int m, const double *const *s, const int *b, double *out);
+static double EXACT; void exact_set(double x) { EXACT = x; }      /* how far off the value of a level is taken to be, in 1e-15; 0: 1e-12, as it was written */
+static int RAISED; void raised_set(int k) { RAISED = k; }      /* the highest power of the quantity that a relation may hold: a limit raised by hand; 0: as it was, two */
+#endif
 typedef struct { int n, root, root2, np, own, place[MAXP], op[MAXN], a[MAXN], b[MAXN], on[MAXN]; double num[2 * MAXN]; } Tree;
 /* own 1: the variable that changed is the rule's; 0: another; 2: a join, and the tree is e(x, y), with root2 >= 0 the quantity made of the joined value (T_P 0), x and y; 3: a rule without a G: the quantity from x and the
  * parts alone. on[i]: hangs on G */
@@ -169,6 +176,10 @@ static void forward(const Tree *t, const double *const *col, const double *x, co
         else if (o == T_P) memcpy(z, part[t->a[i]], sizeof(Row));
         else if (o == T_NUM) ALL z[r] = t->num[2 * i];
         else if (o == T_LINE) ALL z[r] = t->num[2 * i] * a[r] + t->num[2 * i + 1];
+#ifdef PERFECT
+        else if (o == T_HOLD) ALL z[r] = 0;
+        else if (o == T_ROOT) { const double *part_[16]; int power[16], m = t->a[i]; for (int k = 0; k < m; k++) { part_[k] = v[t->a[i - m + k]]; power[k] = t->b[i - m + k]; } root_of(m, part_, power, z); }
+#endif
         else if (G || !t->on[i]) ALL z[r] = apply1(o, a[r], b[r]);
     }
     if (out) memcpy(out, v[t->root], sizeof(Row));
@@ -314,6 +325,16 @@ static void related(int how, double u, double eu, double k, double ek, double *y
 static double term_f(int f, double x) { switch (f) { case 0: return 1; case 1: return x; case 2: return x * x; case 3: return x * x * x; case 4: return x * x * x * x; case 5: return log(x); case 6: return 1 / x; default: return exp(x); } }
 static double term_q(int b, double y) { return b == 0 ? 1 : b == 1 ? y : y * y; }
 static double term_dq(int b, double y) { return b == 0 ? 0 : b == 1 ? 1 : 2 * y; }
+#ifdef PERFECT                                                       /* codes from 64 on: powers of the quantity up to the fifteenth */
+#define F_OF(c) ((c) < 64 ? (c) >> 2 : ((c) - 64) >> 4)
+#define B_OF(c) ((c) < 64 ? (c) & 3 : ((c) - 64) & 15)
+static double raised_to(double y, int b) { double z = 1; for (; b; b >>= 1, y *= y) if (b & 1) z *= y; return z; }
+#define term_q(b, y) ((b) < 3 ? term_q(b, y) : raised_to(y, b))
+#define term_dq(b, y) ((b) < 3 ? term_dq(b, y) : (b) * raised_to(y, (b) - 1))
+#else
+#define F_OF(c) ((c) >> 2)
+#define B_OF(c) ((c) & 3)
+#endif
 static const double *spot(Inq *I, int i, int j) {                    /* a few values of every variable that are always the same */
     static const double AT_[MAXP] = {0.06, 0.94, 0.43, 0.71, 0.22, 0.58};
     if (!I->spot[j][i]) { double *w = take(I, sizeof(Row)), v = I->lo[i] + (I->hi[i] - I->lo[i]) * AT_[j]; ALL w[r] = v; I->spot[j][i] = w; } return I->spot[j][i];
@@ -326,7 +347,7 @@ static void numbers_of(Inq *I, const Question *up, const Tree *t, int i, const d
     ALL {
         double A[MAXP][2 * MAXP], c[MAXP], b[MAXP], size[MAXP]; int bad = 0;
         for (int j = 0; j < m; j++) {
-            double top = 0; for (int p = 0; p < m; p++) { A[j][p] = term_f(t->place[p] >> 2, xs[j]) * term_q(t->place[p] & 3, Y[j][r]); top = fmax(top, fabs(A[j][p])); } b[j] = -term_f(t->root2 >> 2, xs[j]) * term_q(t->root2 & 3, Y[j][r]);
+            double top = 0; for (int p = 0; p < m; p++) { A[j][p] = term_f(F_OF(t->place[p]), xs[j]) * term_q(B_OF(t->place[p]), Y[j][r]); top = fmax(top, fabs(A[j][p])); } b[j] = -term_f(F_OF(t->root2), xs[j]) * term_q(B_OF(t->root2), Y[j][r]);
             if (!isfinite(top) || !isfinite(b[j]) || top == 0) { bad = 1; break; } for (int p = 0; p < m; p++) { A[j][p] /= top; A[j][m + p] = j == p; } b[j] /= top; size[j] = top;
         }
         double keep[MAXP][MAXP]; if (!bad) for (int j = 0; j < m; j++) for (int p = 0; p < m; p++) keep[j][p] = A[j][p];
@@ -339,7 +360,7 @@ static void numbers_of(Inq *I, const Question *up, const Tree *t, int i, const d
         if (bad) { for (int p = 0; p < m; p++) { num[p][r] = NAN; enum_[p][r] = 0; } continue; }
         for (int p = 0; p < m; p++) { c[p] = 0; for (int j = 0; j < m; j++) c[p] += A[p][m + j] * b[j]; }
         double off[MAXP]; for (int j = 0; j < m; j++) {
-            double slope = term_f(t->root2 >> 2, xs[j]) * term_dq(t->root2 & 3, Y[j][r]), sum = fabs(b[j]); for (int p = 0; p < m; p++) { slope += c[p] * term_f(t->place[p] >> 2, xs[j]) * term_dq(t->place[p] & 3, Y[j][r]); sum += fabs(keep[j][p] * c[p]); }
+            double slope = term_f(F_OF(t->root2), xs[j]) * term_dq(B_OF(t->root2), Y[j][r]), sum = fabs(b[j]); for (int p = 0; p < m; p++) { slope += c[p] * term_f(F_OF(t->place[p]), xs[j]) * term_dq(B_OF(t->place[p]), Y[j][r]); sum += fabs(keep[j][p] * c[p]); }
             off[j] = fabs(slope) * eY[j][r] / size[j] + 4e-16 * sum; }
         for (int p = 0; p < m; p++) { double z = 0; for (int j = 0; j < m; j++) z += fabs(A[p][m + j]) * off[j]; num[p][r] = c[p]; enum_[p][r] = z; }
     }
@@ -349,7 +370,11 @@ static void value_of(Inq *I, const Question *q, const double **col, double *y, d
     if (q->kind == 0) {
         ask(I, col, y); double s[R], m; int n = 0; ALL if (isfinite(y[r])) s[n++] = fabs(y[r]);
         for (int i = 1; i < n; i++) { double v = s[i]; int k = i; while (k && s[k - 1] > v) { s[k] = s[k - 1]; k--; } s[k] = v; }
-        m = n ? s[n / 2] : 0; if (I->law->solve >= 0) { ALL e[r] = 1e-12 * fabs(y[r]); return; } ALL e[r] = 1e-14 * fmax(fabs(y[r]), m); return;
+        m = n ? s[n / 2] : 0; 
+#ifdef PERFECT
+        if (I->law->solve >= 0 && EXACT && I->law->sense * I->law->sense == 1) { ALL e[r] = EXACT * 1e-15 * fabs(y[r]); return; }      /* a level is worked out to 2.5e-16, and not to 1e-12 as the session had written */
+#endif
+        if (I->law->solve >= 0) { ALL e[r] = 1e-12 * fabs(y[r]); return; } ALL e[r] = 1e-14 * fmax(fabs(y[r]), m); return;
     }
     if (q->kind == 1) { const double *was = col[q->i]; col[q->i] = I->at[q->place]; value_of(I, q->up, col, y, e); col[q->i] = was; return; }
 #ifdef PERFECT
@@ -630,13 +655,16 @@ static Tree *look_along(Inq *I, Question *q, const int *rel, int n, long long un
 /* Which terms f(x) * Q^b belong together? 16 values on one line; the terms are taken one after the other, and the first that is made of those before it closes the relation (Gram and Schmidt, twice). Every term of it may be
  * the one that has the number one, so there are as many rules as terms; which of them is any good is seen by what it leaves */
 static int formula(Tree *o, const int *S, int k, int t, int sign) {
-    memset(o, 0, offsetof(Tree, op)); o->root2 = S[t]; o->own = 4; int x = put_node(o, T_X, 0, 0), two = -1, sum[3] = {-1, -1, -1}, sq = -1;
+    memset(o, 0, offsetof(Tree, op)); o->root2 = S[t]; o->own = 4; int x = put_node(o, T_X, 0, 0), two = -1, sum[16], sq = -1; for (int b = 0; b < 16; b++) sum[b] = -1;
     for (int z = 0; z < k; z++) {
-        int f = S[z] >> 2, b = S[z] & 3, u = -1;
+        int f = F_OF(S[z]), b = B_OF(S[z]), u = -1;
         if (f == 1) u = x; else if (f >= 2 && f <= 4) { if (sq < 0) sq = put_node(o, SQ, x, 0); u = f == 2 ? sq : f == 3 ? put_node(o, MUL, sq, x) : put_node(o, SQ, sq, 0); } else if (f >= 5) u = put_node(o, f == 5 ? LOG : f == 6 ? INV : EXP, x, 0);
         if (z != t) { o->place[o->np] = S[z]; int p = put_node(o, T_P, o->np++, 0); u = u < 0 ? p : put_node(o, MUL, p, u); } else if (u < 0) u = put_node(o, ONE, 0, 0);
         sum[b] = sum[b] < 0 ? u : put_node(o, ADD, sum[b], u);
     }
+#ifdef PERFECT
+    int high = 0, held = 0; for (int b = 3; b < 16; b++) high |= sum[b] >= 0; if (high) { for (int b = 0; b < 16; b++) if (sum[b] >= 0) { put_node(o, T_HOLD, sum[b], b); held++; } o->root = held > 1 ? put_node(o, T_ROOT, held, 0) : -1; hang(o); return o->root >= 0; }
+#endif
     if (sum[2] < 0) { if (sum[1] < 0) return 0; if (sum[0] < 0) return 0; o->root = put_node(o, DIV, put_node(o, NEG, sum[0], 0), sum[1]); }
     else if (sum[0] < 0) return 0;
     else if (sum[1] < 0) { o->root = put_node(o, SQRT, put_node(o, DIV, put_node(o, NEG, sum[0], 0), sum[2]), 0); if (sign < 0) o->root = put_node(o, NEG, o->root, 0); }
@@ -647,6 +675,9 @@ static int formula(Tree *o, const int *S, int k, int t, int sign) {
     hang(o); return o->root >= 0;
 }
 static signed char ITEM[12], CLOSED[12];
+#ifdef PERFECT
+static int ON_LINE, LINE_S[16]; static double LINE_C[16]; static Row LINE_X, LINE_Y; static long long LINE_UNITS;
+#endif
 static double term_costs(int code) { static const double F_[NF] = {0, 1, 2, 3, 4, 1.5, 1.6, 2.1}; return F_[code >> 2] + 1.2 * (code & 3); }
 /* a set of terms: one of those that the mind has, or a new one: by lot, or out of one that it has */
 static void draw_item(Inq *I) {
@@ -659,28 +690,58 @@ static void draw_item(Inq *I) {
 static Tree *look_terms(Inq *I, Question *q, const int *rel, int n, int i, int every) {        /* every: all sets that the mind has, one after the other */
     static const signed char HAND[][12] = {{9, 0, 4, 1, 5, 8, 9, 2, 6, 10}, {6, 0, 4, 1, 5, 12, 13}, {4, 0, 16, 1, 17}, {4, 0, 20, 1, 21}}; NLINE = 0; int own = (int)(I->mind->relates & 8); memset(CLOSED, 0, sizeof CLOSED); if (own && every && !I->mind->nitem) return 0; if (own && !every) draw_item(I);
     const signed char (*LADDER)[12] = !own ? HAND : every ? (const signed char (*)[12])I->mind->item : (const signed char (*)[12])ITEM; int sets = !own ? 4 : every ? I->mind->nitem : 1;
+#ifdef PERFECT
+    /* a limit raised by hand: the power of the quantity that a relation may hold. Before the sets that there are, one function of x and one, each with Q^0, Q, Q^b and Q^(b+1), for b = 2 .. RAISED - 1; of all relations that close the one
+     * with the fewest terms is taken. Only for the question itself and for what an act made of it, not for the numbers of a relation */
+    static const signed char WITH[] = {1, 6, 2, 3}; int up = RAISED > 2 && (q->kind == 0 || q->kind == 2 || q->kind == 5) ? 4 + RAISED - 3 : 0, best_k = 99, best_S[16]; double size_[16], now_[16], best_c[16]; sets += up; ON_LINE = 0; memcpy(LINE_X, I->X[1][i], sizeof(Row));
+#endif
     const double *was[MAXV]; for (int k = 0; k < n; k++) { was[k] = I->col[rel[k]]; double *w = take(I, sizeof(Row)); ALL w[r] = I->X[0][rel[k]][3]; I->col[rel[k]] = w; }
     const double *x = I->X[1][i]; Row y, e; I->col[i] = x; value_of(I, q, I->col, y, e); for (int k = 0; k < n; k++) I->col[rel[k]] = was[k];
     double off = noise(y, e); ALL if (!isfinite(y[r]) || fabs(y[r]) > 1e30 || y[r] == 0) return 0; if (off > 1e-10) return 0;
-    double fine = fmax(3e-13, 100 * off); int S[10], k = 0;
+    double fine = fmax(3e-13, 100 * off); int S[16], k = 0;
     for (int l = 0; l < sets && !k; l++) {
-        Row O[10]; double C[10][10] = {{0}}; int m = LADDER[l][0]; pay(I, 2 * m * m);
+        Row O[16]; double C[16][16] = {{0}}; int set[17] = {0};
+#ifdef PERFECT
+        if (l < up) { int f = l < 4 ? WITH[l] : 1, b = l < 4 ? 2 : l - 1, to[4] = {0, 1, b, b + 1}; for (int z = 0; z < 4; z++) { set[1 + 2 * z] = 64 + to[z]; set[2 + 2 * z] = 64 + (f << 4 | to[z]); } set[0] = 8; }
+        else for (int z = 0; z < 12; z++) set[z] = LADDER[l - up][z];
+#else
+        for (int z = 0; z < 12; z++) set[z] = LADDER[l][z];
+#endif
+        int m = set[0]; pay(I, 2 * m * m);
         for (int j = 0; j < m && !k; j++) {
-            int f = LADDER[l][1 + j] >> 2, b = LADDER[l][1 + j] & 3; Row w; double s = 0; ALL { w[r] = term_f(f, x[r]) * term_q(b, y[r]); s += w[r] * w[r]; } s = sqrt(s); if (!(s > 0)) return 0; ALL w[r] /= s;
-            double c[10] = {0}; for (int twice = 0; twice < 2; twice++) for (int p = 0; p < j; p++) { double h = 0; ALL h += O[p][r] * w[r]; ALL w[r] -= h * O[p][r]; c[p] += h; }
+            int f = F_OF(set[1 + j]), b = B_OF(set[1 + j]); Row w; double s = 0; ALL { w[r] = term_f(f, x[r]) * term_q(b, y[r]); s += w[r] * w[r]; } s = sqrt(s); if (!(s > 0)) return 0; ALL w[r] /= s;
+#ifdef PERFECT
+            size_[j] = s;
+#endif
+            double c[16] = {0}; for (int twice = 0; twice < 2; twice++) for (int p = 0; p < j; p++) { double h = 0; ALL h += O[p][r] * w[r]; ALL w[r] -= h * O[p][r]; c[p] += h; }
             double left = 0; ALL left += w[r] * w[r]; left = sqrt(left);
             if (left < fine) {                                       /* back to the terms themselves */
-                double z[10]; for (int p = 0; p < j; p++) z[p] = c[p]; for (int p = j - 1; p >= 0; p--) { z[p] /= C[p][p]; for (int u = 0; u < p; u++) z[u] -= C[u][p] * z[p]; }
+                double z[16]; for (int p = 0; p < j; p++) z[p] = c[p]; for (int p = j - 1; p >= 0; p--) { z[p] /= C[p][p]; for (int u = 0; u < p; u++) z[u] -= C[u][p] * z[p]; }
                 double top = 1; for (int p = 0; p < j; p++) top = fmax(top, fabs(z[p])); if (top > 1e6) return 0;
-                for (int p = 0; p < j; p++) if (fabs(z[p]) > 1e-7 * top) S[k++] = LADDER[l][1 + p]; S[k++] = LADDER[l][1 + j]; break;
+                
+#ifdef PERFECT
+                double nums[16]; int n_ = 0; for (int p = 0; p < j; p++) if (fabs(z[p]) > 1e-7 * top) nums[n_++] = -z[p] / size_[p]; nums[n_] = 1 / s; for (int p = 0; p < n_; p++) nums[p] /= nums[n_]; nums[n_] = 1;
+#endif
+                for (int p = 0; p < j; p++) if (fabs(z[p]) > 1e-7 * top) S[k++] = set[1 + p]; S[k++] = set[1 + j];
+#ifdef PERFECT
+                memcpy(now_, nums, k * sizeof(double));
+#endif
+                break;
             }
             if (left < 1e3 * fine) break;                            /* neither this nor that */
             ALL O[j][r] = w[r] / left; for (int p = 0; p < j; p++) C[p][j] = c[p]; C[j][j] = left;
         }
+#ifdef PERFECT
+        if (up && k) { if (k < best_k) { best_k = k; memcpy(best_S, S, sizeof best_S); memcpy(best_c, now_, sizeof best_c); } k = 0; }
+#endif
     }
+#ifdef PERFECT
+    if (up && best_k < 99) { k = best_k; memcpy(S, best_S, sizeof best_S); memcpy(now_, best_c, sizeof now_); }
+    if (k > 1) { ON_LINE = k; memcpy(LINE_S, S, k * sizeof(int)); memcpy(LINE_C, now_, k * sizeof(double)); memcpy(LINE_Y, y, sizeof(Row)); }
+#endif
     if (k < 2 || k > MAXP + 1) return 0;
     CLOSED[0] = (signed char)k; for (int z = 0; z < k; z++) CLOSED[1 + z] = (signed char)S[z];
-    int withx = 0, most = 0; for (int z = 0; z < k; z++) { withx |= S[z] >> 2; most = most > (S[z] & 3) ? most : S[z] & 3; } if (!withx || !most) return 0;
+    int withx = 0, most = 0; for (int z = 0; z < k; z++) { withx |= F_OF(S[z]); most = most > B_OF(S[z]) ? most : B_OF(S[z]); } if (!withx || !most) return 0;
     for (int t = 0; t < k; t++) for (int s = 1; s >= (most == 2 ? -1 : 1); s -= 2) if (NLINE < 12) { Tree *o = take(I, sizeof *o); if (formula(o, S, k, t, s)) LINE_FOUND[NLINE++] = o; }
     return NLINE ? LINE_FOUND[0] : 0;
 }

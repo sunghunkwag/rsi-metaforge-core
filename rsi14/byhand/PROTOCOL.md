@@ -135,3 +135,18 @@ place, and with a change inside a change allowed)?
 
 Expected by the one who writes this: about one symbol is saved, whatever was opened before, so the next one is three to ten times cheaper in the setting *open* and about as dear as before or dearer in *own*; B fails, because the cheapest kind comes first and
 the next one costs a thousand times more on the other road, or about the same on this one.
+
+## A correction of how a price is worked out (15:47 UTC, when twelve prices after an opening had been seen)
+
+Nothing above is changed: not the kinds, not the settings, not the order, not the rule. What is changed is the arithmetic from the tries to a price.
+
+* **The fault.** Of all programs up to the right pair a sample was tried, and one rate (units a program, and how often a program is answered and wrong) was taken for all of them. But 18 of 19 of them cost as much as the right pair, and the short ones
+  are answered more often. Where the search never comes to the long ones, as from nothing with the symbols first, the price came out too low, and "after" against "from nothing" too high. So the fault leaned towards *no*.
+* **The repair** (byhand/price.py, `price`, `orders`): the programs that are cheaper than the right pair and those that cost the same are two classes, each tried by lot by itself, as acts and as symbols. Of several right acts that were answered each
+  is charged with symbols. Both orders of search are worked out; the cheaper one counts in every arm, as written above. rsi14/tests/test_byhand.py plays the search out step by step on small cases and finds the mean of what it pays at the formula.
+* **What had been seen by then**, by the first arithmetic (results/arms_one_rate.jsonl, results/first_prices.json), as times of the price from nothing: after the other road a level 0.08, a course 1.06, a total 2.29; after a course a level 0.48, a total
+  2.5; after a total a level 0.37, a course 0.14. None of these numbers is used.
+* **Draws.** What is tried is drawn by lot three times where it decides (from nothing; after the other road), once elsewhere. Every question against itself: the middle over the draws, then over the histories; then the middle of the eight questions.
+* **Two pieces in hindsight**, told without a vote: a pair is two programs, and the one best piece shortens but one of them, so it is no bound for a system that keeps more than one. The setting *two pieces* keeps the two that help the next kind most,
+  chosen with its right pair in view.
+* The arms (byhand/arms.json, 67 of them) run on GitHub-hosted runners from the commit that holds this text, one arm a job (.github/workflows/rsi14-byhand.yml), with the rested chain wide_2.

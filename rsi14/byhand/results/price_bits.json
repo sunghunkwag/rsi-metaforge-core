@@ -6,14 +6,488 @@
 },
 "rows": [
 {
+"setting": "open",
+"before": "root",
+"what": "found",
+"level": {
+"middle": -0.62,
+"from": -3.0,
+"to": 1.75,
+"a third or less": 0.5
+},
+"course": {
+"middle": -3.0,
+"from": -3.0,
+"to": -3.0,
+"a third or less": 1.0
+},
+"total": {
+"middle": -3.0,
+"from": -3.0,
+"to": -3.0,
+"a third or less": 1.0
+}
+},
+{
+"setting": "open",
+"before": "root",
+"what": "by lot",
+"level": {
+"middle": 0.0,
+"from": -3.0,
+"to": 1.75,
+"a third or less": 0.05
+},
+"course": {
+"middle": 0.88,
+"from": 0.0,
+"to": 1.75,
+"a third or less": 0.0
+},
+"total": {
+"middle": 0.88,
+"from": 0.0,
+"to": 1.75,
+"a third or less": 0.0
+}
+},
+{
+"setting": "open",
+"before": "course",
+"what": "found",
+"level": {
+"middle": -2.75,
+"from": -2.75,
+"to": -2.75,
+"a third or less": 1.0
+},
+"total": {
+"middle": -2.75,
+"from": -2.75,
+"to": -2.75,
+"a third or less": 1.0
+}
+},
+{
+"setting": "open",
+"before": "course",
+"what": "by lot",
+"level": {
+"middle": 2.0,
+"from": -3.0,
+"to": 2.0,
+"a third or less": 0.05
+},
+"total": {
+"middle": 1.88,
+"from": -3.0,
+"to": 2.0,
+"a third or less": 0.1
+}
+},
+{
+"setting": "open",
+"before": "total",
+"what": "found",
+"level": {
+"middle": -2.75,
+"from": -2.75,
+"to": -2.75,
+"a third or less": 1.0
+},
+"course": {
+"middle": -7.5,
+"from": -7.5,
+"to": -7.5,
+"a third or less": 1.0
+}
+},
+{
+"setting": "open",
+"before": "total",
+"what": "by lot",
+"level": {
+"middle": 1.75,
+"from": -2.75,
+"to": 2.0,
+"a third or less": 0.05
+},
+"course": {
+"middle": 1.75,
+"from": -2.75,
+"to": 2.0,
+"a third or less": 0.1
+}
+},
+{
+"setting": "open",
+"before": "level",
+"what": "found",
+"course": {
+"middle": 1.75,
+"from": 1.75,
+"to": 1.75,
+"a third or less": 0.0
+},
+"total": {
+"middle": 1.75,
+"from": 1.75,
+"to": 1.75,
+"a third or less": 0.0
+}
+},
+{
+"setting": "open",
+"before": "level",
+"what": "by lot",
+"course": {
+"middle": 0.88,
+"from": 0.0,
+"to": 1.75,
+"a third or less": 0.0
+},
+"total": {
+"middle": 0.88,
+"from": 0.0,
+"to": 1.75,
+"a third or less": 0.0
+}
+},
+{
+"setting": "open",
+"before": "course+total",
+"what": "found",
+"level": {
+"middle": -2.75,
+"from": -2.75,
+"to": -2.75,
+"a third or less": 1.0
+}
+},
+{
+"setting": "open",
+"before": "course+total",
+"what": "by lot",
+"level": {
+"middle": 2.0,
+"from": 2.0,
+"to": 2.0,
+"a third or less": 0.0
+}
+},
+{
+"setting": "open",
+"before": "level+course",
+"what": "found",
+"total": {
+"middle": -2.75,
+"from": -2.75,
+"to": -2.75,
+"a third or less": 1.0
+}
+},
+{
+"setting": "open",
+"before": "level+course",
+"what": "by lot",
+"total": {
+"middle": 2.0,
+"from": -2.75,
+"to": 2.0,
+"a third or less": 0.05
+}
+},
+{
+"setting": "open",
+"before": "level+total",
+"what": "found",
+"course": {
+"middle": -7.5,
+"from": -7.5,
+"to": -7.5,
+"a third or less": 1.0
+}
+},
+{
+"setting": "open",
+"before": "level+total",
+"what": "by lot",
+"course": {
+"middle": 2.0,
+"from": -2.75,
+"to": 2.0,
+"a third or less": 0.1
+}
+},
+{
+"setting": "best piece",
+"before": "root",
+"what": "found",
+"level": {
+"middle": -5.38,
+"from": -7.75,
+"to": -3.0,
+"a third or less": 1.0
+},
+"course": {
+"middle": -3.0,
+"from": -3.0,
+"to": -3.0,
+"a third or less": 1.0
+},
+"total": {
+"middle": -3.0,
+"from": -3.0,
+"to": -3.0,
+"a third or less": 1.0
+}
+},
+{
+"setting": "best piece",
+"before": "root",
+"what": "by lot",
+"level": {
+"middle": 1.75,
+"from": -3.0,
+"to": 1.75,
+"a third or less": 0.1
+},
+"course": {
+"middle": 1.75,
+"from": -3.0,
+"to": 1.75,
+"a third or less": 0.1
+},
+"total": {
+"middle": 1.75,
+"from": -3.0,
+"to": 1.75,
+"a third or less": 0.1
+}
+},
+{
+"setting": "best piece",
+"before": "course",
+"what": "found",
+"level": {
+"middle": -3.0,
+"from": -3.0,
+"to": -3.0,
+"a third or less": 1.0
+},
+"total": {
+"middle": -3.0,
+"from": -3.0,
+"to": -3.0,
+"a third or less": 1.0
+}
+},
+{
+"setting": "best piece",
+"before": "course",
+"what": "by lot",
+"level": {
+"middle": 1.75,
+"from": -7.75,
+"to": 1.75,
+"a third or less": 0.25
+},
+"total": {
+"middle": 1.75,
+"from": -3.0,
+"to": 1.75,
+"a third or less": 0.4
+}
+},
+{
+"setting": "best piece",
+"before": "total",
+"what": "found",
+"level": {
+"middle": -3.0,
+"from": -3.0,
+"to": -3.0,
+"a third or less": 1.0
+},
+"course": {
+"middle": -3.0,
+"from": -3.0,
+"to": -3.0,
+"a third or less": 1.0
+}
+},
+{
+"setting": "best piece",
+"before": "total",
+"what": "by lot",
+"level": {
+"middle": -3.0,
+"from": -3.0,
+"to": 1.75,
+"a third or less": 0.6
+},
+"course": {
+"middle": 1.75,
+"from": -3.0,
+"to": 1.75,
+"a third or less": 0.45
+}
+},
+{
+"setting": "best piece",
+"before": "level",
+"what": "found",
+"course": {
+"middle": -3.0,
+"from": -3.0,
+"to": 1.75,
+"a third or less": 0.65
+},
+"total": {
+"middle": -3.0,
+"from": -3.0,
+"to": 1.75,
+"a third or less": 0.65
+}
+},
+{
+"setting": "best piece",
+"before": "level",
+"what": "by lot",
+"course": {
+"middle": 1.75,
+"from": 1.75,
+"to": 1.75,
+"a third or less": 0.0
+},
+"total": {
+"middle": 1.75,
+"from": 1.75,
+"to": 1.75,
+"a third or less": 0.0
+}
+},
+{
+"setting": "best piece",
+"before": "course+total",
+"what": "found",
+"level": {
+"middle": -3.0,
+"from": -3.0,
+"to": -3.0,
+"a third or less": 1.0
+}
+},
+{
+"setting": "best piece",
+"before": "course+total",
+"what": "by lot",
+"level": {
+"middle": -3.0,
+"from": -7.75,
+"to": 1.75,
+"a third or less": 0.8
+}
+},
+{
+"setting": "best piece",
+"before": "level+course",
+"what": "found",
+"total": {
+"middle": -3.0,
+"from": -3.0,
+"to": -3.0,
+"a third or less": 1.0
+}
+},
+{
+"setting": "best piece",
+"before": "level+course",
+"what": "by lot",
+"total": {
+"middle": 1.75,
+"from": -3.0,
+"to": 1.75,
+"a third or less": 0.45
+}
+},
+{
+"setting": "best piece",
+"before": "level+total",
+"what": "found",
+"course": {
+"middle": -3.0,
+"from": -3.0,
+"to": -3.0,
+"a third or less": 1.0
+}
+},
+{
+"setting": "best piece",
+"before": "level+total",
+"what": "by lot",
+"course": {
+"middle": 1.75,
+"from": -3.0,
+"to": 1.75,
+"a third or less": 0.4
+}
+},
+{
+"setting": "own",
+"before": "root",
+"what": "found",
+"level": {
+"middle": -11.75,
+"from": -14.5,
+"to": -9.0,
+"a third or less": 1.0
+},
+"course": {
+"middle": -1.12,
+"from": -2.0,
+"to": -0.25,
+"a third or less": 0.5
+},
+"total": {
+"middle": 1.62,
+"from": 1.5,
+"to": 1.75,
+"a third or less": 0.0
+}
+},
+{
+"setting": "own",
+"before": "root",
+"what": "by lot",
+"level": {
+"middle": -6.0,
+"from": -20.25,
+"to": -2.75,
+"a third or less": 1.0
+},
+"course": {
+"middle": 0.75,
+"from": -1.75,
+"to": 4.75,
+"a third or less": 0.05
+},
+"total": {
+"middle": 3.25,
+"from": -1.75,
+"to": 4.75,
+"a third or less": 0.05
+}
+},
+{
 "setting": "own",
 "before": "course",
 "what": "found",
 "level": {
-"middle": 1.75,
-"from": -3.75,
+"middle": 4.5,
+"from": 1.75,
 "to": 7.25,
-"a third or less": 0.5
+"a third or less": 0.0
 },
 "total": {
 "middle": -5.5,
@@ -27,15 +501,15 @@
 "before": "course",
 "what": "by lot",
 "level": {
-"middle": 4.88,
-"from": -0.5,
-"to": 9.0,
-"a third or less": 0.0
+"middle": 5.5,
+"from": -3.5,
+"to": 7.5,
+"a third or less": 0.1
 },
 "total": {
-"middle": 5.75,
-"from": 1.0,
-"to": 7.5,
+"middle": 5.62,
+"from": -0.5,
+"to": 6.75,
 "a third or less": 0.0
 }
 },
@@ -61,16 +535,16 @@
 "before": "total",
 "what": "by lot",
 "level": {
-"middle": 5.5,
-"from": -1.5,
-"to": 7.5,
+"middle": 3.62,
+"from": -0.5,
+"to": 9.25,
 "a third or less": 0.0
 },
 "course": {
-"middle": 5.75,
-"from": -1.5,
-"to": 7.5,
-"a third or less": 0.0
+"middle": 5.12,
+"from": -7.75,
+"to": 6.75,
+"a third or less": 0.1
 }
 },
 {
@@ -78,14 +552,14 @@
 "before": "level",
 "what": "found",
 "course": {
-"middle": 0.5,
-"from": -1.5,
+"middle": 0.75,
+"from": -1.0,
 "to": 5.5,
 "a third or less": 0.0
 },
 "total": {
-"middle": 2.25,
-"from": -1.25,
+"middle": 3.0,
+"from": 2.25,
 "to": 5.5,
 "a third or less": 0.0
 }
@@ -95,15 +569,15 @@
 "before": "level",
 "what": "by lot",
 "course": {
-"middle": 2.0,
-"from": 0.0,
-"to": 7.0,
+"middle": 2.62,
+"from": -1.25,
+"to": 5.0,
 "a third or less": 0.0
 },
 "total": {
-"middle": 4.25,
-"from": 0.5,
-"to": 7.0,
+"middle": 3.5,
+"from": -1.25,
+"to": 6.75,
 "a third or less": 0.0
 }
 },
@@ -123,10 +597,10 @@
 "before": "course+total",
 "what": "by lot",
 "level": {
-"middle": 5.75,
-"from": 1.75,
-"to": 11.75,
-"a third or less": 0.0
+"middle": 6.38,
+"from": -4.0,
+"to": 12.5,
+"a third or less": 0.05
 }
 },
 {
@@ -134,10 +608,10 @@
 "before": "level+course",
 "what": "found",
 "total": {
-"middle": -6.25,
+"middle": -8.38,
 "from": -9.75,
-"to": 0.5,
-"a third or less": 0.75
+"to": -0.5,
+"a third or less": 0.95
 }
 },
 {
@@ -145,9 +619,9 @@
 "before": "level+course",
 "what": "by lot",
 "total": {
-"middle": 7.62,
-"from": -1.5,
-"to": 9.75,
+"middle": 6.5,
+"from": 2.25,
+"to": 9.25,
 "a third or less": 0.0
 }
 },
@@ -159,7 +633,7 @@
 "middle": -5.25,
 "from": -7.0,
 "to": -1.0,
-"a third or less": 0.9
+"a third or less": 0.85
 }
 },
 {
@@ -167,10 +641,56 @@
 "before": "level+total",
 "what": "by lot",
 "course": {
-"middle": 4.0,
-"from": -2.5,
-"to": 9.5,
-"a third or less": 0.05
+"middle": 4.62,
+"from": -1.5,
+"to": 9.0,
+"a third or less": 0.0
+}
+},
+{
+"setting": "own, once",
+"before": "root",
+"what": "found",
+"level": {
+"middle": -11.88,
+"from": -12.25,
+"to": -11.5,
+"a third or less": 1.0
+},
+"course": {
+"middle": -3.38,
+"from": -4.75,
+"to": -2.0,
+"a third or less": 1.0
+},
+"total": {
+"middle": -1.25,
+"from": -1.5,
+"to": -1.0,
+"a third or less": 0.0
+}
+},
+{
+"setting": "own, once",
+"before": "root",
+"what": "by lot",
+"level": {
+"middle": -6.0,
+"from": -9.25,
+"to": -4.5,
+"a third or less": 1.0
+},
+"course": {
+"middle": -1.75,
+"from": -3.25,
+"to": 0.0,
+"a third or less": 0.6
+},
+"total": {
+"middle": 1.5,
+"from": -0.75,
+"to": 1.5,
+"a third or less": 0.0
 }
 },
 {
@@ -178,9 +698,9 @@
 "before": "course",
 "what": "found",
 "level": {
-"middle": -5.0,
+"middle": -4.88,
 "from": -5.75,
-"to": -4.25,
+"to": -4.0,
 "a third or less": 1.0
 },
 "total": {
@@ -196,15 +716,15 @@
 "what": "by lot",
 "level": {
 "middle": 0.0,
-"from": -4.0,
-"to": 1.75,
-"a third or less": 0.25
+"from": -5.75,
+"to": 2.75,
+"a third or less": 0.3
 },
 "total": {
-"middle": 1.5,
-"from": -4.25,
+"middle": 2.0,
+"from": -1.25,
 "to": 3.75,
-"a third or less": 0.15
+"a third or less": 0.0
 }
 },
 {
@@ -212,9 +732,9 @@
 "before": "total",
 "what": "found",
 "level": {
-"middle": -0.5,
-"from": -0.5,
-"to": -0.5,
+"middle": 0.38,
+"from": 0.0,
+"to": 0.75,
 "a third or less": 0.0
 },
 "course": {
@@ -229,16 +749,16 @@
 "before": "total",
 "what": "by lot",
 "level": {
-"middle": 0.0,
-"from": -3.25,
-"to": 1.75,
-"a third or less": 0.3
+"middle": -0.75,
+"from": -2.25,
+"to": 3.75,
+"a third or less": 0.25
 },
 "course": {
-"middle": -0.88,
-"from": -5.25,
-"to": 2.25,
-"a third or less": 0.25
+"middle": -0.75,
+"from": -3.5,
+"to": 1.25,
+"a third or less": 0.35
 }
 },
 {
@@ -249,11 +769,11 @@
 "middle": -1.75,
 "from": -4.75,
 "to": -0.5,
-"a third or less": 0.6
+"a third or less": 0.7
 },
 "total": {
 "middle": 1.0,
-"from": 0.5,
+"from": 1.0,
 "to": 3.5,
 "a third or less": 0.0
 }
@@ -263,15 +783,15 @@
 "before": "level",
 "what": "by lot",
 "course": {
-"middle": 2.0,
-"from": -1.5,
-"to": 6.5,
+"middle": 1.62,
+"from": -0.5,
+"to": 2.25,
 "a third or less": 0.0
 },
 "total": {
-"middle": 3.75,
-"from": 1.75,
-"to": 6.5,
+"middle": 3.5,
+"from": 1.25,
+"to": 3.75,
 "a third or less": 0.0
 }
 },
@@ -291,10 +811,10 @@
 "before": "course+total",
 "what": "by lot",
 "level": {
-"middle": 0.62,
-"from": -3.0,
-"to": 3.25,
-"a third or less": 0.1
+"middle": 0.12,
+"from": -5.5,
+"to": 4.75,
+"a third or less": 0.2
 }
 },
 {
@@ -302,8 +822,8 @@
 "before": "level+course",
 "what": "found",
 "total": {
-"middle": -3.75,
-"from": -4.25,
+"middle": -3.88,
+"from": -4.0,
 "to": -2.25,
 "a third or less": 1.0
 }
@@ -313,9 +833,9 @@
 "before": "level+course",
 "what": "by lot",
 "total": {
-"middle": 3.88,
-"from": 0.75,
-"to": 6.0,
+"middle": 4.75,
+"from": 0.25,
+"to": 6.5,
 "a third or less": 0.0
 }
 },
@@ -335,10 +855,56 @@
 "before": "level+total",
 "what": "by lot",
 "course": {
-"middle": 0.12,
-"from": -3.0,
-"to": 4.0,
-"a third or less": 0.35
+"middle": 0.62,
+"from": -3.5,
+"to": 3.25,
+"a third or less": 0.1
+}
+},
+{
+"setting": "own, twelve times",
+"before": "root",
+"what": "found",
+"level": {
+"middle": -10.38,
+"from": -13.0,
+"to": -7.75,
+"a third or less": 1.0
+},
+"course": {
+"middle": 1.12,
+"from": 1.0,
+"to": 1.25,
+"a third or less": 0.0
+},
+"total": {
+"middle": 3.5,
+"from": 2.75,
+"to": 4.25,
+"a third or less": 0.0
+}
+},
+{
+"setting": "own, twelve times",
+"before": "root",
+"what": "by lot",
+"level": {
+"middle": -6.38,
+"from": -9.75,
+"to": -0.25,
+"a third or less": 0.95
+},
+"course": {
+"middle": 1.75,
+"from": -1.0,
+"to": 5.75,
+"a third or less": 0.0
+},
+"total": {
+"middle": 4.0,
+"from": 0.75,
+"to": 5.75,
+"a third or less": 0.0
 }
 },
 {
@@ -363,15 +929,15 @@
 "before": "course",
 "what": "by lot",
 "level": {
-"middle": 7.0,
-"from": 0.0,
+"middle": 8.25,
+"from": -7.75,
 "to": 10.25,
-"a third or less": 0.0
+"a third or less": 0.05
 },
 "total": {
-"middle": 7.62,
+"middle": 7.75,
 "from": 0.0,
-"to": 8.0,
+"to": 8.75,
 "a third or less": 0.0
 }
 },
@@ -397,16 +963,16 @@
 "before": "total",
 "what": "by lot",
 "level": {
-"middle": 6.75,
-"from": -4.0,
+"middle": 7.75,
+"from": 1.5,
 "to": 10.25,
-"a third or less": 0.1
+"a third or less": 0.0
 },
 "course": {
 "middle": 7.75,
-"from": -3.5,
-"to": 8.75,
-"a third or less": 0.05
+"from": 0.75,
+"to": 8.0,
+"a third or less": 0.0
 }
 },
 {
@@ -420,7 +986,7 @@
 "a third or less": 0.0
 },
 "total": {
-"middle": 5.25,
+"middle": 4.5,
 "from": 3.75,
 "to": 7.0,
 "a third or less": 0.0
@@ -431,14 +997,14 @@
 "before": "level",
 "what": "by lot",
 "course": {
-"middle": 4.75,
-"from": 2.0,
-"to": 6.75,
+"middle": 3.75,
+"from": 0.5,
+"to": 8.25,
 "a third or less": 0.0
 },
 "total": {
-"middle": 5.88,
-"from": 3.5,
+"middle": 6.5,
+"from": 3.75,
 "to": 8.25,
 "a third or less": 0.0
 }
@@ -459,9 +1025,9 @@
 "before": "course+total",
 "what": "by lot",
 "level": {
-"middle": 11.12,
-"from": 2.25,
-"to": 13.5,
+"middle": 11.62,
+"from": 4.75,
+"to": 15.0,
 "a third or less": 0.0
 }
 },
@@ -470,10 +1036,10 @@
 "before": "level+course",
 "what": "found",
 "total": {
-"middle": -0.38,
+"middle": -0.75,
 "from": -4.25,
 "to": 1.25,
-"a third or less": 0.3
+"a third or less": 0.4
 }
 },
 {
@@ -481,9 +1047,9 @@
 "before": "level+course",
 "what": "by lot",
 "total": {
-"middle": 9.38,
-"from": 4.75,
-"to": 12.0,
+"middle": 8.5,
+"from": -0.5,
+"to": 11.0,
 "a third or less": 0.0
 }
 },
@@ -493,7 +1059,7 @@
 "what": "found",
 "course": {
 "middle": -3.75,
-"from": -8.0,
+"from": -9.75,
 "to": -3.5,
 "a third or less": 1.0
 }
@@ -503,178 +1069,56 @@
 "before": "level+total",
 "what": "by lot",
 "course": {
-"middle": 6.12,
-"from": -1.75,
-"to": 11.25,
-"a third or less": 0.05
-}
-},
-{
-"setting": "open",
-"before": "course",
-"what": "found",
-"level": {
-"middle": -2.75,
-"from": -2.75,
-"to": -2.75,
-"a third or less": 1.0
-},
-"total": {
-"middle": -2.75,
-"from": -2.75,
-"to": -2.75,
-"a third or less": 1.0
-}
-},
-{
-"setting": "open",
-"before": "course",
-"what": "by lot",
-"level": {
-"middle": 1.88,
+"middle": 6.75,
 "from": 0.0,
-"to": 2.0,
+"to": 12.0,
 "a third or less": 0.0
-},
-"total": {
-"middle": 1.88,
-"from": -3.0,
-"to": 2.0,
-"a third or less": 0.05
 }
 },
 {
-"setting": "open",
-"before": "total",
+"setting": "open and own",
+"before": "root",
 "what": "found",
 "level": {
-"middle": -2.75,
-"from": -2.75,
-"to": -2.75,
-"a third or less": 1.0
-},
-"course": {
-"middle": -7.5,
-"from": -7.5,
+"middle": -9.25,
+"from": -11.0,
 "to": -7.5,
 "a third or less": 1.0
+},
+"course": {
+"middle": -0.25,
+"from": -0.25,
+"to": -0.25,
+"a third or less": 0.0
+},
+"total": {
+"middle": -0.25,
+"from": -0.25,
+"to": -0.25,
+"a third or less": 0.0
 }
 },
 {
-"setting": "open",
-"before": "total",
+"setting": "open and own",
+"before": "root",
 "what": "by lot",
 "level": {
-"middle": 1.75,
-"from": -2.75,
-"to": 2.0,
-"a third or less": 0.05
+"middle": -6.0,
+"from": -9.25,
+"to": -1.25,
+"a third or less": 0.9
 },
 "course": {
-"middle": 1.75,
-"from": -2.75,
-"to": 2.0,
-"a third or less": 0.05
-}
-},
-{
-"setting": "open",
-"before": "level",
-"what": "found",
-"course": {
-"middle": 1.75,
-"from": 1.75,
-"to": 1.75,
+"middle": 0.75,
+"from": -1.5,
+"to": 4.5,
 "a third or less": 0.0
 },
 "total": {
-"middle": 1.75,
-"from": 1.75,
-"to": 1.75,
+"middle": 3.0,
+"from": 1.5,
+"to": 4.5,
 "a third or less": 0.0
-}
-},
-{
-"setting": "open",
-"before": "level",
-"what": "by lot",
-"course": {
-"middle": 1.75,
-"from": 0.0,
-"to": 1.75,
-"a third or less": 0.0
-},
-"total": {
-"middle": 1.75,
-"from": 0.0,
-"to": 1.75,
-"a third or less": 0.0
-}
-},
-{
-"setting": "open",
-"before": "course+total",
-"what": "found",
-"level": {
-"middle": -2.75,
-"from": -2.75,
-"to": -2.75,
-"a third or less": 1.0
-}
-},
-{
-"setting": "open",
-"before": "course+total",
-"what": "by lot",
-"level": {
-"middle": 2.0,
-"from": -2.75,
-"to": 2.0,
-"a third or less": 0.1
-}
-},
-{
-"setting": "open",
-"before": "level+course",
-"what": "found",
-"total": {
-"middle": -2.75,
-"from": -2.75,
-"to": -2.75,
-"a third or less": 1.0
-}
-},
-{
-"setting": "open",
-"before": "level+course",
-"what": "by lot",
-"total": {
-"middle": 2.0,
-"from": -3.0,
-"to": 2.0,
-"a third or less": 0.05
-}
-},
-{
-"setting": "open",
-"before": "level+total",
-"what": "found",
-"course": {
-"middle": -7.5,
-"from": -7.5,
-"to": -7.5,
-"a third or less": 1.0
-}
-},
-{
-"setting": "open",
-"before": "level+total",
-"what": "by lot",
-"course": {
-"middle": 2.0,
-"from": -3.0,
-"to": 2.0,
-"a third or less": 0.15
 }
 },
 {
@@ -699,16 +1143,16 @@
 "before": "course",
 "what": "by lot",
 "level": {
-"middle": 4.38,
-"from": -2.75,
-"to": 7.25,
-"a third or less": 0.05
+"middle": 2.38,
+"from": -1.75,
+"to": 7.5,
+"a third or less": 0.1
 },
 "total": {
-"middle": 4.75,
-"from": 0.0,
-"to": 7.25,
-"a third or less": 0.0
+"middle": 5.12,
+"from": -3.5,
+"to": 7.5,
+"a third or less": 0.05
 }
 },
 {
@@ -733,16 +1177,16 @@
 "before": "total",
 "what": "by lot",
 "level": {
-"middle": 5.0,
-"from": -2.75,
-"to": 9.0,
-"a third or less": 0.05
+"middle": 4.25,
+"from": -0.5,
+"to": 7.5,
+"a third or less": 0.0
 },
 "course": {
-"middle": 4.25,
-"from": -1.5,
+"middle": 3.38,
+"from": -2.5,
 "to": 6.75,
-"a third or less": 0.0
+"a third or less": 0.05
 }
 },
 {
@@ -767,14 +1211,14 @@
 "before": "level",
 "what": "by lot",
 "course": {
-"middle": 1.5,
-"from": -1.0,
-"to": 6.75,
+"middle": 3.38,
+"from": 0.25,
+"to": 7.0,
 "a third or less": 0.0
 },
 "total": {
-"middle": 5.0,
-"from": 2.25,
+"middle": 5.12,
+"from": 3.0,
 "to": 6.75,
 "a third or less": 0.0
 }
@@ -795,10 +1239,10 @@
 "before": "course+total",
 "what": "by lot",
 "level": {
-"middle": 4.62,
-"from": -0.75,
-"to": 11.25,
-"a third or less": 0.0
+"middle": 6.25,
+"from": -2.75,
+"to": 12.25,
+"a third or less": 0.05
 }
 },
 {
@@ -806,7 +1250,7 @@
 "before": "level+course",
 "what": "found",
 "total": {
-"middle": -4.62,
+"middle": -4.5,
 "from": -5.75,
 "to": -4.5,
 "a third or less": 1.0
@@ -817,9 +1261,9 @@
 "before": "level+course",
 "what": "by lot",
 "total": {
-"middle": 7.12,
-"from": 1.0,
-"to": 9.5,
+"middle": 7.62,
+"from": 4.0,
+"to": 9.75,
 "a third or less": 0.0
 }
 },
@@ -828,8 +1272,8 @@
 "before": "level+total",
 "what": "found",
 "course": {
-"middle": -8.12,
-"from": -12.25,
+"middle": -7.88,
+"from": -11.75,
 "to": -6.5,
 "a third or less": 1.0
 }
@@ -839,9 +1283,9 @@
 "before": "level+total",
 "what": "by lot",
 "course": {
-"middle": 5.62,
-"from": 0.25,
-"to": 9.5,
+"middle": 4.25,
+"from": -0.5,
+"to": 8.0,
 "a third or less": 0.0
 }
 }

@@ -1,0 +1,74 @@
+name: RSI-14 by hand
+
+# The prices of the step by hand (rsi14/byhand/PROTOCOL.md) on GitHub-hosted runners, one arm a job. Triggered by a push to a branch named rsi14/run-prices*; which arms there are is written in rsi14/byhand/arms.json on that
+# branch, and the rested chain that they ask lies there in rsi14/byhand/minds/. Nothing is written back to the repository: a result enters it only by a commit.
+on:
+  push:
+    branches:
+      - "rsi14/run-prices*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rsi14-byhand-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  OPENBLAS_NUM_THREADS: "1"
+  OMP_NUM_THREADS: "1"
+
+jobs:
+  plan:
+    name: Read the arms
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      arms: ${{ steps.plan.outputs.arms }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        run: |
+          python3 - <<'PY'
+          import json, os, re
+
+          arms = json.load(open("rsi14/byhand/arms.json"))
+          for a in arms:
+              if set(a) != {"n", "before", "setting", "lot", "kind", "seed"} or not re.fullmatch(r"[a-z+]+", a["before"]) or not re.fullmatch(r"[a-z ,]+", a["setting"]) or a["kind"] not in ("level", "course", "total") or not all(isinstance(a[k], int) for k in ("n", "lot", "seed")):
+                  raise SystemExit(f"not an arm: {a}")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write(f"arms={json.dumps(arms)}\n")
+          print(len(arms), "arms")
+          PY
+
+  arm:
+    name: ${{ matrix.arm.n }} ${{ matrix.arm.kind }} after ${{ matrix.arm.before }}, ${{ matrix.arm.setting }}, ${{ matrix.arm.lot }}, draw ${{ matrix.arm.seed }}
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        arm: ${{ fromJson(needs.plan.outputs.arms) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install numpy==2.5.3
+      - run: mkdir -p kept out && xz -dc rsi14/byhand/minds/wide_2.pkl.xz | gzip -1 > kept/wide_2.pkl.gz
+      - run: python -u -W ignore -m rsi14.byhand.price arms wide_2 "$BEFORE" "$SETTING" "$LOT" out/arm_$N.jsonl "$KIND" "$SEED"
+        env:
+          RSI14_KEEP: kept
+          N: ${{ matrix.arm.n }}
+          BEFORE: ${{ matrix.arm.before }}
+          SETTING: ${{ matrix.arm.setting }}
+          LOT: ${{ matrix.arm.lot }}
+          KIND: ${{ matrix.arm.kind }}
+          SEED: ${{ matrix.arm.seed }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rsi14-byhand-${{ matrix.arm.n }}
+          path: out
+          retention-days: 90

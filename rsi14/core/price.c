@@ -61,6 +61,14 @@ int act_values(const Law *law, const Mind *mind, const double *lo, const double 
     NCHANGE = 1; CHANGE[0].act = *act; CHANGE[0].first.loop = -1; memset(g, 0, sizeof *g); g->kind = 5; g->up = &root; g->i = i; g->place = j; g->how = 0; g->from = -1; g->last = take(I, sizeof(Last)); ALL g->last->lx[r] = NAN;
     I->spent = 0; I->left = 1LL << 40; value_of(I, g, I->col, g_, e); int spent = (int)I->spent; for (int k = 0; k < d; k++) memcpy(x + R * k, I->col[k], sizeof(Row)); end(I); NOW = 0; return spent;
 }
+/* which terms belong together along variable i of a question (the number of them, then their codes), with the limits as they stand */
+int terms_on(const Law *law, const Mind *mind, const double *lo, const double *hi, uint64_t seed, int i, int *out) {
+    Inq *I = begin(law, 1LL << 40); if (!I) return -1; I->lo = lo; I->hi = hi; I->mind = mind; int d = law->d; NOW = I; FREE = 0; WANT = R;
+    uint64_t z = seed; for (int k = 0; k < 4; k++) { z += 0x9E3779B97F4A7C15ULL; uint64_t v = z; v = (v ^ (v >> 30)) * 0xBF58476D1CE4E5B9ULL; v = (v ^ (v >> 27)) * 0x94D049BB133111EBULL; I->rng[k] = v ^ (v >> 31); }
+    for (int b = 0; b <= BLOCKS; b++) { Row *t = take(I, d * sizeof(Row)); for (int k = 0; k < d; k++) ALL t[k][r] = lo[k] + (hi[k] - lo[k]) * unit(I); if (b < BLOCKS) I->X[b] = t; else I->Y = t; }
+    for (int k = 0; k < d; k++) I->col[k] = I->X[0][k];
+    Question root = {0, 0, 0, 0, 0, -1}; int *rel = take(I, d * sizeof(int)); for (int k = 0; k < d; k++) rel[k] = k; I->left = 1LL << 40; I->spent = 0; look_terms(I, &root, rel, d, i, 1); for (int k = 0; k < 12; k++) out[k] = CLOSED[k]; int n = CLOSED[0]; end(I); NOW = 0; return n;
+}
 long long said_sizeof(void) { return (long long)sizeof(Spoken); } long long prog_sizeof(void) { return (long long)sizeof(Prog); }
 /* many acts on one question: program k (way, start, body) for the variables i, j of `pair`; ends and units of each. Returns how many were tried */
 long acts_try(const Law *law, const Mind *mind, const double *lo, const double *hi, long long purse, uint64_t seed, Spell sp, const void *bag, const int *prog, const int *pair, long m, signed char *ends, int *units) {
@@ -80,4 +88,23 @@ long symbols_try(const Spoken *s, int d, const double *x, const double *want, in
         ALL if (isfinite(want[r])) { if (isfinite(y[r]) && fabs(y[r] - want[r]) <= near_ * fabs(want[r])) good++; else bad++; } right[k] = (signed char)(good - bad); units[k] = ops + rounds * (turns + q.body.n);
     }
     ROUGHLY = 0; end(I); NOW = 0; free(col); free(v); free(hangs); return m;
+}
+/* Symbols on a relation that a look found along variable i of a question, with the limits as they stand: F(z) is what the relation says with z in the place of the quantity (nothing, if z is the quantity), w the variable along which was
+ * looked; v stands for nothing, and programs that name it are not tried. out: terms of the relation (0: none closes), the highest power, the units of the look. right[k]: rows of the line on which program k says the quantity, less the others */
+typedef struct { int m; const double *x; } Related;
+static void relation_(void *who, const double *one, const double *two, double *y, double *e) {
+    (void)two; const Related *p = who; ALL { double v = 0, size = 0; for (int k = 0; k < p->m; k++) { double t = LINE_C[k] * term_f(F_OF(LINE_S[k]), p->x[r]) * raised_to(one[r], B_OF(LINE_S[k])); v += t; size += fabs(t); } y[r] = v; e[r] = 2e-16 * size; }
+}
+long relation_try(const Law *law, const Mind *mind, const double *lo, const double *hi, uint64_t seed, int i, Spell sp, const void *bag, const int *prog, long m, double near_, long long *out, signed char *right, int *units) {
+    Inq *I = begin(law, 1LL << 40); if (!I) return -1; I->lo = lo; I->hi = hi; I->mind = mind; int d = law->d; NOW = I; FREE = 0; WANT = R;
+    uint64_t z = seed; for (int k = 0; k < 4; k++) { z += 0x9E3779B97F4A7C15ULL; uint64_t v = z; v = (v ^ (v >> 30)) * 0xBF58476D1CE4E5B9ULL; v = (v ^ (v >> 27)) * 0x94D049BB133111EBULL; I->rng[k] = v ^ (v >> 31); }
+    for (int b = 0; b <= BLOCKS; b++) { Row *t = take(I, d * sizeof(Row)); for (int k = 0; k < d; k++) ALL t[k][r] = lo[k] + (hi[k] - lo[k]) * unit(I); if (b < BLOCKS) I->X[b] = t; else I->Y = t; }
+    for (int k = 0; k < d; k++) I->col[k] = I->X[0][k];
+    Question root = {0, 0, 0, 0, 0, -1}; int *rel = take(I, d * sizeof(int)); for (int k = 0; k < d; k++) rel[k] = k; I->left = 1LL << 40; I->spent = 0; look_terms(I, &root, rel, d, i, 1);
+    int high = 0; for (int k = 0; k < ON_LINE; k++) high = high > B_OF(LINE_S[k]) ? high : B_OF(LINE_S[k]); out[0] = ON_LINE; out[1] = high; out[2] = I->spent; Row x, want; memcpy(x, LINE_X, sizeof x); memcpy(want, LINE_Y, sizeof want); Related who = {ON_LINE, x};
+    if (ON_LINE) for (long k = 0; k < m; k++) {
+        Prog q; right[k] = -128; units[k] = 0; if (!prog_of(sp, bag, prog + 3 * k, &q) || prog_names_v(&q)) continue;
+        Row y, off; int rounds = prog_value(&q, x, 0, relation_, &who, y, off, 0), good = 0, bad = 0; ALL { if (isfinite(y[r]) && fabs(y[r] - want[r]) <= near_ * fabs(want[r])) good++; else bad++; } right[k] = (signed char)(good - bad); units[k] = rounds * (3 * ON_LINE + q.body.n);
+    }
+    end(I); NOW = 0; return ON_LINE ? m : 0;
 }

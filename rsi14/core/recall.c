@@ -57,6 +57,9 @@ static int flat_tree(Flat *z, const Tree *t, int root, const int *env, int x, in
         if (o == T_X) at[i] = x >= 0 ? (t->a[i] ? y : x) : flat_var(z, env, t->a[i]);
         else if (o == T_G) at[i] = G; else if (o == T_P) at[i] = part ? part[t->a[i]] : -1;
         else if (o == T_NUM) at[i] = flat_put(z, T_NUM, 0, 0, t->num[2 * i]);
+#ifdef PERFECT
+        else if (o == T_HOLD || o == T_ROOT) at[i] = -1;             /* no formula in the old symbols */
+#endif
         else if (o == T_LINE) at[i] = flat_put(z, ADD, flat_put(z, MUL, flat_put(z, T_NUM, 0, 0, t->num[2 * i]), at[t->a[i]], 0), flat_put(z, T_NUM, 0, 0, t->num[2 * i + 1]), 0);
         else { int p = o >= NEG ? at[t->a[i]] : 0, q = o >= ADD ? at[t->b[i]] : 0; at[i] = p < 0 || q < 0 ? -1 : flat_put(z, o, p, q, 0); }
     }

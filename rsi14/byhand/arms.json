@@ -1,0 +1,538 @@
+[
+{
+"n": 1,
+"before": "nothing",
+"setting": "open",
+"lot": 0,
+"kind": "course",
+"seed": 1
+},
+{
+"n": 2,
+"before": "nothing",
+"setting": "open",
+"lot": 0,
+"kind": "total",
+"seed": 1
+},
+{
+"n": 3,
+"before": "nothing",
+"setting": "open",
+"lot": 0,
+"kind": "level",
+"seed": 1
+},
+{
+"n": 4,
+"before": "nothing",
+"setting": "open",
+"lot": 0,
+"kind": "course",
+"seed": 2
+},
+{
+"n": 5,
+"before": "nothing",
+"setting": "open",
+"lot": 0,
+"kind": "total",
+"seed": 2
+},
+{
+"n": 6,
+"before": "nothing",
+"setting": "open",
+"lot": 0,
+"kind": "level",
+"seed": 2
+},
+{
+"n": 7,
+"before": "root",
+"setting": "open",
+"lot": 0,
+"kind": "course",
+"seed": 1
+},
+{
+"n": 8,
+"before": "root",
+"setting": "open",
+"lot": 0,
+"kind": "total",
+"seed": 1
+},
+{
+"n": 9,
+"before": "root",
+"setting": "open",
+"lot": 0,
+"kind": "level",
+"seed": 1
+},
+{
+"n": 10,
+"before": "root",
+"setting": "open",
+"lot": 0,
+"kind": "course",
+"seed": 2
+},
+{
+"n": 11,
+"before": "root",
+"setting": "open",
+"lot": 0,
+"kind": "total",
+"seed": 2
+},
+{
+"n": 12,
+"before": "root",
+"setting": "open",
+"lot": 0,
+"kind": "level",
+"seed": 2
+},
+{
+"n": 13,
+"before": "root+level",
+"setting": "open",
+"lot": 0,
+"kind": "course",
+"seed": 1
+},
+{
+"n": 14,
+"before": "root+level",
+"setting": "open",
+"lot": 0,
+"kind": "total",
+"seed": 1
+},
+{
+"n": 15,
+"before": "root+level+course",
+"setting": "open",
+"lot": 0,
+"kind": "total",
+"seed": 1
+},
+{
+"n": 16,
+"before": "root+level+total",
+"setting": "open",
+"lot": 0,
+"kind": "course",
+"seed": 1
+},
+{
+"n": 17,
+"before": "course",
+"setting": "open",
+"lot": 0,
+"kind": "level",
+"seed": 1
+},
+{
+"n": 18,
+"before": "course",
+"setting": "open",
+"lot": 0,
+"kind": "total",
+"seed": 1
+},
+{
+"n": 19,
+"before": "course",
+"setting": "open",
+"lot": 1,
+"kind": "level",
+"seed": 1
+},
+{
+"n": 20,
+"before": "course",
+"setting": "open",
+"lot": 1,
+"kind": "total",
+"seed": 1
+},
+{
+"n": 21,
+"before": "total",
+"setting": "open",
+"lot": 0,
+"kind": "level",
+"seed": 1
+},
+{
+"n": 22,
+"before": "total",
+"setting": "open",
+"lot": 0,
+"kind": "course",
+"seed": 1
+},
+{
+"n": 23,
+"before": "total",
+"setting": "open",
+"lot": 2,
+"kind": "level",
+"seed": 1
+},
+{
+"n": 24,
+"before": "total",
+"setting": "open",
+"lot": 2,
+"kind": "course",
+"seed": 1
+},
+{
+"n": 25,
+"before": "level",
+"setting": "open",
+"lot": 0,
+"kind": "course",
+"seed": 1
+},
+{
+"n": 26,
+"before": "level",
+"setting": "open",
+"lot": 0,
+"kind": "total",
+"seed": 1
+},
+{
+"n": 27,
+"before": "level",
+"setting": "open",
+"lot": 1,
+"kind": "course",
+"seed": 1
+},
+{
+"n": 28,
+"before": "level",
+"setting": "open",
+"lot": 1,
+"kind": "total",
+"seed": 1
+},
+{
+"n": 29,
+"before": "root",
+"setting": "open",
+"lot": 1,
+"kind": "course",
+"seed": 1
+},
+{
+"n": 30,
+"before": "root",
+"setting": "open",
+"lot": 1,
+"kind": "total",
+"seed": 1
+},
+{
+"n": 31,
+"before": "root",
+"setting": "open",
+"lot": 1,
+"kind": "level",
+"seed": 1
+},
+{
+"n": 32,
+"before": "root",
+"setting": "two pieces",
+"lot": 1,
+"kind": "course",
+"seed": 1
+},
+{
+"n": 33,
+"before": "root",
+"setting": "two pieces",
+"lot": 1,
+"kind": "total",
+"seed": 1
+},
+{
+"n": 34,
+"before": "course",
+"setting": "two pieces",
+"lot": 0,
+"kind": "level",
+"seed": 1
+},
+{
+"n": 35,
+"before": "course",
+"setting": "two pieces",
+"lot": 1,
+"kind": "level",
+"seed": 1
+},
+{
+"n": 36,
+"before": "total",
+"setting": "two pieces",
+"lot": 0,
+"kind": "level",
+"seed": 1
+},
+{
+"n": 37,
+"before": "total",
+"setting": "two pieces",
+"lot": 2,
+"kind": "level",
+"seed": 1
+},
+{
+"n": 38,
+"before": "level",
+"setting": "two pieces",
+"lot": 0,
+"kind": "course",
+"seed": 1
+},
+{
+"n": 39,
+"before": "level",
+"setting": "two pieces",
+"lot": 0,
+"kind": "total",
+"seed": 1
+},
+{
+"n": 40,
+"before": "level",
+"setting": "two pieces",
+"lot": 2,
+"kind": "course",
+"seed": 1
+},
+{
+"n": 41,
+"before": "level",
+"setting": "two pieces",
+"lot": 2,
+"kind": "total",
+"seed": 1
+},
+{
+"n": 42,
+"before": "course+total",
+"setting": "open",
+"lot": 0,
+"kind": "level",
+"seed": 1
+},
+{
+"n": 43,
+"before": "course+total",
+"setting": "open",
+"lot": 1,
+"kind": "level",
+"seed": 1
+},
+{
+"n": 44,
+"before": "course+total",
+"setting": "open",
+"lot": 2,
+"kind": "level",
+"seed": 1
+},
+{
+"n": 45,
+"before": "course+total",
+"setting": "open",
+"lot": 3,
+"kind": "level",
+"seed": 1
+},
+{
+"n": 46,
+"before": "level+total",
+"setting": "open",
+"lot": 0,
+"kind": "course",
+"seed": 1
+},
+{
+"n": 47,
+"before": "level+total",
+"setting": "open",
+"lot": 1,
+"kind": "course",
+"seed": 1
+},
+{
+"n": 48,
+"before": "level+course",
+"setting": "open",
+"lot": 0,
+"kind": "total",
+"seed": 1
+},
+{
+"n": 49,
+"before": "level+course",
+"setting": "open",
+"lot": 1,
+"kind": "total",
+"seed": 1
+},
+{
+"n": 50,
+"before": "nothing",
+"setting": "open",
+"lot": 0,
+"kind": "course",
+"seed": 3
+},
+{
+"n": 51,
+"before": "nothing",
+"setting": "open",
+"lot": 0,
+"kind": "total",
+"seed": 3
+},
+{
+"n": 52,
+"before": "nothing",
+"setting": "open",
+"lot": 0,
+"kind": "level",
+"seed": 3
+},
+{
+"n": 53,
+"before": "root",
+"setting": "open",
+"lot": 0,
+"kind": "course",
+"seed": 3
+},
+{
+"n": 54,
+"before": "root",
+"setting": "open",
+"lot": 0,
+"kind": "total",
+"seed": 3
+},
+{
+"n": 55,
+"before": "root",
+"setting": "open",
+"lot": 0,
+"kind": "level",
+"seed": 3
+},
+{
+"n": 56,
+"before": "root+level",
+"setting": "open",
+"lot": 1,
+"kind": "course",
+"seed": 1
+},
+{
+"n": 57,
+"before": "root+level",
+"setting": "open",
+"lot": 1,
+"kind": "total",
+"seed": 1
+},
+{
+"n": 58,
+"before": "root+level+course",
+"setting": "open",
+"lot": 1,
+"kind": "total",
+"seed": 1
+},
+{
+"n": 59,
+"before": "level",
+"setting": "open",
+"lot": 2,
+"kind": "course",
+"seed": 1
+},
+{
+"n": 60,
+"before": "level",
+"setting": "open",
+"lot": 2,
+"kind": "total",
+"seed": 1
+},
+{
+"n": 61,
+"before": "level",
+"setting": "open",
+"lot": 3,
+"kind": "course",
+"seed": 1
+},
+{
+"n": 62,
+"before": "level",
+"setting": "open",
+"lot": 3,
+"kind": "total",
+"seed": 1
+},
+{
+"n": 63,
+"before": "root",
+"setting": "own",
+"lot": 0,
+"kind": "course",
+"seed": 1
+},
+{
+"n": 64,
+"before": "root",
+"setting": "own",
+"lot": 0,
+"kind": "total",
+"seed": 1
+},
+{
+"n": 65,
+"before": "course",
+"setting": "own",
+"lot": 0,
+"kind": "level",
+"seed": 1
+},
+{
+"n": 66,
+"before": "total",
+"setting": "own",
+"lot": 0,
+"kind": "level",
+"seed": 1
+},
+{
+"n": 67,
+"before": "level",
+"setting": "own",
+"lot": 0,
+"kind": "course",
+"seed": 1
+}
+]

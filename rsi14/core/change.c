@@ -52,7 +52,7 @@ static void body_value(const Body *b, const double *z, const double *s, const do
 /* "Until z stays" for a body that adds something to z: where body(z) - z is nothing. Looked for on both sides of nothing: first to where the body says, then by the false position (through three values, if there are), and as soon as
  * the place lies between two values never outside of them, and never where there is no value. How far a step goes is measured by the logarithm of how large z is */
 #define WARP(u) ((u) < 0 ? -log1p(-1e3 * (u)) : log1p(1e3 * (u)))
-#define BACK(x) ((x) < 0 ? -1e-3 * expm1(-(x)) : 1e-3 * expm1(x))
+#define UNWARP(x) ((x) < 0 ? -1e-3 * expm1(-(x)) : 1e-3 * expm1(x))
 static int until_adds(const Prog *p, const double *w, const double *v, Given *f, void *who, const double *start, double *out, double *off, Last *last_) {
     Row z, s, h, y, e, x, x1, z1, g1, z2, g2, below_, above_, slope, move, before, walla, wallb; signed char state[R], sides[R], points[R], bad[R], warm[R]; int left = 0; double rounds = 0;      /* state 0: looked for, 1: found, 2: lost; sides: 1 below seen, 2 above seen; slope: in z */
     ALL { s[r] = 0; h[r] = 0.0625; out[r] = NAN; off[r] = INFINITY; sides[r] = points[r] = bad[r] = warm[r] = 0; slope[r] = move[r] = 0; before[r] = 1e300; walla[r] = -INFINITY; wallb[r] = INFINITY; x1[r] = z1[r] = g1[r] = z2[r] = g2[r] = below_[r] = above_[r] = 0;
@@ -64,7 +64,7 @@ static int until_adds(const Prog *p, const double *w, const double *v, Given *f,
             double g = y[r] - z[r], at = x[r], to;
             if (!isfinite(g)) {                                  /* no value here: from the start again, or half the way back */
                 if (!points[r]) { if (warm[r]) { warm[r] = 0; slope[r] = 0; z[r] = start[r]; x[r] = WARP(z[r]); } else { state[r] = 2; left--; } continue; }
-                if (++bad[r] > 12) { state[r] = 2; left--; continue; } if (at > x1[r]) wallb[r] = fmin(wallb[r], at); else walla[r] = fmax(walla[r], at); x[r] = 0.5 * (at + x1[r]); z[r] = BACK(x[r]); continue;
+                if (++bad[r] > 12) { state[r] = 2; left--; continue; } if (at > x1[r]) wallb[r] = fmin(wallb[r], at); else walla[r] = fmax(walla[r], at); x[r] = 0.5 * (at + x1[r]); z[r] = UNWARP(x[r]); continue;
             }
             double m = points[r] && z[r] != z1[r] ? (g - g1[r]) / (z[r] - z1[r]) : 0; if (m != 0 && isfinite(m)) slope[r] = m;
             double dz = slope[r] != 0 ? -g / slope[r] : y[r] - z[r];
@@ -81,11 +81,39 @@ static int until_adds(const Prog *p, const double *w, const double *v, Given *f,
                 double most = points[r] ? fmin(8, fmax(2, 3 * fabs(move[r]))) : warm[r] ? 4 : 2.5; if (fabs(step) > most) step = step < 0 ? -most : most; if (!(fabs(step) > 1e-9)) step = step < 0 ? -0.1 : 0.1;
                 if (at + step >= wallb[r]) step = 0.5 * (wallb[r] - at); if (at + step <= walla[r]) step = 0.5 * (walla[r] - at);
             }
-            z2[r] = z1[r]; g2[r] = g1[r]; x1[r] = at; z1[r] = z[r]; g1[r] = g; if (points[r] < 2) points[r]++; before[r] = sides[r] == 3 && move[r] != 0 ? fabs(move[r]) : 1e300; move[r] = step; x[r] = at + step; z[r] = step == to - at ? z[r] + dz : BACK(x[r]);
+            z2[r] = z1[r]; g2[r] = g1[r]; x1[r] = at; z1[r] = z[r]; g1[r] = g; if (points[r] < 2) points[r]++; before[r] = sides[r] == 3 && move[r] != 0 ? fabs(move[r]) : 1e300; move[r] = step; x[r] = at + step; z[r] = step == to - at ? z[r] + dz : UNWARP(x[r]);
             if (fabs(x[r]) > 60) { state[r] = 2; left--; }
         }
     }
     return (int)ceil(rounds);
+}
+/* "The value at which this expression is nothing", for a relation between terms with powers of Q (E(z): the sum of m sums, each times its power of z): UNTIL z stays, from 1: z + E(z). The place nearest to 1 is looked for both ways at
+ * once, in steps that grow, until E changes its sign between two of them; from then on between the two. Every time that E is worked out takes 3 m operations */
+static long long ROOTS[2]; void roots_used(long long *out) { memcpy(out, ROOTS, sizeof ROOTS); }
+static double nothing_at(int m, const double *const *s, const int *b, int r, double z, double *slope) { double e = 0, d = 0; for (int k = 0; k < m; k++) { double t = s[k][r] * raised_to(z, b[k]); e += t; d += b[k] * t; } if (slope) *slope = d / z; return e; }
+static void root_of(int m, const double *const *s, const int *b, double *out) {
+    long long times = 0; int ok = 0; ALL { double t = 0; for (int k = 0; k < m; k++) t += s[k][r]; ok += isfinite(t); }
+    ALL {
+        out[r] = NAN; double first = nothing_at(m, s, b, r, 1, 0); times++; if (!isfinite(first)) continue; if (first == 0) { out[r] = 1; continue; }
+        double a = 1, fa = first, c = 1, fc = first, lo = 0, hi = 0, fl = 0, fh = 0, step = 1.25;
+        for (int k = 0; k < 14; k++) {
+            double u = a * step, fu = nothing_at(m, s, b, r, u, 0); times++; if (fu * fa <= 0) { lo = a; fl = fa; hi = u; fh = fu; break; } a = u; fa = fu;
+            double d = c / step, fd = nothing_at(m, s, b, r, d, 0); times++; if (fd * fc <= 0) { lo = d; fl = fd; hi = c; fh = fc; break; } c = d; fc = fd;
+            step *= 1.25;
+        }
+        if (!hi) continue;
+        int side = 0; double z = lo;
+        for (int k = 0; k < 60; k++) {
+            if (fl == 0) { z = lo; break; } if (fh == 0) { z = hi; break; }
+            z = k > 24 ? 0.5 * (lo + hi) : (lo * fh - hi * fl) / (fh - fl); if (!(z > lo && z < hi)) z = 0.5 * (lo + hi);
+            double d, f = nothing_at(m, s, b, r, z, &d), n = d != 0 ? z - f / d : z; times++; if (f == 0) break;
+            if (n > lo && n < hi && fabs(n - z) < 1e-9 * z) { z = n; break; }
+            if ((f > 0) == (fl > 0)) { lo = z; fl = f; if (side == 1) fh *= 0.5; side = 1; } else { hi = z; fh = f; if (side == -1) fl *= 0.5; side = -1; }
+            if (hi - lo < 4e-16 * hi) break;
+        }
+        out[r] = z;
+    }
+    (void)ok; ROOTS[0]++; ROOTS[1] += times / R + 1; if (NOW) pay(NOW, 4 + 3 * m * (times / R + 1));
 }
 /* what a program says; returns the rounds that it took */
 static int prog_value(const Prog *p, const double *w, const double *v, Given *f, void *who, double *out, double *off, Last *last_) {
