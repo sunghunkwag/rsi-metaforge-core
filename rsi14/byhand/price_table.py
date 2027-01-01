@@ -16,7 +16,7 @@ import numpy as np
 from rsi14.byhand.common import say
 from rsi14.byhand.price import orders
 
-KINDS, LIFE = ("level", "course", "total"), 5e8                  # LIFE: units that a chain of a registered run has
+KINDS, LIFE = ("level", "course", "total"), 9.02e8               # LIFE: units that a chain of the registered tests of RSI-13 had along its way
 middle, size = lambda v: float(np.median(list(v))), lambda x: float(f"{x:.3g}")
 WHAT = ("price", "acts first", "symbols first")
 

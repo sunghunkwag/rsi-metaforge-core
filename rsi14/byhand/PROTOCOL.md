@@ -99,7 +99,7 @@ price(i | S) = the units of all tries up to the right pair, when the changes of 
 Many acts are answered and still wrong: the question held at a place is simpler, but the answer does not come back from it. The system cannot know that before it has looked for a symbol in vain. So every answered act before the right one is charged with
 symbols too. A symbol is tried roughly first (a few steps, off by less than a hundredth) and then to the end. The program of an act is itself tried as a symbol as soon as the act is answered.
 
-**The order, exactly** (written down at 14:14 UTC, when the code had been tried on one case, a total after a course in the setting *own, once*, 1.3e12 units): cost by cost. At each cost first the new acts of that cost, each answered one with the symbols that
+**The order, exactly** (written down at 14:12 UTC, when the code had been tried on one case, a total after a course in the setting *own, once*, 1.3e12 units): cost by cost. At each cost first the new acts of that cost, each answered one with the symbols that
 cost less; then the symbols of that cost on everything that was answered so far. If the right act was met at a lower cost and only its symbol is waited for, the symbols of that cost come first. The same in all arms; it is the cheaper of the two orders in each case.
 
 **What is run and what is counted.** All programs of up to six symbols are really tried on one question of every kind (4,743 programs, about 27,000 tries each). For a price, the lists of the language are made in full, and programs drawn by lot from them are
@@ -136,7 +136,7 @@ place, and with a change inside a change allowed)?
 Expected by the one who writes this: about one symbol is saved, whatever was opened before, so the next one is three to ten times cheaper in the setting *open* and about as dear as before or dearer in *own*; B fails, because the cheapest kind comes first and
 the next one costs a thousand times more on the other road, or about the same on this one.
 
-## A correction of how a price is worked out (15:47 UTC, when twelve prices after an opening had been seen)
+## A correction of how a price is worked out (15:45 UTC, when twelve prices after an opening had been seen)
 
 Nothing above is changed: not the kinds, not the settings, not the order, not the rule. What is changed is the arithmetic from the tries to a price.
 
@@ -150,10 +150,10 @@ Nothing above is changed: not the kinds, not the settings, not the order, not th
 * **Two pieces in hindsight**, told without a vote: a pair is two programs, and the one best piece shortens but one of them, so it is no bound for a system that keeps more than one. The setting *two pieces* keeps the two that help the next kind most,
   chosen with its right pair in view.
 * The arms (byhand/arms.json, 67 of them) run on GitHub-hosted runners from the commit that holds this text, one arm a job (.github/workflows/rsi14-byhand.yml), with the rested chain wide_2.
-* **A second run** (16:15 UTC, when 35 of the 67 arms had been seen; byhand/arms_2.json, the same commit): more draws where it decides, because two draws of the same price differ by up to 3.5 times (a total from nothing: 4.9e10 and 1.4e10); and the
+* **A second run** (16:10 UTC, when 35 of the 67 arms had been seen; byhand/arms_2.json, the same commit): more draws where it decides, because two draws of the same price differ by up to 3.5 times (a total from nothing: 4.9e10 and 1.4e10); and the
   settings without a vote for every step along the order that the search takes, because how what was found is kept turned out to matter more than the one writing this had thought: a level after a course costs 0.4 of its price from nothing in the
   setting *open* and 0.01 with the right two pieces. *Open* decides, as before.
-* **A third run: wrong answers are counted, not drawn** (16:50 UTC, when 93 of the 119 arms had been seen; byhand/counted.py, byhand/arms_3.json). Three reviewers attacked the arithmetic, the other road and the verdict while the first two runs went on.
+* **A third run: wrong answers are counted, not drawn** (16:47 UTC, when 93 of the 119 arms had been seen; byhand/counted.py, byhand/arms_3.json). Three reviewers attacked the arithmetic, the other road and the verdict while the first two runs went on.
   The one of the arithmetic found why two draws differ so much. A price hangs on how many acts are answered and wrong, because each is charged with a billion units of symbols. They are rare, and most draws of 200 to 1,500 programs hold none. The middle
   over three draws is then too low, and most of all from nothing, where a wrong answer costs most: the fault leans towards *no*. How the draws are put together moved the number across the line: after the other road a course cost 2.1 times its price from
   nothing by the rule above, 1.1 with the draws pooled on every question, 0.38 with wrong answers pooled over the eight questions too; a total 1.4, 0.61 and 0.51.
@@ -167,3 +167,16 @@ Nothing above is changed: not the kinds, not the settings, not the order, not th
   the other road and a total, and a total after the other road and a course. It has no vote, because the two are near relatives and count as one kind in what is decided. Of the third run one arm was in by then (a course after the other road, one question:
   3.4e11 units). Also tried by then, on the computer of the session: the symbol of the other road as the search finds it, instead of the session's routine for a root (byhand/powers.py); whether any relation at all closes for a course or a total
   (byhand/relations.py); and what an act must cost at the very least (byhand/floor.py).
+
+## Said after the outcome (18:00 UTC), when the write-up had been reviewed
+
+No rule is changed by this.
+
+* The times told above for four changes lay two to five minutes after the commits that brought them; they are corrected to the commits.
+* A life of a chain: the registered tests of RSI-13 gave a chain 902 million units along its way, not 500.
+* In the third run every limit and every loop in which F stands still was tried for a course and a total. For a level, which has no vote there, those as dear as the right one were drawn by lot (18 to 38 percent of them).
+* Both rested chains carry the two kinds of acts that the lab of this line had added (rsi14/lab): relations between terms, whose highest power the other road raises, and relations between questions. They belong to what the session gives.
+* Six totals were taken out of the kind after the census and before any price: the old symbols can say them, and the rule had sorted them wrongly. Four of them had been found; results/shut_wide.jsonl still counts them.
+* A third kind was looked for before any price was known: 573 courses under an inflow that fades (rsi14/data/dose.json.xz). The change that the session made for them by hand opened none of 200 and was dropped.
+* Told above without an output that was kept: the trial of all programs of up to six symbols and what three quarters of its answers were; the 32 and 51 percent before the repair of "until z stays"; the trial price of a total after a course, 1.3e12; and the trial of the change for the third kind. Nothing is decided by them.
+* The prices of the other road hold a flat charge of 200,000 units for the trial of what was found, which is not said above, beside the 50,000 for the four other limits. The prices on the questions hold none.

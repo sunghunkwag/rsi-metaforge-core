@@ -1,11 +1,11 @@
-"""The least that a course or a total can cost, whatever was opened before and however it is kept.
+"""What a course or a total costs at the least in the language that the search is born with, and with one symbol more.
 
 python -m rsi14.byhand.floor CHAIN OUT.json [KINDS]
 
 A change is an act and a symbol. Nothing that the cheapest opening leaves behind (a higher power in a relation, and "the value at which this expression is nothing") says anything about the act of a course or a total: "for ever smaller h". So give the
 search everything else for nothing: an oracle that hands it the symbol, and that tells it at once which answered act is the right one. What is left is to come to the act: all programs that are shorter, and of those that are as long the share that
-stands before the first right one by lot. Nothing is found beforehand, so every symbol costs the same, and that is the cheapest way to write this act (results/price_bits.json: each opening makes it dearer or leaves it as it is, but for one of the
-other near relative). "only limits": the oracle also tells it that the act is a limit.
+stands before the first right one by lot. Nothing is found beforehand, so every symbol costs the same, and that is the cheapest way to write this act (results/price_bits.json: in the setting *open* each opening makes it dearer or leaves it as it is, but for one of the
+other near relative). It is no least for a way of keeping that shortens the act: the two best pieces in hindsight do that for a course (results/two_pieces_bits.json), and four of the eight prices of arm 32 lie below it. "only limits": the oracle also tells it that the act is a limit.
 
 Programs by lot from the lists, as in price.py; every one with every choice of variables, on the same eight questions.
 """

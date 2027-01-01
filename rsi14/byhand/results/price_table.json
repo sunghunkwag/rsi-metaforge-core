@@ -2,7 +2,7 @@
  "from nothing": {
   "level": {
    "units": 47100000000.0,
-   "lives": 94.1,
+   "lives": 52.2,
    "bits": 36.25,
    "draws": 3,
    "each draw": [
@@ -27,7 +27,7 @@
   },
   "course": {
    "units": 21100000000.0,
-   "lives": 42.1,
+   "lives": 23.4,
    "bits": 36.25,
    "draws": 5,
    "each draw": [
@@ -54,7 +54,7 @@
   },
   "total": {
    "units": 30600000000.0,
-   "lives": 61.2,
+   "lives": 33.9,
    "bits": 36.25,
    "draws": 5,
    "each draw": [
@@ -83,7 +83,7 @@
  "the other road": {
   "nothing": {
    "units": 493000.0,
-   "lives": 0.000985,
+   "lives": 0.000546,
    "bits": 27.25,
    "questions": [
     451000.0,
@@ -98,7 +98,7 @@
   },
   "course 0": {
    "units": 436000.0,
-   "lives": 0.000871,
+   "lives": 0.000483,
    "bits": 28.75,
    "questions": [
     406000.0,
@@ -113,7 +113,7 @@
   },
   "course 1": {
    "units": 429000.0,
-   "lives": 0.000858,
+   "lives": 0.000476,
    "bits": 28.75,
    "questions": [
     392000.0,
@@ -128,7 +128,7 @@
   },
   "total 0": {
    "units": 479000.0,
-   "lives": 0.000957,
+   "lives": 0.000531,
    "bits": 28.75,
    "questions": [
     444000.0,
@@ -143,7 +143,7 @@
   },
   "total 1": {
    "units": 479000.0,
-   "lives": 0.000957,
+   "lives": 0.000531,
    "bits": 28.75,
    "questions": [
     444000.0,
@@ -158,7 +158,7 @@
   },
   "level 0": {
    "units": 1680000.0,
-   "lives": 0.00336,
+   "lives": 0.00186,
    "bits": 28.5,
    "questions": [
     1470000.0,
@@ -173,7 +173,7 @@
   },
   "level 1": {
    "units": 1590000.0,
-   "lives": 0.00318,
+   "lives": 0.00176,
    "bits": 28.5,
    "questions": [
     1370000.0,

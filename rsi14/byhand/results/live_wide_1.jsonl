@@ -1,0 +1,3 @@
+{"name": "wide_1", "units": 352016976, "at rest": false, "direct": 78.33, "levels": 56.67, "vessel": 41.5, "points": 58.83, "wrong": [0, 0, 0], "rules": 95, "forms": 6989, "seconds": [22]}
+{"name": "wide_1", "units": 452018977, "at rest": false, "direct": 79.17, "levels": 57.67, "vessel": 42.0, "points": 59.61, "wrong": [0, 1, 0], "rules": 101, "forms": 7932, "seconds": [26, 2, 22]}
+{"name": "wide_1", "units": 552021633, "at rest": true, "direct": 79.83, "levels": 55.5, "vessel": 39.67, "points": 58.33, "wrong": [0, 0, 0], "rules": 104, "forms": 9051, "seconds": [38, 2, 20]}
