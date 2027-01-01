@@ -1924,3 +1924,56 @@ transformers, should be merged into `main`.)
   longer the session's. A chain that remembers is compared with the same program without the memory, and both with themselves in a small world, to tell whether the frame held RSI-12 back, and what holds RSI-13 back.
 * **What it does not do.** It does not rewrite its own program. The kinds of things that can be done with a question are still the session's.
 * **The plan** (`rsi13/PLAN.md`), its predictions and all numbers of the run were committed before the registered run. Nothing was merged into `main`.
+
+## Instruction 50 (2027-01-01, 11:20 UTC; 20:20 KST), verbatim
+
+> Start RSI-14 on a new branch from rsi14/wider-world. Read rsi13/README.md and rsi14/lab/README.md first.
+>
+> QUESTION
+> Every line here came to rest at a ceiling, and it was the working session, not the system, that opened the frame. Can the system lift its own ceiling, and then do it again?
+>
+> BUILD
+> An act is a short program over the core's operations and may call acts made before. At rest, a chain looks by itself for an act that opens several of the small questions where its units burn. Questions go deeper as it gets on; the exam stays fixed and sealed.
+> Before you build any part, hand a resting chain a perfect version of it. If that does not lift the ceiling, do not build it.
+>
+> COMPARE, with equal units, tries and seeds
+> Acts made by the system | acts made by you | acts by lot | the acts of RSI-13
+>
+> PASS
+> At rest: two rounds of equal units bring less than one point. Lifted: it rests at least two points higher than the same chain without its new acts.
+> In 6 of 8 seeds, and again in a second registered run: three ceilings in a row lifted by the system's own acts, growth ratio r of the last two rounds 1 or more, and it holds in a field never met. Push the plan and your predictions before the run.
+>
+> CLOSE
+> If no chain lifts a second ceiling, say so and stop. Do not add new forms to rescue it.
+>
+> Run on GitHub-hosted runners. Push every result, failures too. No merge without my word. No attention, no transformers, no language model, nothing pretrained.
+
+**How it is carried out.**
+
+* On the branch `rsi14/own-acts`, in `rsi14/`. Its BUILD and PASS were replaced half an hour later (instruction 51). Until then perfect versions of two parts had been handed to resting chains, on open quantities only: a key that finds out every small question, and a choice that always takes the act that will work. Both numbers are in
+  `rsi14/perfect/`. They were made for a rule that no longer holds, and no claim rests on them.
+
+## Instruction 51 (2027-01-01, 11:54 UTC; 20:54 KST), verbatim
+
+> Correction to the RSI-14 directive I just sent. This replaces BUILD and PASS. Everything else stands.
+>
+> WHY
+> Acts composed of the old operations can only choose among what a session typed in: 8 functions of x times 1, Q and Q^2, ten terms a set, six sets, 16 values. Questions that need a cubic or more stay at 0 of 75 even with 1,000,000 units. Lemma invention failed its gate four times, and RSI-10's own words were all judged harmful. Say in the plan why this should do better.
+>
+> SHUT AND OPEN
+> A kind of question is shut if the rested chain finds none of it with 100 times the units. It is open when at least half of it is found with the usual units. Two points more no longer counts as a lifted ceiling.
+>
+> FIRST, BY HAND
+> Before building, play the perfect system yourself: open three shut kinds, one after the other. For each, measure what the system's own search would pay to find that change, with and without the changes before it. If one opening does not make the next one cheaper to find, report that and stop: there is no leap in this frame.
+>
+> BUILD
+> Let the system raise these limits itself, with no fixed maximum, each paid for in units. Let it also add symbols to the language of its answers, made out of old ones and a loop, for example "the value at which this expression is nothing".
+>
+> PASS
+> In 6 of 8 seeds, and again in a second registered run: three shut kinds in a row opened by the system's own changes, each for fewer units than the one before, and the gain holds in a field it never met.
+> Two more rules. Kinds that one and the same change opens count as one: cubic, quartic and higher are one kind, not three.
+> If this world holds fewer than three shut kinds, widen the world before the run, not the rule.
+
+**How it is carried out.**
+
+* In this order: the kinds that are shut for the rested chain; three of them opened by hand, one after the other, and what the system's own search would pay for each of the changes, with and without those before it (`rsi14/byhand/`). Only if one opening makes the next one cheaper to find is anything built, and then not before a plan with the predictions is pushed.
