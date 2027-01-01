@@ -1,6 +1,6 @@
 """Changes as programs (rsi14/core/change.c), and the ones that are made by hand.
 
-A program is written in reading order: its way of running (once | until | for w | from v to w), the start, and the body. ``f`` is the given thing with the first variable at what follows, ``g`` with the second.
+A program is written in reading order: its way of running (once | until | for w | from v to w), the start, and the body. ``f`` is the given thing with the first variable at what follows, ``g`` with the second, ``ff`` with both.
 """
 from __future__ import annotations
 
@@ -11,22 +11,23 @@ import numpy as np
 from rsi14.byhand.common import N
 from rsi14.engine import lib
 
-LEAF = {"z": -30, "s": -29, "h": -28, "w": -27, "v": -26, "0": -25}
+LEAF = {"z": -30, "s": -29, "h": -28, "w": -27, "v": -26, "0": -25, "y": -24}
 ONE, TWO = 1, 2
 OP1 = {"neg": 4, "inv": 5, "sq": 6, "sqrt": 7, "exp": 8, "log": 9, "sin": 10, "cos": 11, "tanh": 12, "asin": 13, "f": 40, "g": 41}
-OP2 = {"+": 14, "-": 15, "*": 16, "/": 17}
+OP2 = {"+": 14, "-": 15, "*": 16, "/": 17, "ff": 42}
 HOW = {"once": 0, "until": 1, "for w": 2, "from v to w": 3}
 NB = 32
 body_t = np.dtype([("n", "i4"), ("root", "i4"), ("op", "i4", NB), ("a", "i4", NB), ("b", "i4", NB)])
 prog_t = np.dtype([("loop", "i4"), ("start", body_t), ("body", body_t)])
 
-# by hand: {kind: (act, symbol)}
+# by hand: {kind: (act, symbol)}, or (what is worked out first and then called y, act, symbol)
 HAND = {
     "root": (("until", "1", "* z sqrt / w f z"), ("until", "1", "* z sqrt / w f z")),
     "level": (("until", "1", "+ z - w f z"), ("until", "1", "+ z - w f z")),
     "level of what falls": (("until", "1", "+ z - f z w"), ("until", "1", "+ z - f z w")),
     "root of what falls": (("until", "1", "* z sqrt / f z w"), ("until", "1", "* z sqrt / f z w")),
     "follow": (("once", "0", "/ - f h f 0 h"), ("for w", "v", "+ z * h g z")),
+    "clock": (("until", "v", "* z / v ff w z"), ("once", "0", "/ - ff + w h y v h"), ("for w", "v", "+ z * h ff s z")),      # from which start is it v after w? a step on from there
     "sum": (("once", "0", "/ - f + w h f w h"), ("from v to w", "0", "+ z * h f s")),
 }
 
@@ -61,7 +62,9 @@ def use(names=(), after: float = 4000, fresh: float = 1, hand: dict = HAND) -> N
     size.restype = ctypes.c_longlong
     size, buf = size(), b""
     for n in names:
-        b = b"".join(prog(p).tobytes() for p in hand[n])
+        none = np.zeros((), prog_t)
+        none["loop"] = -1
+        b = (none.tobytes() if len(hand[n]) == 2 else b"") + b"".join(prog(p).tobytes() for p in hand[n])
         buf += b + bytes(size - len(b))
     lib().changes_set(ctypes.c_int(len(names)), buf or b"\0", ctypes.c_double(after), ctypes.c_double(fresh))
 

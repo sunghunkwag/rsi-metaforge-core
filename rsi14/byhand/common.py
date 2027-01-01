@@ -1,6 +1,6 @@
 """What the programs of the step by hand share. The chains are those that came to rest in rsi14/perfect/ (grow.py); nothing sealed is read.
 
-The wider world (rsi14/data/vessel.py) is added to the one of rsi14/perfect/common.py: {"life" | "screen": {0: quantities, 1 .. 9: levels of published net rates, "level", "course", "total": about one process in a vessel}}, by the same division of the models.
+The wider world (rsi14/data/vessel.py) is added to the one of rsi14/perfect/common.py: {"life" | "screen": {0: quantities, 1 .. 9: levels of published net rates, "level", "course", "total", "dose": about one process in a vessel}}, by the same division of the models.
 """
 from __future__ import annotations
 
@@ -19,6 +19,7 @@ RESULTS = Path(__file__).resolve().parent / "results"
 RESTED = ("lab_1", "lab_2")                                      # with the acts that the lab had added: relations between terms, whose sets the chain makes itself, and relations between questions
 USUAL, MANY = 1e5, 1e7                                           # units for one question; a kind is shut if none of it is found with a hundred times the units
 ASKS = ("level", "course", "total")
+DOSE = ("dose",)                                                 # a second widening: the course after a dose, under an inflow that fades; the chains have not lived on these
 ORDER = ["line", "quadratic", "power", "sum", "logs", "root", "odd root", "curve", "area"]      # byhand/vessel_kinds.py; from "root" on the old symbols cannot say it
 
 
@@ -26,8 +27,8 @@ ORDER = ["line", "quadratic", "power", "sum", "logs", "root", "odd root", "curve
 def world() -> dict:
     w = P.world()
     part = {W.model_of("curated", int(k)): p for p in ("life", "screen") for k in W.curated()[p]}
-    rows, at = list(w["rows"]), {p: {a: [] for a in ASKS} for p in ("life", "screen")}
-    for q in levels.load("vessel.json.xz"):
+    rows, at = list(w["rows"]), {p: {a: [] for a in ASKS + DOSE} for p in ("life", "screen")}
+    for q in levels.load("vessel.json.xz") + levels.load("dose.json.xz"):
         p = part.get(q["models"][0]) or ("screen" if W.W._lot("levels", q["models"][0]) % 4 == 0 else "life")
         at[p][q["ask"]].append(len(rows))
         rows.append({**q, "name": q["ask"]})

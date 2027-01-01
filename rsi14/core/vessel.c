@@ -1,8 +1,9 @@
-/* Two more questions that the world answers (rsi14/data/vessel.py), besides a formula's value and where it balances. The formula says how fast something changes.
+/* Three more questions that the world answers (rsi14/data/vessel.py), besides a formula's value and where it balances. The formula says how fast something changes.
  *
  * course: variable `solve` starts at the value it has in the question and changes at the rate that the formula gives, for the time that the last variable says. What is asked for is where it is then.
  * total:  the integral of the formula over variable `solve`, from the value it has in the question to the value of the last variable.
- * Both are worked out to about thirteen places; what cannot be is no number. Time without bound (1e18) is the end: where it comes to rest. */
+ * driven course: a course whose rate hangs on the clock as well: where the formula names the last variable, it stands for the time that has passed.
+ * All are worked out to about thirteen places; what cannot be is no number. Time without bound (1e18) is the end: where it comes to rest. */
 #define GLN 16
 static double GLX[GLN], GLW[GLN];                                /* nodes and weights on 0 .. 1 */
 __attribute__((constructor)) static void gauss_nodes(void) {
@@ -41,24 +42,25 @@ static void rest_from(const Law *w, const double **col, const double *a, const d
 #define COLUMNS 8
 static void course(const Law *w, const double *const *all, double *out) {
     const double *col[MAXV], *a = all[w->solve], *time = all[w->d - 1]; memcpy(col, all, w->d * sizeof *col);
-    Row z __attribute__((aligned(64))), f; signed char done[R]; int left = 0;
+    Row z __attribute__((aligned(64))), clock __attribute__((aligned(64))), f; signed char done[R]; int left = 0;
+    ALL clock[r] = 0; if (w->sense == 4) col[w->d - 1] = clock;
     law_value(w, col, f);
-    ALL { done[r] = 1; if (time[r] == 0 || f[r] == 0) out[r] = a[r]; else if (!isfinite(f[r]) || !isfinite(time[r]) || !isfinite(a[r])) out[r] = NAN; else { out[r] = NAN; done[r] = 0; left++; } }
+    ALL { done[r] = 1; if (time[r] == 0 || (f[r] == 0 && w->sense != 4)) out[r] = a[r]; else if (!isfinite(f[r]) || !isfinite(time[r]) || !isfinite(a[r])) out[r] = NAN; else { out[r] = NAN; done[r] = 0; left++; } }
     col[w->solve] = z;
     for (int m = 1; m <= 64 && left; m *= 2) {                       /* m big steps, each with the modified midpoint rule in 2, 4, .. 16 small ones, extrapolated */
         int try_ = 0; ALL if (!done[r] && time[r] < 1e4) try_ = 1; if (!try_) break;
         Row y, off; ALL { y[r] = done[r] ? 1 : a[r]; off[r] = 0; }
         for (int s = 0; s < m; s++) {
-            Row T[COLUMNS][COLUMNS], f0; ALL z[r] = y[r]; law_value(w, col, f0);
+            Row T[COLUMNS][COLUMNS], f0, from; ALL { z[r] = y[r]; clock[r] = from[r] = done[r] ? 0 : time[r] * s / m; } law_value(w, col, f0);
             for (int k = 0; k < COLUMNS; k++) {
                 int n = 2 * (k + 1); Row h, z0, z1, g; ALL { h[r] = done[r] ? 0 : time[r] / m / n; z0[r] = y[r]; z1[r] = y[r] + h[r] * f0[r]; }
-                for (int i = 1; i < n; i++) { memcpy(z, z1, sizeof z); law_value(w, col, g); ALL { double u = z0[r] + 2 * h[r] * g[r]; z0[r] = z1[r]; z1[r] = u; } }
-                memcpy(z, z1, sizeof z); law_value(w, col, g); ALL T[k][0][r] = 0.5 * (z1[r] + z0[r] + h[r] * g[r]);
+                for (int i = 1; i < n; i++) { memcpy(z, z1, sizeof z); ALL clock[r] = from[r] + i * h[r]; law_value(w, col, g); ALL { double u = z0[r] + 2 * h[r] * g[r]; z0[r] = z1[r]; z1[r] = u; } }
+                memcpy(z, z1, sizeof z); ALL clock[r] = from[r] + n * h[r]; law_value(w, col, g); ALL T[k][0][r] = 0.5 * (z1[r] + z0[r] + h[r] * g[r]);
                 for (int l = 1; l <= k; l++) { double q = (double)(k + 1) / (k + 1 - l); q = 1 / (q * q - 1); ALL T[k][l][r] = T[k][l - 1][r] + (T[k][l - 1][r] - T[k - 1][l - 1][r]) * q; }
             }
             ALL { off[r] += fabs(T[COLUMNS - 1][COLUMNS - 1][r] - T[COLUMNS - 1][COLUMNS - 2][r]); y[r] = T[COLUMNS - 1][COLUMNS - 1][r]; if (isnan(off[r]) || !isfinite(y[r])) { y[r] = 1; off[r] = INFINITY; } }
         }
         ALL if (!done[r] && off[r] <= 2e-13 * fabs(y[r])) { out[r] = y[r]; done[r] = 1; left--; }
     }
-    if (left) { Row rest, fast; col[w->solve] = a; rest_from(w, col, a, f, rest, fast); ALL if (!done[r] && time[r] * fast[r] > 60) out[r] = rest[r]; }
+    if (left && w->sense != 4) { Row rest, fast; col[w->solve] = a; rest_from(w, col, a, f, rest, fast); ALL if (!done[r] && time[r] * fast[r] > 60) out[r] = rest[r]; }
 }

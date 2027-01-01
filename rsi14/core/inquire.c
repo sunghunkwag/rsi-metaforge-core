@@ -114,7 +114,7 @@ static void balance(const Law *w, const double *const *all, double *out) {
     ALL if (state[r] == 1) out[r] = hi[r] - lo[r] <= 1e-13 * hi[r] ? 0.5 * (lo[r] + hi[r]) : NAN;
 }
 #include "vessel.c"
-static void world_value(const Law *w, const double *const *col, double *out) { if (w->solve < 0) law_value(w, col, out); else if (w->sense == 2) course(w, col, out); else if (w->sense == 3) total(w, col, out); else balance(w, col, out); }
+static void world_value(const Law *w, const double *const *col, double *out) { if (w->solve < 0) law_value(w, col, out); else if (w->sense == 2 || w->sense == 4) course(w, col, out); else if (w->sense == 3) total(w, col, out); else balance(w, col, out); }
 int world_values(const Law *w, const double *x, double *y) { const double *col[MAXV]; Row *c; if (posix_memalign((void **)&c, 64, w->d * sizeof(Row))) return -1; memcpy(c, x, w->d * sizeof(Row)); for (int j = 0; j < w->d; j++) col[j] = c[j]; world_value(w, col, y); free(c); return 0; }
 /* Has the formula one balance in variable j at every one of m rows (x: [variable][m], m a multiple of 16), between 1e-4 and 1e4, and always the same way round? 1 or -1: the sense; 0: no */
 int one_balance(const Law *w, int j, const double *x, int m) {

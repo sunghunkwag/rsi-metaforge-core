@@ -3,7 +3,8 @@
  * A change is two programs in one small language. The *act* makes another question G out of a question F: a program over values of F. The *symbol* says what F is, out of the answer to G: a program over values of that answer.
  * What a program can name:
  *      z  the running value          s  the clock          h  the step          w  the value of the variable that is changed          v  the value of a second variable          0 1 2
- *      the old symbols                      f(e)  the given thing with the first variable at e            g(e)  with the second variable at e
+ *      the old symbols                      f(e)  the given thing with the first variable at e            g(e)  with the second variable at e          ff(d, e)  with the first at d and the second at e
+ *      y  the value of a program that is worked out first, if the act has one
  * and how it runs:
  *      once         its body, worked out once; if it names h, its value for ever smaller h
  *      until        z := start, then z := body, again and again, until z stays
@@ -11,12 +12,13 @@
  *      from v to w  the same with h = (w - v) / n and s = v, v + h, ..
  * "For ever smaller h" is worked out with a few steps and extrapolated until it stays; "until z stays" goes by the false position of the logarithms: both only to get at the same value with fewer rounds. Every value of F that
  * is asked for on the way is paid for, and so is every round. */
-enum { E_Z = -30, E_S, E_H, E_W, E_V, E_NIL, E_F = 40, E_G };
+enum { E_Z = -30, E_S, E_H, E_W, E_V, E_NIL, E_Y, E_F = 40, E_G, E_FF };
 enum { ONCE = 0, UNTIL, FOR_W, FROM_V };
 typedef struct { int n, root, op[32], a[32], b[32]; } Body;
 typedef struct { int loop; Body start, body; } Prog;
-typedef struct Change { Prog act, symbol; Tree rule; } Change;
-typedef void Given(void *who, int second, const double *at, double *y, double *e);
+typedef struct Change { Prog first, act, symbol; Tree rule; } Change;      /* first.loop < 0: none */
+typedef void Given(void *who, const double *one, const double *two, double *y, double *e);      /* the given thing with its first variable at one and its second at two, where these are given */
+static __thread const double *FIRST;                                   /* what the first program said */
 typedef struct Last { Row lx, lw, slope; } Last;                       /* where the loop ended the last time: a better place to begin than the start, as the value at which it stays is the same */
 static __thread double ENOUGH = 1e-6;                                   /* when it is near enough: one step more, and the value is off by far less than the step */
 static __thread int WANT = R;                                          /* rows that are still asked for: a value that is not wanted any more is not asked and not paid */
@@ -31,9 +33,9 @@ static int names(const Body *b, int op) { for (int i = 0; i < b->n; i++) if (b->
 static void body_value(const Body *b, const double *z, const double *s, const double *h, const double *w, const double *v, Given *f, void *who, double *out, double *off) {
     Row y[32], e[32]; static const Row zero;
     for (int i = 0; i < b->n; i++) {
-        int o = b->op[i]; const double *p = y[b->a[i]], *q = y[b->b[i]], *ep = e[b->a[i]], *eq = e[b->b[i]]; const double *leaf = o == E_Z ? z : o == E_S ? s : o == E_H ? h : o == E_W ? w : o == E_V ? v : o == E_NIL ? zero : 0;
+        int o = b->op[i]; const double *p = y[b->a[i]], *q = y[b->b[i]], *ep = e[b->a[i]], *eq = e[b->b[i]]; const double *leaf = o == E_Z ? z : o == E_S ? s : o == E_H ? h : o == E_W ? w : o == E_V ? v : o == E_Y ? FIRST : o == E_NIL ? zero : 0;
         if (o < 0) { if (leaf) memcpy(y[i], leaf, sizeof(Row)); else ALL y[i][r] = NAN; memset(e[i], 0, sizeof(Row)); continue; }
-        if (o == E_F || o == E_G) { f(who, o == E_G, p, y[i], e[i]); continue; }
+        if (o >= E_F) { f(who, o == E_G ? 0 : p, o == E_F ? 0 : o == E_G ? p : q, y[i], e[i]); continue; }
         ALL {
             double x = p[r], g = q[r], u = y[i][r] = apply1(o, x, g), ex = ep[r], eg = eq[r];
             switch (o) { case ONE: case TWO: case PI: e[i][r] = 0; break; case NEG: e[i][r] = ex; break; case INV: e[i][r] = ex * u * u; break; case SQ: e[i][r] = 2 * fabs(x) * ex; break; case SQRT: e[i][r] = u > 0 ? 0.5 * ex / u : 0; break;
@@ -92,7 +94,7 @@ static int prog_value(const Prog *p, const double *w, const double *v, Given *f,
 }
 /* ---- the answer to G as one plain formula, of which only what hangs on the running value is worked out in every round */
 typedef struct Plain { int n, root, ops, turns, *op, *a, *b; double *num; char *hangs; } Plain;
-static const Plain *plain_of(Inq *I, const Answer *a, int var) {
+static const Plain *plain_of(Inq *I, const Answer *a, int var, int var2) {
     Flat z; flat_begin(&z); int *env = malloc(I->d * sizeof(int)); for (int j = 0; j < I->d; j++) env[j] = -1;
     int root = flatten(&z, a, env, 0); Plain *p = 0; free(env);
     if (root >= 0) {
@@ -101,7 +103,7 @@ static const Plain *plain_of(Inq *I, const Answer *a, int var) {
         for (int i = 0; i <= root; i++) if (need[i]) to[i] = m++;
         p = take(I, sizeof *p); p->n = m; p->root = to[root]; p->ops = p->turns = 0; p->op = take(I, 3 * m * sizeof(int)); p->a = p->op + m; p->b = p->a + m; p->num = take(I, m * sizeof(double)); p->hangs = take(I, m);
         for (int i = 0; i <= root; i++) if (need[i]) { int k = to[i], o = z.op[i]; p->op[k] = o; p->a[k] = o == T_X ? z.a[i] : o >= NEG ? to[z.a[i]] : 0; p->b[k] = o >= ADD ? to[z.b[i]] : 0; p->num[k] = z.num[i];
-            p->hangs[k] = o == T_X ? z.a[i] == var : o >= NEG && (p->hangs[p->a[k]] || (o >= ADD && p->hangs[p->b[k]])); if (o >= NEG) { if (p->hangs[k]) p->turns++; else p->ops++; } }
+            p->hangs[k] = o == T_X ? z.a[i] == var || z.a[i] == var2 : o >= NEG && (p->hangs[p->a[k]] || (o >= ADD && p->hangs[p->b[k]])); if (o >= NEG) { if (p->hangs[k]) p->turns++; else p->ops++; } }
         free(need); free(to);
     }
     flat_end(&z); return p;
@@ -112,15 +114,18 @@ static void plain_value(const Plain *p, const double *const *col, Row *v, int ag
 }
 /* ---- in an inquiry */
 typedef struct { Inq *I; const Question *q; const Answer *a; const double **col; Row *v; int again; } Who;
-static void asked_(void *who, int second, const double *at, double *y, double *e) {       /* the question with a variable at other values: a list of its own, for what was asked is known by the list */
-    Who *u = who; int i = second ? u->q->place : u->q->i, zero = 1, one = 1, as = 1; const double *was = u->col[i], *c; ALL { zero &= at[r] == 0; one &= at[r] == 1; as &= at[r] == was[r]; }
-    if (as) c = was; else if (zero) c = u->I->at[0]; else if (one) c = u->I->at[1]; else { double *l = take(u->I, sizeof(Row)); memcpy(l, at, sizeof(Row)); c = l; }
-    long long s0 = u->I->spent; int want = WANT; WANT = R; u->col[i] = c; value_of(u->I, u->q->up, u->col, y, e); u->col[i] = was; WANT = want; if (c != was && want < R) pay(u->I, -(u->I->spent - s0) * (R - want) / R);
+static const double *list_of(Inq *I, const double *at, const double *was) {             /* other values: a list of their own, for what was asked is known by the list */
+    int zero = 1, one = 1, as = 1; ALL { zero &= at[r] == 0; one &= at[r] == 1; as &= at[r] == was[r]; }
+    if (as) return was; if (zero) return I->at[0]; if (one) return I->at[1]; double *l = take(I, sizeof(Row)); memcpy(l, at, sizeof(Row)); return l;
 }
-static void said_(void *who, int second, const double *at, double *y, double *e) {
-    Who *u = who; int i = second ? u->a->j : u->a->i; const double *was = u->col[i]; u->col[i] = at;
+static void asked_(void *who, const double *one, const double *two, double *y, double *e) {       /* the question with a variable, or two, at other values */
+    Who *u = who; Inq *I = u->I; int i = u->q->i, j = u->q->place; const double *wi = u->col[i], *wj = j >= 0 ? u->col[j] : 0, *ci = one ? list_of(I, one, wi) : wi, *cj = two ? list_of(I, two, wj) : wj;
+    long long s0 = I->spent; int want = WANT; WANT = R; u->col[i] = ci; if (j >= 0) u->col[j] = cj; value_of(I, u->q->up, u->col, y, e); u->col[i] = wi; if (j >= 0) u->col[j] = wj; WANT = want; if ((ci != wi || cj != wj) && want < R) pay(I, -(I->spent - s0) * (R - want) / R);
+}
+static void said_(void *who, const double *one, const double *two, double *y, double *e) {
+    Who *u = who; int i = u->a->i, j = u->a->j; const double *wi = u->col[i], *wj = j >= 0 ? u->col[j] : 0; if (one) u->col[i] = one; if (two) u->col[j] = two;
     if (u->v) { plain_value(u->a->plain, u->col, u->v, u->again, y); u->again = 1; } else said_value(u->a->part[0], u->col, y);
-    u->col[i] = was; ALL e[r] = 1e-15 * fabs(y[r]);
+    u->col[i] = wi; if (j >= 0) u->col[j] = wj; ALL e[r] = 1e-15 * fabs(y[r]);
 }
 /* the values of G; the same lists are not worked out twice */
 typedef struct Made { struct Made *next; uint64_t key; Row y, e; } Made;
@@ -128,12 +133,14 @@ static __thread Made *MADE[1024];                                /* emptied when
 static void made_value(Inq *I, const Question *q, const double **col, double *y, double *e) {
     uint64_t key = (uint64_t)(uintptr_t)q * 0x9E3779B97F4A7C15ULL; for (int j = 0; j < I->d; j++) { key = (key ^ (uint64_t)(uintptr_t)col[j]) * 0x9E3779B97F4A7C15ULL; key ^= key >> 29; }
     for (Made *m = MADE[key >> 20 & 1023]; m; m = m->next) if (m->key == key) { memcpy(y, m->y, sizeof(Row)); memcpy(e, m->e, sizeof(Row)); pay(I, 1 + I->d / 16); return; }
-    Who who = {I, q, 0, col}; int rounds = prog_value(&CHANGE[q->how].act, col[q->i], q->place >= 0 ? col[q->place] : 0, asked_, &who, y, e, q->last); pay(I, rounds * CHANGE[q->how].act.body.n); LOOPS[2]++; LOOPS[3] += rounds;
+    Who who = {I, q, 0, col}; const Change *H = &CHANGE[q->how]; const double *v = q->place >= 0 ? col[q->place] : 0; Row first, off; int rounds = 0;
+    if (H->first.loop >= 0) { rounds = prog_value(&H->first, col[q->i], v, asked_, &who, first, off, q->last); pay(I, rounds * H->first.body.n); FIRST = first; }
+    int more = prog_value(&H->act, col[q->i], v, asked_, &who, y, e, H->first.loop >= 0 ? 0 : q->last); pay(I, more * H->act.body.n); rounds += more; if (H->first.loop >= 0) ALL if (isfinite(y[r])) e[r] += 1e-12 * fabs(y[r]); LOOPS[2]++; LOOPS[3] += rounds;
     Made *m = take(I, sizeof *m); m->key = key; memcpy(m->y, y, sizeof(Row)); memcpy(m->e, e, sizeof(Row)); m->next = MADE[key >> 20 & 1023]; MADE[key >> 20 & 1023] = m;
 }
 static int size_of(const Answer *a); void loops_used(long long *out) { memcpy(out, LOOPS, sizeof LOOPS); }
 /* the second variable is the one that the program names with g; else the first one hangs on the running value */
-static void loop_made(Inq *I, Answer *a) { a->plain = plain_of(I, a->part[0], names(&CHANGE[a->act].symbol.body, E_G) ? a->j : a->i); }
+static void loop_made(Inq *I, Answer *a) { const Body *b = &CHANGE[a->act].symbol.body; int two = names(b, E_FF); a->plain = plain_of(I, a->part[0], two || names(b, E_F) ? a->i : a->j, two || names(b, E_G) ? a->j : -1); }
 static void loop_value(const Answer *a, const double **col, double *out) {
     Who who = {NOW, 0, a, col, 0, 0}; Row off; const Prog *p = &CHANGE[a->act].symbol; if (a->plain && posix_memalign((void **)&who.v, 64, a->plain->n * sizeof(Row))) abort();
     int rounds = prog_value(p, col[a->i], a->j >= 0 ? col[a->j] : 0, said_, &who, out, off, 0); free(who.v); LOOPS[0]++; LOOPS[1] += rounds;
@@ -161,7 +168,7 @@ static int try_change(Inq *I, Node *o) {
         Question *g = take(I, sizeof *g); memset(g, 0, sizeof *g); g->kind = 5; g->up = o->q; g->i = i; g->place = j; g->how = c; g->from = -1; g->order = o->q->order; g->last = take(I, sizeof(Last)); ALL g->last->lx[r] = NAN;
         Row y, e; value_of(I, g, I->col, y, e); if (!usable(y, e)) continue;
         Split s; memset(&s, 0, sizeof s); s.act = c; s.i = i; s.j = j; s.rule = &H->rule; s.q[0] = g; s.rel[0] = take(I, (o->n + 1) * sizeof(int));
-        if (H->act.loop == UNTIL) { memcpy(s.rel[0], o->rel, o->n * sizeof(int)); s.nrel[0] = o->n; }      /* G answers to all that the question answers to */
+        if (H->act.loop == UNTIL || H->first.loop >= 0) { memcpy(s.rel[0], o->rel, o->n * sizeof(int)); s.nrel[0] = o->n; }      /* G answers to all that the question answers to */
         else s.nrel[0] = answers_to(I, g, o->rel, o->n, y, e, s.rel[0], 0, o->n, 0);
          s.seen[0] = 1; CHANGE_USED[c][2]++; o->nchanges++;
         if (remembers(I->mind)) peek(I, o, &s); add_split(I, o, &s); return 1;

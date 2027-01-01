@@ -7,7 +7,10 @@ changes by f(A) = u - k * A - v(A, ..) (or + v). Asked is
   course  how much A there is a time t after there was a; t is the last variable       solve = [j, 2]        variable j is the start a
   total   the integral of v over A from a to b; b is the last variable                  solve = [j, 3]        variable j is a
 
+  dose    the course under an inflow that fades, u * exp(-c * t), as from a dose that was taken: how much A there is a time t after there was a     solve = [j, 4]        (a file of its own; the formula's last variable is the clock)
+
   python -m rsi14.data.vessel curated BIOMODELS_DIR     ->  vessel.json.xz
+  python -m rsi14.data.vessel dose BIOMODELS_DIR        ->  dose.json.xz
 
 Everything else is as in rsi12/data/build.py: a symbol of the model is a variable, and so is a number that is not a whole number up to ten or one half; laws with 2 to 10 variables; of questions that are the same function up to the names of their
 variables one is kept; left out (and counted) is what has no value at one of 64 points where all variables lie between 0.5 and 3, and a level that is not the only one or not always the same way round. Only counts are printed.
@@ -30,7 +33,8 @@ from rsi12.data import build as D
 from rsi14.data.levels import load, save
 from rsi14.engine import Law
 
-ASK = {"course": 2, "total": 3}
+ASK = {"course": 2, "total": 3, "dose": 4}
+DOSE = False
 
 
 def processes(source) -> list:
@@ -97,7 +101,9 @@ def questions_of(job) -> tuple:
         f = f"{m} {m + 1} {j} * - {rate} {'+' if sign > 0 else '-'}"
         X = np.random.default_rng(1).uniform(0.5, 3, (64, m + 3))
         sense = Law(f, m + 2).sense(j, X[:, :m + 2])
-        for ask, text, d, solve in (("level", f, m + 2, (j, sense)), ("course", f, m + 3, (j, 2)), ("total", rate, m + 1, (j, 3))):
+        three = ("level", f, m + 2, (j, sense)), ("course", f, m + 3, (j, 2)), ("total", rate, m + 1, (j, 3))
+        fading = f"{m} {m + 2} {m + 3} * neg exp * {m + 1} {j} * - {rate} {'+' if sign > 0 else '-'}"
+        for ask, text, d, solve in ((("dose", fading, m + 4, (j, 4)),) if DOSE else three):
             if ask == "level" and not sense:
                 why["level: none, several, or not always the same way round"] += 1
                 continue
@@ -130,7 +136,7 @@ def build(models: list, had=frozenset()) -> list:
                 seen[k] = {**q, "models": {m}}
     out = [{**q, "models": sorted(q["models"])} for q in seen.values()]
     print(len(models), "models,", sum(bool(q) for _, q, _ in found), "with questions;", len(out), "distinct questions; left out:", dict(why))
-    for a in ("level", "course", "total"):
+    for a in ("dose",) if DOSE else ("level", "course", "total"):
         d = [q["d"] - (a == "level") for q in out if q["ask"] == a]
         print(a, len(d), "variables:", dict(sorted(collections.Counter(d).items())))
     return out
@@ -138,6 +144,7 @@ def build(models: list, had=frozenset()) -> list:
 
 if __name__ == "__main__":
     kind, source = sys.argv[1], Path(sys.argv[2])
-    if kind != "curated":
+    if kind not in ("curated", "dose"):
         raise SystemExit(__doc__)
-    save("vessel.json.xz", build([(f.parent.name, str(f)) for f in sorted((source / "final").glob("*/*_url.xml"))]))
+    DOSE = kind == "dose"
+    save("dose.json.xz" if DOSE else "vessel.json.xz", build([(f.parent.name, str(f)) for f in sorted((source / "final").glob("*/*_url.xml"))]))
