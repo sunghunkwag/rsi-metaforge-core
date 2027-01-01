@@ -153,3 +153,13 @@ Nothing above is changed: not the kinds, not the settings, not the order, not th
 * **A second run** (16:15 UTC, when 35 of the 67 arms had been seen; byhand/arms_2.json, the same commit): more draws where it decides, because two draws of the same price differ by up to 3.5 times (a total from nothing: 4.9e10 and 1.4e10); and the
   settings without a vote for every step along the order that the search takes, because how what was found is kept turned out to matter more than the one writing this had thought: a level after a course costs 0.4 of its price from nothing in the
   setting *open* and 0.01 with the right two pieces. *Open* decides, as before.
+* **A third run: wrong answers are counted, not drawn** (16:50 UTC, when 93 of the 119 arms had been seen; byhand/counted.py, byhand/arms_3.json). Three reviewers attacked the arithmetic, the other road and the verdict while the first two runs went on.
+  The one of the arithmetic found why two draws differ so much. A price hangs on how many acts are answered and wrong, because each is charged with a billion units of symbols. They are rare, and most draws of 200 to 1,500 programs hold none. The middle
+  over three draws is then too low, and most of all from nothing, where a wrong answer costs most: the fault leans towards *no*. How the draws are put together moved the number across the line: after the other road a course cost 2.1 times its price from
+  nothing by the rule above, 1.1 with the draws pooled on every question, 0.38 with wrong answers pooled over the eight questions too; a total 1.4, 0.61 and 0.51.
+  In the third run every limit and every loop in which F stands still ("until z stays: F(0) - z") is tried on every question; nearly all wrong answers are of these two sorts. Loops in which F moves are still tried by lot. The formula of a price, the
+  order, the settings and the eight questions are the same.
+  **This count decides A**, in the setting *open*, for the list of programs as it stands (*all*), instead of the draws. Three more prices come out of the same tries and are told beside it: without the loops in which F stands still (*real loops*: they
+  hold the question at a place, which is the reason given above for leaving out programs without a loop, and came into the list by a fault of the session's); with the same simpler question charged with symbols only once (*asked once*); and both. If these
+  do not lie on the same side of a third as *all*, that is told, and the answer to A is not called firm. B stays as it is.
+  What had been seen of this count when it was written down: two totals after the other road (1.5e10 and 1.6e11 units) and one from nothing (1.3e10).
