@@ -1185,6 +1185,9 @@ The same as the life has it, connections made by the weights of 100 updates befo
 * **All visits of the one hand without a mind.** Nine of the bodies it was built on, two to four visits each, beside today's sixteen tries every eight moments, with the net of 7,850 and of 11,750 lessons: at every look
   -.108 (.211) spreads a stretch in eight bodies for 1.09 of the real moments; with rarer tries -.109 (.096) for .54, ahead in three of nine; its teachers, whose wires are told, +.317 (.168) and, with rarer tries, +.200
   (.154) for .52. Counted as the trial will count it (.45 spreads for every halving of the real moments) +.292 (.162) is left of the one hand and +.623 (.192) of its teachers.
+* **Ten bodies with the net of 32,350 lessons.** Ten of the bodies it was built on, two new visits each (ten more were left out when I ended it early), with rarer tries: the one hand -.213 spreads a stretch beside
+  today's way, ahead in two of ten, for .66 of the real moments; its teachers +.224, ahead in six, for .52. Visits of one body differ among themselves by some .8 spreads, so the error of both means is about .19, and two
+  visits tell nothing about a single body.
 * **What a joint does goes with where one stands, and where one wants to go with where the goal lies.** What every joint does to every reading, summed over looks, comes to nothing where the same joint does the opposite
   elsewhere: what a pedal does to the place of a car goes with where the car looks, what a shoulder does with how the arm stands. In 24 visits of a car that parks, laid aside, the plain sums have one and the same sign in
   .58 to .71 of the visits, as chance would have it. So every look now also adds what every joint has done to every reading times where every reading stood, wherever that is no more than 20,000 numbers; of these some
@@ -1209,3 +1212,42 @@ The same as the life has it, connections made by the weights of 100 updates befo
 * **How one hand for many bodies is best taught.** Eight ways for 160 to 240 seconds each, 15 bodies, off after 161 | 240 seconds: steps whose directions are evened out in every matrix .206 | .141, AdamW .236 | .172, all
   bodies in every lesson .263 | .218, eight sets of weights chosen by a gate .304 | .281, twice as wide .258, twice the step .332 and unstable. In each of them most of what was won came when the steps became smaller at
   the end.
+* **What misleads it where it leads itself.** All that had been read of its learning was read at places its teacher had led to. In new visits that it led itself beside rarer tries, eight in each of seventeen bodies it
+  was learning from, it lay .20 from its teacher's word (mean of the squares; .01 in SafetyAntVelocity, .07 in Hopper, .37 in Walker2d, .45 in ReacherHard), nearly twice as far as had been read. What it had heard was
+  wrong more often than where it stood was strange to it. Three causes were found. A visit that stays long in one corner takes what it has seen there for the whole of the body's world; since lesson 34,150 some lessons
+  count looks as if up to thirty times as many had been made from one place. An arm in a mirror is the same arm, and a walker whose legs have changed places is the same walker: no visit can show which of two ways its
+  teacher has made its habit. In eight visits of its own ReacherHard moved in about four as its teacher would in the mirror, Walker2d in four or five with its legs changed over; harm came where it stood between the two
+  and did the mean of both. And there are places its teacher never comes to; since lesson 35,100 it also has lessons out of visits that it has led itself. Eight new visits in each of the eight bodies that had lain
+  farthest off, led by the nets of 42,250 to 43,250 lessons, and both rounds read alike: .185 from its teacher's word where it had been .247 (Hammer .157 and .345, PlateSlideSide .136 and .241, ReacherHard .181 and .328;
+  only Walker2d is farther off, .219 and .182).
+* **It learns its own visits by heart.** In the visits it had had lessons from it lay .058 from its teacher's word by then, in the eight new ones .185. Given at the same places what had been heard in visits laid aside
+  instead of what it had heard there itself, it was off by .19 instead of .09 (three bodies, after four looks and more): what it knew by heart was what is heard together with where one stands. So half of these lessons
+  are crossed now: the place is its own, what it has heard comes from other visits of that body.
+* **Several guesses of what the body is.** A hand that makes three guesses, of which in every visit only the nearest is taught, beside one that makes a single guess, five bodies, seven minutes each from the same net: the
+  nearest of three .219 before and .184 after, the single guess .253 and .216. It begins nearer and learns no more, and every lesson costs twice as much. Left aside.
+* **The program finds which changes leave a body what it is.** Signed exchanges of joints and of readings under which who moves whom, where, and what pays stay as they were in all looks; signs that the looks leave open
+  are settled in the plain engine, by how much more the judge of the practised hand is surprised from one moment to the next when it is shown the body so changed, and by what the practised hand then brings. Found: both
+  bodies of Reacher of another suite with two joints in the mirror (1.00 and .90 of what the teacher brings otherwise), the two-legged walkers of two suites with their legs changed over (.96 in both), both parking worlds
+  with left and right exchanged (1.01 in both), and two of eighteen arms of MetaWorld with left and right exchanged (CoffeeButton 1.06, HandlePress .90). Nothing in a closed circle of cars, in swimmers, in a standing
+  walker and in the first Reacher, where the teacher does the same in the mirror. What the one hand is taught there is now, of the words that are as good, the one from which the judge expects most, less how far it lies
+  from what was done last (without that it wavers between the two). By that alone the teacher itself brings 1.33 times as much in the harder arm and 1.20 in the easier one, and .98 to 1.05 in the other six.
+* **Smaller steps, and what stays wrong.** The last 7,750 lessons went with steps that became ten times smaller. In learning the hand came nearer its teachers (.120 to .106 from their word, in visits it had led itself
+  .090 to .068), in looks laid aside hardly (.111 to .108, ten bodies). More looks of a visit help only at first: after 4, 16, 64 and 128 new looks it is off by .165, .095, .090 and .094 in Walker2d, by .175, .147, .133
+  and .138 in WalkerRun, by .223, .163, .165 and .170 in ReacherHard. With looks it has learned from it is off by .081, .099 and .164 after 128, so little of this is learned by heart any more. Nor is it only that one net
+  of 594,121 numbers has to hold forty bodies: given ReacherHard alone for three minutes more it came from .164 to .123 after 128 looks it knew, and from .170 to .145 after new ones. What else is missing was not found.
+* **Three fresh readers went through program and harness before the trial.** Two defects had gone unseen. When copies had gone ahead and one of the practised ones had won, the engine lived at the next look the hands of
+  that copy and not those of the first, so that half of a look came to nothing (in the life a whole one). And from the first time copies went ahead the two ways of a visit had a different luck of time, one of them .4 to
+  2.8 times as many ticks as the other; that luck went with what a visit brought beside today's way (r = .71 over 180 pairs of visits in 11 bodies). Both are mended: copies that are one are one again whichever of them
+  has led, and the dice of time fall alike in both ways. Every visit of the practised hand told of above was made before that. Three more things are wrong in what it hears of a look, and it has learned with them: moments
+  in which nobody lives any more count as if everything stood at nothing, the end of a life counts as motion, and hands that were not lived to their end count as hands that brought nothing.
+* **The proof before the trial.** The 22 bodies of the two lists that have a teacher, eight new visits each, without a mind, both ways from the same dice: beside today's way the one hand of 49,550 lessons, with rarer
+  tries, brings +.123 (.080) spreads a stretch for .72 of the real moments; +.340 (.094) is left after the price of the trial (.45 spreads for twice as many real moments). Nothing but these means and the number of bodies
+  it may lead was looked at. By the rule fixed beforehand, that its own visits let more be expected at the trial's price, it leads in 20 of them.
+* **The trial of the one practised hand: not passed.** Bodies drawn by lot, both ways with the mind, eight visits a body, the same worlds and dice; the program, the lists and the yardstick were fixed before. The first
+  list had sixteen witnesses. In eight of them the practice of the hand had brought nothing, so that both ways are one and the same there and they count as no difference. In the eight that it led it brought -.046 (.080)
+  spreads a stretch beside today's way, ahead in three, for .75 of the real moments (12,508 a visit instead of 16,596): StickPush +.20, FetchReachDense +.13, LeverPull +.10, myoFatiElbowPose -.02, DoorClose -.02, Pusher
+  -.10, WalkerStand -.13, CoffeePush -.53. Over all sixteen that is -.023 (.039) without a price, and +.071 (.047) after the price of the real moments (.45 spreads for twice as many): 1.5 errors, where more than two were
+  asked. By the rule it is out, and the second list was not lived. As far as this shows, it is about as good as today's way for a quarter fewer real moments and no better, and what it had shown without a mind (+.123
+  (.080) over 22 bodies) was not there beside one. What has to be known beside these numbers: the bodies of the trial had practised beforehand, apart from the life, and teach the one hand too, so this asked whether the
+  hand is of use where it has practised and not in bodies that it has never met. Only bodies with quick engines could be drawn. The life's own law slows its looks by the clock, in both ways alike. A first attempt at this
+  list had been ended at 984 of 1,024 stretches by the word of the one who had given the work; it was never read and does not count.
