@@ -1165,7 +1165,13 @@ The same as the life has it, connections made by the weights of 100 updates befo
   itself out of sums over what has been tried in the visit; the order of readings and joints makes no difference to it. Taught from the 6 to 12 recorded visits of a body it learned these looks by heart: off from its
   teacher (mean square of the moves) after 1 | 4 | 12 looks by .023 | .023 | .018 in Hopper with looks it had learned from, by .127 | .068 | .036 with new ones; in Walker2d .052 | .075 | .047 and .342 | .241 | .150.
   Looks can be had without end out of the plain engine: sixteen worlds with the same seed stand in the same place, so that sixteen hands are tried there at once (16 to 24 more visits a body, 20 to 1,100 seconds). With
-  these it stands, in visits it has never seen, at .035 and .168 instead of .089 and .249 after twice as many lessons.
+  these it stands, in visits it has never seen, at .035 and .168 instead of .089 and .249 after twice as many lessons. Those looks too were learned by heart after some twenty thousand lessons: with looks that it had
+  learned from | with others of the same kind, laid aside, it was off by .058 | .238 in Walker2d, .061 | .098 in HalfCheetah, .123 | .308 in ReacherEasy, .226 | .344 in ReacherHard, .064 | .245 in WalkerRun, and alike in
+  Hopper, Pusher, Reacher and QuadrupedWalk. It is the looks themselves that it knew, not the laws of physics: in Walker2d it was off by .209 in new places under laws it had met, by .224 under others. Since then the sums
+  of a look are made anew all the time, each time over nine to sixteen of the hands that were tried, of several looks each counts more or less by chance, and every body has got 24 to 48 more visits. On the looks laid
+  aside of ten bodies it came from .154 after 24,050 lessons to .140 | .129 | .122 | .117 after 25,450 | 27,550 | 28,750 | 31,700, and nearer in each of the ten; in visits of packs laid aside, whose looks follow each
+  other at the same place as they do in the life, from .096 to .066 in PlateSlideSide, .165 to .116 in CoffeeButton, .235 to .207 in ReacherHard, .062 to .037 in Hopper and .176 to .133 in Walker2d. It is not the legs
+  that it mistakes for one another: beside the teacher with its legs exchanged it is off by .545 and not .087 in Walker2d, and nearer to the teacher as it is in 98 of 100 visits.
 * **Hands of kin work at once in bodies that never practised.** Before a new body practises, the practised hands of bodies with as many readings and joints are let try in it for 256 moments. In DoorClose the hand of
   HandlePressSide brings 17.3 a moment from the first moment on, that of ButtonPressTopdownWall 16.4, that of PickOutOfHole 16.1, standing still .13; in DrawerClose the hand of ButtonPress 9.9; in ButtonPressTopdown that
   of ButtonPressTopdownWall 4.9 beside .12; in Push that of StickPull 3.6 beside .16; in StickPush that of StickPull 3.2 beside .07; in CoffeePush that of PickOutOfHole 3.0 beside .06. No lesson in the new body is needed
@@ -1176,3 +1182,30 @@ The same as the life has it, connections made by the weights of 100 updates befo
   +.118 (.246) for .55. With the one hand for all, which finds its wires itself: -.043 (.211) for .48 and -.079 (.198) for .56. So trying can be halved and nothing is lost, if the hand is good; the one hand is not yet as
   good as its teachers. Two forms of the rule were wrong. The first asked the mean of the three swayed copies to beat the found hand, which never happens where both do the same, as in standing still; the second took it
   for a success when nothing at all came, and in an empty visit tries became rare. Two visits a body are far too few to read any of this by body, and no trial with the mind has been made of it.
+* **All visits of the one hand without a mind.** Nine of the bodies it was built on, two to four visits each, beside today's sixteen tries every eight moments, with the net of 7,850 and of 11,750 lessons: at every look
+  -.108 (.211) spreads a stretch in eight bodies for 1.09 of the real moments; with rarer tries -.109 (.096) for .54, ahead in three of nine; its teachers, whose wires are told, +.317 (.168) and, with rarer tries, +.200
+  (.154) for .52. Counted as the trial will count it (.45 spreads for every halving of the real moments) +.292 (.162) is left of the one hand and +.623 (.192) of its teachers.
+* **What a joint does goes with where one stands, and where one wants to go with where the goal lies.** What every joint does to every reading, summed over looks, comes to nothing where the same joint does the opposite
+  elsewhere: what a pedal does to the place of a car goes with where the car looks, what a shoulder does with how the arm stands. In 24 visits of a car that parks, laid aside, the plain sums have one and the same sign in
+  .58 to .71 of the visits, as chance would have it. So every look now also adds what every joint has done to every reading times where every reading stood, wherever that is no more than 20,000 numbers; of these some
+  come out alike in all 24 visits after eight looks. And nothing told it which way things want to go: what rises where more comes is another reading for every goal, alike in .54 to .75 of the visits. Times where every
+  reading stood it is alike in .92 to 1.00: it tells which reading of the goal belongs to which of the body, and with which sign; in an arm that picks up a cube and in one that only reaches it is alike in nearly all
+  visits too. Both parts began at nothing, so that the hand was the very same hand when they were added (lessons 29,050 and 31,550). What they bring is not known yet.
+* **What never moves was heard otherwise in learning than in visits.** Of a reading that stands still, as a goal does that nobody moves, the looks it learned from, kept in double precision, told shares and spreads that
+  were nothing but rounding, and the looks of real visits, in single precision, told others. In Pusher, Reacher and LeverPull the hand heard in visits what it had never learned to hear, and moved otherwise by up to .15
+  than the learner would have. What is only rounding now counts as nothing on both sides, and both do the same to 1e-5 (1e-3 in a quadruped of 113 readings). Every visit told of above was made before that.
+* **Nine ways for copies to go ahead.** All from the same places, ten of the bodies it was built on, three visits each (the other six were left out when I ended it early), in spreads of what the found hand brings in
+  eight moments and beside it, by what came | with the word about the place reached: the practised hand as it is -.008 (.051) | +.118 (.079), swayed by a quarter -.079 | -.012, by a half -.260 (.175) | -.282 (.284),
+  moved half the way to what had won last -.072 (.047) | +.089 (.070), moved by a held offset -.141 and -.134 | -.022 and -.024, half found and half practised +.005 (.031) | +.070 (.049), the found hand with an offset
+  -.115 | -.145. The best of the four that go today bring +.121 (.038) | +.269 (.068), and no other four are ahead of them by more than .01. Moving towards what won is behind the hand as it is, by -.064 (.020) | -.029
+  (.026), and does not gain with the age of the visit. So what decides is how good the one hand is, not how it is swayed. Just after a look it does no worse than the fresh found hand in .48 (.08) of the choices.
+* **How far its word about a place is to be believed.** The hand says too what a place is worth. Inside a visit, between hands tried from the same place, its word goes with what came later by r = .71 in Hopper, .47 in
+  Walker2d, .88 in SafetyAntVelocity, .62 to .64 in both swimmers and SafetyCarCircle1, .34 to .53 in six others, but .21 in CoffeeButton, .19 in PandaOpenCabinet and .04 in SafetyAntFadingEasy0; and there, as in
+  ButtonPress and ReacherHard, it is also three to seven times too loud. So it now counts only as far as its differences have held in this visit, sixteen tried hands for a half. Teachers with rarer tries: +.200 (.154)
+  with that, +.182 (.209) with the word in full.
+* **The one hand practises by itself.** In four bodies it went on from what it had been taught, in the plain engine, by what its own moves brought (29 visits, ended early). What a tick brings in the first and in the last
+  third | its teacher: Hopper 2.44 and 2.38 | 2.54, CoffeePush .23 and .56 | 1.23, QuadrupedWalk .10 and .15 | .06, WalkerStand .265 and .268 | .298. In a body that it had never met and that no one had taught,
+  ReacherEasy, it found nothing in 32 visits: .19 and .19 | .72. So it betters what it has begun to do and does not begin by itself.
+* **How one hand for many bodies is best taught.** Eight ways for 160 to 240 seconds each, 15 bodies, off after 161 | 240 seconds: steps whose directions are evened out in every matrix .206 | .141, AdamW .236 | .172, all
+  bodies in every lesson .263 | .218, eight sets of weights chosen by a gate .304 | .281, twice as wide .258, twice the step .332 and unstable. In each of them most of what was won came when the steps became smaller at
+  the end.

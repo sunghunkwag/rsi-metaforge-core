@@ -20,6 +20,9 @@ and all seven engines are coupled to it: the field, the law of learning, thought
 in the weather of the whole globe, among people reading aloud, in a real robot arm that others lead, in rooms where it makes music, in chemical reactors that it runs, in 575 living things that biologists have written
 down and that it tends, and at one terminal with machines behind it: a fenced Python interpreter, the Metamath checker, a reader of molecules, a circuit simulator.
 
+**Paused** since 22:30 UTC on 2026-12-31, at chapter 4647 (18,653 updates, 29.4 M moments): the one practised hand told of under *Next* needs all four cores. The life goes on as soon as its trial is decided, or before if
+it turns out not to be worth one.
+
 **Newest checkpoint.** Chapter 4344 on the branch `liquid-mind/life`, in parts; its README says how to put it together. Beside it lie the minds of chapters 3359, 3671 and 3920 without their lives, for what a new world
 costs to be asked of them again. On the machine where it lives: `runs/liquid_mind/mind.pkl`, and the one laid aside before it `mind.pkl.old`.
 
@@ -163,8 +166,13 @@ hands betters what makes the hands. `TRIALS.md` has all that was tried.
   updates while what is made of tries has grown, so more of the same lessons will not do. And instinct is dead: a newborn that was given nothing but the small laws of the hand does as well as the mind of chapter 4344 in
   worlds never met (+.056 (.042) spreads a moment), and, with nothing tried out, in the 48 worlds in which the life has been most often (+.058 (.099) spreads a stretch, 22 ahead and 22 behind). And exact lessons do not
   wake it: taught again and again by the real worth of all hands tried in up to 270 other worlds it leans no better in a world it has not seen, and taught by a world itself, for which four to eight visits are enough, it
-  leans better there but brings hardly more when it lives by itself (+.027 (.122) spreads a stretch). So what is being looked at now is a hand that learns from what it does itself, moment by moment, at the engines' own
-  speed.
+  leans better there but brings hardly more when it lives by itself (+.027 (.122) spreads a stretch). So what is being built now is one practised hand for all bodies with joints. Apart from the life, in the plain engines
+  and at their own speed, small hands practise one body each, from nothing, by what their own moves bring; one small liquid net (594,121 numbers) learns from them to do the same in every body, and is told nothing of how
+  a body is wired: it finds that from sums over what was tried out in the visit, and order, sign and unit make no difference to it. In a visit it takes the place of nothing. After every look copies go ahead, one with the
+  hand that was found by trying and three with the practised one, all go on from the best, and tries become rarer as long as the practised hand does no worse. In loops without a mind its teachers are +.200 (.154) spreads
+  a stretch ahead of today's way for .52 of the real moments, in nine bodies; the one hand, as it was after 7,850 and 11,750 lessons, -.109 (.096) for .54. It has since been cured of learning its looks by heart and hears
+  more of a visit (`TRIALS.md`), and is learning on. If such loops no longer show it behind, it goes to a trial with the mind, by the rule, in two lists of 18 bodies, drawn by lot, on which nothing of it was designed;
+  they have practised beside the life beforehand and teach the one hand too, and the trial counts a body whose practice has found nothing as nothing.
 * *3. What stays when trying stops.* Read at every push, see above. In loops without a mind, in 29 bodies with joints, the hand that the sheet likes best keeps .55 (.10) of what trying brings, and a hand that feels and
   was taught by all copies .30 (.08).
 * Hope is left alone until something on recordings beats what came lately. What a new world costs is read at every push.
