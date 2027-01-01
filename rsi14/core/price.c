@@ -66,8 +66,8 @@ long symbols_try(const Spoken *s, int d, const double *x, const double *want, in
     Inq *I = begin(0, 1LL << 40); NOW = I; for (int k = 0; k < d; k++) I->col[k] = c[k];
     for (long k = 0; k < m; k++) {
         Prog q; right[k] = -128; units[k] = 0; if (!prog_of(sp, bag, prog + 3 * k, &q)) continue;
-        Who who = {I, 0, &a, c, v, 0}; Row y, off; int rounds = prog_value(&q, c[i], j >= 0 ? c[j] : 0, said_, &who, y, off, 0), good = 0, bad = 0;
+        Who who = {I, 0, &a, c, v, 0}; Row y, off; ROUGHLY = want; int rounds = prog_value(&q, c[i], j >= 0 ? c[j] : 0, said_, &who, y, off, 0), good = 0, bad = 0;
         ALL if (isfinite(want[r])) { if (isfinite(y[r]) && fabs(y[r] - want[r]) <= near_ * fabs(want[r])) good++; else bad++; } right[k] = (signed char)(good - bad); units[k] = ops + rounds * (turns + q.body.n);
     }
-    end(I); NOW = 0; free(col); free(v); free(hangs); return m;
+    ROUGHLY = 0; end(I); NOW = 0; free(col); free(v); free(hangs); return m;
 }

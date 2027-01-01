@@ -86,6 +86,15 @@ long bag_size(const Bag *B) { return B->full ? -B->n : B->n; }
 const Node *bag_nodes(const Bag *B) { return B->node; }
 const double *bag_values(const Bag *B) { return B->val; }
 
+/* a node's value where h is nothing, for the same F: a body that has one there is no limit but what it says without h */
+static void at_nothing(const Bag *B, int i, double *out) {
+    const Node *q = &B->node[i]; if (!(q->has & HAS_H)) { memcpy(out, B->val + (long)i * N, N * sizeof(double)); return; }
+    double v[3][N]; const double *kid[3] = {v[0], v[1], v[2]}; for (int k = 0; k < B->arity[q->sym]; k++) at_nothing(B, q->kid[k], v[k]);
+    if (q->sym == PH) { memset(out, 0, N * sizeof(double)); return; }
+    if (q->sym < NBASE) { apply(q->sym, v[0], v[1], out); return; }
+    const Kept *K = &B->kept[q->sym]; double u[24][N]; for (int z = 0; z < K->n; z++) { int o = K->op[z]; if (o < 0) memcpy(u[z], kid[-1 - o], sizeof u[z]); else if (o == PH) memset(u[z], 0, sizeof u[z]); else if (o <= PPI) memcpy(u[z], LEAF[o], sizeof u[z]); else apply(o, u[K->a[z]], u[K->b[z]], u[z]); } memcpy(out, u[K->root], N * sizeof(double));
+}
+static int a_limit(const Bag *B, int i) { double v[N]; at_nothing(B, i, v); int k = 0; for (int r = 0; r < N; r++) k += isfinite(v[r]) && fabs(v[r]) < 1e15; return k < N / 2; }
 /* ---- programs. way: 0 the body as it is, 1 for ever smaller h, 2 until it stays, 3 for w, 4 from v to w */
 typedef struct { int total, way, start, body; uint64_t print; } Program;
 typedef struct { Program *p; long n, cap; uint64_t *seen; long mask; } List;
@@ -103,7 +112,7 @@ long programs_of(const Bag *B, int most, int with_v, int ways, Program *out, lon
         int top = way ? PLIM + way - 1 : -1, own = way ? T[top] : 0; const int *cb = way == 0 ? T : way == 1 ? B->cost[place(top, 0)] : B->cost[place(top, 1)], *cs = way > 1 ? B->cost[place(top, 0)] : 0;
         for (int s = 0; s < B->nsym && !lack; s++) {
             int room = C - own - cb[s]; if (room < 0) continue;
-            if (way < 2) { if (room > B->top) { lack = 1; break; } for (long i = B->from[s][room]; i < B->to[s][room]; i++) { int has = B->node[i].has; if (!fits(way, has) || (!with_v && (has & HAS_V))) continue;
+            if (way < 2) { if (room > B->top) { lack = 1; break; } for (long i = B->from[s][room]; i < B->to[s][room]; i++) { int has = B->node[i].has; if (!fits(way, has) || (!with_v && (has & HAS_V))) continue; if (way == 1 && !a_limit(B, (int)i)) continue;
                 uint64_t h = print_of(B->val + i * N, 1000 + way); long k = h & m; while (seen[k] && seen[k] != h) k = (k + 1) & m; if (seen[k]) continue; if (n == cap) { lack = 1; break; } seen[k] = h; out[n++] = (Program){C, way, -1, (int)i, h}; } continue; }
             for (int t = 0; t < B->nsym && !lack; t++) for (int a = 0; a + cs[t] <= room && !lack; a++) { int b = room - cs[t] - a; if (B->from[t][a] == B->to[t][a]) continue; if (b > B->top) { lack = 1; break; }
                 for (long g = B->from[t][a]; g < B->to[t][a] && !lack; g++) { int hs = B->node[g].has; if ((hs & (HAS_Z | HAS_S | HAS_H)) || (!with_v && (hs & HAS_V))) continue; uint64_t hg = print_of(B->val + g * N, 7);

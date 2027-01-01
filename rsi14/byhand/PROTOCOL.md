@@ -37,9 +37,13 @@ another value of one variable; that an act is dropped if what it makes no longer
 
     F(e)      the question, or the answer to G, with one variable put at e          w  the value of that variable      v  the value of a second one
     z  the running value      s  the clock      h  a small step      0 1 2 pi      + - * / neg inv sq sqrt exp log sin cos tanh asin
-    ways of running: once | for ever smaller h | UNTIL z stays, from a start | FOR w, from a start | FROM v TO w, from a start
+    ways of running, always on top: LIM, for ever smaller h | UNTIL z stays, from a start | FOR w, from a start | FROM v TO w, from a start
 
-28 symbols. Programs that are the same function are one program (core/change.c, byhand/programs.c).
+24 symbols and the four ways. Programs that are the same function are one program (core/change.c, byhand/programs.c).
+
+**Only programs with a loop or a true limit are looked for** (added at 14:00 UTC, still before any price was measured, after all programs of four symbols had been tried to see that the search works): a program without one, as an act, holds a variable at
+a number or takes the question at a few places, and as a symbol it puts these together again. That is what the rules of the system do already, and it cannot say what the old symbols cannot say. Three quarters of what was "answered" in that trial were
+questions with a variable held at 0, 1 or 2. A body with h that has a value at h = 0 is no limit and left out for the same reason.
 
 ## The search, as it is really run (core/price.c)
 
@@ -48,7 +52,10 @@ F that is asked for is paid), the tests above, then an inquiry into G with 12,50
 search for acts stands, the search goes on. A pair counts as the change if with it at least half of the kind is found with the usual units.
 
 price(i | S) = the units of all tries up to the right pair, when the changes of the kinds S were found before. Of programs that cost the same the order is by lot: the mean over the lot is worked out and not drawn. Up to six symbols every program is
-really tried (about 290,000, with about 7 choices of variables each), in the larger classes those that loop, and of the others a sample by lot; where a class is too large to be run it is counted exactly and its units are those of the sample.
+really tried (about 5,000, with about 7 choices of variables each), and those of seven (92,000) as far as the time allows, otherwise a sample by lot; a class that is too large to be run is counted exactly and its units are those of the sample.
+
+Many acts are answered and still wrong: the question held at a place is simpler, but the answer does not come back from it. The system cannot know that before it has looked for a symbol in vain. So every answered act before the right one is charged with all
+symbols up to the cost of the right one. The program of the act itself is tried as a symbol first. A symbol is tried roughly first (a few steps, off by less than a hundredth) and then to the end.
 
 ## How what was found is kept
 

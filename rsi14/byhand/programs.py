@@ -351,6 +351,13 @@ class Bag:
         code = [np.array([ID[w] for w in t.split()], np.int32) for t in (start or "0", body)]
         return int(lib().print_of_written(self.at, ctypes.c_int(WAY[way]), *(c.ctypes.data_as(ctypes.c_void_p) for c in code)))
 
+    def names_v(self, p) -> bool:
+        """Does the program (way, start, body) name a second variable?"""
+        if not hasattr(self, "has"):
+            lib().bag_nodes.restype = ctypes.POINTER(ctypes.c_int)
+            self.has = np.ctypeslib.as_array(lib().bag_nodes(self.at), (self.n, 6))[:, 5]
+        return bool((self.has[p[2]] | (self.has[p[1]] if p[0] > 1 else 0)) & 16)
+
     def spell(self, node: int) -> tuple:
         """(operations, their arguments, the last one) in base symbols."""
         op, a, b, root = (np.zeros(32, np.int32) for _ in range(4))
